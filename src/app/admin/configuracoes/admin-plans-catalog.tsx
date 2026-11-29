@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import type { PlanDefinition } from '@/types/billing';
-import { PlanEditModal } from './plan-edit-modal';
+import { AdminPlanEditModal } from './admin-plan-edit-modal';
 
-export function FinanceiroPlansSubtab() {
+export function AdminPlansCatalog() {
   const [plans, setPlans] = useState<PlanDefinition[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingPlan, setEditingPlan] = useState<PlanDefinition | null>(null);
@@ -12,7 +12,7 @@ export function FinanceiroPlansSubtab() {
 
   const loadPlans = useCallback(() => {
     setLoading(true);
-    fetch('/api/suporte/financeiro/plans')
+    fetch('/api/admin/plans')
       .then((res) => (res.ok ? res.json() : null))
       .then((d) => setPlans(d?.items || []))
       .finally(() => setLoading(false));
@@ -77,7 +77,7 @@ export function FinanceiroPlansSubtab() {
       )}
 
       {modalOpen && (
-        <PlanEditModal
+        <AdminPlanEditModal
           open={modalOpen}
           plan={editingPlan}
           onClose={() => setModalOpen(false)}

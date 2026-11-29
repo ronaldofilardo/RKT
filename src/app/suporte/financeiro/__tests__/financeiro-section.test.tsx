@@ -39,7 +39,7 @@ describe('FinanceiroSection', () => {
     expect(screen.getByText('Visão Geral')).toBeInTheDocument();
     expect(screen.getByText('Assinaturas & Usuários')).toBeInTheDocument();
     expect(screen.getByText('Cobranças')).toBeInTheDocument();
-    expect(screen.getByText('Planos')).toBeInTheDocument();
+    expect(screen.queryByText('Planos')).not.toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText('MRR Estimado (Recorrente)')).toBeInTheDocument();
@@ -53,17 +53,6 @@ describe('FinanceiroSection', () => {
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText('Buscar por nome, e-mail ou CPF...')).toBeInTheDocument();
-    });
-  });
-
-  it('navega para a subaba Planos ao clicar', async () => {
-    render(<FinanceiroSection />);
-
-    fireEvent.click(screen.getByText('Planos'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Catálogo de Planos')).toBeInTheDocument();
-      expect(screen.getByText('+ Novo Plano')).toBeInTheDocument();
     });
   });
 });

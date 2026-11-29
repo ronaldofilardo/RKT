@@ -12,7 +12,6 @@ const SUBTABS: Array<{ id: FinanceiroSubtab; label: string }> = [
   { id: 'visao-geral', label: 'Visão Geral' },
   { id: 'usuarios', label: 'Assinaturas & Usuários' },
   { id: 'cobrancas', label: 'Cobranças' },
-  { id: 'planos', label: 'Planos' },
 ];
 
 export function FinanceiroSubtabNav({ currentTab, onTabChange }: FinanceiroSubtabNavProps) {

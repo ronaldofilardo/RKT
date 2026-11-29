@@ -31,10 +31,12 @@ export function AdminHeader({ onLogout }: AdminHeaderProps) {
 interface AdminCardsProps {
   showUsers: boolean;
   onToggleUsers: () => void;
+  showConfig?: boolean;
+  onToggleConfig?: () => void;
 }
 
-/** Cards de atalho: gerenciar usuários e configurações (em breve). */
-export function AdminCards({ showUsers, onToggleUsers }: AdminCardsProps) {
+/** Cards de atalho: gerenciar usuários e configurações operacionais. */
+export function AdminCards({ showUsers, onToggleUsers, showConfig, onToggleConfig }: AdminCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 text-telemetry-text-primary">
       <div className="bg-telemetry-card p-4 sm:p-6 rounded-lg shadow-sm border border-telemetry-border/20">
@@ -51,8 +53,11 @@ export function AdminCards({ showUsers, onToggleUsers }: AdminCardsProps) {
       <div className="bg-telemetry-card p-4 sm:p-6 rounded-lg shadow-sm border border-telemetry-border/20">
         <h3 className="text-lg font-bold text-telemetry-text-primary mb-2">Configurações Operacionais</h3>
         <p className="text-telemetry-text-muted mb-4 text-sm sm:text-base">Configurações globais do sistema</p>
-        <button className="w-full bg-telemetry-elevated text-telemetry-text-muted font-medium py-3 rounded-lg cursor-not-allowed">
-          Em breve
+        <button
+          onClick={onToggleConfig}
+          className="w-full bg-telemetry-blue text-white font-semibold py-3 rounded-lg hover:bg-telemetry-blue/90 active:scale-[0.98] transition-transform"
+        >
+          {showConfig ? 'Fechar' : 'Configurar'}
         </button>
       </div>
     </div>

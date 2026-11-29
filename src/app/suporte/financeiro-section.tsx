@@ -6,7 +6,6 @@ import { FinanceiroSubtabNav } from './financeiro/financeiro-subtab-nav';
 import { FinanceiroOverviewSubtab } from './financeiro/financeiro-overview-subtab';
 import { FinanceiroUsersSubtab } from './financeiro/financeiro-users-subtab';
 import { FinanceiroInvoicesSubtab } from './financeiro/financeiro-invoices-subtab';
-import { FinanceiroPlansSubtab } from './financeiro/financeiro-plans-subtab';
 
 export function FinanceiroSection() {
   const [subtab, setSubtab] = useState<FinanceiroSubtab>('visao-geral');
@@ -15,7 +14,7 @@ export function FinanceiroSection() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const q = params.get('subtab') as FinanceiroSubtab;
-      if (q && ['visao-geral', 'usuarios', 'cobrancas', 'planos'].includes(q)) {
+      if (q && ['visao-geral', 'usuarios', 'cobrancas'].includes(q)) {
         setSubtab(q);
       }
     }
@@ -36,7 +35,6 @@ export function FinanceiroSection() {
         {subtab === 'visao-geral' && <FinanceiroOverviewSubtab />}
         {subtab === 'usuarios' && <FinanceiroUsersSubtab />}
         {subtab === 'cobrancas' && <FinanceiroInvoicesSubtab />}
-        {subtab === 'planos' && <FinanceiroPlansSubtab />}
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { PlanDefinition, BillingTarget } from '@/types/billing';
 
-export function usePlanEditForm(plan: PlanDefinition | null, onSaved: () => void, onClose: () => void) {
+export function useAdminPlanEdit(plan: PlanDefinition | null, onSaved: () => void, onClose: () => void) {
   const isNew = !plan;
   const [tierCode, setTierCode] = useState(plan?.id ?? '');
   const [name, setName] = useState(plan?.name ?? '');
@@ -34,7 +34,7 @@ export function usePlanEditForm(plan: PlanDefinition | null, onSaved: () => void
         tooltip: tooltip.trim(),
         features: plan?.features ?? [{ title: 'Anotação de partidas', included: true }],
       };
-      const res = await fetch('/api/suporte/financeiro/plans', {
+      const res = await fetch('/api/admin/plans', {
         method: isNew ? 'POST' : 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

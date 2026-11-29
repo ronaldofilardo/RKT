@@ -1,10 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 import type { AdminUser } from '@/services/adminClient';
 import { useAdminPage } from './use-admin-page';
 import { AdminUsersTable } from './admin-users-table';
 import { AdminLoadingScreen, AdminCards, AdminBackLink } from './admin-dashboard-chrome';
+import { AdminOperationalSettings } from './configuracoes/admin-operational-settings';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { homeForProfileString } from '@/core/access/home';
 
@@ -18,6 +20,7 @@ export default function AdminPage() {
     userToDelete, setUserToDelete, deletingUser,
     endSession, confirmLogout, loadUsers, updateUserRole, removeUserAccount, confirmDeleteUser,
   } = useAdminPage();
+  const [showConfig, setShowConfig] = useState(false);
 
   if (loading) return <AdminLoadingScreen />;
 
@@ -33,6 +36,8 @@ export default function AdminPage() {
         <AdminCards
           showUsers={showUsers}
           onToggleUsers={() => { setShowUsers(!showUsers); if (!showUsers) loadUsers(); }}
+          showConfig={showConfig}
+          onToggleConfig={() => setShowConfig(!showConfig)}
         />
 
         {showUsers && (
@@ -46,6 +51,8 @@ export default function AdminPage() {
             removeUserAccount={removeUserAccount}
           />
         )}
+
+        {showConfig && <AdminOperationalSettings />}
 
         <AdminBackLink onBack={() => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any)} />
       </main>
