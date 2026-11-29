@@ -23,49 +23,49 @@ export function PlanEditModal({ open, plan, onClose, onSaved }: PlanEditModalPro
         <form onSubmit={form.handleSubmit} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-telemetry-text-muted block mb-1">Código do Tier</label>
-              <input disabled={!form.isNew} value={form.tierCode} onChange={(e) => form.setTierCode(e.target.value)} required className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary uppercase" />
+              <label htmlFor="plan-tier-code" className="text-telemetry-text-muted block mb-1">Código do Tier</label>
+              <input id="plan-tier-code" disabled={!form.isNew} value={form.tierCode} onChange={(e) => form.setTierCode(e.target.value)} required className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary uppercase" />
             </div>
             <div>
-              <label className="text-telemetry-text-muted block mb-1">Nome Comercial</label>
-              <input value={form.name} onChange={(e) => form.setName(e.target.value)} required className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary" />
+              <label htmlFor="plan-name" className="text-telemetry-text-muted block mb-1">Nome Comercial</label>
+              <input id="plan-name" value={form.name} onChange={(e) => form.setName(e.target.value)} required className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary" />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-telemetry-text-muted block mb-1">Público</label>
-              <select value={form.target} onChange={(e) => form.setTarget(e.target.value as BillingTarget)} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary">
+              <label htmlFor="plan-target" className="text-telemetry-text-muted block mb-1">Público</label>
+              <select id="plan-target" value={form.target} onChange={(e) => form.setTarget(e.target.value as BillingTarget)} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary">
                 <option value="ATLETA_INDEPENDENTE">Atleta</option>
                 <option value="TREINADOR_PARTICULAR">Treinador</option>
                 <option value="GESTOR_CT">Gestor CT</option>
               </select>
             </div>
             <div>
-              <label className="text-telemetry-text-muted block mb-1">Preço Mensal (R$)</label>
-              <input type="number" step="0.01" value={form.monthlyPrice} onChange={(e) => form.setMonthlyPrice(e.target.value)} required className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
+              <label htmlFor="plan-monthly-price" className="text-telemetry-text-muted block mb-1">Preço Mensal (R$)</label>
+              <input id="plan-monthly-price" type="number" step="0.01" value={form.monthlyPrice} onChange={(e) => form.setMonthlyPrice(e.target.value)} required className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
             </div>
             <div>
-              <label className="text-telemetry-text-muted block mb-1">Preço Anual (R$)</label>
-              <input type="number" step="0.01" value={form.yearlyPrice} onChange={(e) => form.setYearlyPrice(e.target.value)} required className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
+              <label htmlFor="plan-yearly-price" className="text-telemetry-text-muted block mb-1">Preço Anual (R$)</label>
+              <input id="plan-yearly-price" type="number" step="0.01" value={form.yearlyPrice} onChange={(e) => form.setYearlyPrice(e.target.value)} required className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-telemetry-text-muted block mb-1">Cota Atletas</label>
-              <input type="number" value={form.quotaAthletes} onChange={(e) => form.setQuotaAthletes(e.target.value)} placeholder="Ilimitado" className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
+              <label htmlFor="plan-quota-athletes" className="text-telemetry-text-muted block mb-1">Cota Atletas</label>
+              <input id="plan-quota-athletes" type="number" value={form.quotaAthletes} onChange={(e) => form.setQuotaAthletes(e.target.value)} placeholder="Ilimitado" className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
             </div>
             <div>
-              <label className="text-telemetry-text-muted block mb-1">Cota Treinadores</label>
-              <input type="number" value={form.quotaCoaches} onChange={(e) => form.setQuotaCoaches(e.target.value)} placeholder="0" className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
+              <label htmlFor="plan-quota-coaches" className="text-telemetry-text-muted block mb-1">Cota Treinadores</label>
+              <input id="plan-quota-coaches" type="number" value={form.quotaCoaches} onChange={(e) => form.setQuotaCoaches(e.target.value)} placeholder="0" className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
             </div>
             <div>
-              <label className="text-telemetry-text-muted block mb-1">Atleta Extra (R$)</label>
-              <input type="number" step="0.01" value={form.extraAthletePrice} onChange={(e) => form.setExtraAthletePrice(e.target.value)} placeholder="—" className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
+              <label htmlFor="plan-extra-athlete-price" className="text-telemetry-text-muted block mb-1">Atleta Extra (R$)</label>
+              <input id="plan-extra-athlete-price" type="number" step="0.01" value={form.extraAthletePrice} onChange={(e) => form.setExtraAthletePrice(e.target.value)} placeholder="—" className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
             </div>
           </div>
           <div>
-            <label className="text-telemetry-text-muted block mb-1">Descrição / Tooltip</label>
-            <input value={form.tooltip} onChange={(e) => form.setTooltip(e.target.value)} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary" />
+            <label htmlFor="plan-tooltip" className="text-telemetry-text-muted block mb-1">Descrição / Tooltip</label>
+            <input id="plan-tooltip" value={form.tooltip} onChange={(e) => form.setTooltip(e.target.value)} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary" />
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-telemetry-border/10">
             <button type="button" onClick={onClose} className="px-3 py-1.5 rounded text-telemetry-text-muted hover:text-white">Cancelar</button>
