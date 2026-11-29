@@ -34,7 +34,7 @@ export function PointAnnotationBars({
   openServeAction, onSelectHowEnded, onSelectFault, onConfirmServe, onCancelServe,
   onSelectWhereWinner, onBack, onCancel,
 }: PointAnnotationBarsProps) {
-  const shouldShowWhereWinner = howEnded && howEnded !== 'ACE' && howEnded !== 'SERVE_FAULT';
+  const shouldShowWhereWinner = howEnded && howEnded !== 'ACE' && howEnded !== 'SERVE_FAULT' && !isDoublesFormation;
   const whereWinnerDisabled = disabled || !shouldShowWhereWinner;
 
   return (
@@ -67,21 +67,31 @@ export function PointAnnotationBars({
         </div>
       )}
 
-      <WhereWinnerBar
-        selected={whereWinner}
-        disabled={whereWinnerDisabled}
-        howEnded={howEnded}
-        isDoubles={isDoubles}
-        onSelect={onSelectWhereWinner}
-        onBack={onBack}
-      />
-
       {isDoublesFormation && onSelectDoublesFormation && (
-        <DoublesFormationModal
-          isOpen={true}
-          selected={doublesFormation}
-          onSelect={onSelectDoublesFormation}
-          onCancel={onBack ?? onCancel}
+        <div className="w-full px-2 sm:px-3 animate-[fadeInSlideUp_0.2s_ease-out]">
+          <div className="grid grid-cols-[0.65fr_1.35fr_1fr_1fr_1fr] landscape:max-[479px]:grid-cols-3 gap-1 sm:gap-1.5 w-full">
+            <div className="col-start-3 col-span-3 landscape:max-[479px]:col-span-3">
+              <DoublesFormationModal
+                isOpen={true}
+                selected={doublesFormation}
+                onSelect={onSelectDoublesFormation}
+                onCancel={onBack ?? onCancel}
+                whereWinner={whereWinner}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(!isDoubles || !isDoublesFormation) && (
+        <WhereWinnerBar
+          selected={whereWinner}
+          disabled={whereWinnerDisabled}
+          howEnded={howEnded}
+          isDoubles={isDoubles}
+          doublesFormation={doublesFormation}
+          onSelect={onSelectWhereWinner}
+          onBack={onBack}
         />
       )}
 

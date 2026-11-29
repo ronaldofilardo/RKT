@@ -11,15 +11,15 @@ export function getTipoOptions(vencedor: Vencedor, situacao: RallySituacao): Ral
   return ['erro_nao_forcado', 'erro_forcado', 'winner'];
 }
 
-export function getGolpeOptions(_vencedor: Vencedor, situacao: RallySituacao, tipo: RallyTipo): RallyGolpe[] {
+export function getGolpeOptions(_vencedor: Vencedor, situacao: RallySituacao, tipo: RallyTipo, isDoubles: boolean = false): RallyGolpe[] {
   if (situacao === 'fundo' || situacao === 'devolucao' || situacao === 'saque') return ['fh', 'bh'];
   if (situacao === 'passada') {
-    if (tipo === 'winner') return ['fh', 'bh', 'vfh', 'vbh', 'smash'];
+    if (tipo === 'winner') return isDoubles ? ['fh', 'bh', 'vfh', 'vbh', 'smash'] : ['fh', 'bh'];
     return ['vfh', 'vbh', 'smash', 'approach_fh', 'approach_bh'];
   }
   if (situacao === 'rede') {
     if (tipo === 'winner') return ['vfh', 'vbh', 'smash', 'approach_fh', 'approach_bh'];
-    return ['fh', 'bh', 'vfh', 'vbh', 'smash'];
+    return isDoubles ? ['fh', 'bh', 'vfh', 'vbh', 'smash'] : ['fh', 'bh'];
   }
   return ['fh', 'bh'];
 }

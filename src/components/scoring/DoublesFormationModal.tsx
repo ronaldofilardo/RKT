@@ -1,12 +1,15 @@
 'use client';
 
 import type { DoublesFormation } from '@/core/scoring/types';
+import type { HowPointEnded, WhereWinner } from './usePointAnnotationFlow';
 
 interface DoublesFormationModalProps {
   isOpen: boolean;
   selected: DoublesFormation | null;
   onSelect: (formation: DoublesFormation) => void;
   onCancel: () => void;
+  whereWinner?: WhereWinner | null;
+  howEnded?: HowPointEnded | null;
 }
 
 const FORMATION_OPTIONS: Array<{ value: DoublesFormation; label: string }> = [
@@ -24,24 +27,31 @@ export function DoublesFormationModal({
   selected,
   onSelect,
   onCancel,
+  whereWinner,
 }: DoublesFormationModalProps) {
   if (!isOpen) return null;
+
+  const isDevolvendo = whereWinner === 'devolvendo';
+  const options = isDevolvendo
+    ? FORMATION_OPTIONS.filter((opt) => opt.value !== '2_rede')
+    : FORMATION_OPTIONS;
 
   return (
     <div
       role="region"
       aria-labelledby="doubles-formation-title"
-      className="w-full rounded-xl border border-white/15 border-t-2 border-t-telemetry-volt bg-telemetry-card p-2.5 sm:p-3 shadow-lg animate-[fadeInSlideUp_0.2s_ease-out]"
+      className="w-full rounded-xl border border-white/15 border-t-4 bg-telemetry-card p-2.5 sm:p-3 shadow-lg shadow-telemetry-volt/5 animate-[fadeInSlideUp_0.2s_ease-out]"
+      style={{ borderTopColor: 'rgb(var(--telemetry-volt))' }}
     >
       <h2
         id="doubles-formation-title"
         className="text-center text-xs font-bold text-white mb-2"
       >
-        Posição dos jogadores
+        Qual a formação da dupla vencedora?
       </h2>
 
       <div className="grid grid-cols-3 gap-1.5">
-        {FORMATION_OPTIONS.map((opt) => {
+        {options.map((opt) => {
           const isSelected = selected === opt.value;
           return (
             <button

@@ -50,6 +50,11 @@ export function useGestorDashboardData() {
     } catch {}
   }, []);
 
+  const removeMatchOptimistic = useCallback((id: string) => {
+    setMatches((prev) => prev.filter((m) => m.id !== id));
+    setExternalMatches((prev) => prev.filter((m) => m.id !== id));
+  }, []);
+
   useEffect(() => {
     Promise.all([
       fetchCoachesData(),
@@ -63,5 +68,6 @@ export function useGestorDashboardData() {
   return {
     coaches, athletes, matches, externalMatches, affiliates, requests, loading,
     fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchAffiliatesData, fetchRequestsData,
+    removeMatchOptimistic,
   };
 }

@@ -51,7 +51,11 @@ export function useScoringServeCallbacks({
         return;
       }
       setHowEnded(option);
-      setStep('where-winner');
+      if (state.match?.matchType === 'DOUBLES') {
+        setStep('doubles-formation');
+      } else {
+        setStep('where-winner');
+      }
     },
     [disabled, setHowEnded, setStep, onServeAction, handlers, serveStep, state],
   );

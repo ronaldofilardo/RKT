@@ -4,30 +4,21 @@ import type { PointDetailsForm, Vencedor, Action } from './point-details-logic';
 import { getTipoOptions, getGolpeOptions, SITUACAO_OPTIONS, TIPO_LABELS, TIPO_DESCRIPTIONS, GOLPE_LABELS } from './point-details-logic';
 import { Section } from './point-details-section';
 import { Pills, toLabelMap } from './pills-component';
-import { computeSectionRenderer } from './section-renderer.logic';
+import { computeSectionRenderer, type SectionRendererRefs } from './section-renderer.logic';
 import { PointDetailsCascadeSections } from './point-details-cascade-sections';
 
 interface SectionRendererProps {
   form: PointDetailsForm;
   vencedor: Vencedor;
   dispatch: React.Dispatch<Action>;
-  refs: {
-    tipoRef: React.RefObject<HTMLDivElement>;
-    golpeRef: React.RefObject<HTMLDivElement>;
-    duracaoRef: React.RefObject<HTMLDivElement>;
-    subtipo1Ref: React.RefObject<HTMLDivElement>;
-    efeitoRef: React.RefObject<HTMLDivElement>;
-    direcaoRef?: React.RefObject<HTMLDivElement>;
-    golpeEspRef?: React.RefObject<HTMLDivElement>;
-    /** Container com overflow-y — usado pelo auto-scroll da cascata. */
-    containerRef?: React.RefObject<HTMLDivElement>;
-  };
+  refs: SectionRendererRefs;
   hitterCandidates?: { id: string; name: string }[];
   receiverCandidates?: { id: string; name: string }[];
   startSection?: number;
+  isDoubles?: boolean;
 }
 
-export function SectionRenderer({ form, vencedor, dispatch, refs, hitterCandidates, receiverCandidates, startSection = 1 }: SectionRendererProps) {
+export function SectionRenderer({ form, vencedor, dispatch, refs, hitterCandidates, receiverCandidates, startSection = 1, isDoubles = false }: SectionRendererProps) {
   const computed = computeSectionRenderer(form, vencedor);
 
   return (
@@ -85,7 +76,7 @@ export function SectionRenderer({ form, vencedor, dispatch, refs, hitterCandidat
       {form.situacao && form.tipo && (
         <Section num="3" label="Golpe" ref={refs.golpeRef}>
           <Pills
-            options={getGolpeOptions(vencedor, form.situacao, form.tipo)}
+            options={getGolpeOptions(vencedor, form.situacao, form.tipo, isDoubles)}
             selected={form.golpe}
             onChange={v => dispatch({ type: 'SET_GOLPE', value: v })}
             labelMap={GOLPE_LABELS}

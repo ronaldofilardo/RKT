@@ -124,8 +124,9 @@ describe('point-details-logic', () => {
       expect(getGolpeOptions('sacador', 'devolucao', 'erro_forcado')).toEqual(['fh', 'bh']);
     });
 
-    it('sacador em passada winner retorna FH/BH/voleios/smash', () => {
-      expect(getGolpeOptions('sacador', 'passada', 'winner')).toEqual(['fh', 'bh', 'vfh', 'vbh', 'smash']);
+    it('sacador em passada winner: simples retorna FH/BH; duplas retorna FH/BH/voleios/smash', () => {
+      expect(getGolpeOptions('sacador', 'passada', 'winner')).toEqual(['fh', 'bh']);
+      expect(getGolpeOptions('sacador', 'passada', 'winner', true)).toEqual(['fh', 'bh', 'vfh', 'vbh', 'smash']);
     });
 
     it('passada erro_forcado retorna voleios, smash e aproachs', () => {
@@ -148,8 +149,9 @@ describe('point-details-logic', () => {
       expect(getGolpeOptions('devolvedor', 'devolucao', 'erro_forcado')).toEqual(['fh', 'bh']);
     });
 
-    it('padrao em rede com erro retorna FH/BH/voleios/smash', () => {
-      expect(getGolpeOptions('sacador', 'rede', 'erro_forcado')).toEqual(['fh', 'bh', 'vfh', 'vbh', 'smash']);
+    it('padrao em rede com erro: simples retorna FH/BH; duplas retorna FH/BH/voleios/smash', () => {
+      expect(getGolpeOptions('sacador', 'rede', 'erro_forcado')).toEqual(['fh', 'bh']);
+      expect(getGolpeOptions('sacador', 'rede', 'erro_forcado', true)).toEqual(['fh', 'bh', 'vfh', 'vbh', 'smash']);
     });
   });
 

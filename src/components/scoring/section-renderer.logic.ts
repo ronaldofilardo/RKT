@@ -6,6 +6,17 @@ import {
 } from './point-details-logic';
 import type { PointDetailsForm, Vencedor } from './point-details-logic';
 
+export interface SectionRendererRefs {
+  tipoRef: React.RefObject<HTMLDivElement>;
+  golpeRef: React.RefObject<HTMLDivElement>;
+  duracaoRef: React.RefObject<HTMLDivElement>;
+  subtipo1Ref: React.RefObject<HTMLDivElement>;
+  efeitoRef: React.RefObject<HTMLDivElement>;
+  direcaoRef?: React.RefObject<HTMLDivElement>;
+  golpeEspRef?: React.RefObject<HTMLDivElement>;
+  containerRef?: React.RefObject<HTMLDivElement>;
+}
+
 export interface SectionRendererComputed {
   needsSubtipo1: boolean;
   needsEfeito: boolean;

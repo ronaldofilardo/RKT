@@ -54,11 +54,17 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
         aria-label="Detalhes do ponto"
         tabIndex={-1}
       >
-        <WinnerInfo vencedor={vencedor} winnerName={winnerName} />
+        <WinnerInfo
+          vencedor={vencedor}
+          winnerName={winnerName}
+          loserName={props.winnerPlayerSide === 'player1' ? props.player2Name : props.player1Name}
+          tipo={form.tipo}
+        />
         <SectionRenderer
           form={form} vencedor={vencedor} dispatch={dispatch} refs={refs}
           hitterCandidates={hitterCandidates} receiverCandidates={receiverCandidates}
           startSection={props.howEnded && props.whereWinner ? 3 : 1}
+          isDoubles={Boolean(props.doubles)}
         />
         <ModalActions
           canConfirm={canConfirm} noteText={noteText} hasNoteAudio={hasNoteAudio}

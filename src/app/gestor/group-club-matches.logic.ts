@@ -72,6 +72,10 @@ export function groupClubMatches(matches: readonly ClubMatchItem[]): ClubMatchGr
   });
 }
 
+export function countDistinctClubMatches(matches: readonly ClubMatchItem[]): number {
+  return groupClubMatches(matches).reduce((acc, g) => (g.key === 'private' ? acc + g.matches.length : acc + 1), 0);
+}
+
 export function listAnnotators(matches: readonly ClubMatchItem[]): ClubAnnotatorOption[] {
   const seen = new Map<string, string>();
   for (const match of matches) {

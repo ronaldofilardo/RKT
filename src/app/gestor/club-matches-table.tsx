@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { ClubMatchItem } from './types';
 import { ExternalScheduledMatchesSection } from './external-scheduled-matches-section';
-import { filterByAnnotator, groupClubMatches, listAnnotators } from './group-club-matches.logic';
+import { filterByAnnotator, groupClubMatches, listAnnotators, countDistinctClubMatches } from './group-club-matches.logic';
 import { useFloatingSpectatorOptional } from '@/contexts/FloatingSpectatorContext';
 import { ClubMatchesSubTabs } from './club-matches-sub-tabs';
 import { ClubMatchesMyClubPanel } from './club-matches-my-club-panel';
@@ -51,9 +51,11 @@ export function ClubMatchesTable({
     );
   }
 
+  const distinctMatchesCount = countDistinctClubMatches(matches);
+
   return (
     <div className="p-0 sm:p-6 space-y-6">
-      <ClubMatchesSubTabs subTab={subTab} onSubTabChange={setSubTab} matchesCount={matches.length} externalCount={externalMatches.length} />
+      <ClubMatchesSubTabs subTab={subTab} onSubTabChange={setSubTab} matchesCount={distinctMatchesCount} externalCount={externalMatches.length} />
 
       {subTab === 'my_club' ? (
         <ClubMatchesMyClubPanel

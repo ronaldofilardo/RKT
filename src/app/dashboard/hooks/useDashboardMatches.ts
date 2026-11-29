@@ -13,7 +13,7 @@ import { useMatchPages } from "./use-dashboard-matches-pages";
  * antes da primeira resposta (nem durante a troca de aba).
  */
 export function useDashboardData(router?: AppRouterInstance, view?: DashboardPageView) {
-  const { page, suspendedFromApi, loadingMore, refresh, loadMore } = useMatchPages(
+  const { page, suspendedFromApi, loadingMore, refresh, loadMore, removeMatch } = useMatchPages(
     stateKeyForView(view),
     router,
   );
@@ -27,6 +27,7 @@ export function useDashboardData(router?: AppRouterInstance, view?: DashboardPag
     loadingMore,
     fetchDashboardData: refresh,
     loadMore,
+    removeMatch,
   };
 }
 

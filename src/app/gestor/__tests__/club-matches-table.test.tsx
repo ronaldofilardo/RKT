@@ -53,10 +53,10 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(open).toHaveBeenCalledWith('m2', 'Ana × Bia');
   });
 
-  it('finalizada: mantém o link para o relatório', () => {
+  it('finalizada: mantém o link Stats para o relatório', () => {
     mockedHook.mockReturnValue({ open: jest.fn() });
     render(<ClubMatchesTable matches={[match('m3', 'FINISHED')]} />);
-    expect(screen.getByRole('link', { name: 'Ver Partida' })).toHaveAttribute('href', '/match/m3/report');
+    expect(screen.getByRole('link', { name: 'Stats' })).toHaveAttribute('href', '/match/m3/report');
   });
 
   it('sem provider: em andamento cai no link da tela de acompanhamento', () => {

@@ -24,6 +24,7 @@ interface GestorDashboardModalsProps {
   fetchCoachesData: () => Promise<void>;
   fetchAthletesData: () => Promise<void>;
   fetchMatchesData: () => Promise<void>;
+  onRemoveMatch?: (id: string) => void;
 }
 
 export function GestorDashboardModals({
@@ -32,6 +33,7 @@ export function GestorDashboardModals({
   matchToAssign, setMatchToAssign, matchToEdit, setMatchToEdit,
   matchToDelete, setMatchToDelete,
   coaches, fetchCoachesData, fetchAthletesData, fetchMatchesData,
+  onRemoveMatch,
 }: GestorDashboardModalsProps) {
   return (
     <>
@@ -57,8 +59,10 @@ export function GestorDashboardModals({
         <ConfirmDeleteMatchDialog
           onCancel={() => setMatchToDelete(null)}
           onConfirm={async () => {
-            const ok = await executeDeleteMatch(matchToDelete);
+            const target = matchToDelete;
             setMatchToDelete(null);
+            onRemoveMatch?.(target.id);
+            const ok = await executeDeleteMatch(target);
             if (ok) await fetchMatchesData();
           }}
         />

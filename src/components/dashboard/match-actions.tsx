@@ -46,12 +46,12 @@ export function MatchActions({ match, onReport, onFinish, onDelete, onShare, isC
             onReport(match);
           }}
           className="inline-flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none rounded cursor-pointer"
-          title="Ver relatório"
-          aria-label="Ver relatório"
+          title="Stats"
+          aria-label="Stats"
         >
           <Image
             src="/icons/relatorio.webp"
-            alt="Ver relatório"
+            alt="Stats"
             width={38}
             height={28}
             className="h-7 w-auto object-contain drop-shadow-sm"

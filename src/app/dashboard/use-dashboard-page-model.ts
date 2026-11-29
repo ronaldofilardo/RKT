@@ -40,7 +40,7 @@ export function useDashboardPageModel() {
   const { navigateToTarget } = useDashboardNavigation(router);
   const {
     matches, suspendedFromApi, loading, errorMessage, nextCursor,
-    loadingMore, fetchDashboardData, loadMore,
+    loadingMore, fetchDashboardData, loadMore, removeMatch,
   } = useDashboardData(router, view);
   const { matchToDelete, setMatchToDelete, matchToFinish, setMatchToFinish } = useModalState();
 
@@ -53,6 +53,7 @@ export function useDashboardPageModel() {
   const { confirmDeleteMatch } = useDeleteMatch({
     matchToDelete,
     fetchDashboardData,
+    removeMatch,
     toast,
   });
 

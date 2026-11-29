@@ -45,6 +45,15 @@ function isPlayerOneSetAwayFromWinningMatch(state: ScoringState, player: 'player
   return state.setsWon[player] === setsToWin - 1;
 }
 
+export function isMatchEndingPoint(state: ScoringState, winner: 'player1' | 'player2', format?: string): boolean {
+  if (!state || state.isFinished || !state.sets) return false;
+  return (
+    isPlayerOnePointAway(state, winner, format) &&
+    isPlayerOneGameAwayFromWinningSet(state, winner, format) &&
+    isPlayerOneSetAwayFromWinningMatch(state, winner, format)
+  );
+}
+
 export function checkMatchPoint(state: ScoringState, format?: string): boolean {
   if (!state || state.isFinished || !state.sets) return false;
   for (const player of ['player1', 'player2'] as const) {

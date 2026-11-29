@@ -68,7 +68,7 @@ export function ClubMatchActionsCell({
             href={opensLiveView(m.state) ? `/matches/acompanhar/${m.id}` : `/match/${m.id}/report`}
             className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-telemetry-blue text-white text-xs sm:text-sm font-medium rounded-lg hover:opacity-90 transition-colors shadow-sm cursor-pointer"
           >
-            Ver Partida
+            {opensLiveView(m.state) ? 'Ver Partida' : 'Stats'}
           </Link>
         )}
         <Link

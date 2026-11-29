@@ -1,4 +1,5 @@
 import {
+  countDistinctClubMatches,
   filterByAnnotator,
   groupClubMatches,
   listAnnotators,
@@ -53,6 +54,33 @@ describe('groupClubMatches', () => {
 
   it('retorna grupo vazio sem partidas', () => {
     expect(groupClubMatches([])).toEqual([]);
+  });
+});
+
+describe('countDistinctClubMatches', () => {
+  it('retorna a quantidade correta de confrontos quando há templates com anotações derivadas', () => {
+    // 2 templates com 1 anotação derivada cada (4 itens no array matches) -> devem ser 2 confrontos
+    const matches = [
+      item({ id: 'tpl-1', isTemplate: true }),
+      item({ id: 'ann-1', sourceMatchId: 'tpl-1' }),
+      item({ id: 'tpl-2', isTemplate: true }),
+      item({ id: 'ann-2', sourceMatchId: 'tpl-2' }),
+    ];
+    expect(countDistinctClubMatches(matches)).toBe(2);
+  });
+
+  it('conta corretamente partidas privadas avulsas e templates', () => {
+    const matches = [
+      item({ id: 'tpl-1', isTemplate: true }),
+      item({ id: 'ann-1', sourceMatchId: 'tpl-1' }),
+      item({ id: 'priv-1' }),
+      item({ id: 'priv-2' }),
+    ];
+    expect(countDistinctClubMatches(matches)).toBe(3);
+  });
+
+  it('retorna 0 para lista vazia', () => {
+    expect(countDistinctClubMatches([])).toBe(0);
   });
 });
 

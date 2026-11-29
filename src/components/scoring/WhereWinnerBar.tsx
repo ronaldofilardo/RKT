@@ -1,6 +1,7 @@
 'use client';
 
 import type { HowPointEnded, WhereWinner } from './usePointAnnotationFlow';
+import type { DoublesFormation } from '@/core/scoring/types';
 
 interface WhereWinnerBarProps {
   onSelect: (option: WhereWinner) => void;
@@ -9,6 +10,7 @@ interface WhereWinnerBarProps {
   disabled?: boolean;
   howEnded?: HowPointEnded | null;
   isDoubles?: boolean;
+  doublesFormation?: DoublesFormation | null;
 }
 
 const DEFAULT_OPTIONS: Array<{ value: WhereWinner; label: string; disabledOption?: boolean }> = [
@@ -26,19 +28,24 @@ const ERROR_OPTIONS: Array<{ value: WhereWinner; label: string; disabledOption?:
   { value: 'passando', label: 'Passando o jogador da rede', disabledOption: false },
 ];
 
-export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded, isDoubles = false }: WhereWinnerBarProps) {
+export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded, isDoubles = false, doublesFormation }: WhereWinnerBarProps) {
   const isError = howEnded === 'ERRO_FORCADO' || howEnded === 'ERRO_NAO_FORCADO';
-  const options = isError
+  const isTwoAtNet = doublesFormation === '2_rede';
+  const baseOptions = isError
     ? ERROR_OPTIONS.map((opt) =>
       isDoubles && opt.value === 'devolvendo' ? { ...opt, disabledOption: false } : opt,
     )
     : DEFAULT_OPTIONS;
+  const options = baseOptions.map((opt) =>
+    isTwoAtNet && opt.value === 'devolvendo' ? { ...opt, disabledOption: true } : opt,
+  );
 
   return (
     <section
       aria-label={isDoubles ? 'Onde estava a dupla vencedora' : 'Onde estava o vencedor do ponto'}
-      className={`rounded-xl bg-telemetry-card border border-white/10 px-1.5 sm:px-3 py-1 sm:py-1.5 transition-all ${disabled ? 'opacity-40 pointer-events-none cursor-not-allowed select-none' : 'opacity-100 ring-1 ring-white/10'
+      className={`rounded-xl bg-telemetry-card border border-white/10 border-t-4 px-1.5 sm:px-3 py-1 sm:py-1.5 transition-all ${disabled ? 'opacity-40 pointer-events-none cursor-not-allowed select-none' : 'opacity-100 ring-1 ring-white/10'
         }`}
+      style={{ borderTopColor: 'rgb(var(--telemetry-volt))' }}
     >
       <h2 className="text-center text-[clamp(10.5px,1.4dvh,12.5px)] font-medium text-telemetry-text-muted mb-1">
         {isDoubles ? (

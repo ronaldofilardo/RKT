@@ -16,6 +16,7 @@ import { DashboardHeader } from './dashboard-header';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { BillingOverlayOrchestrator } from '@/components/billing/billing-overlay-orchestrator';
 import { requestAnnotateMatch } from './gestor-match-actions.logic';
+import { countDistinctClubMatches } from './group-club-matches.logic';
 import { useGestorDashboardData } from './use-gestor-dashboard-data';
 import { GestorDashboardModals } from './gestor-dashboard-modals';
 
@@ -31,6 +32,7 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
   const {
     coaches, athletes, matches, externalMatches, affiliates, requests, loading,
     fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchRequestsData,
+    removeMatchOptimistic,
   } = useGestorDashboardData();
 
   const [coachSelected, setCoachSelected] = useState<string[]>([]);
@@ -53,7 +55,7 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
       <BillingOverlayOrchestrator billing={me.billing ?? null} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <DashboardHeader me={me} />
-        <TabNav tab={tab} onTabChange={setTab} coachesCount={coaches.length} athletesCount={athletes.length} affiliatesCount={affiliates.length} matchesCount={matches.length + externalMatches.length} solicitacoesCount={requests.length} />
+        <TabNav tab={tab} onTabChange={setTab} coachesCount={coaches.length} athletesCount={athletes.length} affiliatesCount={affiliates.length} matchesCount={countDistinctClubMatches(matches) + externalMatches.length} solicitacoesCount={requests.length} />
         <div className="space-y-6">
           {tab === 'coaches' && <CoachesTable coaches={coaches} selectedIds={coachSelected} onSelectChange={(id, chk) => setCoachSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setCoachSelected(chk ? coaches.map((c) => c.user.id) : [])} onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onRefresh={fetchCoachesData} />}
           {tab === 'athletes' && <AthletesTable athletes={athletes} selectedIds={athleteSelected} onSelectChange={(id, chk) => setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setAthleteSelected(chk ? athletes.map((a) => a.player.id) : [])} onCreateAthlete={() => setNewAthleteOpen(true)} onRefresh={fetchAthletesData} />}
@@ -78,6 +80,7 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
           matchToEdit={matchToEdit} setMatchToEdit={setMatchToEdit}
           matchToDelete={matchToDelete} setMatchToDelete={setMatchToDelete}
           coaches={coaches} fetchCoachesData={fetchCoachesData} fetchAthletesData={fetchAthletesData} fetchMatchesData={fetchMatchesData}
+          onRemoveMatch={removeMatchOptimistic}
         />
       </div>
     </div>

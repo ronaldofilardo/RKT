@@ -85,11 +85,17 @@ export function useMatchPages(stateKey: string, router?: AppRouterInstance | nul
     }
   }, [stateKey, loadPage]);
 
+  const removeMatch = useCallback((id: string) => {
+    setPages((prev) => Object.fromEntries(Object.entries(prev).map(([k, p]) => [k, { ...p, matches: p.matches.filter((m) => m.id !== id) }])));
+    setSuspendedFromApi((prev) => prev.filter((m) => m.id !== id));
+  }, []);
+
   return {
     page: pages[stateKey] ?? EMPTY_MATCH_PAGE,
     suspendedFromApi,
     loadingMore,
     refresh,
     loadMore,
+    removeMatch,
   };
 }

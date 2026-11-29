@@ -5,10 +5,11 @@ interface DeleteMatchOptions {
   matchToDelete: DeletableMatch | null;
   fetchDashboardData: () => void;
   toast: (opts: { type: ToastType; message: string }) => void;
+  removeMatch?: (id: string) => void;
 }
 
 export function useDeleteMatch(options: DeleteMatchOptions) {
-  const { matchToDelete, fetchDashboardData, toast } = options;
+  const { matchToDelete, fetchDashboardData, toast, removeMatch } = options;
 
   const confirmDeleteMatch = async (type: "soft" | "hard", reason?: string) => {
     if (!matchToDelete) return;
@@ -31,6 +32,8 @@ export function useDeleteMatch(options: DeleteMatchOptions) {
       if (!res.ok) {
         throw new Error(result.error || "Erro ao excluir partida");
       }
+
+      removeMatch?.(matchToDelete.id);
 
       toast({
         type: "success",

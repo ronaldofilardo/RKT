@@ -8,6 +8,7 @@ import type { ScoringPageHandlers } from './useScoringPageEffects';
 import type { ScoringPageDerived } from './useScoringPageDerived';
 import { SessionActiveModals } from './scoring-session-active-modals';
 import { deriveGame2Selection } from './scoring-session-game2.logic';
+import { deriveDoublesSetStartSelection } from './scoring-session-doubles-set.logic';
 
 interface ScoringSessionModalsProps {
   state: ScoringPageState;
@@ -19,12 +20,36 @@ interface ScoringSessionModalsProps {
   onNavigateReport: () => void;
 }
 
-export function ScoringSessionModals({ state, handlers, derived, match, setSummaryModalState, onCloseSetSummary, onNavigateReport }: ScoringSessionModalsProps) {
+export function ScoringSessionModals({
+  state,
+  handlers,
+  derived,
+  match,
+  setSummaryModalState,
+  onCloseSetSummary,
+  onNavigateReport,
+}: ScoringSessionModalsProps) {
   const [isArrangementOpen, setIsArrangementOpen] = useState(false);
   const [isGame2ModalDismissed, setIsGame2ModalDismissed] = useState(false);
+  const [dismissedArrangementSets, setDismissedArrangementSets] = useState<Set<number>>(() => new Set());
 
   const { showGame2Modal, teamName: game2TeamName, player1: game2P1, player2: game2P2 } =
     deriveGame2Selection(match, derived, state.activeModal, isGame2ModalDismissed);
+
+  const { showArrangementModal, currentSetIndex } =
+    deriveDoublesSetStartSelection(match, derived, state.activeModal, setSummaryModalState.isOpen, dismissedArrangementSets);
+
+  const isArrangementModalVisible = isArrangementOpen || showArrangementModal;
+
+  const handleCloseArrangement = () => {
+    setIsArrangementOpen(false);
+    setDismissedArrangementSets((prev) => new Set(prev).add(currentSetIndex));
+  };
+
+  const handleConfirmArrangement = async (arr: any) => {
+    if (handlers.updateDoublesArrangement) await handlers.updateDoublesArrangement(arr);
+    handleCloseArrangement();
+  };
 
   return (
     <>
@@ -60,12 +85,13 @@ export function ScoringSessionModals({ state, handlers, derived, match, setSumma
 
       {match.matchType === 'DOUBLES' && match.player1Partner && match.player2Partner && (
         <DoublesArrangementModal
-          isOpen={isArrangementOpen} onClose={() => setIsArrangementOpen(false)}
-          onConfirm={async (arr) => { if (handlers.updateDoublesArrangement) await handlers.updateDoublesArrangement(arr); }}
+          isOpen={isArrangementModalVisible}
+          onClose={handleCloseArrangement}
+          onConfirm={handleConfirmArrangement}
           player1={match.player1} player1Partner={match.player1Partner}
           player2={match.player2} player2Partner={match.player2Partner}
           currentArrangement={derived.effectiveScoreState?.doubles}
-          currentSetIndex={derived.editScoreCompletedSets?.length ?? 1}
+          currentSetIndex={currentSetIndex}
         />
       )}
     </>
