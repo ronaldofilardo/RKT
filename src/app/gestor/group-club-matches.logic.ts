@@ -9,11 +9,6 @@ export interface ClubMatchGroup {
   matches: ClubMatchItem[];
 }
 
-export interface ClubAnnotatorOption {
-  id: string;
-  name: string;
-}
-
 function templateToSource(m: ClubMatchItem): NonNullable<ClubMatchItem['sourceMatch']> {
   return {
     id: m.id,
@@ -74,28 +69,4 @@ export function groupClubMatches(matches: readonly ClubMatchItem[]): ClubMatchGr
 
 export function countDistinctClubMatches(matches: readonly ClubMatchItem[]): number {
   return groupClubMatches(matches).reduce((acc, g) => (g.key === 'private' ? acc + g.matches.length : acc + 1), 0);
-}
-
-export function listAnnotators(matches: readonly ClubMatchItem[]): ClubAnnotatorOption[] {
-  const seen = new Map<string, string>();
-  for (const match of matches) {
-    if (match.isTemplate || match.isPublicTemplate || !match.createdByUserId) continue;
-    seen.set(match.createdByUserId, match.createdByUser?.name ?? 'Anotador');
-  }
-  return [...seen.entries()]
-    .map(([id, name]) => ({ id, name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-export function filterByAnnotator(
-  matches: readonly ClubMatchItem[],
-  annotatorUserId: string | null,
-  onlyDesignated = false,
-): ClubMatchItem[] {
-  return matches.filter((match) => {
-    if (match.isTemplate || match.isPublicTemplate) return !annotatorUserId && !onlyDesignated;
-    if (annotatorUserId && match.createdByUserId !== annotatorUserId) return false;
-    if (onlyDesignated && !match.isDesignatedAnnotator && !match.isOfficialClubAnnotation) return false;
-    return true;
-  });
 }

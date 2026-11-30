@@ -2,8 +2,7 @@
 
 import { HowPointEndedBar } from './HowPointEndedBar';
 import { WhereWinnerBar } from './WhereWinnerBar';
-import { ServeInlinePanel } from './ServeInlinePanel';
-import { DoublesFormationModal } from './DoublesFormationModal';
+import { ServeInlineRow, DoublesFormationRow } from './point-annotation-panels';
 import { PointAnnotationCancelRow } from './point-annotation-cancel-row';
 import type { DoublesFormation } from '@/core/scoring/types';
 import type { HowPointEnded, WhereWinner } from './usePointAnnotationFlow';
@@ -52,35 +51,17 @@ export function PointAnnotationBars({
       />
 
       {openServeAction && (
-        <div className="w-full px-[13px] animate-[fadeInSlideUp_0.2s_ease-out]">
-          <div className="grid grid-cols-5 gap-1.5 w-full">
-            <div className={`col-span-4 ${openServeAction === 'ace' ? 'col-start-1' : 'col-start-2'}`}>
-              <ServeInlinePanel
-                action={openServeAction}
-                step={hasFirstServeError ? 'second' : 'first'}
-                disabled={disabled}
-                onConfirm={onConfirmServe}
-                onCancel={onCancelServe}
-              />
-            </div>
-          </div>
-        </div>
+        <ServeInlineRow
+          action={openServeAction} step={hasFirstServeError ? 'second' : 'first'} disabled={disabled}
+          onConfirm={onConfirmServe} onCancel={onCancelServe}
+        />
       )}
 
       {isDoublesFormation && onSelectDoublesFormation && (
-        <div className="w-full px-2 sm:px-3 animate-[fadeInSlideUp_0.2s_ease-out]">
-          <div className="grid grid-cols-[0.65fr_1.35fr_1fr_1fr_1fr] landscape:max-[479px]:grid-cols-3 gap-1 sm:gap-1.5 w-full">
-            <div className="col-start-3 col-span-3 landscape:max-[479px]:col-span-3">
-              <DoublesFormationModal
-                isOpen={true}
-                selected={doublesFormation}
-                onSelect={onSelectDoublesFormation}
-                onCancel={onBack ?? onCancel}
-                whereWinner={whereWinner}
-              />
-            </div>
-          </div>
-        </div>
+        <DoublesFormationRow
+          doublesFormation={doublesFormation} whereWinner={whereWinner}
+          onSelect={onSelectDoublesFormation} onCancel={onBack ?? onCancel}
+        />
       )}
 
       {(!isDoubles || !isDoublesFormation) && (

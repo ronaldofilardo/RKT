@@ -1,18 +1,14 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import type { DoublesFormation } from '@/core/scoring/types';
 import type { usePointAnnotationFlow, WhereWinner } from '@/components/scoring/usePointAnnotationFlow';
 import type { ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
 import { useScoringServeCallbacks } from './use-scoring-serve-callbacks';
+import { useMatchPointConfirm } from './use-match-point-confirm';
 import { isMatchEndingPoint } from './scoring-point-checks.logic';
 
 type FlowControls = ReturnType<typeof usePointAnnotationFlow>;
-
-interface MatchPointConfirmState {
-  isOpen: boolean;
-  winnerSide: 'player1' | 'player2' | null;
-}
 
 export function useScoringAnnotationCallbacks(
   state: ScoringPageState,
@@ -27,10 +23,8 @@ export function useScoringAnnotationCallbacks(
   matchFormat?: string,
 ) {
   const { flow, setStep, setWhereWinner, setDoublesFormation, setWinner, reset } = flowControls;
-  const [matchPointConfirm, setMatchPointConfirm] = useState<MatchPointConfirmState>({
-    isOpen: false,
-    winnerSide: null,
-  });
+  const { matchPointConfirm, openMatchPointConfirm, closeMatchPointConfirm, confirmMatchPoint } =
+    useMatchPointConfirm({ state, setStep, setWinner });
 
   const cancelAnnotation = useCallback(() => {
     reset('player1');
@@ -66,23 +60,6 @@ export function useScoringAnnotationCallbacks(
     setWhereWinner(where);
     proceedAfterWhereWinner(where);
   }, [proceedAfterWhereWinner, setWhereWinner]);
-
-  const openMatchPointConfirm = useCallback((side: 'player1' | 'player2') => {
-    setMatchPointConfirm({ isOpen: true, winnerSide: side });
-  }, []);
-
-  const closeMatchPointConfirm = useCallback(() => {
-    setMatchPointConfirm({ isOpen: false, winnerSide: null });
-  }, []);
-
-  const confirmMatchPoint = useCallback(() => {
-    const side = matchPointConfirm.winnerSide;
-    if (!side) return;
-    setMatchPointConfirm({ isOpen: false, winnerSide: null });
-    setWinner(side);
-    setStep('details');
-    state.open('point-details', { winner: side });
-  }, [matchPointConfirm.winnerSide, setWinner, setStep, state]);
 
   const selectWinnerFromCard = useCallback((side: 'player1' | 'player2') => {
     if (disabled || flow.step !== 'select-winner') return;

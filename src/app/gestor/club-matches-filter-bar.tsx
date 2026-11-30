@@ -1,6 +1,6 @@
 'use client';
 
-import type { ClubAnnotatorOption } from './group-club-matches.logic';
+import type { ClubAnnotatorOption } from './club-matches-filter.logic';
 
 interface ClubMatchesFilterBarProps {
   annotators: ClubAnnotatorOption[];

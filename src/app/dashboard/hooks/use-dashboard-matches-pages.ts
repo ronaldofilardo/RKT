@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { logger } from '@/lib/logger';
-import { flushPendingAbandons } from '@/hooks/useSessionManager.pending-abandon';
 import type { DashboardMatchPayload } from '@/components/dashboard/MatchCard';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import { checkAuthAndGetToken, fetchMatchesEndpoint } from './use-dashboard-matches-fetch';
+import { loadInitialDashboardMatches } from './dashboard-matches-initial-load';
+import { fetchMatchesEndpoint } from './use-dashboard-matches-fetch';
 import { EMPTY_MATCH_PAGE, buildMatchesUrl, reducePage, type MatchPage } from './dashboard-matches-page.logic';
 
 type MatchPages = Record<string, MatchPage>;
@@ -41,25 +40,11 @@ export function useMatchPages(stateKey: string, router?: AppRouterInstance | nul
     loadedKeys.add(stateKey);
     const controller = new AbortController();
     abortRef.current = controller;
-    void (async () => {
-      // Guarda de sessão uma única vez, antes de qualquer busca.
-      const isAuthOk = await checkAuthAndGetToken(routerRef.current);
-      if (!isAuthOk) {
-        setPages((prev) => ({ ...prev, [stateKey]: { ...EMPTY_MATCH_PAGE, loaded: true } }));
-        return;
-      }
-      if (!authDoneRef.current) {
-        authDoneRef.current = true;
-        flushPendingAbandons().catch((e) => logger.warn('[fetchDashboardData] flushPendingAbandons falhou:', e));
-      }
-      await loadPage(stateKey, { controller });
-      if (controller.signal.aborted || suspendedDoneRef.current) return;
-      // Falha em suspended-sessions nunca apaga a lista principal.
-      suspendedDoneRef.current = true;
-      const suspended = await fetchMatchesEndpoint('/api/matches/suspended-sessions', routerRef.current, controller);
-      if (suspended.ok) setSuspendedFromApi(suspended.matches);
-      else if (!controller.signal.aborted) logger.warn('[fetchDashboardData] suspended-sessions falhou:', suspended.errorMessage);
-    })();
+    void loadInitialDashboardMatches({
+      stateKey, controller, getRouter: () => routerRef.current, authDoneRef, suspendedDoneRef, loadPage,
+      onPageMissing: (key) => setPages((prev) => ({ ...prev, [key]: { ...EMPTY_MATCH_PAGE, loaded: true } })),
+      onSuspendedLoaded: setSuspendedFromApi,
+    });
     return () => {
       controller.abort();
       if (!pagesRef.current[stateKey]?.loaded) loadedKeys.delete(stateKey);

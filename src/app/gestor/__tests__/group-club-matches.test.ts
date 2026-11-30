@@ -1,9 +1,5 @@
-import {
-  countDistinctClubMatches,
-  filterByAnnotator,
-  groupClubMatches,
-  listAnnotators,
-} from '../group-club-matches.logic';
+import { countDistinctClubMatches, groupClubMatches } from '../group-club-matches.logic';
+import { filterByAnnotator, listAnnotators } from '../club-matches-filter.logic';
 import type { ClubMatchItem } from '../types';
 
 const item = (over: Partial<ClubMatchItem>): ClubMatchItem => ({

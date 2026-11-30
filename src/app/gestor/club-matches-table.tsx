@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import type { ClubMatchItem } from './types';
 import { ExternalScheduledMatchesSection } from './external-scheduled-matches-section';
-import { filterByAnnotator, groupClubMatches, listAnnotators, countDistinctClubMatches } from './group-club-matches.logic';
+import { groupClubMatches, countDistinctClubMatches } from './group-club-matches.logic';
+import { filterByAnnotator, listAnnotators } from './club-matches-filter.logic';
 import { useFloatingSpectatorOptional } from '@/contexts/FloatingSpectatorContext';
 import { ClubMatchesSubTabs } from './club-matches-sub-tabs';
 import { ClubMatchesMyClubPanel } from './club-matches-my-club-panel';
