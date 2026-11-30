@@ -49,7 +49,7 @@ export function ClubMatchRow({
 
   return (
     <tr className="hover:bg-telemetry-elevated/40 transition-colors">
-      <td className="px-3 py-2 text-xs text-telemetry-text-muted whitespace-nowrap">
+      <td aria-label={`Partida em ${formattedDate}`} className="px-3 py-2 text-xs text-telemetry-text-muted whitespace-nowrap">
         <div className="flex flex-col gap-1 items-start">
           <div className="flex items-center gap-1.5">
             <span className="font-medium text-telemetry-text-primary">{formattedDate}</span>
