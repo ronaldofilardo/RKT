@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 export interface SetSummaryModalState {
   isOpen: boolean;
@@ -13,50 +13,23 @@ type ChromeState = {
 };
 
 /**
- * Abre o modal de resumo do set automaticamente quando um novo set é
- * completado (fora do fluxo de edição de placar e fora da carga inicial).
+ * Mantém a inibição do modal de Análise do Set durante o fluxo de edição de placar.
+ * A abertura ao final do set foi desativada (acesso somente manual pelo botão Análise do Set).
  */
 export function useSetSummaryAutoOpen(
   state: ChromeState,
-  completedSetsCount: number,
+  _completedSetsCount: number,
   setSetSummaryModalState: React.Dispatch<React.SetStateAction<SetSummaryModalState>>,
   isOpen: boolean,
 ): void {
-  const completedSetsCountRef = useRef<number>(completedSetsCount);
-  const isInitialLoadRef = useRef(true);
-
   useEffect(() => {
     const isEditScoreFlow =
       state.activeModal === 'edit-score' ||
       (typeof window !== 'undefined' &&
         new URLSearchParams(window.location.search).get('modal') === 'edit-score');
 
-    if (isEditScoreFlow) {
-      if (isOpen) {
-        setSetSummaryModalState((prev) => ({ ...prev, isOpen: false }));
-      }
-      return;
+    if (isEditScoreFlow && isOpen) {
+      setSetSummaryModalState((prev) => ({ ...prev, isOpen: false }));
     }
-
-    if (state.isLoading) {
-      return;
-    }
-
-    if (isInitialLoadRef.current) {
-      isInitialLoadRef.current = false;
-      completedSetsCountRef.current = completedSetsCount;
-      return;
-    }
-
-    if (completedSetsCount > completedSetsCountRef.current && completedSetsCount > 0) {
-      setSetSummaryModalState({ isOpen: true, setNumber: completedSetsCount });
-    }
-    completedSetsCountRef.current = completedSetsCount;
-  }, [
-    completedSetsCount,
-    state.isLoading,
-    state.activeModal,
-    isOpen,
-    setSetSummaryModalState,
-  ]);
+  }, [state.activeModal, isOpen, setSetSummaryModalState]);
 }

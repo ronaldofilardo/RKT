@@ -1,7 +1,6 @@
 'use client';
 
 import type { useRouter } from 'next/navigation';
-import { MatchHeader } from '@/components/scoring/MatchHeader';
 import { ScoringModals } from './ScoringModals';
 import { ScoringPageControls } from './scoring-page-controls';
 import { useServeInlineControls } from './use-serve-inline-controls';
@@ -36,7 +35,6 @@ export function ScoringPageLayout({
 }: ScoringPageLayoutProps) {
   const { fontScale } = state;
   const { abandonCurrentSession } = handlers;
-  const { isFinished } = derived;
 
   const serve = useServeInlineControls(state, handlers, derived);
   const annotation = useScoringAnnotationFlow(state, handlers, derived, {
@@ -58,11 +56,6 @@ export function ScoringPageLayout({
       <div className="flex-1 flex flex-col min-h-0 select-none touch-manipulation overscroll-none">
         <PortraitOnlyGuard>
         <SyncStatusBanner syncStatus={state.syncStatus} />
-
-        <MatchHeader
-          onClose={handleClose} onShare={handleShare}
-          onTimeline={chrome.openTimelineView} isFinished={isFinished} canShare={canShare}
-        />
 
         <HelpFloatButton />
 

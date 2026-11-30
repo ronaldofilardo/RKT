@@ -4,10 +4,8 @@ import type { SelectablePlayer } from './ServerSelectionModal';
 import type { DoublesSetup } from '@/schemas/contracts';
 import { useDoublesServerSelection } from './use-doubles-server-selection';
 import { DoublesModalFrame } from './doubles-modal-frame';
-import { DoublesServingSideSection } from './doubles-serving-side-section';
-import { DoublesServeOrderSection } from './doubles-serve-order-section';
-import { DoublesReceiveSideSection } from './doubles-receive-side-section';
 import { DoublesConfirmButton } from './doubles-confirm-button';
+import { DoublesInitialFormationBody } from '@/components/scoring/doubles-initial-formation-body';
 
 interface DoublesServerSelectionModalProps {
   isOpen: boolean;
@@ -21,14 +19,8 @@ interface DoublesServerSelectionModalProps {
 }
 
 export function DoublesServerSelectionModal({
-  isOpen,
-  selectedP1,
-  selectedP1Partner,
-  selectedP2,
-  selectedP2Partner,
-  startingMatch,
-  onConfirmDoublesSetup,
-  onClose,
+  isOpen, selectedP1, selectedP1Partner, selectedP2, selectedP2Partner,
+  startingMatch, onConfirmDoublesSetup, onClose,
 }: DoublesServerSelectionModalProps) {
   const {
     servingSide, setServingSide, activeFirstServerP1, activeFirstServerP2,
@@ -37,6 +29,10 @@ export function DoublesServerSelectionModal({
   } = useDoublesServerSelection({ selectedP1, selectedP1Partner, selectedP2, selectedP2Partner });
 
   if (!isOpen || !selectedP1 || !selectedP1Partner || !selectedP2 || !selectedP2Partner) return null;
+
+  const isP1Serving = servingSide === 'player1';
+  const activeServerId = isP1Serving ? activeFirstServerP1 : activeFirstServerP2;
+  const activeReceiverDeuceId = isP1Serving ? activeReceiveDeuceP2 : activeReceiveDeuceP1;
 
   const handleConfirm = () => {
     const { initialServerId, setup } = buildConfirmation();
@@ -47,37 +43,22 @@ export function DoublesServerSelectionModal({
     <DoublesModalFrame
       onClose={onClose}
       title="Formação Inicial de Duplas"
-      subtitle="Defina quem começa sacando e a posição dos recebedores no 1º set"
+      subtitle="Defina quem saca no primeiro game do início do set."
     >
-      <DoublesServingSideSection
-        servingSide={servingSide}
-        onServingSideChange={setServingSide}
-        selectedP1={selectedP1}
-        selectedP1Partner={selectedP1Partner}
-        selectedP2={selectedP2}
-        selectedP2Partner={selectedP2Partner}
-      />
-      <DoublesServeOrderSection
-        servingSide={servingSide}
-        activeFirstServerP1={activeFirstServerP1}
-        activeFirstServerP2={activeFirstServerP2}
-        onFirstServerP1={setFirstServerP1}
-        onFirstServerP2={setFirstServerP2}
-        selectedP1={selectedP1}
-        selectedP1Partner={selectedP1Partner}
-        selectedP2={selectedP2}
-        selectedP2Partner={selectedP2Partner}
-      />
-      <DoublesReceiveSideSection
-        activeReceiveDeuceP1={activeReceiveDeuceP1}
-        activeReceiveDeuceP2={activeReceiveDeuceP2}
-        onReceiveDeuceP1={setReceiveDeuceP1}
-        onReceiveDeuceP2={setReceiveDeuceP2}
-        selectedP1={selectedP1}
-        selectedP1Partner={selectedP1Partner}
-        selectedP2={selectedP2}
-        selectedP2Partner={selectedP2Partner}
-      />
+      <div className="mb-5">
+        <DoublesInitialFormationBody
+          servingSide={servingSide}
+          onServingSideChange={setServingSide}
+          p1={{ id: selectedP1.id || '', name: selectedP1.name }}
+          p1Partner={{ id: selectedP1Partner.id || '', name: selectedP1Partner.name }}
+          p2={{ id: selectedP2.id || '', name: selectedP2.name }}
+          p2Partner={{ id: selectedP2Partner.id || '', name: selectedP2Partner.name }}
+          activeServerId={activeServerId}
+          onSelectServer={isP1Serving ? setFirstServerP1 : setFirstServerP2}
+          activeReceiverDeuceId={activeReceiverDeuceId}
+          onSelectReceiverDeuce={isP1Serving ? setReceiveDeuceP2 : setReceiveDeuceP1}
+        />
+      </div>
       <DoublesConfirmButton startingMatch={startingMatch} onConfirm={handleConfirm} />
     </DoublesModalFrame>
   );

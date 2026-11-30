@@ -1,91 +1,94 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { abbreviatePlayerName } from './doubles-name-abbreviation.logic';
+
+interface PlayerOption {
+  id: string;
+  name: string;
+}
 
 interface Game2ServerSelectionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  servingSide: 'player1' | 'player2';
   teamName: string;
-  player1: { id: string; name: string };
-  player2: { id: string; name: string };
+  player1: PlayerOption;
+  player2: PlayerOption;
+  receiverPlayer1: PlayerOption;
+  receiverPlayer2: PlayerOption;
   currentServerId?: string | null;
-  onSelectServer: (serverId: string) => Promise<unknown> | void;
+  currentReceiverDeuceId?: string | null;
+  onConfirm: (serverId: string, receiverDeuceId: string) => Promise<unknown> | void;
 }
 
-const SERVER_BUTTON_BASE =
-  'py-3 px-4 rounded-xl text-xs font-bold text-left transition-all flex items-center justify-between';
-const SERVER_BUTTON_ACTIVE = 'bg-telemetry-volt text-black ring-2 ring-white/50 shadow-md shadow-telemetry-volt/20';
-const SERVER_BUTTON_IDLE = 'bg-telemetry-elevated text-white hover:bg-telemetry-volt/10';
-const CURRENT_SERVER_BADGE = 'text-[10px] px-1.5 py-0.5 rounded bg-black text-white font-black uppercase';
-
 export function Game2ServerSelectionModal({
-  isOpen,
-  onClose,
-  teamName,
-  player1,
-  player2,
-  currentServerId,
-  onSelectServer,
+  isOpen, onClose, servingSide, teamName, player1, player2,
+  receiverPlayer1, receiverPlayer2, currentServerId, currentReceiverDeuceId, onConfirm,
 }: Game2ServerSelectionModalProps) {
+  const [selectedServer, setSelectedServer] = useState(currentServerId || player1.id);
+  const [selectedReceiver, setSelectedReceiver] = useState(currentReceiverDeuceId || receiverPlayer1.id);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setSelectedServer(currentServerId || player1.id);
+    setSelectedReceiver(currentReceiverDeuceId || receiverPlayer1.id);
+  }, [currentServerId, currentReceiverDeuceId, player1.id, receiverPlayer1.id, isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSelect = async (serverId: string) => {
+  const handleConfirm = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
-      await onSelectServer(serverId);
+      await onConfirm(selectedServer, selectedReceiver);
       onClose();
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const pillCls = (active: boolean) =>
+    `py-2.5 px-3 rounded-xl border text-center text-sm font-bold ${active ? 'border-green-400 bg-green-600/15 text-green-400' : 'border-telemetry-blue-light/40 bg-telemetry-blue/10 text-telemetry-blue-light/80'}`;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-telemetry-card border border-white/10 rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4">
-        <div className="text-center space-y-1">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-telemetry-volt/20 text-xl mb-1">🎾</div>
-          <h3 className="text-base font-bold text-telemetry-text-primary">Game 2 — Quem vai sacar?</h3>
-          <p className="text-xs text-telemetry-text-muted">
-            Defina o 1º sacador de <strong className="text-telemetry-volt">{teamName}</strong> (Regra 14 ITF):
-          </p>
+    <div role="dialog" aria-modal="true" aria-labelledby="game2-server-title" className="fixed inset-0 z-[2100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div className="bg-telemetry-card border border-white/10 rounded-2xl p-5 max-w-md w-full shadow-2xl space-y-4">
+        <h3 id="game2-server-title" className="text-base font-bold text-telemetry-text-primary text-center">
+          Quem começa sacando o segundo game?
+        </h3>
+        <div className="grid grid-cols-2 gap-2.5" aria-label="Dupla sacadora definida pela regra ITF">
+          <div className={pillCls(servingSide === 'player1')}>Dupla 1</div>
+          <div className={pillCls(servingSide === 'player2')}>Dupla 2</div>
         </div>
-
-        <div className="flex flex-col gap-2 pt-1">
-          <button
-            type="button"
-            onClick={() => handleSelect(player1.id)}
-            disabled={isSubmitting}
-            className={`${SERVER_BUTTON_BASE} ${currentServerId === player1.id ? SERVER_BUTTON_ACTIVE : SERVER_BUTTON_IDLE}`}
-          >
-            <span>{abbreviatePlayerName(player1.name)}</span>
-            {currentServerId === player1.id && <span className={CURRENT_SERVER_BADGE}>Atual</span>}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleSelect(player2.id)}
-            disabled={isSubmitting}
-            className={`${SERVER_BUTTON_BASE} ${currentServerId === player2.id ? SERVER_BUTTON_ACTIVE : SERVER_BUTTON_IDLE}`}
-          >
-            <span>{abbreviatePlayerName(player2.name)}</span>
-            {currentServerId === player2.id && <span className={CURRENT_SERVER_BADGE}>Atual</span>}
-          </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="p-3 rounded-xl border border-green-500/30 bg-telemetry-elevated/40 space-y-2">
+            <span className="text-xs font-bold text-green-400 block">Quem começa sacando na {teamName}?</span>
+            <div className="flex flex-col gap-1.5">
+              {[player1, player2].map((pl) => (
+                <button key={pl.id} type="button" disabled={isSubmitting} onClick={() => setSelectedServer(pl.id)}
+                  className={`py-2 px-3 rounded-lg text-xs text-left transition-all ${selectedServer === pl.id ? 'bg-green-600 text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}>
+                  {abbreviatePlayerName(pl.name)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="p-3 rounded-xl border border-telemetry-blue-light/30 bg-telemetry-elevated/40 space-y-2">
+            <span className="text-xs font-bold text-telemetry-blue-light block">Quem começa recebendo no deuce?</span>
+            <div className="flex flex-col gap-1.5">
+              {[receiverPlayer1, receiverPlayer2].map((pl) => (
+                <button key={pl.id} type="button" disabled={isSubmitting} onClick={() => setSelectedReceiver(pl.id)}
+                  className={`py-2 px-3 rounded-lg text-xs text-left transition-all ${selectedReceiver === pl.id ? 'bg-telemetry-blue text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}>
+                  {abbreviatePlayerName(pl.name)}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-
-        <div className="pt-1 text-center">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="text-[11px] text-telemetry-text-muted hover:text-white transition-colors"
-          >
-            Manter sacador atual
-          </button>
-        </div>
+        <button type="button" onClick={handleConfirm} disabled={isSubmitting}
+          className="w-full py-2.5 rounded-xl bg-telemetry-blue hover:bg-telemetry-blue-light text-white text-sm font-bold transition-all disabled:opacity-50">
+          {isSubmitting ? 'Salvando...' : 'Confirmar'}
+        </button>
       </div>
     </div>
   );

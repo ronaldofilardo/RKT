@@ -130,4 +130,22 @@ describe('useScoringPageChrome - Inibição de Análise do Set ao Editar Placar'
     // Análise do Set deve fechar automaticamente para ir direto para a edição
     expect(result.current.setSummaryModalState.isOpen).toBe(false);
   });
+
+  it('NÃO deve abrir Análise do Set automaticamente ao finalizar um set durante o jogo', () => {
+    const state = createMockState({ isLoading: false, activeModal: null });
+    const handlers = createMockHandlers();
+    let derived = createMockDerived({ editScoreCompletedSets: [] });
+
+    const { result, rerender } = renderHook(
+      ({ s, d }) => useScoringPageChrome(s, handlers, d),
+      { initialProps: { s: state, d: derived } }
+    );
+
+    derived = createMockDerived({
+      editScoreCompletedSets: [{ games: { player1: 6, player2: 4 }, winner: 'player1' }],
+    });
+    rerender({ s: state, d: derived });
+
+    expect(result.current.setSummaryModalState.isOpen).toBe(false);
+  });
 });

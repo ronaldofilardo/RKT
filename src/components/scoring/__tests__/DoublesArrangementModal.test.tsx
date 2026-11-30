@@ -57,37 +57,37 @@ describe('DoublesArrangementModal', () => {
       />
     );
 
-    expect(screen.getByText(/Formação das Duplas \(Set 2\)/)).toBeInTheDocument();
-    expect(screen.getByText('Silva / Santos')).toBeInTheDocument();
-    expect(screen.getByText('Oliveira / Costa')).toBeInTheDocument();
+    expect(screen.getByText('Formação Inicial de Duplas')).toBeInTheDocument();
+    expect(screen.getByText(/Silva & Santos/)).toBeInTheDocument();
+    expect(screen.getByText(/Oliveira & Costa/)).toBeInTheDocument();
 
     // Seleciona Santos como primeiro sacador da Dupla 1
-    const p1PartnerServerBtn = screen.getByText('🎾 Santos');
-    fireEvent.click(p1PartnerServerBtn);
+    fireEvent.click(screen.getByText('1º: Santos'));
 
-    // Seleciona Costa como primeiro sacador da Dupla 2
-    const p2PartnerServerBtn = screen.getByText('🎾 Costa');
-    fireEvent.click(p2PartnerServerBtn);
+    // Seleciona Costa como recebedor no Deuce da Dupla 2
+    fireEvent.click(screen.getByText('Deuce: Costa'));
 
     // Clica em confirmar
-    const confirmBtn = screen.getByText('Confirmar Formação');
-    fireEvent.click(confirmBtn);
+    fireEvent.click(screen.getByText('Confirmar Formação'));
 
     await waitFor(() => {
       expect(onConfirmMock).toHaveBeenCalledTimes(1);
     });
 
-    expect(onConfirmMock).toHaveBeenCalledWith({
-      serveOrder: {
-        player1: ['p1p', 'p1'],
-        player2: ['p2p', 'p2'],
+    expect(onConfirmMock).toHaveBeenCalledWith(
+      {
+        serveOrder: {
+          player1: ['p1p', 'p1'],
+          player2: ['p2', 'p2p'],
+        },
+        serveIndex: { player1: 0, player2: 0 },
+        receiveDeuce: {
+          player1: 'p1',
+          player2: 'p2p',
+        },
       },
-      serveIndex: { player1: 0, player2: 0 },
-      receiveDeuce: {
-        player1: 'p1',
-        player2: 'p2',
-      },
-    });
+      'p1p',
+    );
     expect(onCloseMock).toHaveBeenCalledTimes(1);
   });
 

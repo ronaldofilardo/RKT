@@ -3,6 +3,7 @@
 import { ScoreboardCard } from './ScoreboardCard';
 import { LiveCountersBar, hasAnyLiveCounters } from './LiveCountersBar';
 import { ScoringHeaderMeta } from './scoring-header-meta';
+import { BrandLogo } from '@/components/ui/brand-logo';
 import type { ScoringState } from '@/core/scoring/types';
 import type { LiveMatchCounters } from '@/core/scoring/live-tactical-insights';
 
@@ -42,16 +43,23 @@ export function ScoringHeader({
 
   return (
     <div className="flex flex-col gap-1 items-stretch flex-shrink-0 w-full">
-      <ScoreboardCard
-        player1={match.player1}
-        player2={match.player2}
-        player1Partner={match.player1Partner ?? undefined}
-        player2Partner={match.player2Partner ?? undefined}
-        scoreState={effectiveScoreState}
-        isSuspended={isSuspended}
-        format={match.format}
-        className="w-full"
-      />
+      <div className="flex items-stretch gap-2 w-full">
+        <div className="flex-shrink-0 flex items-center justify-center rounded-xl bg-telemetry-card/90 border border-white/10 px-1.5 py-1 shadow-md">
+          <BrandLogo size="md" className="h-14 w-auto" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <ScoreboardCard
+            player1={match.player1}
+            player2={match.player2}
+            player1Partner={match.player1Partner ?? undefined}
+            player2Partner={match.player2Partner ?? undefined}
+            scoreState={effectiveScoreState}
+            isSuspended={isSuspended}
+            format={match.format}
+            className="w-full h-full"
+          />
+        </div>
+      </div>
 
       {showLiveCounters && (
         <LiveCountersBar

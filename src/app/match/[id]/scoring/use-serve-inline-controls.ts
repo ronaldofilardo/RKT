@@ -37,26 +37,23 @@ export function useServeInlineControls(
     if (disabled) return;
     if (openAction === action) return close();
     
-    // S2: Sempre define openAction para dar feedback visual (highlight)
-    // O useEffect com resetKey fechará automaticamente após o ponto ser registrado
-    setOpenAction(action);
-    
     if (action === 'ace') {
       if (aceDetails) {
-        // Com detalhes do Ace: limpa erro de saque pendente APENAS se estava em erro (out/net)
         if (openRef.current === 'out' || openRef.current === 'net') {
           dismissServeErrorDetails();
         }
+        setOpenAction('ace');
         return;
       }
-      // Sem detalhes do Ace: registra direto
+      close();
       return handlers.recordAceDirectly();
     }
-    
+
     if (!dfDetails) {
-      // Mesmo sem detalhes de DF, registra o erro e o useEffect fechará o painel
+      close();
       handlers.recordDirectServeError(action, step);
     } else {
+      setOpenAction(action);
       startServeErrorDetails(action, step);
     }
   };
