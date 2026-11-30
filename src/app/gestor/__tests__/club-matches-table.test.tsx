@@ -31,9 +31,9 @@ describe('ClubMatchesTable — Ver Partida', () => {
       ],
     };
     render(<ClubMatchesTable matches={[match('m0', 'FINISHED', 'BEST_OF_3_NO_AD', score)]} />);
-    expect(screen.getByText('Placar')).toBeInTheDocument();
-    expect(screen.getByText('M3 No-Ad')).toHaveAttribute('title', 'Melhor de 3 sets "no ad"');
-    expect(screen.getByText('6/4 7/6(3)')).toBeInTheDocument();
+    expect(screen.getByText('Anotadores / Status')).toBeInTheDocument();
+    expect(screen.getByText('· M3 No-Ad')).toHaveAttribute('title', 'Melhor de 3 sets "no ad"');
+    expect(screen.getByText('[6/4 7/6(3)]')).toBeInTheDocument();
   });
 
   it('em andamento: abre o popup de acompanhamento (sem navegar)', () => {
@@ -120,7 +120,27 @@ describe('ClubMatchesTable — Ver Partida', () => {
       ],
     };
     render(<ClubMatchesTable matches={[m]} />);
-    expect(screen.getByText('Treinador Roberto, Treinadora Maria')).toBeInTheDocument();
+    expect(screen.getByText('Treinador Roberto')).toBeInTheDocument();
+    expect(screen.getByText('Treinadora Maria')).toBeInTheDocument();
+  });
+
+  it('ordena partidas por data agendada ao clicar na coluna Data e exibe "Sem data" quando null', () => {
+    const mOlder = { ...match('m-old', 'SCHEDULED'), scheduledAt: '2026-11-10T10:00:00Z', player1: { id: 'p1', name: 'Primeiro' } };
+    const mNewer = { ...match('m-new', 'SCHEDULED'), scheduledAt: '2026-12-10T10:00:00Z', player1: { id: 'p3', name: 'Segundo' } };
+    const mNoDate = { ...match('m-nodate', 'SCHEDULED'), scheduledAt: null, player1: { id: 'p4', name: 'SemAgenda' } };
+
+    render(<ClubMatchesTable matches={[mNewer, mNoDate, mOlder]} />);
+    expect(screen.getByText('Sem data')).toBeInTheDocument();
+
+    const rowsAsc = screen.getAllByRole('row');
+    expect(rowsAsc[1]).toHaveTextContent('Primeiro');
+    expect(rowsAsc[2]).toHaveTextContent('Segundo');
+    expect(rowsAsc[3]).toHaveTextContent('SemAgenda');
+
+    fireEvent.click(screen.getByLabelText('Ordenar por data'));
+    const rowsDesc = screen.getAllByRole('row');
+    expect(rowsDesc[1]).toHaveTextContent('Segundo');
+    expect(rowsDesc[2]).toHaveTextContent('Primeiro');
   });
 
   it('exibe botão de exclusão apenas para gestor', () => {
@@ -141,6 +161,26 @@ describe('ClubMatchesTable — Ver Partida', () => {
     );
     // Gestor pode excluir qualquer partida do clube
     expect(screen.getByTitle('Excluir partida')).toBeInTheDocument();
+  });
+
+  it('exibe botão Indicar/Alterar para gestor mesmo em partida em andamento ou derivada', () => {
+    const onAssign = jest.fn();
+    const inProgressDerived = {
+      ...match('m-derived', 'IN_PROGRESS'),
+      sourceMatchId: 'tpl-1',
+    };
+    render(
+      <ClubMatchesTable
+        matches={[inProgressDerived]}
+        currentUserId="gestor-1"
+        currentUserRole="GESTOR"
+        onAssignCoach={onAssign}
+      />
+    );
+    const assignBtn = screen.getByRole('button', { name: 'Indicar' });
+    expect(assignBtn).toBeInTheDocument();
+    fireEvent.click(assignBtn);
+    expect(onAssign).toHaveBeenCalledWith(inProgressDerived);
   });
 
   it('exibe botão Anotar e aciona onAnnotateMatch', () => {
@@ -180,9 +220,9 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(screen.getByText('Valentina Moletta')).toBeInTheDocument();
     expect(screen.getByText('Julia Santos')).toBeInTheDocument();
 
-    // Clubes/afiliações de cada atleta
-    expect(screen.getAllByText('Eco Tênis Clube').length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByText('Clube Curitibano')).toBeInTheDocument();
+    // Clubes/afiliações de cada atleta (indicadores com aria-label)
+    expect(screen.getAllByLabelText('Eco Tênis Clube').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByLabelText('Clube Curitibano')).toBeInTheDocument();
 
     // Abertura com título composto de duplas
     fireEvent.click(screen.getByRole('button', { name: 'Ver Partida' }));
@@ -249,7 +289,6 @@ describe('ClubMatchesTable — Ver Partida', () => {
 
     const btn = screen.getByRole('button', { name: /Editar informações da partida/i });
     expect(btn).toBeInTheDocument();
-    expect(btn).toHaveTextContent('Info.');
 
     fireEvent.click(btn);
     expect(onEditMatchInfo).toHaveBeenCalledTimes(1);

@@ -45,7 +45,7 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
         
         <div className="flex items-center justify-between p-3 rounded-xl bg-telemetry-elevated/20 border border-telemetry-border/20">
           <div>
-            <a href="/termos/responsavel#autorizacao-1-dados" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-telemetry-text-primary hover:underline">Dados Esportivos e Equipe do CT ↗</a>
+            <a href="/termos/responsavel#autorizacao-1-dados" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-telemetry-text-primary hover:underline">Dados Esportivos e Equipe da Academia ↗</a>
             <p className="text-[11px] text-telemetry-text-muted">Permite registro de partidas pelo gestor e treinador anotador.</p>
           </div>
           <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-md">Ativo (Obrigatório)</span>

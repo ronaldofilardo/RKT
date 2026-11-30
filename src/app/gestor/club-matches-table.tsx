@@ -25,7 +25,7 @@ interface ClubMatchesTableProps {
   onEditMatchInfo?: (match: ClubMatchItem) => void;
 }
 
-const HEAD_CELLS = ['Data', 'Confronto', 'Placar', 'Formato', 'Anotador / Criador', 'Status', 'Ações'];
+const HEAD_CELLS = ['Data', 'Confronto', 'Anotadores / Status', 'Ações'];
 
 export function ClubMatchesTable({
   matches, externalMatches = [], loading, currentUserId, currentUserRole, onCreateMatch,

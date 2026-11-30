@@ -12,7 +12,7 @@ export interface ClubMatchGroup {
 function templateToSource(m: ClubMatchItem): NonNullable<ClubMatchItem['sourceMatch']> {
   return {
     id: m.id,
-    scheduledAt: null,
+    scheduledAt: m.scheduledAt ?? null,
     format: m.format,
     eventScope: m.eventScope,
     matchType: m.matchType,
@@ -26,7 +26,7 @@ function templateToSource(m: ClubMatchItem): NonNullable<ClubMatchItem['sourceMa
   };
 }
 
-/** Agrupa todas as anotações derivadas por cartaz/partida-mãe; avulsas ficam no grupo final. */
+/** Agrupa todas as anotações derivadas por cartaz/partida-mãe; avulsas ficam em linha própria. */
 export function groupClubMatches(matches: readonly ClubMatchItem[]): ClubMatchGroup[] {
   const templates = new Map<string, ClubMatchItem>();
   const annotations: ClubMatchItem[] = [];
@@ -46,7 +46,7 @@ export function groupClubMatches(matches: readonly ClubMatchItem[]): ClubMatchGr
   }
 
   for (const match of annotations) {
-    const key = match.sourceMatchId ?? 'private';
+    const key = match.sourceMatchId ?? match.id;
     const existing = byTemplate.get(key);
     if (existing) {
       existing.matches.push(match);
@@ -60,13 +60,9 @@ export function groupClubMatches(matches: readonly ClubMatchItem[]): ClubMatchGr
     });
   }
 
-  return [...byTemplate.values()].sort((a, b) => {
-    if (a.key === 'private') return 1;
-    if (b.key === 'private') return -1;
-    return 0;
-  });
+  return [...byTemplate.values()];
 }
 
 export function countDistinctClubMatches(matches: readonly ClubMatchItem[]): number {
-  return groupClubMatches(matches).reduce((acc, g) => (g.key === 'private' ? acc + g.matches.length : acc + 1), 0);
+  return groupClubMatches(matches).length;
 }

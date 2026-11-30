@@ -27,7 +27,7 @@ export function ConviteMinorCard({ minorName, trainingCenterName }: ConviteMinor
       </div>
 
       <p className="text-[11px] text-telemetry-text-muted leading-relaxed">
-        Você está autorizando o atleta menor <strong className="text-telemetry-text-primary">{minorName}</strong> no Centro de Treinamento <strong className="text-telemetry-text-primary">{trainingCenterName}</strong>. Suas autorizações regem o tratamento de dados esportivos, acompanhamento e estatísticas sob o ECA Digital (Lei 15.211/2025) e LGPD.
+        Você está autorizando o atleta menor <strong className="text-telemetry-text-primary">{minorName}</strong> na Academia <strong className="text-telemetry-text-primary">{trainingCenterName}</strong>. Suas autorizações regem o tratamento de dados esportivos, acompanhamento e estatísticas sob o ECA Digital (Lei 15.211/2025) e LGPD.
       </p>
     </div>
   );

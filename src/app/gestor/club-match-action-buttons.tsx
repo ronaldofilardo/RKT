@@ -21,11 +21,11 @@ export function ClubMatchActionButtons({
 }: ClubMatchActionButtonsProps) {
   return (
     <Fragment>
-      {onAssign && !m.sourceMatchId && (
+      {onAssign && (isManager || !m.sourceMatchId) && (
         <button
           type="button" onClick={() => onAssign(m)}
           title={hasDesignated ? 'Alterar treinadores designados' : 'Designar treinadores'}
-          className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary text-xs sm:text-sm font-medium rounded-lg hover:bg-white/10 transition-colors shadow-sm cursor-pointer"
+          className="inline-flex items-center px-2 py-1 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary text-xs font-medium rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
         >
           {hasDesignated ? 'Alterar' : 'Indicar'}
         </button>
@@ -33,7 +33,7 @@ export function ClubMatchActionButtons({
       {onAnnotate && isCreator && (
         <button
           type="button" onClick={() => onAnnotate(m)} title={m.state === 'IN_PROGRESS' ? 'Continuar anotação' : 'Anotar partida'}
-          className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-telemetry-volt/20 border border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/30 text-xs sm:text-sm font-semibold rounded-lg transition-colors shadow-sm cursor-pointer"
+          className="inline-flex items-center px-2 py-1 bg-telemetry-volt/20 border border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/30 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
         >
           {m.state === 'IN_PROGRESS' ? 'Continuar' : 'Anotar'}
         </button>
@@ -41,18 +41,18 @@ export function ClubMatchActionButtons({
       {onEditInfo && (
         <button
           type="button" onClick={() => onEditInfo(m)} title="Editar informações da partida" aria-label="Editar informações da partida"
-          className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary text-xs sm:text-sm font-medium rounded-lg hover:bg-white/10 transition-colors shadow-sm cursor-pointer"
+          className="inline-flex items-center justify-center px-2 py-1 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary text-xs rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
         >
-          <span>Info.</span>
+          ✏️
         </button>
       )}
       {/* G1b: Gestor pode excluir qualquer partida do clube; Treinador pode solicitar exclusão */}
       {isManager && onDelete && (
         <button
           type="button" onClick={() => onDelete(m)} title="Excluir partida" aria-label="Excluir partida"
-          className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-xs sm:text-sm font-medium rounded-lg hover:bg-telemetry-alert/20 transition-colors shadow-sm cursor-pointer"
+          className="inline-flex items-center justify-center px-2 py-1 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-xs rounded-lg hover:bg-telemetry-alert/20 transition-colors cursor-pointer"
         >
-          Excluir
+          🗑️
         </button>
       )}
       {!isManager && isCreator && onOpenDeleteRequest && (

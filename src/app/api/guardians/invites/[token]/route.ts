@@ -38,7 +38,7 @@ export async function GET(
   return NextResponse.json({
     ok: true,
     minorName: invite.player.name,
-    trainingCenterName: invite.ct?.name ?? 'Centro de Treinamento',
+    trainingCenterName: invite.ct?.name ?? 'Academia',
     preGuardianName: invite.preGuardianName ?? null,
     hasPreRegisteredCpf: Boolean(invite.preGuardianCpf),
     preGuardianCpfMasked,

@@ -36,7 +36,7 @@ export function MyClubSelector({ ctId, setCtId, availableCts, isParticular = fal
       </select>
       <p className="text-xs text-telemetry-text-muted">
         Marque <span className="text-telemetry-text-primary">“{ownerLabel}”</span> nos jogadores que
-        pertencem ao seu CT. <span className="text-telemetry-text-primary">“{otherLabel}”</span> fica
+        pertencem à sua Academia. <span className="text-telemetry-text-primary">“{otherLabel}”</span> fica
         sem vínculo (adversários).
       </p>
     </section>

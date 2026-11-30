@@ -75,7 +75,7 @@ describe('DashboardPage — empty state contextual', () => {
     mockFetchForArea('GESTOR');
     render(<DashboardPage />);
 
-    expect(await screen.findByText('Seu Centro de Treinamento está pronto')).toBeInTheDocument();
+    expect(await screen.findByText('Sua Academia está pronta')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Cadastrar Treinadores/ })).toHaveAttribute(
       'href',
       '/clube/gestor?tab=coaches',

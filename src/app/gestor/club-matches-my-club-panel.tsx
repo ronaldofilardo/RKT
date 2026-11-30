@@ -6,7 +6,7 @@ import type { ClubMatchGroup } from './group-club-matches.logic';
 import type { ClubAnnotatorOption } from './club-matches-filter.logic';
 import { ClubMatchesFilterBar } from './club-matches-filter-bar';
 import { ClubMatchesGroupsTable } from './club-matches-groups-table';
-import { sortMatches, type SortDirection } from './club-matches-sort.logic';
+import { sortGroupsByDate, sortMatches, type SortDirection } from './club-matches-sort.logic';
 
 interface MyClubPanelProps {
   groups: ClubMatchGroup[];
@@ -35,7 +35,8 @@ export function ClubMatchesMyClubPanel({
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   const sortedGroups = useMemo(() => {
-    return groups.map((group) => ({ ...group, matches: sortMatches(group.matches, sortDirection) }));
+    const withSortedMatches = groups.map((group) => ({ ...group, matches: sortMatches(group.matches, sortDirection) }));
+    return sortGroupsByDate(withSortedMatches, sortDirection);
   }, [groups, sortDirection]);
 
   const toggleSortDirection = () => setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));

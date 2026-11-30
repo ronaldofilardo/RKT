@@ -35,7 +35,7 @@ export const DASHBOARD_EMPTY_STATES: Record<DashboardEmptyProfile, DashboardEmpt
   },
   MANAGER: {
     icon: '🏛️',
-    title: 'Seu Centro de Treinamento está pronto',
+    title: 'Sua Academia está pronta',
     description: 'Seu clube já está ativo. Comece estruturando sua comissão técnica e seus jogadores.',
     primaryCta: { label: '+ Cadastrar Treinadores', href: '/gestor?tab=coaches' },
     secondaryCta: { label: '+ Cadastrar Atletas', href: '/gestor?tab=athletes' },

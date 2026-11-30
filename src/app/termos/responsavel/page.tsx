@@ -39,7 +39,7 @@ export default function TermosResponsavelPage() {
             ← Ver Termos Gerais de Uso
           </Link>
           <span className="text-[11px] text-telemetry-text-muted">
-            RKT Platform · Controladoria Conjunta com Centro de Treinamento
+            RKT Platform · Controladoria Conjunta com Academia
           </span>
         </footer>
       </div>

@@ -53,7 +53,7 @@ export const BILLING_PLANS: PlanDefinition[] = [
   },
   {
     id: 'CT_PERFORMANCE',
-    name: 'CT Performance',
+    name: 'Academia Performance',
     target: 'GESTOR_CT',
     monthlyPrice: 299.99,
     yearlyPrice: 2999.99,
@@ -62,16 +62,16 @@ export const BILLING_PLANS: PlanDefinition[] = [
     quotaMatches: null,
     extraAthletePrice: 5.9,
     extraCoachPrice: 49.9,
-    tooltip: 'Até 5 treinadores + até 25 atletas ativos. Painel administrativo e relatórios do CT.',
+    tooltip: 'Até 5 treinadores + até 25 atletas ativos. Painel administrativo e relatórios da Academia.',
     features: [
       { title: 'Até 5 treinadores + 25 atletas', included: true },
-      { title: 'Painel administrativo do CT', included: true },
+      { title: 'Painel administrativo da Academia', included: true },
       { title: 'Treinador extra: +R$ 49,90 | Atleta extra: +R$ 5,90', included: true },
     ],
   },
   {
     id: 'CT_FULL',
-    name: 'CT Full',
+    name: 'Academia Full',
     target: 'GESTOR_CT',
     monthlyPrice: 499.99,
     yearlyPrice: 4999.99,

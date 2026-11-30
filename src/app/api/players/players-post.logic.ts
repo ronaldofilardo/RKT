@@ -52,13 +52,13 @@ export async function createPlayerFromPost(
     if (shouldLink) {
       if (myClub && cts.length === 0 && !isAvulsoCoach) {
         return NextResponse.json(
-          { error: 'FORBIDDEN', message: 'Ator sem CT vinculado para modo "Meu clube"' },
+          { error: 'FORBIDDEN', message: 'Ator sem Academia vinculada para modo "Meu clube"' },
           { status: 403 },
         );
       }
       if (cts.length > 1 && !ctId) {
         return NextResponse.json(
-          { error: 'VALIDATION_ERROR', message: 'CT obrigatorio quando o ator tem mais de um CT vinculado' },
+          { error: 'VALIDATION_ERROR', message: 'Academia obrigatória quando o ator tem mais de uma Academia vinculada' },
           { status: 400 },
         );
       }

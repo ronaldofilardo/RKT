@@ -26,7 +26,7 @@ describe('groupClubMatches', () => {
 
     const groups = groupClubMatches(matches);
 
-    expect(groups.map((g) => g.key)).toEqual(['tpl-1', 'private']);
+    expect(groups.map((g) => g.key)).toEqual(['tpl-1', 'priv-1']);
     expect(groups[0].matches.map((m) => m.id)).toEqual(['d1', 'd2']);
     expect(groups[0].source?.id).toBe('tpl-1');
     expect(groups[1].matches.map((m) => m.id)).toEqual(['priv-1']);

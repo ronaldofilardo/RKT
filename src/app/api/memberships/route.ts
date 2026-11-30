@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
       const action = isPlatformKind ? 'platform:memberships:manage' : 'ct:members:manage';
       const decision = can(actor, action, resource);
       if (!decision.allow) {
-        return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para este tipo ou CT' }, { status: 403 });
+        return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para este tipo ou Academia' }, { status: 403 });
       }
 
       const m = await prisma.membership.create({

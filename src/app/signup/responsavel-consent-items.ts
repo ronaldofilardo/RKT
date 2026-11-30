@@ -10,7 +10,7 @@ export interface ConsentTriadItem {
 export const CONSENT_TRIAD_ITEMS: ConsentTriadItem[] = [
   {
     purpose: 'DATA',
-    badge: 'DATA (Obrigatória — Dados e Equipe do CT)',
+    badge: 'DATA (Obrigatória — Dados e Equipe da Academia)',
     desc: 'Partidas e perfil visíveis ao gestor e treinador anotador.',
     href: '/termos/responsavel#autorizacao-1-dados',
   },

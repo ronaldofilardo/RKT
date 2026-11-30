@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
           (m) => m.kind === 'GESTOR' && m.ctId === parsed.data.ctId && m.status === 'ACTIVE'
         );
         if (!isPlatformAdmin && !isCtGestor) {
-          return NextResponse.json({ error: 'FORBIDDEN', message: 'Apenas gestor do CT ou admin pode convidar novo gestor' }, { status: 403 });
+          return NextResponse.json({ error: 'FORBIDDEN', message: 'Apenas gestor da Academia ou admin pode convidar novo gestor' }, { status: 403 });
         }
       }
 

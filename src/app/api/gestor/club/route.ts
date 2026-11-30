@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
           legalRepCpf: true, legalRepEmail: true, legalRepPhone: true, status: true,
         },
       });
-      if (!ct) return NextResponse.json({ error: 'NOT_FOUND', message: 'CT não encontrado' }, { status: 404 });
+      if (!ct) return NextResponse.json({ error: 'NOT_FOUND', message: 'Academia não encontrada' }, { status: 404 });
       return NextResponse.json({ data: ct }, { status: 200 });
     } catch (error) {
       logger.error('[GESTOR CLUB GET]', error);

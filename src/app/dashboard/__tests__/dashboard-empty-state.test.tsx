@@ -74,7 +74,7 @@ describe('DashboardEmptyState', () => {
   it('aponta os CTAs do gestor para as abas de treinadores e atletas', () => {
     render(<DashboardEmptyState activeArea="GESTOR" />);
 
-    expect(screen.getByText('Seu Centro de Treinamento está pronto')).toBeInTheDocument();
+    expect(screen.getByText('Sua Academia está pronta')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Cadastrar Treinadores/ })).toHaveAttribute(
       'href',
       '/clube/gestor?tab=coaches',

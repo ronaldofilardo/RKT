@@ -40,7 +40,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       trainingCenters: playerCts.map((pct) => ({
         id: pct.id,
         ctId: pct.ctId,
-        name: pct.ct?.name ?? 'Centro de Treinamento',
+        name: pct.ct?.name ?? 'Academia',
         status: pct.status,
         since: pct.since.toISOString(),
         endedAt: pct.endedAt?.toISOString() ?? null,

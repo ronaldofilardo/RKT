@@ -53,7 +53,7 @@ export function ClubsSection() {
 
   return (
     <div className="p-0 sm:p-6 space-y-6">
-      <h2 className="text-lg font-semibold text-telemetry-text-primary">Clubes & CTs</h2>
+      <h2 className="text-lg font-semibold text-telemetry-text-primary">Clubes &amp; Academias</h2>
       <ClubsTable clubs={clubs} onStatusChange={handleStatusChange} />
     </div>
   );

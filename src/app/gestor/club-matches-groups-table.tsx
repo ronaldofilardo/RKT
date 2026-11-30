@@ -2,7 +2,6 @@ import type { ClubMatchItem } from './types';
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import type { SortDirection } from './club-matches-sort.logic';
 import { ClubMatchRow } from './club-match-row';
-import { ClubMatchGroupHeader } from './club-match-group-header';
 
 interface ClubMatchesGroupsTableProps {
   groups: ClubMatchGroup[];
@@ -19,7 +18,7 @@ interface ClubMatchesGroupsTableProps {
   onEditMatchInfo?: (match: ClubMatchItem) => void;
 }
 
-/** Cabeçalho ordenável por data e linhas de cada grupo de partidas do clube. */
+/** Cabeçalho ordenável por data e linhas consolidadas (1 linha por partida). */
 export function ClubMatchesGroupsTable({
   groups, headCells, sortDirection, currentUserId, currentUserRole, floating,
   onSortToggle, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
@@ -33,10 +32,9 @@ export function ClubMatchesGroupsTable({
               return (
                 <th
                   key={cell}
-                  className="px-3 py-4 text-sm font-medium text-telemetry-text-primary cursor-pointer select-none hover:text-telemetry-volt transition-colors"
+                  className="px-3 py-3.5 text-sm font-medium text-telemetry-text-primary cursor-pointer select-none hover:text-telemetry-volt transition-colors"
                   onClick={onSortToggle}
                   aria-label="Ordenar por data"
-                  style={{ userSelect: 'none' }}
                 >
                   <div className="flex items-center gap-1.5">
                     <span>Data</span>
@@ -47,27 +45,26 @@ export function ClubMatchesGroupsTable({
                 </th>
               );
             }
-            return <th key={cell} className="px-3 py-4 text-sm font-medium text-telemetry-text-primary">{cell}</th>;
+            return <th key={cell} className="px-3 py-3.5 text-sm font-medium text-telemetry-text-primary">{cell}</th>;
           })}
         </tr>
       </thead>
-      {groups.map((group) => (
-        <tbody key={group.key} className="divide-y divide-telemetry-border/20">
-          <ClubMatchGroupHeader
+      <tbody className="divide-y divide-telemetry-border/20">
+        {groups.map((group) => (
+          <ClubMatchRow
+            key={group.key}
             group={group}
-            colSpan={headCells.length}
-            onAssignCoach={onAssignCoach}
-            onAnnotateCoach={onAnnotateMatch}
             currentUserId={currentUserId}
+            currentUserRole={currentUserRole}
+            floating={floating}
+            onAssign={onAssignCoach}
+            onAnnotate={onAnnotateMatch}
+            onDelete={onDeleteMatch}
+            onRequestDelete={onRequestDeleteMatch}
+            onEditInfo={onEditMatchInfo}
           />
-          {group.matches.length === 0 && (
-            <tr><td colSpan={headCells.length} className="px-3 py-3 text-xs text-telemetry-text-muted italic">Nenhuma anotação iniciada ainda para esta partida.</td></tr>
-          )}
-          {group.matches.map((m) => (
-            <ClubMatchRow key={m.id} match={m} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating} onAssign={onAssignCoach} onAnnotate={onAnnotateMatch} onDelete={onDeleteMatch} onRequestDelete={onRequestDeleteMatch} onEditInfo={onEditMatchInfo} />
-          ))}
-        </tbody>
-      ))}
+        ))}
+      </tbody>
     </table>
   );
 }

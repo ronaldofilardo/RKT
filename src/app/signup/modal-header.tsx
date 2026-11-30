@@ -16,7 +16,7 @@ export function ModalHeader({ step, onClose }: ModalHeaderProps) {
       <div className="flex justify-between items-start">
         <div>
           <h2 id="gestor-modal-title" className="text-xl font-bold text-telemetry-text-primary">
-            Cadastro de Clube / CT
+            Cadastro de Clube / Academia
           </h2>
           <p className="text-xs text-telemetry-text-muted mt-0.5">
             {step === 1 ? 'Dados da Pessoa Jurídica' : 'Conta do Responsável'}

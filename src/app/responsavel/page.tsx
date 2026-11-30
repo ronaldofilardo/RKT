@@ -48,7 +48,7 @@ export default function ResponsavelPage() {
                 <div className="text-4xl">🎾</div>
                 <h2 className="text-base font-semibold">Nenhum dependente vinculado ativo</h2>
                 <p className="text-xs text-telemetry-text-muted max-w-md mx-auto">
-                  Quando você for cadastrado como responsável legal por um CT ou cadastrar um dependente, ele aparecerá aqui.
+                  Quando você for cadastrado como responsável legal por uma Academia ou cadastrar um dependente, ele aparecerá aqui.
                 </p>
                 <Link href="/responsavel" className="inline-block text-xs font-semibold bg-telemetry-blue text-white py-2 px-5 rounded-lg hover:bg-telemetry-blue/90">
                   Atualizar

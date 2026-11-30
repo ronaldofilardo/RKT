@@ -26,7 +26,7 @@ export function Step1IdentitySection({ form, onChange }: Step1IdentitySectionPro
         />
       </div>
       <div>
-        <label htmlFor="gestor-nome-fantasia" className="text-sm font-medium text-gray-700">Nome Fantasia (CT)</label>
+        <label htmlFor="gestor-nome-fantasia" className="text-sm font-medium text-gray-700">Nome Fantasia (Academia)</label>
         <input
           id="gestor-nome-fantasia"
           type="text"

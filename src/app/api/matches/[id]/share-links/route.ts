@@ -35,7 +35,7 @@ export async function POST(
           'Esta partida envolve atleta menor de idade. Pelo ECA Digital (Lei nº 15.211/2025) e LGPD, o compartilhamento exige consentimento ativo do responsável legal (BROADCAST), e o nome do menor será anonimizado.',
         MATCH_PRIVATE:
           "Esta partida está definida como Privada. Altere a visibilidade para 'Círculo' ou 'Pública' para gerar convites.",
-        FORBIDDEN: 'Apenas o criador, gestor do CT ou anotador ativo pode gerar convites.',
+        FORBIDDEN: 'Apenas o criador, gestor da Academia ou anotador ativo pode gerar convites.',
       };
       return NextResponse.json(
         { error: result.error, message: errorMessages[result.error] ?? errorMessages.FORBIDDEN },
