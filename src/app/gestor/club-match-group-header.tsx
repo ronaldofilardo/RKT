@@ -8,8 +8,6 @@ import { ClubMatchGroupDesignees } from './club-match-group-designees';
 interface ClubMatchGroupHeaderProps {
   group: ClubMatchGroup;
   colSpan: number;
-  collapsed: boolean;
-  onToggleCollapse: (key: string) => void;
   onAssignCoach?: (match: ClubMatchItem) => void;
   onAnnotateCoach?: (match: ClubMatchItem) => void;
   currentUserId?: string;
@@ -18,8 +16,6 @@ interface ClubMatchGroupHeaderProps {
 export function ClubMatchGroupHeader({
   group,
   colSpan,
-  collapsed,
-  onToggleCollapse,
   onAssignCoach,
   onAnnotateCoach,
   currentUserId,
@@ -52,19 +48,13 @@ export function ClubMatchGroupHeader({
     <tr className="bg-telemetry-elevated/50">
       <th colSpan={colSpan} scope="colgroup" className="px-3 py-2.5 text-left text-xs font-semibold text-telemetry-text-primary">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => onToggleCollapse(group.key)}
-            aria-expanded={!collapsed}
-            className="flex items-center gap-2 text-left hover:text-telemetry-blue-light transition-colors cursor-pointer"
-          >
-            <span aria-hidden="true">{collapsed ? '▸' : '▾'}</span>
+          <div className="flex items-center gap-2 text-left">
             {group.source && <ClubMatchScopeBadge scope={group.source.eventScope} />}
             <span>{matchTitle}</span>
             <span className="text-[11px] font-normal text-telemetry-text-muted">
               · {group.matches.length} {group.matches.length === 1 ? 'anotação' : 'anotações'}
             </span>
-          </button>
+          </div>
 
           {!isPrivateStandalone && (
             <ClubMatchGroupDesignees

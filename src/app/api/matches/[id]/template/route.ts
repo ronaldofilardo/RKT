@@ -19,9 +19,13 @@ export async function DELETE(
   }
   const { id } = parsedParams.data;
 
-  return withAccessHandler(request, 'match:annotate', null, async ({ user }) => {
+  return withAccessHandler(request, 'match:annotate', null, async ({ user, actor }) => {
     try {
-      const result = await closePublicTemplate(id, user.id);
+      const gestorCtIds = (actor.memberships ?? [])
+        .filter((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE')
+        .map((m) => m.ctId)
+        .filter((ctId): ctId is string => Boolean(ctId));
+      const result = await closePublicTemplate(id, user.id, gestorCtIds);
 
       if (!result.ok) {
         return NextResponse.json(

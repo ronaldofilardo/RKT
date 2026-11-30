@@ -13,14 +13,12 @@ interface MyClubPanelProps {
   annotators: ClubAnnotatorOption[];
   annotator: string;
   onlyDesignated: boolean;
-  collapsed: Set<string>;
   headCells: string[];
   currentUserId?: string;
   currentUserRole?: string;
   floating?: { open: (matchId: string, title: string) => void } | null;
   onAnnotatorChange: (a: string) => void;
   onOnlyDesignatedChange: (v: boolean) => void;
-  onToggleCollapse: (key: string) => void;
   onCreateMatch?: () => void;
   onAssignCoach?: (match: ClubMatchItem) => void;
   onDeleteMatch?: (match: ClubMatchItem) => void;
@@ -30,8 +28,8 @@ interface MyClubPanelProps {
 }
 
 export function ClubMatchesMyClubPanel({
-  groups, annotators, annotator, onlyDesignated, collapsed, headCells,
-  currentUserId, currentUserRole, floating, onAnnotatorChange, onOnlyDesignatedChange, onToggleCollapse,
+  groups, annotators, annotator, onlyDesignated, headCells,
+  currentUserId, currentUserRole, floating, onAnnotatorChange, onOnlyDesignatedChange,
   onCreateMatch, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: MyClubPanelProps) {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
@@ -56,9 +54,9 @@ export function ClubMatchesMyClubPanel({
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 overflow-x-auto">
           <ClubMatchesGroupsTable
             groups={sortedGroups} headCells={headCells} sortDirection={sortDirection}
-            onSortToggle={toggleSortDirection} collapsed={collapsed}
+            onSortToggle={toggleSortDirection}
             currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
-            onToggleCollapse={onToggleCollapse} onAssignCoach={onAssignCoach} onAnnotateMatch={onAnnotateMatch}
+            onAssignCoach={onAssignCoach} onAnnotateMatch={onAnnotateMatch}
             onDeleteMatch={onDeleteMatch} onRequestDeleteMatch={onRequestDeleteMatch} onEditMatchInfo={onEditMatchInfo}
           />
         </div>

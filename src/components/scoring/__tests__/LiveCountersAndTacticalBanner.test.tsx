@@ -42,26 +42,30 @@ describe('LiveCountersBar e TacticalInsightBanner', () => {
       expect(container.firstChild).toBeNull();
     });
 
-    it('renderiza contadores corretamente com dados da partida', () => {
+    it('inicia colapsada por padrão e expande/recolhe ao clicar', () => {
       render(
-        <LiveCountersBar counters={mockCounters} player1Name="Nadal" player2Name="Alcaraz" />,
+        <LiveCountersBar
+          counters={mockCounters}
+          player1Name="Nadal"
+          player2Name="Alcaraz"
+          completedSetsCount={1}
+          onOpenSetSummary={() => undefined}
+        />,
       );
 
       expect(screen.getByTestId('live-counters-bar')).toBeInTheDocument();
       expect(screen.getByText('Estatísticas ao Vivo')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Análise do Set/i })).toBeInTheDocument();
+      expect(screen.queryByText('Aces')).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: /Expandir estatísticas ao vivo/i }));
+
       expect(screen.getByText('Aces')).toBeInTheDocument();
       expect(screen.getByText('Duplas Faltas')).toBeInTheDocument();
       expect(screen.getByText('Break Points')).toBeInTheDocument();
-    });
 
-    it('renderiza as métricas sem botão de ocultar', () => {
-      render(
-        <LiveCountersBar counters={mockCounters} player1Name="Nadal" player2Name="Alcaraz" />,
-      );
-
-      expect(screen.queryByRole('button', { name: /Recolher estatísticas/i })).toBeNull();
-      expect(screen.queryByRole('button', { name: /Expandir estatísticas/i })).toBeNull();
-      expect(screen.getByText('Aces')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Recolher estatísticas ao vivo/i }));
+      expect(screen.queryByText('Aces')).toBeNull();
     });
 
     it('aplica text-telemetry-volt para o sacador e text-telemetry-text-primary para o recebedor', () => {
@@ -75,6 +79,7 @@ describe('LiveCountersBar e TacticalInsightBanner', () => {
           p2IsServing={true}
         />,
       );
+      fireEvent.click(screen.getByRole('button', { name: /Expandir estatísticas ao vivo/i }));
 
       // No card de Aces: p1 tem 3, p2 tem 1
       const p1Ace = screen.getByTitle('Carlos: 3');
@@ -94,6 +99,7 @@ describe('LiveCountersBar e TacticalInsightBanner', () => {
           p2IsServing={false}
         />,
       );
+      fireEvent.click(screen.getByRole('button', { name: /Expandir estatísticas ao vivo/i }));
 
       const p1Ace = screen.getByTitle('Carlos: 3');
       const p2Ace = screen.getByTitle('Jannik: 1');

@@ -11,17 +11,18 @@ export type CloseTemplateResult =
 export async function closePublicTemplate(
   templateId: string,
   actorUserId: string,
+  gestorCtIds: readonly string[] = [],
 ): Promise<CloseTemplateResult> {
   const match = await prisma.match.findFirst({
     where: { id: templateId, deletedAt: null },
-    select: { createdByUserId: true, isPublicTemplate: true, ctId: true },
+    select: { createdByUserId: true, isPublicTemplate: true, isTemplate: true, ctId: true },
   });
 
   if (!match) {
     return { ok: false, status: 404, error: 'MATCH_NOT_FOUND', message: 'Partida não encontrada' };
   }
 
-  if (!match.isPublicTemplate) {
+  if (!match.isPublicTemplate && !match.isTemplate) {
     return {
       ok: false,
       status: 400,
@@ -30,7 +31,8 @@ export async function closePublicTemplate(
     };
   }
 
-  if (match.createdByUserId !== actorUserId) {
+  const isGestorOwner = Boolean(match.ctId && gestorCtIds.includes(match.ctId));
+  if (match.createdByUserId !== actorUserId && !isGestorOwner) {
     return {
       ok: false,
       status: 403,

@@ -5,14 +5,18 @@ import type { ServeInlineControlsProps } from '@/components/scoring/serve-inline
 import type { HowPointEnded } from '@/components/scoring/usePointAnnotationFlow';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
 
+import type { ServeInlineControlsState } from './use-serve-inline-controls';
+
 interface ScoringAnnotationBarsBlockProps {
   annotation: ScoringAnnotationFlow;
   serveControls?: ServeInlineControlsProps;
+  serveOptions?: ServeInlineControlsState['options'];
 }
 
 export function ScoringAnnotationBarsBlock({
   annotation,
   serveControls,
+  serveOptions,
 }: ScoringAnnotationBarsBlockProps) {
   if (!annotation.isActive || annotation.isDetails) return null;
 
@@ -46,6 +50,10 @@ export function ScoringAnnotationBarsBlock({
       hasFirstServeError={annotation.hasFirstServeError}
       disabled={annotation.disabled}
       openServeAction={serveControls?.openAction}
+      aceDetailsEnabled={serveOptions?.aceDetailsEnabled}
+      dfDetailsEnabled={serveOptions?.dfDetailsEnabled}
+      onAceDetailsToggle={serveOptions?.onAceDetailsToggle}
+      onDfDetailsToggle={serveOptions?.onDfDetailsToggle}
       onSelectHowEnded={handleSelectHowEnded}
       onSelectFault={handleSelectFault}
       onConfirmServe={handleConfirmServe}

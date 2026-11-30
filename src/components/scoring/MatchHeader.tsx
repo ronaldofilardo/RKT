@@ -34,7 +34,7 @@ export function MatchHeader({
   canShare,
 }: MatchHeaderProps) {
   return (
-    <div className="bg-telemetry-card border-b border-white/10 px-2 sm:px-4 py-0.5 flex-shrink-0 landscape:hidden">
+    <div className="bg-telemetry-card border-b border-white/10 px-2 sm:px-4 py-0.5 flex-shrink-0">
       <div className="flex items-center justify-between gap-1 sm:gap-2 min-h-[32px]">
         <div className="w-8 flex-shrink-0">
           {!isFinished && (

@@ -37,41 +37,13 @@ describe('ActionBar - Ace/Out/Net saíram do rodapé (agora sob o card do sacado
     }
   });
 
-  it('mantém os dois checkboxes de detalhe no rodapé sem o selo de saque duplicado', () => {
-    renderBar();
+  it('não renderiza os checkboxes de detalhe no rodapé (movidos para HowPointEndedBar)', () => {
+    renderBar({ aceDetailsEnabled: true, dfDetailsEnabled: true });
 
     expect(screen.queryByText('1º SAQUE')).not.toBeInTheDocument();
     expect(screen.queryByText('2º SAQUE')).not.toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Detalhes do ACE' })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Detalhes da DF' })).toBeInTheDocument();
-  });
-});
-
-describe('ActionBar - checkboxes de detalhe (estado controlado pelo hook)', () => {
-  it('refletem aceDetailsEnabled / dfDetailsEnabled', () => {
-    renderBar({ aceDetailsEnabled: true, dfDetailsEnabled: false });
-
-    expect(screen.getByRole('checkbox', { name: 'Detalhes do ACE' })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'Detalhes da DF' })).not.toBeChecked();
-  });
-
-  it('chamam os toggles ao clicar', () => {
-    const onAceDetailsToggle = jest.fn();
-    const onDfDetailsToggle = jest.fn();
-    renderBar({ onAceDetailsToggle, onDfDetailsToggle });
-
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Detalhes do ACE' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Detalhes da DF' }));
-
-    expect(onAceDetailsToggle).toHaveBeenCalledTimes(1);
-    expect(onDfDetailsToggle).toHaveBeenCalledTimes(1);
-  });
-
-  it('ficam desabilitados com a partida finalizada', () => {
-    renderBar({ isFinished: true });
-
-    expect(screen.getByRole('checkbox', { name: 'Detalhes do ACE' })).toBeDisabled();
-    expect(screen.getByRole('checkbox', { name: 'Detalhes da DF' })).toBeDisabled();
+    expect(screen.queryByRole('checkbox', { name: 'Detalhes do ACE' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Detalhes da DF' })).not.toBeInTheDocument();
   });
 });
 

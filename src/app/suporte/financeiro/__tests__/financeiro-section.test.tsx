@@ -21,9 +21,6 @@ beforeEach(() => {
     if (url.includes('/api/suporte/financeiro/invoices')) {
       return Promise.resolve({ ok: true, json: async () => ({ items: [] }) });
     }
-    if (url.includes('/api/suporte/financeiro/plans')) {
-      return Promise.resolve({ ok: true, json: async () => ({ items: [] }) });
-    }
     return Promise.resolve({ ok: true, json: async () => ({}) });
   });
 });

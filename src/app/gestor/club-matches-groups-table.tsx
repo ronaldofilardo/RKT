@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import type { ClubMatchItem } from './types';
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import type { SortDirection } from './club-matches-sort.logic';
@@ -9,12 +8,10 @@ interface ClubMatchesGroupsTableProps {
   groups: ClubMatchGroup[];
   headCells: string[];
   sortDirection: SortDirection;
-  collapsed: Set<string>;
   currentUserId?: string;
   currentUserRole?: string;
   floating?: { open: (matchId: string, title: string) => void } | null;
   onSortToggle: () => void;
-  onToggleCollapse: (key: string) => void;
   onAssignCoach?: (match: ClubMatchItem) => void;
   onDeleteMatch?: (match: ClubMatchItem) => void;
   onRequestDeleteMatch?: (match: ClubMatchItem, reason?: string) => void;
@@ -24,8 +21,8 @@ interface ClubMatchesGroupsTableProps {
 
 /** Cabeçalho ordenável por data e linhas de cada grupo de partidas do clube. */
 export function ClubMatchesGroupsTable({
-  groups, headCells, sortDirection, collapsed, currentUserId, currentUserRole, floating,
-  onSortToggle, onToggleCollapse, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
+  groups, headCells, sortDirection, currentUserId, currentUserRole, floating,
+  onSortToggle, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: ClubMatchesGroupsTableProps) {
   return (
     <table className="w-full min-w-[640px] text-left border-collapse">
@@ -54,30 +51,23 @@ export function ClubMatchesGroupsTable({
           })}
         </tr>
       </thead>
-      {groups.map((group) => {
-        const isCollapsed = collapsed.has(group.key);
-        return (
-          <tbody key={group.key} className="divide-y divide-telemetry-border/20">
-            <ClubMatchGroupHeader
-              group={group}
-              colSpan={headCells.length}
-              collapsed={isCollapsed}
-              onToggleCollapse={onToggleCollapse}
-              onAssignCoach={onAssignCoach}
-              onAnnotateCoach={onAnnotateMatch}
-              currentUserId={currentUserId}
-            />
-            {!isCollapsed && group.matches.length === 0 && (
-              <tr><td colSpan={headCells.length} className="px-3 py-3 text-xs text-telemetry-text-muted italic">Nenhuma anotação iniciada ainda para esta partida.</td></tr>
-            )}
-            {!isCollapsed && group.matches.map((m) => (
-              <Fragment key={m.id}>
-                <ClubMatchRow match={m} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating} onAssign={onAssignCoach} onAnnotate={onAnnotateMatch} onDelete={onDeleteMatch} onRequestDelete={onRequestDeleteMatch} onEditInfo={onEditMatchInfo} />
-              </Fragment>
-            ))}
-          </tbody>
-        );
-      })}
+      {groups.map((group) => (
+        <tbody key={group.key} className="divide-y divide-telemetry-border/20">
+          <ClubMatchGroupHeader
+            group={group}
+            colSpan={headCells.length}
+            onAssignCoach={onAssignCoach}
+            onAnnotateCoach={onAnnotateMatch}
+            currentUserId={currentUserId}
+          />
+          {group.matches.length === 0 && (
+            <tr><td colSpan={headCells.length} className="px-3 py-3 text-xs text-telemetry-text-muted italic">Nenhuma anotação iniciada ainda para esta partida.</td></tr>
+          )}
+          {group.matches.map((m) => (
+            <ClubMatchRow key={m.id} match={m} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating} onAssign={onAssignCoach} onAnnotate={onAnnotateMatch} onDelete={onDeleteMatch} onRequestDelete={onRequestDeleteMatch} onEditInfo={onEditMatchInfo} />
+          ))}
+        </tbody>
+      ))}
     </table>
   );
 }

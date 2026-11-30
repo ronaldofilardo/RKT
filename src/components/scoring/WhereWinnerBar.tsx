@@ -43,11 +43,11 @@ export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded,
   return (
     <section
       aria-label={isDoubles ? 'Onde estava a dupla vencedora' : 'Onde estava o vencedor do ponto'}
-      className={`rounded-xl bg-telemetry-card border border-white/10 border-t-4 px-1.5 sm:px-3 py-1 sm:py-1.5 transition-all ${disabled ? 'opacity-40 pointer-events-none cursor-not-allowed select-none' : 'opacity-100 ring-1 ring-white/10'
+      className={`rounded-xl bg-telemetry-card/90 backdrop-blur-sm border border-white/10 border-t-4 px-2 py-1.5 transition-all ${disabled ? 'opacity-45 pointer-events-none cursor-not-allowed select-none' : 'opacity-100 ring-1 ring-white/10'
         }`}
       style={{ borderTopColor: 'rgb(var(--telemetry-volt))' }}
     >
-      <h2 className="text-center text-[clamp(10.5px,1.4dvh,12.5px)] font-medium text-telemetry-text-muted mb-1">
+      <h2 className="text-center text-[11px] sm:text-xs font-medium text-telemetry-text-muted mb-1.5">
         {isDoubles ? (
           <>
             Onde estava a <strong className="font-semibold text-telemetry-text-primary">DUPLA VENCEDORA</strong>?
@@ -58,9 +58,7 @@ export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded,
           </>
         )}
       </h2>
-      {/* Portrait e landscape ≥ 480px: 4 ou 5 colunas conforme o contexto.
-          Landscape < 480px: 2 colunas para os botões não ficarem espremidos/ilegíveis. */}
-      <div className={`grid gap-1 sm:gap-1.5 landscape:max-[479px]:grid-cols-2 ${isError ? 'grid-cols-5' : 'grid-cols-4'}`}>
+      <div className={`grid gap-1 sm:gap-1.5 ${isError ? 'grid-cols-5' : 'grid-cols-4'}`}>
         {options.map((opt) => {
           const isSelected = selected === opt.value;
           const isBtnDisabled = disabled || Boolean(opt.disabledOption);
@@ -71,7 +69,7 @@ export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded,
               disabled={isBtnDisabled}
               aria-pressed={isSelected}
               onClick={() => !isBtnDisabled && onSelect(opt.value)}
-              className={`rounded-lg border px-0.5 sm:px-1 py-1 text-[clamp(7.5px,1.1dvh,10.5px)] font-medium leading-tight transition-all flex items-center justify-center text-center min-h-[30px] sm:min-h-[36px] landscape:max-[479px]:min-h-[28px] ${isBtnDisabled
+              className={`rounded-lg border px-1 py-1.5 text-[10px] font-medium leading-tight transition-all flex items-center justify-center text-center min-h-[40px] sm:min-h-[44px] ${isBtnDisabled
                 ? 'opacity-35 cursor-not-allowed border-white/5 bg-white/[0.02] text-telemetry-text-muted select-none'
                 : isSelected
                   ? 'border-telemetry-alert bg-telemetry-alert/15 text-white shadow-[0_0_8px_rgba(var(--telemetry-alert)/0.3)]'

@@ -1,4 +1,3 @@
-import { ServeSection } from './action-bar-serve-section';
 import { ActionSecondaryControls } from './action-bar-secondary-controls';
 
 export function ActionFooter({
@@ -14,10 +13,10 @@ export function ActionFooter({
   fontScale: _fontScale,
   disabled,
   processing,
-  aceDetailsEnabled,
-  onAceDetailsToggle,
-  dfDetailsEnabled,
-  onDfDetailsToggle,
+  aceDetailsEnabled: _aceDetailsEnabled,
+  onAceDetailsToggle: _onAceDetailsToggle,
+  dfDetailsEnabled: _dfDetailsEnabled,
+  onDfDetailsToggle: _onDfDetailsToggle,
   onShare,
   onClose,
   canShare,
@@ -56,19 +55,6 @@ export function ActionFooter({
           {processing ? '⏳' : '↩'} Voltar
         </button>
       </div>
-
-      {/* Centro: Checkboxes de Detalhes do ACE e Detalhes da DF na mesma linha */}
-      {onAceDetailsToggle && onDfDetailsToggle && (
-        <div className="flex-1 flex justify-center px-1">
-          <ServeSection
-            aceDetailsEnabled={Boolean(aceDetailsEnabled)}
-            onAceDetailsToggle={onAceDetailsToggle}
-            dfDetailsEnabled={Boolean(dfDetailsEnabled)}
-            onDfDetailsToggle={onDfDetailsToggle}
-            disabled={disabled}
-          />
-        </div>
-      )}
 
       {/* Flanco Direito: Controles Secundários Agrupados */}
       <ActionSecondaryControls

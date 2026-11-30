@@ -46,11 +46,12 @@ describe('Telemetry Design System — Guardrail de Integridade Anti-Regressão',
     expect(content).toMatch(/flex-shrink-0/);
   });
 
-  test('3. CourtBackground tem opacidade sutil e não domina a tela com azul sólido', () => {
+  test('3. CourtBackground usa tokens semânticos de piso e vinheta de contraste', () => {
     const courtPath = path.join(rootDir, 'src/components/scoring/CourtBackground.tsx');
     const content = fs.readFileSync(courtPath, 'utf-8');
 
-    expect(content).toContain('opacity-25');
+    expect(content).toContain('--telemetry-court-');
+    expect(content).toContain('bg-gradient-to-b');
   });
 
   test('4. Arquivos legados *.view.tsx pré-telemetria não devem existir em src/components/scoring', () => {

@@ -76,7 +76,7 @@ export async function DELETE(
   }
   const { id } = parsedParams.data;
 
-  return withAccessHandler(request, 'match:annotate', null, async ({ user }) => {
-    return handleMatchDelete(request, user.id, id);
+  return withAccessHandler(request, 'match:annotate', null, async ({ user, actor }) => {
+    return handleMatchDelete(request, user.id, id, actor);
   });
 }

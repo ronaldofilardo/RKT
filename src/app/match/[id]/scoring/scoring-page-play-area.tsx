@@ -3,6 +3,7 @@
 import { ScoringPlayArea } from './ScoringPlayArea';
 import { ScoringAnnotationBarsBlock } from './scoring-annotation-bars';
 import type { ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
+import type { ServeInlineControlsState } from './use-serve-inline-controls';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
 import {
   useScoringPageChrome,
@@ -19,6 +20,7 @@ interface ScoringPagePlayAreaProps {
   match: NonNullable<ScoringPageState['match']>;
   matchId: string;
   serveControls: ServeInlineControlsProps;
+  serveOptions?: ServeInlineControlsState['options'];
   annotation: ScoringAnnotationFlow;
   onNavigateReport: () => void;
   onNavigateDashboard: () => void;
@@ -26,7 +28,7 @@ interface ScoringPagePlayAreaProps {
 
 export function ScoringPagePlayArea({
   state, handlers, derived, chrome, match, matchId,
-  serveControls, annotation, onNavigateReport, onNavigateDashboard,
+  serveControls, serveOptions, annotation, onNavigateReport, onNavigateDashboard,
 }: ScoringPagePlayAreaProps) {
   const {
     effectiveScoreState, p1IsServing, p2IsServing, activeServerId,
@@ -61,7 +63,7 @@ export function ScoringPagePlayArea({
       matchId={matchId}
       serverControls={null}
       isServePanelOpen={serveControls.openAction !== null}
-      annotationBars={<ScoringAnnotationBarsBlock annotation={annotation} serveControls={serveControls} />}
+      annotationBars={<ScoringAnnotationBarsBlock annotation={annotation} serveControls={serveControls} serveOptions={serveOptions} />}
       awaitingWinnerSelection={annotation.isSelectWinner}
       onChangeServer={() => state.open('change-server')}
       onSelectReceiverOverride={state.setDecidingPointReceiverOverride}

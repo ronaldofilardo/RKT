@@ -25,7 +25,7 @@ export function FinanceiroSection() {
       <div>
         <h2 className="text-lg font-semibold text-telemetry-text-primary">Financeiro</h2>
         <p className="text-xs text-telemetry-text-muted">
-          Gestão de assinaturas, cobranças e planos da plataforma.
+          Gestão de assinaturas e cobranças da plataforma.
         </p>
       </div>
 

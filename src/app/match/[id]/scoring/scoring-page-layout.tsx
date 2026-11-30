@@ -16,6 +16,7 @@ import {
 } from './use-scoring-page-chrome';
 import { homeForProfileString } from '@/core/access/home';
 import { HelpFloatButton } from '@/components/help/help-float-button';
+import { PortraitOnlyGuard } from '@/components/scoring/PortraitOnlyGuard';
 
 type AppRouter = ReturnType<typeof useRouter>;
 
@@ -55,6 +56,7 @@ export function ScoringPageLayout({
       style={{ fontSize: `${fontScale * 100}%` }}
     >
       <div className="flex-1 flex flex-col min-h-0 select-none touch-manipulation overscroll-none">
+        <PortraitOnlyGuard>
         <SyncStatusBanner syncStatus={state.syncStatus} />
 
         <MatchHeader
@@ -69,7 +71,7 @@ export function ScoringPageLayout({
         <ScoringPagePlayArea
           state={state} handlers={handlers} derived={derived} chrome={chrome}
           match={match} matchId={matchId} serveControls={serve.controls}
-          annotation={annotation}
+          serveOptions={serve.options} annotation={annotation}
           onNavigateReport={navigateReport} onNavigateDashboard={navigateDashboard}
         />
 
@@ -88,6 +90,7 @@ export function ScoringPageLayout({
           onCloseShareModal={() => chrome.setIsShareModalOpen(false)}
           onNavigateDashboard={navigateDashboard} onNavigateReport={navigateReport}
         />
+        </PortraitOnlyGuard>
       </div>
     </div>
   );

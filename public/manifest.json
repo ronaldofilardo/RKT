@@ -3,6 +3,7 @@
   "short_name": "RKT",
   "start_url": "/",
   "display": "browser",
+  "orientation": "portrait",
   "background_color": "#0A0F1D",
   "theme_color": "#0A0F1D",
   "description": "RKT - Estatísticas de Partida e Inteligência no Tênis"

@@ -3,15 +3,55 @@ import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { deleteMatch } from '@/services/matchService';
 import { DeleteMatchInputSchema } from '@/schemas/contracts';
+import type { Actor } from '@/core/access';
+
+async function isGestorOfMatch(
+  actor: Actor | undefined,
+  match: {
+    createdByUserId: string | null;
+    ctId: string | null;
+    player1Id: string;
+    player2Id: string;
+    player1PartnerId: string | null;
+    player2PartnerId: string | null;
+    sourceMatch?: { ctId: string | null } | null;
+  },
+): Promise<boolean> {
+  const gestorCtIds = (actor?.memberships ?? [])
+    .filter((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE')
+    .map((m) => m.ctId)
+    .filter((ctId): ctId is string => Boolean(ctId));
+  if (gestorCtIds.length === 0) return false;
+  if (match.ctId && gestorCtIds.includes(match.ctId)) return true;
+  if (match.sourceMatch?.ctId && gestorCtIds.includes(match.sourceMatch.ctId)) return true;
+
+  if (match.createdByUserId) {
+    const creatorMembership = await prisma.membership.findFirst({
+      where: { userId: match.createdByUserId, ctId: { in: gestorCtIds }, status: 'ACTIVE' },
+      select: { id: true },
+    });
+    if (creatorMembership) return true;
+  }
+
+  const playerIds = [match.player1Id, match.player2Id, match.player1PartnerId, match.player2PartnerId].filter(
+    (pid): pid is string => Boolean(pid),
+  );
+  if (playerIds.length === 0) return false;
+  const clubPlayer = await prisma.playerCT.findFirst({
+    where: { playerId: { in: playerIds }, ctId: { in: gestorCtIds }, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  return Boolean(clubPlayer);
+}
 
 /**
- * DELETE /api/matches/[id] — valida payload, confere a autoria e delega para
- * `deleteMatch` (soft/hard). Erro de handler vira 500 com log.
+ * DELETE /api/matches/[id] — valida payload, confere autoria ou gestão do CT e delega para `deleteMatch`.
  */
 export async function handleMatchDelete(
   request: NextRequest,
   currentUserId: string,
   id: string,
+  actor?: Actor,
 ): Promise<NextResponse> {
   try {
     const searchParams = request.nextUrl.searchParams;
@@ -20,39 +60,36 @@ export async function handleMatchDelete(
 
     const parsed = DeleteMatchInputSchema.safeParse({ type, reason });
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: 'VALIDATION_ERROR', details: parsed.error.flatten() },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
     }
 
     const match = await prisma.match.findFirst({
       where: { id },
-      select: { createdByUserId: true },
+      select: {
+        createdByUserId: true,
+        ctId: true,
+        player1Id: true,
+        player2Id: true,
+        player1PartnerId: true,
+        player2PartnerId: true,
+        sourceMatch: { select: { ctId: true } },
+      },
     });
+    if (!match) return NextResponse.json({ error: 'MATCH_NOT_FOUND' }, { status: 404 });
 
-    if (!match) {
-      return NextResponse.json({ error: 'MATCH_NOT_FOUND' }, { status: 404 });
-    }
-
-    if (match.createdByUserId !== currentUserId) {
+    const allowed = match.createdByUserId === currentUserId || (await isGestorOfMatch(actor, match));
+    if (!allowed) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Apenas o anotador criador pode excluir sua partida' },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
-    const result = await deleteMatch(id, {
-      type: parsed.data.type,
-      reason: parsed.data.reason,
-      deletedBy: currentUserId,
-    });
-
+    const result = await deleteMatch(id, { type: parsed.data.type, reason: parsed.data.reason, deletedBy: currentUserId });
     if ('error' in result) {
       const status = result.error === 'MATCH_NOT_FOUND' ? 404 : 422;
-      return NextResponse.json({ error: result.error }, { status });
+      return NextResponse.json({ error: result.error, message: result.error }, { status });
     }
-
     return NextResponse.json(result);
   } catch (error) {
     logger.error('[MATCH DELETE]', error);

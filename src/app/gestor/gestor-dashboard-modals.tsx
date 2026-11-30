@@ -6,6 +6,7 @@ import { EditMatchInfoModal } from '@/components/dashboard/EditMatchInfoModal';
 import { clubMatchToDashboardPayload, executeDeleteMatch } from './gestor-match-actions.logic';
 import { ConfirmDeleteMatchDialog } from '@/app/dashboard/components/ConfirmDeleteMatchDialog';
 import { playersClient } from '@/services/playersClient';
+import { useToast } from '@/components/Toast';
 
 interface GestorDashboardModalsProps {
   cadastroOpen: boolean;
@@ -35,6 +36,7 @@ export function GestorDashboardModals({
   coaches, fetchCoachesData, fetchAthletesData, fetchMatchesData,
   onRemoveMatch,
 }: GestorDashboardModalsProps) {
+  const { toast } = useToast();
   return (
     <>
       <CadastrarMembroModal open={cadastroOpen} onOpenChange={setCadastroOpen} initialType={cadastroType} fixedType={cadastroType} onSave={() => { fetchCoachesData(); fetchAthletesData(); }} />
@@ -61,9 +63,14 @@ export function GestorDashboardModals({
           onConfirm={async () => {
             const target = matchToDelete;
             setMatchToDelete(null);
-            onRemoveMatch?.(target.id);
-            const ok = await executeDeleteMatch(target);
-            if (ok) await fetchMatchesData();
+            const result = await executeDeleteMatch(target);
+            if (result.ok) {
+              onRemoveMatch?.(target.id);
+              toast({ type: 'success', message: 'Partida excluída com sucesso.' });
+              await fetchMatchesData();
+            } else {
+              toast({ type: 'error', message: result.error || 'Erro ao excluir partida.' });
+            }
           }}
         />
       )}

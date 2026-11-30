@@ -9,30 +9,10 @@ export function clubMatchToDashboardPayload(m: ClubMatchItem): DashboardMatchPay
     matchType: m.matchType,
     courtType: m.courtType ?? null,
     ctId: m.ctId ?? null,
-    player1: {
-      id: m.player1?.id,
-      name: m.player1?.name || 'Jogador 1',
-      club: m.player1?.club ?? null,
-    },
-    player2: {
-      id: m.player2?.id,
-      name: m.player2?.name || 'Jogador 2',
-      club: m.player2?.club ?? null,
-    },
-    player1Partner: m.player1Partner
-      ? {
-          id: m.player1Partner.id,
-          name: m.player1Partner.name,
-          club: m.player1Partner.club ?? null,
-        }
-      : null,
-    player2Partner: m.player2Partner
-      ? {
-          id: m.player2Partner.id,
-          name: m.player2Partner.name,
-          club: m.player2Partner.club ?? null,
-        }
-      : null,
+    player1: { id: m.player1?.id, name: m.player1?.name || 'Jogador 1', club: m.player1?.club ?? null },
+    player2: { id: m.player2?.id, name: m.player2?.name || 'Jogador 2', club: m.player2?.club ?? null },
+    player1Partner: m.player1Partner ? { id: m.player1Partner.id, name: m.player1Partner.name, club: m.player1Partner.club ?? null } : null,
+    player2Partner: m.player2Partner ? { id: m.player2Partner.id, name: m.player2Partner.name, club: m.player2Partner.club ?? null } : null,
     scheduledAt: m.scheduledAt ?? null,
     scoreState: m.scoreState,
     tournamentName: m.tournamentName ?? null,
@@ -53,17 +33,31 @@ export function clubMatchToDashboardPayload(m: ClubMatchItem): DashboardMatchPay
   };
 }
 
-export async function executeDeleteMatch(match: ClubMatchItem): Promise<boolean> {
+export interface DeleteMatchActionResult {
+  ok: boolean;
+  error?: string;
+}
+
+export async function executeDeleteMatch(match: ClubMatchItem): Promise<DeleteMatchActionResult> {
   const url = match.isTemplate || match.isPublicTemplate
     ? `/api/matches/${match.id}/template`
     : `/api/matches/${match.id}`;
 
-  const res = await fetch(url, { method: 'DELETE' });
-  return res.ok;
+  const token = typeof window !== 'undefined' ? sessionStorage.getItem('access_token') : null;
+  const headers: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
+  const res = await fetch(url, { method: 'DELETE', headers, credentials: 'same-origin' });
+  if (res.ok) return { ok: true };
+
+  const body = await res.json().catch(() => ({}));
+  const error = (body as { message?: string; error?: string }).message
+    || (body as { error?: string }).error
+    || 'Não foi possível excluir a partida.';
+  return { ok: false, error };
 }
 
 export async function requestDeleteMatch(match: ClubMatchItem): Promise<boolean> {
-  return executeDeleteMatch(match);
+  const result = await executeDeleteMatch(match);
+  return result.ok;
 }
 
 export async function requestAnnotateMatch(

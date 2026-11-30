@@ -16,30 +16,25 @@ export default function CourtBackground({ courtType = 'HARD' }: { courtType?: Co
 
   return (
     <div
-      className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl opacity-25"
+      className="absolute inset-0 pointer-events-none overflow-hidden opacity-85"
       aria-hidden="true"
       style={{ backgroundColor: colors.bg }}
     >
-      {/* Micro-gradiente no topo (Pilar 3: identidade esportiva sutil) */}
+      {/* Vigneta sutil para contraste dos cartões */}
       <div
-        className="absolute inset-x-0 top-0 h-12"
+        className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/35"
         aria-hidden="true"
-        style={{
-          background: `linear-gradient(to bottom, ${colors.bg} / 0.06, transparent)`,
-        }}
       />
 
-      {/* Net */}
-      <div className="absolute inset-x-0 top-1/2 h-0.5 bg-white/30 -translate-y-1/2" />
-
-      {/* Center line */}
-      <div className="absolute inset-y-0 left-1/2 w-0.5 bg-white/30 -translate-x-1/2" />
-
-      {/* Left service box */}
-      <div className="absolute left-0 top-1/4 w-1/3 h-1/2 border-2 border-white/30" />
-      {/* Right service box */}
-      <div className="absolute right-0 top-1/4 w-1/3 h-1/2 border-2 border-white/30" />
-
+      {/* Linhas da quadra em retrato */}
+      <div className="absolute inset-3 border-2 border-white/65 rounded-sm">
+        {/* Rede horizontal */}
+        <div className="absolute inset-x-0 top-1/2 h-0.5 bg-white/75 -translate-y-1/2" />
+        {/* Linha central de saque */}
+        <div className="absolute inset-y-1/4 left-1/2 w-0.5 bg-white/65 -translate-x-1/2" />
+        {/* Áreas de saque superior e inferior */}
+        <div className="absolute inset-x-0 top-1/4 h-1/2 border-y-2 border-white/65" />
+      </div>
     </div>
   );
 }
