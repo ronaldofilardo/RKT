@@ -42,7 +42,7 @@ export function TrialCounterBar({ billing, onOpenPlans }: TrialCounterBarProps) 
             {isLastFree && 'Você está na última partida livre. Ao concluir, novas criações serão restritas a assinantes.'}
             {!isExpired && !isLastFree && (
               billing.daysRemaining !== null
-                ? `Degustação CT: restam ${billing.daysRemaining} de 30 dias. Depois, novas anotações exigirão plano.`
+                ? `Degustação Academia: restam ${billing.daysRemaining} de 30 dias. Depois, novas anotações exigirão plano.`
                 : `Franquia gratuita: ${billing.matchesUsed} de ${billing.matchesLimit ?? 3} usadas. Ao final, a conta migra para modo consulta.`
             )}
           </p>

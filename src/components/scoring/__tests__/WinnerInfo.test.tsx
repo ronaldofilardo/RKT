@@ -7,16 +7,14 @@ import '@testing-library/jest-dom';
 import { WinnerInfo } from '../WinnerInfo';
 
 describe('WinnerInfo', () => {
-  it('exibe título de erro forçado com nome do perdedor', () => {
+  it('exibe título de erro unificado com nome do perdedor (erro_forcado)', () => {
     render(<WinnerInfo vencedor="sacador" winnerName="Carlos" loserName="Felipe" tipo="erro_forcado" />);
-    expect(screen.getByText('Como foi o erro forçado de Felipe?')).toBeInTheDocument();
-    expect(screen.getByText('🎾 Sacador — Carlos')).toBeInTheDocument();
+    expect(screen.getByText('Como foi o erro de Felipe?')).toBeInTheDocument();
   });
 
-  it('exibe título de erro não forçado com nome do perdedor', () => {
+  it('exibe título de erro unificado com nome do perdedor (erro_nao_forcado)', () => {
     render(<WinnerInfo vencedor="devolvedor" winnerName="Felipe" loserName="Carlos" tipo="erro_nao_forcado" />);
-    expect(screen.getByText('Como foi o erro não forçado de Carlos?')).toBeInTheDocument();
-    expect(screen.getByText('↩️ Devolvedor — Felipe')).toBeInTheDocument();
+    expect(screen.getByText('Como foi o erro de Carlos?')).toBeInTheDocument();
   });
 
   it('exibe título de winner com nome do vencedor', () => {

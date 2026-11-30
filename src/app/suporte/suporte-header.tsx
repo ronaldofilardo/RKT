@@ -31,7 +31,7 @@ export function SuporteHeader({ clubsCount, gestoresCount, avulsosCount, externo
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <StatsCard label="Total de Clubes/CTs" value={clubsCount} />
+        <StatsCard label="Total de Academias" value={clubsCount} />
         <StatsCard label="Total de Gestores" value={gestoresCount} />
         <StatsCard label="Contas Avulsas" value={avulsosCount} />
         <StatsCard label="Atletas Externos" value={externosCount} />

@@ -5,6 +5,7 @@ import { usePointAnnotationFlow } from '@/components/scoring/usePointAnnotationF
 import { resolveRallyTipo, resolveRallySituacao } from './scoring-annotation-flow.types';
 import { useScoringAnnotationCallbacks } from './use-scoring-annotation-callbacks';
 import type { ScoringPageDerived, ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
+import { isMatchEndingPoint } from './scoring-point-checks.logic';
 
 export interface ScoringAnnotationFlowOptions {
   onServeAction?: (action: 'ace' | 'out' | 'net') => void;
@@ -36,6 +37,11 @@ export function useScoringAnnotationFlow(
     }
   }, [pointCount, reset]);
 
+  const isMatchPointNow = derived.isMatchPoint && derived.effectiveScoreState && state.match?.format
+    ? isMatchEndingPoint(derived.effectiveScoreState, 'player1', state.match.format) ||
+      isMatchEndingPoint(derived.effectiveScoreState, 'player2', state.match.format)
+    : false;
+
   const callbacks = useScoringAnnotationCallbacks(
     state,
     handlers,
@@ -44,6 +50,9 @@ export function useScoringAnnotationFlow(
     serveStep,
     options?.onServeAction,
     derived.effectiveScoreState?.server,
+    isMatchPointNow,
+    derived.effectiveScoreState,
+    state.match?.format,
   );
 
   return {

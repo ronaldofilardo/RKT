@@ -86,6 +86,13 @@ export function PointDetailsModalBlock({
           }}
         />
       )}
+      {annotation?.matchPointConfirm?.isOpen && annotation?.matchPointConfirm?.winnerSide && (
+        <MatchPointConfirmModal
+          winnerName={annotation.matchPointConfirm.winnerSide === 'player1' ? match.player1.name : match.player2.name}
+          onCancel={() => annotation.closeMatchPointConfirm?.()}
+          onConfirm={() => annotation.confirmMatchPoint?.()}
+        />
+      )}
     </>
   );
 }

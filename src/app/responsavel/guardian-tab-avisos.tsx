@@ -33,7 +33,7 @@ export function GuardianTabAvisos({ playerId }: { playerId?: string }) {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-telemetry-text-primary">🏢 {ct.name}</span>
-                <span className="text-[10px] text-telemetry-text-muted uppercase">Clube / CT</span>
+                <span className="text-[10px] text-telemetry-text-muted uppercase">Academia</span>
               </div>
               <p className="text-xs text-telemetry-text-muted mt-1">
                 {ct.status === 'ACTIVE' && `Aceito pelo clube em ${new Date(ct.since).toLocaleDateString('pt-BR')} — Atleta no elenco.`}

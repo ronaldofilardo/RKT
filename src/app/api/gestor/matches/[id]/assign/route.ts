@@ -62,7 +62,7 @@ export async function POST(
 
       if (!match || match.deletedAt) throw new NotFoundError('Match', matchId);
       if (coachMemberships.length !== targetCoachIds.length) {
-        throw new ApiError('FORBIDDEN', { message: 'Treinador não pertence ao seu CT' }, 403);
+        throw new ApiError('FORBIDDEN', { message: 'Treinador não pertence à Academia do gestor' }, 403);
       }
 
       const primaryCoachId = targetCoachIds[0];

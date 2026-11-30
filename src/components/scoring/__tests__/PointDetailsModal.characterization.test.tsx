@@ -58,12 +58,11 @@ describe('PointDetailsModal — Characterization Tests', () => {
     it('renders modal with winner info', async () => {
       renderModal({ winnerPlayerSide: 'player2', currentServer: 'player1', player1Name: 'Alice', player2Name: 'Bob' });
       await waitFor(() => expect(screen.getByText(/Vencedor do Ponto/i)).toBeInTheDocument());
-      expect(screen.getByText('↩️ Devolvedor — Bob')).toBeInTheDocument();
     });
 
-    it('renders sacador when winner is server', async () => {
+    it('renders winner info when winner is server', async () => {
       renderModal({ winnerPlayerSide: 'player1', currentServer: 'player1', player1Name: 'Alice', player2Name: 'Bob' });
-      await waitFor(() => expect(screen.getByText('🎾 Sacador — Alice')).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText(/Vencedor do Ponto/i)).toBeInTheDocument());
     });
 
     it('shows 4 situacao options initially unselected', async () => {

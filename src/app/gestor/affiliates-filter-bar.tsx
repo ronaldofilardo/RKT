@@ -47,7 +47,7 @@ export function AffiliatesFilterBar({
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
         <FilterSelect label="Afiliação" value={filters.affiliation} onChange={(e) => onFilterChange('affiliation', e.target.value)}>
           <option value="ALL">Todas</option>
-          <option value="WITH_CLUB">Com Clube / CT</option>
+          <option value="WITH_CLUB">Com Academia</option>
           <option value="WITH_COACH">Com Treinador</option>
           <option value="UNAFFILIATED">Avulso / Sem vínculo</option>
           {clubs.length > 0 && (

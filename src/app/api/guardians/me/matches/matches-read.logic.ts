@@ -75,8 +75,8 @@ export async function getGuardianMatches(guardianUserId: string): Promise<Guardi
       startedAt: m.startedAt ? m.startedAt.toISOString() : null,
       finishedAt: m.finishedAt ? m.finishedAt.toISOString() : null,
       createdAt: m.createdAt.toISOString(),
-      createdByName: m.createdByUser?.name || 'Clube / CT',
-      annotatorName: m.assignedCoach?.name || m.createdByUser?.name || 'Anotador do Clube',
+      createdByName: m.createdByUser?.name || 'Academia',
+      annotatorName: m.assignedCoach?.name || m.createdByUser?.name || 'Anotador da Academia',
       trainingCenterName: m.ct?.name || null,
     };
   });

@@ -10,14 +10,16 @@ import { ClubMatchActionsCell } from './club-match-actions-cell';
 interface ClubMatchRowProps {
   match: ClubMatchItem;
   currentUserId?: string;
+  currentUserRole?: string;
   floating?: { open: (matchId: string, title: string) => void } | null;
   onAssign?: (match: ClubMatchItem) => void;
   onAnnotate?: (match: ClubMatchItem) => void;
   onDelete?: (match: ClubMatchItem) => void;
+  onRequestDelete?: (match: ClubMatchItem, reason?: string) => void;
   onEditInfo?: (match: ClubMatchItem) => void;
 }
 
-export function ClubMatchRow({ match: m, currentUserId, floating, onAssign, onAnnotate, onDelete, onEditInfo }: ClubMatchRowProps) {
+export function ClubMatchRow({ match: m, currentUserId, currentUserRole, floating, onAssign, onAnnotate, onDelete, onRequestDelete, onEditInfo }: ClubMatchRowProps) {
   const openLive = Boolean(opensLiveView(m.state) && floating);
   const isDoubles = m.matchType === 'DOUBLES' || Boolean(m.player1Partner || m.player2Partner);
   const p1PartnerName = m.player1Partner?.name;
@@ -33,6 +35,7 @@ export function ClubMatchRow({ match: m, currentUserId, floating, onAssign, onAn
   const hasDesignated = assignedList.length > 0 || Boolean(m.assignedCoach);
   const creatorRole = m.creatorRoleLabel || resolveCreatorRoleLabel(m.createdByUser);
   const isCreator = currentUserId ? m.createdByUserId === currentUserId : true;
+  const isManager = currentUserRole === 'GESTOR';
   const p1Aff = resolvePlayerAffiliation(m.player1, Boolean(m.player1.isClubAthlete));
   const p2Aff = resolvePlayerAffiliation(m.player2, Boolean(m.player2.isClubAthlete));
   const p1PartnerAff = m.player1Partner ? resolvePlayerAffiliation(m.player1Partner, Boolean(m.player1Partner.isClubAthlete)) : null;
@@ -40,21 +43,24 @@ export function ClubMatchRow({ match: m, currentUserId, floating, onAssign, onAn
 
   return (
     <tr key={m.id} className="hover:bg-telemetry-elevated/40 transition-colors">
-      <td className="px-3 py-4 text-xs text-telemetry-text-muted whitespace-nowrap">
-        {new Date(m.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}
+      <td className="px-3 py-2.5 text-xs text-telemetry-text-muted whitespace-nowrap">
+        {(() => {
+          const dateStr = m.scheduledAt ?? m.createdAt;
+          return new Date(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+        })()}
       </td>
       <ClubMatchPlayersCell
         match={m} isDoubles={isDoubles} p1Aff={p1Aff} p2Aff={p2Aff}
         p1PartnerAff={p1PartnerAff} p2PartnerAff={p2PartnerAff}
       />
-      <td className="px-3 py-4 text-xs font-sans tabular-nums font-semibold text-telemetry-text-primary whitespace-nowrap">
+      <td className="px-3 py-2.5 text-xs font-sans tabular-nums font-semibold text-telemetry-text-primary whitespace-nowrap">
         <div>{formatClubMatchScore(m.scoreState, m.format, m.state)}</div>
         {typeof m.pointCount === 'number' && <div className="text-[10px] font-sans font-normal text-telemetry-text-muted mt-0.5">{m.pointCount} {m.pointCount === 1 ? 'ponto' : 'pontos'}</div>}
       </td>
-      <td className="hidden md:table-cell px-3 py-4 text-xs text-telemetry-text-muted">
+      <td className="hidden md:table-cell px-3 py-2.5 text-xs text-telemetry-text-muted">
         <span title={getMatchFormatDisplayLabel(m.format)}>{getMatchFormatShortLabel(m.format)}</span>
       </td>
-      <td className="hidden md:table-cell px-3 py-4 text-xs text-telemetry-text-muted">
+      <td className="hidden md:table-cell px-3 py-2.5 text-xs text-telemetry-text-muted">
         <div className="flex flex-col gap-1 items-start">
           <span className={isDesignated ? 'text-telemetry-volt font-semibold' : 'text-telemetry-text-primary'}>{annotatorName}</span>
           <span className="px-1.5 py-0.2 rounded text-[10px] text-telemetry-text-muted border border-white/10 bg-white/5">{creatorRole}</span>
@@ -65,13 +71,13 @@ export function ClubMatchRow({ match: m, currentUserId, floating, onAssign, onAn
           ) : null}
         </div>
       </td>
-      <td className="px-3 py-4 text-sm whitespace-nowrap">
+      <td className="px-3 py-2.5 text-sm whitespace-nowrap">
         <span className={`px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap inline-flex items-center ${getStateBadge(m.state)}`}>{getStateLabel(m.state)}</span>
       </td>
       <ClubMatchActionsCell
-        match={m} hasDesignated={hasDesignated} matchTitle={matchTitle} isCreator={isCreator}
+        match={m} hasDesignated={hasDesignated} matchTitle={matchTitle} isCreator={isCreator} isManager={isManager}
         openLive={openLive} floating={floating} onAssign={onAssign} onAnnotate={onAnnotate}
-        onDelete={onDelete} onEditInfo={onEditInfo}
+        onDelete={onDelete} onRequestDelete={onRequestDelete} onEditInfo={onEditInfo}
       />
     </tr>
   );

@@ -1,7 +1,7 @@
 import type { ScoringEngineConfig, ScoringState, SetScore } from './types';
 import { createEmptyGame } from './engine.state';
 import { getSetsToWin, getInitialGames, createEmptySetForFormat } from './format-rules';
-import { DECISIVE_MATCH_TB_FORMATS, getMatchWinner, createMatchTiebreakSet } from './set-completion-rules.logic';
+import { DECISIVE_MATCH_TB_FORMATS, getMatchWinner, createMatchTiebreakSet, isMatchTiebreakSet } from './set-completion-rules.logic';
 
 export function completeSet(
   setWinner: 'player1' | 'player2',
@@ -16,7 +16,7 @@ export function completeSet(
     [setWinner]: state.setsWon[setWinner] + 1,
   };
 
-  const setsToWin = DECISIVE_MATCH_TB_FORMATS.has(config.format) ? 2 : getSetsToWin(config);
+  const setsToWin = getSetsToWin(config);
   const matchWinner = getMatchWinner(setsWon, setsToWin);
 
   state.sets = newSets;
@@ -26,18 +26,17 @@ export function completeSet(
   if (matchWinner) {
     state.isFinished = true;
     state.winner = matchWinner;
-    // Partida encerrada: não existe game em andamento. Sem isso o último game
-    // (ex.: 40-15) ficava "preso" no placar da partida finalizada.
     state.currentGame = createEmptyGame();
     return state;
   }
 
-  if (DECISIVE_MATCH_TB_FORMATS.has(config.format) && setsWon.player1 === 1 && setsWon.player2 === 1) {
+  const isDecisiveMatchTbFormat = DECISIVE_MATCH_TB_FORMATS.has(config.format);
+  const setsPlayed = setsWon.player1 + setsWon.player2;
+  const shouldStartMatchTiebreak = isDecisiveMatchTbFormat && isMatchTiebreakSet(config.format, setsPlayed + 1);
+
+  if (shouldStartMatchTiebreak) {
     newSets.push(createMatchTiebreakSet());
   } else if (getInitialGames(config.format) > 0) {
-    // Formatos com placar inicial (Sets Curtos 2/2): o próximo set já nasce
-    // com o placar inicial (2-2), mantendo a invariante "último item de
-    // sets[] = set em andamento" (timeline e scoreboard dependem dela).
     newSets.push(createEmptySetForFormat(config.format));
   }
 

@@ -25,9 +25,9 @@ describe('EditarClubeModal', () => {
   it('exibe CNPJ não editável e campos preenchidos com os dados do clube', () => {
     render(<EditarClubeModal open onOpenChange={onOpenChange} ct={ct} onSave={onSave} />);
 
-    expect(screen.getByText('Editar Clube / CT')).toBeInTheDocument();
+    expect(screen.getByText('Editar Academia')).toBeInTheDocument();
     expect(screen.getByText(/CNPJ: 11222333000181/, { selector: 'p' })).toBeInTheDocument();
-    expect((screen.getByLabelText('Nome do CT') as HTMLInputElement).value).toBe('CT Original');
+    expect((screen.getByLabelText('Nome da Academia') as HTMLInputElement).value).toBe('CT Original');
     expect((screen.getByLabelText('Slug') as HTMLInputElement).value).toBe('ct-original');
     expect((screen.getByLabelText('Razão Social') as HTMLInputElement).value).toBe('Razão Original LTDA');
     expect((screen.getByLabelText('Nome completo') as HTMLInputElement).value).toBe('Rep Legal');
@@ -38,7 +38,7 @@ describe('EditarClubeModal', () => {
       <EditarClubeModal open onOpenChange={onOpenChange} ct={ct} onSave={onSave} />
     );
 
-    fireEvent.change(screen.getByLabelText('Nome do CT'), { target: { value: 'Novo Nome' } });
+    fireEvent.change(screen.getByLabelText('Nome da Academia'), { target: { value: 'Novo Nome' } });
     fireEvent.submit(container.querySelector('form')!);
 
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({

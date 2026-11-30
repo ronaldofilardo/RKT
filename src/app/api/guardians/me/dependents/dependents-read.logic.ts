@@ -71,7 +71,7 @@ export async function getGuardianDependents(userId: string): Promise<DependentSu
       nickname: l.player.nickname ?? null,
       relation: l.relation || 'Responsável',
       birthDate: l.player.birthDate ? l.player.birthDate.toISOString() : null,
-      trainingCenterName: ct?.name || 'Sem CT vinculado',
+      trainingCenterName: ct?.name || 'Sem Academia vinculada',
       trainingCenterId: ct?.id || null,
       consents: {
         DATA: playerConsents.has('DATA'),

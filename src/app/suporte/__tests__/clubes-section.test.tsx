@@ -32,12 +32,12 @@ function renderSection(clubs: TrainingCenter[], filter: CtStatusFilter = 'ALL') 
   );
 }
 
-describe('ClubesSection (aba Clubes e CTs)', () => {
+describe('ClubesSection (aba Academias)', () => {
   it('exibe cabeçalho, subtítulo e colunas da tabela', () => {
     renderSection([]);
-    expect(screen.getByText('Gestão de Clubes e CTs')).toBeInTheDocument();
+    expect(screen.getByText('Gestão de Academias')).toBeInTheDocument();
     expect(screen.getByText('Bloqueio, reativação e edição cadastral de clubes')).toBeInTheDocument();
-    for (const col of ['Clube / CT', 'CNPJ', 'Razão Social', 'Status', 'Ações']) {
+    for (const col of ['Academia', 'CNPJ', 'Razão Social', 'Status', 'Ações']) {
       expect(screen.getByText(col)).toBeInTheDocument();
     }
   });

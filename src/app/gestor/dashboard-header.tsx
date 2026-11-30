@@ -17,7 +17,7 @@ export function DashboardHeader({ me }: DashboardHeaderProps) {
       <div>
         <h1 className="sr-only">Painel do Gestor</h1>
         <p className="text-sm text-telemetry-text-muted">
-          Clube / CT: <span className="text-telemetry-text-primary font-medium">{me.user.name}</span> · CPF: {me.user.cpf}
+          Academia: <span className="text-telemetry-text-primary font-medium">{me.user.name}</span> · CPF: {me.user.cpf}
         </p>
       </div>
       <div className="flex gap-2">

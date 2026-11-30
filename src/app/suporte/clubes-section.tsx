@@ -26,7 +26,7 @@ export function ClubesSection({
     <div className="p-0 sm:p-6 space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-lg font-semibold text-telemetry-text-primary">Gestão de Clubes e CTs</h2>
+          <h2 className="text-lg font-semibold text-telemetry-text-primary">Gestão de Academias</h2>
           <p className="text-xs text-telemetry-text-muted">Bloqueio, reativação e edição cadastral de clubes</p>
         </div>
       </div>
@@ -49,7 +49,7 @@ export function ClubesSection({
         <table className="w-full min-w-[640px] text-left border-collapse">
           <thead>
             <tr className="border-b border-telemetry-border/40">
-              <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Clube / CT</th>
+              <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Academia</th>
               <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">CNPJ</th>
               <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Razão Social</th>
               <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Status</th>

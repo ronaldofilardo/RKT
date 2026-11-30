@@ -36,10 +36,29 @@ export function useServeInlineControls(
     }
     if (disabled) return;
     if (openAction === action) return close();
-    if (action === 'ace') return aceDetails ? (close(), setOpenAction('ace')) : (close(), handlers.recordAceDirectly());
-    if (!dfDetails) return handlers.recordDirectServeError(action, step);
-    startServeErrorDetails(action, step);
+    
+    // S2: Sempre define openAction para dar feedback visual (highlight)
+    // O useEffect com resetKey fechará automaticamente após o ponto ser registrado
     setOpenAction(action);
+    
+    if (action === 'ace') {
+      if (aceDetails) {
+        // Com detalhes do Ace: limpa erro de saque pendente APENAS se estava em erro (out/net)
+        if (openRef.current === 'out' || openRef.current === 'net') {
+          dismissServeErrorDetails();
+        }
+        return;
+      }
+      // Sem detalhes do Ace: registra direto
+      return handlers.recordAceDirectly();
+    }
+    
+    if (!dfDetails) {
+      // Mesmo sem detalhes de DF, registra o erro e o useEffect fechará o painel
+      handlers.recordDirectServeError(action, step);
+    } else {
+      startServeErrorDetails(action, step);
+    }
   };
 
   const onConfirm = (effect?: string, direction?: string) => {

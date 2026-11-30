@@ -57,6 +57,7 @@ export function isMatchTiebreakFormat(config: ScoringEngineConfig, setsLength: n
   return (
     config.format === 'MATCH_TB_10' ||
     (config.format === 'BEST_OF_5' && setsLength === 5) ||
+    (config.format === 'BEST_OF_5_MATCH_TB' && setsLength === 5) ||
     (config.format === 'BEST_OF_3_MATCH_TB' && setsLength === 3) ||
     (config.format === 'BEST_OF_3_NO_AD' && setsLength === 3) ||
     (config.format === 'SHORT_SET_2V2_NO_AD' && setsLength === 3)

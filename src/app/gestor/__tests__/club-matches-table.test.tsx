@@ -123,13 +123,13 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(screen.getByText('Treinador Roberto, Treinadora Maria')).toBeInTheDocument();
   });
 
-  it('exibe botão de exclusão apenas quando criada pelo próprio usuário', () => {
+  it('exibe botão de exclusão apenas para gestor', () => {
     const onDelete = jest.fn();
     const ownMatch = { ...match('m-own', 'SCHEDULED'), createdByUserId: 'gestor-1' };
     const otherMatch = { ...match('m-other', 'SCHEDULED'), createdByUserId: 'other-user' };
 
     const { rerender } = render(
-      <ClubMatchesTable matches={[ownMatch]} currentUserId="gestor-1" onDeleteMatch={onDelete} />
+      <ClubMatchesTable matches={[ownMatch]} currentUserId="gestor-1" currentUserRole="GESTOR" onDeleteMatch={onDelete} />
     );
     const deleteBtn = screen.getByTitle('Excluir partida');
     expect(deleteBtn).toBeInTheDocument();
@@ -137,9 +137,10 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(onDelete).toHaveBeenCalledWith(ownMatch);
 
     rerender(
-      <ClubMatchesTable matches={[otherMatch]} currentUserId="gestor-1" onDeleteMatch={onDelete} />
+      <ClubMatchesTable matches={[otherMatch]} currentUserId="gestor-1" currentUserRole="GESTOR" onDeleteMatch={onDelete} />
     );
-    expect(screen.queryByTitle('Excluir partida')).not.toBeInTheDocument();
+    // Gestor pode excluir qualquer partida do clube
+    expect(screen.getByTitle('Excluir partida')).toBeInTheDocument();
   });
 
   it('exibe botão Anotar e aciona onAnnotateMatch', () => {

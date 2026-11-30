@@ -112,7 +112,9 @@ describe("EditScoreModal - bug BO5 0-0 venceu a partida prematuro", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("reproduz bug formato inválido: BEST_OF_5_MATCH_TB (sem definir em setsToWinForFormat) → setsToWin cai no default=1 → 'venceu a partida' prematuro", async () => {
+  // Formato BEST_OF_5_MATCH_TB agora está corretamente mapeado (setsToWin=3).
+  // 1º set 6x2 NÃO deve mostrar 'venceu a partida' prematuramente.
+  it("BEST_OF_5_MATCH_TB: 1º set 6x2 NÃO mostra 'venceu a partida' (setsToWin=3)", async () => {
     render(
       <EditScoreModal
         {...defaultProps}
@@ -125,8 +127,13 @@ describe("EditScoreModal - bug BO5 0-0 venceu a partida prematuro", () => {
     fireEvent.change(inputs[1], { target: { value: "2" } });
 
     await waitFor(() => {
-      expect(screen.queryByText(/venceu a partida/i)).toBeInTheDocument();
+      expect(screen.getByText(/João venceu o set/i)).toBeInTheDocument();
     });
+
+    expect(screen.queryByText(/venceu a partida/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Partida encerrada — confirmar para finalizar/i),
+    ).not.toBeInTheDocument();
   });
 
   // Bug reportado em produção: partida Melhor de 3 NO_AD com 1º set 6x3.

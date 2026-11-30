@@ -49,7 +49,7 @@ export function AdminPlansCatalog() {
                     <span className="text-[10px] font-mono text-telemetry-text-muted">{p.id}</span>
                   </div>
                   <span className="px-2 py-0.5 text-[10px] rounded font-semibold bg-telemetry-elevated text-telemetry-volt">
-                    {p.target === 'ATLETA_INDEPENDENTE' ? 'Atleta' : p.target === 'TREINADOR_PARTICULAR' ? 'Treinador' : 'CT'}
+                    {p.target === 'ATLETA_INDEPENDENTE' ? 'Atleta' : p.target === 'TREINADOR_PARTICULAR' ? 'Treinador' : 'Academia'}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-2 pt-1">

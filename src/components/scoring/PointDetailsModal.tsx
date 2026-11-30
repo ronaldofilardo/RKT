@@ -55,7 +55,6 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
         tabIndex={-1}
       >
         <WinnerInfo
-          vencedor={vencedor}
           winnerName={winnerName}
           loserName={props.winnerPlayerSide === 'player1' ? props.player2Name : props.player1Name}
           tipo={form.tipo}

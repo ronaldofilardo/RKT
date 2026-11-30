@@ -17,9 +17,9 @@ interface AvulsosSectionProps {
 }
 
 const FILTERS: Array<{ key: AvulsosFilter; label: string; description: string }> = [
-  { key: 'ATLETAS', label: 'Atletas Avulsos', description: 'Atletas sem registro em PlayerCT.' },
-  { key: 'TREINADORES', label: 'Treinadores Avulsos', description: 'Treinadores sem ctId ativo.' },
-  { key: 'ESPECTADORES', label: 'Espectadores Avulsos', description: 'Usuários sem vínculos a CTs.' },
+  { key: 'ATLETAS', label: 'Atletas Avulsos', description: 'Atletas sem registro em PlayerAcademia.' },
+  { key: 'TREINADORES', label: 'Treinadores Avulsos', description: 'Treinadores sem academiaId ativo.' },
+  { key: 'ESPECTADORES', label: 'Espectadores Avulsos', description: 'Usuários sem vínculos a Academias.' },
 ];
 
 export function AvulsosSection({

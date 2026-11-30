@@ -44,7 +44,7 @@ export function ConviteConsentBoxes({
         <span className="text-xs font-semibold block mb-1">Autorizações de Uso (Termo v2.0):</span>
         <ConsentItem
           id="consent-data" checked={dataConsent} onChange={setDataConsent}
-          href="/termos/responsavel#autorizacao-1-dados" badge="Obrigatória — Dados e Equipe do CT"
+          href="/termos/responsavel#autorizacao-1-dados" badge="Obrigatória — Dados e Equipe da Academia"
           desc="Partidas e perfil visíveis ao gestor e treinador anotador."
         />
         <ConsentItem

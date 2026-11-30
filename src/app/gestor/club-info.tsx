@@ -46,7 +46,7 @@ export function ClubInfo() {
         <div className="bg-telemetry-elevated/50 rounded-lg p-4"><p className="text-xs font-medium text-telemetry-text-muted uppercase">Telefone</p><p className="text-sm text-telemetry-text-primary">{club.phone || '-'}</p></div>
         <div className="bg-telemetry-elevated/50 rounded-lg p-4"><p className="text-xs font-medium text-telemetry-text-muted uppercase">E-mail</p><p className="text-sm text-telemetry-text-primary">{club.email || '-'}</p></div>
       </div>
-      <div className="bg-telemetry-elevated/50 rounded-lg p-4"><p className="text-xs font-medium text-telemetry-text-muted uppercase mb-1">Endereço do CT</p><p className="text-sm text-telemetry-text-muted">{addrText || '-'}</p></div>
+      <div className="bg-telemetry-elevated/50 rounded-lg p-4"><p className="text-xs font-medium text-telemetry-text-muted uppercase mb-1">Endereço da Academia</p><p className="text-sm text-telemetry-text-muted">{addrText || '-'}</p></div>
       <div className="bg-telemetry-elevated/50 rounded-lg p-4">
         <p className="text-xs font-medium text-telemetry-text-muted uppercase mb-2">Representante Legal</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-telemetry-text-muted">

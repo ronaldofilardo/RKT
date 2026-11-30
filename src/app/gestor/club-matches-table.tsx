@@ -15,9 +15,11 @@ interface ClubMatchesTableProps {
   externalMatches?: ClubMatchItem[];
   loading?: boolean;
   currentUserId?: string;
+  currentUserRole?: string;
   onCreateMatch?: () => void;
   onAssignCoach?: (match: ClubMatchItem) => void;
   onDeleteMatch?: (match: ClubMatchItem) => void;
+  onRequestDeleteMatch?: (match: ClubMatchItem, reason?: string) => void;
   onAnnotateMatch?: (match: ClubMatchItem) => void;
   onEditMatchInfo?: (match: ClubMatchItem) => void;
 }
@@ -25,8 +27,8 @@ interface ClubMatchesTableProps {
 const HEAD_CELLS = ['Data', 'Confronto', 'Placar', 'Formato', 'Anotador / Criador', 'Status', 'Ações'];
 
 export function ClubMatchesTable({
-  matches, externalMatches = [], loading, currentUserId, onCreateMatch,
-  onAssignCoach, onDeleteMatch, onAnnotateMatch, onEditMatchInfo,
+  matches, externalMatches = [], loading, currentUserId, currentUserRole, onCreateMatch,
+  onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: ClubMatchesTableProps) {
   const floating = useFloatingSpectatorOptional();
   const [subTab, setSubTab] = useState<MatchSubTab>('my_club');
@@ -60,9 +62,10 @@ export function ClubMatchesTable({
       {subTab === 'my_club' ? (
         <ClubMatchesMyClubPanel
           groups={groups} annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated}
-          collapsed={collapsed} headCells={HEAD_CELLS} currentUserId={currentUserId} floating={floating}
+          collapsed={collapsed} headCells={HEAD_CELLS} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
           onAnnotatorChange={setAnnotator} onOnlyDesignatedChange={setOnlyDesignated} onToggleCollapse={toggleCollapse}
           onCreateMatch={onCreateMatch} onAssignCoach={onAssignCoach} onDeleteMatch={onDeleteMatch}
+          onRequestDeleteMatch={onRequestDeleteMatch}
           onAnnotateMatch={onAnnotateMatch} onEditMatchInfo={onEditMatchInfo}
         />
       ) : (

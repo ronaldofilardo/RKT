@@ -15,6 +15,7 @@ export function getSetsToWin(config: ScoringEngineConfig): number {
 export function setsToWinForFormat(format: TennisFormat): number {
   switch (format) {
     case 'BEST_OF_5':
+    case 'BEST_OF_5_MATCH_TB':
       return 3;
     case 'BEST_OF_3':
     case 'BEST_OF_3_MATCH_TB':
@@ -32,6 +33,7 @@ export function setsToWinForFormat(format: TennisFormat): number {
 export function totalSetsForFormat(format: TennisFormat): number {
   switch (format) {
     case 'BEST_OF_5':
+    case 'BEST_OF_5_MATCH_TB':
       return 5;
     case 'BEST_OF_3':
     case 'BEST_OF_3_MATCH_TB':

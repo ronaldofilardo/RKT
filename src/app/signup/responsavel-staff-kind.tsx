@@ -8,7 +8,7 @@ interface ResponsavelStaffKindProps {
 }
 
 const KIND_OPTIONS: { value: StaffIndicationInput['kind']; label: string }[] = [
-  { value: 'CT', label: 'Clube / CT cadastrado' },
+  { value: 'CT', label: 'Academia cadastrada' },
   { value: 'COACH', label: 'Treinador Particular cadastrado' },
   { value: 'EXTERNAL_COACH', label: 'Convidar novo Treinador via WhatsApp' },
 ];

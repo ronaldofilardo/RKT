@@ -29,7 +29,7 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
             </span>
           </div>
           <p className="text-xs text-telemetry-text-muted mt-1">
-            CT: <strong className="text-telemetry-text-primary">{dependent.trainingCenterName}</strong> · Grau: <strong>{dependent.relation}</strong>
+            Academia: <strong className="text-telemetry-text-primary">{dependent.trainingCenterName}</strong> · Grau: <strong>{dependent.relation}</strong>
           </p>
         </div>
         <Link href="/historico" className="inline-flex items-center gap-1.5 text-xs font-semibold bg-telemetry-elevated hover:bg-white/10 text-telemetry-text-primary px-3 py-2 rounded-lg border border-telemetry-border/30 transition-colors">

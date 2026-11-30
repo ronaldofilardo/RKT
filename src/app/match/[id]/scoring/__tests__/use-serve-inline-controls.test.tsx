@@ -41,11 +41,16 @@ const toggleOn = (r: ReturnType<typeof setup>, which: 'options.onAceDetailsToggl
   act(() => (which === 'options.onAceDetailsToggle' ? r.result.current.options.onAceDetailsToggle() : r.result.current.options.onDfDetailsToggle()));
 
 describe('useServeInlineControls — Ace', () => {
-  it('sem "Detalhes do ACE" registra direto e não abre painel', () => {
+  it('sem "Detalhes do ACE" registra direto e abre/fecha o painel para feedback visual', () => {
     const r = setup();
     act(() => r.result.current.controls.onAction('ace'));
 
     expect(r.handlers.recordAceDirectly).toHaveBeenCalledTimes(1);
+    // S2: Painel abre para feedback visual, fecha via useEffect quando pontos mudam
+    expect(r.result.current.controls.openAction).toBe('ace');
+    
+    // Simula registro de ponto (mudança em pointsHistory)
+    r.rerender({ points: 1 });
     expect(r.result.current.controls.openAction).toBeNull();
   });
 
@@ -76,12 +81,17 @@ describe('useServeInlineControls — Ace', () => {
 });
 
 describe('useServeInlineControls — Out / Net (Detalhes da DF)', () => {
-  it.each(['out', 'net'] as const)('%s sem "Detalhes da DF" registra direto no 1º saque', (action) => {
+  it.each(['out', 'net'] as const)('%s sem "Detalhes da DF" registra direto no 1º saque e abre/fecha para feedback', (action) => {
     const r = setup();
     act(() => r.result.current.controls.onAction(action));
 
     expect(r.handlers.recordDirectServeError).toHaveBeenCalledWith(action, 'first');
     expect(r.handlers.startServeErrorDetails).not.toHaveBeenCalled();
+    // S2: Painel abre para feedback visual
+    expect(r.result.current.controls.openAction).toBe(action);
+    
+    // Fecha quando ponto é registrado
+    r.rerender({ points: 1 });
     expect(r.result.current.controls.openAction).toBeNull();
   });
 

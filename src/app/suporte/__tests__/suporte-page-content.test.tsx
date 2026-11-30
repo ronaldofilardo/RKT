@@ -81,15 +81,15 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
       return within(card).getByText(/^\d+$/);
     };
     // 2 clubes, 1 gestor, 3 contas avulsas (usuários sem membership), 1 atleta externo
-    expect(cardValue('Total de Clubes/CTs')).toHaveTextContent('2');
+    expect(cardValue('Total de Academias')).toHaveTextContent('2');
     expect(cardValue('Total de Gestores')).toHaveTextContent('1');
     expect(cardValue('Contas Avulsas')).toHaveTextContent('3');
     expect(cardValue('Atletas Externos')).toHaveTextContent('1');
   });
 
-  it('abre por padrão a aba Clubes e CTs', () => {
+  it('abre por padrão a aba Academias', () => {
     renderPage();
-    expect(screen.getByText('Gestão de Clubes e CTs')).toBeInTheDocument();
+    expect(screen.getByText('Gestão de Academias')).toBeInTheDocument();
     expect(screen.queryByText('Gestão de Gestores')).not.toBeInTheDocument();
   });
 
@@ -97,7 +97,7 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Gestores' }));
     expect(screen.getByText('Gestão de Gestores')).toBeInTheDocument();
-    expect(screen.queryByText('Gestão de Clubes e CTs')).not.toBeInTheDocument();
+    expect(screen.queryByText('Gestão de Academias')).not.toBeInTheDocument();
   });
 
   it('troca para a aba Contas Avulsas e exibe os cards com a lista movida da aba Externos', () => {
@@ -151,14 +151,14 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
     window.history.replaceState({}, '', '/suporte?module=externos');
     renderPage();
     await waitFor(() => expect(screen.getByText('Atletas Sem Conta (1)')).toBeInTheDocument());
-    expect(screen.queryByText('Gestão de Clubes e CTs')).not.toBeInTheDocument();
+    expect(screen.queryByText('Gestão de Academias')).not.toBeInTheDocument();
   });
 
   it('abre o módulo indicado no parâmetro ?module= da URL', async () => {
     window.history.replaceState({}, '', '/suporte?module=gestores');
     renderPage();
     await waitFor(() => expect(screen.getByText('Gestão de Gestores')).toBeInTheDocument());
-    expect(screen.queryByText('Gestão de Clubes e CTs')).not.toBeInTheDocument();
+    expect(screen.queryByText('Gestão de Academias')).not.toBeInTheDocument();
   });
 
   it('mostra o estado de carregamento', () => {

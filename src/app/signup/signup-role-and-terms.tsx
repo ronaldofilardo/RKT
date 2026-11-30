@@ -46,7 +46,7 @@ export function SignupRoleAndTerms({
           <option value="TREINADOR">Treinador</option>
           <option value="ESPECTADOR">Espectador</option>
           <option value="RESPONSAVEL">Responsável Legal (Menor de 18 anos)</option>
-          <option value="GESTOR">Gestor de Clube / CT</option>
+          <option value="GESTOR">Gestor de Academia</option>
         </select>
       </div>
       <div

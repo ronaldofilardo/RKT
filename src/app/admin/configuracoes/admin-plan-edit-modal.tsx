@@ -37,7 +37,7 @@ export function AdminPlanEditModal({ open, plan, onClose, onSaved }: AdminPlanEd
               <select id="admin-plan-target" value={form.target} onChange={(e) => form.setTarget(e.target.value as BillingTarget)} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary">
                 <option value="ATLETA_INDEPENDENTE">Atleta</option>
                 <option value="TREINADOR_PARTICULAR">Treinador</option>
-                <option value="GESTOR_CT">Gestor CT</option>
+                <option value="GESTOR_CT">Gestor Academia</option>
               </select>
             </div>
             <div>

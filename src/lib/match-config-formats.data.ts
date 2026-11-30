@@ -35,6 +35,17 @@ export const FORMAT_DEFINITIONS: Record<
     useNoAd: false,
     decidingSetTiebreakPoints: 10,
   },
+  BEST_OF_5_MATCH_TB: {
+    setsToWin: 3,
+    gamesPerSet: 6,
+    useAdvantage: true,
+    useTiebreak: true,
+    tiebreakAt: 6,
+    tiebreakPoints: 7,
+    matchTiebreakPoints: 10,
+    useNoAd: false,
+    decidingSetTiebreakPoints: 10,
+  },
   SHORT_SET_2V2_NO_AD: {
     setsToWin: 2,
     gamesPerSet: 6,

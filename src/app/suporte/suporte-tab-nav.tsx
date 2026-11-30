@@ -9,7 +9,7 @@ interface SuporteTabNavProps {
 
 export function SuporteTabNav({ tab, onTabChange }: SuporteTabNavProps) {
   const tabs: Array<{ key: SuporteTab; label: string }> = [
-    { key: 'clubes', label: 'Clubes e CTs' },
+    { key: 'clubes', label: 'Academias' },
     { key: 'gestores', label: 'Gestores' },
     { key: 'avulsos', label: 'Contas Avulsas' },
     { key: 'financeiro', label: 'Financeiro' },

@@ -20,7 +20,7 @@ function getStatusBadge(status: string) {
     case 'PAST_DUE':
       return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-orange/20 text-telemetry-orange-light border border-telemetry-orange/30">EM ATRASO</span>;
     case 'EXEMPT':
-      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">ISENTO / CT</span>;
+      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">ISENTO / Academia</span>;
     default:
       return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-elevated text-telemetry-text-muted border border-telemetry-border/20">{status}</span>;
   }

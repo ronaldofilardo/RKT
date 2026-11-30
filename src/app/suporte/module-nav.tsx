@@ -10,7 +10,7 @@ interface ModuleNavProps {
 /** @deprecated Use SuporteTabNav */
 export function ModuleNav({ module, onModuleChange }: ModuleNavProps) {
   const modules: Array<{ key: SuporteTab; label: string }> = [
-    { key: 'clubes', label: 'Clubes e CTs' },
+    { key: 'clubes', label: 'Academias' },
     { key: 'gestores', label: 'Gestores' },
     { key: 'avulsos', label: 'Contas Avulsas' },
     { key: 'financeiro', label: 'Financeiro' },

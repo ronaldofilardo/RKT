@@ -14,6 +14,27 @@ interface PlayersCellProps {
   p2PartnerAff: PlayerAffiliationInfo | null;
 }
 
+function renderSide(
+  name: string,
+  aff: PlayerAffiliationInfo,
+  partnerName: string | undefined,
+  partnerAff: PlayerAffiliationInfo | null,
+) {
+  return (
+    <span className="flex items-center gap-1.5 flex-wrap whitespace-nowrap">
+      <span className="truncate max-w-[140px]">{name}</span>
+      <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold border border-telemetry-border/20 bg-telemetry-elevated/70 text-telemetry-text-muted shrink-0">{aff.label}</span>
+      {partnerName && (
+        <>
+          <span className="text-telemetry-text-muted font-normal text-xs shrink-0">/</span>
+          <span className="truncate max-w-[140px] shrink-0">{partnerName}</span>
+          <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold border border-telemetry-border/20 bg-telemetry-elevated/70 text-telemetry-text-muted shrink-0">{partnerAff?.label}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
 export function ClubMatchPlayersCell({
   match: m,
   isDoubles,
@@ -23,36 +44,16 @@ export function ClubMatchPlayersCell({
   p2PartnerAff,
 }: PlayersCellProps) {
   return (
-    <td className="px-3 py-4 text-sm text-telemetry-text-primary font-medium">
+    <td className="px-3 py-2.5 text-sm text-telemetry-text-primary font-medium max-w-[480px]">
       {isDoubles && (
-        <div className="mb-1">
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue-light/30">
-            Duplas
-          </span>
-        </div>
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue-light/30 shrink-0 mb-1 block">
+          Duplas
+        </span>
       )}
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <span>{m.player1?.name || 'Jogador 1'}</span>
-        <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold border border-telemetry-border/20 bg-telemetry-elevated/70 text-telemetry-text-muted">{p1Aff.label}</span>
-        {m.player1Partner && (
-          <>
-            <span className="text-telemetry-text-muted font-normal text-xs">/</span>
-            <span>{m.player1Partner.name}</span>
-            <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold border border-telemetry-border/20 bg-telemetry-elevated/70 text-telemetry-text-muted">{p1PartnerAff?.label}</span>
-          </>
-        )}
-      </div>
-      <span className="text-telemetry-text-muted font-normal text-xs my-0.5 block">vs</span>
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <span>{m.player2?.name || 'Jogador 2'}</span>
-        <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold border border-telemetry-border/20 bg-telemetry-elevated/70 text-telemetry-text-muted">{p2Aff.label}</span>
-        {m.player2Partner && (
-          <>
-            <span className="text-telemetry-text-muted font-normal text-xs">/</span>
-            <span>{m.player2Partner.name}</span>
-            <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold border border-telemetry-border/20 bg-telemetry-elevated/70 text-telemetry-text-muted">{p2PartnerAff?.label}</span>
-          </>
-        )}
+      <div className="flex items-center gap-2 flex-wrap">
+        {renderSide(m.player1?.name || 'Jogador 1', p1Aff, m.player1Partner?.name, p1PartnerAff)}
+        <span className="text-telemetry-text-muted font-normal text-xs shrink-0">vs</span>
+        {renderSide(m.player2?.name || 'Jogador 2', p2Aff, m.player2Partner?.name, p2PartnerAff)}
       </div>
     </td>
   );

@@ -63,7 +63,7 @@ export function DependentMatchesList({ matches, loading }: DependentMatchesListP
               </div>
               {m.trainingCenterName && (
                 <div className="text-[11px] text-telemetry-text-muted border-t border-white/5 pt-1.5 flex items-center gap-1">
-                  <span>🏟️</span> Clube / CT: <strong className="text-telemetry-text-primary">{m.trainingCenterName}</strong>
+                  <span>🏟️</span> Academia: <strong className="text-telemetry-text-primary">{m.trainingCenterName}</strong>
                 </div>
               )}
             </div>

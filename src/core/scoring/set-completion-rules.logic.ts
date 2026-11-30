@@ -3,13 +3,14 @@ import { isFinalSet, getGamesToTiebreak } from './format-rules';
 
 export const DECISIVE_MATCH_TB_FORMATS = new Set([
   'BEST_OF_3_MATCH_TB',
+  'BEST_OF_5_MATCH_TB',
   'BEST_OF_3_NO_AD',
   'SHORT_SET_2V2_NO_AD',
 ]);
 
 export function isMatchTiebreakSet(format: string, setsCount: number): boolean {
   if (format === 'MATCH_TB_10') return true;
-  if (setsCount === 5 && format === 'BEST_OF_5') return true;
+  if (setsCount === 5 && (format === 'BEST_OF_5' || format === 'BEST_OF_5_MATCH_TB')) return true;
   if (setsCount === 3) {
     return DECISIVE_MATCH_TB_FORMATS.has(format);
   }

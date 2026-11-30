@@ -5,7 +5,7 @@ export const GESTOR_CONTENT: OnboardingProfileContent = {
   icon: '🏛️',
   steps: [
     {
-      title: 'Visão do painel executivo do seu CT',
+      title: 'Visão do painel executivo da sua Academia',
       description: 'O painel do gestor concentra equipe, atletas e partidas do seu centro de treinamento.',
       highlights: [
         'Acompanhe o status do clube e das licenças',
@@ -24,7 +24,7 @@ export const GESTOR_CONTENT: OnboardingProfileContent = {
     },
     {
       title: 'Enviar os primeiros convites para sua equipe',
-      description: 'Convide treinadores e atletas para acessar o CT com segurança.',
+      description: 'Convide treinadores e atletas para acessar a Academia com segurança.',
       highlights: [
         'Cada convite gera um link de uso único',
         'O membro define a própria senha no primeiro acesso',

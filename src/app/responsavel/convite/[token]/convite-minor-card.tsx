@@ -22,7 +22,7 @@ export function ConviteMinorCard({ minorName, trainingCenterName }: ConviteMinor
           {minorName}
         </span>
         <span className="text-xs text-telemetry-text-muted">
-          Clube / CT: <strong className="text-telemetry-text-primary">{trainingCenterName}</strong>
+          Academia: <strong className="text-telemetry-text-primary">{trainingCenterName}</strong>
         </span>
       </div>
 

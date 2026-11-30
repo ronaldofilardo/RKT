@@ -63,9 +63,10 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
           {tab === 'affiliates' && <AffiliatesTable athletes={affiliates} />}
           {tab === 'matches' && (
             <ClubMatchesTable
-              matches={matches} externalMatches={externalMatches} currentUserId={me.user.id}
+              matches={matches} externalMatches={externalMatches} currentUserId={me.user.id} currentUserRole="GESTOR"
               onCreateMatch={() => router.push(toAreaPath('/match/new?from=gestor') as any)} onAssignCoach={setMatchToAssign}
               onDeleteMatch={setMatchToDelete}
+              onRequestDeleteMatch={() => {}}
               onAnnotateMatch={(m) => requestAnnotateMatch(m, (path) => router.push(toAreaPath(path) as any))}
               onEditMatchInfo={setMatchToEdit}
             />
