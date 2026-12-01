@@ -6,6 +6,8 @@ type FinishedBannerProps = {
   winner: ScoringPlayAreaProps["winner"];
   match: ScoringPlayAreaProps["match"];
   scoreState: ScoringPlayAreaProps["scoreState"];
+  canUndo?: boolean;
+  onUndoLastPoint?: () => void;
   onNavigateReport: () => void;
   onRegisterAndExit: () => void;
 };
@@ -14,6 +16,8 @@ export function ScoringFinishedBanner({
   winner,
   match,
   scoreState,
+  canUndo,
+  onUndoLastPoint,
   onNavigateReport,
   onRegisterAndExit,
 }: FinishedBannerProps) {
@@ -30,7 +34,16 @@ export function ScoringFinishedBanner({
       <p className="text-[11px] sm:text-sm text-telemetry-text-muted mt-0.5 sm:mt-1">
         {scoreState?.setsWon.player1} x {scoreState?.setsWon.player2} sets
       </p>
-      <div className="flex gap-2 sm:gap-3 mt-2 sm:mt-4 justify-center">
+      <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 sm:mt-4 justify-center">
+        {canUndo && onUndoLastPoint && (
+          <button
+            type="button"
+            onClick={onUndoLastPoint}
+            className="flex-1 sm:flex-none px-3 sm:px-5 py-2.5 sm:py-2 bg-telemetry-elevated hover:bg-telemetry-active text-telemetry-text-primary font-bold rounded-xl text-[11px] sm:text-sm border border-white/20 min-h-[44px]"
+          >
+            ↩ Desfazer último ponto
+          </button>
+        )}
         <button
           onClick={onNavigateReport}
           className="flex-1 sm:flex-none px-3 sm:px-5 py-2.5 sm:py-2 bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-bold rounded-xl text-[11px] sm:text-sm min-h-[44px]"

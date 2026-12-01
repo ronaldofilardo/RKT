@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ServeAction, ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
 import type { ScoringPageDerived, ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
+import { useServeMatchPointConfirm } from './use-serve-match-point-confirm';
 
 /**
  * Estado da UI de saque em /scoring: checkboxes de detalhe (rodapé) e qual
@@ -20,6 +21,12 @@ export function useServeInlineControls(
   const step = state.serveErrorState?.serveStep === 'second' ? 'second' : 'first';
   const disabled = Boolean(derived.isFinished || derived.isProcessingPoint || !state.match?.initialServerId || state.match?.state === 'SCHEDULED');
   const { dismissServeErrorDetails, startServeErrorDetails } = handlers;
+  const { serveMatchPointModal, requestConfirm } = useServeMatchPointConfirm({
+    match: state.match,
+    effectiveScoreState: derived.effectiveScoreState,
+    serveStep: step,
+    handlers,
+  });
 
   const openRef = useRef(openAction);
   openRef.current = openAction;
@@ -46,11 +53,13 @@ export function useServeInlineControls(
         return;
       }
       close();
+      if (requestConfirm({ kind: 'ace', mode: 'direct' })) return;
       return handlers.recordAceDirectly();
     }
 
     if (!dfDetails) {
       close();
+      if (requestConfirm({ kind: 'double-fault', mode: 'direct', errorType: action })) return;
       handlers.recordDirectServeError(action, step);
     } else {
       setOpenAction(action);
@@ -59,9 +68,15 @@ export function useServeInlineControls(
   };
 
   const onConfirm = (effect?: string, direction?: string) => {
-    const run = openAction === 'ace' ? handlers.confirmServerEffect : handlers.confirmServeError;
+    const currentAction = openAction;
     setOpenAction(null);
-    run(effect, direction);
+    if (currentAction === 'ace') {
+      if (requestConfirm({ kind: 'ace', mode: 'details', effect, direction })) return;
+      handlers.confirmServerEffect(effect, direction);
+      return;
+    }
+    if (requestConfirm({ kind: 'double-fault', mode: 'details', effect, direction })) return;
+    handlers.confirmServeError(effect, direction);
   };
 
   // Fecha o painel quando o contexto muda por outro caminho (ponto, undo, modal, troca de sacador).
@@ -79,6 +94,8 @@ export function useServeInlineControls(
   };
   return {
     controls,
+    serveMatchPointModal,
+    requestConfirm,
     options: {
       aceDetailsEnabled: aceDetails,
       dfDetailsEnabled: dfDetails,

@@ -15,9 +15,9 @@ export function ScoringPlayArea(props: ScoringPlayAreaProps) {
     match, effectiveScoreState, suspendedSession, liveCounters,
     tacticalInsights, completedSetsCount, p1IsServing, p2IsServing,
     activeServerId, activeReceiverId, isSetPoint, isBreakPoint, isMatchPoint,
-    isTiebreak, isSuperTiebreak, winner, pointsHistory, scoreState, isFinished,
+    isTiebreak, isSuperTiebreak, winner, pointsHistory, scoreState, isFinished, canUndo,
     serverControls, isServePanelOpen = false, annotationBars,
-    awaitingWinnerSelection = false, onOpenSetSummary, onPoint, onSwipeUndo,
+    awaitingWinnerSelection = false, onOpenSetSummary, onPoint, onSwipeUndo, onUndoLastPoint,
     onNavigateReport, onRegisterAndExit, onChangeServer, onSelectReceiverOverride,
     isDecidingPoint = false, canChangeServer = true,
   } = props;
@@ -79,6 +79,7 @@ export function ScoringPlayArea(props: ScoringPlayAreaProps) {
 
       {isFinished && (
         <ScoringFinishedBanner winner={winner} match={match} scoreState={scoreState}
+          canUndo={canUndo} onUndoLastPoint={onUndoLastPoint}
           onNavigateReport={onNavigateReport} onRegisterAndExit={onRegisterAndExit} />
       )}
     </div>

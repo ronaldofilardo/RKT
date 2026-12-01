@@ -6,7 +6,7 @@ import type { usePointAnnotationFlow, WhereWinner } from '@/components/scoring/u
 import type { ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
 import { useScoringServeCallbacks } from './use-scoring-serve-callbacks';
 import { useMatchPointConfirm } from './use-match-point-confirm';
-import { isMatchEndingPoint } from './scoring-point-checks.logic';
+import type { ServeMatchPointPending } from './use-serve-match-point-confirm';
 
 type FlowControls = ReturnType<typeof usePointAnnotationFlow>;
 
@@ -18,12 +18,13 @@ export function useScoringAnnotationCallbacks(
   serveStep: 'first' | 'second',
   onServeAction?: (action: 'ace' | 'out' | 'net') => void,
   currentServer: 'player1' | 'player2' = 'player1',
-  isMatchPoint: boolean = false,
-  effectiveScoreState: ScoringPageState['scoreState'] | null = null,
-  matchFormat?: string,
+  _isMatchPoint: boolean = false,
+  _effectiveScoreState: ScoringPageState['scoreState'] | null = null,
+  _matchFormat?: string,
+  requestServeConfirm?: (next: ServeMatchPointPending) => boolean,
 ) {
   const { flow, setStep, setWhereWinner, setDoublesFormation, setWinner, reset } = flowControls;
-  const { matchPointConfirm, openMatchPointConfirm, closeMatchPointConfirm, confirmMatchPoint } =
+  const { matchPointConfirm, closeMatchPointConfirm, confirmMatchPoint } =
     useMatchPointConfirm({ state, setStep, setWinner });
 
   const cancelAnnotation = useCallback(() => {
@@ -31,7 +32,7 @@ export function useScoringAnnotationCallbacks(
     state.close();
   }, [reset, state]);
 
-  const serve = useScoringServeCallbacks({ state, handlers, flowControls, disabled, serveStep, onServeAction });
+  const serve = useScoringServeCallbacks({ state, handlers, flowControls, disabled, serveStep, onServeAction, requestServeConfirm });
 
   const proceedAfterWhereWinner = useCallback((where: WhereWinner) => {
     if (where === 'devolvendo') {
@@ -64,19 +65,10 @@ export function useScoringAnnotationCallbacks(
   const selectWinnerFromCard = useCallback((side: 'player1' | 'player2') => {
     if (disabled || flow.step !== 'select-winner') return;
 
-    // S4a: Se é match point, abre modal de confirmação antes de prosseguir
-    if (isMatchPoint && effectiveScoreState && matchFormat) {
-      const isEnding = isMatchEndingPoint(effectiveScoreState, side, matchFormat);
-      if (isEnding) {
-        openMatchPointConfirm(side);
-        return;
-      }
-    }
-
     setWinner(side);
     setStep('details');
     state.open('point-details', { winner: side });
-  }, [disabled, flow.step, setStep, setWinner, state, isMatchPoint, effectiveScoreState, matchFormat, openMatchPointConfirm]);
+  }, [disabled, flow.step, setStep, setWinner, state]);
 
   return {
     cancelAnnotation,

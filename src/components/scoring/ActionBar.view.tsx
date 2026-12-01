@@ -1,7 +1,7 @@
 import { ActionFooter } from './ActionBar.sections';
 type Props={aceDetailsEnabled:boolean;onAceDetailsToggle:()=>void;dfDetailsEnabled:boolean;onDfDetailsToggle:()=>void;secondServe:boolean;serveStep:'none'|'second';canUndo:boolean;canEdit:boolean;fontScale:number;isFinished:boolean;isProcessing?:boolean;onVoltar:(serveStep:'none'|'second')=>void;onFontSmaller:()=>void;onFontBigger:()=>void;onEditScore:()=>void;onComment?:()=>void;onStats?:()=>void;onShare?:()=>void;onClose?:()=>void;canShare?:boolean;};
 export function ActionBarView(p:Props){
-  const disabled=Boolean(p.isFinished||p.isProcessing);
+  const disabled=Boolean(p.isProcessing);
   return (
     <div className="bg-telemetry-card border-t border-white/10 px-2 sm:px-4 py-0.5 sm:py-1 safe-bottom flex-shrink-0">
       <div className="max-w-xl mx-auto">

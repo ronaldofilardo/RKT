@@ -7,9 +7,12 @@ import { useScoringAnnotationCallbacks } from './use-scoring-annotation-callback
 import type { ScoringPageDerived, ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
 import { isMatchEndingPoint } from './scoring-point-checks.logic';
 
+import type { ServeMatchPointPending } from './use-serve-match-point-confirm';
+
 export interface ScoringAnnotationFlowOptions {
   onServeAction?: (action: 'ace' | 'out' | 'net') => void;
   dfDetailsEnabled?: boolean;
+  requestServeConfirm?: (next: ServeMatchPointPending) => boolean;
 }
 
 export function useScoringAnnotationFlow(
@@ -53,6 +56,7 @@ export function useScoringAnnotationFlow(
     isMatchPointNow,
     derived.effectiveScoreState,
     state.match?.format,
+    options?.requestServeConfirm,
   );
 
   return {

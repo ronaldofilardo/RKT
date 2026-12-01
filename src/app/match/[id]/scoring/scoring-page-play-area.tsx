@@ -60,6 +60,7 @@ export function ScoringPagePlayArea({
       pointsHistory={state.pointsHistory}
       scoreState={state.scoreState}
       isFinished={isFinished}
+      canUndo={derived.canUndo}
       matchId={matchId}
       serverControls={null}
       isServePanelOpen={serveControls.openAction !== null}
@@ -70,6 +71,7 @@ export function ScoringPagePlayArea({
       onOpenSetSummary={() => chrome.setSetSummaryModalState({ isOpen: true, setNumber: derived.editScoreCompletedSets?.length || 1 })}
       onPoint={annotation.selectWinnerFromCard}
       onSwipeUndo={() => handlers.undoLastPoint()}
+      onUndoLastPoint={() => handlers.undoLastPoint()}
       onNavigateReport={onNavigateReport}
       onRegisterAndExit={async () => {
         if (isFinished) await handlers.abandonCurrentSession();

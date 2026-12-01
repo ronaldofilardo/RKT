@@ -4,6 +4,8 @@ import { useCallback } from 'react';
 import type { usePointAnnotationFlow, HowPointEnded } from '@/components/scoring/usePointAnnotationFlow';
 import type { ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
 
+import type { ServeMatchPointPending } from './use-serve-match-point-confirm';
+
 type FlowControls = ReturnType<typeof usePointAnnotationFlow>;
 
 interface ServeCallbacksParams {
@@ -13,6 +15,7 @@ interface ServeCallbacksParams {
   disabled: boolean;
   serveStep: 'first' | 'second';
   onServeAction?: (action: 'ace' | 'out' | 'net') => void;
+  requestServeConfirm?: (next: ServeMatchPointPending) => boolean;
 }
 
 /** Callbacks do fluxo de saque (ace / falta de saque) da anotação de ponto. */
@@ -23,6 +26,7 @@ export function useScoringServeCallbacks({
   disabled,
   serveStep,
   onServeAction,
+  requestServeConfirm,
 }: ServeCallbacksParams) {
   const { setStep, setHowEnded, reset } = flowControls;
 
@@ -61,9 +65,10 @@ export function useScoringServeCallbacks({
   );
 
   const confirmAce = useCallback((effect?: string, direction?: string) => {
-    handlers.confirmServerEffect(effect, direction);
     reset('player1');
-  }, [handlers, reset]);
+    if (requestServeConfirm?.({ kind: 'ace', mode: 'details', effect, direction })) return;
+    handlers.confirmServerEffect(effect, direction);
+  }, [handlers, requestServeConfirm, reset]);
 
   const startServeFault = useCallback((errorType: 'out' | 'net') => {
     if (!state.match?.initialServerId || state.match?.state === 'SCHEDULED') {
@@ -74,9 +79,10 @@ export function useScoringServeCallbacks({
   }, [handlers, serveStep, state]);
 
   const confirmServeFault = useCallback((effect?: string, direction?: string) => {
-    handlers.confirmServeError(effect, direction);
     reset('player1');
-  }, [handlers, reset]);
+    if (requestServeConfirm?.({ kind: 'double-fault', mode: 'details', effect, direction })) return;
+    handlers.confirmServeError(effect, direction);
+  }, [handlers, requestServeConfirm, reset]);
 
   return { selectHowEnded, cancelServe, confirmAce, startServeFault, confirmServeFault };
 }

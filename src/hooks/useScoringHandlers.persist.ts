@@ -86,7 +86,13 @@ export function createPersistStateService({
     if (result.success && result.version !== undefined) {
       matchVersionRef.current = result.version;
       setMatch((prev) =>
-        prev ? { ...prev, version: result.version } : prev,
+        prev
+          ? {
+              ...prev,
+              version: result.version,
+              state: state.isFinished ? "FINISHED" : "IN_PROGRESS",
+            }
+          : prev,
       );
     }
 

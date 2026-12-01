@@ -39,6 +39,7 @@ export function ScoringPageLayout({
   const annotation = useScoringAnnotationFlow(state, handlers, derived, {
     onServeAction: serve.controls.onAction,
     dfDetailsEnabled: serve.options.dfDetailsEnabled,
+    requestServeConfirm: serve.requestConfirm,
   });
   const navigateReport = () => router.push(`/match/${matchId}/report`);
   const navigateDashboard = () => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any);
@@ -74,6 +75,7 @@ export function ScoringPageLayout({
         <ScoringModals
           state={state} handlers={handlers} derived={derived} match={match} matchId={matchId}
           annotation={annotation}
+          serveMatchPointModal={serve.serveMatchPointModal}
           cameFromDashboard={cameFromDashboard} setSummaryModalState={chrome.setSummaryModalState}
           onCloseSetSummary={() => chrome.setSetSummaryModalState((prev) => ({ ...prev, isOpen: false }))}
           isShareModalOpen={chrome.isShareModalOpen}

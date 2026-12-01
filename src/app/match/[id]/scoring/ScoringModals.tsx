@@ -9,6 +9,13 @@ import { ScoringSessionModals } from "./scoring-session-modals";
 import { PointDetailsModalBlock } from "./scoring-point-modals";
 import { MatchFlowModals } from "./scoring-match-flow-modals";
 
+interface ServeMatchPointModalProps {
+  isOpen: boolean;
+  winnerName: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
 interface ScoringModalsProps {
   state: ScoringPageState;
   handlers: ScoringPageHandlers;
@@ -16,6 +23,7 @@ interface ScoringModalsProps {
   match: NonNullable<ScoringPageState["match"]>;
   matchId: string;
   annotation: ScoringAnnotationFlow;
+  serveMatchPointModal?: ServeMatchPointModalProps;
   cameFromDashboard: boolean;
   setSummaryModalState: { isOpen: boolean; setNumber: number };
   onCloseSetSummary: () => void;
@@ -26,7 +34,7 @@ interface ScoringModalsProps {
 }
 
 export function ScoringModals({
-  state, handlers, derived, match, matchId, annotation, cameFromDashboard,
+  state, handlers, derived, match, matchId, annotation, serveMatchPointModal, cameFromDashboard,
   setSummaryModalState, onCloseSetSummary, onNavigateDashboard, onNavigateReport,
   isShareModalOpen, onCloseShareModal,
 }: ScoringModalsProps) {
@@ -66,6 +74,7 @@ export function ScoringModals({
         match={match}
         matchId={matchId}
         annotation={annotation}
+        serveMatchPointModal={serveMatchPointModal}
         isShareModalOpen={isShareModalOpen}
         onCloseShareModal={onCloseShareModal}
       />

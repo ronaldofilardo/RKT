@@ -23,6 +23,7 @@ export interface ScoringPlayAreaProps {
   pointsHistory: ScoringPageState["pointsHistory"];
   scoreState: ScoringPageState["scoreState"];
   isFinished: boolean;
+  canUndo?: boolean;
   canChangeServer?: boolean;
   matchId: string;
   /** Ace/Out/Net (+ painel inline), renderizados sob o card do sacador. */
@@ -36,6 +37,7 @@ export interface ScoringPlayAreaProps {
   onOpenSetSummary: () => void;
   onPoint: (side: "player1" | "player2") => void;
   onSwipeUndo: () => void;
+  onUndoLastPoint?: () => void;
   onNavigateReport: () => void;
   onRegisterAndExit: () => Promise<void>;
   onChangeServer?: () => void;

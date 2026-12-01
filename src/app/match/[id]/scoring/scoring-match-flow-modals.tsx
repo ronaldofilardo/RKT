@@ -8,6 +8,13 @@ import { ShareSpectateModal } from "@/components/scoring/ShareSpectateModal";
 import { ChangeServerModal } from "@/components/scoring/ChangeServerModal";
 import { MatchPointConfirmModal } from "@/components/scoring/MatchPointConfirmModal";
 
+interface ServeMatchPointModalProps {
+  isOpen: boolean;
+  winnerName: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
 interface MatchFlowModalsProps {
   state: ScoringPageState;
   handlers: ScoringPageHandlers;
@@ -15,6 +22,7 @@ interface MatchFlowModalsProps {
   match: NonNullable<ScoringPageState["match"]>;
   matchId: string;
   annotation: ScoringAnnotationFlow;
+  serveMatchPointModal?: ServeMatchPointModalProps;
   isShareModalOpen?: boolean;
   onCloseShareModal?: () => void;
 }
@@ -25,7 +33,7 @@ interface MatchFlowModalsProps {
  */
 export function MatchFlowModals({
   state, handlers, derived, match, matchId, annotation,
-  isShareModalOpen, onCloseShareModal,
+  serveMatchPointModal, isShareModalOpen, onCloseShareModal,
 }: MatchFlowModalsProps) {
   const handleSelectServer = async (serverId: string) => {
     if (handlers.changeGameServer) {
@@ -57,6 +65,14 @@ export function MatchFlowModals({
             onConfirm={() => annotation.confirmMatchPoint?.()}
           />
         )}
+
+      {serveMatchPointModal?.isOpen && (
+        <MatchPointConfirmModal
+          winnerName={serveMatchPointModal.winnerName}
+          onCancel={serveMatchPointModal.onCancel}
+          onConfirm={serveMatchPointModal.onConfirm}
+        />
+      )}
 
       {state.activeModal === "change-server" && (
         <ChangeServerModal
