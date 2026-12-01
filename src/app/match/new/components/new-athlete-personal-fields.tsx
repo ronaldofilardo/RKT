@@ -4,7 +4,7 @@ import { BirthDateFields } from './new-athlete-birth-input';
 
 type NewAthletePersonalFieldsProps = Pick<
   NewAthleteModalFormProps,
-  'form' | 'setForm' | 'submitting' | 'nameInputRef' | 'age' | 'nickname' | 'onNicknameChange'
+  'form' | 'setForm' | 'submitting' | 'nameInputRef' | 'age' | 'nickname' | 'onNicknameChange' | 'isAvulso'
 >;
 
 export function NewAthletePersonalFields({
@@ -15,6 +15,7 @@ export function NewAthletePersonalFields({
   age,
   nickname,
   onNicknameChange,
+  isAvulso = false,
 }: NewAthletePersonalFieldsProps) {
   const updateFieldValue = (field: keyof AthleteForm, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -22,7 +23,7 @@ export function NewAthletePersonalFields({
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className={isAvulso ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 gap-3'}>
         <div>
           <label htmlFor={fieldIds.name} className="block text-xs font-medium text-telemetry-text-primary mb-1">
             Nome <span className="text-red-500">*</span>
@@ -39,24 +40,27 @@ export function NewAthletePersonalFields({
           />
         </div>
 
-        <div>
-          <label htmlFor="new-athlete-nickname" className="block text-xs font-medium text-telemetry-text-primary mb-1">
-            Apelido (nickname) <span className="text-telemetry-text-muted font-normal">(opcional)</span>
-          </label>
-          <input
-            id="new-athlete-nickname"
-            type="text"
-            value={nickname}
-            onChange={(e) => onNicknameChange(e.target.value)}
-            disabled={submitting}
-            placeholder="Ex: joao.silva"
-            maxLength={30}
-            className="w-full px-3 py-2 border-2 border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-sm"
-          />
-        </div>
+        {!isAvulso && (
+          <div>
+            <label htmlFor="new-athlete-nickname" className="block text-xs font-medium text-telemetry-text-primary mb-1">
+              Apelido (nickname) <span className="text-telemetry-text-muted font-normal">(opcional)</span>
+            </label>
+            <input
+              id="new-athlete-nickname"
+              type="text"
+              value={nickname}
+              onChange={(e) => onNicknameChange(e.target.value)}
+              disabled={submitting}
+              placeholder="Ex: joao.silva"
+              maxLength={30}
+              className="w-full px-3 py-2 border-2 border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-sm"
+            />
+          </div>
+        )}
       </div>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+      {!isAvulso && (
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
         <div className="w-full sm:w-28 shrink-0">
           <label htmlFor={fieldIds.gender} className="block text-xs font-medium text-telemetry-text-primary mb-1">Sexo</label>
           <select
@@ -83,7 +87,8 @@ export function NewAthletePersonalFields({
             )}
           </div>
         </div>
-      </div>
+        </div>
+      )}
     </>
   );
 }

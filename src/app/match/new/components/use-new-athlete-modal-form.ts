@@ -15,11 +15,12 @@ const EMPTY_FORM: AthleteForm = {
 
 export function useNewAthleteModalForm({
   onCreated, onClose, myClub = false, ctId = null,
-}: { onCreated: (a: { id: string; name: string; gender?: string; age?: number; dominance?: string; backhand?: string; ranking?: number }) => void; onClose: () => void; myClub?: boolean; ctId?: string | null; }) {
+}: { onCreated: (a: { id: string; name: string; gender?: string; age?: number; dominance?: string; backhand?: string; ranking?: number; club?: string | null; city?: string | null; state?: string | null; isAvulso?: boolean }) => void; onClose: () => void; myClub?: boolean; ctId?: string | null; }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<AthleteForm>({ ...EMPTY_FORM });
   const [nickname, setNickname] = useState('');
+  const [isAvulso, setIsAvulso] = useState(false);
   const [rankings, setRankings] = useState<Record<RankingType, RankingState>>(initialRankings());
 
   const submitNewAthleteForm = useCallback(async (e: React.FormEvent) => {
@@ -30,24 +31,33 @@ export function useNewAthleteModalForm({
     setSubmitting(true); setError(null);
     try {
       const token = sessionStorage.getItem('access_token');
-      const payload = buildAthletePayload(form, rankings);
-      (payload as Record<string, unknown>).myClub = myClub;
-      if (myClub && ctId) (payload as Record<string, unknown>).ctId = ctId;
-      if (form.uf) (payload as Record<string, unknown>).state = form.uf;
-      if (form.city) (payload as Record<string, unknown>).city = form.city;
-      if (form.club) (payload as Record<string, unknown>).club = form.club;
-      if (nickname.trim()) (payload as Record<string, unknown>).nickname = nickname.trim();
+      const payload = buildAthletePayload(form, rankings, isAvulso) as Record<string, unknown>;
+      payload.myClub = isAvulso ? false : myClub;
+      if (!isAvulso && myClub && ctId) payload.ctId = ctId;
+      if (form.uf) payload.state = form.uf;
+      if (form.city) payload.city = form.city;
+      if (form.club) payload.club = form.club;
+      if (!isAvulso && nickname.trim()) payload.nickname = nickname.trim();
 
       const json = await playersClient.create(payload, token);
       const player = json?.data || json;
 
-      onCreated({ id: player.id, name: player.name, gender: player.gender, age: player.age, dominance: player.dominance, backhand: player.backhand, ranking: player.ranking });
-      setForm({ ...EMPTY_FORM }); setNickname(''); setRankings(initialRankings()); onClose();
+      onCreated({
+        id: player.id, name: player.name, gender: player.gender, age: player.age,
+        dominance: player.dominance, backhand: player.backhand, ranking: player.ranking,
+        club: player.club ?? null, city: player.city ?? null, state: player.state ?? null, isAvulso,
+      });
+      setForm({ ...EMPTY_FORM }); setNickname(''); setIsAvulso(false); setRankings(initialRankings()); onClose();
     } catch (err) { setError(err instanceof Error ? err.message : 'Erro ao criar atleta. Tente novamente.'); }
     finally { setSubmitting(false); }
-  }, [form, nickname, rankings, myClub, ctId, onCreated, onClose]);
+  }, [form, nickname, isAvulso, rankings, myClub, ctId, onCreated, onClose]);
 
-  const resetForm = useCallback(() => { setForm({ ...EMPTY_FORM }); setNickname(''); setRankings(initialRankings()); setError(null); }, []);
+  const resetForm = useCallback(() => {
+    setForm({ ...EMPTY_FORM }); setNickname(''); setIsAvulso(false); setRankings(initialRankings()); setError(null);
+  }, []);
 
-  return { submitting, error, form, setForm, nickname, setNickname, rankings, setRankings, submitNewAthleteForm, resetForm };
+  return {
+    submitting, error, form, setForm, nickname, setNickname,
+    isAvulso, setIsAvulso, rankings, setRankings, submitNewAthleteForm, resetForm,
+  };
 }

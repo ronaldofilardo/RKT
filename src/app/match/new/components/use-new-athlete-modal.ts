@@ -25,60 +25,34 @@ export function useNewAthleteModal({
   const { nameInputRef } = useNewAthleteModalFocus(isOpen);
 
   const {
-    submitting,
-    error,
-    form,
-    setForm,
-    nickname,
-    setNickname,
-    rankings,
-    setRankings,
-    submitNewAthleteForm,
-    resetForm,
-  } = useNewAthleteModalForm({
-    onCreated,
-    onClose,
-    myClub,
-    ctId,
-  });
+    submitting, error, form, setForm, nickname, setNickname,
+    isAvulso, setIsAvulso, rankings, setRankings, submitNewAthleteForm, resetForm,
+  } = useNewAthleteModalForm({ onCreated, onClose, myClub, ctId });
 
-  const { clubData, setClubData } = useNewAthleteModalClub({
-    isOpen,
-    myClub,
-    ctId,
-  });
+  const { clubData, setClubData } = useNewAthleteModalClub({ isOpen, myClub, ctId });
+  const { age } = useNewAthleteModalRankings({ form, setRankings });
 
-  const { age } = useNewAthleteModalRankings({
-    form,
-    setRankings,
-  });
-
-  // Hidrata os campos de origem com os dados do clube quando disponíveis
-  // biome-ignore lint/correctness/useExhaustiveDependencies: clubData é intencionalmente usado apenas para efeito colateral
   useEffect(() => {
-    if (!clubData) return;
-    setForm((prev) => ({
-      ...prev,
-      uf: clubData.uf,
-      city: clubData.city,
-      club: clubData.club,
-    }));
-  }, [clubData, setForm]);
+    if (!isOpen) { resetForm(); setClubData(null); }
+  }, [isOpen, resetForm, setClubData]);
+
+  useEffect(() => {
+    if (!clubData || isAvulso) return;
+    setForm((prev) => ({ ...prev, uf: clubData.uf, city: clubData.city, club: clubData.club }));
+  }, [clubData, isAvulso, setForm]);
+
+  const handleToggleAvulso = (checked: boolean) => {
+    setIsAvulso(checked);
+    if (checked && myClub && ctId) {
+      setForm((prev) => ({ ...prev, uf: '', city: '', club: '' }));
+    } else if (!checked && clubData) {
+      setForm((prev) => ({ ...prev, uf: clubData.uf, city: clubData.city, club: clubData.club }));
+    }
+  };
 
   return {
-    submitting,
-    error,
-    nameInputRef,
-    form,
-    setForm,
-    nickname,
-    setNickname,
-    rankings,
-    setRankings,
-    age,
-    submitNewAthleteForm,
-    clubData,
-    setClubData,
-    resetForm,
+    submitting, error, nameInputRef, form, setForm, nickname, setNickname,
+    isAvulso, handleToggleAvulso, rankings, setRankings, age, submitNewAthleteForm,
+    clubData, setClubData, resetForm,
   };
 }

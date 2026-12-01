@@ -60,10 +60,11 @@ export async function assertPublicMatchGuards(
 
   const players = await prisma.player.findMany({
     where: { id: { in: validIds } },
-    select: { id: true, name: true, birthDate: true, guardianGate: true },
+    select: { id: true, name: true, birthDate: true, guardianGate: true, identityStatus: true },
   });
 
   for (const player of players) {
+    if (player.identityStatus === 'PROVISIONAL' && !player.birthDate) continue;
     const under18 = isMinor(player.birthDate ?? null, now);
     const gatePending = player.guardianGate === 'AGUARDANDO_RESPONSAVEL';
     if (!under18 && !gatePending) continue;

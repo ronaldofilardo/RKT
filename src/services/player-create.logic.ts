@@ -1,28 +1,15 @@
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
-import { Rankings } from '@/schemas/contracts';
 import { getAutoCategoryForAge } from '@/lib/ranking/rankingConstants';
 import { hashCpf } from '@/core/athlete/cpf';
 import { generateUniqueAthleteCode } from '@/core/athlete/athlete-code';
 import { normalizeNickname } from '@/core/athlete/nickname';
 import { isMinor } from '@/core/access/age';
-import { createPlayerRow } from './player-create-row.logic';
+import { createPlayerRow, PLAYER_CREATE_SELECT, type CreatePlayerData } from './player-create-row.logic';
 import { handlePlayerPostCreate } from './player-create-links.logic';
 import { tryResolveExistingPlayer } from './player-create-existing.logic';
 
-type CreatePlayerActor = 'ATLETA' | 'GESTOR' | 'TREINADOR' | null;
-
-export interface CreatePlayerData {
-  name: string;
-  email?: string | null; club?: string | null; gender?: string | null;
-  age?: number | null; birthDate?: Date | null; birthYear?: number | null;
-  dominance?: string | null; backhand?: string | null; ranking?: number | null;
-  rankings?: Rankings | null; createdByUserId?: string | null; cpf?: string | null;
-  myClub?: boolean | null; ctId?: string | null; nickname?: string | null;
-  actorProfile?: CreatePlayerActor;
-  guardianName?: string | null; guardianCpf?: string | null;
-  guardianPhone?: string | null; guardianContact?: string | null;
-}
+export type { CreatePlayerData };
 
 export async function createPlayer(data: CreatePlayerData) {
   const pepper = process.env.CPF_HASH_PEPPER ?? '';
@@ -38,7 +25,7 @@ export async function createPlayer(data: CreatePlayerData) {
     if (autoCats.length > 0) rankingsPayload.ESTADUAL = { category: autoCats[0] };
   }
 
-  const nickname = data.nickname ? normalizeNickname(data.nickname) : null;
+  const nickname = !data.isAvulso && data.nickname ? normalizeNickname(data.nickname) : null;
   if (nickname) {
     const resolved = await tryResolveExistingPlayer({ nickname, data: { ...data, rankingsPayload, cpfHash, cpfLast2 } });
     if (resolved) return resolved;
@@ -51,7 +38,7 @@ export async function createPlayer(data: CreatePlayerData) {
 
   const under18 = isMinor(data.birthDate, new Date()) || (age !== undefined && age < 18);
   const guardianGate = under18 ? 'AGUARDANDO_RESPONSAVEL' : 'LIBERADO_MAIOR';
-  const isProv = !data.createdByUserId || !cpfHash || guardianGate === 'AGUARDANDO_RESPONSAVEL';
+  const isProv = Boolean(data.isAvulso) || !data.createdByUserId || !cpfHash || guardianGate === 'AGUARDANDO_RESPONSAVEL';
   const identityStatus = isProv ? 'PROVISIONAL' : 'CONFIRMED';
 
   const player = await createPlayerRow({
@@ -59,6 +46,8 @@ export async function createPlayer(data: CreatePlayerData) {
       name: data.name,
       email: data.email || null,
       club: data.club || null,
+      city: data.city || null,
+      state: data.state || null,
       gender: data.gender,
       age,
       birthDate: data.birthDate,
@@ -75,12 +64,13 @@ export async function createPlayer(data: CreatePlayerData) {
       nickname,
       guardianGate,
     },
-    select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, cpfHash: true, cpfLast2: true, identityStatus: true, athleteCode: true, nickname: true, poolVisible: true, userId: true, createdByUserId: true },
+    select: PLAYER_CREATE_SELECT,
   });
 
   await handlePlayerPostCreate({
     player: { ...player, cpf: data.cpf },
     myClub: data.myClub,
+    isAvulso: data.isAvulso,
     ctId: data.ctId,
     createdByUserId: data.createdByUserId,
     actorProfile: data.actorProfile,

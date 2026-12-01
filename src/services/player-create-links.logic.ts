@@ -15,6 +15,7 @@ export interface HandlePlayerPostCreateInput {
     email?: string | null;
   };
   myClub?: boolean | null;
+  isAvulso?: boolean | null;
   ctId?: string | null;
   createdByUserId?: string | null;
   actorProfile?: 'ATLETA' | 'GESTOR' | 'TREINADOR' | null;
@@ -25,6 +26,7 @@ export interface HandlePlayerPostCreateInput {
 }
 
 export async function handlePlayerPostCreate(input: HandlePlayerPostCreateInput) {
+  if (input.isAvulso) return;
   const { player, myClub, ctId, createdByUserId, actorProfile } = input;
 
   if (actorProfile === 'GESTOR' || actorProfile === 'TREINADOR') {

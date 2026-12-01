@@ -24,6 +24,8 @@ export interface NewAthleteModalFormProps {
   submitting: boolean;
   nameInputRef: React.RefObject<HTMLInputElement>;
   myClub?: boolean;
+  isAvulso?: boolean;
+  onToggleAvulso?: (checked: boolean) => void;
   onRankingToggle: (type: RankingType) => void;
   onRankingFieldChange: (type: RankingType, field: keyof RankingState, value: string) => void;
 }

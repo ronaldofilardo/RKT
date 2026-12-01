@@ -1,7 +1,18 @@
 import { RankingState, rankingsStateToPayload } from '@/app/atletas/rankingLogic';
 import type { AthleteForm } from '@/app/atletas/types';
 
-export function buildAthletePayload(form: AthleteForm, rankings: Record<string, RankingState>) {
+export function buildAthletePayload(
+  form: AthleteForm,
+  rankings: Record<string, RankingState>,
+  isAvulso = false,
+) {
+  if (isAvulso) {
+    return {
+      name: form.name.trim(),
+      isAvulso: true,
+    };
+  }
+
   const rankingsPayload = rankingsStateToPayload(rankings);
 
   const hasFullDate = Boolean(form.birthYear && form.birthMonth && form.birthDay);
@@ -26,8 +37,12 @@ export function buildAthletePayload(form: AthleteForm, rankings: Record<string, 
 }
 
 export function validateAthleteForm(form: AthleteForm): string | null {
-  if (!form.name || !form.name.trim()) {
+  const trimmed = form.name?.trim() ?? '';
+  if (!trimmed) {
     return 'Nome é obrigatório.';
+  }
+  if (trimmed.length < 2) {
+    return 'Nome deve ter pelo menos 2 caracteres.';
   }
   return null;
 }

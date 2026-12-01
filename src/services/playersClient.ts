@@ -32,7 +32,7 @@ export interface PlayerListResponse {
 }
 
 /** Resposta de criação: o dado pode vir em `data` ou no topo do corpo. */
-export type CreatedPlayer = Partial<Athlete> & { id: string; name: string };
+export type CreatedPlayer = Partial<Athlete> & { id: string; name: string; club?: string | null; city?: string | null; state?: string | null };
 export type CreatedPlayerResponse = CreatedPlayer & { data?: CreatedPlayer };
 
 function createPlayersClient(config: PlayersClientConfig) {

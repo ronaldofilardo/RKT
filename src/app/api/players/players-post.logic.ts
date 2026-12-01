@@ -27,7 +27,7 @@ export async function createPlayerFromPost(
       );
     }
 
-    const { myClub, ctId, cpf, ...playerData } = parsed.data;
+    const { myClub, isAvulso, ctId, cpf, ...playerData } = parsed.data;
 
     const actor = await getActor(userId);
     if (!actor || !actor.isActive) {
@@ -38,7 +38,7 @@ export async function createPlayerFromPost(
     }
 
     const creatingProfile = actorCreatingProfile(actor);
-    if (creatingProfile === 'TREINADOR' && isMinor(playerData.birthDate, new Date())) {
+    if (!isAvulso && creatingProfile === 'TREINADOR' && isMinor(playerData.birthDate, new Date())) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Treinadores não podem cadastrar atletas menores de 18 anos. O cadastro deve ser feito pelo jovem ou pelo gestor.' },
         { status: 403 },
@@ -46,7 +46,7 @@ export async function createPlayerFromPost(
     }
     const cts = actorCtIds(actor);
     const isAvulsoCoach = creatingProfile === 'TREINADOR' && cts.length === 0;
-    const shouldLink = Boolean(myClub || ctId);
+    const shouldLink = !isAvulso && Boolean(myClub || ctId);
 
     let resolvedCtId: string | null = null;
     if (shouldLink) {
@@ -65,7 +65,7 @@ export async function createPlayerFromPost(
       resolvedCtId = ctId ?? cts[0] ?? null;
     }
 
-    if (resolvedCtId && !playerData.club) {
+    if (!isAvulso && resolvedCtId && !playerData.club) {
       const ctName = await fetchClubNameForCt(resolvedCtId);
       if (ctName) playerData.club = ctName;
     }
@@ -74,6 +74,7 @@ export async function createPlayerFromPost(
       ...playerData,
       cpf: cpf ?? null,
       myClub: shouldLink && (!!resolvedCtId || isAvulsoCoach),
+      isAvulso: Boolean(isAvulso),
       ctId: resolvedCtId,
       createdByUserId: playerData.createdByUserId ?? userId,
       actorProfile: creatingProfile,

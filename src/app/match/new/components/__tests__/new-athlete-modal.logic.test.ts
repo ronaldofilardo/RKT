@@ -55,6 +55,18 @@ describe('new-athlete-modal.logic', () => {
 
     expect(
       validateAthleteForm({
+        name: 'A',
+        gender: '',
+        birthDay: '',
+        birthMonth: '',
+        birthYear: '',
+        dominance: '',
+        backhand: '',
+      }),
+    ).toBe('Nome deve ter pelo menos 2 caracteres.');
+
+    expect(
+      validateAthleteForm({
         name: 'Novak',
         gender: '',
         birthDay: '',
@@ -64,6 +76,24 @@ describe('new-athlete-modal.logic', () => {
         backhand: '',
       }),
     ).toBeNull();
+  });
+
+  it('gera payload mínimo quando isAvulso é true', () => {
+    const payload = buildAthletePayload(
+      {
+        name: '  Visitante  ',
+        gender: 'MALE',
+        birthDay: '10',
+        birthMonth: '02',
+        birthYear: '2000',
+        dominance: 'RIGHT',
+        backhand: 'TWO_HANDED',
+      },
+      initialRankings(),
+      true,
+    );
+
+    expect(payload).toEqual({ name: 'Visitante', isAvulso: true });
   });
 });
 

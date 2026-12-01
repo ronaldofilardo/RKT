@@ -60,6 +60,7 @@ export const CreatePlayerInputSchema = z.object({
   isExternalClub: z.boolean().optional().default(false),
   cpf: z.string().nullish().refine((cpf) => !cpf || isValidCpf(cpf), { message: 'CPF inválido' }),
   myClub: z.boolean().optional().default(false),
+  isAvulso: z.boolean().optional().default(false),
   ctId: z.string().nullish(),
   createdByUserId: z.string().optional(),
   nickname: NicknameSchema.optional(),

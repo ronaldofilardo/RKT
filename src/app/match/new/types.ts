@@ -14,7 +14,10 @@ export interface Athlete {
   ranking?: number;
   rankings?: Record<string, RankingEntry>;
   club?: string | null;
+  city?: string | null;
+  state?: string | null;
   clubId?: string | null;
+  isAvulso?: boolean;
   /** Apelido público (exibido apenas quando o atleta optou pelo pool). */
   nickname?: string | null;
   playerCts?: { ctId: string }[];

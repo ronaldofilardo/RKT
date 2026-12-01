@@ -1,6 +1,7 @@
 'use client';
 
 import { NewAthleteModalForm } from './NewAthleteModalForm';
+import { NewAthleteModalFooter } from './NewAthleteModalFooter';
 import { NewAthleteCoachAlert } from './new-athlete-coach-alert';
 import { toggleRankingEntry, updateRankingField } from '@/app/atletas/rankingLogic';
 import { useNewAthleteModal } from './use-new-athlete-modal';
@@ -18,10 +19,12 @@ export function NewAthleteModal({
   isOpen, onClose, onCreated, myClub = false, ctId = null,
 }: NewAthleteModalProps) {
   const {
-    submitting, error, nameInputRef, form, setForm, nickname, setNickname, rankings, setRankings, age, submitNewAthleteForm,
+    submitting, error, nameInputRef, form, setForm, nickname, setNickname,
+    isAvulso, handleToggleAvulso, rankings, setRankings, age, submitNewAthleteForm,
   } = useNewAthleteModal({ isOpen, onClose, onCreated, myClub, ctId });
   const isParticular = Boolean(myClub && !ctId);
-  const isMinorBlocked = isParticular && age !== null && age < 18;
+  const isMinorBlocked = !isAvulso && isParticular && age !== null && age < 18;
+  const canSubmit = !submitting && Boolean(form.name.trim()) && !isMinorBlocked;
 
   if (!isOpen) return null;
 
@@ -60,36 +63,25 @@ export function NewAthleteModal({
           {error && (
             <div role="alert" className="p-3 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-sm rounded-lg">{error}</div>
           )}
-          {myClub && !isParticular && (
+          {myClub && !isParticular && !isAvulso && (
             <div className="p-2.5 bg-telemetry-volt/10 border border-telemetry-volt/30 text-telemetry-volt text-xs rounded-lg">
               Este atleta será vinculado ao seu clube.
             </div>
           )}
-          <NewAthleteCoachAlert isParticular={isParticular} age={age} />
+          <NewAthleteCoachAlert isParticular={isParticular && !isAvulso} age={age} />
 
           <NewAthleteModalForm
             form={form} setForm={setForm} rankings={rankings} setRankings={setRankings}
             nickname={nickname} onNicknameChange={setNickname}
             age={age} submitting={submitting} nameInputRef={nameInputRef}
             myClub={myClub && !!ctId}
+            isAvulso={isAvulso}
+            onToggleAvulso={handleToggleAvulso}
             onRankingToggle={(type) => toggleRankingEntry(setRankings, type)}
             onRankingFieldChange={(type, field, value) => updateRankingField(setRankings, type, field, value)}
           />
 
-          <div className="flex gap-3 pt-4">
-            <button
-              type="button" onClick={onClose} disabled={submitting}
-              className="flex-1 bg-transparent border border-white/10 text-telemetry-text-muted font-semibold py-2.5 rounded-lg hover:bg-telemetry-elevated hover:text-telemetry-text-primary disabled:opacity-50 transition-colors"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit" disabled={submitting || !form.name.trim() || isMinorBlocked}
-              className="flex-1 bg-telemetry-blue text-white font-semibold py-2.5 rounded-lg hover:opacity-90 disabled:opacity-50 transition-colors shadow-[0_0_12px_rgba(37,99,235,0.3)]"
-            >
-              {submitting ? 'Salvando...' : 'Salvar Atleta'}
-            </button>
-          </div>
+          <NewAthleteModalFooter submitting={submitting} canSubmit={canSubmit} onClose={onClose} />
         </form>
       </div>
     </div>
