@@ -12,6 +12,8 @@ interface PointSyncFlowDeps {
   setError: PointProcessorDeps["setError"];
   pointSequenceRef: PointProcessorDeps["pointSequenceRef"];
   applySuccessResult: ApplySuccessResult;
+  // S4b fix: acesso ao banner de fim de partida para o caminho MATCH_ALREADY_FINISHED
+  setShowFinishedBanner: PointProcessorDeps["setShowFinishedBanner"];
 }
 
 function buildClientEventId(flow: PointFlow): string {
@@ -29,6 +31,7 @@ export function createSyncPointFlow({
   setError,
   pointSequenceRef,
   applySuccessResult,
+  setShowFinishedBanner,
 }: PointSyncFlowDeps) {
   return async (
     flow: PointFlow,
@@ -48,11 +51,18 @@ export function createSyncPointFlow({
       return { handled: true, pointLogId: applySuccessResult(result.serverResponse) };
     }
 
+    // S4b fix: o servidor respondeu 422 MATCH_ALREADY_FINISHED — a partida já
+    // foi encerrada (race condition ou duplo clique no match point). Não
+    // enfileirar offline nem tentar novamente. Buscar o estado final do servidor
+    // e exibir o banner de encerramento para desbloquear a tela.
+    if (result.needsMatchFinish) {
+      await fetchMatch(true);
+      setShowFinishedBanner(true);
+      return { handled: true };
+    }
+
     if (result.needsLogin) {
-      // 401 - token expirado: não tenta novamente, apenas enfileira para offline
-      // e mostra mensagem para o usuário fazer login novamente
       await pointSync.queuePointForOffline(enqueue, flowWithClientEventId);
-      // O erro já foi setado pelo respondUnauthorized
       return { handled: false };
     }
 
@@ -65,22 +75,21 @@ export function createSyncPointFlow({
         setError(null);
         return { handled: true, pointLogId: applySuccessResult(retryResult.serverResponse) };
       }
+
+      // S4b fix: MATCH_ALREADY_FINISHED no retry também
+      if (retryResult.needsMatchFinish) {
+        await fetchMatch(true);
+        setShowFinishedBanner(true);
+        return { handled: true };
+      }
+
       if (retryResult.needsResync) {
         await fetchMatch(true);
-        // BUG FIX (perda silenciosa de anotação ACE/dupla falta/rally):
-        // antes, quando as 2 tentativas online falhavam, o ponto (já
-        // aplicado localmente, incluindo rallyDetails/firstFaultDetail)
-        // era simplesmente descartado — fetchMatch(true) sobrescrevia o
-        // estado local com o do servidor (sem o ponto) e não havia
-        // nenhuma outra tentativa de reenvio. Agora o ponto é
-        // reenfileirado na fila offline com o mesmo clientEventId para
-        // garantir idempotência e evitar duplicação no reenvio.
         await pointSync.queuePointForOffline(enqueue, flowWithClientEventId);
         setError(
           "Falha ao sincronizar com o servidor — o ponto foi salvo neste dispositivo e será reenviado automaticamente.",
         );
       } else if (retryResult.needsLogin) {
-        // 401 no retry: enfileira para offline
         await pointSync.queuePointForOffline(enqueue, flowWithClientEventId);
       }
     }

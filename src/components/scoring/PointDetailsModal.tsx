@@ -7,6 +7,7 @@ import { ModalActions } from './ModalActions';
 import { SectionRenderer } from './SectionRenderer';
 import { PointDetailsNotesModal } from './PointDetailsNotesModal';
 import { usePointDetailsModal, type PointDetailsDoublesInfo } from './use-point-details-modal';
+import { abbreviateDoublesName } from './doubles-name-abbreviation.logic';
 
 interface PointDetailsModalProps {
   winnerPlayerSide: 'player1' | 'player2';
@@ -30,6 +31,21 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
   } = usePointDetailsModal(modalArgs);
 
   if (!mounted) return null;
+
+  /**
+   * S3 fix: em duplas, o header da cascata ("Como foi o erro de X?" / "Como foi o winner de X?")
+   * não deve exibir o nome individual do jogador — isso confunde o anotador.
+   * Usamos "Dupla 1" / "Dupla 2" (com os nomes abreviados entre parênteses) para identificar
+   * qual equipe ganhou ou errou o ponto, sem nomear um jogador específico.
+   */
+  const isDoubles = Boolean(props.doubles);
+  const doublesWinnerName = isDoubles
+    ? `Dupla ${props.winnerPlayerSide === 'player1' ? '1' : '2'} (${abbreviateDoublesName(props.player1Name, props.doubles?.player1Partner?.name)})`
+    : winnerName;
+  const doublesLoserSide = props.winnerPlayerSide === 'player1' ? 'player2' : 'player1';
+  const doublesLoserName = isDoubles
+    ? `Dupla ${doublesLoserSide === 'player1' ? '1' : '2'} (${abbreviateDoublesName(props.player2Name, props.doubles?.player2Partner?.name)})`
+    : (props.winnerPlayerSide === 'player1' ? props.player2Name : props.player1Name);
 
   return createPortal(
     <div
@@ -55,15 +71,16 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
         tabIndex={-1}
       >
         <WinnerInfo
-          winnerName={winnerName}
-          loserName={props.winnerPlayerSide === 'player1' ? props.player2Name : props.player1Name}
+          winnerName={doublesWinnerName}
+          loserName={doublesLoserName}
           tipo={form.tipo}
         />
         <SectionRenderer
           form={form} vencedor={vencedor} dispatch={dispatch} refs={refs}
           hitterCandidates={hitterCandidates} receiverCandidates={receiverCandidates}
           startSection={props.howEnded && props.whereWinner ? 3 : 1}
-          isDoubles={Boolean(props.doubles)}
+          isDoubles={isDoubles}
+          collapseErrorTypes={isDoubles}
         />
         <ModalActions
           canConfirm={canConfirm} noteText={noteText} hasNoteAudio={hasNoteAudio}

@@ -1,20 +1,4 @@
 import type { ScoringState } from "@/core/scoring/types";
-import type { MatchData } from "./useScoringHandlers";
-
-export interface PointSyncConfig {
-  matchId: string;
-  match: MatchData | null;
-  tokenRef: React.MutableRefObject<string | null>;
-  pointSequenceRef: React.MutableRefObject<number>;
-  setError: (error: string) => void;
-}
-
-export interface PointSyncResult {
-  success: boolean;
-  needsResync?: boolean;
-  serverResponse?: ServerResponse;
-  needsLogin?: boolean;
-}
 
 export interface ServerResponse {
   scoreState?: ScoringState;
@@ -22,12 +6,33 @@ export interface ServerResponse {
   pointLogId?: string;
 }
 
+export interface PointSyncResult {
+  success: boolean;
+  needsResync?: boolean;
+  needsLogin?: boolean;
+  /**
+   * S4b fix: sinaliza que o servidor rejeitou o ponto com MATCH_ALREADY_FINISHED (422).
+   * O cliente deve buscar o estado final e exibir o banner de encerramento,
+   * sem enfileirar o ponto offline nem tentar novamente.
+   */
+  needsMatchFinish?: boolean;
+  serverResponse?: ServerResponse;
+}
+
 export interface VersionConflictBody {
-  error?: string;
+  error: string;
   expectedSequence?: number;
 }
 
 export interface ErrorResponseBody {
   error?: string;
   message?: string;
+}
+
+export interface PointSyncConfig {
+  matchId: string;
+  match: { id: string } | null;
+  tokenRef: React.MutableRefObject<string | null>;
+  pointSequenceRef: React.MutableRefObject<number>;
+  setError: (msg: string | null) => void;
 }

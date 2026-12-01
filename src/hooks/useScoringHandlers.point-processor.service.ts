@@ -31,6 +31,8 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
     setError,
     pointSequenceRef,
     applySuccessResult,
+    // S4b fix: necessário para tratar MATCH_ALREADY_FINISHED sem travar a tela
+    setShowFinishedBanner,
   });
 
   const applyPoint = async (flow: PointFlow): Promise<string | undefined> => {
