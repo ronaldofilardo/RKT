@@ -6,6 +6,22 @@
 **Última Atualização:** 2026-12-01
 **Analisado por:** engenharia reversa e implementação sobre `main`
 
+## 2.60 Saneamento Pós-Onda 4 — 6 Suítes Falhas Corrigidas e 3 Violações R-03 Resolvidas — 2026-12-01
+- **Contexto:** as 6 suítes que falhavam em HEAD (reproduzidas com stash na 2.59) eram **testes desatualizados** em relação ao contrato atual do código; além disso, a R-03 apontava 3 arquivos de produção >100L (`ScoringModals.tsx`, `scoring-session-modals.tsx`, `SectionRenderer.tsx`).
+- **Correções de teste (6 suítes):**
+  1. `dual-theme.characterization` — removido `src/app/css/tokens/outdoor-theme.css` da lista `cssModules` (o arquivo não existe mais desde o split d1806c9; o `readFileSync` quebrava o `beforeAll`).
+  2. `MatchCard.share-action` — expectativas do botão de relatório atualizadas para o contrato atual (`Stats` em role/name/title/alt).
+  3. `dashboard-no-hamburger` — render do dashboard agora envolvido com `ToastProvider` (a árvore real passou a exigir o provider de toast).
+  4. `ChangeServerModal` — `Game2ServerSelectionModal` reescrito ao contrato atual: props `servingSide`/`receiverPlayer1/2`/`onConfirm(serverId, receiverDeuceId)`, receivers default da dupla receptora e labels ("Quem começa sacando o segundo game?", "Quem começa sacando na Dupla 2?").
+  5. `DoublesServerSelectionModal.characterization` — seções e labels atuais ("1. Qual dupla começa no saque?", "Quem começa sacando na Dupla 1?", receivers exibidos só da dupla receptora).
+  6. `scoring.page.characterization` — mock obsoleto `MatchHeader` removido (a view de scoring renderiza `ScoringHeader` = BrandLogo + ScoreboardCard); saída assertada pelo botão real `Sair da partida` da ActionBar; os 2 testes de UI de timeline foram removidos (o botão "Timeline" saiu do header no commit `4e71b436` e `chrome.openTimelineView` não tem chamadores em produção) e a cobertura do BUG FIX 2026-09-27 migrou para a nova suíte `use-scoring-page-chrome.timeline.characterization.test.ts` (2 testes no nível do hook: ordenação `fetchMatch(true)` → `fetchTimelinePoints` → `setViewMode('timeline')` e flag `isTimelineLoading` durante o fetch).
+- **R-03 — 3 splits (todos ≤100L, sem mudança de comportamento):**
+  - `ScoringModals.tsx` 109→74L: `MatchPointConfirmModal` (S4b), `ChangeServerModal` e `ShareSpectateModal` extraídos para `scoring-match-flow-modals.tsx` (80L).
+  - `scoring-session-modals.tsx` 121→88L: estado `dismissedGame2Sets` + fix S5 (undo reabre o modal Game2) + `deriveGame2Selection` extraídos para o hook `use-game2-modal-state.ts` (56L).
+  - `SectionRenderer.tsx` 128→97L: labels/opções colapsados de erro (fix S3, `TIPO_LABELS_COLLAPSED`/`collapseTipoOptions`) extraídos para `section-renderer-collapse.ts` (40L).
+- **Qualidade:** `npx tsc --noEmit` 0 erros; `node scripts/check-r03-line-limit.mjs` 0 violações novas (baseline intacto); suíte completa **879/879 suítes · 5297/5297 testes** verdes (`node scripts/run-tests.js --ci`).
+- **Commits desta frente:** `refactor(scoring)` (splits R-03) + `test` (6 suítes + suíte de timeline no nível do hook), fechando o working tree junto com a Onda 4 (2.59) e a frente `scoring/point-processor`.
+
 ---
 
 ## 2.59 Onda 4 — Fluxo de Criação de Partida: Redirect pós-criação + Datas Automáticas — 2026-12-01

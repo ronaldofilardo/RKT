@@ -56,10 +56,10 @@ describe('DoublesServerSelectionModal — characterization das seções (pré-ex
     expect(initialServerId).toBe('p1');
   });
 
-  it('Seção 2: com Dupla 1 sacando (default), define 1º sacador da Dupla 1 e exibe aviso de Game 2 para Dupla 2', () => {
+  it('Seção 2: com Dupla 1 sacando (default), define 1º sacador da Dupla 1 e exibe o seletor da dupla servidora', () => {
     const { onConfirmDoublesSetup } = renderModal();
 
-    expect(screen.getByText(/O 1º sacador será definido no Game 2/)).toBeInTheDocument();
+    expect(screen.getByText('Quem começa sacando na Dupla 1?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '1º: Carlos Alcaraz' }));
 
     const { setup } = confirmAndGet(onConfirmDoublesSetup);
@@ -86,11 +86,16 @@ describe('DoublesServerSelectionModal — characterization das seções (pré-ex
     expect(setup.serveOrder.player2).toEqual(['p2', 'p2p']);
   });
 
-  it('Seção 3: clicar nos partners define receiveDeuce de cada dupla', () => {
+  it('Seção 3: receivers exibidos são só da dupla receptora; alternando o saque define receiveDeuce de cada dupla', () => {
     const { onConfirmDoublesSetup } = renderModal();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Deuce: Carlos Alcaraz' }));
+    // Default: Dupla 1 saca → receivers exibidos são da Dupla 2
+    expect(screen.getByText(/Recebedor no Deuce \(Lado Direito\) - Dupla 2/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Deuce: Novak Djokovic' }));
+
+    // Alternando o saque para a Dupla 2 → receivers exibidos são da Dupla 1
+    fireEvent.click(screen.getByRole('button', { name: /Dupla 2 Roger/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deuce: Carlos Alcaraz' }));
 
     const { setup } = confirmAndGet(onConfirmDoublesSetup);
     expect(setup.receiveDeuce.player1).toBe('p1p');

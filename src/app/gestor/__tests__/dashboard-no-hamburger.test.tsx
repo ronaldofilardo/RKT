@@ -2,6 +2,7 @@
  * @jest-environment jsdom
  */
 import { render, screen, waitFor } from '@testing-library/react';
+import { ToastProvider } from '@/components/Toast';
 import { GestorDashboard } from '../dashboard';
 
 const mockChrome = jest.fn();
@@ -29,7 +30,11 @@ describe('GestorDashboard - cabeçalho', () => {
   });
 
   it('renderiza o cabeçalho sem o menu hambúrguer (showMenu=false)', async () => {
-    render(<GestorDashboard me={me} tab="coaches" setTab={jest.fn()} />);
+    render(
+      <ToastProvider>
+        <GestorDashboard me={me} tab="coaches" setTab={jest.fn()} />
+      </ToastProvider>,
+    );
     await waitFor(() => expect(screen.getByTestId('chrome')).toBeInTheDocument());
     expect(mockChrome).toHaveBeenCalledWith(expect.objectContaining({ title: 'Painel do Gestor', showMenu: false }));
   });

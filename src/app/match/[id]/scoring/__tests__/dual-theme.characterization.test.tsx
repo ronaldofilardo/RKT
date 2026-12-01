@@ -27,7 +27,6 @@ describe('Dual Theme Design System (Light & Dark)', () => {
       'src/app/css/tokens/dark-theme.css',
       'src/app/css/tokens/light-theme-media.css',
       'src/app/css/tokens/light-theme-class.css',
-      'src/app/css/tokens/outdoor-theme.css',
       'src/app/css/utilities/borders.css',
     ];
     globalsCss = [

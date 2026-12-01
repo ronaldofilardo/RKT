@@ -158,29 +158,38 @@ describe('ChangeServerModal — Tolerância a Falhas e Troca Ágil de Sacador', 
 
 describe('Game2ServerSelectionModal — Regra 14 ITF Just-in-Time', () => {
   it('exibe micro-prompt do Game 2 para escolher quem saca na dupla', async () => {
-    const onSelectServer = jest.fn();
+    const onConfirm = jest.fn();
     const onClose = jest.fn();
 
     render(
       <Game2ServerSelectionModal
         isOpen={true}
         onClose={onClose}
+        servingSide="player2"
         teamName="Dupla 2"
         player1={{ id: 'p2', name: 'Novak Djokovic' }}
         player2={{ id: 'p2p', name: 'Roger Federer' }}
+        receiverPlayer1={{ id: 'p2r1', name: 'Rafael Nadal' }}
+        receiverPlayer2={{ id: 'p2r2', name: 'Carlos Alcaraz' }}
         currentServerId="p2"
-        onSelectServer={onSelectServer}
+        onConfirm={onConfirm}
       />
     );
 
-    expect(screen.getByText(/Game 2 — Quem vai sacar\?/i)).toBeInTheDocument();
+    expect(screen.getByText('Quem começa sacando o segundo game?')).toBeInTheDocument();
     expect(screen.getByText('Dupla 2')).toBeInTheDocument();
+    expect(screen.getByText('Quem começa sacando na Dupla 2?')).toBeInTheDocument();
 
-    // 1 toque no parceiro (R. Federer)
+    // 1 toque no parceiro (R. Federer) e confirmação do par sacador/recebedor
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /R\. Federer/i }));
     });
-    expect(onSelectServer).toHaveBeenCalledWith('p2p');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Confirmar$/i }));
+    });
+    // Recebedor de deuce default = receiverPlayer1 (dupla receptora)
+    expect(onConfirm).toHaveBeenCalledWith('p2p', 'p2r1');
+    expect(onClose).toHaveBeenCalled();
   });
 });
 

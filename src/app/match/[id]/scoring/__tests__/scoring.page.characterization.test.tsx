@@ -77,15 +77,12 @@ jest.mock("@/hooks/useModalStack", () => ({
   useModalStack: () => mockModalStack,
 }));
 
-jest.mock("@/components/scoring/MatchHeader", () => ({
-  MatchHeader: ({ onClose, onTimeline, isFinished }: any) => (
-    <div data-testid="match-header">
-      <button onClick={onClose}>Close</button>
-      <button onClick={onTimeline}>Timeline</button>
-      <span data-testid="is-finished">{String(isFinished)}</span>
-    </div>
-  ),
-}));
+// Mock do MatchHeader removido: a view de scoring renderiza ScoringHeader
+// (BrandLogo + ScoreboardCard) desde a refatoração do layout — o MatchHeader
+// só aparece na ScoringTimelineView, hoje inalcançável pela UI (botão
+// "Timeline" removido do header no commit 4e71b436). A cobertura do
+// openTimelineView (buscar histórico antes de trocar a view) vive em
+// use-scoring-page-chrome.timeline.characterization.test.ts.
 
 jest.mock("@/components/scoring/PlayerCard", () => ({
   PlayerCard: (props: any) => (
@@ -118,6 +115,13 @@ jest.mock("@/components/scoring/ActionBar", () => ({
       <button onClick={props.onFontSmaller}>A−</button>
       <button onClick={props.onFontBigger}>A+</button>
       <button onClick={props.onEditScore}>Edit</button>
+      {/* Reflete o contrato real: a saída é o botão "Sair da partida" da
+          action-bar-secondary-controls, ligado ao prop onClose. */}
+      {props.onClose && (
+        <button onClick={props.onClose} aria-label="Sair da partida">
+          Exit
+        </button>
+      )}
     </div>
   ),
 }));
@@ -138,9 +142,8 @@ jest.mock("@/components/scoring/EditScoreModal", () => ({
   EditScoreModal: () => <div data-testid="edit-score-modal" />,
 }));
 
-jest.mock("@/components/scoring/MatchTimelineView", () => ({
-  MatchTimelineView: () => <div data-testid="timeline-view" />,
-}));
+// Mock do MatchTimelineView removido junto com o do MatchHeader: a view de
+// timeline não é mais alcançável a partir desta página pela UI.
 
 jest.mock("@/components/scoring/CourtBackground", () => ({
   __esModule: true,
@@ -289,7 +292,9 @@ describe("ScoringPage - Characterization Tests", () => {
       render(<ScoringPage />);
 
       await waitFor(() => {
-        expect(screen.getByTestId("match-header")).toBeInTheDocument();
+        // Header atual: ScoringHeader (BrandLogo + ScoreboardCard) substituiu
+        // o antigo MatchHeader nesta view.
+        expect(screen.getByAltText("RKT Tennis")).toBeInTheDocument();
         expect(screen.getByTestId("scoreboard-card")).toBeInTheDocument();
         expect(screen.getByTestId("action-bar")).toBeInTheDocument();
       });
@@ -330,60 +335,12 @@ describe("ScoringPage - Characterization Tests", () => {
     });
   });
 
-  describe("Timeline view", () => {
-    beforeEach(() => {
-      mockFetchMatchSuccess();
-    });
-
-    it("deve exibir view de timeline quando viewMode='timeline'", async () => {
-      render(<ScoringPage />);
-
-      await waitFor(() => {
-        expect(screen.getByTestId("match-header")).toBeInTheDocument();
-      });
-
-      const timelineButton = screen.getByText("Timeline");
-      timelineButton.click();
-
-      await waitFor(() => {
-        expect(screen.getByTestId("timeline-view")).toBeInTheDocument();
-      });
-    });
-
-    // BUG FIX (2026-09-27): a timeline era alimentada só pelo histórico do
-    // engine em memória, que podia estar incompleto até um fetchMatch(true)
-    // trazer o histórico completo do servidor — a timeline abria "cortada"
-    // e só se completava sozinha depois de um tempo. Agora um fetchMatch(true)
-    // é disparado ANTES de trocar para a view de timeline, com um popup de
-    // carregamento visível enquanto isso.
-    it("deve buscar a partida novamente (fetchMatch) e exibir popup de carregamento antes de abrir a timeline", async () => {
-      render(<ScoringPage />);
-
-      await waitFor(() => {
-        expect(screen.getByTestId("match-header")).toBeInTheDocument();
-      });
-
-      const fetchCallsBeforeClick = (global.fetch as jest.Mock).mock.calls.length;
-
-      const timelineButton = screen.getByText("Timeline");
-      timelineButton.click();
-
-      await waitFor(() => {
-        expect(screen.getByText("Carregando linha do tempo completa...")).toBeInTheDocument();
-      });
-
-      await waitFor(() => {
-        expect(screen.getByTestId("timeline-view")).toBeInTheDocument();
-      });
-
-      expect(
-        screen.queryByText("Carregando linha do tempo completa..."),
-      ).not.toBeInTheDocument();
-      expect((global.fetch as jest.Mock).mock.calls.length).toBeGreaterThan(
-        fetchCallsBeforeClick,
-      );
-    });
-  });
+  // A view de timeline em /scoring ficou inalcançável pela UI: o commit
+  // 4e71b436 removeu o botão "Timeline" do header (gatilho
+  // chrome.openTimelineView, que hoje não tem chamadores em produção).
+  // O BUG FIX 2026-09-27 (buscar o histórico COMPLETO com fetchMatch(true)
+  // ANTES de trocar a view, com popup de carregamento) é coberto agora no
+  // nível do hook, em use-scoring-page-chrome.timeline.characterization.test.ts.
 
   describe("Finished match banner", () => {
     beforeEach(() => {
@@ -602,8 +559,11 @@ describe("ScoringPage - Characterization Tests", () => {
       render(<ScoringPage />);
 
       await waitFor(() => {
-        const closeButton = screen.getByText("Close");
-        expect(closeButton).toBeInTheDocument();
+        // Saída real: botão da ActionBar com aria-label "Sair da partida"
+        // (action-bar-secondary-controls.tsx), ligado ao onClose do layout.
+        expect(
+          screen.getByRole("button", { name: "Sair da partida" }),
+        ).toBeInTheDocument();
       });
     });
   });

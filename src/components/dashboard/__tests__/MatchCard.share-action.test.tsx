@@ -54,10 +54,10 @@ describe('MatchCard - Ação de Compartilhar Transmissão', () => {
     const handleReport = jest.fn();
     render(<MatchCard match={baseMatch} onReport={handleReport} />);
 
-    const reportBtn = screen.getByRole('button', { name: /ver relatório/i });
+    const reportBtn = screen.getByRole('button', { name: /stats/i });
     expect(reportBtn).toBeInTheDocument();
-    expect(reportBtn).toHaveAttribute('title', 'Ver relatório');
-    const reportImg = screen.getByAltText('Ver relatório');
+    expect(reportBtn).toHaveAttribute('title', 'Stats');
+    const reportImg = screen.getByAltText('Stats');
     expect(reportImg).toHaveAttribute('src', '/icons/relatorio.webp');
 
     fireEvent.click(reportBtn);
