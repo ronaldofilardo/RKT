@@ -14,6 +14,7 @@ export const MATCH_SELECT = {
   scheduledAt: true,
   startedAt: true,
   finishedAt: true,
+  createdAt: true,
   nickname: true,
   visibility: true,
   isResuming: true,

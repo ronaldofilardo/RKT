@@ -2,7 +2,7 @@ import { logger } from '@/lib/logger';
 import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import type { NewMatchState } from './useNewMatchState';
 import { createMatchRequest } from './new-match-submit.logic';
-import { isMatchScheduledForFuture } from './schedule-check.logic';
+import { isMatchScheduledForFuture, isMatchStartingInFuture } from './schedule-check.logic';
 
 type ToastFn = (t: { type: 'success' | 'error' | 'info'; message: string }) => void;
 type RouterLike = { push: (url: string) => void } | AppRouterInstance;
@@ -23,9 +23,16 @@ export function notifyTemplateCreated(toast: ToastFn): void {
   });
 }
 
+/**
+ * Destino pós-criação: fluxo gestor → aba de partidas do gestor; cartaz →
+ * histórico; partida criada → detalhe (`/match/[id]`) quando agendada ou
+ * placar (`/match/[id]/scoring`) quando é para anotar já; sem id (offline) → dashboard.
+ */
 export function resolvePostMatchRedirect(
   toAreaPath?: ((path: string) => string) | null,
   isTemplate = false,
+  createdMatchId?: string | null,
+  isScheduled = false,
 ): string {
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
@@ -43,7 +50,20 @@ export function resolvePostMatchRedirect(
     return toAreaPath ? toAreaPath('/historico') : '/historico';
   }
 
+  if (createdMatchId) {
+    const target = isScheduled
+      ? `/match/${createdMatchId}`
+      : `/match/${createdMatchId}/scoring`;
+    return toAreaPath ? toAreaPath(target) : target;
+  }
+
   return toAreaPath ? toAreaPath('/dashboard') : '/dashboard';
+}
+
+/** Extrai o id da partida criada a partir do envelope `{ data: match }` do POST. */
+export function extractCreatedMatchId(response: unknown): string | null {
+  const payload = response as { data?: { id?: string } | null; id?: string } | null;
+  return payload?.data?.id ?? payload?.id ?? null;
 }
 
 export async function createMatchIgnoringWarning(
@@ -66,7 +86,8 @@ export async function createMatchIgnoringWarning(
     }
     const isScheduled = isMatchScheduledForFuture(state.date, state.time);
     notifyMatchCreated(isScheduled, toast);
-    router.push(resolvePostMatchRedirect(null, false));
+    const isFuture = isMatchStartingInFuture(state.date, state.time);
+    router.push(resolvePostMatchRedirect(null, false, extractCreatedMatchId(match), isFuture));
   } catch (err) {
     logger.error('[createMatchIgnoringWarning] Error:', err);
     state.setError('Erro ao criar partida');

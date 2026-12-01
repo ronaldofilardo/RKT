@@ -22,6 +22,10 @@ export interface DashboardMatchPayload {
   player2Partner?: MatchPlayerPayload | null;
   doublesSetup?: unknown;
   scheduledAt?: string | null;
+  /** Data de criação do registro (preenchida automaticamente pelo banco). */
+  createdAt?: string | null;
+  /** Início da anotação: gravado quando a partida transita para IN_PROGRESS. */
+  startedAt?: string | null;
   scoreState?: unknown;
   scoreSummary?: unknown;
   suspendedSessionId?: string;

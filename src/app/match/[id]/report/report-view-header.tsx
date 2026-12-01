@@ -46,7 +46,9 @@ export function ReportHeader({ report, onContinue, onDashboard, onExport: _onExp
               <span className={`font-semibold ${colors.p2}`}>{isDoubles ? 'Dupla 2' : 'P2'}</span>{' '}
               <span className={colors.p2}>{p2Name}</span> · {isDoubles ? 'Duplas · ' : ''}{getMatchFormatDisplayLabel(report.format)} · {stateLabel}
             </p>
-            <p className="text-xs text-telemetry-text-muted/70 mt-1">Início: {formatDate(report.startedAt)} · Fim: {formatDate(report.finishedAt)}</p>
+            <p className="text-xs text-telemetry-text-muted/70 mt-1">
+              Criada: {formatDate(report.createdAt ?? null)} · Início: {formatDate(report.startedAt)} · Fim: {formatDate(report.finishedAt)}
+            </p>
             <p className="text-xs text-telemetry-text-muted/70 mt-1">
               {metaItems.length > 0 ? metaItems.join(' · ') : 'Sem metadados adicionais'}
               {report.temperature != null ? ` · ${report.temperature}°` : ''}

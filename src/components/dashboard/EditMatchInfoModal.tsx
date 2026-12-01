@@ -10,6 +10,7 @@ import {
   TournamentSection,
 } from './edit-match-info-sections';
 import { CourtSection, WeatherSection } from './edit-match-info-grid-sections';
+import { MatchInfoDates } from './match-info-dates';
 import { useToast } from '@/components/Toast';
 import { matchesClient } from '@/services/matchesClient';
 
@@ -84,6 +85,7 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
 
         <form onSubmit={submitMatchInfoForm} className="p-6 overflow-y-auto space-y-4 scrollbar-thin">
           <DateTimeSection values={values} onChange={updateFieldValue} />
+          <MatchInfoDates match={match} />
           <TournamentSection values={values} onChange={updateFieldValue} />
           <CourtSection values={values} onChange={updateFieldValue} />
           <WeatherSection values={values} onChange={updateFieldValue} />

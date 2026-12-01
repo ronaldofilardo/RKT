@@ -10,6 +10,7 @@ import { checkPlayerOwnClub, checkPlayerOwnCoach, determineWinner } from './matc
 import { resolveCreatorBadges } from './match-card-creator-badge.logic';
 import { MatchCardFinishedFooter } from './match-card-finished-footer';
 import { MatchCardScheduledFooter } from './match-card-scheduled-footer';
+import { MatchCardDates } from './match-card-dates';
 import type { MatchCardProps } from './match-card-types';
 
 export type { DashboardMatchPayload, MatchCardProps } from './match-card-types';
@@ -109,6 +110,7 @@ export function MatchCard({
         currentSetIndex={findCurrentSetIndex(d.displayedSets, format as any, { player1: d.setsWonP1, player2: d.setsWonP2 }, d.isFinished)}
       />
 
+      <MatchCardDates match={match} />
       {d.isFinished ? <MatchCardFinishedFooter match={match} /> : <MatchCardScheduledFooter match={match} />}
     </div>
   );

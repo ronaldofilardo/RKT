@@ -70,6 +70,7 @@ export function buildReportResponse(params: {
     advancedStats,
     scoreEditsCount: scoreEdits.length,
     state: match.state,
+    createdAt: match.createdAt ?? null,
     startedAt: match.startedAt,
     finishedAt: match.finishedAt,
   };

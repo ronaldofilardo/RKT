@@ -41,6 +41,8 @@ export interface ReportData {
   integrity?: ReportIntegrity;
   scoreEditsCount?: number;
   state: string;
+  /** Data de criação do registro da partida. */
+  createdAt?: string | null;
   startedAt: string | null;
   finishedAt: string | null;
 }

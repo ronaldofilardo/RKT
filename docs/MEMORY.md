@@ -3,8 +3,27 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-11-26
+**Última Atualização:** 2026-12-01
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+---
+
+## 2.59 Onda 4 — Fluxo de Criação de Partida: Redirect pós-criação + Datas Automáticas — 2026-12-01
+- **Contexto & Demanda (Débito Técnico 30/11/2026):**
+  - **[C1]** Após `POST /api/matches` o app levava para a lista/dashboard em vez da partida criada.
+  - **[C2]** Diferenciar **data de criação** (automática) de **data de início da anotação** e exibir as duas na listagem e no detalhe.
+- **Decisões de Produto (definidas com o usuário):**
+  - Partida **imediata** (data passada ou hoje) → `/match/[id]/scoring`; partida **futura** → nova página de detalhe `/match/[id]`; cartaz/template → `/historico`; fluxo gestor → `/gestor?tab=matches`; salva offline → `/dashboard`.
+  - Datas exibidas em **3 lugares**: card do dashboard, modal "Editar Informações" e cabeçalho do relatório.
+- **Implementação:**
+  1. **Redirect:** `new-match-ignore-warning.logic.ts` — `resolvePostMatchRedirect(toAreaPath, isTemplate, createdMatchId, isScheduled)` + `extractCreatedMatchId()` (lê o envelope `{ data: match }` do POST), aplicado em `submitNewMatchForm` e `createMatchIgnoringWarning`.
+  2. **Classificação de data:** novo `isMatchStartingInFuture()` em `schedule-check.logic.ts`. Diferente de `isMatchScheduledForFuture` (que marca como "agendada" qualquer data diferente da atual, **inclusive passada**), ele devolve `true` só para o futuro — datas passadas vão ao placar.
+  3. **Nova rota de detalhe:** `src/app/match/[id]/page.tsx` + `match-detail.view.tsx` + `match-detail.types.ts` (estado, jogadores, datas automáticas e atalho para placar/relatório; 401 → login).
+  4. **API:** `createdAt` adicionado a `BASE_MATCH_SELECT` (listagem) e `MATCH_SELECT` (detalhe) — antes não era projetado; payload do relatório (`report-payload.logic.ts`) ganhou `createdAt`.
+  5. **Datas:** helper `src/lib/format-date-time.ts` (`formatDateTimeBR`/`formatDateBR`); componentes `match-card-dates.tsx` (rodapé do `MatchCard`), `match-info-dates.tsx` (bloco somente-leitura no `EditMatchInfoModal`) e `report-view-header.tsx` ("Criada: … · Início: … · Fim: …").
+  6. **`startedAt` já existia:** gravado em `buildTransitionUpdateData` quando a partida transita para `IN_PROGRESS` (definição do sacador inicial no `/scoring`, imediatamente antes do 1º ponto) — é o "início da anotação" pedido pelo testador; sem mudança de backend.
+- **Testes:** `resolvePostMatchRedirect.test.ts` (9), `schedule-check.helpers.test.ts` (+4), `useNewMatchSubmissionActions.scheduled.test.ts` (expectativas atualizadas), `match-card-dates.test.tsx` (5 novos).
+- **Qualidade:** `typecheck` 0 erros; R-03 (≤100L) ok nos arquivos desta onda; suítes de `src/app/match`, `src/app/api/matches` e `src/components/dashboard` verdes. Suíte completa: **872/878 verdes** — as 6 falhas (`dual-theme.characterization`, `scoring.page.characterization`, `DoublesServerSelectionModal.characterization`, `MatchCard.share-action`, `ChangeServerModal`, `dashboard-no-hamburger`) foram **reproduzidas com as mudanças desta onda revertidas** (stash) e já falhavam antes (working tree de outra frente de trabalho em andamento).
 
 ---
 

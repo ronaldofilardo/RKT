@@ -40,3 +40,35 @@ export function isMatchScheduledForFuture(
 
   return diffMs > fiveMinutesMs;
 }
+
+/**
+ * Datas passadas ou de hoje são "para anotar já": o pós-criação leva direto ao
+ * placar. Só partida que ainda vai começar (futura, ou hoje com horário
+ * adiantado) é levada ao detalhe (`/match/[id]`).
+ *
+ * Diferente de `isMatchScheduledForFuture`, que considera "agendada" qualquer
+ * data diferente da atual — inclusive no passado.
+ */
+export function isMatchStartingInFuture(
+  dateStr?: string,
+  timeStr?: string,
+  now: Date = new Date(),
+): boolean {
+  if (!dateStr) return false;
+
+  const [year, month, day] = dateStr.split('-').map(Number);
+  if (!year || !month || !day) return false;
+
+  const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const scheduledDay = startOfDay(new Date(year, month - 1, day));
+  const today = startOfDay(now);
+
+  if (scheduledDay !== today) return scheduledDay > today;
+  if (!timeStr) return false;
+
+  const [hours, minutes] = timeStr.split(':').map(Number);
+  if (isNaN(hours) || isNaN(minutes)) return false;
+
+  const scheduledTime = new Date(year, month - 1, day, hours, minutes, 0, 0).getTime();
+  return scheduledTime - now.getTime() > 5 * 60 * 1000;
+}

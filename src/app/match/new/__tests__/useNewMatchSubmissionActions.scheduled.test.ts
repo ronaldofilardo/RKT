@@ -49,7 +49,7 @@ describe('useNewMatchSubmissionActions - Partidas Agendadas vs Imediatas', () =>
     });
   });
 
-  it('quando a partida for agendada para data futura, NÃO abre o modal de sacador e redireciona para o dashboard', async () => {
+  it('quando a partida for agendada para data futura, NÃO abre o modal de sacador e vai para o detalhe da partida', async () => {
     mockState.date = '2099-12-31';
     mockState.time = '10:00';
 
@@ -67,10 +67,10 @@ describe('useNewMatchSubmissionActions - Partidas Agendadas vs Imediatas', () =>
       type: 'success',
       message: 'Partida agendada com sucesso!',
     });
-    expect(mockRouter.push).toHaveBeenCalledWith('/dashboard');
+    expect(mockRouter.push).toHaveBeenCalledWith('/match/match-scheduled-1');
   });
 
-  it('quando a partida for para hoje com mais de 5 minutos da hora atual, NÃO abre modal de sacador e vai para dashboard', async () => {
+  it('quando a partida for para hoje com mais de 5 minutos da hora atual, NÃO abre modal de sacador e vai para o detalhe da partida', async () => {
     const now = new Date();
     // 30 minutos no futuro
     const futureTime = new Date(now.getTime() + 30 * 60 * 1000);
@@ -97,10 +97,10 @@ describe('useNewMatchSubmissionActions - Partidas Agendadas vs Imediatas', () =>
       type: 'success',
       message: 'Partida agendada com sucesso!',
     });
-    expect(mockRouter.push).toHaveBeenCalledWith('/dashboard');
+    expect(mockRouter.push).toHaveBeenCalledWith('/match/match-scheduled-1');
   });
 
-  it('quando a partida for imediata (mesmo horário atual ou sem horário), NÃO abre o modal de escolha do sacador e vai para o dashboard', async () => {
+  it('quando a partida for imediata (mesmo horário atual ou sem horário), NÃO abre o modal de escolha do sacador e vai para o placar', async () => {
     const now = new Date();
     const yyyy = now.getFullYear();
     const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -125,7 +125,7 @@ describe('useNewMatchSubmissionActions - Partidas Agendadas vs Imediatas', () =>
       type: 'success',
       message: 'Partida criada com sucesso!',
     });
-    expect(mockRouter.push).toHaveBeenCalledWith('/dashboard');
+    expect(mockRouter.push).toHaveBeenCalledWith('/match/match-scheduled-1/scoring');
   });
 
   it('quando o campo horário não for preenchido, validação não bloqueia e partida é criada com sucesso', async () => {
@@ -144,6 +144,6 @@ describe('useNewMatchSubmissionActions - Partidas Agendadas vs Imediatas', () =>
     });
 
     expect(mockState.setShowServerModal).not.toHaveBeenCalled();
-    expect(mockRouter.push).toHaveBeenCalledWith('/dashboard');
+    expect(mockRouter.push).toHaveBeenCalledWith('/match/match-scheduled-1/scoring');
   });
 });
