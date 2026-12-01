@@ -3,12 +3,11 @@
 import type { ScoringPageState } from "./useScoringPageState";
 import type { ScoringPageHandlers } from "./useScoringPageEffects";
 import type { ScoringPageDerived } from "./useScoringPageDerived";
+import type { ScoringAnnotationFlow } from "./use-scoring-annotation-flow";
 import { ScoringEditScoreModal } from "./scoring-edit-score-modal";
 import { ScoringSessionModals } from "./scoring-session-modals";
 import { PointDetailsModalBlock } from "./scoring-point-modals";
-import type { ScoringAnnotationFlow } from "./use-scoring-annotation-flow";
-import { ShareSpectateModal } from "@/components/scoring/ShareSpectateModal";
-import { ChangeServerModal } from "@/components/scoring/ChangeServerModal";
+import { MatchFlowModals } from "./scoring-match-flow-modals";
 
 interface ScoringModalsProps {
   state: ScoringPageState;
@@ -59,29 +58,17 @@ export function ScoringModals({
           annotation={annotation}
         />
       )}
-      {state.activeModal === "change-server" && (
-        <ChangeServerModal
-          isOpen={true}
-          onClose={state.close}
-          match={match}
-          activeServerId={derived.activeServerId}
-          onSelectServer={async (serverId) => {
-            if (handlers.changeGameServer) {
-              await handlers.changeGameServer(serverId);
-              if (match.matchType !== "DOUBLES") {
-                state.setIsSinglesServerLocked(true);
-              }
-            }
-          }}
-        />
-      )}
-      {isShareModalOpen && (
-        <ShareSpectateModal
-          matchId={matchId}
-          isOpen={isShareModalOpen}
-          onClose={onCloseShareModal ?? (() => {})}
-        />
-      )}
+
+      <MatchFlowModals
+        state={state}
+        handlers={handlers}
+        derived={derived}
+        match={match}
+        matchId={matchId}
+        annotation={annotation}
+        isShareModalOpen={isShareModalOpen}
+        onCloseShareModal={onCloseShareModal}
+      />
     </>
   );
 }

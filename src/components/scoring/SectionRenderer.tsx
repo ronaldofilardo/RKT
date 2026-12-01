@@ -1,11 +1,14 @@
 'use client';
 
-import type { PointDetailsForm, Vencedor, Action } from './point-details-logic';
-import { getTipoOptions, getGolpeOptions, SITUACAO_OPTIONS, TIPO_LABELS, TIPO_DESCRIPTIONS, GOLPE_LABELS } from './point-details-logic';
+import {
+  getTipoOptions, getGolpeOptions, SITUACAO_OPTIONS, TIPO_LABELS, TIPO_DESCRIPTIONS, GOLPE_LABELS,
+  type PointDetailsForm, type Vencedor, type Action,
+} from './point-details-logic';
 import { Section } from './point-details-section';
 import { Pills, toLabelMap } from './pills-component';
 import { computeSectionRenderer, type SectionRendererRefs } from './section-renderer.logic';
 import { PointDetailsCascadeSections } from './point-details-cascade-sections';
+import { TIPO_LABELS_COLLAPSED, TIPO_DESCRIPTIONS_COLLAPSED, collapseTipoOptions } from './section-renderer-collapse';
 
 interface SectionRendererProps {
   form: PointDetailsForm;
@@ -16,10 +19,14 @@ interface SectionRendererProps {
   receiverCandidates?: { id: string; name: string }[];
   startSection?: number;
   isDoubles?: boolean;
+  /** S3 fix: colapsa erro_forcado/erro_nao_forcado em "Erro" (ver section-renderer-collapse.ts). */
+  collapseErrorTypes?: boolean;
 }
 
-export function SectionRenderer({ form, vencedor, dispatch, refs, hitterCandidates, receiverCandidates, startSection = 1, isDoubles = false }: SectionRendererProps) {
+export function SectionRenderer({ form, vencedor, dispatch, refs, hitterCandidates, receiverCandidates, startSection = 1, isDoubles = false, collapseErrorTypes = false }: SectionRendererProps) {
   const computed = computeSectionRenderer(form, vencedor);
+  const tipoLabels = collapseErrorTypes ? TIPO_LABELS_COLLAPSED : TIPO_LABELS;
+  const tipoDescriptions = collapseErrorTypes ? TIPO_DESCRIPTIONS_COLLAPSED : TIPO_DESCRIPTIONS;
 
   return (
     <div ref={refs.containerRef} className="flex-1 overflow-y-auto px-4 py-3 sm:px-5 sm:py-4 space-y-3 sm:space-y-4" data-testid="modal-content">
@@ -48,13 +55,13 @@ export function SectionRenderer({ form, vencedor, dispatch, refs, hitterCandidat
       {form.situacao && startSection <= 2 && (
         <Section num="2" label="Resultado do Ponto" ref={refs.tipoRef}>
           <Pills
-            options={getTipoOptions(vencedor, form.situacao)}
+            options={collapseTipoOptions(getTipoOptions(vencedor, form.situacao), collapseErrorTypes)}
             selected={form.tipo}
             onChange={v => dispatch({ type: 'SET_TIPO', value: v })}
-            labelMap={TIPO_LABELS}
+            labelMap={tipoLabels}
           />
           <p className="text-[11px] text-telemetry-text-muted mt-1.5 leading-relaxed">
-            {form.tipo ? TIPO_DESCRIPTIONS[form.tipo] : 'Selecione como o ponto terminou'}
+            {form.tipo ? tipoDescriptions[form.tipo] : 'Selecione como o ponto terminou'}
           </p>
         </Section>
       )}

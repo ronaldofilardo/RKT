@@ -8,8 +8,8 @@ import type { ScoringPageState } from './useScoringPageState';
 import type { ScoringPageHandlers } from './useScoringPageEffects';
 import type { ScoringPageDerived } from './useScoringPageDerived';
 import { SessionActiveModals } from './scoring-session-active-modals';
-import { deriveGame2Selection } from './scoring-session-game2.logic';
 import { deriveDoublesSetStartSelection } from './scoring-session-doubles-set.logic';
+import { useGame2ModalState } from './use-game2-modal-state';
 
 interface ScoringSessionModalsProps {
   state: ScoringPageState;
@@ -25,10 +25,9 @@ export function ScoringSessionModals({
   state, handlers, derived, match, setSummaryModalState, onCloseSetSummary, onNavigateReport,
 }: ScoringSessionModalsProps) {
   const [isArrangementOpen, setIsArrangementOpen] = useState(false);
-  const [dismissedGame2Sets, setDismissedGame2Sets] = useState<Set<number>>(() => new Set());
   const [dismissedArrangementSets, setDismissedArrangementSets] = useState<Set<number>>(() => new Set());
 
-  const g2 = deriveGame2Selection(match, derived, state.activeModal, dismissedGame2Sets);
+  const { g2, dismissGame2 } = useGame2ModalState(match, derived, state.activeModal);
   const { showArrangementModal, currentSetIndex } = deriveDoublesSetStartSelection(
     match, derived, state.activeModal, setSummaryModalState.isOpen, dismissedArrangementSets,
   );
@@ -53,7 +52,7 @@ export function ScoringSessionModals({
       await handlers.updateDoublesArrangement({ ...doubles, receiveDeuce: { ...doubles.receiveDeuce, [g2.receivingSide]: receiverDeuceId } });
     }
     if (handlers.changeGameServer) await handlers.changeGameServer(serverId);
-    setDismissedGame2Sets((prev) => new Set(prev).add(g2.currentSetIndex));
+    dismissGame2();
   };
 
   return (
@@ -69,7 +68,7 @@ export function ScoringSessionModals({
       />
       {g2.showGame2Modal && (
         <Game2ServerSelectionModal
-          isOpen={true} onClose={() => setDismissedGame2Sets((prev) => new Set(prev).add(g2.currentSetIndex))}
+          isOpen={true} onClose={dismissGame2}
           servingSide={g2.servingSide} teamName={g2.teamName} player1={g2.player1} player2={g2.player2}
           receiverPlayer1={g2.receiverPlayer1} receiverPlayer2={g2.receiverPlayer2}
           currentServerId={derived.activeServerId} currentReceiverDeuceId={g2.currentReceiverDeuceId}
