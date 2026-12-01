@@ -80,7 +80,7 @@ export function ClubMatchRow({
         match={m} hasDesignated={hasDesignated} matchTitle={matchTitle} isCreator={isCreator} isManager={isManager}
         openLive={openLive} floating={floating}
         onAssign={onAssign ? () => onAssign(group.template ?? m) : undefined}
-        onAnnotate={onAnnotate}
+        onAnnotate={onAnnotate ? () => onAnnotate(group.template ?? m) : undefined}
         onDelete={onDelete} onRequestDelete={onRequestDelete} onEditInfo={onEditInfo}
       />
     </tr>

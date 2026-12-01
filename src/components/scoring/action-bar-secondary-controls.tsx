@@ -1,4 +1,5 @@
 import { ThemeToggleButton } from '@/components/ThemeToggleButton';
+import { HelpFloatButton } from '@/components/help/help-float-button';
 import { ShareIcon } from './share-spectate.icons';
 
 interface ActionSecondaryControlsProps {
@@ -29,6 +30,7 @@ export function ActionSecondaryControls({
   return (
     <div className="flex items-center gap-1 sm:gap-1.5 p-0.5 rounded-md bg-white/[0.03] border border-white/10 flex-shrink-0">
       <ThemeToggleButton className="!min-h-[25px] !min-w-[25px] sm:!min-h-[27px] sm:!min-w-[27px] !p-0.5 !text-[11px] sm:!text-xs" />
+      <HelpFloatButton variant="inline" />
       {onComment && (
         <button
           onClick={onComment}

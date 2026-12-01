@@ -34,12 +34,23 @@ export async function resolveUserBillingState(
     (m) => m.kind === 'TREINADOR' && m.status === 'ACTIVE' && m.ctId,
   );
 
+  const ct = ctId && prisma.trainingCenter?.findUnique
+    ? await prisma.trainingCenter.findUnique({
+        where: { id: ctId },
+        select: {
+          billingExempt: true,
+          subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
+        },
+      })
+    : null;
+
   return calculateBillingState({
     role: opts.role,
     activeContextId: opts.activeContextId,
     activeArea: opts.activeArea,
     isLinkedToPayingEntity,
-    hasActivePaidPlan: false,
+    isBillingExempt: Boolean(ct?.billingExempt),
+    hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
     matchesCount,
     accountCreatedAt: opts.createdAt,
   });

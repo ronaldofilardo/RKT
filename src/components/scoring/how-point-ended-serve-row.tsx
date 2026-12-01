@@ -39,8 +39,8 @@ export function HowPointEndedServeRow({
       <div
         className={`flex flex-col justify-between rounded-xl border overflow-hidden transition-all min-h-[82px] sm:min-h-[96px] ${
           isAceSelected
-            ? 'border-telemetry-volt bg-telemetry-blue shadow-[0_0_10px_rgba(var(--telemetry-volt)/0.35)]'
-            : 'border-telemetry-blue-light/40 bg-telemetry-blue/90 hover:bg-telemetry-blue'
+            ? 'border-telemetry-volt bg-telemetry-volt/20 text-telemetry-volt shadow-[0_0_10px_rgba(var(--telemetry-volt)/0.35)]'
+            : 'border-telemetry-blue-light/35 bg-telemetry-blue/25 hover:bg-telemetry-blue/40 text-telemetry-text-primary'
         } ${disabled ? 'opacity-40' : ''}`}
       >
         <button
@@ -48,12 +48,12 @@ export function HowPointEndedServeRow({
           disabled={disabled}
           aria-pressed={isAceSelected}
           onClick={onSelectAce}
-          className="flex-1 w-full flex items-center justify-center text-base sm:text-lg font-bold tracking-wide text-white active:scale-[0.98] transition-transform"
+          className="flex-1 w-full flex items-center justify-center text-base sm:text-lg font-bold tracking-wide active:scale-[0.98] transition-transform"
         >
           ACE
         </button>
         {onAceDetailsToggle && (
-          <label className="flex items-center justify-center gap-1.5 py-1 px-2 border-t border-white/15 bg-black/20 text-[10px] sm:text-[11px] font-medium text-white/95 cursor-pointer select-none">
+          <label className="flex items-center justify-center gap-1.5 py-1 px-2 border-t border-white/10 bg-black/20 text-[10px] sm:text-[11px] font-medium text-telemetry-text-muted cursor-pointer select-none">
             <input
               type="checkbox"
               aria-label="Detalhes do ACE"

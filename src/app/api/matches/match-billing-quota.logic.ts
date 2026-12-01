@@ -37,12 +37,23 @@ export async function checkMatchCreationQuota(
       (m) => m.kind === 'TREINADOR' && m.status === 'ACTIVE' && m.ctId,
     );
 
+    const ct = ctId && prisma.trainingCenter?.findUnique
+      ? await prisma.trainingCenter.findUnique({
+          where: { id: ctId },
+          select: {
+            billingExempt: true,
+            subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
+          },
+        })
+      : null;
+
     const billing = calculateBillingState({
       role: user?.role,
       activeContextId,
       activeArea: user?.activeArea ?? null,
       isLinkedToPayingEntity,
-      hasActivePaidPlan: false,
+      isBillingExempt: Boolean(ct?.billingExempt),
+      hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
       matchesCount,
       accountCreatedAt: dbUser.createdAt,
     });

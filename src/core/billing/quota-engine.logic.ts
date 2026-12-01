@@ -5,6 +5,7 @@ export interface QuotaEvaluationInput {
   activeContextId?: string | null;
   activeArea?: string | null;
   isLinkedToPayingEntity?: boolean;
+  isBillingExempt?: boolean;
   hasActivePaidPlan?: boolean;
   matchesCount: number;
   accountCreatedAt: Date | string;
@@ -21,6 +22,14 @@ export function resolveBillingTarget(input: QuotaEvaluationInput): BillingTarget
 }
 
 export function calculateBillingState(input: QuotaEvaluationInput): BillingAccountState {
+  if (input.isBillingExempt) {
+    return {
+      status: 'EXEMPT', target: resolveBillingTarget(input), planId: null,
+      matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining: null, daysLimit: null,
+      canCreateMatch: true, canAddAthletes: true, message: 'Clube ou academia isento de cobrança.',
+    };
+  }
+
   if (input.hasActivePaidPlan || input.isLinkedToPayingEntity || input.role === 'ADMIN') {
     return {
       status: 'ACTIVE', target: null, planId: null, matchesUsed: input.matchesCount,

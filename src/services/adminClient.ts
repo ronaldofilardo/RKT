@@ -1,20 +1,6 @@
-/**
- * Cliente HTTP das rotas de administração consumidas pela UI.
- * Extrai o I/O dos componentes (R-04) seguindo o padrão de
- * `annotationSessionService`.
- */
+import type { AdminClub, AdminUser, AdminUserListResponse } from "./adminClient.types";
 
-/** Usuário retornado pelas rotas de admin. */
-export interface AdminUser {
-  id: string;
-  name: string;
-  email: string;
-  cpf?: string;
-  role: string;
-  profile?: string;
-  club: string | null;
-  createdAt: string;
-}
+export type { AdminClub, AdminUser, AdminUserListResponse };
 
 interface AdminClientConfig {
   baseUrl: string;
@@ -26,56 +12,42 @@ async function requestJson<T>(
   options: RequestInit,
   errorMessage: string,
 ): Promise<T> {
-  const response = await fetch(`${baseUrl}${endpoint}`, {
-    cache: "no-store",
-    ...options,
-  });
+  const response = await fetch(`${baseUrl}${endpoint}`, { cache: "no-store", ...options });
   if (!response.ok) throw new Error(errorMessage);
   return response.json();
 }
 
-export interface AdminUserListResponse {
-  data?: { users?: AdminUser[] };
-  users?: AdminUser[];
-}
-
 function createAdminClient(config: AdminClientConfig) {
   const { baseUrl } = config;
+  const authHeaders = (token: string | null, json = false): Record<string, string> => ({
+    ...(json ? { "Content-Type": "application/json" } : {}),
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  });
 
   return {
     listUsers: (token: string | null): Promise<AdminUserListResponse> =>
-      requestJson(
-        baseUrl,
-        "/admin/users",
-        { headers: { authorization: `Bearer ${token}` } },
-        "Erro ao carregar usuários",
-      ),
+      requestJson(baseUrl, "/admin/users", { headers: { authorization: `Bearer ${token}` } }, "Erro ao carregar usuários"),
 
-    updateUserRole: (
-      userId: string,
-      role: string,
-      token: string | null,
-    ): Promise<unknown> =>
+    updateUserRole: (userId: string, role: string, token: string | null): Promise<unknown> =>
       requestJson(
         baseUrl,
         `/admin/users/${userId}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ role }),
-        },
+        { method: "PATCH", headers: { "Content-Type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ role }) },
         "Erro ao atualizar role",
       ),
 
     deleteUser: (userId: string, token: string | null): Promise<unknown> =>
+      requestJson(baseUrl, `/admin/users/${userId}`, { method: "DELETE", headers: { authorization: `Bearer ${token}` } }, "Erro ao excluir usuário"),
+
+    listClubs: (token: string | null): Promise<{ items?: AdminClub[] }> =>
+      requestJson(baseUrl, "/admin/clubs", { headers: authHeaders(token) }, "Erro ao carregar clubes e academias"),
+
+    setClubBillingExempt: (clubId: string, billingExempt: boolean, token: string | null): Promise<{ item: AdminClub }> =>
       requestJson(
         baseUrl,
-        `/admin/users/${userId}`,
-        { method: "DELETE", headers: { authorization: `Bearer ${token}` } },
-        "Erro ao excluir usuário",
+        `/admin/clubs/${clubId}/billing-exempt`,
+        { method: "PATCH", headers: authHeaders(token, true), body: JSON.stringify({ billingExempt }) },
+        "Erro ao atualizar isenção de cobrança",
       ),
   };
 }

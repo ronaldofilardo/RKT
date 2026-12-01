@@ -4,8 +4,11 @@ import { useState } from 'react';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 import type { AdminUser } from '@/services/adminClient';
 import { useAdminPage } from './use-admin-page';
+import { useAdminClubs } from './use-admin-clubs';
 import { AdminUsersTable } from './admin-users-table';
-import { AdminLoadingScreen, AdminCards, AdminBackLink } from './admin-dashboard-chrome';
+import { AdminClubsTable } from './admin-clubs-table';
+import { AdminTabNav, type AdminTab } from './admin-tab-nav';
+import { AdminLoadingScreen, AdminBackLink } from './admin-dashboard-chrome';
 import { AdminOperationalSettings } from './configuracoes/admin-operational-settings';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { homeForProfileString } from '@/core/access/home';
@@ -14,13 +17,19 @@ export type User = AdminUser;
 
 export default function AdminPage() {
   const {
-    router, loading, showUsers, setShowUsers, users, error,
+    router, loading, users, error,
     editingUser, setEditingUser, newRole, setNewRole,
     logoutConfirmOpen, setLogoutConfirmOpen,
     userToDelete, setUserToDelete, deletingUser,
-    endSession, confirmLogout, loadUsers, updateUserRole, removeUserAccount, confirmDeleteUser,
+    endSession, confirmLogout, updateUserRole, removeUserAccount, confirmDeleteUser,
   } = useAdminPage();
-  const [showConfig, setShowConfig] = useState(false);
+  const { clubs, clubsLoading, clubsError, loaded: clubsLoaded, togglingClubId, loadClubs, toggleBillingExempt } = useAdminClubs();
+  const [activeTab, setActiveTab] = useState<AdminTab>('users');
+
+  const handleTabChange = (nextTab: AdminTab) => {
+    setActiveTab(nextTab);
+    if (nextTab === 'clubs' && !clubsLoaded) void loadClubs();
+  };
 
   if (loading) return <AdminLoadingScreen />;
 
@@ -33,14 +42,9 @@ export default function AdminPage() {
           <div className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error rounded-lg text-sm">{error}</div>
         )}
 
-        <AdminCards
-          showUsers={showUsers}
-          onToggleUsers={() => { setShowUsers(!showUsers); if (!showUsers) loadUsers(); }}
-          showConfig={showConfig}
-          onToggleConfig={() => setShowConfig(!showConfig)}
-        />
+        <AdminTabNav tab={activeTab} onTabChange={handleTabChange} />
 
-        {showUsers && (
+        {activeTab === 'users' && (
           <AdminUsersTable
             users={users}
             editingUser={editingUser}
@@ -52,7 +56,17 @@ export default function AdminPage() {
           />
         )}
 
-        {showConfig && <AdminOperationalSettings />}
+        {activeTab === 'operational' && <AdminOperationalSettings />}
+
+        {activeTab === 'clubs' && (
+          <AdminClubsTable
+            clubs={clubs}
+            loading={clubsLoading}
+            error={clubsError}
+            togglingClubId={togglingClubId}
+            onToggleBillingExempt={toggleBillingExempt}
+          />
+        )}
 
         <AdminBackLink onBack={() => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any)} />
       </main>

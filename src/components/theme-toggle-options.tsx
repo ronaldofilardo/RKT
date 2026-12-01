@@ -3,13 +3,13 @@
 import type { ReactNode } from 'react';
 
 export interface ThemeOption {
-  id: 'light' | 'dark' | 'outdoor';
+  id: 'light' | 'dark';
   label: string;
   ariaLabel: string;
   icon: ReactNode;
 }
 
-/** Opções do seletor de tema (claro / escuro / outdoor — TD-066 resíduo 2). */
+/** Opções do seletor de tema (claro / escuro). */
 export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'light',
@@ -49,27 +49,6 @@ export const THEME_OPTIONS: ThemeOption[] = [
           strokeLinejoin="round"
           strokeWidth={2}
           d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: 'outdoor',
-    label: 'Outdoor',
-    ariaLabel: 'Modo Outdoor (alto contraste)',
-    icon: (
-      <svg
-        className="w-3.5 h-3.5"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18"
         />
       </svg>
     ),

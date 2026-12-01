@@ -453,6 +453,7 @@ model TrainingCenter {
   /// Telefone do Representante Legal.
   legalRepPhone   String?
   status          String       @default("ACTIVE")
+  billingExempt   Boolean      @default(false) @map("billing_exempt")
   createdAt       DateTime     @default(now())
   createdByUserId String?
   memberships     Membership[]

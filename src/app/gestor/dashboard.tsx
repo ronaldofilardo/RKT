@@ -19,6 +19,7 @@ import { requestAnnotateMatch } from './gestor-match-actions.logic';
 import { countDistinctClubMatches } from './group-club-matches.logic';
 import { useGestorDashboardData } from './use-gestor-dashboard-data';
 import { GestorDashboardModals } from './gestor-dashboard-modals';
+import { useToast } from '@/components/Toast';
 
 interface GestorDashboardProps {
   me: MeResponse;
@@ -29,6 +30,7 @@ interface GestorDashboardProps {
 export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
   const router = useRouter();
   const toAreaPath = useAreaPath();
+  const { toast } = useToast();
   const {
     coaches, athletes, matches, externalMatches, affiliates, requests, loading,
     fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchRequestsData,
@@ -67,7 +69,7 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
               onCreateMatch={() => router.push(toAreaPath('/match/new?from=gestor') as any)} onAssignCoach={setMatchToAssign}
               onDeleteMatch={setMatchToDelete}
               onRequestDeleteMatch={() => {}}
-              onAnnotateMatch={(m) => requestAnnotateMatch(m, (path) => router.push(toAreaPath(path) as any))}
+              onAnnotateMatch={(m) => requestAnnotateMatch(m, (path) => router.push(toAreaPath(path) as any), (message) => toast({ type: 'error', message }), me.user.id)}
               onEditMatchInfo={setMatchToEdit}
             />
           )}

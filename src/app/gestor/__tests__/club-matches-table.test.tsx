@@ -194,6 +194,36 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(onAnnotate).toHaveBeenCalledWith(m);
   });
 
+  it('oculta botão Anotar em partidas finalizadas para gestor e demais usuários', () => {
+    const finished = match('m-fin', 'FINISHED');
+    render(
+      <ClubMatchesTable
+        matches={[finished]}
+        currentUserId="u1"
+        currentUserRole="GESTOR"
+        onAnnotateMatch={jest.fn()}
+      />
+    );
+    expect(screen.queryByRole('button', { name: 'Anotar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Continuar' })).toBeNull();
+  });
+
+  it('exibe botão Anotar para GESTOR em partida aberta mesmo sem ser o criador', () => {
+    const onAnnotate = jest.fn();
+    const otherCreator = { ...match('m-other', 'CREATED'), createdByUserId: 'u-other' };
+    render(
+      <ClubMatchesTable
+        matches={[otherCreator]}
+        currentUserId="u-gestor"
+        currentUserRole="GESTOR"
+        onAnnotateMatch={onAnnotate}
+      />
+    );
+    const btn = screen.getByRole('button', { name: 'Anotar' });
+    fireEvent.click(btn);
+    expect(onAnnotate).toHaveBeenCalledWith(otherCreator);
+  });
+
   it('partida de duplas: exibe badge Duplas e nomes dos parceiros nos dois lados', () => {
     const open = jest.fn();
     mockedHook.mockReturnValue({ open });

@@ -19,6 +19,16 @@ export function useAdminPage() {
   const [userToDelete, setUserToDelete] = useState<AdminUser | null>(null);
   const [deletingUser, setDeletingUser] = useState(false);
 
+  const loadUsers = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await adminClient.listUsers(null);
+      setUsers(data.data?.users ?? data.users ?? []);
+    } catch {
+      setError('Erro ao carregar usuários');
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -29,9 +39,10 @@ export function useAdminPage() {
       if (userRole !== 'ADMIN') { router.push('/dashboard'); return; }
       setUser({ role: userRole });
       setLoading(false);
+      void loadUsers();
     })();
     return () => { active = false; };
-  }, [router]);
+  }, [router, loadUsers]);
 
   const endSession = () => setLogoutConfirmOpen(true);
 
@@ -40,16 +51,6 @@ export function useAdminPage() {
     await performLogout();
     redirectToLogin();
   };
-
-  const loadUsers = useCallback(async () => {
-    setError(null);
-    try {
-      const data = await adminClient.listUsers(null);
-      setUsers(data.data?.users ?? data.users ?? []);
-    } catch {
-      setError('Erro ao carregar usuários');
-    }
-  }, []);
 
   const updateUserRole = async (userId: string) => {
     if (!newRole) return;

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { logger } from '@/lib/logger';
 
-export type ThemePreference = 'light' | 'dark' | 'system' | 'outdoor';
+export type ThemePreference = 'light' | 'dark' | 'system';
 
 export const THEME_STORAGE_KEY = 'rkt_theme_preference';
 
@@ -15,7 +15,7 @@ export function useThemeProviderState() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemePreference | null;
-      if (saved === 'light' || saved === 'dark' || saved === 'outdoor') {
+      if (saved === 'light' || saved === 'dark') {
         setThemeState(saved);
       } else {
         setThemeState('dark');
@@ -30,7 +30,6 @@ export function useThemeProviderState() {
     if (typeof window === 'undefined') return;
 
     const root = document.documentElement;
-    // 'outdoor' resolve para claro (alto contraste) — ver bloco 5 do globals.css
     const effectiveTheme: 'light' | 'dark' = theme === 'dark' ? 'dark' : 'light';
 
     setResolvedTheme(effectiveTheme);
@@ -42,12 +41,12 @@ export function useThemeProviderState() {
     } else {
       root.classList.add('light');
       root.classList.remove('dark');
-      root.setAttribute('data-theme', theme === 'outdoor' ? 'outdoor' : 'light');
+      root.setAttribute('data-theme', 'light');
     }
   }, [theme]);
 
   const setTheme = (newTheme: ThemePreference) => {
-    // 'system' colapsa em 'dark' (comportamento histórico); 'outdoor' é gravado como está
+    // 'system' colapsa em 'dark' (comportamento histórico)
     const target: ThemePreference = newTheme === 'system' ? 'dark' : newTheme;
     setThemeState(target);
     try {

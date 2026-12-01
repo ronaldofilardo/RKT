@@ -229,44 +229,6 @@ const testCases: ContrastTestCase[] = [
     minRatio: 4.5,
     description: 'Hard court badge text on dark background (AA)',
   },
-
-  // ===== MODO OUTDOOR (alto contraste — TD-066 resíduo 2) =====
-  // Branco puro + preto puro em src/app/globals.css bloco [data-theme='outdoor']
-  {
-    name: 'Outdoor: telemetry-score-main on white',
-    foreground: '#000000', // --telemetry-score-main (outdoor)
-    background: '#FFFFFF',
-    minRatio: 7,
-    description: 'Outdoor main score digits on white (AAA)',
-  },
-  {
-    name: 'Outdoor: telemetry-score-secondary on white',
-    foreground: '#0F172A', // --telemetry-score-secondary (outdoor)
-    background: '#FFFFFF',
-    minRatio: 7,
-    description: 'Outdoor past set scores on white (AAA)',
-  },
-  {
-    name: 'Outdoor: telemetry-score-accent on white',
-    foreground: '#004D00', // --telemetry-score-accent (outdoor)
-    background: '#FFFFFF',
-    minRatio: 7,
-    description: 'Outdoor current game accent on white (AAA)',
-  },
-  {
-    name: 'Outdoor: telemetry-text-primary on white',
-    foreground: '#000000', // --telemetry-text-primary (outdoor)
-    background: '#FFFFFF',
-    minRatio: 7,
-    description: 'Outdoor primary text on white (AAA)',
-  },
-  {
-    name: 'Outdoor: telemetry-text-muted on white',
-    foreground: '#334155', // --telemetry-text-muted (outdoor)
-    background: '#FFFFFF',
-    minRatio: 7,
-    description: 'Outdoor muted text on white (AAA)',
-  },
 ];
 
 describe('WCAG Contrast Validation', () => {

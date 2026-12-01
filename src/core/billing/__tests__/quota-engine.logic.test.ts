@@ -84,4 +84,28 @@ describe('quota-engine.logic', () => {
     expect(state.daysRemaining).toBe(0);
     expect(state.canCreateMatch).toBe(false);
   });
+
+  it('deve liberar imediatamente como EXEMPT quando CT está isento durante a degustação e após o prazo', () => {
+    const duringTrial = calculateBillingState({
+      activeArea: 'GESTOR',
+      isBillingExempt: true,
+      matchesCount: 2,
+      accountCreatedAt: baseDate,
+      now: new Date('2026-01-10T12:00:00Z'),
+    });
+    expect(duringTrial.status).toBe('EXEMPT');
+    expect(duringTrial.canCreateMatch).toBe(true);
+    expect(duringTrial.canAddAthletes).toBe(true);
+
+    const afterTrial = calculateBillingState({
+      activeArea: 'GESTOR',
+      isBillingExempt: true,
+      matchesCount: 20,
+      accountCreatedAt: baseDate,
+      now: new Date('2026-03-01T12:00:00Z'),
+    });
+    expect(afterTrial.status).toBe('EXEMPT');
+    expect(afterTrial.canCreateMatch).toBe(true);
+    expect(afterTrial.canAddAthletes).toBe(true);
+  });
 });

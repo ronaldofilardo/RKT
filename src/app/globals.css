@@ -7,7 +7,6 @@
 @import './css/tokens/dark-theme.css';
 @import './css/tokens/light-theme-media.css';
 @import './css/tokens/light-theme-class.css';
-@import './css/tokens/outdoor-theme.css';
 @import './css/base/reset.css';
 @import './css/components/court-pill.css';
 @import './css/utilities/transitions.css';

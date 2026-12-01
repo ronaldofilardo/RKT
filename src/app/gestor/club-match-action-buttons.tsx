@@ -30,7 +30,7 @@ export function ClubMatchActionButtons({
           {hasDesignated ? 'Alterar' : 'Indicar'}
         </button>
       )}
-      {onAnnotate && isCreator && (
+      {onAnnotate && (isManager || isCreator) && m.state !== 'FINISHED' && m.state !== 'CANCELLED' && (
         <button
           type="button" onClick={() => onAnnotate(m)} title={m.state === 'IN_PROGRESS' ? 'Continuar anotação' : 'Anotar partida'}
           className="inline-flex items-center px-2 py-1 bg-telemetry-volt/20 border border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/30 text-xs font-semibold rounded-lg transition-colors cursor-pointer"

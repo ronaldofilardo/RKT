@@ -33,41 +33,47 @@ export function clubMatchToDashboardPayload(m: ClubMatchItem): DashboardMatchPay
   };
 }
 
-export interface DeleteMatchActionResult {
-  ok: boolean;
-  error?: string;
+export interface DeleteMatchActionResult { ok: boolean; error?: string }
+
+function getAuthHeaders(): Record<string, string> {
+  const token = typeof window !== 'undefined' ? sessionStorage.getItem('access_token') : null;
+  return token ? { authorization: `Bearer ${token}` } : {};
 }
 
 export async function executeDeleteMatch(match: ClubMatchItem): Promise<DeleteMatchActionResult> {
-  const url = match.isTemplate || match.isPublicTemplate
-    ? `/api/matches/${match.id}/template`
-    : `/api/matches/${match.id}`;
-
-  const token = typeof window !== 'undefined' ? sessionStorage.getItem('access_token') : null;
-  const headers: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
-  const res = await fetch(url, { method: 'DELETE', headers, credentials: 'same-origin' });
+  const url = match.isTemplate || match.isPublicTemplate ? `/api/matches/${match.id}/template` : `/api/matches/${match.id}`;
+  const res = await fetch(url, { method: 'DELETE', headers: getAuthHeaders(), credentials: 'same-origin' });
   if (res.ok) return { ok: true };
 
-  const body = await res.json().catch(() => ({}));
-  const error = (body as { message?: string; error?: string }).message
-    || (body as { error?: string }).error
-    || 'Não foi possível excluir a partida.';
-  return { ok: false, error };
+  const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+  return { ok: false, error: body.message || body.error || 'Não foi possível excluir a partida.' };
 }
 
 export async function requestDeleteMatch(match: ClubMatchItem): Promise<boolean> {
-  const result = await executeDeleteMatch(match);
-  return result.ok;
+  return (await executeDeleteMatch(match)).ok;
+}
+
+async function postAnnotateTarget(targetId: string): Promise<Response> {
+  return fetch(`/api/matches/pool/${targetId}/annotate`, { method: 'POST', headers: getAuthHeaders(), credentials: 'same-origin' });
 }
 
 export async function requestAnnotateMatch(
   match: ClubMatchItem,
   onNavigate: (path: string) => void,
   onError?: (msg: string) => void,
+  currentUserId?: string,
 ) {
+  if (currentUserId && !match.isTemplate && !match.isPublicTemplate && match.createdByUserId === currentUserId) {
+    onNavigate(`/match/${match.id}/scoring`);
+    return;
+  }
+
   const targetId = match.sourceMatchId ?? match.id;
   try {
-    const res = await fetch(`/api/matches/pool/${targetId}/annotate`, { method: 'POST' });
+    let res = await postAnnotateTarget(targetId);
+    if (res.status === 404 && match.sourceMatchId && match.id !== targetId) {
+      res = await postAnnotateTarget(match.id);
+    }
     if (res.ok) {
       const json = await res.json();
       const matchId = (json as { matchId?: string }).matchId;

@@ -23,7 +23,7 @@ describe('ThemeToggle & ThemeContext', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('renderiza os 3 botoes de tema: claro, escuro e outdoor (sem o botao de sistema)', () => {
+  it('renderiza os 2 botoes de tema: claro e escuro (sem outdoor e sem sistema)', () => {
     render(
       <ThemeProvider>
         <ThemeToggle />
@@ -32,11 +32,12 @@ describe('ThemeToggle & ThemeContext', () => {
 
     expect(screen.getByTestId('theme-toggle-light')).toBeInTheDocument();
     expect(screen.getByTestId('theme-toggle-dark')).toBeInTheDocument();
-    expect(screen.getByTestId('theme-toggle-outdoor')).toBeInTheDocument();
+    expect(screen.queryByTestId('theme-toggle-outdoor')).toBeNull();
     expect(screen.queryByTestId('theme-toggle-system')).toBeNull();
   });
 
-  it('permite selecionar o modo outdoor e aplica data-theme=outdoor com a classe light', () => {
+  it('faz fallback para tema escuro quando preferencia legada outdoor esta no localStorage', () => {
+    localStorage.setItem('rkt_theme_preference', 'outdoor');
     render(
       <ThemeProvider>
         <ThemeToggle />
@@ -44,14 +45,8 @@ describe('ThemeToggle & ThemeContext', () => {
       </ThemeProvider>
     );
 
-    fireEvent.click(screen.getByTestId('theme-toggle-outdoor'));
-
-    expect(screen.getByTestId('current-theme').textContent).toBe('outdoor');
-    expect(screen.getByTestId('resolved-theme').textContent).toBe('light');
-    expect(document.documentElement.classList.contains('light')).toBe(true);
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('outdoor');
-    expect(localStorage.getItem('rkt_theme_preference')).toBe('outdoor');
+    expect(screen.getByTestId('current-theme').textContent).toBe('dark');
+    expect(screen.getByTestId('resolved-theme').textContent).toBe('dark');
   });
 
   it('permite selecionar tema claro e aplica classes no documento', () => {

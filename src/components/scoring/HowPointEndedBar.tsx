@@ -20,17 +20,17 @@ const RALLY_OPTIONS: Array<{ value: HowPointEnded; label: string; toneClass: str
   {
     value: 'WINNER',
     label: 'WINNER',
-    toneClass: 'bg-green-600/90 hover:bg-green-500 border-green-400/50 text-white',
+    toneClass: 'border-telemetry-volt/35 bg-telemetry-volt/10 hover:bg-telemetry-volt/20 text-telemetry-text-primary',
   },
   {
     value: 'ERRO_FORCADO',
     label: 'ERRO FORÇADO',
-    toneClass: 'bg-telemetry-orange/90 hover:bg-telemetry-orange border-telemetry-orange-light/60 text-white',
+    toneClass: 'border-telemetry-orange/40 bg-telemetry-orange/15 hover:bg-telemetry-orange/25 text-telemetry-text-primary',
   },
   {
     value: 'ERRO_NAO_FORCADO',
     label: 'ERRO NÃO FORÇADO',
-    toneClass: 'bg-violet-600/90 hover:bg-violet-500 border-violet-400/50 text-white',
+    toneClass: 'border-telemetry-alert/40 bg-telemetry-alert/15 hover:bg-telemetry-alert/25 text-telemetry-text-primary',
   },
 ];
 

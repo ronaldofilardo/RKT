@@ -39,7 +39,6 @@ function mockFetch() {
 
 async function renderAdminWithUsers() {
   render(<AdminPage />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Gerenciar' }));
   await screen.findByText('Maria Souza');
 }
 
@@ -55,7 +54,7 @@ describe('AdminPage — guarda de autenticação', () => {
 
     render(<AdminPage />);
 
-    expect(await screen.findByRole('button', { name: 'Gerenciar' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Usuários' })).toBeInTheDocument();
     expect(mockPush).not.toHaveBeenCalledWith('/login');
   });
 

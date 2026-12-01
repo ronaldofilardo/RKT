@@ -57,7 +57,7 @@ export function ExternalScheduledMatchRow({
               <span>Info.</span>
             </button>
           )}
-          {onAnnotate && (
+          {onAnnotate && m.state !== 'FINISHED' && m.state !== 'CANCELLED' && (
             <button
               type="button" onClick={() => onAnnotate(m)}
               className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-telemetry-volt/20 border border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/30 text-xs sm:text-sm font-semibold rounded-lg transition-colors shadow-sm cursor-pointer"

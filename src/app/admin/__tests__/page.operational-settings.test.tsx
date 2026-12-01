@@ -34,20 +34,18 @@ describe('AdminPage — Configurações Operacionais', () => {
     });
   });
 
-  it('abre Configurações Operacionais ao clicar no botão Configurar', async () => {
+  it('abre Configurações Operacionais ao clicar na aba Operacionais', async () => {
     render(<AdminPage />);
 
-    const configBtn = await screen.findByRole('button', { name: 'Configurar' });
-    expect(configBtn).toBeInTheDocument();
+    const tabBtn = await screen.findByRole('tab', { name: 'Operacionais' });
+    expect(tabBtn).toBeInTheDocument();
 
-    fireEvent.click(configBtn);
+    fireEvent.click(tabBtn);
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 2, name: 'Configurações Operacionais' })).toBeInTheDocument();
       expect(screen.getByText('Planos & Precificação')).toBeInTheDocument();
       expect(screen.getByText('Catálogo de Planos')).toBeInTheDocument();
     });
-
-    expect(screen.getByRole('button', { name: 'Fechar' })).toBeInTheDocument();
   });
 });
