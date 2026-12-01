@@ -5,6 +5,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { getGestorCtId, denyGestor } from '../../_logic';
 import { handleAthletePatch } from './patch-handler.logic';
 import { removeAthleteFromClub } from './remove-from-club.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -23,7 +24,11 @@ export async function PATCH(
     request,
     'platform:memberships:manage',
     () => ({ ctId }),
-    ({ user }) => handleAthletePatch(request, ctId, user, params),
+    async ({ user }) => {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
+      return handleAthletePatch(request, ctId, user, params);
+    },
   );
 }
 
@@ -42,6 +47,10 @@ export async function DELETE(
     request,
     'platform:memberships:manage',
     () => ({ ctId }),
-    ({ user }) => removeAthleteFromClub(ctId, user, params),
+    async ({ user }) => {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
+      return removeAthleteFromClub(ctId, user, params);
+    },
   );
 }

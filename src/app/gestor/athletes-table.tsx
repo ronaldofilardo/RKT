@@ -11,6 +11,7 @@ import { useAthletesTableHandlers } from './use-athletes-table';
 interface AthletesTableProps {
   athletes: AthleteItem[];
   selectedIds: string[];
+  isReadOnly?: boolean;
   onSelectChange: (id: string, checked: boolean) => void;
   onSelectAll: (checked: boolean) => void;
   onCreateAthlete: () => void;
@@ -18,7 +19,7 @@ interface AthletesTableProps {
 }
 
 export function AthletesTable({
-  athletes, selectedIds, onSelectChange, onSelectAll, onCreateAthlete, onRefresh,
+  athletes, selectedIds, isReadOnly = false, onSelectChange, onSelectAll, onCreateAthlete, onRefresh,
 }: AthletesTableProps) {
   const [viewing, setViewing] = useState<AthleteItem | null>(null);
   const {
@@ -49,7 +50,13 @@ export function AthletesTable({
     <div className="p-0 sm:p-6 space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold text-telemetry-text-primary">Atletas do Clube</h2>
-        <button onClick={onCreateAthlete} className="bg-telemetry-volt text-black font-bold py-2 px-4 rounded-lg hover:bg-telemetry-volt/90 active:scale-95 transition-all text-sm">
+        <button
+          type="button"
+          onClick={onCreateAthlete}
+          disabled={isReadOnly}
+          title={isReadOnly ? 'Clube em modo consulta' : undefined}
+          className="bg-telemetry-volt text-black font-bold py-2 px-4 rounded-lg hover:bg-telemetry-volt/90 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all text-sm"
+        >
           Novo Atleta
         </button>
       </div>

@@ -7,6 +7,7 @@ import { ArrangementInputSchema } from '@/schemas/contracts';
 import { validateDoublesArrangement } from '@/core/scoring/doubles';
 import type { DoublesConfig, DoublesArrangement } from '@/core/scoring/types';
 import { logger } from '@/lib/logger';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import { updateArrangementTransaction } from './arrangement-transaction.logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
@@ -41,6 +42,9 @@ export async function POST(
       if (!match) {
         return NextResponse.json({ error: 'MATCH_NOT_FOUND', message: 'Partida não encontrada' }, { status: 404 });
       }
+
+      const blocked = await assertCtWritable(match.ctId);
+      if (blocked) return blocked;
 
       if (match.matchType !== 'DOUBLES') {
         return NextResponse.json(

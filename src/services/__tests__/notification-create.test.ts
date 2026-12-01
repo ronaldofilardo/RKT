@@ -80,5 +80,33 @@ describe('notification-create.logic', () => {
       },
     });
   });
+
+  it('notifyCoachAssigned inclui parceiros quando a partida é de duplas', async () => {
+    const template = {
+      id: 'template-3',
+      player1: { name: 'Carlos Alcaraz' },
+      player1Partner: { name: 'Rafael Nadal' },
+      player2: { name: 'Jannik Sinner' },
+      player2Partner: { name: 'Matteo Berrettini' },
+    };
+
+    await notifyCoachAssigned(template, 'coach-doubles', 'Gestor João', mockTx);
+
+    expect(mockTx.notification.create).toHaveBeenCalledWith({
+      data: {
+        recipientId: 'coach-doubles',
+        type: 'ASSIGNED_TO_ANNOTATE',
+        payload: {
+          matchId: 'template-3',
+          templateId: 'template-3',
+          player1Name: 'Carlos Alcaraz',
+          player2Name: 'Jannik Sinner',
+          player1PartnerName: 'Rafael Nadal',
+          player2PartnerName: 'Matteo Berrettini',
+          assignedByName: 'Gestor João',
+        },
+      },
+    });
+  });
 });
 

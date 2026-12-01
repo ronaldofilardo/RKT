@@ -9,6 +9,7 @@ import { FinishMatchInputSchema } from '@/schemas/contracts';
 import { emitMatchEvent } from '@/lib/match-events';
 import { checkCanModifyMatchState } from '../state/state-route-guards.logic';
 import { markAssignedNotificationsRead } from './finish-notify.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import { flexibleIdValidator } from '@/schemas/common';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
@@ -44,6 +45,7 @@ export async function POST(
           openForAnnotation: true,
           isTemplate: true,
           sourceMatchId: true,
+          ctId: true,
         },
       });
 
@@ -59,6 +61,9 @@ export async function POST(
           { status: 403 },
         );
       }
+
+      const blocked = await assertCtWritable(match.ctId);
+      if (blocked) return blocked;
 
       const result = await finishMatch(id, parsed.data.scoreState, {
         reason: parsed.data.reason,

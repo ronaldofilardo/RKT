@@ -13,6 +13,7 @@ import { ClubMatchScopeBadge } from './club-match-scope-badge';
 
 interface ClubMatchRowProps {
   group: ClubMatchGroup;
+  isReadOnly?: boolean;
   currentUserId?: string;
   currentUserRole?: string;
   floating?: { open: (matchId: string, title: string) => void } | null;
@@ -24,7 +25,7 @@ interface ClubMatchRowProps {
 }
 
 export function ClubMatchRow({
-  group, currentUserId, currentUserRole, floating,
+  group, isReadOnly = false, currentUserId, currentUserRole, floating,
   onAssign, onAnnotate, onDelete, onRequestDelete, onEditInfo,
 }: ClubMatchRowProps) {
   const m = group.matches[0] ?? group.template;
@@ -77,7 +78,7 @@ export function ClubMatchRow({
       />
       <ClubMatchAnnotatorsCell group={group} />
       <ClubMatchActionsCell
-        match={m} hasDesignated={hasDesignated} matchTitle={matchTitle} isCreator={isCreator} isManager={isManager}
+        match={m} isReadOnly={isReadOnly} hasDesignated={hasDesignated} matchTitle={matchTitle} isCreator={isCreator} isManager={isManager}
         openLive={openLive} floating={floating}
         onAssign={onAssign ? () => onAssign(group.template ?? m) : undefined}
         onAnnotate={onAnnotate ? () => onAnnotate(group.template ?? m) : undefined}

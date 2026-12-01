@@ -8,6 +8,14 @@ import { filterActiveAssignedNotifications } from './assigned-filter.logic';
 export async function GET(request: NextRequest) {
   return withAccessHandler(request, null, null, async ({ actor }) => {
     try {
+      if (
+        actor.activeContextId === 'PARTICULAR' ||
+        actor.activeArea === 'TREINADOR_AVULSO' ||
+        actor.activeArea === 'ATLETA'
+      ) {
+        return NextResponse.json([]);
+      }
+
       const notifications = await prisma.notification.findMany({
         where: {
           recipientId: actor.userId,
@@ -18,7 +26,11 @@ export async function GET(request: NextRequest) {
         take: 20,
       });
 
-      const activeNotifications = await filterActiveAssignedNotifications(notifications, actor.userId);
+      const activeNotifications = await filterActiveAssignedNotifications(
+        notifications,
+        actor.userId,
+        actor.activeContextId,
+      );
       return NextResponse.json(activeNotifications);
     } catch (error) {
       logger.error('[NOTIFICATIONS ASSIGNED GET]', error);

@@ -7,6 +7,7 @@ interface ClubMatchesGroupsTableProps {
   groups: ClubMatchGroup[];
   headCells: string[];
   sortDirection: SortDirection;
+  isReadOnly?: boolean;
   currentUserId?: string;
   currentUserRole?: string;
   floating?: { open: (matchId: string, title: string) => void } | null;
@@ -20,7 +21,7 @@ interface ClubMatchesGroupsTableProps {
 
 /** Cabeçalho ordenável por data e linhas consolidadas (1 linha por partida). */
 export function ClubMatchesGroupsTable({
-  groups, headCells, sortDirection, currentUserId, currentUserRole, floating,
+  groups, headCells, sortDirection, isReadOnly = false, currentUserId, currentUserRole, floating,
   onSortToggle, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: ClubMatchesGroupsTableProps) {
   return (
@@ -54,6 +55,7 @@ export function ClubMatchesGroupsTable({
           <ClubMatchRow
             key={group.key}
             group={group}
+            isReadOnly={isReadOnly}
             currentUserId={currentUserId}
             currentUserRole={currentUserRole}
             floating={floating}

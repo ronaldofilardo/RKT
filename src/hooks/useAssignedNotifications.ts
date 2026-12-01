@@ -7,6 +7,8 @@ export interface AssignedNotificationItem {
     templateId: string;
     player1Name: string;
     player2Name: string;
+    player1PartnerName?: string;
+    player2PartnerName?: string;
     assignedByName: string;
     scheduledAt?: string;
   };

@@ -8,6 +8,7 @@ import { ClubMatchDeleteRequestModal } from './club-match-delete-request-modal';
 
 export interface ActionsCellProps {
   match: ClubMatchItem;
+  isReadOnly?: boolean;
   hasDesignated: boolean;
   matchTitle: string;
   isCreator: boolean;
@@ -22,7 +23,7 @@ export interface ActionsCellProps {
 }
 
 export function ClubMatchActionsCell({
-  match: m, hasDesignated, matchTitle, isCreator, isManager, openLive, floating,
+  match: m, isReadOnly = false, hasDesignated, matchTitle, isCreator, isManager, openLive, floating,
   onAssign, onAnnotate, onDelete, onRequestDelete, onEditInfo,
 }: ActionsCellProps) {
   const [showDeleteRequestModal, setShowDeleteRequestModal] = useState(false);
@@ -37,7 +38,7 @@ export function ClubMatchActionsCell({
       <td className="px-3 py-2.5 text-sm text-right whitespace-nowrap">
         <div className="inline-flex items-center gap-1">
           <ClubMatchActionButtons
-            match={m} hasDesignated={hasDesignated} isCreator={isCreator} isManager={isManager}
+            match={m} isReadOnly={isReadOnly} hasDesignated={hasDesignated} isCreator={isCreator} isManager={isManager}
             onAssign={onAssign} onAnnotate={onAnnotate} onDelete={onDelete} onEditInfo={onEditInfo}
             onOpenDeleteRequest={onRequestDelete ? () => setShowDeleteRequestModal(true) : undefined}
           />

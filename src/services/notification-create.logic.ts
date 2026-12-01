@@ -1,15 +1,14 @@
 import type { Prisma } from '@prisma/client';
 import type { PoolMatchPayload, AssignedToAnnotatePayload } from '@/schemas/notification';
 import { resolveAthleteAssociatedUserIds } from './notification-recipients.logic';
+import { buildPartnerNameFields, type MatchPlayersForNotification } from './notification-payload.logic';
 
-export interface TemplateNotificationInput {
+export interface TemplateNotificationInput extends MatchPlayersForNotification {
   id: string;
   player1Id: string;
   player2Id: string;
   player1PartnerId?: string | null;
   player2PartnerId?: string | null;
-  player1?: { name: string } | null;
-  player2?: { name: string } | null;
   tournamentName?: string | null;
   scheduledAt?: Date | null;
   ctId?: string | null;
@@ -37,6 +36,7 @@ export async function notifyPoolMatchCreated(
     templateId: template.id,
     player1Name: template.player1?.name ?? 'Jogador 1',
     player2Name: template.player2?.name ?? 'Jogador 2',
+    ...buildPartnerNameFields(template),
     createdByName: creator?.name ?? undefined,
     ...(template.tournamentName ? { tournamentName: template.tournamentName } : {}),
     ...(template.scheduledAt ? { scheduledAt: template.scheduledAt.toISOString() } : {}),
@@ -71,7 +71,7 @@ export async function notifyPoolMatchCreated(
 }
 
 export async function notifyCoachAssigned(
-  template: { id: string; player1?: { name: string } | null; player2?: { name: string } | null; scheduledAt?: Date | null },
+  template: MatchPlayersForNotification & { id: string; scheduledAt?: Date | null },
   coachUserId: string,
   assignedByName: string,
   tx: Prisma.TransactionClient,
@@ -81,6 +81,7 @@ export async function notifyCoachAssigned(
     templateId: template.id,
     player1Name: template.player1?.name ?? 'Jogador 1',
     player2Name: template.player2?.name ?? 'Jogador 2',
+    ...buildPartnerNameFields(template),
     assignedByName,
     ...(template.scheduledAt ? { scheduledAt: template.scheduledAt.toISOString() } : {}),
   };

@@ -7,7 +7,12 @@ import { resolveMatchCtId, type MatchCtUser } from './match-ct-id.logic';
 
 export { createAnnotationFromTemplate } from './match-annotation-create.logic';
 
-const ANNOTATION_INCLUDE = { player1: true, player2: true } as const;
+const ANNOTATION_INCLUDE = {
+  player1: true,
+  player2: true,
+  player1Partner: true,
+  player2Partner: true,
+} as const;
 
 export async function createEventTemplate(
   data: CreateMatchInput,

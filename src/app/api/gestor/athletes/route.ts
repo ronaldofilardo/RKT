@@ -7,6 +7,7 @@ import { AthleteCreateSchema } from '@/lib/validators/athlete-create.schema';
 import { getGestorCtId, denyGestor } from '../_logic';
 import { createAthleteByGestor } from '../athletes-logic';
 import { getGestorAthletesList } from './athletes-get.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 export async function GET(request: NextRequest) {
   const ctId = await getGestorCtId(request);
@@ -29,6 +30,9 @@ export async function POST(request: NextRequest) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
+
       const body = await request.json().catch(() => null);
       const parsed = AthleteCreateSchema.safeParse(body);
       if (!parsed.success) {

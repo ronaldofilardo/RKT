@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { canAnnotateMatch } from '@/core/access';
 import { withAccessHandler } from '@/lib/access-handler';
 import { getMatchAccess } from '@/services/match-access-service';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 export function withPointOwnerAccess(
   request: NextRequest,
@@ -19,6 +20,8 @@ export function withPointOwnerAccess(
         { status: 403 },
       );
     }
+    const blocked = await assertCtWritable(matchAccess.ctId);
+    if (blocked) return blocked;
     return handler();
   });
 }

@@ -17,18 +17,15 @@ interface UseDashboardMatchActionsArgs {
   resumeSuspendedMatch: Resume;
   setMatchToDelete: Dispatch<SetStateAction<DeletableMatch | null>>;
   setMatchToFinish: Dispatch<SetStateAction<FinishableMatch | null>>;
+  isReadOnly?: boolean;
 }
 
-/**
- * Callbacks de match do dashboard (clique, retomar, editar placar/infos,
- * relatório, finalizar, excluir) + modal de edição de informações, compondo
- * a seleção de sacador inicial (useDashboardServerStart).
- */
 export function useDashboardMatchActions({
   router,
   resumeSuspendedMatch,
   setMatchToDelete,
   setMatchToFinish,
+  isReadOnly = false,
 }: UseDashboardMatchActionsArgs) {
   const serverStart = useDashboardServerStart(router);
   const { setSelectedMatchForServer } = serverStart;
@@ -38,6 +35,8 @@ export function useDashboardMatchActions({
     logger.info('[DashboardPage] match click', match.id, match.state);
     if (match.state === 'FINISHED') {
       router.push(`/match/${match.id}/report` as AppRouteInput);
+    } else if (isReadOnly) {
+      return;
     } else if (match.suspendedSessionId || match.matchStateSnapshot) {
       resumeSuspendedMatch(match, { openEditModal: false });
     } else if (match.state === 'SCHEDULED' || !match.initialServerId) {
@@ -45,25 +44,27 @@ export function useDashboardMatchActions({
     } else {
       router.push(`/match/${match.id}/scoring` as AppRouteInput);
     }
-  }, [router, resumeSuspendedMatch, setSelectedMatchForServer]);
+  }, [router, isReadOnly, resumeSuspendedMatch, setSelectedMatchForServer]);
 
   const resumeMatch = useCallback((match: ResumableMatch) => {
+    if (isReadOnly) return;
     logger.info('[DashboardPage] resume match directly', match.id);
     if (match.suspendedSessionId || match.matchStateSnapshot) {
       resumeSuspendedMatch(match, { openEditModal: false });
     } else {
       router.push(`/match/${match.id}/scoring` as AppRouteInput);
     }
-  }, [router, resumeSuspendedMatch]);
+  }, [router, isReadOnly, resumeSuspendedMatch]);
 
   const openMatchEditScore = useCallback((match: ResumableMatch) => {
+    if (isReadOnly) return;
     logger.info('[DashboardPage] edit score match', match.id);
     if (match.suspendedSessionId || match.matchStateSnapshot) {
       resumeSuspendedMatch(match, { openEditModal: true });
     } else {
       router.push(`/match/${match.id}/scoring?modal=edit-score` as AppRouteInput);
     }
-  }, [router, resumeSuspendedMatch]);
+  }, [router, isReadOnly, resumeSuspendedMatch]);
 
   const openMatchReport = useCallback((match: DashboardMatchPayload, tab?: string) => {
     const query = tab ? `?tab=${tab}` : '';
@@ -71,17 +72,18 @@ export function useDashboardMatchActions({
   }, [router]);
 
   const finishMatch = useCallback((match: FinishableMatch) => {
-    setMatchToFinish(match);
-  }, [setMatchToFinish]);
+    if (!isReadOnly) setMatchToFinish(match);
+  }, [isReadOnly, setMatchToFinish]);
 
   const openMatchEditInfo = useCallback((match: DashboardMatchPayload) => {
+    if (isReadOnly) return;
     logger.info('[DashboardPage] edit match info', match.id);
     setMatchToEditInfo(match);
-  }, []);
+  }, [isReadOnly]);
 
   const deleteMatch = useCallback((match: DeletableMatch) => {
-    setMatchToDelete(match);
-  }, [setMatchToDelete]);
+    if (!isReadOnly) setMatchToDelete(match);
+  }, [isReadOnly, setMatchToDelete]);
 
   return {
     ...serverStart,

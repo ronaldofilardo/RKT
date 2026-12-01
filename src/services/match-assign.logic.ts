@@ -19,7 +19,7 @@ export async function assignCoachToTemplate(
 
   const template = await prisma.match.findFirst({
     where: { id: templateId, deletedAt: null, OR: [{ isPublicTemplate: true }, { isTemplate: true }] },
-    include: { player1: true, player2: true },
+    include: { player1: true, player2: true, player1Partner: true, player2Partner: true },
   });
   if (!template) {
     throw new NotFoundError('MatchTemplate', templateId);

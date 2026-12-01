@@ -13,6 +13,7 @@ import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 interface CoachesTableProps {
   coaches: CoachItem[];
   selectedIds: string[];
+  isReadOnly?: boolean;
   onSelectChange: (id: string, checked: boolean) => void;
   onSelectAll: (checked: boolean) => void;
   onCreateCoach: () => void;
@@ -20,7 +21,7 @@ interface CoachesTableProps {
 }
 
 export function CoachesTable({
-  coaches, selectedIds, onSelectChange, onSelectAll, onCreateCoach, onRefresh,
+  coaches, selectedIds, isReadOnly = false, onSelectChange, onSelectAll, onCreateCoach, onRefresh,
 }: CoachesTableProps) {
   const isMobile = useIsMobile();
   const {
@@ -38,7 +39,11 @@ export function CoachesTable({
     <div className="p-0 sm:p-6 space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold text-telemetry-text-primary">Treinadores do Clube</h2>
-        <button onClick={onCreateCoach} className="bg-telemetry-blue text-white font-semibold py-2 px-4 rounded-lg hover:bg-telemetry-blue/90 text-sm self-start sm:self-auto">
+        <button
+          type="button" onClick={onCreateCoach} disabled={isReadOnly}
+          title={isReadOnly ? 'Clube em modo consulta' : undefined}
+          className="bg-telemetry-blue text-white font-semibold py-2 px-4 rounded-lg hover:bg-telemetry-blue/90 disabled:opacity-40 disabled:cursor-not-allowed text-sm self-start sm:self-auto"
+        >
           Novo Treinador
         </button>
       </div>

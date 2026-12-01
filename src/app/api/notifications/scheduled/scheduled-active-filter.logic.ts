@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import type { Notification } from '@prisma/client';
+import { enrichNotificationWithMatchPlayers } from '@/services/notification-payload.logic';
 
 export async function filterActiveExistingScheduledNotifs(
   notifications: Notification[],
@@ -23,7 +24,11 @@ export async function filterActiveExistingScheduledNotifs(
   const [matches, derivedFinished] = await Promise.all([
     prisma.match.findMany({
       where: { id: { in: targetIds }, deletedAt: null },
-      select: { id: true, state: true },
+      select: {
+        id: true, state: true,
+        player1Partner: { select: { name: true } },
+        player2Partner: { select: { name: true } },
+      },
     }),
     prisma.match.findMany({
       where: {
@@ -36,6 +41,7 @@ export async function filterActiveExistingScheduledNotifs(
     }),
   ]);
 
+  const matchById = new Map((matches ?? []).map((m) => [m.id, m]));
   const activeMatchIds = new Set(
     (matches ?? [])
       .filter((m) => m.state === 'SCHEDULED' || m.state === 'IN_PROGRESS')
@@ -53,7 +59,7 @@ export async function filterActiveExistingScheduledNotifs(
     const p = (notif.payload ?? {}) as { matchId?: string; templateId?: string };
     const targetId = p.templateId || p.matchId;
     if (!targetId || (activeMatchIds.has(targetId) && !userFinishedSourceIds.has(targetId))) {
-      active.push(notif);
+      active.push(enrichNotificationWithMatchPlayers(notif, targetId ? matchById.get(targetId) : undefined));
     } else {
       finishedIds.push(notif.id);
     }

@@ -13,6 +13,7 @@ import { resolveOrCreateAnnotation } from '@/services/match-resolve-annotation.l
 import { resolveMatchCtId } from '@/services/match-ct-id.logic';
 import { getActor } from '@/services/accessService';
 import { checkMatchCreationQuota } from './match-billing-quota.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import type { RLSUser } from '@/lib/rls-context';
 
 export async function postMatchResponse(
@@ -27,6 +28,8 @@ export async function postMatchResponse(
     const resolvedCtId = resolveMatchCtId(user, input.ctId);
     input.ctId = resolvedCtId;
     await assertCtMembership(resolvedCtId, currentUserId);
+    const readOnlyResp = await assertCtWritable(resolvedCtId);
+    if (readOnlyResp) return readOnlyResp;
     logger.match.created(currentUserId ?? "anonymous");
 
     if (!currentUserId) {

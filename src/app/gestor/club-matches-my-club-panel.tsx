@@ -13,6 +13,7 @@ interface MyClubPanelProps {
   annotators: ClubAnnotatorOption[];
   annotator: string;
   onlyDesignated: boolean;
+  isReadOnly?: boolean;
   headCells: string[];
   currentUserId?: string;
   currentUserRole?: string;
@@ -28,7 +29,7 @@ interface MyClubPanelProps {
 }
 
 export function ClubMatchesMyClubPanel({
-  groups, annotators, annotator, onlyDesignated, headCells,
+  groups, annotators, annotator, onlyDesignated, isReadOnly = false, headCells,
   currentUserId, currentUserRole, floating, onAnnotatorChange, onOnlyDesignatedChange,
   onCreateMatch, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: MyClubPanelProps) {
@@ -44,7 +45,7 @@ export function ClubMatchesMyClubPanel({
   return (
     <div id="subtab-panel-my-club" role="tabpanel" aria-labelledby="subtab-my-club" className="space-y-6">
       <ClubMatchesFilterBar
-        annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated}
+        annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} isReadOnly={isReadOnly}
         onAnnotatorChange={onAnnotatorChange} onOnlyDesignatedChange={onOnlyDesignatedChange} onCreateMatch={onCreateMatch}
       />
       {sortedGroups.length === 0 ? (
@@ -54,7 +55,7 @@ export function ClubMatchesMyClubPanel({
       ) : (
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 overflow-x-auto">
           <ClubMatchesGroupsTable
-            groups={sortedGroups} headCells={headCells} sortDirection={sortDirection}
+            groups={sortedGroups} headCells={headCells} sortDirection={sortDirection} isReadOnly={isReadOnly}
             onSortToggle={toggleSortDirection}
             currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
             onAssignCoach={onAssignCoach} onAnnotateMatch={onAnnotateMatch}

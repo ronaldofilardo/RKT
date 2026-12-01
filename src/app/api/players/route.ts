@@ -14,7 +14,12 @@ export async function GET(request: NextRequest) {
 
       const isSelfSearch = Boolean(userId && userId === user.id);
       const isCoachContext = Boolean(user.contextId || user.activeArea);
-      const followedIds = isSelfSearch && isCoachContext ? actor.followedPlayerIds : undefined;
+      const isCoachOnly = actor.memberships.some((m) => m.kind === 'TREINADOR' && m.status === 'ACTIVE')
+        && !actor.memberships.some((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE')
+        && user.role !== 'ADMIN';
+      const followedIds = isCoachContext && (isSelfSearch || isCoachOnly)
+        ? actor.followedPlayerIds
+        : undefined;
 
       const players = followedIds !== undefined
         ? await listPlayers(cursor, limit, userId, followedIds)

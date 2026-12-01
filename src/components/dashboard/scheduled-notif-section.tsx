@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useScheduledNotifications } from '@/hooks/useScheduledNotifications';
+import { getMatchSlotKey } from '@/app/api/notifications/scheduled/scheduled-matches-dedup.logic';
 import { ScheduledNotifCard } from './scheduled-notif-card';
 
 export function ScheduledNotifSection() {
@@ -12,11 +13,7 @@ export function ScheduledNotifSection() {
     const seen = new Set<string>();
     return notifications.filter((notif) => {
       const p = notif.payload || {};
-      const p1 = (p.player1Name || '').trim().toLowerCase();
-      const p2 = (p.player2Name || '').trim().toLowerCase();
-      const pair = [p1, p2].sort().join('::');
-      const sched = p.scheduledAt ? new Date(p.scheduledAt).toISOString().slice(0, 16) : '';
-      const key = pair && sched ? `${pair}::${sched}` : (p.templateId || p.matchId || notif.id);
+      const key = getMatchSlotKey(p) || (p.templateId || p.matchId || notif.id);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;

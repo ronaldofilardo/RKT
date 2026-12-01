@@ -1,5 +1,10 @@
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import {
+  hasActiveLinkedCtAccess,
+  hasPersonalActiveSubscription,
+  resolveActiveCtId,
+} from '@/services/ct-billing-guard';
 import type { BillingAccountState } from '@/types/billing';
 
 export interface ResolveBillingOptions {
@@ -14,14 +19,18 @@ export interface ResolveBillingOptions {
 export async function resolveUserBillingState(
   opts: ResolveBillingOptions,
 ): Promise<BillingAccountState> {
-  const isGestor = opts.activeArea === 'GESTOR' || opts.activeContextId?.startsWith('ct_');
-  const ctId = opts.memberships.find((m) => m.kind === 'GESTOR' && m.ctId)?.ctId ?? null;
+  const isParticular = opts.activeContextId === 'PARTICULAR' || opts.activeArea === 'TREINADOR_AVULSO';
+  const ctId = resolveActiveCtId(opts.activeContextId, opts.activeArea, opts.memberships);
 
   let matchesCount = 0;
   if (prisma.match?.count) {
-    if (isGestor && ctId) {
+    if (ctId) {
       matchesCount = await prisma.match.count({
         where: { ctId, deletedAt: null },
+      });
+    } else if (isParticular) {
+      matchesCount = await prisma.match.count({
+        where: { createdByUserId: opts.userId, ctId: null, deletedAt: null },
       });
     } else {
       matchesCount = await prisma.match.count({
@@ -30,27 +39,42 @@ export async function resolveUserBillingState(
     }
   }
 
-  const isLinkedToPayingEntity = opts.memberships.some(
-    (m) => m.kind === 'TREINADOR' && m.status === 'ACTIVE' && m.ctId,
-  );
+  if (ctId) {
+    const ct = prisma.trainingCenter?.findUnique
+      ? await prisma.trainingCenter.findUnique({
+          where: { id: ctId },
+          select: {
+            createdAt: true,
+            billingExempt: true,
+            subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
+          },
+        })
+      : null;
 
-  const ct = ctId && prisma.trainingCenter?.findUnique
-    ? await prisma.trainingCenter.findUnique({
-        where: { id: ctId },
-        select: {
-          billingExempt: true,
-          subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
-        },
-      })
-    : null;
+    return calculateBillingState({
+      role: opts.role,
+      activeContextId: opts.activeContextId,
+      activeArea: opts.activeArea,
+      isLinkedToPayingEntity: false,
+      isBillingExempt: Boolean(ct?.billingExempt),
+      hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
+      matchesCount,
+      accountCreatedAt: ct?.createdAt ?? opts.createdAt,
+    });
+  }
+
+  const isLinkedToPayingEntity = isParticular || opts.activeArea === 'ATLETA'
+    ? false
+    : await hasActiveLinkedCtAccess(opts.memberships);
+  const hasActivePaidPlan = await hasPersonalActiveSubscription(opts.userId);
 
   return calculateBillingState({
     role: opts.role,
     activeContextId: opts.activeContextId,
     activeArea: opts.activeArea,
     isLinkedToPayingEntity,
-    isBillingExempt: Boolean(ct?.billingExempt),
-    hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
+    isBillingExempt: false,
+    hasActivePaidPlan,
     matchesCount,
     accountCreatedAt: opts.createdAt,
   });

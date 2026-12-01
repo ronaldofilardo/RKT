@@ -6,6 +6,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { CoachCreateSchema } from '@/lib/validators/coach-create.schema';
 import { getGestorCtIds, getGestorCtId, denyGestor } from '../_logic';
 import { listCoaches, createCoach } from '../coaches-logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 export async function GET(request: NextRequest) {
   const ctIds = await getGestorCtIds(request);
@@ -31,6 +32,9 @@ export async function POST(request: NextRequest) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
+
       const body = await request.json().catch(() => null);
       const parsed = CoachCreateSchema.safeParse(body);
       if (!parsed.success) {

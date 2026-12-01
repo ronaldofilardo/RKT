@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useToast } from '@/components/Toast';
+import { formatNotificationMatchup } from '@/components/scoring/doubles-name-abbreviation.logic';
 import type { AssignedNotificationItem } from '@/hooks/useAssignedNotifications';
 
 export interface AssignedNotifCardProps {
@@ -49,7 +50,7 @@ export function AssignedNotifCard({ notification, onDismiss }: AssignedNotifCard
       </div>
 
       <div className="space-y-0.5">
-        <p className="text-sm font-semibold text-telemetry-text-primary">{payload.player1Name} × {payload.player2Name}</p>
+        <p className="text-sm font-semibold text-telemetry-text-primary">{formatNotificationMatchup(payload)}</p>
         {payload.scheduledAt && (
           <p className="text-xs text-telemetry-text-muted">
             Agendado para: {new Date(payload.scheduledAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}

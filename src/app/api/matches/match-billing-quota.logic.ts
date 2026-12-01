@@ -1,5 +1,10 @@
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import {
+  hasActiveLinkedCtAccess,
+  hasPersonalActiveSubscription,
+  resolveActiveCtId,
+} from '@/services/ct-billing-guard';
 import type { RLSUser } from '@/lib/rls-context';
 
 export async function checkMatchCreationQuota(
@@ -21,39 +26,57 @@ export async function checkMatchCreationQuota(
     if (!dbUser) return { allowed: true };
 
     const activeContextId = user?.contextId ?? null;
-    const isGestor = user?.activeArea === 'GESTOR' || activeContextId?.startsWith('ct_') === true;
-    const ctId = isGestor
-      ? dbUser.memberships?.find((m) => m.kind === 'GESTOR' && m.ctId)?.ctId ?? null
-      : null;
+    const activeArea = user?.activeArea ?? null;
+    const isParticular = activeContextId === 'PARTICULAR' || activeArea === 'TREINADOR_AVULSO';
+    const ctId = resolveActiveCtId(activeContextId, activeArea, dbUser.memberships ?? []);
 
     let matchesCount = 0;
     if (prisma.match?.count) {
-      matchesCount = await prisma.match.count({
-        where: isGestor && ctId ? { ctId, deletedAt: null } : { createdByUserId: userId, deletedAt: null },
-      });
+      const where = ctId
+        ? { ctId, deletedAt: null }
+        : isParticular
+          ? { createdByUserId: userId, ctId: null, deletedAt: null }
+          : { createdByUserId: userId, deletedAt: null };
+      matchesCount = await prisma.match.count({ where });
     }
 
-    const isLinkedToPayingEntity = (dbUser.memberships ?? []).some(
-      (m) => m.kind === 'TREINADOR' && m.status === 'ACTIVE' && m.ctId,
-    );
+    if (ctId) {
+      const ct = prisma.trainingCenter?.findUnique
+        ? await prisma.trainingCenter.findUnique({
+            where: { id: ctId },
+            select: {
+              createdAt: true,
+              billingExempt: true,
+              subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
+            },
+          })
+        : null;
 
-    const ct = ctId && prisma.trainingCenter?.findUnique
-      ? await prisma.trainingCenter.findUnique({
-          where: { id: ctId },
-          select: {
-            billingExempt: true,
-            subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
-          },
-        })
-      : null;
+      const billing = calculateBillingState({
+        role: user?.role,
+        activeContextId,
+        activeArea,
+        isLinkedToPayingEntity: false,
+        isBillingExempt: Boolean(ct?.billingExempt),
+        hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
+        matchesCount,
+        accountCreatedAt: ct?.createdAt ?? dbUser.createdAt,
+      });
+      return { allowed: billing.canCreateMatch, message: billing.message };
+    }
+
+    const isLinkedToPayingEntity = isParticular || activeArea === 'ATLETA'
+      ? false
+      : await hasActiveLinkedCtAccess(dbUser.memberships ?? []);
+    const hasActivePaidPlan = await hasPersonalActiveSubscription(userId);
 
     const billing = calculateBillingState({
       role: user?.role,
       activeContextId,
-      activeArea: user?.activeArea ?? null,
+      activeArea,
       isLinkedToPayingEntity,
-      isBillingExempt: Boolean(ct?.billingExempt),
-      hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
+      isBillingExempt: false,
+      hasActivePaidPlan,
       matchesCount,
       accountCreatedAt: dbUser.createdAt,
     });

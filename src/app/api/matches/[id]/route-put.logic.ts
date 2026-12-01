@@ -3,6 +3,7 @@ import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { updateMatch } from '@/services/matchService';
 import { propagateTemplateUpdate } from '@/services/match-template-propagation.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 /**
  * PUT /api/matches/[id] — confere autoria, extrai `version` do body (controle
@@ -64,6 +65,9 @@ export async function handleMatchPut(
         { status: 403 }
       );
     }
+
+    const blocked = await assertCtWritable(match.ctId);
+    if (blocked) return blocked;
 
     const body = (await request.json().catch(() => null)) ?? {};
     const { version, ...data } = body;

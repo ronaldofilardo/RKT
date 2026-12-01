@@ -15,6 +15,7 @@ interface ClubMatchesTableProps {
   matches: ClubMatchItem[];
   externalMatches?: ClubMatchItem[];
   loading?: boolean;
+  isReadOnly?: boolean;
   currentUserId?: string;
   currentUserRole?: string;
   onCreateMatch?: () => void;
@@ -28,7 +29,7 @@ interface ClubMatchesTableProps {
 const HEAD_CELLS = ['Data', 'Confronto', 'Anotadores / Status', 'Ações'];
 
 export function ClubMatchesTable({
-  matches, externalMatches = [], loading, currentUserId, currentUserRole, onCreateMatch,
+  matches, externalMatches = [], loading, isReadOnly = false, currentUserId, currentUserRole, onCreateMatch,
   onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: ClubMatchesTableProps) {
   const floating = useFloatingSpectatorOptional();
@@ -56,6 +57,7 @@ export function ClubMatchesTable({
       {subTab === 'my_club' ? (
         <ClubMatchesMyClubPanel
           groups={groups} annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated}
+          isReadOnly={isReadOnly}
           headCells={HEAD_CELLS} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
           onAnnotatorChange={setAnnotator} onOnlyDesignatedChange={setOnlyDesignated}
           onCreateMatch={onCreateMatch} onAssignCoach={onAssignCoach} onDeleteMatch={onDeleteMatch}

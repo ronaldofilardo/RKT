@@ -14,10 +14,13 @@ import { BillingOverlayOrchestrator } from "@/components/billing/billing-overlay
 
 export default function DashboardPage() {
   const model = useDashboardPageModel();
-  const actions = useDashboardMatchActions(model);
+  const auth = useDashboardAuthMe();
+  const actions = useDashboardMatchActions({
+    ...model,
+    isReadOnly: auth.billing?.status === 'EXPIRED',
+  });
   const summary = useDashboardSetSummary();
   const share = useDashboardShare();
-  const auth = useDashboardAuthMe();
 
   return (
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">

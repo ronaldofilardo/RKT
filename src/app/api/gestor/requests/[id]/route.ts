@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { getGestorCtId, denyGestor } from '../../_logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -25,6 +26,9 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
+
       const body = await request.json().catch(() => ({}));
       const parsedBody = RequestDecisionSchema.safeParse(body);
       if (!parsedBody.success) {

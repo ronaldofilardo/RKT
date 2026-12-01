@@ -76,4 +76,34 @@ describe('filterActiveAssignedNotifications', () => {
       expect.objectContaining({ where: { id: { in: ['n1'] } } }),
     );
   });
+
+  it('oculta designações de clube quando contexto ativo é PARTICULAR', async () => {
+    const notifs = [
+      { id: 'n1', payload: { matchId: 'm1' } },
+    ] as unknown as Notification[];
+
+    const result = await filterActiveAssignedNotifications(notifs, 'user-coach-1', 'PARTICULAR');
+    expect(result).toHaveLength(0);
+    expect(prisma.match.findMany).not.toHaveBeenCalled();
+    expect(prisma.notification.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('filtra designações apenas para o CT ativo sem marcar outros CTs como lidos', async () => {
+    const notifs = [
+      { id: 'n1', payload: { matchId: 'm1' } },
+      { id: 'n2', payload: { matchId: 'm2' } },
+    ] as unknown as Notification[];
+
+    (prisma.match.findMany as jest.Mock)
+      .mockResolvedValueOnce([
+        { id: 'm1', state: 'SCHEDULED', ctId: 'ct-1' },
+        { id: 'm2', state: 'SCHEDULED', ctId: 'ct-2' },
+      ])
+      .mockResolvedValueOnce([]);
+
+    const result = await filterActiveAssignedNotifications(notifs, 'user-coach-1', 'ct-1');
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe('n1');
+    expect(prisma.notification.updateMany).not.toHaveBeenCalled();
+  });
 });

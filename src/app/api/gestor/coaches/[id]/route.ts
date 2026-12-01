@@ -10,6 +10,7 @@ import { flexibleIdValidator } from '@/schemas/common';
 import { isValidCpf } from '@/lib/validators/cpf.validator';
 import { getGestorCtId, denyGestor } from '../../_logic';
 import { updateCoachPermissions } from '../../coaches-logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -36,6 +37,9 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
+
       const membership = await prisma.membership.findFirst({
         where: {
           OR: [{ id }, { userId: id }],
@@ -96,6 +100,9 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
+
       const body = await request.json().catch(() => null);
       if (!body || typeof body !== 'object') {
         return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Payload inválido' }, { status: 400 });

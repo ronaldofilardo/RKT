@@ -4,6 +4,7 @@ import { MatchStateInputSchema } from '@/schemas/contracts';
 import { getActor } from '@/services/accessService';
 import { transitionMatchState } from '@/services/matchService';
 import { prisma } from '@/lib/prisma';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import { checkCanModifyMatchState, reportTransitionFailure, emitStateEvents } from './state-route-guards.logic';
 
 type RLSUser = { id: string; role: string } | null | undefined;
@@ -37,6 +38,7 @@ export async function patchMatchState(
         openForAnnotation: true,
         isTemplate: true,
         state: true,
+        ctId: true,
       },
     });
 
@@ -51,6 +53,9 @@ export async function patchMatchState(
         { status: 403 }
       );
     }
+
+    const blocked = await assertCtWritable(match.ctId);
+    if (blocked) return blocked;
 
     if (match.state === 'FINISHED' && parsed.data.state === 'FINISHED' && !parsed.data.allowScoreEdit) {
       const fullMatch = await prisma.match.findUnique({ where: { id } });

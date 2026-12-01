@@ -26,3 +26,21 @@ export function abbreviateDoublesName(playerName: string, partnerName?: string |
   const p2 = abbreviatePlayerName(partnerName);
   return `${p1}/${p2}`;
 }
+
+/**
+ * Formata o confronto para cards de notificação: em duplas abrevia os 4 nomes
+ * ("A. Baena/A. Ruppel × C. Silva/D. Souza"); em simples preserva os nomes completos.
+ */
+export function formatNotificationMatchup(payload: {
+  player1Name: string;
+  player2Name: string;
+  player1PartnerName?: string | null;
+  player2PartnerName?: string | null;
+}): string {
+  if (!payload.player1PartnerName && !payload.player2PartnerName) {
+    return `${payload.player1Name} × ${payload.player2Name}`;
+  }
+  const side1 = abbreviateDoublesName(payload.player1Name, payload.player1PartnerName);
+  const side2 = abbreviateDoublesName(payload.player2Name, payload.player2PartnerName);
+  return `${side1} × ${side2}`;
+}

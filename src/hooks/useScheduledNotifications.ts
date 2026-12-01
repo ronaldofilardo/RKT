@@ -7,6 +7,8 @@ export interface ScheduledNotificationItem {
     templateId: string;
     player1Name: string;
     player2Name: string;
+    player1PartnerName?: string;
+    player2PartnerName?: string;
     createdByName?: string;
     creatorRole?: string;
     scheduledAt?: string;

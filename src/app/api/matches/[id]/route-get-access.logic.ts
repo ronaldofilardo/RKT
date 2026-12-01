@@ -6,9 +6,11 @@ import {
   type Actor,
   type MatchAccess,
 } from '@/core/access';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 export interface LoadedMatchForGet {
   id: string;
+  state?: string;
   player1Id: string;
   player2Id: string;
   player1PartnerId?: string | null;
@@ -92,6 +94,14 @@ export async function resolveGetMatchAccess(
         { status: 403 },
       ),
     };
+  }
+
+  if (match.state && match.state !== 'FINISHED' && match.ctId) {
+    const blocked = await assertCtWritable(
+      match.ctId,
+      'Esta partida está congelada. O clube está em modo consulta.',
+    );
+    if (blocked) return { ok: false, response: blocked };
   }
 
   return { ok: true, isTemplate: false };

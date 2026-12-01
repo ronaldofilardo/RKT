@@ -3,6 +3,7 @@ import { logger } from '@/lib/logger';
 import type { ScoringState } from '@/core/scoring/types';
 import { TransactionError, validateMatchAnnotatorPermission } from './route.logic';
 import { getActor } from '@/services/accessService';
+import { resolveCtAccessLevel } from '@/services/ct-billing-guard';
 
 export interface PointTransactionResult {
   scoreState: ScoringState;
@@ -46,6 +47,17 @@ export async function loadMatchForPoint(
 
   const actor = userId ? await getActor(userId) : null;
   await validateMatchAnnotatorPermission(match, id, userId, userRole, tx, actor?.athletePlayerId ?? null);
+
+  if (match.ctId) {
+    const accessLevel = await resolveCtAccessLevel(match.ctId);
+    if (accessLevel === 'READ_ONLY') {
+      throw new TransactionError(
+        'Clube em modo consulta. Assine para continuar anotando.',
+        403,
+        'READ_ONLY_MODE',
+      );
+    }
+  }
 
   if (clientEventId) {
     const existingPoint = await tx.pointLog.findFirst({

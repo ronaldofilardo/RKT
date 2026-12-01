@@ -6,6 +6,7 @@ interface ClubMatchesFilterBarProps {
   annotators: ClubAnnotatorOption[];
   annotator: string;
   onlyDesignated: boolean;
+  isReadOnly?: boolean;
   onAnnotatorChange: (val: string) => void;
   onOnlyDesignatedChange: (val: boolean) => void;
   onCreateMatch?: () => void;
@@ -15,6 +16,7 @@ export function ClubMatchesFilterBar({
   annotators,
   annotator,
   onlyDesignated,
+  isReadOnly = false,
   onAnnotatorChange,
   onOnlyDesignatedChange,
   onCreateMatch,
@@ -52,7 +54,9 @@ export function ClubMatchesFilterBar({
           <button
             type="button"
             onClick={onCreateMatch}
-            className="px-3 py-1.5 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 text-white text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5"
+            disabled={isReadOnly}
+            title={isReadOnly ? 'Clube em modo consulta' : undefined}
+            className="px-3 py-1.5 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5"
           >
             <span>➕</span>
             <span>Nova Partida</span>

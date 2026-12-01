@@ -1,10 +1,13 @@
 import { prisma } from '@/lib/prisma';
 import type { Notification } from '@prisma/client';
+import { enrichNotificationWithMatchPlayers } from '@/services/notification-payload.logic';
 
 export async function filterActiveAssignedNotifications(
   notifications: Notification[],
   userId: string,
+  activeContextId?: string | null,
 ): Promise<Notification[]> {
+  if (activeContextId === 'PARTICULAR') return [];
   if (notifications.length === 0 || !prisma?.match?.findMany) return notifications;
 
   const targetIds = Array.from(
@@ -23,7 +26,11 @@ export async function filterActiveAssignedNotifications(
   const [matches, derivedFinished] = await Promise.all([
     prisma.match.findMany({
       where: { id: { in: targetIds }, deletedAt: null },
-      select: { id: true, state: true },
+      select: {
+        id: true, state: true, ctId: true,
+        player1Partner: { select: { name: true } },
+        player2Partner: { select: { name: true } },
+      },
     }),
     prisma.match.findMany({
       where: {
@@ -36,9 +43,11 @@ export async function filterActiveAssignedNotifications(
     }),
   ]);
 
+  const matchById = new Map((matches ?? []).map((m) => [m.id, m]));
   const activeMatchIds = new Set(
     (matches ?? [])
       .filter((m) => m.state === 'SCHEDULED' || m.state === 'IN_PROGRESS')
+      .filter((m) => !activeContextId || m.ctId === activeContextId)
       .map((m) => m.id),
   );
 
@@ -52,8 +61,14 @@ export async function filterActiveAssignedNotifications(
   for (const notif of notifications) {
     const p = (notif.payload ?? {}) as { matchId?: string; templateId?: string };
     const targetId = p.templateId || p.matchId;
+    const matchRow = targetId ? matchById.get(targetId) : undefined;
+    const isOtherCt = Boolean(activeContextId && matchRow && matchRow.ctId !== activeContextId);
+
+    if (isOtherCt) {
+      continue;
+    }
     if (!targetId || (activeMatchIds.has(targetId) && !userFinishedSourceIds.has(targetId))) {
-      active.push(notif);
+      active.push(enrichNotificationWithMatchPlayers(notif, matchRow));
     } else {
       finishedIds.push(notif.id);
     }

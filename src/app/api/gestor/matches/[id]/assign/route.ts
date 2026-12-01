@@ -8,6 +8,7 @@ import { flexibleIdValidator } from '@/schemas/common';
 import { logger } from '@/lib/logger';
 import { getGestorCtId, denyGestor } from '../../../_logic';
 import { executeMatchCoachAssignmentTx } from './match-assign.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -31,6 +32,9 @@ export async function POST(
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user, actor }) => {
     try {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
+
       const { id: matchId } = parsedParams.data;
       const body = await validatedRequest(request, BodySchema);
       const targetCoachIds = body.coachUserIds && body.coachUserIds.length > 0
@@ -44,7 +48,7 @@ export async function POST(
       const [match, coachMemberships] = await Promise.all([
         prisma.match.findUnique({
           where: { id: matchId },
-          include: { player1: true, player2: true },
+          include: { player1: true, player2: true, player1Partner: true, player2Partner: true },
         }),
         typeof prisma.membership?.findMany === 'function'
           ? prisma.membership.findMany({

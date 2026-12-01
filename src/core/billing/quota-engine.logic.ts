@@ -13,8 +13,17 @@ export interface QuotaEvaluationInput {
 }
 
 export function resolveBillingTarget(input: QuotaEvaluationInput): BillingTarget | null {
-  if (input.activeArea === 'GESTOR' || input.activeContextId?.startsWith('ct_')) return 'GESTOR_CT';
-  if (input.activeArea === 'TREINADOR' || input.activeContextId === 'PARTICULAR') {
+  if (input.activeContextId === 'PARTICULAR' || input.activeArea === 'TREINADOR_AVULSO') {
+    return 'TREINADOR_PARTICULAR';
+  }
+  if (
+    input.activeArea === 'GESTOR' ||
+    input.activeArea === 'TREINADOR_CLUBE' ||
+    (input.activeContextId && input.activeContextId !== 'PARTICULAR')
+  ) {
+    return 'GESTOR_CT';
+  }
+  if (input.activeArea === 'TREINADOR') {
     return 'TREINADOR_PARTICULAR';
   }
   if (input.activeArea === 'ATLETA' || !input.activeContextId) return 'ATLETA_INDEPENDENTE';

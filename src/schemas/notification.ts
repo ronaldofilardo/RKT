@@ -5,6 +5,8 @@ export const PoolMatchPayloadSchema = z.object({
   templateId: z.string(),
   player1Name: z.string(),
   player2Name: z.string(),
+  player1PartnerName: z.string().optional(),
+  player2PartnerName: z.string().optional(),
   tournamentName: z.string().optional(),
   scheduledAt: z.string().optional(),
   createdByName: z.string().optional(),
@@ -17,6 +19,8 @@ export const AssignedToAnnotatePayloadSchema = z.object({
   templateId: z.string(),
   player1Name: z.string(),
   player2Name: z.string(),
+  player1PartnerName: z.string().optional(),
+  player2PartnerName: z.string().optional(),
   assignedByName: z.string(),
   scheduledAt: z.string().optional(),
 });

@@ -3,6 +3,7 @@ import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { deleteMatch } from '@/services/matchService';
 import { DeleteMatchInputSchema } from '@/schemas/contracts';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import type { Actor } from '@/core/access';
 
 async function isGestorOfMatch(
@@ -84,6 +85,9 @@ export async function handleMatchDelete(
         { status: 403 },
       );
     }
+
+    const blocked = await assertCtWritable(match.ctId ?? match.sourceMatch?.ctId);
+    if (blocked) return blocked;
 
     const result = await deleteMatch(id, { type: parsed.data.type, reason: parsed.data.reason, deletedBy: currentUserId });
     if ('error' in result) {

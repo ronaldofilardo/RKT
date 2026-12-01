@@ -5,6 +5,7 @@ import type { ClubMatchItem } from './types';
 
 export interface ClubMatchActionButtonsProps {
   match: ClubMatchItem;
+  isReadOnly?: boolean;
   hasDesignated: boolean;
   isCreator: boolean;
   isManager: boolean;
@@ -17,8 +18,19 @@ export interface ClubMatchActionButtonsProps {
 
 /** Botões de ação da célula: designar, anotar, editar e excluir a partida. */
 export function ClubMatchActionButtons({
-  match: m, hasDesignated, isCreator, isManager, onOpenDeleteRequest, onAssign, onAnnotate, onDelete, onEditInfo,
+  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, onOpenDeleteRequest, onAssign, onAnnotate, onDelete, onEditInfo,
 }: ClubMatchActionButtonsProps) {
+  const isUnfinished = m.state !== 'FINISHED' && m.state !== 'CANCELLED';
+  if (isReadOnly) {
+    return isUnfinished ? (
+      <span
+        title="Partida congelada — clube em modo consulta"
+        className="inline-flex items-center px-2 py-1 bg-telemetry-elevated/60 border border-white/10 text-telemetry-text-muted text-xs font-medium rounded-lg"
+      >
+        Congelada
+      </span>
+    ) : null;
+  }
   return (
     <Fragment>
       {onAssign && (isManager || !m.sourceMatchId) && (

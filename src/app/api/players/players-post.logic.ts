@@ -6,6 +6,7 @@ import { createPlayer } from '@/services/playerService';
 import { getActor } from '@/services/accessService';
 import { actorCtIds } from '@/core/access/pool';
 import { isMinor } from '@/core/access/age';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import { actorCreatingProfile, fetchClubNameForCt } from './players-post-preflight.logic';
 
 export async function createPlayerFromPost(
@@ -63,6 +64,11 @@ export async function createPlayerFromPost(
         );
       }
       resolvedCtId = ctId ?? cts[0] ?? null;
+    }
+
+    if (!isAvulso && resolvedCtId) {
+      const blocked = await assertCtWritable(resolvedCtId);
+      if (blocked) return blocked;
     }
 
     if (!isAvulso && resolvedCtId && !playerData.club) {

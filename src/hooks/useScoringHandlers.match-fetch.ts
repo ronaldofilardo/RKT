@@ -33,6 +33,11 @@ export function createMatchFetchService(deps: MatchFetchDeps) {
       });
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
+        if (res.status === 403 && errorData.error === 'READ_ONLY_MODE') {
+          setError(errorData.message || 'Esta partida está congelada. O clube está em modo consulta.');
+          setIsLoading(false);
+          return;
+        }
         throw new Error(errorData.error || `Erro ao buscar partida: ${res.status}`);
       }
       const data = (await res.json()) as MatchDataWithSequence;

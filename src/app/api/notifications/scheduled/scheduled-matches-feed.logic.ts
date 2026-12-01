@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import type { Actor } from '@/core/access';
 import { resolveCreatorRoleLabel } from '@/app/gestor/gestor-match-display.logic';
+import { buildPartnerNameFields } from '@/services/notification-payload.logic';
 import { buildDismissedKeys, isMatchDismissed, deduplicateFeedItems } from './scheduled-matches-dedup.logic';
 import { filterActiveExistingScheduledNotifs, findUserFinishedDerivedMatchIds } from './scheduled-active-filter.logic';
 
@@ -50,6 +51,8 @@ export async function loadScheduledMatchesFeed(actor: Actor) {
       createdAt: true, createdByUserId: true, isTemplate: true, sourceMatchId: true,
       player1: { select: { id: true, name: true } },
       player2: { select: { id: true, name: true } },
+      player1Partner: { select: { id: true, name: true } },
+      player2Partner: { select: { id: true, name: true } },
       createdByUser: {
         select: {
           name: true, role: true,
@@ -76,6 +79,7 @@ export async function loadScheduledMatchesFeed(actor: Actor) {
         templateId: m.sourceMatchId ?? m.id,
         player1Name: m.player1?.name ?? 'Jogador 1',
         player2Name: m.player2?.name ?? 'Jogador 2',
+        ...buildPartnerNameFields(m),
         createdByName: m.createdByUser?.name ?? 'Outro usuário',
         creatorRole: resolveCreatorRoleLabel(m.createdByUser),
         scheduledAt: m.scheduledAt?.toISOString(),
