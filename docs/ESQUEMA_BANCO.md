@@ -1,7 +1,11 @@
 # Esquema do Banco de Dados — RKT
 
-PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: 29 models + 24 enums).  
-Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (Row Level Security) no backend (`src/lib/auth.ts`, `src/lib/rls-context.ts`) e visibilidade por vínculo ativo (`src/core/access/visibility.ts`, `scope.ts`).
+PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **34 models + 26 enums**).
+
+Regras de leitura por tabela aplicadas em duas camadas:
+
+1. **Aplicação (autorização efetiva):** `withAccessHandler` / `withRLSHandler` / `withRLSFilter` (`src/lib/access-handler.ts`, `src/lib/auth.ts`, `src/lib/rls-context.ts`) e visibilidade por vínculo ativo (`src/core/access/visibility.ts`, `scope.ts`).
+2. **Banco (defesa em profundidade):** políticas RLS criadas nas migrations `add_rls_policies*` (`CREATE POLICY` sobre `current_setting('app.current_user_id'/'app.current_user_role')`). O middleware `set_config` que populava essas variáveis foi removido de `src/lib/prisma.ts` (TD-003 — ver `docs/MEMORY.md`, `docs/TASKS.md`) e a conexão usa a role `neondb_owner`. Onde houver divergência entre as tabelas abaixo e o texto das policies, a autorização aplicável é a da camada de aplicação.
 
 ---
 
@@ -48,6 +52,8 @@ Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (R
 
 **Relação 1:N:** `Player` → `matchesAsPlayer1/2`, `playerCts`, `guardianLinks`, `coachAthleteLinks`, `consentRecords`.
 
+**Nota de esquema:** o modelo também possui `athleteCode String? @unique`, `city`/`state`, `gender`, `age`, `ranking`/`rankings` e marcação de merge (`mergedIntoId`/`mergedFrom`). A política RLS do banco para `Player` é `player_read_all ... USING (true)` — a restrição por vínculo/pool descrita acima é aplicada na camada de aplicação.
+
 ---
 
 ### Match
@@ -74,6 +80,8 @@ Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (R
 - ADMIN / Suporte: irrestrito
 
 **Relação 1:N:** `Match` → `pointLog`, `annotationSessions`, `scoreEdits`, `comments`, `shareLinks`, `spectators`.
+
+**Nota de esquema:** suporte a duplas (`matchType`, `player1PartnerId`, `player2PartnerId`, `doublesSetup`), cartazes/derivações (`isTemplate`, `sourceMatchId`, `isOfficialClubAnnotation`) e campos não detalhados acima (`visibility` legado, `openForAnnotation`, `tournamentId`, `venueClubId`, `winnerId`, `finishReason`). O soft-delete `deletedAt`/`deletedBy` vale para qualquer `Match`, não apenas templates.
 
 ---
 
@@ -177,7 +185,7 @@ Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (R
 ### Club (clube referência/venue)
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
-| Dados do clube | Qualquer autenticado (dados básicos); gestor/CT vinculado (detalhes) |
+| Dados do clube | Qualquer autenticado (dados básicos, via aplicação); gestor/CT vinculado (detalhes). A política RLS do banco (`clubs_ct_or_platform`) restringe SELECT a gestor do CT + ADMIN/Suporte |
 
 ### Tournament
 | Regra de leitura | Quem pode ler |
@@ -220,12 +228,12 @@ Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (R
 ### AuditLog (somente eventos sensíveis, nunca leituras)
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
-| Logs de auditoria | Apenas ADMIN e Suporte da plataforma (sem FK para contas, sobrevive a exclusões) |
+| Logs de auditoria | ADMIN (plataforma) e GESTOR (escopo do CT) via ação `audit:read` (`src/core/access/profile-matrix.ts`); a política RLS do banco (`audit_logs_own_or_platform`) permite ainda ao próprio usuário ler seus logs (`actorUserId`). **Suporte não tem `audit:read` na matriz.** Sem FK para contas, sobrevive a exclusões |
 
 ### LoginAttempt
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
-| Tentativas de login | Próprio usuário (via CPF/IP hash); ADMIN; Suporte |
+| Tentativas de login | Uso interno (rate-limit de login) e ADMIN. ⚠️ **`cpf` (identificador informado) e `ip` são gravados em texto puro**, sem hash (`src/app/api/auth/login/login-ratelimit.logic.ts`) — divergência LGPD em relação ao resto do sistema |
 
 ### SupportAccessRequest (acesso de suporte a contas)
 | Regra de leitura | Quem pode ler |
@@ -258,6 +266,19 @@ Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (R
 
 ---
 
+## Outras tabelas (não detalhadas acima)
+
+| Modelo | Função |
+|--------|--------|
+| `ConsentEvent` | Histórico de eventos da tríade de consentimentos |
+| `LinkInvite` | Convites de vínculo usuário ↔ CT |
+| `PasswordResetRequest` | Pedidos de redefinição de senha |
+| `Notification` | Notificações por usuário (atribuídas/agendadas) |
+| `MatchAssignedCoach` | Treinadores designados por partida (M:N) |
+| `LegalAcceptance` | Aceites legais (documento + versão) por usuário/CT |
+
+---
+
 ## Resumo de Regras de Leitura por Perfil
 
 | Perfil | Pode ler |
@@ -267,15 +288,15 @@ Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (R
 | **Treinador** | Seus atletas (links ativos), matches que anota, players do clube |
 | **Gestor (CT)** | Todos os players, matches e assinaturas do seu CT; usuários vinculados |
 | **Responsável** | Atletas sob sua tutela (`GuardianLink`), consentimentos, convites |
-| **ADMIN** | Todas as tabelas (irrestrito) |
-| **Suporte** | Contas e dados de sua jurisdição; auditoria |
+| **ADMIN** | Todas as tabelas, irrestrito na camada de aplicação (`withRLSFilter` ignora o filtro para ADMIN) |
+| **Suporte** | Contas e dados de sua jurisdição (não possui `audit:read` na matriz de perfis) |
 | **Público autenticado** | Templates de match públicos (`isPublicTemplate`), players com `poolVisible = true` |
 
 ---
 
 ## Exceção ADMIN no RLS (Decisão Arquitetural)
 
-**Contexto:** O `withRLSFilter` em `src/lib/rls-context.ts` ignora o filtro de tenant/ownership quando o usuário tem role `ADMIN`. Isso permite que ADMIN acesse dados de qualquer CT/usuário sem restrição de vínculo.
+**Contexto:** O `withRLSFilter` (definido em `src/lib/rls-context-middleware.logic.ts`, re-exportado por `src/lib/rls-context.ts`) ignora o filtro de tenant/ownership quando o usuário tem role `ADMIN`. Isso permite que ADMIN acesse dados de qualquer CT/usuário sem restrição de vínculo.
 
 **Justificativa:** ADMIN é papel de plataforma (Suporte/Plataforma) que precisa de visibilidade total para auditoria, suporte e gestão de incidentes. Não é um papel de CT/clube.
 
@@ -285,8 +306,8 @@ Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (R
 3. **Rotação de segredos:** `JWT_SECRET` e `CPF_HASH_PEPPER` são rotacionados periodicamente.
 
 **Localização no código:**
-- `src/lib/auth-permissions.logic.ts`: `ROLE_PERMISSIONS.ADMIN` inclui `manage:users`, `manage:clubs`, `view:all_matches`
+- `src/lib/auth-permissions.logic.ts`: `ROLE_PERMISSIONS.ADMIN` inclui `manage:users` e `manage:clubs` (apenas essas duas; `view:all_matches` está declarada em `AppAction` mas não é atribuída a nenhuma role)
 - `src/lib/access-handler.ts`: `legacyRlsUser()` retorna role `ADMIN` sem downgrade
-- `src/lib/rls-context.ts`: `withRLSFilter` ignora filtro se `user.role === 'ADMIN'`
+- `src/lib/rls-context-middleware.logic.ts` (re-exportado por `src/lib/rls-context.ts`): `withRLSFilter` ignora filtro se `user.role === 'ADMIN'`
 
 **Critério de aceite:** Acesso ADMIN a dados de terceiros (ex: `GET /api/admin/users`, `GET /api/matches` sem filtro de CT) deve gerar entrada em `AuditLog` com `action` iniciando com `ADMIN_` (ex: `ADMIN_READ_USERS`, `ADMIN_READ_MATCHES`).

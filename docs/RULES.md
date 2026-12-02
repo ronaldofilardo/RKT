@@ -16,11 +16,11 @@
 
 2. **Núcleo agnóstico e testável** — o `ScoringEngine` não importa React, Next nem Prisma; é o único alvo de mutation testing (`stryker.config.json`).
 
-3. **Fail loud com erro tipado** — `ApiError` + `handleApiError` (`src/lib/errors.ts`, `src/lib/api-helpers.ts`, usados em 21 pontos) centralizam a resposta de erro das APIs.
+3. **Fail loud com erro tipado** — `ApiError` + `reportApiError` (`src/lib/errors.ts` + `src/lib/api-response.logic.ts`, usados em todas as rotas) centralizam a resposta de erro das APIs.
 
 4. **Idempotência e auditabilidade** — `PointLog.clientEventId` e `sequenceNumber` são únicos por partida; `voidedAt` registra ponto anulado; `MatchScoreEdit` guarda snapshots antes/depois.
 
-5. **Segurança por padrão** — 22 das 25 rotas passam por `withRLSHandler` (fora: `auth/login`, `auth/logout`, `matches/tournament-suggestions`); headers de segurança globais; middleware limpa headers forjados.
+5. **Segurança por padrão** — 99 das 146 rotas passam por `withAccessHandler` (que executa `runWithRLS`) e 3 por `withRLSHandler` direto; autorização efetiva pelas matrizes `can`/`ROLE_PERMISSIONS`; headers de segurança globais; middleware limpa headers forjados.
 
 6. **Acessibilidade como requisito** — `jsx-a11y` com regras `error` + testes E2E com `expectNoAxeViolations`.
 
@@ -301,10 +301,10 @@ pnpm db:test:seed     # Seed do banco de teste
 
 1. **Validação Obrigatória com Zod:**
    - Proibido implementar validações manuais de body/query com condicionais soltas.
-   - Toda entrada de API deve ser validada via schemas centralizados (`src/schemas/`) consumidos por `await validatedRequest(request, Schema)` (`src/lib/api-helpers.ts`).
+   - Toda entrada de API deve ser validada via schemas centralizados (`src/schemas/`) consumidos por `await validatedRequest(request, Schema)` (`src/lib/api-response.logic.ts`).
 
 2. **Tratamento de Exceções Padronizado:**
-   - Toda rota de API (`route.ts`) deve capturar erros em bloco `try/catch` e delegar a resposta a `return handleApiError(error)`.
+   - Toda rota de API (`route.ts`) deve capturar erros em bloco `try/catch` e delegar a resposta a `return reportApiError(error)`.
    - Lance instâncias da hierarquia `ApiError` (`ValidationError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`). Nunca lance strings puras.
 
 3. **Paginação Estrita em Listagens:**

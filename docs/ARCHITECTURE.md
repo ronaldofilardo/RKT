@@ -50,7 +50,7 @@ rkt/
 ├── scripts/                # Infra de teste/build: run-tests, check-no-skipped-tests,
 │                           # validate-spec-drift, create-test-db, mutation runner
 ├── src/
-│   ├── app/                # App Router (33 pages + 123 API routes + error/not-found)
+│   ├── app/                # App Router (39 pages + 146 API routes + error/not-found)
 │   │   ├── api/            # Backend HTTP (auth, admin, players, matches/*)
 │   │   ├── admin/          # Gestão de usuários (somente ADMIN)
 │   │   ├── atletas/        # CRUD de atletas e rankings
@@ -111,9 +111,9 @@ rkt/
        │                        └───────────────┬──────────────────────────┘
        │                                        ▼
        │                        ┌──────────────────────────────────────────┐
-       │                        │ API Routes (123) — src/app/api/**        │
-       │                        │  · withRLSHandler (src/lib/auth.ts)      │
-       │                        │  · handleApiError / ApiError             │
+       │                        │ API Routes (146) — src/app/api/**        │
+       │                        │  · withAccessHandler (access-handler)    │
+       │                        │  · reportApiError / ApiError             │
        │                        │  · validação Zod (src/schemas)           │
        │                        └───────────────┬──────────────────────────┘
        │                                        ▼
@@ -157,7 +157,7 @@ rkt/
 | **Repository + Services** | `src/services/matchRepository.ts`, `matchService.ts` | ADR-0004 (repository pattern) |
 | **Strategy de formato** | `src/core/scoring/format-rules.ts` | ADR-0003 (match format strategy) |
 | **Guard de rota centralizado** | `src/middleware.ts` | 1 arquivo, matcher explícito de 12 padrões |
-| **Handler decorator p/ RLS** | `src/lib/auth.ts` `withRLSHandler` | 22 das 25 rotas (96 ocorrências em `src/`) — ponto único de contexto de segurança |
+| **Handler decorator p/ RLS** | `src/lib/access-handler.ts` `withAccessHandler` (+ `withRLSHandler` em `src/lib/auth.ts`) | 99 rotas via `withAccessHandler` + 3 via `withRLSHandler` (de 146) — ponto único de contexto de segurança |
 | **Normalização de eventos** | `clientEventId` + `sequenceNumber` únicos | Idempotência de sincronização offline |
 | **Snapshots de edição de placar** | `MatchScoreEdit.previousScoreState/newScoreState` | Preserva timeline anterior à correção |
 | **Diretrizes de trabalho** | `AGENTS.md` (índice dos 6) + `docs/RULES.md` | Fronteira legado/novo (pré/pós 2026-07-20) definida em `RULES.md` §10 |
@@ -317,7 +317,7 @@ As decisões arquiteturais estruturantes do projeto foram consolidadas diretamen
 Padrões canônicos de implementação adotados em todo o backend:
 
 ### 7.1 Error Handling Centralizado
-- **Backend:** Todas as rotas de API tratam erros exclusivamente via `handleApiError(error)` (`src/lib/api-helpers.ts`). Stack traces são ocultados em produção e respostas seguem o formato padronizado `{ error, message, details }`.
+- **Backend:** Todas as rotas de API tratam erros exclusivamente via `reportApiError(error)` (`src/lib/api-response.logic.ts`, re-exportado por `src/lib/api.logic.ts`). Stack traces são ocultados em produção e respostas seguem o formato padronizado `{ error, message, details, data }`.
 - **Classes Tipadas:** Utilizar a hierarquia canônica de `ApiError` (`src/lib/errors.ts`):
   - `ValidationError` (400)
   - `UnauthorizedError` (401)
@@ -331,7 +331,7 @@ Padrões canônicos de implementação adotados em todo o backend:
   ```json
   {
     "data": {
-      "<entidades>": [...],
+      "<nome da entidade — ex.: players, matches, ...>": [...],
       "nextCursor": "cuid_ou_null"
     }
   }
@@ -345,5 +345,5 @@ Padrões canônicos de implementação adotados em todo o backend:
 
 ### 7.4 Validação Contratual com Zod
 - **Schemas Centralizados:** Localizados em `src/schemas/contracts.ts` e arquivos de domínio em `src/schemas/`.
-- **Helper Canônico:** Consumo em API routes via `const body = await validatedRequest(request, Schema)` (`src/lib/api-helpers.ts`), eliminando validações manuais dispersas.
+- **Helper Canônico:** Consumo em API routes via `const body = await validatedRequest(request, Schema)` (`src/lib/api-response.logic.ts`, re-exportado por `src/lib/api.logic.ts`), eliminando validações manuais dispersas.
 

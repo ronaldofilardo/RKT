@@ -27,7 +27,7 @@ export function isRankingTypeAllowedForProfile(
   if (age === null) return true;
   if (rankingType === 'ESTADUAL') return age >= 11;
   if (rankingType === 'ITF_Juniors') return age >= 14 && age <= 18;
-  if (rankingType === 'ATP' || rankingType === 'WTA') return age <= 40;
+  if (rankingType === 'ATP' || rankingType === 'WTA') return age >= 18 && age <= 40;
   if (!hasCategories(rankingType)) return true;
   return getAllowedCategoriesForAge(rankingType, age).length > 0;
 }
@@ -43,9 +43,9 @@ export function isRankingCategoryAllowed(
 
 export function getAvailableRankingTypes(age: number): RankingType[] {
   return RANKING_TYPES.filter((type) => {
-    if (type === 'ESTADUAL') return true;
-    if (type === 'ATP' || type === 'WTA') return age <= 40;
-    if (type === 'ITF_Juniors') return age >= 14;
+    if (type === 'ESTADUAL') return age >= 11;
+    if (type === 'ATP' || type === 'WTA') return age >= 18 && age <= 40;
+    if (type === 'ITF_Juniors') return age >= 14 && age <= 18;
     if (!hasCategories(type)) return true;
     return getCategoriesForAge(type, age).length > 0;
   });

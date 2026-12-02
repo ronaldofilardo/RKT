@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import type { TrainingCenter } from '../suporte/types';
 import { EditarClubeModalGestor } from './editar-clube-modal-gestor';
 
@@ -11,13 +12,52 @@ interface ClubDadosProps {
   setEditOpen: (open: boolean) => void;
 }
 
+interface ContractAcceptance {
+  accepted: boolean;
+  acceptedAt: string | null;
+  documentVersion: string | null;
+  currentVersion: string;
+  legalRepName: string | null;
+  legalRepCpf: string | null;
+  ipHash: string | null;
+  userAgent: string | null;
+}
+
 /** Sub-aba Dados do Clube — informações cadastrais, representante e contrato. */
 export function ClubDados({ club, onEdit, onReload, editOpen, setEditOpen }: ClubDadosProps) {
   const addr = club.address || {};
   const addrText = [addr.rua, addr.numero, addr.bairro, addr.cidade, addr.estado, addr.cep].filter(Boolean).join(', ');
+  const [acceptance, setAcceptance] = useState<ContractAcceptance | null>(null);
+
+  useEffect(() => {
+    const fetchAcceptance = async () => {
+      try {
+        const res = await fetch('/api/legal/accept?documentKey=A1_CLUBE_v1');
+        if (res.ok) {
+          const data = await res.json();
+          setAcceptance(data);
+        }
+      } catch {
+        // Ignore errors
+      }
+    };
+    fetchAcceptance();
+  }, []);
 
   const handleDownloadContract = () => {
     window.open('/api/gestor/contract', '_blank');
+  };
+
+  const formatDateTime = (isoString: string | null) => {
+    if (!isoString) return '—';
+    const date = new Date(isoString);
+    return date.toLocaleString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   };
 
   return (
@@ -30,13 +70,52 @@ export function ClubDados({ club, onEdit, onReload, editOpen, setEditOpen }: Clu
             onClick={handleDownloadContract}
             className="text-xs font-medium px-3 py-1.5 rounded-lg border border-telemetry-border/40 text-telemetry-text-muted hover:text-telemetry-text-primary hover:border-telemetry-border transition-colors"
           >
-            Baixar Contrato
+            Baixar Contrato (A.1)
           </button>
           <button onClick={onEdit} className="text-sm text-telemetry-blue hover:underline font-medium">
             Editar dados do clube
           </button>
         </div>
       </div>
+
+      {acceptance?.accepted && (
+        <section className="rounded-xl border border-white/10 bg-telemetry-elevated/50 p-4 space-y-3">
+          <h2 className="text-lg font-semibold text-telemetry-text-primary mb-2">Aceite do Contrato A.1</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <div>
+              <p className="text-xs font-medium text-telemetry-text-muted uppercase">Status</p>
+              <p className="text-telemetry-text-primary font-medium">Aceito ✓</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-telemetry-text-muted uppercase">Data e Hora do Aceite</p>
+              <p className="text-telemetry-text-primary">{formatDateTime(acceptance.acceptedAt)}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-telemetry-text-muted uppercase">Versão do Contrato</p>
+              <p className="text-telemetry-text-primary">{acceptance.documentVersion || acceptance.currentVersion || 'A.1'}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-telemetry-text-muted uppercase">IP do Aceite (hash)</p>
+              <p className="text-telemetry-text-primary font-mono text-xs">{acceptance.ipHash ? `${acceptance.ipHash.slice(0, 16)}...` : '—'}</p>
+            </div>
+            <div className="sm:col-span-2 lg:col-span-2">
+              <p className="text-xs font-medium text-telemetry-text-muted uppercase">Representante que Aceitou</p>
+              <p className="text-telemetry-text-primary">
+                {acceptance.legalRepName || '—'} {acceptance.legalRepCpf ? `(${acceptance.legalRepCpf})` : ''}
+              </p>
+            </div>
+            <div className="sm:col-span-2 lg:col-span-2">
+              <p className="text-xs font-medium text-telemetry-text-muted uppercase">User-Agent</p>
+              <p className="text-telemetry-text-muted font-mono text-xs truncate">{acceptance.userAgent || '—'}</p>
+            </div>
+            <div className="sm:col-span-2 lg:col-span-4">
+              <p className="text-xs font-medium text-telemetry-text-muted uppercase">Usuário que Assinou</p>
+              <p className="text-telemetry-text-muted">Gestor logado (CPF do representante registrado no aceite: {acceptance.legalRepCpf || '—'})</p>
+            </div>
+          </div>
+        </section>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-telemetry-elevated/50 rounded-lg p-4"><p className="text-xs font-medium text-telemetry-text-muted uppercase">Nome Fantasia</p><p className="text-sm text-telemetry-text-primary">{club.name}</p></div>
         <div className="bg-telemetry-elevated/50 rounded-lg p-4"><p className="text-xs font-medium text-telemetry-text-muted uppercase">Razão Social</p><p className="text-sm text-telemetry-text-primary">{club.legalName || '-'}</p></div>

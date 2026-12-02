@@ -2,7 +2,7 @@
 
 ## 1. Visão Geral
 
-**O que é:** Aplicação web (Next.js App Router) de anotação tática ao vivo de partidas de tênis. O núcleo é um motor de pontuação puro (Scoring Engine) que processa cada ponto e calcula o estado de game/set/match segundo 7 formatos de jogo oficiais (ex.: Best of 3, Match Tiebreak 10, Pro Set 8).
+**O que é:** Aplicação web (Next.js App Router) de anotação tática ao vivo de partidas de tênis. O núcleo é um motor de pontuação puro (Scoring Engine) que processa cada ponto e calcula o estado de game/set/match segundo 8 formatos de jogo oficiais (ex.: Best of 3, Best of 5 com Match Tiebreak, Match Tiebreak 10, Pro Set 8).
 
 **Para quem:** Anotadores de partidas, treinadores, gestores de clubes/academias de tênis, atletas e responsáveis legais, além de administradores e suporte da plataforma.
 
@@ -17,12 +17,12 @@
 - Relatório analítico da partida (estatísticas por set, momentum, saque/recepção) com exportação.
 - Modo offline-first (IndexedDB) com fila de criação de partidas e sincronização posterior.
 - Tempo real via SSE para atualização de placar entre clientes.
-- Administração de usuários e papéis (somente ADMIN).
-- Roteamento semântico por perfil/área (administrador, suporte, gestor, treinador, atleta, anotador, espectador).
+- Administração de usuários e papéis (página `/admin` somente ADMIN; Suporte gerencia contas-alvo não-plataforma via `/suporte`).
+- Roteamento semântico por perfil/área (administrador, suporte, gestor, treinador, atleta, anotador, espectador, responsável legal).
+- Cobrança e assinaturas via gateway Asaas (checkout, planos, faturas e webhooks).
 
 ## 3. O que NÃO faz
 
-- Processamento de pagamentos ou cobrança financeira.
 - Chat com IA ou qualquer geração de conteúdo por inteligência artificial.
 - Transmissão de vídeo ou áudio ao vivo da partida.
 - Captura automática de estatísticas por câmera/sensores (tudo é anotado manualmente).

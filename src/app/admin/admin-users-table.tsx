@@ -1,7 +1,11 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import type { AdminUser } from '@/services/adminClient';
 import { PROFILE_OPTIONS, getProfileBadgeClass, getInitialRole } from './admin-profile-options';
+
+type SortField = 'name' | 'cpf' | 'club' | null;
+type SortDirection = 'asc' | 'desc';
 
 interface AdminUsersTableProps {
   users: AdminUser[];
@@ -13,10 +17,49 @@ interface AdminUsersTableProps {
   removeUserAccount: (u: AdminUser) => void;
 }
 
-/** Tabela de usuários cadastrados com contraste nítido, edição de perfil e exclusão. */
+/** Tabela de usuários cadastrados com contraste nítido, edição de perfil, exclusão e ordenação. */
 export function AdminUsersTable({
   users, editingUser, newRole, setNewRole, setEditingUser, updateUserRole, removeUserAccount,
 }: AdminUsersTableProps) {
+  const [sortState, setSortState] = useState<{ field: SortField; direction: SortDirection }>({ field: null, direction: 'asc' });
+
+  const sortedUsers = useMemo(() => {
+    if (!sortState.field) return users;
+    return [...users].sort((a, b) => {
+      let aVal: string | number = '';
+      let bVal: string | number = '';
+      switch (sortState.field) {
+        case 'name':
+          aVal = a.name.toLowerCase();
+          bVal = b.name.toLowerCase();
+          break;
+        case 'cpf':
+          aVal = a.cpf || '';
+          bVal = b.cpf || '';
+          break;
+        case 'club':
+          aVal = a.club || '';
+          bVal = b.club || '';
+          break;
+      }
+      if (aVal < bVal) return sortState.direction === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortState.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [users, sortState.field, sortState.direction]);
+
+  const handleSort = (field: SortField) => {
+    setSortState((prev) => ({
+      field,
+      direction: prev.field === field && prev.direction === 'asc' ? 'desc' : 'asc',
+    }));
+  };
+
+  const SortIcon = ({ field }: { field: SortField }) => {
+    if (sortState.field !== field) return <span className="ml-1 text-telemetry-text-muted">⇅</span>;
+    return <span className="ml-1">{sortState.direction === 'asc' ? '▲' : '▼'}</span>;
+  };
+
   return (
     <div className="mt-6 sm:mt-8 bg-telemetry-card rounded-lg shadow-sm border border-telemetry-border/20 overflow-hidden text-telemetry-text-primary">
       <div className="px-4 sm:px-6 py-4 border-b border-telemetry-border/20 bg-telemetry-elevated/50">
@@ -26,16 +69,22 @@ export function AdminUsersTable({
         <table className="w-full text-sm text-telemetry-text-primary">
           <thead className="bg-telemetry-elevated/30 text-telemetry-text-muted border-b border-telemetry-border/20">
             <tr>
-              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Nome</th>
+              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary cursor-pointer hover:bg-telemetry-elevated/30 select-none" onClick={() => handleSort('name')}>
+                <span className="flex items-center">Nome <SortIcon field="name" /></span>
+              </th>
               <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Email</th>
-              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">CPF</th>
+              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary cursor-pointer hover:bg-telemetry-elevated/30 select-none" onClick={() => handleSort('cpf')}>
+                <span className="flex items-center">CPF <SortIcon field="cpf" /></span>
+              </th>
               <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Perfil</th>
-              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Clube</th>
+              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary cursor-pointer hover:bg-telemetry-elevated/30 select-none" onClick={() => handleSort('club')}>
+                <span className="flex items-center">Clube <SortIcon field="club" /></span>
+              </th>
               <th className="text-right px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Ações</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-telemetry-border/10">
-            {users.map((u) => (
+            {sortedUsers.map((u) => (
               <tr key={u.id} className="hover:bg-telemetry-elevated/30 text-telemetry-text-primary">
                 <td className="px-4 sm:px-6 py-3 font-medium text-telemetry-text-primary">{u.name}</td>
                 <td className="px-4 sm:px-6 py-3 text-telemetry-text-muted">{u.email}</td>

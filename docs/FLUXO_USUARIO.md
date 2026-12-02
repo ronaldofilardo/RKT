@@ -2,6 +2,8 @@
 
 Do login ao fim da partida, baseado nas telas reais do repositório (`src/app`).
 
+> Fluxo simplificado: omite as telas de área (`/gestor`, `/suporte`, `/responsavel`, `/admin`, `/escolher-area`), recuperação de senha (`/forgot`, `/trocar-senha`) e ajuda (`/help`).
+
 ```mermaid
 graph TD
     A[Login] -->|POST /api/auth/login| B{Autenticado?}
@@ -30,7 +32,7 @@ graph TD
     
     J -->|Finalizar partida| P{Partida encerrada?}
     P -->|Nao| J
-    P -->|Sim| Q[Relatorio /match/:id/report]
+    P -->|Sim| Q[Relatorio /match/[id]/report]
     
     F -->|Selecionar partida| J
     G -->|Selecionar partida| J
