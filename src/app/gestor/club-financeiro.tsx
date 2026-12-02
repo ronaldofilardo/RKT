@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { BillingAccountState } from '@/types/billing';
 import { ClubInvoicesTable, formatBillingDate, type BillingInvoice } from './club-invoices-table';
+import { ClubFinanceiroNotice } from './club-financeiro-notice';
 
 interface BillingData {
   billingState: BillingAccountState;
@@ -70,6 +71,7 @@ export function ClubFinanceiro() {
   return (
     <div className="space-y-6">
       <BillingStatusBanner billingState={billingState} pastDueSince={subscription?.pastDueSince} />
+      <ClubFinanceiroNotice status={billingState.status} />
 
       <section className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-5 space-y-4">
         <h3 className="text-sm font-semibold text-telemetry-text-primary uppercase tracking-wide">Plano Atual</h3>

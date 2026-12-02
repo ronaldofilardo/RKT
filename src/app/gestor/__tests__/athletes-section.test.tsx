@@ -1,0 +1,39 @@
+/**
+ * @jest-environment jsdom
+ */
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { AthletesSection } from '../athletes-section';
+
+jest.mock('../athletes-table', () => ({
+  AthletesTable: () => <div data-testid="athletes-table">Atletas do Clube</div>,
+}));
+
+jest.mock('../affiliates-table', () => ({
+  AffiliatesTable: () => <div data-testid="affiliates-table">Tabela Geral Afiliados</div>,
+}));
+
+describe('AthletesSection - Sub-abas de Atletas', () => {
+  it('exibe Meus atletas por padrão e alterna para Geral ao clicar', () => {
+    render(
+      <AthletesSection
+        athletes={[]}
+        affiliates={[]}
+        selectedIds={[]}
+        onSelectChange={jest.fn()}
+        onSelectAll={jest.fn()}
+        onCreateAthlete={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /Meus atletas 0/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Geral 0/i })).toBeInTheDocument();
+    expect(screen.getByTestId('athletes-table')).toBeInTheDocument();
+    expect(screen.queryByTestId('affiliates-table')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Geral 0/i }));
+
+    expect(screen.getByTestId('affiliates-table')).toBeInTheDocument();
+    expect(screen.queryByTestId('athletes-table')).not.toBeInTheDocument();
+  });
+});

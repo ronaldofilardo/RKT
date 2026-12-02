@@ -30,9 +30,9 @@ export function SolicitacoesTable({ requests, onRefresh }: SolicitacoesTableProp
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-telemetry-text-primary flex items-center gap-2">
-          <span>📩</span> Solicitações de Ingresso de Menores ({requests.length})
+          <span>📩</span> Solicitações de Ingresso ({requests.length})
         </h2>
-        <span className="text-xs text-telemetry-text-muted">Indicações enviadas por responsáveis legais</span>
+        <span className="text-xs text-telemetry-text-muted">Solicitações de atletas e indicações de responsáveis</span>
       </div>
 
       {requests.length === 0 ? (

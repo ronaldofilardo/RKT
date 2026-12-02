@@ -7,6 +7,7 @@ import { reportApiError, extractPagination } from '@/lib/api.logic';
 import type { TennisFormat } from '@/core/scoring/types';
 import { logger } from '@/lib/logger';
 import type { RLSUser } from '@/lib/rls-context';
+import { isMatchReadOnlyExpired } from './matches-get-billing.logic';
 
 async function resolveScope(user: RLSUser, actor?: Actor | null): Promise<MatchListScope> {
   const memberships = actor?.memberships ?? [];
@@ -55,6 +56,14 @@ export async function getMatchesResponse(
         );
       }
       state = parsed.data;
+    }
+
+    const readOnlyExpired = await isMatchReadOnlyExpired(user, actor);
+    if (readOnlyExpired) {
+      if (state && state !== 'FINISHED') {
+        return NextResponse.json({ data: { matches: [], nextCursor: null } });
+      }
+      state = 'FINISHED';
     }
 
     const scope = await resolveScope(user, actor);

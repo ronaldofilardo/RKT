@@ -14,7 +14,11 @@ export function ClubInfo() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
-  const [subTab, setSubTab] = useState<ClubSubTab>('dados');
+  const [subTab, setSubTab] = useState<ClubSubTab>(() => {
+    if (typeof window === 'undefined') return 'dados';
+    const q = new URLSearchParams(window.location.search).get('subtab') as ClubSubTab;
+    return q && ['dados', 'financeiro', 'autorizacoes'].includes(q) ? q : 'dados';
+  });
 
   const load = async () => {
     try {

@@ -64,6 +64,7 @@ export interface PendingRequestItem {
   age?: number | null;
   gender?: string | null;
   relation: string;
+  isSelfRequest?: boolean;
   guardianName: string;
   guardianEmail?: string | null;
   consents: { DATA: boolean; BROADCAST: boolean; STATS: boolean };
@@ -75,3 +76,6 @@ export type MemberType = 'TREINADOR' | 'ATLETA';
 
 /** Sub-abas da aba Clube no painel do Gestor. */
 export type ClubSubTab = 'dados' | 'financeiro' | 'autorizacoes';
+
+/** Sub-abas da aba Atletas no painel do Gestor. */
+export type AthletesSubTab = 'meus-atletas' | 'geral';

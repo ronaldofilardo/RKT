@@ -29,6 +29,14 @@ export async function resolveAvailableContexts(userId: string): Promise<SessionC
           select: { playerId: true },
           take: 1,
         },
+        athleteProfile: {
+          select: {
+            playerCts: {
+              where: { status: 'ACTIVE' },
+              select: { ctId: true, ct: { select: { id: true, name: true, status: true } } },
+            },
+          },
+        },
       },
     });
 
@@ -59,6 +67,15 @@ export async function resolveAvailableContexts(userId: string): Promise<SessionC
         role: 'TREINADOR',
         type: 'PARTICULAR',
       });
+    }
+
+    const athleteCts = row.athleteProfile?.playerCts ?? [];
+    for (const pc of athleteCts) {
+      if (pc.ct.status === 'SUSPENDED' || contexts.some((c) => c.id === pc.ct.id && c.role === 'ATLETA')) continue;
+      contexts.push({ id: pc.ct.id, label: `${pc.ct.name} (Atleta)`, role: 'ATLETA', type: 'CT' });
+    }
+    if (athleteCts.length > 0 && !contexts.some((c) => c.id === 'PARTICULAR')) {
+      contexts.push({ id: 'PARTICULAR', label: 'Conta Pessoal (Atleta)', role: 'ATLETA', type: 'PARTICULAR' });
     }
 
     return contexts;

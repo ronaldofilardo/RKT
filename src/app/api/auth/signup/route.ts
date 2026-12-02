@@ -12,6 +12,7 @@ const SignupSchema = z.object({
   password: z.string().min(8).max(128),
   role: z.enum(['ATLETA', 'TREINADOR', 'ESPECTADOR', 'GESTOR', 'RESPONSAVEL']),
   cpf: z.string().optional(),
+  email: z.string().optional(),
   birthDate: z.string().optional(),
   guardianProfile: GuardianProfileSchema.optional(),
 });
@@ -33,37 +34,34 @@ function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: f
       ),
     };
   }
-  const { name, identifier, password, role, cpf, birthDate, guardianProfile } = parsed.data;
+  const { name, identifier, password, role, cpf, email, birthDate, guardianProfile } = parsed.data;
   if (role === 'RESPONSAVEL' && !guardianProfile) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'VALIDATION_ERROR', message: 'Informe os dados do menor dependente.' },
-        { status: 400 },
-      ),
-    };
+    return { ok: false, response: NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Informe os dados do menor dependente.' }, { status: 400 }) };
   }
   const trimmed = identifier.trim();
   const isEmail = trimmed.includes('@');
+  const fail = (message: string) => ({ ok: false as const, response: NextResponse.json({ error: 'VALIDATION_ERROR', message }, { status: 400 }) });
 
   let cpfValue: string | undefined;
+  let emailValue: string | undefined;
   if (isEmail) {
+    emailValue = trimmed.toLowerCase();
     if (cpf) {
-      if (!isValidCpf(cpf)) {
-        return { ok: false, response: NextResponse.json({ error: 'VALIDATION_ERROR', message: 'CPF inválido' }, { status: 400 }) };
-      }
+      if (!isValidCpf(cpf)) return fail('CPF inválido');
       cpfValue = cleanCpf(cpf);
     }
   } else {
-    if (!isValidCpf(trimmed)) {
-      return { ok: false, response: NextResponse.json({ error: 'VALIDATION_ERROR', message: 'CPF inválido' }, { status: 400 }) };
-    }
+    if (!isValidCpf(trimmed)) return fail('CPF inválido');
     cpfValue = cleanCpf(trimmed);
+    if (email?.trim()) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return fail('E-mail inválido');
+      emailValue = email.trim().toLowerCase();
+    }
   }
 
   return {
     ok: true,
-    data: { name, identifier: trimmed, password, role, cpf: cpfValue ?? null, birthDate, guardianProfile },
+    data: { name, identifier: trimmed, password, role, cpf: cpfValue ?? null, email: emailValue ?? null, birthDate, guardianProfile },
   };
 }
 

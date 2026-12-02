@@ -6,6 +6,7 @@ import {
   hasPersonalActiveSubscription,
   resolveActiveCtId,
 } from '@/services/ct-billing-guard';
+import { resolveClubLinkedAthleteBilling } from '@/services/athlete-club-billing.logic';
 import type { BillingAccountState } from '@/types/billing';
 
 export interface ResolveBillingOptions {
@@ -64,6 +65,13 @@ export async function resolveUserBillingState(
       accountCreatedAt: ct?.createdAt ?? opts.createdAt,
     });
   }
+
+  const clubAthleteBilling = await resolveClubLinkedAthleteBilling({
+    userId: opts.userId,
+    activeContextId: opts.activeContextId,
+    activeArea: opts.activeArea,
+  });
+  if (clubAthleteBilling) return clubAthleteBilling;
 
   const isAutonomousArea = opts.activeArea === 'ATLETA' || opts.activeArea === 'ESPECTADOR' || opts.activeArea === 'ANOTADOR';
   const isLinkedToPayingEntity = isParticular || isAutonomousArea

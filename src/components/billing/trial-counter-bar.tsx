@@ -38,11 +38,11 @@ export function TrialCounterBar({ billing, onOpenPlans }: TrialCounterBarProps) 
             {badgeText}
           </span>
           <p className="text-xs sm:text-sm text-telemetry-text-secondary truncate">
-            {isExpired && 'Degustação encerrada. Histórico liberado em modo consulta. Assine para registrar novos jogos.'}
+            {isExpired && 'Degustação encerrada. Treinadores e atletas cadastrados no período podem consultar apenas partidas finalizadas. Assine para liberar.'}
             {isLastFree && 'Você está na última partida livre. Ao concluir, novas criações serão restritas a assinantes.'}
             {!isExpired && !isLastFree && (
               billing.daysRemaining !== null
-                ? `Degustação Academia: restam ${billing.daysRemaining} de 30 dias. Depois, novas anotações exigirão plano.`
+                ? `Degustação Academia: restam ${billing.daysRemaining} de 30 dias. Contrate a qualquer momento; após o prazo, treinadores e atletas consultarão apenas partidas finalizadas.`
                 : `Franquia gratuita: ${billing.matchesUsed} de ${billing.matchesLimit ?? 3} usadas. Ao final, a conta migra para modo consulta.`
             )}
           </p>

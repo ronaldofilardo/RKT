@@ -6,9 +6,11 @@ export async function listPlayers(
   limit = 20,
   userId?: string | null,
   followedPlayerIds?: readonly string[] | null,
+  ctId?: string | null,
 ) {
-  const whereClause: Prisma.PlayerWhereInput =
-    followedPlayerIds !== undefined && followedPlayerIds !== null
+  const whereClause: Prisma.PlayerWhereInput = ctId
+    ? { playerCts: { some: { ctId, status: 'ACTIVE' } } }
+    : followedPlayerIds !== undefined && followedPlayerIds !== null
       ? { id: { in: [...followedPlayerIds] } }
       : userId
       ? {

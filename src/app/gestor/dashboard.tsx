@@ -6,8 +6,7 @@ import { useAreaPath } from '@/hooks/use-area-path';
 import type { MeResponse, ClubMatchItem, GestorTab, MemberType } from './types';
 import { TabNav } from './tab-nav';
 import { CoachesTable } from './coaches-table';
-import { AthletesTable } from './athletes-table';
-import { AffiliatesTable } from './affiliates-table';
+import { AthletesSection } from './athletes-section';
 import { ClubMatchesTable } from './club-matches-table';
 import { SolicitacoesTable } from './solicitacoes-table';
 import { ClubInfo } from './club-info';
@@ -60,12 +59,11 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
       <ClubA1ContractAcceptance ctId={gestorCtId} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <DashboardHeader me={me} />
-        <TabNav tab={tab} onTabChange={setTab} coachesCount={coaches.length} athletesCount={athletes.length} affiliatesCount={affiliates.length} matchesCount={countDistinctClubMatches(matches) + externalMatches.length} solicitacoesCount={requests.length} />
+        <TabNav tab={tab} onTabChange={setTab} coachesCount={coaches.length} athletesCount={athletes.length} matchesCount={countDistinctClubMatches(matches) + externalMatches.length} solicitacoesCount={requests.length} />
         <div className="space-y-6">
           {tab === 'coaches' && <CoachesTable coaches={coaches} isReadOnly={isReadOnly} selectedIds={coachSelected} onSelectChange={(id, chk) => setCoachSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setCoachSelected(chk ? coaches.map((c) => c.user.id) : [])} onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onRefresh={fetchCoachesData} />}
-          {tab === 'athletes' && <AthletesTable athletes={athletes} isReadOnly={isReadOnly} selectedIds={athleteSelected} onSelectChange={(id, chk) => setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setAthleteSelected(chk ? athletes.map((a) => a.player.id) : [])} onCreateAthlete={() => setNewAthleteOpen(true)} onRefresh={fetchAthletesData} />}
+          {tab === 'athletes' && <AthletesSection athletes={athletes} affiliates={affiliates} isReadOnly={isReadOnly} selectedIds={athleteSelected} onSelectChange={(id, chk) => setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setAthleteSelected(chk ? athletes.map((a) => a.player.id) : [])} onCreateAthlete={() => setNewAthleteOpen(true)} onRefresh={fetchAthletesData} />}
           {tab === 'solicitacoes' && <SolicitacoesTable requests={requests} onRefresh={() => { fetchRequestsData(); fetchAthletesData(); }} />}
-          {tab === 'affiliates' && <AffiliatesTable athletes={affiliates} />}
           {tab === 'matches' && (
             <ClubMatchesTable
               matches={matches} externalMatches={externalMatches} currentUserId={me.user.id} currentUserRole="GESTOR"

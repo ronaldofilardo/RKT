@@ -1,5 +1,5 @@
 import {
-  ADMIN, AJUDA, DADOS_PESSOAIS, ESPECTADOR, FINANCEIRO, GESTAO, OPERACAO, RESPONSAVEL_ITEMS, SAIR, SUPORTE, TORNEIOS, TREINADOR,
+  ADMIN, AJUDA, DADOS_PESSOAIS, ESPECTADOR, FINANCEIRO, GESTAO, GESTAO_FINANCEIRO, OPERACAO, RESPONSAVEL_ITEMS, SAIR, SUPORTE, TORNEIOS, TREINADOR,
   atletaItems,
 } from './menu-items';
 import { hasHelpContent } from '@/core/help/help-perfil.logic';
@@ -63,7 +63,7 @@ function buildMenuForArea(ctx: MenuContext, area: string): MenuSection[] {
   } else if ((area === 'TREINADOR_AVULSO' || area === 'TREINADOR_CLUBE') && ctx.coach) {
     sections.push(section('treinador', 'Treinador', coachItems(area === 'TREINADOR_CLUBE')));
   } else if (area === 'GESTOR' && ctx.gestor?.ctStatus === 'ACTIVE') {
-    sections.push(section('gestao', 'Gestão do Clube', [...GESTAO, TORNEIOS, FINANCEIRO]));
+    sections.push(section('gestao', 'Gestão do Clube', [...GESTAO, TORNEIOS, GESTAO_FINANCEIRO]));
   } else if (area === 'ANOTADOR' && ctx.canOperate) {
     sections.push(section('operacao', 'Operação', OPERACAO));
   } else if (area === 'ADMIN' && ctx.isAdmin) {
@@ -90,7 +90,7 @@ export function buildMenu(ctx: MenuContext): MenuSection[] {
     const isClub = Boolean(ctx.coach.ctIds && ctx.coach.ctIds.length > 0);
     sections.push(section('treinador', 'Treinador', coachItems(isClub)));
   }
-  if (ctx.gestor?.ctStatus === 'ACTIVE') sections.push(section('gestao', 'Gestão do Clube', [...GESTAO, TORNEIOS, FINANCEIRO]));
+  if (ctx.gestor?.ctStatus === 'ACTIVE') sections.push(section('gestao', 'Gestão do Clube', [...GESTAO, TORNEIOS, GESTAO_FINANCEIRO]));
   if (ctx.isGuardian) sections.push(section('responsavel', 'Responsável Legal', RESPONSAVEL_ITEMS));
   if (ctx.isAdmin) sections.push(section('admin', 'Admin', [ADMIN]));
   sections.push(section('rodape', 'Conta', footerItems(ctx)));

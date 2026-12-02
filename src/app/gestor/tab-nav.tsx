@@ -8,7 +8,6 @@ interface TabNavProps {
   matchesCount?: number;
   coachesCount?: number;
   athletesCount?: number;
-  affiliatesCount?: number;
   solicitacoesCount?: number;
 }
 
@@ -18,13 +17,11 @@ export function TabNav({
   matchesCount,
   coachesCount,
   athletesCount,
-  affiliatesCount,
   solicitacoesCount,
 }: TabNavProps) {
   const tabs: Array<{ key: GestorTab; label: string; badge?: number }> = [
     { key: 'coaches', label: 'Treinadores', badge: coachesCount },
     { key: 'athletes', label: 'Atletas', badge: athletesCount },
-    { key: 'affiliates', label: 'Afiliados', badge: affiliatesCount },
     { key: 'matches', label: 'Partidas', badge: matchesCount },
     { key: 'club', label: 'Clube' },
     { key: 'help', label: 'Ajuda' },

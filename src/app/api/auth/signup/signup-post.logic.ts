@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { CURRENT_TERMS_VERSION } from '@/core/access';
+import { cleanCpf, isValidCpf } from '@/core/athlete/cpf';
 import { ensureAthletePlayer } from './signup-athlete.logic';
 import { registerGuardianSignup } from './signup-guardian.logic';
 import { validateAthleteSignupAge } from './signup-athlete-validation.logic';
@@ -14,23 +15,29 @@ export type SignupInput = {
   password: string;
   role: string;
   cpf?: string | null;
+  email?: string | null;
   birthDate?: string | null;
   origem?: string | null;
   guardianProfile?: GuardianProfileInput | null;
 };
 
 export async function registerUserSignup(input: SignupInput, ipHash: string): Promise<NextResponse> {
-  const { name, identifier, password, role, cpf: cpfRaw, birthDate: birthDateRaw, origem } = input;
+  const { name, identifier, password, role, cpf: cpfRaw, email: emailRaw, birthDate: birthDateRaw, origem } = input;
   const trimmed = identifier.trim();
   const isEmail = trimmed.includes('@');
-  const email = isEmail ? trimmed.toLowerCase() : null;
+  const email = isEmail ? trimmed.toLowerCase() : (emailRaw?.trim().toLowerCase() || null);
 
-  // User.cpf: CPF real se fornecido, caso contrário gera placeholder único
-  const cpfValue = cpfRaw ?? `PLACEHOLDER_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  const fallbackCpf = !isEmail && isValidCpf(trimmed) ? cleanCpf(trimmed) : null;
+  const resolvedCpf = cpfRaw?.trim() || fallbackCpf;
+  const cpfValue = resolvedCpf ?? `PLACEHOLDER_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 
-  const existing = await prisma.user.findFirst({
-    where: isEmail ? { email: email ?? undefined } : { cpf: cpfValue ?? undefined },
-  });
+  const conflictChecks = [
+    ...(email ? [{ email }] : []),
+    ...(resolvedCpf ? [{ cpf: resolvedCpf }] : []),
+  ];
+  const existing = conflictChecks.length > 0
+    ? await prisma.user.findFirst({ where: { OR: conflictChecks } })
+    : null;
   if (existing) {
     return NextResponse.json({ error: 'CONFLICT', message: 'Conta já existe' }, { status: 409 });
   }
@@ -70,7 +77,7 @@ export async function registerUserSignup(input: SignupInput, ipHash: string): Pr
       name,
       email: email ?? null,
       role: role as 'ATLETA' | 'ATLETA_AVULSO' | 'ATLETA_CLUBE',
-      cpfRaw,
+      cpfRaw: resolvedCpf,
       birthDateRaw,
     });
     return NextResponse.json(

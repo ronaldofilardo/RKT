@@ -41,7 +41,9 @@ export function AvulsoUsersTable({ users, emptyMessage, title }: AvulsoUsersTabl
                 <tr key={u.id} className="border-b border-telemetry-border/10 hover:bg-telemetry-elevated/30 transition-colors">
                   <td className="px-3 py-3 text-sm text-telemetry-text-primary">{u.name}</td>
                   <td className="px-3 py-3 text-sm text-telemetry-text-muted">{u.email}</td>
-                  <td className="px-3 py-3 text-sm text-telemetry-text-muted hidden md:table-cell">{u.cpf}</td>
+                  <td className="px-3 py-3 text-sm text-telemetry-text-muted hidden md:table-cell">
+                    {u.cpf?.startsWith('PLACEHOLDER_') ? 'Não informado' : u.cpf}
+                  </td>
                   <td className="px-3 py-3 text-sm hidden md:table-cell">
                     <span
                       className={`px-2 py-0.5 rounded text-xs font-semibold ${

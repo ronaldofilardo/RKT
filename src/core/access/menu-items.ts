@@ -13,6 +13,7 @@ export const OPERACAO: readonly MenuItem[] = [
 ];
 
 export const FINANCEIRO = soon('financeiro', 'Financeiro', '💰');
+export const GESTAO_FINANCEIRO = link('financeiro', 'Financeiro', '/gestor?tab=club&subtab=financeiro', '💰');
 export const TORNEIOS = soon('torneios', 'Torneios', '🏆');
 
 export const TREINADOR: readonly MenuItem[] = [
@@ -67,7 +68,7 @@ export function atletaItems(athlete: AthleteContext): MenuItem[] {
     link('atleta-relatorios', 'Relatórios', '/relatorios', '📊'),
     link('atleta-estatisticas', 'Minhas Estatísticas', '/atleta/estatisticas', '📈', true, 'Em breve'),
     link('atleta-treinador', 'Meu Treinador', '/atleta/treinador', '🧑‍🏫', true, 'Em breve'),
-    link('atleta-clubes', athlete.ctIds.length > 0 ? 'Meus Clubes' : 'Vincular a clube', '/atleta/clubes', '🏟️', true, 'Em breve'),
+    link('atleta-clubes', athlete.ctIds.length > 0 ? 'Meus Clubes' : 'Vincular a clube', '/atleta/clubes', '🏟️'),
   ];
   if (athlete.isMinor) {
     items.push(link('atleta-responsaveis', 'Responsáveis', '/atleta/responsaveis', '👪', true, 'Em breve'));

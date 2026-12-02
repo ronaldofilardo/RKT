@@ -3,6 +3,7 @@ import { PasswordStrengthMeter } from '@/components/ui/password-strength-meter';
 import { SignupFieldFeedback } from './signup-field-feedback';
 import { SignupRoleAndTerms } from './signup-role-and-terms';
 import { SignupBirthdateField } from './signup-birthdate-field';
+import { SignupSecondaryField } from './signup-secondary-field';
 import { isEmailIdentifier } from './signup-validation.logic';
 import type { SignupFormController } from './use-signup-form';
 
@@ -58,6 +59,8 @@ export function SignupFormFields({ form, onOpenTermsModal }: SignupFormFieldsPro
           validMessage={identifierIsEmail ? 'E-mail válido' : 'CPF válido'}
         />
       </div>
+
+      <SignupSecondaryField form={form} />
 
       <div>
         <label htmlFor="signup-password" className="sr-only">Senha</label>

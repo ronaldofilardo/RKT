@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { getGestorCtId, denyGestor } from '../../_logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { assertCtWritable } from '@/services/ct-billing-guard';
+import { invalidateActor } from '@/services/accessService';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -38,7 +39,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
       const existing = await prisma.playerCT.findFirst({
         where: { id, ctId, status: 'PENDING' },
-        select: { id: true, playerId: true },
+        select: { id: true, playerId: true, player: { select: { userId: true } } },
       });
 
       if (!existing) {
@@ -48,10 +49,13 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       const now = new Date();
       if (decision === 'ACCEPT') {
         await prisma.$transaction(async (tx) => {
-          await tx.playerCT.update({
-            where: { id },
-            data: { status: 'ACTIVE', since: now },
-          });
+          await tx.playerCT.update({ where: { id }, data: { status: 'ACTIVE', since: now } });
+          if (typeof tx.membership?.findMany === 'function' && typeof tx.coachAthleteLink?.createMany === 'function') {
+            const coaches = await tx.membership.findMany({ where: { ctId, kind: 'TREINADOR', status: 'ACTIVE' }, select: { userId: true } });
+            if (coaches.length > 0) {
+              await tx.coachAthleteLink.createMany({ data: coaches.map((c) => ({ coachUserId: c.userId, playerId: existing.playerId, status: 'ACTIVE' })), skipDuplicates: true });
+            }
+          }
           await tx.auditLog.create({
             data: {
               actorUserId: user.id,
@@ -62,6 +66,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
             },
           });
         });
+        if (existing.player?.userId) invalidateActor(existing.player.userId);
         return NextResponse.json({ success: true, status: 'ACTIVE' });
       }
 

@@ -14,16 +14,27 @@ export async function GET(request: NextRequest) {
 
       const isSelfSearch = Boolean(userId && userId === user.id);
       const isCoachContext = Boolean(user.contextId || user.activeArea);
+      const isParticularCtx = user.contextId === 'PARTICULAR' || user.activeArea === 'TREINADOR_AVULSO';
+      const activeClubId = !isParticularCtx && user.contextId && user.activeArea !== 'ATLETA'
+        ? user.contextId
+        : null;
+      const isClubCoach = Boolean(
+        activeClubId && actor.memberships.some(
+          (m) => (m.kind === 'TREINADOR' || m.kind === 'GESTOR') && m.status === 'ACTIVE' && m.ctId === activeClubId,
+        ),
+      );
       const isCoachOnly = actor.memberships.some((m) => m.kind === 'TREINADOR' && m.status === 'ACTIVE')
         && !actor.memberships.some((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE')
         && user.role !== 'ADMIN';
-      const followedIds = isCoachContext && (isSelfSearch || isCoachOnly)
+      const followedIds = !isClubCoach && isCoachContext && (isSelfSearch || isCoachOnly)
         ? actor.followedPlayerIds
         : undefined;
 
-      const players = followedIds !== undefined
-        ? await listPlayers(cursor, limit, userId, followedIds)
-        : await listPlayers(cursor, limit, userId);
+      const players = isClubCoach
+        ? await listPlayers(cursor, limit, userId, undefined, activeClubId)
+        : followedIds !== undefined
+          ? await listPlayers(cursor, limit, userId, followedIds)
+          : await listPlayers(cursor, limit, userId);
       const nextCursor = limit && players.length === limit ? players[players.length - 1].id : null;
       return NextResponse.json({ data: { players, nextCursor } }, { status: 200 });
     } catch (error) {

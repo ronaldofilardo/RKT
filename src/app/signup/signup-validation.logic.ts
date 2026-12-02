@@ -50,6 +50,20 @@ export function validatePassword(value: string): string | null {
   return value.length >= 8 ? null : 'A senha deve ter no mínimo 8 caracteres';
 }
 
+export function validateOptionalCpf(value: string): string | null {
+  const digits = value.replace(/\D/g, '');
+  if (!digits) return null;
+  if (digits.length < 11) return `CPF incompleto (faltam ${11 - digits.length} dígitos)`;
+  if (digits.length > 11 || !isValidCpf(digits)) return 'CPF inválido. Confira os dígitos digitados.';
+  return null;
+}
+
+export function validateOptionalEmail(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return EMAIL_PATTERN.test(trimmed) ? null : 'Informe um e-mail válido';
+}
+
 export function validateSignupField(field: SignupField, value: string): string | null {
   if (field === 'name') return validateFullName(value);
   if (field === 'identifier') return validateIdentifier(value);

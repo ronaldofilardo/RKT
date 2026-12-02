@@ -13,6 +13,8 @@ const PUBLIC_ROUTES = [
   '/api/guardians/invites',
   '/api/webhooks',
   '/login',
+  '/signup',
+  '/forgot',
   '/matches/locate',
   '/matches/convite',
   '/matches/acompanhar',

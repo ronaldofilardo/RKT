@@ -17,7 +17,9 @@ export function SolicitacaoCard({ request: req, submittingId, onDecision }: Soli
         <div>
           <h3 className="font-bold text-sm text-telemetry-text-primary">{req.playerName}</h3>
           <p className="text-xs text-telemetry-text-muted">
-            {req.age ? `${req.age} anos` : 'Menor dependente'} • Indicado por {req.guardianName} ({req.relation})
+            {req.isSelfRequest
+              ? 'Solicitação direta de atleta (conta pessoal)'
+              : `${req.age ? `${req.age} anos` : 'Menor dependente'} • Indicado por ${req.guardianName} (${req.relation})`}
           </p>
         </div>
         <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">

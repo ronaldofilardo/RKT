@@ -45,8 +45,9 @@ export async function GET(request: NextRequest) {
         birthDate: pct.player.birthDate ? pct.player.birthDate.toISOString() : null,
         age: pct.player.age,
         gender: pct.player.gender,
-        relation: pct.player.guardianLinks[0]?.relation ?? 'Responsável',
-        guardianName: pct.player.guardianLinks[0]?.guardian?.name ?? 'Responsável Legal',
+        isSelfRequest: pct.player.guardianLinks.length === 0,
+        relation: pct.player.guardianLinks[0]?.relation ?? 'Solicitação direta',
+        guardianName: pct.player.guardianLinks[0]?.guardian?.name ?? 'Conta Pessoal',
         guardianEmail: pct.player.guardianLinks[0]?.guardian?.email ?? null,
         consents: {
           DATA: pct.player.consentRecords.some((c) => c.purpose === 'DATA'),

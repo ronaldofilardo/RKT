@@ -6,6 +6,7 @@ import {
   hasPersonalActiveSubscription,
   resolveActiveCtId,
 } from '@/services/ct-billing-guard';
+import { resolveClubLinkedAthleteBilling } from '@/services/athlete-club-billing.logic';
 import type { RLSUser } from '@/lib/rls-context';
 
 export async function checkMatchCreationQuota(
@@ -67,27 +68,19 @@ export async function checkMatchCreationQuota(
       return { allowed: billing.canCreateMatch, message: billing.message };
     }
 
+    const clubAthleteBilling = await resolveClubLinkedAthleteBilling({ userId, activeContextId, activeArea });
+    if (clubAthleteBilling) return { allowed: clubAthleteBilling.canCreateMatch, message: clubAthleteBilling.message };
+
     const isAutonomousArea = activeArea === 'ATLETA' || activeArea === 'ESPECTADOR' || activeArea === 'ANOTADOR';
-    const isLinkedToPayingEntity = isParticular || isAutonomousArea
-      ? false
-      : await hasActiveLinkedCtAccess(dbUser.memberships ?? []);
+    const isLinkedToPayingEntity = isParticular || isAutonomousArea ? false : await hasActiveLinkedCtAccess(dbUser.memberships ?? []);
     const hasActivePaidPlan = await hasPersonalActiveSubscription(userId);
 
     const billing = calculateBillingState({
-      role: user?.role,
-      activeContextId,
-      activeArea,
-      isLinkedToPayingEntity,
-      isBillingExempt: false,
-      hasActivePaidPlan,
-      matchesCount,
-      accountCreatedAt: dbUser.createdAt,
+      role: user?.role, activeContextId, activeArea, isLinkedToPayingEntity,
+      isBillingExempt: false, hasActivePaidPlan, matchesCount, accountCreatedAt: dbUser.createdAt,
     });
 
-    return {
-      allowed: billing.canCreateMatch,
-      message: billing.message,
-    };
+    return { allowed: billing.canCreateMatch, message: billing.message };
   } catch {
     return { allowed: true };
   }
