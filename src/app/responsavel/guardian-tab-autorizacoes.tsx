@@ -2,6 +2,7 @@
 
 import { DependentCard } from './dependent-card';
 import { GuardianUpgradeBanner } from './guardian-upgrade-banner';
+import { GuardianLinkRequestSection } from './guardian-link-request-section';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
 
 interface TabAutorizacoesProps {
@@ -26,6 +27,8 @@ export function GuardianTabAutorizacoes({
       {!canOperate && (
         <GuardianUpgradeBanner upgrading={upgrading} onUpgrade={onUpgrade} />
       )}
+
+      <GuardianLinkRequestSection dependents={dependents} />
 
       <div className="space-y-4">
         {dependents.map((dependent) => (

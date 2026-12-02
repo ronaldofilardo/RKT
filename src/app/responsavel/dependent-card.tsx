@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
+import { DependentAcceptedLinks } from './dependent-accepted-links';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
 
 interface DependentCardProps {
@@ -51,7 +52,6 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
           <h3 className="text-xs font-semibold uppercase tracking-wider text-telemetry-text-muted">Autorizações de Uso (Termo v2.0)</h3>
           <a href="/termos/responsavel" target="_blank" rel="noopener noreferrer" className="text-[11px] text-telemetry-blue hover:underline">Ver termo completo ↗</a>
         </div>
-        
         <div className="flex items-center justify-between p-3 rounded-xl bg-telemetry-elevated/20 border border-telemetry-border/20">
           <div>
             <a href="/termos/responsavel#autorizacao-1-dados" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-telemetry-text-primary hover:underline">Dados Esportivos e Equipe da Academia ↗</a>
@@ -59,34 +59,25 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
           </div>
           <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-md">Ativo (Obrigatório)</span>
         </div>
-
         <div className="flex items-center justify-between p-3 rounded-xl bg-telemetry-elevated/20 border border-telemetry-border/20">
           <div>
             <a href="/termos/responsavel#autorizacao-2-transmissao" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-telemetry-text-primary hover:underline">Transmissão e Compartilhamento ↗</a>
             <p className="text-[11px] text-telemetry-text-muted">Partidas transmitidas com nome anonimizado (ex.: Atleta #8F2A7B).</p>
           </div>
-          <button
-            type="button" disabled={isMutatingBroad}
-            onClick={() => (isBroadcasting ? setConfirmRevokeBroadcast(true) : onToggle(dependent.playerId, 'BROADCAST', false))}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${isBroadcasting ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
-          >
+          <button type="button" disabled={isMutatingBroad} onClick={() => (isBroadcasting ? setConfirmRevokeBroadcast(true) : onToggle(dependent.playerId, 'BROADCAST', false))} className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${isBroadcasting ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}>
             {isMutatingBroad ? 'Salvando...' : isBroadcasting ? '✓ Autorizado' : '✕ Desativado'}
           </button>
         </div>
-
         <div className="flex items-center justify-between p-3 rounded-xl bg-telemetry-elevated/20 border border-telemetry-border/20">
           <div>
             <a href="/termos/responsavel#autorizacao-3-pool" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-telemetry-text-primary hover:underline">Pool de Estatísticas Agregadas ↗</a>
             <p className="text-[11px] text-telemetry-text-muted">Médias e comparativos anônimos com amostra mínima de 10 jogos/atletas.</p>
           </div>
-          <button
-            type="button" disabled={isMutatingStats}
-            onClick={() => onToggle(dependent.playerId, 'STATS', isStats)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${isStats ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
-          >
+          <button type="button" disabled={isMutatingStats} onClick={() => onToggle(dependent.playerId, 'STATS', isStats)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${isStats ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}>
             {isMutatingStats ? 'Salvando...' : isStats ? '✓ Autorizado' : '✕ Desativado'}
           </button>
         </div>
+        <DependentAcceptedLinks links={dependent.acceptedLinks} />
       </div>
 
       <ConfirmAlertDialog

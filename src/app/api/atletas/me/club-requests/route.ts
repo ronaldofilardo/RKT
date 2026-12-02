@@ -5,41 +5,30 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { flexibleIdValidator } from '@/schemas/common';
+import { isMinor } from '@/core/access/age';
+import { createCoachLinkRequest, hasAnyActiveLink, listClubAndCoachTargets } from './club-requests.logic';
 
-const RequestSchema = z.object({ ctId: flexibleIdValidator });
+const RequestSchema = z.union([
+  z.object({ kind: z.literal('CT').optional(), ctId: flexibleIdValidator }),
+  z.object({ kind: z.literal('COACH'), coachUserId: flexibleIdValidator }),
+]);
 
 export async function GET(request: NextRequest) {
   return withAccessHandler(request, 'athlete:create', null, async ({ user }) => {
     try {
       const q = request.nextUrl.searchParams.get('q')?.trim() ?? '';
-      const player = await prisma.player.findFirst({
-        where: { userId: user.id },
-        select: { id: true, playerCts: { select: { ctId: true, status: true, since: true } } },
+      const result = await listClubAndCoachTargets(user.id, q);
+      const minor = result.player ? isMinor(result.player.birthDate) : false;
+      if (minor) {
+        return NextResponse.json({ items: [], coaches: [], activeLink: null, isMinor: true, hasPersonalPlayer: Boolean(result.player) });
+      }
+      return NextResponse.json({
+        items: result.activeLink ? [] : result.items,
+        coaches: result.activeLink ? [] : result.coaches,
+        activeLink: result.activeLink,
+        isMinor: false,
+        hasPersonalPlayer: Boolean(result.player),
       });
-
-      const clubs = await prisma.trainingCenter.findMany({
-        where: {
-          status: 'ACTIVE',
-          ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}),
-        },
-        select: { id: true, name: true, address: true },
-        orderBy: { name: 'asc' },
-        take: 50,
-      });
-
-      const linkMap = new Map((player?.playerCts ?? []).map((l) => [l.ctId, l.status]));
-      const items = clubs.map((c) => {
-        const addr = (c.address && typeof c.address === 'object' ? c.address : null) as Record<string, unknown> | null;
-        return {
-          id: c.id,
-          name: c.name,
-          city: typeof addr?.city === 'string' ? addr.city : null,
-          state: typeof addr?.state === 'string' ? addr.state : null,
-          linkStatus: linkMap.get(c.id) ?? null,
-        };
-      });
-
-      return NextResponse.json({ items, hasPersonalPlayer: Boolean(player) }, { status: 200 });
     } catch (error) {
       logger.error('[ATLETA CLUB REQUESTS GET]', error);
       return reportApiError(error);
@@ -52,36 +41,35 @@ export async function POST(request: NextRequest) {
     try {
       const body = await request.json().catch(() => null);
       const parsed = RequestSchema.safeParse(body);
-      if (!parsed.success) {
-        return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Clube inválido.' }, { status: 400 });
-      }
-      const { ctId } = parsed.data;
+      if (!parsed.success) return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Destino de vínculo inválido.' }, { status: 400 });
 
-      const [player, ct] = await Promise.all([
-        prisma.player.findFirst({ where: { userId: user.id }, select: { id: true } }),
-        prisma.trainingCenter.findFirst({ where: { id: ctId, status: 'ACTIVE' }, select: { id: true } }),
-      ]);
+      const player = await prisma.player.findFirst({ where: { userId: user.id }, select: { id: true, birthDate: true } });
       if (!player) return NextResponse.json({ error: 'PLAYER_NOT_FOUND', message: 'Perfil de atleta não encontrado.' }, { status: 404 });
-      if (!ct) return NextResponse.json({ error: 'NOT_FOUND', message: 'Clube não encontrado ou inativo.' }, { status: 404 });
-
-      const existing = await prisma.playerCT.findFirst({
-        where: { playerId: player.id, ctId },
-        select: { id: true, status: true },
-      });
-      if (existing?.status === 'ACTIVE') {
-        return NextResponse.json({ error: 'CONFLICT', message: 'Você já está vinculado a este clube.' }, { status: 409 });
+      if (isMinor(player.birthDate)) {
+        return NextResponse.json({ error: 'MINOR_REQUIRES_GUARDIAN', message: 'Atletas menores de 18 anos devem solicitar vínculo pelo responsável legal.' }, { status: 403 });
       }
-      if (existing?.status === 'PENDING') {
-        return NextResponse.json({ error: 'CONFLICT', message: 'Solicitação já enviada e aguardando aprovação.' }, { status: 409 });
+      if (await hasAnyActiveLink(player.id)) {
+        return NextResponse.json({ error: 'CONFLICT', message: 'Você já possui um vínculo ativo com um clube ou treinador particular.' }, { status: 409 });
       }
 
       const now = new Date();
+      if ('coachUserId' in parsed.data) {
+        if (parsed.data.coachUserId === user.id) return NextResponse.json({ error: 'NOT_FOUND', message: 'Treinador particular não encontrado.' }, { status: 404 });
+        const err = await createCoachLinkRequest(parsed.data.coachUserId, player.id, now);
+        if (err) return NextResponse.json({ error: err.error, message: err.message }, { status: err.status });
+        return NextResponse.json({ success: true, status: 'PENDING' }, { status: 201 });
+      }
+
+      const { ctId } = parsed.data;
+      const ct = await prisma.trainingCenter.findFirst({ where: { id: ctId, status: 'ACTIVE' }, select: { id: true } });
+      if (!ct) return NextResponse.json({ error: 'NOT_FOUND', message: 'Clube não encontrado ou inativo.' }, { status: 404 });
+      const existing = await prisma.playerCT.findFirst({ where: { playerId: player.id, ctId }, select: { status: true } });
+      if (existing?.status === 'PENDING') return NextResponse.json({ error: 'CONFLICT', message: 'Solicitação já enviada e aguardando aprovação.' }, { status: 409 });
       await prisma.playerCT.upsert({
         where: { playerId_ctId: { playerId: player.id, ctId } },
         create: { playerId: player.id, ctId, status: 'PENDING', since: now },
         update: { status: 'PENDING', since: now, endedAt: null },
       });
-
       return NextResponse.json({ success: true, status: 'PENDING' }, { status: 201 });
     } catch (error) {
       logger.error('[ATLETA CLUB REQUESTS POST]', error);

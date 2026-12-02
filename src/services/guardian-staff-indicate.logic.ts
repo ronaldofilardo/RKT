@@ -53,8 +53,8 @@ async function pendingCoachLink(tx: Tx, coachUserId: string, playerId: string): 
   }
   const link = await tx.coachAthleteLink.upsert({
     where: key,
-    create: { coachUserId, playerId, status: 'PENDING' },
-    update: { status: 'PENDING', respondedAt: null, endedAt: null },
+    create: { coachUserId, playerId, status: 'PENDING', initiatedBy: 'GUARDIAN' },
+    update: { status: 'PENDING', initiatedBy: 'GUARDIAN', respondedAt: null, endedAt: null },
     select: { id: true },
   });
   return { kind: 'COACH', id: link.id, status: 'PENDING' };

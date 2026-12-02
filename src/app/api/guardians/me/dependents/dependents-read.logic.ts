@@ -7,6 +7,13 @@ export interface DependentConsentStatus {
   STATS: boolean;
 }
 
+export interface AcceptedLinkSummary {
+  id: string;
+  kind: 'CT' | 'COACH';
+  name: string;
+  since: string;
+}
+
 export interface DependentSummary {
   playerId: string;
   name: string;
@@ -17,71 +24,49 @@ export interface DependentSummary {
   trainingCenterName: string;
   trainingCenterId: string | null;
   consents: DependentConsentStatus;
+  acceptedLinks?: AcceptedLinkSummary[];
 }
 
 export async function getGuardianDependents(userId: string): Promise<DependentSummary[]> {
   const links = await prisma.guardianLink.findMany({
-    where: {
-      guardianUserId: userId,
-      status: 'ACTIVE',
-      revokedAt: null,
-    },
+    where: { guardianUserId: userId, status: 'ACTIVE', revokedAt: null },
     include: {
       player: {
         select: {
-          id: true,
-          name: true,
-          nickname: true,
-          birthDate: true,
-          playerCts: {
-            where: { status: 'ACTIVE' },
-            include: { ct: { select: { id: true, name: true } } },
-            take: 1,
-          },
+          id: true, name: true, nickname: true, birthDate: true,
+          playerCts: { where: { status: 'ACTIVE' }, include: { ct: { select: { id: true, name: true } } } },
+          coachAthleteLinks: { where: { status: 'ACTIVE' }, include: { coach: { select: { id: true, name: true } } } },
         },
       },
     },
     orderBy: { createdAt: 'desc' },
   });
-
   if (links.length === 0) return [];
-
-  const playerIds = links.map((l) => l.playerId);
   const activeConsents = await prisma.consentRecord.findMany({
-    where: {
-      guardianUserId: userId,
-      playerId: { in: playerIds },
-      revokedAt: null,
-    },
+    where: { guardianUserId: userId, playerId: { in: links.map((l) => l.playerId) }, revokedAt: null },
     select: { playerId: true, purpose: true },
   });
-
   const consentsByPlayer = new Map<string, Set<string>>();
   for (const c of activeConsents) {
-    if (!consentsByPlayer.has(c.playerId)) {
-      consentsByPlayer.set(c.playerId, new Set());
-    }
-    consentsByPlayer.get(c.playerId)!.add(c.purpose);
+    const set = consentsByPlayer.get(c.playerId) ?? new Set<string>();
+    set.add(c.purpose);
+    consentsByPlayer.set(c.playerId, set);
   }
-
   return links.map((l) => {
     const playerConsents = consentsByPlayer.get(l.playerId) ?? new Set<string>();
     const ct = l.player.playerCts[0]?.ct;
     const lifecycle = evaluateMinorLifecycle(l.player.birthDate);
+    const acceptedLinks: AcceptedLinkSummary[] = [
+      ...l.player.playerCts.map((p) => ({ id: p.id, kind: 'CT' as const, name: p.ct.name, since: p.since.toISOString() })),
+      ...(l.player.coachAthleteLinks ?? []).map((c) => ({ id: c.id, kind: 'COACH' as const, name: c.coach.name, since: (c.respondedAt ?? c.requestedAt).toISOString() })),
+    ];
     return {
-      playerId: l.playerId,
-      name: l.player.name,
-      nickname: l.player.nickname ?? null,
-      relation: l.relation || 'Responsável',
+      playerId: l.playerId, name: l.player.name, nickname: l.player.nickname ?? null, relation: l.relation || 'Responsável',
       birthDate: l.player.birthDate ? l.player.birthDate.toISOString() : null,
       daysUntilMajority: lifecycle.status === 'NOTICE_30D' ? lifecycle.daysUntilMajority : null,
-      trainingCenterName: ct?.name || 'Sem Academia vinculada',
-      trainingCenterId: ct?.id || null,
-      consents: {
-        DATA: playerConsents.has('DATA'),
-        BROADCAST: playerConsents.has('BROADCAST'),
-        STATS: playerConsents.has('STATS'),
-      },
+      trainingCenterName: ct?.name || 'Sem Academia vinculada', trainingCenterId: ct?.id || null,
+      consents: { DATA: playerConsents.has('DATA'), BROADCAST: playerConsents.has('BROADCAST'), STATS: playerConsents.has('STATS') },
+      acceptedLinks,
     };
   });
 }

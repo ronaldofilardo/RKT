@@ -78,4 +78,4 @@ export type MemberType = 'TREINADOR' | 'ATLETA';
 export type ClubSubTab = 'dados' | 'financeiro' | 'autorizacoes';
 
 /** Sub-abas da aba Atletas no painel do Gestor. */
-export type AthletesSubTab = 'meus-atletas' | 'geral';
+export type AthletesSubTab = 'meus-atletas' | 'geral' | 'solicitacoes';

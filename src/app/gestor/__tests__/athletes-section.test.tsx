@@ -35,5 +35,29 @@ describe('AthletesSection - Sub-abas de Atletas', () => {
 
     expect(screen.getByTestId('affiliates-table')).toBeInTheDocument();
     expect(screen.queryByTestId('athletes-table')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Solicitações/i })).not.toBeInTheDocument();
+  });
+
+  it('exibe subaba Solicitações quando há solicitações pendentes', () => {
+    render(
+      <AthletesSection
+        athletes={[]}
+        affiliates={[]}
+        requests={[{
+          id: 'r-1', playerId: 'p-1', playerName: 'João', birthDate: null,
+          relation: 'Pai', guardianName: 'Carlos', consents: { DATA: true, BROADCAST: false, STATS: false },
+          requestedAt: '2026-12-01T10:00:00Z',
+        }]}
+        selectedIds={[]}
+        onSelectChange={jest.fn()}
+        onSelectAll={jest.fn()}
+        onCreateAthlete={jest.fn()}
+      />,
+    );
+
+    const reqBtn = screen.getByRole('button', { name: /Solicitações 1/i });
+    expect(reqBtn).toBeInTheDocument();
+    fireEvent.click(reqBtn);
+    expect(screen.getByText('João')).toBeInTheDocument();
   });
 });

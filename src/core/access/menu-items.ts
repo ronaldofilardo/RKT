@@ -22,7 +22,7 @@ export const TREINADOR: readonly MenuItem[] = [
   link('treinador-partidas-anotadas', 'Partidas Anotadas', '/partidasanotadas', '📝'),
   link('treinador-ao-vivo', 'Ao Vivo', '/partidasaovivo', '🔴'),
   link('treinador-atletas', 'Meus Atletas', '/atletas', '🎾'),
-  soon('treinador-solicitacoes', 'Solicitações', '📨'),
+  link('treinador-solicitacoes', 'Solicitações', '/treinador/solicitacoes', '📨'),
   link('treinador-relatorios', 'Relatórios', '/relatorios', '📊'),
   link('partidas-publicas', 'Partidas Públicas', '/partidas-publicas', '📡'),
   link('nova-partida', 'Nova Partida', '/match/new', '➕'),
@@ -68,8 +68,12 @@ export function atletaItems(athlete: AthleteContext): MenuItem[] {
     link('atleta-relatorios', 'Relatórios', '/relatorios', '📊'),
     link('atleta-estatisticas', 'Minhas Estatísticas', '/atleta/estatisticas', '📈', true, 'Em breve'),
     link('atleta-treinador', 'Meu Treinador', '/atleta/treinador', '🧑‍🏫', true, 'Em breve'),
-    link('atleta-clubes', athlete.ctIds.length > 0 ? 'Meus Clubes' : 'Vincular a clube', '/atleta/clubes', '🏟️'),
   ];
+  if (!athlete.isMinor) {
+    items.push(
+      link('atleta-clubes', athlete.ctIds.length > 0 ? 'Meus Clubes' : 'Vincular a clube', '/atleta/clubes', '🏟️'),
+    );
+  }
   if (athlete.isMinor) {
     items.push(link('atleta-responsaveis', 'Responsáveis', '/atleta/responsaveis', '👪', true, 'Em breve'));
   }

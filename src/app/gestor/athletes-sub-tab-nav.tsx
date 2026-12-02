@@ -7,14 +7,24 @@ interface AthletesSubTabNavProps {
   onSubTabChange: (tab: AthletesSubTab) => void;
   clubCount: number;
   generalCount: number;
+  requestsCount?: number;
 }
 
 /** Sub-navegação interna da aba Atletas no painel do Gestor. */
-export function AthletesSubTabNav({ subTab, onSubTabChange, clubCount, generalCount }: AthletesSubTabNavProps) {
+export function AthletesSubTabNav({
+  subTab,
+  onSubTabChange,
+  clubCount,
+  generalCount,
+  requestsCount = 0,
+}: AthletesSubTabNavProps) {
   const tabs: Array<{ key: AthletesSubTab; label: string; count: number }> = [
     { key: 'meus-atletas', label: 'Meus atletas', count: clubCount },
     { key: 'geral', label: 'Geral', count: generalCount },
   ];
+  if (requestsCount > 0) {
+    tabs.push({ key: 'solicitacoes', label: 'Solicitações', count: requestsCount });
+  }
 
   return (
     <div className="flex gap-1 mb-6 border-b border-telemetry-border/20 pb-0 overflow-x-auto">

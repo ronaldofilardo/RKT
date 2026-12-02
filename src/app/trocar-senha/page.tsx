@@ -17,7 +17,10 @@ function TrocarSenhaContent() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (newPassword !== confirmPassword) return;
+    if (newPassword !== confirmPassword) {
+      setError('As senhas não coincidem.');
+      return;
+    }
     setError(null);
     setLoading(true);
     try {

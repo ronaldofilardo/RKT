@@ -8,7 +8,6 @@ interface TabNavProps {
   matchesCount?: number;
   coachesCount?: number;
   athletesCount?: number;
-  solicitacoesCount?: number;
 }
 
 export function TabNav({
@@ -17,7 +16,6 @@ export function TabNav({
   matchesCount,
   coachesCount,
   athletesCount,
-  solicitacoesCount,
 }: TabNavProps) {
   const tabs: Array<{ key: GestorTab; label: string; badge?: number }> = [
     { key: 'coaches', label: 'Treinadores', badge: coachesCount },
@@ -26,10 +24,6 @@ export function TabNav({
     { key: 'club', label: 'Clube' },
     { key: 'help', label: 'Ajuda' },
   ];
-
-  if (typeof solicitacoesCount === 'number' && solicitacoesCount > 0) {
-    tabs.splice(2, 0, { key: 'solicitacoes', label: 'Solicitações', badge: solicitacoesCount });
-  }
 
   return (
     <div className="flex gap-2 mb-4 border-b border-telemetry-border/20 pb-2 overflow-x-auto">

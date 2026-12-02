@@ -101,10 +101,20 @@ describe('buildMenu — combinações do plano (§7)', () => {
     expect(clubes!.label).toBe('Meus Clubes');
   });
 
-  it('10. Responsáveis só para atleta menor de idade', () => {
+  it('10. Responsáveis só para atleta menor de idade; Vincular a clube só para maior', () => {
     const menor = buildMenu(ctx({ athlete: { ...adult, isMinor: true } }));
     expect(itemKeys(menor)).toContain('atleta-responsaveis');
+    expect(itemKeys(menor)).not.toContain('atleta-clubes');
     expect(itemKeys(buildMenu(ctx({ athlete: adult })))).not.toContain('atleta-responsaveis');
+  });
+
+  it('10b. Solicitações aparece habilitado só para treinador particular', () => {
+    const avulso = buildMenu(ctx({ coach: { ctIds: [] } }));
+    const clube = buildMenu(ctx({ coach: { ctIds: ['ct-1'] } }));
+    expect(find(avulso, 'treinador')!.items.find((i) => i.key === 'treinador-solicitacoes')).toEqual(
+      expect.objectContaining({ href: '/treinador/solicitacoes', disabled: false }),
+    );
+    expect(find(clube, 'treinador')!.items.some((i) => i.key === 'treinador-solicitacoes')).toBe(false);
   });
 
   it('11. Gestor + treinador + atleta: 3 seções (sem Operação) e Financeiro uma única vez (em Gestão)', () => {

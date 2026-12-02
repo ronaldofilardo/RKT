@@ -1,55 +1,62 @@
 'use client';
 
 import { useState } from 'react';
-import type { AthleteItem, AthletesSubTab } from './types';
+import type { AthleteItem, AthletesSubTab, PendingRequestItem } from './types';
 import type { AffiliateAthleteItem } from './affiliates.types';
 import { AthletesSubTabNav } from './athletes-sub-tab-nav';
 import { AthletesTable } from './athletes-table';
 import { AffiliatesTable } from './affiliates-table';
+import { SolicitacoesTable } from './solicitacoes-table';
 
 interface AthletesSectionProps {
   athletes: AthleteItem[];
   affiliates: AffiliateAthleteItem[];
+  requests?: PendingRequestItem[];
   selectedIds: string[];
   isReadOnly?: boolean;
   onSelectChange: (id: string, checked: boolean) => void;
   onSelectAll: (checked: boolean) => void;
   onCreateAthlete: () => void;
   onRefresh?: () => void;
+  onRefreshRequests?: () => void;
 }
 
-/** Aba Atletas do Gestor com sub-abas 'Meus atletas' (clube) e 'Geral' (afiliados). */
+/** Aba Atletas do Gestor com sub-abas 'Meus atletas', 'Geral' e 'Solicitações'. */
 export function AthletesSection({
-  athletes, affiliates, selectedIds, isReadOnly = false,
-  onSelectChange, onSelectAll, onCreateAthlete, onRefresh,
+  athletes, affiliates, requests = [], selectedIds, isReadOnly = false,
+  onSelectChange, onSelectAll, onCreateAthlete, onRefresh, onRefreshRequests,
 }: AthletesSectionProps) {
   const [subTab, setSubTab] = useState<AthletesSubTab>(() => {
     if (typeof window === 'undefined') return 'meus-atletas';
     const params = new URLSearchParams(window.location.search);
     if (params.get('tab') === 'affiliates' || params.get('subtab') === 'geral') return 'geral';
+    if ((params.get('tab') === 'solicitacoes' || params.get('subtab') === 'solicitacoes') && requests.length > 0) {
+      return 'solicitacoes';
+    }
     return 'meus-atletas';
   });
+
+  const activeSubTab = subTab === 'solicitacoes' && requests.length === 0 ? 'meus-atletas' : subTab;
 
   return (
     <div className="space-y-4">
       <AthletesSubTabNav
-        subTab={subTab}
+        subTab={activeSubTab}
         onSubTabChange={setSubTab}
         clubCount={athletes.length}
         generalCount={affiliates.length}
+        requestsCount={requests.length}
       />
-      {subTab === 'meus-atletas' ? (
+      {activeSubTab === 'meus-atletas' && (
         <AthletesTable
-          athletes={athletes}
-          isReadOnly={isReadOnly}
-          selectedIds={selectedIds}
-          onSelectChange={onSelectChange}
-          onSelectAll={onSelectAll}
-          onCreateAthlete={onCreateAthlete}
-          onRefresh={onRefresh}
+          athletes={athletes} isReadOnly={isReadOnly} selectedIds={selectedIds}
+          onSelectChange={onSelectChange} onSelectAll={onSelectAll}
+          onCreateAthlete={onCreateAthlete} onRefresh={onRefresh}
         />
-      ) : (
-        <AffiliatesTable athletes={affiliates} />
+      )}
+      {activeSubTab === 'geral' && <AffiliatesTable athletes={affiliates} />}
+      {activeSubTab === 'solicitacoes' && (
+        <SolicitacoesTable requests={requests} onRefresh={onRefreshRequests ?? onRefresh ?? (() => {})} />
       )}
     </div>
   );

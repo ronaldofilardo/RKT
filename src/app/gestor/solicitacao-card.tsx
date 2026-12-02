@@ -10,6 +10,7 @@ interface SolicitacaoCardProps {
 
 export function SolicitacaoCard({ request: req, submittingId, onDecision }: SolicitacaoCardProps) {
   const isBusy = submittingId === req.id;
+  const missingDataConsent = !req.isSelfRequest && !req.consents.DATA;
 
   return (
     <div className="bg-telemetry-card border border-telemetry-border/30 rounded-xl p-4 space-y-3 shadow-sm">
@@ -30,9 +31,15 @@ export function SolicitacaoCard({ request: req, submittingId, onDecision }: Soli
       <div className="text-[11px] text-telemetry-text-muted space-y-1">
         <p>Consentimentos autorizados pelo responsável:</p>
         <div className="flex flex-wrap gap-1.5">
-          <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-telemetry-text-primary border border-telemetry-border/30">
-            DATA (Ficha)
-          </span>
+          {req.consents.DATA ? (
+            <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-emerald-400 border border-telemetry-border/30">
+              DATA (Ativo)
+            </span>
+          ) : !req.isSelfRequest ? (
+            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              DATA pendente pelo responsável
+            </span>
+          ) : null}
           {req.consents.BROADCAST && (
             <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-telemetry-blue-light border border-telemetry-border/30">
               BROADCAST (Transmissão)
@@ -57,7 +64,8 @@ export function SolicitacaoCard({ request: req, submittingId, onDecision }: Soli
         </button>
         <button
           type="button"
-          disabled={isBusy}
+          disabled={isBusy || missingDataConsent}
+          title={missingDataConsent ? 'Aguardando consentimento DATA do responsável' : undefined}
           onClick={() => onDecision(req.id, 'ACCEPT')}
           className="text-xs px-4 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 font-semibold"
         >

@@ -30,4 +30,14 @@ describe('DependentCard (B.3 cl. 5.3 e cl. 7.2)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar revogação' }));
     expect(onToggle).toHaveBeenCalledWith('p-1', 'BROADCAST', true);
   });
+
+  it('exibe solicitações de vínculo aceitas junto às Autorizações de Uso', () => {
+    const withLink: DependentSummary = {
+      ...DEPENDENT,
+      acceptedLinks: [{ id: 'l-1', kind: 'CT', name: 'CT Central', since: '2026-12-01T10:00:00Z' }],
+    };
+    render(<DependentCard dependent={withLink} mutatingId={null} onToggle={jest.fn()} canOperate />);
+    expect(screen.getByText('Solicitações de Vínculo Aceitas')).toBeInTheDocument();
+    expect(screen.getByText('1 ativo(s)')).toBeInTheDocument();
+  });
 });

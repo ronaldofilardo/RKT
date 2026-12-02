@@ -1,7 +1,4 @@
-import {
-  ADMIN, AJUDA, DADOS_PESSOAIS, ESPECTADOR, FINANCEIRO, GESTAO, GESTAO_FINANCEIRO, OPERACAO, RESPONSAVEL_ITEMS, SAIR, SUPORTE, TORNEIOS, TREINADOR,
-  atletaItems,
-} from './menu-items';
+import { ADMIN, AJUDA, DADOS_PESSOAIS, ESPECTADOR, FINANCEIRO, GESTAO, GESTAO_FINANCEIRO, OPERACAO, RESPONSAVEL_ITEMS, SAIR, SUPORTE, TORNEIOS, TREINADOR, atletaItems } from './menu-items';
 import { hasHelpContent } from '@/core/help/help-perfil.logic';
 import type { MenuContext, MenuItem, MenuSection, MenuSectionKey } from './menu-types';
 
@@ -14,9 +11,7 @@ function canSeeOperation(ctx: MenuContext): boolean {
 }
 
 /** Áreas administrativas/gestão não exibem "Dados Pessoais" no menu. */
-const AREAS_WITHOUT_PERSONAL_DATA = new Set<string>([
-  'ADMIN', 'SUPORTE', 'GESTOR', 'TREINADOR_CLUBE',
-]);
+const AREAS_WITHOUT_PERSONAL_DATA = new Set<string>(['ADMIN', 'SUPORTE', 'GESTOR', 'TREINADOR_CLUBE']);
 
 function canSeePersonalData(ctx: MenuContext, area?: string | null): boolean {
   if (area) return !AREAS_WITHOUT_PERSONAL_DATA.has(area);
@@ -53,7 +48,9 @@ function dedupeKeepLast(sections: MenuSection[]): MenuSection[] {
 }
 
 function coachItems(isClub: boolean): MenuItem[] {
-  return [...TREINADOR.map((i) => (i.key === 'treinador-atletas' && isClub ? { ...i, label: 'Atletas' } : { ...i })), FINANCEIRO];
+  const items = TREINADOR.filter((i) => !(isClub && i.key === 'treinador-solicitacoes'))
+    .map((i) => (i.key === 'treinador-atletas' && isClub ? { ...i, label: 'Atletas' } : { ...i }));
+  return [...items, FINANCEIRO];
 }
 
 function buildMenuForArea(ctx: MenuContext, area: string): MenuSection[] {

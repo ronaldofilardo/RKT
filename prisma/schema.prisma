@@ -655,6 +655,7 @@ model CoachAthleteLink {
   coachUserId String
   playerId    String
   status      CoachAthleteLinkStatus @default(PENDING)
+  initiatedBy LinkInitiator          @default(COACH)
   requestedAt DateTime               @default(now())
   respondedAt DateTime?
   endedAt     DateTime?
@@ -846,6 +847,12 @@ enum CoachAthleteLinkStatus {
   ACTIVE
   REJECTED
   ENDED
+}
+
+enum LinkInitiator {
+  COACH
+  ATHLETE
+  GUARDIAN
 }
 
 enum SupportAccessStatus {

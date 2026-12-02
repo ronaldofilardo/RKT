@@ -2,6 +2,7 @@
 
 export interface ClubOption {
   id: string;
+  kind: 'CT' | 'COACH';
   name: string;
   city: string | null;
   state: string | null;
@@ -11,14 +12,19 @@ export interface ClubOption {
 interface ClubRequestItemProps {
   club: ClubOption;
   submitting: boolean;
-  onRequest: (ctId: string) => void;
+  onRequest: (targetId: string, kind: 'CT' | 'COACH') => void;
 }
 
 export function ClubRequestItem({ club, submitting, onRequest }: ClubRequestItemProps) {
   return (
     <li className="flex items-center justify-between gap-3 rounded-xl border border-telemetry-border/30 bg-telemetry-card p-4">
       <div>
-        <p className="font-semibold text-sm text-telemetry-text-primary">{club.name}</p>
+        <div className="flex items-center gap-2">
+          <p className="font-semibold text-sm text-telemetry-text-primary">{club.name}</p>
+          <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-telemetry-elevated text-telemetry-text-muted">
+            {club.kind === 'COACH' ? 'Treinador' : 'Clube'}
+          </span>
+        </div>
         {(club.city || club.state) && (
           <p className="text-xs text-telemetry-text-muted">{[club.city, club.state].filter(Boolean).join(' - ')}</p>
         )}
@@ -31,10 +37,10 @@ export function ClubRequestItem({ club, submitting, onRequest }: ClubRequestItem
         <button
           type="button"
           disabled={submitting}
-          onClick={() => onRequest(club.id)}
+          onClick={() => onRequest(club.id, club.kind)}
           className="px-3 py-1.5 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 text-white text-xs font-semibold disabled:opacity-50"
         >
-          {submitting ? 'Enviando...' : 'Solicitar inclusão'}
+          {submitting ? 'Enviando...' : 'Solicitar vínculo'}
         </button>
       )}
     </li>

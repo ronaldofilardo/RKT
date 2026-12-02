@@ -10,6 +10,9 @@ jest.mock('@/lib/prisma', () => ({
       findFirst: jest.fn(),
       update: jest.fn(),
     },
+    consentRecord: {
+      findFirst: jest.fn(),
+    },
     auditLog: {
       create: jest.fn(),
     },
@@ -64,7 +67,8 @@ describe('GET /api/gestor/requests & PUT /api/gestor/requests/[id]', () => {
   });
 
   it('PUT aceita solicitação promovendo para ACTIVE', async () => {
-    (prisma.playerCT.findFirst as jest.Mock).mockResolvedValue({ id: 'pct-1', playerId: 'p-1' });
+    (prisma.playerCT.findFirst as jest.Mock).mockResolvedValue({ id: 'pct-1', playerId: 'p-1', player: { birthDate: new Date('2012-05-10T00:00:00Z') } });
+    (prisma.consentRecord.findFirst as jest.Mock).mockResolvedValue({ id: 'cr-1' });
     (prisma.playerCT.update as jest.Mock).mockResolvedValue({ id: 'pct-1', status: 'ACTIVE' });
 
     const req = new NextRequest('http://localhost:3000/api/gestor/requests/pct-1', {
@@ -79,5 +83,19 @@ describe('GET /api/gestor/requests & PUT /api/gestor/requests/[id]', () => {
     expect(prisma.playerCT.update).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: 'pct-1' }, data: expect.objectContaining({ status: 'ACTIVE' }) }),
     );
+  });
+
+  it('PUT bloqueia aceite de menor sem consentimento DATA ativo (403)', async () => {
+    (prisma.playerCT.findFirst as jest.Mock).mockResolvedValue({ id: 'pct-1', playerId: 'p-1', player: { birthDate: new Date('2012-05-10T00:00:00Z') } });
+    (prisma.consentRecord.findFirst as jest.Mock).mockResolvedValue(null);
+
+    const req = new NextRequest('http://localhost:3000/api/gestor/requests/pct-1', {
+      method: 'PUT',
+      body: JSON.stringify({ decision: 'ACCEPT' }),
+    });
+
+    const res = await PUT(req, { params: Promise.resolve({ id: 'pct-1' }) });
+    expect(res.status).toBe(403);
+    expect(prisma.playerCT.update).not.toHaveBeenCalled();
   });
 });

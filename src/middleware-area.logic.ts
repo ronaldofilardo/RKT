@@ -30,8 +30,17 @@ export function resolveUserActiveArea(decoded: DecodedJwt): AreaCode {
   return 'ATLETA';
 }
 
+const NATIVE_PREFIXED_SUBROUTES: Partial<Record<AreaCode, readonly string[]>> = {
+  ATLETA: ['/atleta/clubes'],
+  TREINADOR_AVULSO: ['/treinador/solicitacoes'],
+};
+
 export function mapPrefixedToInternalRoute(pathname: string, areaCode: AreaCode): string | null {
   const prefix = prefixForArea(areaCode);
+  const nativeRoutes = NATIVE_PREFIXED_SUBROUTES[areaCode] ?? [];
+  if (nativeRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
+    return pathname;
+  }
   if (pathname === prefix) {
     if (areaCode === 'GESTOR') return '/gestor';
     if (areaCode === 'ADMIN' || areaCode === 'SUPORTE' || areaCode === 'RESPONSAVEL') return pathname;

@@ -302,6 +302,15 @@ describe('middleware', () => {
         expect(res.headers.get('location')).toBeNull();
         expect(res.cookies.get('rkt_access_token')?.value).toBe('');
       });
+
+      it('deve permitir /trocar-senha?token=... sem sessão e redirecionar /trocar-senha sem token', async () => {
+        const { middleware } = await import('@/middleware');
+        const withToken = await middleware(makeRequest({ pathname: '/trocar-senha', search: '?token=abc' }));
+        expect(withToken.headers.get('location')).toBeNull();
+
+        const withoutToken = await middleware(makeRequest({ pathname: '/trocar-senha' }));
+        expect(withoutToken.headers.get('location')).toContain('/login');
+      });
     });
   });
 });

@@ -48,7 +48,9 @@ export async function middleware(request: NextRequest) {
   const csrfViolation = enforceOriginCheck(request);
   if (csrfViolation) return csrfViolation;
 
-  const isPublic = PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  const isPublic =
+    PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
+    || (pathname === '/trocar-senha' && request.nextUrl.searchParams.has('token'));
   if (isPublic) {
     if (pathname === '/login') {
       return handleAuthenticated(request, requestHeaders);
