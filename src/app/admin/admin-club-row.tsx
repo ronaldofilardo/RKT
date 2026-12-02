@@ -1,6 +1,7 @@
 'use client';
 
 import type { AdminClub } from '@/services/adminClient';
+import { AdminClubBillingBadge } from './admin-club-billing-badge';
 
 interface AdminClubRowProps {
   club: AdminClub;
@@ -27,6 +28,9 @@ export function AdminClubRow({ club, toggling, onToggleBillingExempt }: AdminClu
       <td className="px-4 sm:px-6 py-3 text-telemetry-text-muted">{club.email || club.phone || '-'}</td>
       <td className="px-4 sm:px-6 py-3">
         <span className={`px-2 py-0.5 rounded text-xs font-semibold ${statusBadge.className}`}>{statusBadge.label}</span>
+      </td>
+      <td className="px-4 sm:px-6 py-3">
+        <AdminClubBillingBadge billingState={club.billingState} />
       </td>
       <td className="px-4 sm:px-6 py-3">
         <span

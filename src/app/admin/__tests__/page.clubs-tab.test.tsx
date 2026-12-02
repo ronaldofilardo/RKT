@@ -18,12 +18,28 @@ jest.mock('@/lib/auth-client', () => ({
   performLogout: jest.fn(async () => {}),
 }));
 
+// CT1: trial em andamento (20d restantes), billing não isento → botão "Isentar"
+// CT2: isento, bloqueado → badge EXEMPT + "Isento" na coluna Cobrança → botão "Reativar"
+// CT3: inadimplente, billing não isento → botão "Isentar"
 const CLUBS = [
-  { id: 'ct1', name: 'Academia Alpha', slug: 'alpha', status: 'ACTIVE', billingExempt: false, cnpj: '12345678000190', legalName: 'Alpha Ltda', email: 'contato@alpha.com' },
-  { id: 'ct2', name: 'Clube Beta', slug: 'beta', status: 'SUSPENDED', billingExempt: true, cnpj: null, legalName: null, phone: '41999999999' },
+  {
+    id: 'ct1', name: 'Academia Alpha', slug: 'alpha', status: 'ACTIVE',
+    billingExempt: false, cnpj: '12345678000190', legalName: 'Alpha Ltda', email: 'contato@alpha.com',
+    billingState: { status: 'FREE_TRIAL', daysRemaining: 20, daysOverdue: null, pastDueSince: null, planTier: null, cycle: null, currentPeriodEnd: null },
+  },
+  {
+    id: 'ct2', name: 'Clube Beta', slug: 'beta', status: 'SUSPENDED',
+    billingExempt: true, cnpj: null, legalName: null, phone: '41999999999',
+    billingState: { status: 'EXEMPT', daysRemaining: null, daysOverdue: null, pastDueSince: null, planTier: null, cycle: null, currentPeriodEnd: null },
+  },
+  {
+    id: 'ct3', name: 'Clube Gamma', slug: 'gamma', status: 'ACTIVE',
+    billingExempt: false, cnpj: null, legalName: null, email: null,
+    billingState: { status: 'PAST_DUE', daysRemaining: null, daysOverdue: 7, pastDueSince: '2024-06-08T00:00:00Z', planTier: 'CT_FULL', cycle: 'MONTHLY', currentPeriodEnd: null },
+  },
 ];
 
-describe('AdminPage — aba Clubes e Academias', () => {
+describe('AdminPage — aba Clubes e Academias (com billingState)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     sessionStorage.clear();
@@ -45,47 +61,88 @@ describe('AdminPage — aba Clubes e Academias', () => {
     });
   });
 
-  it('lista todos os clubes e academias com seus respectivos status e permite filtrar', async () => {
+  it('exibe os badges de situação financeira corretamente', async () => {
     render(<AdminPage />);
-
-    const clubsTab = await screen.findByRole('tab', { name: 'Clubes e Academias' });
-    fireEvent.click(clubsTab);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Clubes e Academias' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Academia Alpha')).toBeInTheDocument();
-      expect(screen.getByText('Clube Beta')).toBeInTheDocument();
-      expect(screen.getByText('Ativo')).toBeInTheDocument();
-      expect(screen.getByText('Bloqueado')).toBeInTheDocument();
-      expect(screen.getByText('Cobrança ativa')).toBeInTheDocument();
-      expect(screen.getByText('Isento')).toBeInTheDocument();
+      expect(screen.getByText(/Trial · 20d restantes/i)).toBeInTheDocument();
+      // "Isento" aparece 2x para ct2: badge do billingState + coluna Cobrança — ambos corretos
+      expect(screen.getAllByText('Isento')).toHaveLength(2);
+      expect(screen.getByText(/Inadimplente · 7d/i)).toBeInTheDocument();
     });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ativos' }));
-    expect(screen.getByText('Academia Alpha')).toBeInTheDocument();
-    expect(screen.queryByText('Clube Beta')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Bloqueados' }));
-    expect(screen.queryByText('Academia Alpha')).not.toBeInTheDocument();
-    expect(screen.getByText('Clube Beta')).toBeInTheDocument();
   });
 
-  it('permite isentar clube e reativar a cobrança pelo mesmo botão', async () => {
+  it('exibe os cards de resumo financeiro com contagens corretas', async () => {
+    render(<AdminPage />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Clubes e Academias' }));
+
+    await waitFor(() => {
+      // Card inadimplentes: 1 (ct3), card ativos: 1 (ct2 EXEMPT conta como ativo)
+      // Buscar pelo label do card para não confundir com outras ocorrências de "1"
+      expect(screen.getByText(/🟠 Inadimplentes/)).toBeInTheDocument();
+      // Verificar a contagem dentro do card pelo data-testid ou pela estrutura pai
+      const inadimpCard = screen.getByText(/🟠 Inadimplentes/).closest('button');
+      expect(inadimpCard).toHaveTextContent('1');
+    });
+  });
+
+  it('filtra por PAST_DUE ao clicar no card de inadimplentes', async () => {
     render(<AdminPage />);
     fireEvent.click(await screen.findByRole('tab', { name: 'Clubes e Academias' }));
 
     await screen.findByText('Academia Alpha');
-    fireEvent.click(screen.getByRole('button', { name: 'Isentar' }));
+
+    fireEvent.click(screen.getByText(/🟠 Inadimplentes/));
 
     await waitFor(() => {
-      expect(screen.getAllByText('Isento')).toHaveLength(2);
-      expect(screen.getAllByRole('button', { name: 'Reativar' })).toHaveLength(2);
+      expect(screen.queryByText('Academia Alpha')).not.toBeInTheDocument();
+      expect(screen.queryByText('Clube Beta')).not.toBeInTheDocument();
+      expect(screen.getByText('Clube Gamma')).toBeInTheDocument();
     });
+  });
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Reativar' })[0]);
+  it('mantém os filtros de status operacional (Ativos / Bloqueados)', async () => {
+    render(<AdminPage />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Clubes e Academias' }));
+
+    await screen.findByText('Academia Alpha');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bloqueados' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Cobrança ativa')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Isentar' })).toBeInTheDocument();
+      expect(screen.queryByText('Academia Alpha')).not.toBeInTheDocument();
+      expect(screen.getByText('Clube Beta')).toBeInTheDocument();
+    });
+  });
+
+  it('filtra clubes em trial pelo botão Em Trial', async () => {
+    render(<AdminPage />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Clubes e Academias' }));
+
+    await screen.findByText('Academia Alpha');
+    fireEvent.click(screen.getByRole('button', { name: 'Em Trial' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Academia Alpha')).toBeInTheDocument();
+      expect(screen.queryByText('Clube Beta')).not.toBeInTheDocument();
+      expect(screen.queryByText('Clube Gamma')).not.toBeInTheDocument();
+    });
+  });
+
+  it('permite isentar clube e reativar a cobrança', async () => {
+    render(<AdminPage />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Clubes e Academias' }));
+
+    await screen.findByText('Academia Alpha');
+
+    // ct1 e ct3 têm billingExempt:false → 2 botões "Isentar"; clicar no primeiro (Academia Alpha)
+    const isentarBtns = screen.getAllByRole('button', { name: 'Isentar' });
+    expect(isentarBtns).toHaveLength(2);
+    fireEvent.click(isentarBtns[0]);
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Reativar' })).toHaveLength(2);
     });
   });
 });

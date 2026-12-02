@@ -1,4 +1,4 @@
-export type BillingStatus = 'FREE_TRIAL' | 'LAST_FREE' | 'EXPIRED' | 'ACTIVE' | 'EXEMPT';
+export type BillingStatus = 'FREE_TRIAL' | 'LAST_FREE' | 'EXPIRED' | 'ACTIVE' | 'PAST_DUE' | 'EXEMPT';
 
 export type BillingTarget = 'ATLETA_INDEPENDENTE' | 'TREINADOR_PARTICULAR' | 'GESTOR_CT';
 

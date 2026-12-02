@@ -72,3 +72,6 @@ export interface PendingRequestItem {
 
 export type GestorTab = 'coaches' | 'athletes' | 'affiliates' | 'matches' | 'club' | 'solicitacoes' | 'help';
 export type MemberType = 'TREINADOR' | 'ATLETA';
+
+/** Sub-abas da aba Clube no painel do Gestor. */
+export type ClubSubTab = 'dados' | 'financeiro' | 'autorizacoes';

@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import type { AdminClub } from '@/services/adminClient';
 import { AdminClubRow } from './admin-club-row';
+import { AdminClubsSummary } from './admin-clubs-summary';
+import { applyClubFilter, CLUB_STATUS_FILTERS, type ActiveClubFilter, type ClubBillingFilter } from './admin-clubs-filters';
 
-type ClubStatusFilter = 'ALL' | 'ACTIVE' | 'SUSPENDED';
+export type { ClubBillingFilter };
 
 interface AdminClubsTableProps {
   clubs: AdminClub[];
@@ -14,28 +16,26 @@ interface AdminClubsTableProps {
   onToggleBillingExempt: (club: AdminClub) => void;
 }
 
-const STATUS_FILTERS: Array<{ key: ClubStatusFilter; label: string }> = [
-  { key: 'ALL', label: 'Todos' },
-  { key: 'ACTIVE', label: 'Ativos' },
-  { key: 'SUSPENDED', label: 'Bloqueados' },
-];
-
-/** Lista todos os clubes e academias com seus respectivos status e controle de isenção. */
+/** Lista todos os clubes e academias com status, situação financeira e controle de isenção. */
 export function AdminClubsTable({
   clubs, loading, error, togglingClubId, onToggleBillingExempt,
 }: AdminClubsTableProps) {
-  const [filter, setFilter] = useState<ClubStatusFilter>('ALL');
-  const filtered = clubs.filter((c) => filter === 'ALL' || c.status === filter);
+  const [filter, setFilter] = useState<ActiveClubFilter>('ALL');
+  const filtered = applyClubFilter(clubs, filter);
+
+  const handleBillingFilterChange = (f: ClubBillingFilter) => {
+    setFilter((prev) => (prev === f ? 'ALL' : f));
+  };
 
   return (
     <div className="space-y-4 text-telemetry-text-primary">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-telemetry-text-primary">Clubes e Academias</h2>
-          <p className="text-sm text-telemetry-text-muted">Listagem geral de clubes e academias cadastrados e seus status.</p>
+          <p className="text-sm text-telemetry-text-muted">Listagem geral com status operacional e situação financeira.</p>
         </div>
-        <div className="flex gap-2">
-          {STATUS_FILTERS.map((s) => (
+        <div className="flex flex-wrap gap-2">
+          {CLUB_STATUS_FILTERS.map((s) => (
             <button
               key={s.key}
               type="button"
@@ -52,13 +52,17 @@ export function AdminClubsTable({
         </div>
       </div>
 
+      {!loading && clubs.length > 0 && (
+        <AdminClubsSummary clubs={clubs} activeFilter={filter} onFilterChange={handleBillingFilterChange} />
+      )}
+
       {error && (
         <div className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error rounded-lg text-sm">{error}</div>
       )}
 
       <div className="bg-telemetry-card rounded-lg shadow-sm border border-telemetry-border/20 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm text-telemetry-text-primary">
+          <table className="w-full min-w-[900px] text-sm text-telemetry-text-primary">
             <thead className="bg-telemetry-elevated/30 text-telemetry-text-muted border-b border-telemetry-border/20">
               <tr>
                 <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Clube / Academia</th>
@@ -66,24 +70,20 @@ export function AdminClubsTable({
                 <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Razão Social</th>
                 <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Contato</th>
                 <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Status</th>
+                <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Situação</th>
                 <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Cobrança</th>
                 <th className="text-right px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-telemetry-border/10">
               {loading && (
-                <tr><td colSpan={7} className="px-4 sm:px-6 py-8 text-center text-telemetry-text-muted">Carregando clubes e academias...</td></tr>
+                <tr><td colSpan={8} className="px-4 sm:px-6 py-8 text-center text-telemetry-text-muted">Carregando clubes e academias...</td></tr>
               )}
               {!loading && filtered.map((ct) => (
-                <AdminClubRow
-                  key={ct.id}
-                  club={ct}
-                  toggling={togglingClubId === ct.id}
-                  onToggleBillingExempt={onToggleBillingExempt}
-                />
+                <AdminClubRow key={ct.id} club={ct} toggling={togglingClubId === ct.id} onToggleBillingExempt={onToggleBillingExempt} />
               ))}
               {!loading && filtered.length === 0 && (
-                <tr><td colSpan={7} className="px-4 sm:px-6 py-8 text-center text-telemetry-text-muted">Nenhum clube ou academia encontrado.</td></tr>
+                <tr><td colSpan={8} className="px-4 sm:px-6 py-8 text-center text-telemetry-text-muted">Nenhum clube ou academia encontrado.</td></tr>
               )}
             </tbody>
           </table>
