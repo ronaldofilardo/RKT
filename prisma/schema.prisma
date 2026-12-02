@@ -55,6 +55,7 @@ model User {
   matchDesignations      MatchAssignedCoach[]
   notifications          Notification[]
   subscriptions          Subscription[]
+  legalAcceptances       LegalAcceptance[]
 
   @@map("users")
 }
@@ -970,10 +971,30 @@ model Plan {
   extraCoachPrice       Decimal?           @db.Decimal(10, 2) @map("extra_coach_price")
   tooltip               String             @default("")
   features              Json               @default("[]")
+  poolMinGames          Int                @default(10) @map("pool_min_games")
+  poolMinAthletes       Int                @default(10) @map("pool_min_athletes")
   isActive              Boolean            @default(true) @map("is_active")
   createdAt             DateTime           @default(now()) @map("created_at")
   updatedAt             DateTime           @updatedAt @map("updated_at")
 
   @@map("plans")
+}
+
+model LegalAcceptance {
+  id              String   @id @default(cuid())
+  userId          String   @map("user_id")
+  ctId            String?  @map("ct_id")
+  documentKey     String   @map("document_key")
+  documentVersion String   @map("document_version")
+  acceptedAt      DateTime @default(now()) @map("accepted_at")
+  ipAddress       String?  @map("ip_address")
+  userAgent       String?  @map("user_agent")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, documentKey])
+  @@index([userId])
+  @@index([ctId])
+  @@map("legal_acceptances")
 }
 

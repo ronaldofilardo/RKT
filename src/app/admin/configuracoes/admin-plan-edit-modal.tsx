@@ -67,6 +67,16 @@ export function AdminPlanEditModal({ open, plan, onClose, onSaved }: AdminPlanEd
             <label htmlFor="admin-plan-tooltip" className="text-telemetry-text-muted block mb-1">Descrição / Tooltip</label>
             <input id="admin-plan-tooltip" value={form.tooltip} onChange={(e) => form.setTooltip(e.target.value)} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary" />
           </div>
+          <div className="grid grid-cols-2 gap-3 pt-1 border-t border-telemetry-border/10">
+            <div>
+              <label htmlFor="admin-plan-pool-games" className="text-telemetry-text-muted block mb-1">Pool: Mín. Jogos</label>
+              <input id="admin-plan-pool-games" type="number" min={1} value={form.poolMinGames} onChange={(e) => form.setPoolMinGames(e.target.value)} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary" />
+            </div>
+            <div>
+              <label htmlFor="admin-plan-pool-athletes" className="text-telemetry-text-muted block mb-1">Pool: Mín. Atletas</label>
+              <input id="admin-plan-pool-athletes" type="number" min={1} value={form.poolMinAthletes} onChange={(e) => form.setPoolMinAthletes(e.target.value)} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2.5 py-1.5 text-telemetry-text-primary" />
+            </div>
+          </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-telemetry-border/10">
             <button type="button" onClick={onClose} className="px-3 py-1.5 rounded text-telemetry-text-muted hover:text-white">Cancelar</button>
             <button type="submit" disabled={form.saving} className="px-4 py-1.5 rounded font-semibold bg-telemetry-blue hover:bg-telemetry-blue-light text-white">

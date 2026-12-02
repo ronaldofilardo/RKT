@@ -14,6 +14,8 @@ export const UpsertPlanSchema = z.object({
   extraCoachPrice: z.number().nullable().optional(),
   tooltip: z.string().default(''),
   features: z.array(z.object({ title: z.string(), included: z.boolean() })).default([]),
+  poolMinGames: z.number().int().min(1).default(10),
+  poolMinAthletes: z.number().int().min(1).default(10),
   isActive: z.boolean().default(true),
 });
 

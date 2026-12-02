@@ -19,6 +19,7 @@ import { requestAnnotateMatch } from './gestor-match-actions.logic';
 import { countDistinctClubMatches } from './group-club-matches.logic';
 import { useGestorDashboardData } from './use-gestor-dashboard-data';
 import { GestorDashboardModals } from './gestor-dashboard-modals';
+import { ClubA1ContractAcceptance } from './club-a1-contract-acceptance';
 import { useToast } from '@/components/Toast';
 
 interface GestorDashboardProps {
@@ -56,6 +57,7 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
     <div className="min-h-screen bg-telemetry-base">
       <DashboardChrome title="Painel do Gestor" showMenu={false} />
       <BillingOverlayOrchestrator billing={me.billing ?? null} />
+      <ClubA1ContractAcceptance ctId={gestorCtId} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <DashboardHeader me={me} />
         <TabNav tab={tab} onTabChange={setTab} coachesCount={coaches.length} athletesCount={athletes.length} affiliatesCount={affiliates.length} matchesCount={countDistinctClubMatches(matches) + externalMatches.length} solicitacoesCount={requests.length} />

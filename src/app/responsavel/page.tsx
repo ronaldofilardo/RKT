@@ -11,6 +11,7 @@ import { GuardianTabPartidas } from './guardian-tab-partidas';
 import { GuardianTabAvisos } from './guardian-tab-avisos';
 import { GuardianTabAcessos } from './guardian-tab-acessos';
 import { GuardianTabAjuda } from './guardian-tab-ajuda';
+import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
 
 export default function ResponsavelPage() {
   const [tab, setTab] = useState<GuardianTab>('autorizacoes');
@@ -21,6 +22,7 @@ export default function ResponsavelPage() {
 
   return (
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+      <ResponsavelB3Acceptance />
       <GuardianTopBar canOperate={canOperate} />
 
       <main className="max-w-4xl mx-auto p-4 sm:p-8 space-y-6">

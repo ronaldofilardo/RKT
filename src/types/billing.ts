@@ -31,6 +31,8 @@ export interface PlanDefinition {
   features: PlanFeature[];
   extraAthletePrice?: number;
   extraCoachPrice?: number;
+  poolMinGames?: number;
+  poolMinAthletes?: number;
   isActive?: boolean;
 }
 

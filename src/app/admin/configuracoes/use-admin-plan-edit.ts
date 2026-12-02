@@ -14,6 +14,8 @@ export function useAdminPlanEdit(plan: PlanDefinition | null, onSaved: () => voi
   const [quotaCoaches, setQuotaCoaches] = useState(plan?.quotaCoaches?.toString() ?? '');
   const [extraAthletePrice, setExtraAthletePrice] = useState(plan?.extraAthletePrice?.toString() ?? '');
   const [tooltip, setTooltip] = useState(plan?.tooltip ?? '');
+  const [poolMinGames, setPoolMinGames] = useState((plan?.poolMinGames ?? 10).toString());
+  const [poolMinAthletes, setPoolMinAthletes] = useState((plan?.poolMinAthletes ?? 10).toString());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,6 +34,8 @@ export function useAdminPlanEdit(plan: PlanDefinition | null, onSaved: () => voi
         quotaCoaches: quotaCoaches ? parseInt(quotaCoaches, 10) : null,
         extraAthletePrice: extraAthletePrice ? parseFloat(extraAthletePrice) : null,
         tooltip: tooltip.trim(),
+        poolMinGames: Math.max(1, parseInt(poolMinGames, 10) || 10),
+        poolMinAthletes: Math.max(1, parseInt(poolMinAthletes, 10) || 10),
         features: plan?.features ?? [{ title: 'Anotação de partidas', included: true }],
       };
       const res = await fetch('/api/admin/plans', {
@@ -54,6 +58,7 @@ export function useAdminPlanEdit(plan: PlanDefinition | null, onSaved: () => voi
     monthlyPrice, setMonthlyPrice, yearlyPrice, setYearlyPrice,
     quotaAthletes, setQuotaAthletes, quotaCoaches, setQuotaCoaches,
     extraAthletePrice, setExtraAthletePrice, tooltip, setTooltip,
+    poolMinGames, setPoolMinGames, poolMinAthletes, setPoolMinAthletes,
     saving, error, handleSubmit,
   };
 }

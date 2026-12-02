@@ -4,13 +4,11 @@ jest.mock('../../_logic', () => ({
 }));
 
 jest.mock('@/lib/access-handler', () => ({
-  withAccessHandler: jest.fn((_req: any, _perm: string, _ctx: any, handler: () => Promise<Response>) => handler()),
+  withAccessHandler: jest.fn((_req: unknown, _perm: string, _ctx: unknown, handler: () => Promise<Response>) => handler()),
 }));
 
 jest.mock('@/lib/prisma', () => ({
-  prisma: {
-    guardianRequest: { findMany: jest.fn() },
-  },
+  prisma: { guardianLink: { findMany: jest.fn() } },
 }));
 
 jest.mock('@/lib/logger', () => ({ logger: { error: jest.fn() } }));
@@ -24,22 +22,28 @@ function makeReq() {
   return new NextRequest('http://localhost/api/gestor/autorizacoes');
 }
 
-const SAMPLE_REQUESTS = [
+const SAMPLE_LINKS = [
   {
-    id: 'req-1',
+    id: 'link-1',
     relation: 'PAI',
-    requestedAt: new Date('2024-05-10T10:00:00Z'),
-    consents: { DATA: true, BROADCAST: true, STATS: false },
-    guardianName: 'João Silva',
-    player: { name: 'Pedro Silva' },
+    confirmedAt: new Date('2024-05-10T10:00:00Z'),
+    createdAt: new Date('2024-05-09T10:00:00Z'),
+    guardian: { name: 'João Silva' },
+    player: {
+      name: 'Pedro Silva',
+      consentRecords: [{ purpose: 'DATA' }, { purpose: 'BROADCAST' }],
+    },
   },
   {
-    id: 'req-2',
+    id: 'link-2',
     relation: 'MAE',
-    requestedAt: new Date('2024-04-01T08:00:00Z'),
-    consents: { DATA: true, BROADCAST: true, STATS: true },
-    guardianName: 'Maria Souza',
-    player: { name: 'Ana Souza' },
+    confirmedAt: null,
+    createdAt: new Date('2024-04-01T08:00:00Z'),
+    guardian: { name: 'Maria Souza' },
+    player: {
+      name: 'Ana Souza',
+      consentRecords: [{ purpose: 'DATA' }, { purpose: 'BROADCAST' }, { purpose: 'STATS' }],
+    },
   },
 ];
 
@@ -55,8 +59,8 @@ describe('GET /api/gestor/autorizacoes', () => {
     expect(res.status).toBe(403);
   });
 
-  it('retorna lista mapeada com playerName e guardianName', async () => {
-    (prisma.guardianRequest.findMany as jest.Mock).mockResolvedValue(SAMPLE_REQUESTS);
+  it('retorna lista mapeada com playerName, guardianName e consents', async () => {
+    (prisma.guardianLink.findMany as jest.Mock).mockResolvedValue(SAMPLE_LINKS);
 
     const res = await GET(makeReq());
     expect(res.status).toBe(200);
@@ -73,19 +77,16 @@ describe('GET /api/gestor/autorizacoes', () => {
   });
 
   it('retorna lista vazia quando não há autorizações', async () => {
-    (prisma.guardianRequest.findMany as jest.Mock).mockResolvedValue([]);
-
+    (prisma.guardianLink.findMany as jest.Mock).mockResolvedValue([]);
     const res = await GET(makeReq());
     const body = await res.json();
     expect(body.items).toHaveLength(0);
   });
 
   it('passa o ctId correto na query do Prisma', async () => {
-    (prisma.guardianRequest.findMany as jest.Mock).mockResolvedValue([]);
-
+    (prisma.guardianLink.findMany as jest.Mock).mockResolvedValue([]);
     await GET(makeReq());
-
-    const callArgs = (prisma.guardianRequest.findMany as jest.Mock).mock.calls[0][0];
-    expect(callArgs.where.player.memberships.some).toMatchObject({ ctId: 'ct-123', status: 'ACTIVE' });
+    const callArgs = (prisma.guardianLink.findMany as jest.Mock).mock.calls[0][0];
+    expect(callArgs.where.player.playerCts.some).toMatchObject({ ctId: 'ct-123', status: 'ACTIVE' });
   });
 });

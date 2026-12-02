@@ -11,6 +11,7 @@ import { useDashboardSetSummary } from "./use-dashboard-set-summary";
 import { useDashboardShare } from "./hooks/use-dashboard-share";
 import { useDashboardAuthMe } from "./hooks/use-dashboard-auth-me";
 import { BillingOverlayOrchestrator } from "@/components/billing/billing-overlay-orchestrator";
+import { DashboardLegalGate } from "./components/DashboardLegalGate";
 
 export default function DashboardPage() {
   const model = useDashboardPageModel();
@@ -34,6 +35,7 @@ export default function DashboardPage() {
       />
 
       <BillingOverlayOrchestrator billing={auth.billing} />
+      <DashboardLegalGate activeArea={auth.activeArea} billingTarget={auth.billing?.target ?? null} />
 
       <main className="max-w-4xl mx-auto px-4 py-6">
         <DashboardViewRouter

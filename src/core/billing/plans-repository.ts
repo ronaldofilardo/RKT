@@ -15,6 +15,8 @@ export interface UpsertPlanInput {
   extraCoachPrice?: number | null;
   tooltip?: string;
   features?: Array<{ title: string; included: boolean }>;
+  poolMinGames?: number;
+  poolMinAthletes?: number;
   isActive?: boolean;
 }
 
@@ -32,6 +34,8 @@ export function mapDbPlanToDefinition(record: any): PlanDefinition {
     extraCoachPrice: record.extraCoachPrice ? Number(record.extraCoachPrice) : undefined,
     tooltip: record.tooltip || '',
     features: Array.isArray(record.features) ? record.features : [],
+    poolMinGames: record.poolMinGames ?? 10,
+    poolMinAthletes: record.poolMinAthletes ?? 10,
     isActive: record.isActive ?? true,
   };
 }
@@ -84,6 +88,8 @@ export async function savePlan(input: UpsertPlanInput): Promise<PlanDefinition> 
     extraCoachPrice: input.extraCoachPrice ?? null,
     tooltip: input.tooltip ?? '',
     features: input.features ?? [],
+    poolMinGames: input.poolMinGames ?? 10,
+    poolMinAthletes: input.poolMinAthletes ?? 10,
     isActive: input.isActive ?? true,
   };
 

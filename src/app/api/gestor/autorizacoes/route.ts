@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
@@ -8,44 +7,50 @@ import { getGestorCtId, denyGestor } from '../_logic';
 
 export const dynamic = 'force-dynamic';
 
-const ConsentsSchema = z
-  .object({ DATA: z.boolean(), BROADCAST: z.boolean(), STATS: z.boolean() })
-  .catch({ DATA: false, BROADCAST: false, STATS: false });
-
-/** Lista todos os aceites de responsáveis para atletas menores vinculados ao CT. */
+/** Lista os vínculos e aceites de responsáveis para atletas menores vinculados ao CT. */
 export async function GET(request: NextRequest) {
   const ctId = await getGestorCtId(request);
   if (!ctId) return denyGestor('Gestor não encontrado');
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async () => {
     try {
-      const requests = await prisma.guardianRequest.findMany({
+      const links = await prisma.guardianLink.findMany({
         where: {
-          player: {
-            memberships: {
-              some: { ctId, status: 'ACTIVE' },
-            },
-          },
+          status: 'ACTIVE',
+          revokedAt: null,
+          player: { playerCts: { some: { ctId, status: 'ACTIVE' } } },
         },
-        orderBy: { requestedAt: 'desc' },
+        orderBy: { createdAt: 'desc' },
         select: {
           id: true,
           relation: true,
-          requestedAt: true,
-          consents: true,
-          guardianName: true,
-          player: { select: { name: true } },
+          confirmedAt: true,
+          createdAt: true,
+          guardian: { select: { name: true } },
+          player: {
+            select: {
+              name: true,
+              consentRecords: { where: { revokedAt: null }, select: { purpose: true } },
+            },
+          },
         },
       });
 
-      const items = requests.map((r) => ({
-        id: r.id,
-        playerName: r.player.name,
-        guardianName: r.guardianName,
-        relation: r.relation,
-        requestedAt: r.requestedAt.toISOString(),
-        consents: ConsentsSchema.parse(r.consents),
-      }));
+      const items = links.map((link) => {
+        const purposes = new Set(link.player.consentRecords.map((c) => c.purpose));
+        return {
+          id: link.id,
+          playerName: link.player.name,
+          guardianName: link.guardian.name,
+          relation: link.relation ?? 'RESPONSAVEL',
+          requestedAt: (link.confirmedAt ?? link.createdAt).toISOString(),
+          consents: {
+            DATA: purposes.has('DATA'),
+            BROADCAST: purposes.has('BROADCAST'),
+            STATS: purposes.has('STATS'),
+          },
+        };
+      });
 
       return NextResponse.json({ items });
     } catch (error) {

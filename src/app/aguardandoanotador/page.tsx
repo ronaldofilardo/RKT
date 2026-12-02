@@ -7,6 +7,7 @@ import type { AppRouteInput } from '@/lib/app-router';
 import { matchesClient } from '@/services/matchesClient';
 import { logger } from '@/lib/logger';
 import { homeForProfileString } from '@/core/access/home';
+import { AnnotatorB4Acceptance } from './annotator-b4-acceptance';
 
 export default function AguardandoAnotadorPage() {
   const router = useRouter();
@@ -51,10 +52,16 @@ export default function AguardandoAnotadorPage() {
   }, [matchId, router]);
 
   if (!isClient) return null;
-  if (!matchId) return <DashboardPage />;
+  if (!matchId) return (
+    <>
+      <AnnotatorB4Acceptance />
+      <DashboardPage />
+    </>
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <AnnotatorB4Acceptance />
       <div className="text-center max-w-sm">
         <div className="animate-spin rounded-full h-14 w-14 border-4 border-sky-200 border-t-sky-600 mx-auto" />
         <p className="text-gray-700 mt-6 text-lg font-semibold">Aguardando o início da partida</p>
