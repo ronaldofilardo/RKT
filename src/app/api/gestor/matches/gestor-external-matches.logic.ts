@@ -1,24 +1,34 @@
 import { prisma } from '@/lib/prisma';
 import { resolveCreatorRoleLabel } from '@/app/gestor/gestor-match-display.logic';
 import { GESTOR_EXTERNAL_MATCH_SELECT } from './gestor-external-matches-select';
+import { buildPlayerSinceConditions, type PlayerSinceLink } from './gestor-matches-since.logic';
 
 export async function loadGestorExternalScheduledMatches(
   ctId: string,
   clubUserIds: string[],
-  clubPlayerIds: string[],
+  clubPlayers: Array<string | PlayerSinceLink>,
 ) {
-  if (clubPlayerIds.length === 0) return [];
+  if (clubPlayers.length === 0) return [];
+
+  const hasSinceLinks = clubPlayers.some((item) => typeof item !== 'string');
+  const links: PlayerSinceLink[] = clubPlayers.map((item) =>
+    typeof item === 'string' ? { playerId: item, since: new Date(0) } : item,
+  );
+  const clubPlayerIds = links.map((l) => l.playerId);
+  const orCond = hasSinceLinks
+    ? buildPlayerSinceConditions(links)
+    : [
+        { player1Id: { in: clubPlayerIds } },
+        { player2Id: { in: clubPlayerIds } },
+        { player1PartnerId: { in: clubPlayerIds } },
+        { player2PartnerId: { in: clubPlayerIds } },
+      ];
 
   const rows = await prisma.match.findMany({
     where: {
       deletedAt: null,
       sourceMatchId: null,
-      OR: [
-        { player1Id: { in: clubPlayerIds } },
-        { player2Id: { in: clubPlayerIds } },
-        { player1PartnerId: { in: clubPlayerIds } },
-        { player2PartnerId: { in: clubPlayerIds } },
-      ],
+      OR: orCond,
       AND: [
         { OR: [{ ctId: null }, { ctId: { not: ctId } }] },
         ...(clubUserIds.length > 0 ? [{ createdByUserId: { notIn: clubUserIds } }] : []),
