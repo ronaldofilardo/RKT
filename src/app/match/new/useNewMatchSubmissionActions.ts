@@ -6,9 +6,9 @@ import type { NewMatchState } from './useNewMatchState';
 import { buildMatchPayload } from './build-match-payload.logic';
 import { saveOfflineIfNeeded } from './offline-match.logic';
 import { submitOnlineMatch } from './online-match-submit.logic';
-import { isMatchScheduledForFuture, isMatchStartingInFuture } from './schedule-check.logic';
 import { getMissingFields } from './new-match-validate-fields.logic';
-import { createMatchIgnoringWarning, extractCreatedMatchId, notifyMatchCreated, notifyTemplateCreated, resolvePostMatchRedirect } from './new-match-ignore-warning.logic';
+import { createMatchIgnoringWarning, notifyTemplateCreated, resolvePostMatchRedirect } from './new-match-ignore-warning.logic';
+import { completeOnlineMatchCreation } from './post-match-navigation.logic';
 import { useAreaPath } from '@/hooks/use-area-path';
 
 export function useNewMatchSubmissionActions(
@@ -66,10 +66,16 @@ export function useNewMatchSubmissionActions(
         router.push(resolvePostMatchRedirect(toAreaPath, true) as any);
         return;
       }
-      const isFuture = isMatchStartingInFuture(state.date, state.time);
-      notifyMatchCreated(isMatchScheduledForFuture(state.date, state.time), toast);
-      const target = resolvePostMatchRedirect(toAreaPath, false, extractCreatedMatchId(result.data), isFuture);
-      router.push(target as any);
+      completeOnlineMatchCreation({
+        date: state.date,
+        time: state.time,
+        responseData: result.data,
+        setCreatedMatchId: state.setCreatedMatchId,
+        setShowServerModal: state.setShowServerModal,
+        toast,
+        push: (url) => router.push(url as any),
+        toAreaPath,
+      });
     } catch {
       state.setError('Erro ao criar partida');
       toast({ type: 'error', message: 'Erro ao criar partida' });

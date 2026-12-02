@@ -13,7 +13,8 @@ export function TimelineLegend({ player1Name, player2Name }: { player1Name: stri
       <p><strong>1º / 2º Saque</strong>: mostra ACE, OUT ou NET conforme o resultado de cada saque, além de efeito e direção. Apenas um dos saques é preenchido por ponto.</p>
       <p><strong>TIPO</strong>: <strong>Ace</strong> = Ace · <strong>DF</strong> = Dupla Falta · <strong>W</strong> = ponto vencedor direto (Winner) · <strong>ENF</strong> = Erro Não Forçado · <strong>EF</strong> = Erro Forçado</p>
       <p><strong>ERRO</strong> = tipo de erro na rede (Pass = Passada, DEV = Devolução). <strong>ONDE</strong> = onde errou (out, net).</p>
-      <p><strong>SITUAÇÃO</strong> (DEV, FQ, Rede, Pass, Sq) / <strong>GOLPE</strong> (FH, BH, VFH, VBH, Sm) / <strong>EFEITO</strong> (Top, Sl, Flat) / <strong>DIREÇÃO</strong> (X, Parl, Ce, In Out, In In, Ab, Fe) descrevem como o ponto terminou.</p>
+      <p><strong>SITUAÇÃO</strong> (DEV, FQ, Rede, Pass, Sq) / <strong>GOLPE</strong> (FH, BH, VFH, VBH, Sm) / <strong>EFEITO</strong> (Top, Sl, Flat) descrevem como o ponto terminou.</p>
+      <p><strong>DIREÇÃO</strong>: <strong>X</strong> = Cruzada · <strong>Parl</strong> = Paralela · <strong>Ce</strong> = Centro · <strong>In Out</strong> = Inside out (golpe fugindo da esquerda/BH ou direita/FH, ex.: FH invertido na cruzada) · <strong>In In</strong> = Inside in (batida fugindo da direita/FH ou esquerda/BH na paralela) · <strong>Ab</strong> = Aberto · <strong>Fe</strong> = Fechado.</p>
       <p><strong>ESPECIAL</strong> = golpe especial (Lob, Drop, SV, bate-pronto).</p>
       <p><strong>RALLY</strong> = faixa de bolas trocadas conforme duração marcada (1-4, 5-8, +9).</p>
     </div>

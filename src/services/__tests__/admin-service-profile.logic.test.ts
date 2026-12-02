@@ -62,7 +62,7 @@ describe('admin-service-profile.logic', () => {
     expect(deriveUserClub(suporte)).toBe('-');
   });
 
-  it('identifica Atleta vinculado a clube', () => {
+  it('identifica atleta vinculado como vinculado', () => {
     const atletaClube = {
       id: '4',
       name: 'Peterson',
@@ -81,7 +81,7 @@ describe('admin-service-profile.logic', () => {
         ],
       },
     };
-    expect(deriveUserProfile(atletaClube)).toBe('Atleta vinculado a clube');
+    expect(deriveUserProfile(atletaClube)).toBe('vinculado');
     expect(deriveUserClub(atletaClube)).toBe('TENNIS');
   });
 
@@ -149,7 +149,7 @@ describe('admin-service-profile.logic', () => {
       email: 'roeoe@rkt.com',
       cpf: '12345679801',
       role: 'ANNOTATOR',
-      profile: 'Atleta vinculado a clube',
+      profile: 'vinculado',
       club: 'TENNIS',
       isActive: true,
       createdAt: '2026-10-27T10:00:00.000Z',

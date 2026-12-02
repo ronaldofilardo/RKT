@@ -3,7 +3,7 @@ export const PROFILE_OPTIONS = [
   { value: 'SUPORTE', label: 'Suporte' },
   { value: 'GESTOR', label: 'Responsável/gestor de clube' },
   { value: 'TREINADOR', label: 'Treinador' },
-  { value: 'ATLETA_CLUBE', label: 'Atleta vinculado a clube' },
+  { value: 'ATLETA_CLUBE', label: 'vinculado' },
   { value: 'ATLETA_AVULSO', label: 'Atleta avulso' },
   { value: 'ANNOTATOR', label: 'Anotador' },
 ];
@@ -14,7 +14,7 @@ export function getProfileBadgeClass(profile?: string, role?: string): string {
   if (p.includes('SUPORTE')) return 'bg-telemetry-blue/20 text-telemetry-blue border border-telemetry-blue/40';
   if (p.includes('GESTOR')) return 'bg-telemetry-orange/20 text-telemetry-orange border border-telemetry-orange/40';
   if (p.includes('TREINADOR')) return 'bg-telemetry-volt/20 text-telemetry-volt border border-telemetry-volt/40';
-  if (p.includes('ATLETA')) return 'bg-telemetry-elevated text-telemetry-text-primary border border-telemetry-border/40';
+  if (p.includes('ATLETA') || p.includes('VINCULADO')) return 'bg-telemetry-elevated text-telemetry-text-primary border border-telemetry-border/40';
   return 'bg-telemetry-card text-telemetry-text-muted border border-telemetry-border/20';
 }
 

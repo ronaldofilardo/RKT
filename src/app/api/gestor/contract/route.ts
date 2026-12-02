@@ -14,26 +14,47 @@ export async function GET(request: NextRequest) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async () => {
     try {
-      const ct = await prisma.trainingCenter.findUnique({
-        where: { id: ctId },
-        select: {
-          name: true,
-          legalName: true,
-          cnpj: true,
-          email: true,
-          phone: true,
-          address: true,
-          legalRepName: true,
-          legalRepCpf: true,
-        },
-      });
+      const [ct, acceptance] = await Promise.all([
+        prisma.trainingCenter.findUnique({
+          where: { id: ctId },
+          select: {
+            name: true,
+            legalName: true,
+            cnpj: true,
+            email: true,
+            phone: true,
+            address: true,
+          },
+        }),
+        prisma.legalAcceptance.findFirst({
+          where: { ctId, documentKey: 'A1_CLUBE_v1' },
+          orderBy: { acceptedAt: 'desc' },
+          select: {
+            acceptedAt: true,
+            documentVersion: true,
+            legalRepName: true,
+            legalRepCpf: true,
+            user: { select: { name: true, email: true, cpf: true } },
+          },
+        }),
+      ]);
 
       if (!ct) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
 
-      const html = buildContractHtml({
-        ...ct,
-        address: (ct.address as ClubAddress | null) ?? null,
-      });
+      const html = buildContractHtml(
+        { ...ct, address: (ct.address as ClubAddress | null) ?? null },
+        acceptance
+          ? {
+              acceptedAt: acceptance.acceptedAt,
+              documentVersion: acceptance.documentVersion,
+              legalRepName: acceptance.legalRepName,
+              legalRepCpf: acceptance.legalRepCpf,
+              userName: acceptance.user.name,
+              userEmail: acceptance.user.email,
+              userCpf: acceptance.user.cpf,
+            }
+          : null,
+      );
 
       return new NextResponse(html, {
         status: 200,

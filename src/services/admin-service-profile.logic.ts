@@ -35,7 +35,7 @@ export function deriveUserProfile(user: UserAccessData): string {
 
   if (user.athleteProfile) {
     const activeCts = (user.athleteProfile.playerCts || []).filter((pc) => pc.status === 'ACTIVE');
-    return activeCts.length > 0 || user.athleteProfile.club ? 'Atleta vinculado a clube' : 'Atleta avulso';
+    return activeCts.length > 0 || user.athleteProfile.club ? 'vinculado' : 'Atleta avulso';
   }
   return 'Anotador';
 }

@@ -100,7 +100,7 @@ describe('useNewMatchSubmissionActions - Partidas Agendadas vs Imediatas', () =>
     expect(mockRouter.push).toHaveBeenCalledWith('/match/match-scheduled-1');
   });
 
-  it('quando a partida for imediata (mesmo horário atual ou sem horário), NÃO abre o modal de escolha do sacador e vai para o placar', async () => {
+  it('quando a partida for imediata (horário atual), abre o modal de escolha do sacador para iniciar', async () => {
     const now = new Date();
     const yyyy = now.getFullYear();
     const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -120,16 +120,19 @@ describe('useNewMatchSubmissionActions - Partidas Agendadas vs Imediatas', () =>
       await result.current.submitNewMatchForm(fakeEvent);
     });
 
-    expect(mockState.setShowServerModal).not.toHaveBeenCalled();
+    expect(mockState.setCreatedMatchId).toHaveBeenCalledWith('match-scheduled-1');
+    expect(mockState.setShowServerModal).toHaveBeenCalledWith(true);
     expect(mockToast).toHaveBeenCalledWith({
       type: 'success',
       message: 'Partida criada com sucesso!',
     });
-    expect(mockRouter.push).toHaveBeenCalledWith('/match/match-scheduled-1/scoring');
+    expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
-  it('quando o campo horário não for preenchido, validação não bloqueia e partida é criada com sucesso', async () => {
-    mockState.date = '2026-10-15';
+  it('quando data for hoje sem horário (inclusive para GESTOR), abre o modal de sacador sem redirecionar', async () => {
+    sessionStorage.setItem('user_role', 'GESTOR');
+    const now = new Date();
+    mockState.date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     mockState.time = '';
 
     const { result } = renderHook(() =>
@@ -143,7 +146,9 @@ describe('useNewMatchSubmissionActions - Partidas Agendadas vs Imediatas', () =>
       await result.current.submitNewMatchForm(fakeEvent);
     });
 
-    expect(mockState.setShowServerModal).not.toHaveBeenCalled();
-    expect(mockRouter.push).toHaveBeenCalledWith('/match/match-scheduled-1/scoring');
+    sessionStorage.removeItem('user_role');
+    expect(mockState.setCreatedMatchId).toHaveBeenCalledWith('match-scheduled-1');
+    expect(mockState.setShowServerModal).toHaveBeenCalledWith(true);
+    expect(mockRouter.push).not.toHaveBeenCalled();
   });
 });
