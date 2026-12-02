@@ -75,4 +75,21 @@ export async function recordScoreEditSegment(
       newScoreState: enrichedNewScoreState as Prisma.InputJsonValue,
     },
   });
+
+  // AuditLog: edição manual de placar
+  if (options?.editedByUserId) {
+    try {
+      await tx.auditLog.create({
+        data: {
+          actorUserId: options.editedByUserId,
+          action: 'MATCH_SCORE_EDIT',
+          resourceType: 'Match',
+          resourceId: matchId,
+          meta: { note: options?.note ?? null, sequenceAtEdit: maxSeq },
+        },
+      });
+    } catch {
+      // Falha silenciosa de auditoria não deve bloquear a edição
+    }
+  }
 }

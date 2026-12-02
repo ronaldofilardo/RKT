@@ -1,11 +1,17 @@
 import { SignJWT, jwtVerify } from 'jose';
 
 /**
- * JWT_SECRET compartilhado — fallback ao "test-secret" quando `.env.test`
- * não fornecer (compat com suites pré-existentes).
+ * JWT_SECRET obrigatório — deve ser definido via variável de ambiente.
+ * Em testes, configurar via `.env.test` ou falha no setup.
  */
 const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'test-secret',
+  (() => {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error('JWT_SECRET não definido no ambiente. Configure .env.test para testes.');
+    }
+    return secret;
+  })(),
 );
 
 /**

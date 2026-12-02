@@ -11,7 +11,6 @@ const PUBLIC_ROUTES = [
   '/api/auth/forgot',
   '/api/auth/reset-password',
   '/api/guardians/invites',
-  '/api/spectate',
   '/api/webhooks',
   '/login',
   '/matches/locate',
@@ -65,6 +64,8 @@ export const config = {
   matcher: [
     '/',
     '/login',
+    '/forgot',
+    '/signup',
     '/api/:path*',
     '/dashboard/:path*',
     '/painel/:path*',

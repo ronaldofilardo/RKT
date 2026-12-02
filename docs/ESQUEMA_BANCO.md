@@ -270,3 +270,23 @@ Regras de leitura por tabela aplicadas via `withRLSHandler` / `withRLSFilter` (R
 | **ADMIN** | Todas as tabelas (irrestrito) |
 | **Suporte** | Contas e dados de sua jurisdição; auditoria |
 | **Público autenticado** | Templates de match públicos (`isPublicTemplate`), players com `poolVisible = true` |
+
+---
+
+## Exceção ADMIN no RLS (Decisão Arquitetural)
+
+**Contexto:** O `withRLSFilter` em `src/lib/rls-context.ts` ignora o filtro de tenant/ownership quando o usuário tem role `ADMIN`. Isso permite que ADMIN acesse dados de qualquer CT/usuário sem restrição de vínculo.
+
+**Justificativa:** ADMIN é papel de plataforma (Suporte/Plataforma) que precisa de visibilidade total para auditoria, suporte e gestão de incidentes. Não é um papel de CT/clube.
+
+**Controles compensatórios:**
+1. **Log de auditoria obrigatório:** Todo acesso ADMIN a dados de terceiros gera entrada em `AuditLog` (`actorUserId`, `action`, `resourceType`, `resourceId`, `ipHash`, `meta`).
+2. **Princípio do menor privilégio:** ADMIN não é atribuído a contas de CT/clube; apenas a contas de suporte da plataforma.
+3. **Rotação de segredos:** `JWT_SECRET` e `CPF_HASH_PEPPER` são rotacionados periodicamente.
+
+**Localização no código:**
+- `src/lib/auth-permissions.logic.ts`: `ROLE_PERMISSIONS.ADMIN` inclui `manage:users`, `manage:clubs`, `view:all_matches`
+- `src/lib/access-handler.ts`: `legacyRlsUser()` retorna role `ADMIN` sem downgrade
+- `src/lib/rls-context.ts`: `withRLSFilter` ignora filtro se `user.role === 'ADMIN'`
+
+**Critério de aceite:** Acesso ADMIN a dados de terceiros (ex: `GET /api/admin/users`, `GET /api/matches` sem filtro de CT) deve gerar entrada em `AuditLog` com `action` iniciando com `ADMIN_` (ex: `ADMIN_READ_USERS`, `ADMIN_READ_MATCHES`).

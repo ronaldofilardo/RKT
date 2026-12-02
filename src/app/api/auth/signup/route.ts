@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { cleanCpf, isValidCpf } from '@/core/athlete/cpf';
 import { GuardianProfileSchema } from '@/schemas/guardian';
 import { signupPost, type SignupInput } from './signup-post.logic';
+import { checkSignupRateLimit } from './signup-ratelimit.logic';
+import { RateLimitError } from '@/lib/errors';
 
 const SignupSchema = z.object({
   name: z.string().min(2).max(120),
@@ -66,6 +68,19 @@ function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: f
 }
 
 export async function POST(request: NextRequest) {
+  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  try {
+    await checkSignupRateLimit(ip);
+  } catch (error) {
+    if (error instanceof RateLimitError) {
+      return NextResponse.json(
+        { error: 'RATE_LIMIT', message: error.message },
+        { status: 429 },
+      );
+    }
+    throw error;
+  }
+
   const body = await request.json().catch(() => null);
   const validation = validateInput(body);
   if (!validation.ok) return validation.response;

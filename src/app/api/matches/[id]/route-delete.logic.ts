@@ -94,6 +94,22 @@ export async function handleMatchDelete(
       const status = result.error === 'MATCH_NOT_FOUND' ? 404 : 422;
       return NextResponse.json({ error: result.error, message: result.error }, { status });
     }
+
+    // AuditLog: exclusão de partida
+    try {
+      await prisma.auditLog.create({
+        data: {
+          actorUserId: currentUserId,
+          action: 'MATCH_DELETED',
+          resourceType: 'Match',
+          resourceId: id,
+          meta: { type: parsed.data.type, reason: parsed.data.reason },
+        },
+      });
+    } catch (err) {
+      logger.warn('[MATCH DELETE AUDIT] Falha ao registrar log:', err);
+    }
+
     return NextResponse.json(result);
   } catch (error) {
     logger.error('[MATCH DELETE]', error);

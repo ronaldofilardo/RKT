@@ -12,6 +12,7 @@ import { applyLoginCookies, resolveLoginArea } from './login-response.logic';
 import type { ActorMembership } from '@/core/access';
 import { computeAvailableAreas } from './login-available-areas.logic';
 import { recordUserLoginAudit } from './login-audit.logic';
+import { prisma } from '@/lib/prisma';
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,6 +33,22 @@ export async function POST(request: NextRequest) {
       const reason = authRes && 'reason' in authRes ? authRes.reason : 'UNAUTHORIZED';
       const message = authRes && 'message' in authRes ? authRes.message : 'E-mail, CPF ou senha inválidos';
       logger.warn('[LOGIN POST] credenciais inválidas:', reason);
+
+      // AuditLog: tentativa de login falha
+      try {
+        await prisma.auditLog.create({
+          data: {
+            actorUserId: null,
+            action: 'LOGIN_FAILED',
+            resourceType: 'User',
+            resourceId: identifier,
+            meta: { reason, identifier, ip },
+          },
+        });
+      } catch {
+        // Falha silenciosa de auditoria
+      }
+
       return NextResponse.json({ error: 'UNAUTHORIZED', code: reason, message }, { status: 401 });
     }
 

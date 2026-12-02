@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
+import { RateLimitError } from '@/lib/errors';
 
 import { isValidEmail } from '@/lib/validators/email.validator';
 import { isValidPhone } from '@/lib/validators/phone.validator';
+import { checkForgotRateLimit } from './forgot-ratelimit.logic';
 
 const ForgotSchema = z.object({
   identifier: z.string().min(3, 'Identificador é obrigatório').max(120),
@@ -16,6 +18,19 @@ const ForgotSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  try {
+    await checkForgotRateLimit(ip);
+  } catch (error) {
+    if (error instanceof RateLimitError) {
+      return NextResponse.json(
+        { error: 'RATE_LIMIT', message: error.message },
+        { status: 429 },
+      );
+    }
+    throw error;
+  }
+
   try {
     const body = await request.json();
     const parsed = ForgotSchema.safeParse(body);
