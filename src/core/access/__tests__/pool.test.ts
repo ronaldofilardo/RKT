@@ -86,7 +86,7 @@ describe('Core Access: pool (regras puras)', () => {
     });
   });
 
-  it('toPoolPlayerView menor mascara nome e remove clube/codigo', () => {
+  it('toPoolPlayerView menor preserva nome completo e remove clube/codigo', () => {
     const view = toPoolPlayerView(
       {
         id: 'p-2',
@@ -99,7 +99,7 @@ describe('Core Access: pool (regras puras)', () => {
     );
     expect(view).toEqual({
       id: 'p-2',
-      name: 'M***',
+      name: 'Maria Menor',
       nickname: null,
       athleteCode: null,
       club: null,
@@ -107,12 +107,12 @@ describe('Core Access: pool (regras puras)', () => {
     });
   });
 
-  it('toPoolPlayerView sem data de nascimento trata como menor', () => {
+  it('toPoolPlayerView sem data de nascimento trata como menor mantendo nome completo', () => {
     const view = toPoolPlayerView(
       { id: 'p-3', name: 'Sem Nascimento', birthDate: null, athleteCode: null, club: null },
       new Date('2026-10-27T00:00:00Z'),
     );
     expect(view.minor).toBe(true);
-    expect(view.name).toBe('S***');
+    expect(view.name).toBe('Sem Nascimento');
   });
 });

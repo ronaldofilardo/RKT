@@ -34,4 +34,8 @@ export interface PlayerSelectionProps {
   isParticular?: boolean;
   /** IDs dos atletas vinculados ao treinador (modo PARTICULAR/AVULSO). */
   followedPlayerIds?: readonly string[];
+  poolAthletes?: Athlete[];
+  poolSearch?: string;
+  onPoolSearchChange?: (q: string) => void;
+  poolLoading?: boolean;
 }

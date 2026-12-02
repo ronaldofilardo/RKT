@@ -55,12 +55,12 @@ export function maskNameForMinor(name: string): string {
   return first ? `${first}***` : '***';
 }
 
-/** Converte uma linha de Player na view minima de pool, aplicando mascaracao de menores. */
+/** Converte uma linha de Player na view minima de pool, mantendo o nome completo do atleta. */
 export function toPoolPlayerView(row: PoolPlayerRow, now: Date): PoolPlayerView {
   const minor = isMinor(row.birthDate ?? null, now);
   return {
     id: row.id,
-    name: minor ? maskNameForMinor(row.name) : row.name,
+    name: row.name,
     athleteCode: minor ? null : row.athleteCode ?? null,
     club: minor ? null : row.club ?? null,
     nickname: visiblePoolNickname(row, minor),

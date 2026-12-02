@@ -88,7 +88,7 @@ export function useNewMatchSubmissionActions(
   return {
     buildPayload,
     validateFields,
-    createMatchIgnoringWarning: () => createMatchIgnoringWarning(state, router, toast),
+    createMatchIgnoringWarning: () => createMatchIgnoringWarning(state, router, toast, toAreaPath),
     submitNewMatchForm,
   };
 }

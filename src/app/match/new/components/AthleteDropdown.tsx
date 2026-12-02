@@ -20,6 +20,9 @@ interface AthleteDropdownProps {
   onAffiliationChange?: (v: SlotAffiliation) => void;
   canSelectOwn?: boolean;
   isParticular?: boolean;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+  isLoading?: boolean;
 }
 
 export function AthleteDropdown({
@@ -37,6 +40,9 @@ export function AthleteDropdown({
   onAffiliationChange,
   canSelectOwn = false,
   isParticular = false,
+  searchQuery,
+  onSearchChange,
+  isLoading,
 }: AthleteDropdownProps) {
   const excludedSet = new Set(
     (excludedAthletes ?? (excludedAthlete ? [excludedAthlete] : []))
@@ -74,6 +80,9 @@ export function AthleteDropdown({
           onSelect={onSelect}
           onCreateNew={onCreateNew}
           affiliation={affiliation}
+          searchQuery={searchQuery}
+          onSearchChange={onSearchChange}
+          isLoading={isLoading}
         />
       )}
     </div>

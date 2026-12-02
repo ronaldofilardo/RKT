@@ -1,5 +1,6 @@
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/Toast';
+import { useAreaPath } from '@/hooks/use-area-path';
 import { logger } from '@/lib/logger';
 import type { Athlete } from './types';
 import type { NewMatchState } from './useNewMatchState';
@@ -21,6 +22,7 @@ export function useNewMatchSelectionActions(
   router: ReturnType<typeof useRouter>,
   toast: ReturnType<typeof useToast>['toast'],
 ) {
+  const toAreaPath = useAreaPath();
   const selectTournamentFromSuggestions = (name: string) => {
     state.setTournamentName(name);
     state.setShowTournamentDropdown(false);
@@ -31,23 +33,11 @@ export function useNewMatchSelectionActions(
     state.setShowNewAthleteModal(true);
   };
 
-  const selectAthleteFromList = (
-    player: 'p1' | 'p2' | 'p1Partner' | 'p2Partner',
-    athlete: Athlete | null,
-  ) => {
-    if (player === 'p1') {
-      state.setSelectedP1(athlete);
-      state.setPlayer1DropdownOpen(false);
-    } else if (player === 'p2') {
-      state.setSelectedP2(athlete);
-      state.setPlayer2DropdownOpen(false);
-    } else if (player === 'p1Partner') {
-      state.setSelectedP1Partner(athlete);
-      state.setPlayer1PartnerDropdownOpen(false);
-    } else if (player === 'p2Partner') {
-      state.setSelectedP2Partner(athlete);
-      state.setPlayer2PartnerDropdownOpen(false);
-    }
+  const selectAthleteFromList = (player: 'p1' | 'p2' | 'p1Partner' | 'p2Partner', athlete: Athlete | null) => {
+    if (player === 'p1') { state.setSelectedP1(athlete); state.setPlayer1DropdownOpen(false); }
+    else if (player === 'p2') { state.setSelectedP2(athlete); state.setPlayer2DropdownOpen(false); }
+    else if (player === 'p1Partner') { state.setSelectedP1Partner(athlete); state.setPlayer1PartnerDropdownOpen(false); }
+    else if (player === 'p2Partner') { state.setSelectedP2Partner(athlete); state.setPlayer2PartnerDropdownOpen(false); }
   };
 
   const onAthleteCreationComplete = (athlete: Athlete) => {
@@ -63,31 +53,30 @@ export function useNewMatchSelectionActions(
     state.setNewAthleteFor(null);
   };
 
-  const selectServingPlayer = async (serverId: string) => {
+  const startAndNavigateToScoring = async (
+    serverId: string,
+    errorLabel: string,
+    errorMessage: string,
+    doublesSetup?: unknown,
+  ) => {
     if (!state.createdMatchId) return;
     state.setStartingMatch(true);
     try {
-      await startMatch(state.createdMatchId, serverId);
-      router.push(`/match/${state.createdMatchId}/scoring`);
+      await startMatch(state.createdMatchId, serverId, doublesSetup);
+      state.setShowServerModal(false);
+      router.push(toAreaPath(`/match/${state.createdMatchId}/scoring`) as any);
     } catch (err) {
-      logger.error('[selectServingPlayer] Exception:', err);
-      toast({ type: 'error', message: 'Erro ao iniciar partida' });
+      logger.error(`[${errorLabel}] Exception:`, err);
+      toast({ type: 'error', message: errorMessage });
       state.setStartingMatch(false);
     }
   };
 
-  const selectDoublesServingSetup = async (initialServerId: string, doublesSetup: unknown) => {
-    if (!state.createdMatchId) return;
-    state.setStartingMatch(true);
-    try {
-      await startMatch(state.createdMatchId, initialServerId, doublesSetup);
-      router.push(`/match/${state.createdMatchId}/scoring`);
-    } catch (err) {
-      logger.error('[selectDoublesServingSetup] Exception:', err);
-      toast({ type: 'error', message: 'Erro ao iniciar partida de duplas' });
-      state.setStartingMatch(false);
-    }
-  };
+  const selectServingPlayer = (serverId: string) =>
+    startAndNavigateToScoring(serverId, 'selectServingPlayer', 'Erro ao iniciar partida');
+
+  const selectDoublesServingSetup = (initialServerId: string, doublesSetup: unknown) =>
+    startAndNavigateToScoring(initialServerId, 'selectDoublesServingSetup', 'Erro ao iniciar partida de duplas', doublesSetup);
 
   return {
     selectTournamentFromSuggestions,

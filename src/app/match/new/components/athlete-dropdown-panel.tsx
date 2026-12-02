@@ -1,6 +1,7 @@
 'use client';
 
 import type { Athlete } from '../types';
+import { AthleteDropdownSearch } from './athlete-dropdown-search';
 
 interface AthleteDropdownPanelProps {
   colorClass: 'sky' | 'emerald';
@@ -10,6 +11,9 @@ interface AthleteDropdownPanelProps {
   onCreateNew: () => void;
   /** Quando 'OWN' (Meu clube), oculta o nome do clube abaixo de cada atleta para nao poluir a UI. */
   affiliation?: 'OWN' | 'NOT_OWN';
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+  isLoading?: boolean;
 }
 
 export function AthleteDropdownPanel({
@@ -19,6 +23,9 @@ export function AthleteDropdownPanel({
   onSelect,
   onCreateNew,
   affiliation,
+  searchQuery = '',
+  onSearchChange,
+  isLoading = false,
 }: AthleteDropdownPanelProps) {
   const colorClasses = {
     border: 'border-white/10',
@@ -50,6 +57,9 @@ export function AthleteDropdownPanel({
           <p className={`text-xs ${colorClasses.textSubheader}`}>Cadastrar novo jogador</p>
         </div>
       </button>
+      {affiliation !== 'OWN' && onSearchChange && (
+        <AthleteDropdownSearch value={searchQuery} onChange={onSearchChange} isLoading={isLoading} />
+      )}
       {filtered.length > 0 ? (
         filtered.map((a) => (
           <button

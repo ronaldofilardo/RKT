@@ -58,6 +58,7 @@ export async function createMatchIgnoringWarning(
   state: NewMatchState,
   router: RouterLike,
   toast: ToastFn,
+  toAreaPath?: ((path: string) => string) | null,
 ): Promise<void> {
   if (!state.pendingPayload || state.submittingRef.current) return;
   state.submittingRef.current = true;
@@ -69,7 +70,7 @@ export async function createMatchIgnoringWarning(
     if (!response.ok) throw new Error(match.message || 'Erro ao criar partida');
     if (state.pendingPayload.isTemplate === true) {
       notifyTemplateCreated(toast);
-      router.push(resolvePostMatchRedirect(null, true));
+      router.push(resolvePostMatchRedirect(toAreaPath, true));
       return;
     }
     completeOnlineMatchCreation({
@@ -80,6 +81,7 @@ export async function createMatchIgnoringWarning(
       setShowServerModal: state.setShowServerModal,
       toast,
       push: (url) => router.push(url as any),
+      toAreaPath,
     });
   } catch (err) {
     logger.error('[createMatchIgnoringWarning] Error:', err);

@@ -18,6 +18,9 @@ interface PairSlotProps {
   onAffiliationChange?: (v: SlotAffiliation) => void;
   canSelectOwn?: boolean;
   isParticular?: boolean;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+  isLoading?: boolean;
 }
 
 export interface DoublesPlayerPairProps {
@@ -61,6 +64,9 @@ export function DoublesPlayerPair({
         affiliation={s.affiliation}
         canSelectOwn={s.canSelectOwn}
         isParticular={s.isParticular}
+        searchQuery={s.searchQuery}
+        onSearchChange={s.onSearchChange}
+        isLoading={s.isLoading}
         onAffiliationChange={s.onAffiliationChange}
         onToggle={s.onToggle ?? (() => {})}
         onSelect={s.onSelect ?? (() => {})}

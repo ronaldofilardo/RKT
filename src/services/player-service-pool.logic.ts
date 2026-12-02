@@ -17,11 +17,13 @@ export async function listPoolPlayers({
   limit = 20,
   q,
   ctIds,
+  excludeCtIds,
 }: {
   cursor?: string | null;
   limit?: number;
   q?: string | null;
   ctIds?: string[] | null;
+  excludeCtIds?: string[] | null;
 }): Promise<PoolPlayerRow[]> {
   const where: Record<string, unknown> = {};
 
@@ -32,6 +34,10 @@ export async function listPoolPlayers({
   if (ctIds && ctIds.length > 0) {
     where.playerCts = {
       some: { ctId: { in: ctIds }, status: 'ACTIVE' },
+    };
+  } else if (excludeCtIds && excludeCtIds.length > 0) {
+    where.NOT = {
+      playerCts: { some: { ctId: { in: excludeCtIds }, status: 'ACTIVE' } },
     };
   }
 

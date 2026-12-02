@@ -54,6 +54,8 @@ export function MatchNewFormSections({ c }: { c: NewMatchController }) {
         ctId={c.ctId || null}
         isParticular={c.isParticular}
         followedPlayerIds={c.followedPlayerIds}
+        poolAthletes={c.poolAthletes} poolSearch={c.poolSearch}
+        onPoolSearchChange={c.setPoolSearch} poolLoading={c.poolLoading}
       />
       <DateTimeSection date={c.date} time={c.time} onDateChange={c.setDate} onTimeChange={c.setTime} />
       <TournamentSection

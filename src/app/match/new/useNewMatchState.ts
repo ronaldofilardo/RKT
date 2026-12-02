@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Athlete } from './types';
 import { ensureAuthCookie } from '@/lib/auth-client';
 import { useTournamentSuggestions } from './hooks/useTournamentSuggestions';
+import { usePoolAthletes } from './hooks/usePoolAthletes';
 import { type CtOption } from './match-new-ct-logic';
 import { initialSlotAffiliation, type SlotAffiliation, type SlotAffiliationMap, type SlotId } from './slot-affiliation';
 import { loadActiveContext } from './match-new-context-load.logic';
@@ -48,8 +49,8 @@ export function useNewMatchState() {
   const [slotAffiliation, setSlotAffiliation] = useState<SlotAffiliationMap>(initialSlotAffiliation());
   const [ctId, setCtId] = useState(''); const [clubNameMatch, setClubNameMatch] = useState('');
   const [availableCts, setAvailableCts] = useState<CtOption[]>([]);
-  const [isParticular, setIsParticular] = useState(false);
-  const [followedPlayerIds, setFollowedPlayerIds] = useState<string[]>([]);
+  const [isParticular, setIsParticular] = useState(false); const [followedPlayerIds, setFollowedPlayerIds] = useState<string[]>([]);
+  const { poolAthletes, poolSearch, setPoolSearch, poolLoading } = usePoolAthletes();
   const updateSlotAffiliation = useCallback((slot: SlotId, value: SlotAffiliation) => {
     setSlotAffiliation((prev) => ({ ...prev, [slot]: value }));
   }, []);
@@ -91,7 +92,7 @@ export function useNewMatchState() {
     startingMatch, setStartingMatch, pendingPayload, setPendingPayload, showDuplicateModal,
     setShowDuplicateModal, duplicateInfo, setDuplicateInfo, slotAffiliation, setSlotAffiliation,
     updateSlotAffiliation, ctId, setCtId, clubNameMatch, setClubNameMatch, availableCts, setAvailableCts,
-    isParticular, followedPlayerIds, setFollowedPlayerIds,
+    isParticular, followedPlayerIds, setFollowedPlayerIds, poolAthletes, poolSearch, setPoolSearch, poolLoading,
   };
 }
 

@@ -4,11 +4,12 @@ import { z } from 'zod';
 import { logger } from '@/lib/logger';
 import { getActor } from '@/services/accessService';
 import { listPoolPlayers } from '@/services/player-service-pool.logic';
-import { resolvePoolScope, toPoolPlayerView } from '@/core/access/pool';
+import { resolvePoolScope, toPoolPlayerView, actorCtIds } from '@/core/access/pool';
 
 const PoolListQuerySchema = z.object({
   q: z.string().min(1).max(100).optional(),
   myClub: z.enum(['true', 'false']).optional().default('false'),
+  excludeMyClub: z.enum(['true', 'false']).optional().default('false'),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
@@ -34,6 +35,7 @@ export async function GET(request: NextRequest) {
       const parsed = PoolListQuerySchema.safeParse({
         q: searchParams.get('q') ?? undefined,
         myClub: searchParams.get('myClub') ?? 'false',
+        excludeMyClub: searchParams.get('excludeMyClub') ?? 'false',
         cursor: searchParams.get('cursor') ?? undefined,
         limit: searchParams.get('limit') ?? undefined,
       });
@@ -44,7 +46,7 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      const { q, myClub, cursor, limit } = parsed.data;
+      const { q, myClub, excludeMyClub, cursor, limit } = parsed.data;
       const myClubEnabled = myClub === 'true';
 
       const actor = await getActor(user.id);
@@ -57,8 +59,15 @@ export async function GET(request: NextRequest) {
 
       const scope = resolvePoolScope(actor, myClubEnabled);
       const ctIds = scope.kind === 'CT' ? scope.ctIds : null;
+      const excludeCtIds = !myClubEnabled && excludeMyClub === 'true' ? actorCtIds(actor) : [];
 
-      const rows = await listPoolPlayers({ cursor, limit, q, ctIds });
+      const rows = await listPoolPlayers({
+        cursor,
+        limit,
+        q,
+        ctIds,
+        ...(excludeCtIds.length > 0 ? { excludeCtIds } : {}),
+      });
       const now = new Date();
       const players = rows.map((row) => toPoolPlayerView(row, now));
 

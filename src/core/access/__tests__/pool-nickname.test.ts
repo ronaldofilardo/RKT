@@ -31,14 +31,14 @@ describe('toPoolPlayerView', () => {
     expect(view).toMatchObject({ id: 'p1', name: 'João Silva', nickname: 'joao', minor: false });
   });
 
-  it('mantém mascaramento de menores e omite nickname', () => {
+  it('mantém nome completo de menores e omite nickname', () => {
     const view = toPoolPlayerView(
       { id: 'p2', name: 'Pedro Souza', birthDate: minor, nickname: 'pedro', poolVisible: true },
       now,
     );
 
     expect(view.minor).toBe(true);
-    expect(view.name).toBe('P***');
+    expect(view.name).toBe('Pedro Souza');
     expect(view.nickname).toBeNull();
   });
 });

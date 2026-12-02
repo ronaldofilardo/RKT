@@ -86,7 +86,7 @@ describe('GET /api/players/pool', () => {
     });
   });
 
-  it('deve mascarar menores de idade (nome mascarado, sem clube/codigo)', async () => {
+  it('deve manter nome completo de menores de idade sem clube/codigo', async () => {
     mockGetActor.mockResolvedValue(actor({ memberships: [] }));
     mockListPoolPlayers.mockResolvedValue([
       baseRow({ name: 'Maria Menor', birthDate: new Date('2015-01-01T00:00:00Z') }),
@@ -104,7 +104,7 @@ describe('GET /api/players/pool', () => {
     expect(data.data.players).toEqual([
       {
         id: 'p-1',
-        name: 'M***',
+        name: 'Maria Menor',
         athleteCode: null,
         club: null,
         nickname: null,
@@ -204,5 +204,28 @@ describe('GET /api/players/pool', () => {
 
     expect(res.status).toBe(403);
     expect(mockListPoolPlayers).not.toHaveBeenCalled();
+  });
+
+  it('deve repassar excludeCtIds quando excludeMyClub=true e myClub=false', async () => {
+    mockGetActor.mockResolvedValue(actor({
+      memberships: [{ kind: 'TREINADOR', ctId: 'ct-1', status: 'ACTIVE' }],
+    }));
+    mockListPoolPlayers.mockResolvedValue([baseRow()]);
+
+    const req = new NextRequest(
+      'http://localhost:3000/api/players/pool?myClub=false&excludeMyClub=true',
+      { headers: ANNOTATOR_HEADERS },
+    );
+    const mod = await import('@/app/api/players/pool/route');
+    const res = await mod.GET(req);
+
+    expect(res.status).toBe(200);
+    expect(mockListPoolPlayers).toHaveBeenCalledWith({
+      cursor: undefined,
+      limit: 20,
+      q: undefined,
+      ctIds: null,
+      excludeCtIds: ['ct-1'],
+    });
   });
 });

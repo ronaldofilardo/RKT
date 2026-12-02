@@ -11,6 +11,7 @@ import type { Athlete } from './types';
 import { isOwnSlot, type SlotAffiliationMap, type SlotId } from './slot-affiliation';
 import type { SelectablePlayer } from './components/ServerSelectionModal';
 import type { DoublesSetup } from '@/schemas/contracts';
+import { useAreaPath } from '@/hooks/use-area-path';
 
 interface MatchNewModalsProps {
   router: AppRouterInstance;
@@ -45,6 +46,7 @@ export function MatchNewModals({
   showDuplicateModal, setShowDuplicateModal, duplicateInfo, createMatchIgnoringWarning,
   slotAffiliation, newAthleteFor, ctId = null, isParticular = false,
 }: MatchNewModalsProps) {
+  const toAreaPath = useAreaPath();
   const isDoubles = matchType === 'DOUBLES';
   // O atleta criado agora herda a afiliação do slot que abriu o modal.
   const modalMyClub = newAthleteFor
@@ -83,7 +85,7 @@ export function MatchNewModals({
       <DuplicateMatchModal
         isOpen={showDuplicateModal}
         existingMatch={duplicateInfo}
-        onGoToMatch={(id) => router.push(`/match/${id}/scoring`)}
+        onGoToMatch={(id) => router.push(toAreaPath(`/match/${id}/scoring`) as any)}
         onForceCreate={createMatchIgnoringWarning}
         onCancel={() => setShowDuplicateModal(false)}
       />
