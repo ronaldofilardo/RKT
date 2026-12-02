@@ -15,7 +15,7 @@ import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
 
 export default function ResponsavelPage() {
   const [tab, setTab] = useState<GuardianTab>('autorizacoes');
-  const { dependents, canOperate, loading, error, mutatingId, upgrading, toggleConsent, upgradeAccount } = useGuardianDependents();
+  const { dependents, canOperate, accountClosedByMajority, loading, error, mutatingId, upgrading, toggleConsent, upgradeAccount } = useGuardianDependents();
   const { matches, loading: matchesLoading } = useGuardianMatches();
 
   const primaryPlayerId = dependents[0]?.playerId;
@@ -39,6 +39,13 @@ export default function ResponsavelPage() {
 
         {loading ? (
           <div className="text-center py-12 text-telemetry-text-muted text-sm">Carregando dados do responsável...</div>
+        ) : accountClosedByMajority ? (
+          <div className="text-center py-12 bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-8 space-y-3 shadow-md">
+            <h2 className="text-base font-semibold">Conta encerrada por maioridade (B.3 cl. 7.1a)</h2>
+            <p className="text-xs text-telemetry-text-muted max-w-md mx-auto">
+              Todos os atletas vinculados completaram 18 anos e assumiram plena capacidade civil sobre seus dados na Plataforma.
+            </p>
+          </div>
         ) : (
           <div className="space-y-6">
             <GuardianTabsNav currentTab={tab} onSelectTab={setTab} matchesCount={matches.length} />

@@ -453,9 +453,11 @@ model TrainingCenter {
   legalRepEmail   String?
   /// Telefone do Representante Legal.
   legalRepPhone   String?
-  status          String       @default("ACTIVE")
-  billingExempt   Boolean      @default(false) @map("billing_exempt")
-  createdAt       DateTime     @default(now())
+  status                  String       @default("ACTIVE")
+  billingExempt           Boolean      @default(false) @map("billing_exempt")
+  billingExemptRevokedAt  DateTime?    @map("billing_exempt_revoked_at")
+  billingExemptNotifiedAt DateTime?    @map("billing_exempt_notified_at")
+  createdAt               DateTime     @default(now())
   createdByUserId String?
   memberships     Membership[]
   playerCts       PlayerCT[]
@@ -856,6 +858,8 @@ enum NotificationType {
   POOL_MATCH_WITH_MY_ATHLETE
   POOL_MATCH_AVAILABLE
   ASSIGNED_TO_ANNOTATE
+  GUARDIAN_MAJORITY_NOTICE_30D
+  BILLING_EXEMPT_REVOKED
 }
 
 model Notification {
@@ -988,12 +992,15 @@ model LegalAcceptance {
   documentVersion String   @map("document_version")
   acceptedAt      DateTime @default(now()) @map("accepted_at")
   ipAddress       String?  @map("ip_address")
+  ipHash          String?  @map("ip_hash")
   userAgent       String?  @map("user_agent")
+  legalRepName    String?  @map("legal_rep_name")
+  legalRepCpf     String?  @map("legal_rep_cpf")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, documentKey])
-  @@index([userId])
+  @@unique([userId, documentKey, documentVersion])
+  @@index([userId, documentKey])
   @@index([ctId])
   @@map("legal_acceptances")
 }

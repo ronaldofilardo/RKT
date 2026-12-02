@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { evaluateMinorLifecycle } from '@/domain/guardian-emancipation-rules';
 
 export interface DependentConsentStatus {
   DATA: boolean;
@@ -12,6 +13,7 @@ export interface DependentSummary {
   nickname: string | null;
   relation: string;
   birthDate: string | null;
+  daysUntilMajority: number | null;
   trainingCenterName: string;
   trainingCenterId: string | null;
   consents: DependentConsentStatus;
@@ -65,12 +67,14 @@ export async function getGuardianDependents(userId: string): Promise<DependentSu
   return links.map((l) => {
     const playerConsents = consentsByPlayer.get(l.playerId) ?? new Set<string>();
     const ct = l.player.playerCts[0]?.ct;
+    const lifecycle = evaluateMinorLifecycle(l.player.birthDate);
     return {
       playerId: l.playerId,
       name: l.player.name,
       nickname: l.player.nickname ?? null,
       relation: l.relation || 'Responsável',
       birthDate: l.player.birthDate ? l.player.birthDate.toISOString() : null,
+      daysUntilMajority: lifecycle.status === 'NOTICE_30D' ? lifecycle.daysUntilMajority : null,
       trainingCenterName: ct?.name || 'Sem Academia vinculada',
       trainingCenterId: ct?.id || null,
       consents: {

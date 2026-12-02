@@ -6,6 +6,7 @@ import type { DependentSummary } from '@/app/api/guardians/me/dependents/depende
 export function useGuardianDependents() {
   const [dependents, setDependents] = useState<DependentSummary[]>([]);
   const [canOperate, setCanOperate] = useState(false);
+  const [accountClosedByMajority, setAccountClosedByMajority] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mutatingId, setMutatingId] = useState<string | null>(null);
@@ -20,6 +21,7 @@ export function useGuardianDependents() {
       if (!res.ok) throw new Error(data.message || 'Falha ao carregar dependentes.');
       setDependents(data.dependents || []);
       setCanOperate(Boolean(data.canOperate));
+      setAccountClosedByMajority(Boolean(data.accountClosedByMajority));
     } catch (err: any) {
       setError(err.message || 'Erro inesperado.');
     } finally {
@@ -67,5 +69,5 @@ export function useGuardianDependents() {
     }
   };
 
-  return { dependents, canOperate, loading, error, mutatingId, upgrading, toggleConsent, upgradeAccount, refetch: fetchDependents };
+  return { dependents, canOperate, accountClosedByMajority, loading, error, mutatingId, upgrading, toggleConsent, upgradeAccount, refetch: fetchDependents };
 }

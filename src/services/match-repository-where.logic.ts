@@ -6,6 +6,8 @@ export interface MatchListScope {
   unrestricted?: boolean;
   /** Gestor: usuários-membros ativos do CT (para ver derivadas anotadas por eles). */
   ctMemberUserIds?: readonly string[];
+  /** Anotador/Espectador autônomo: inclui partidas em que atuou como anotador. */
+  includeAnnotatedByUser?: boolean;
 }
 
 export interface BuildMatchWhereParams {
@@ -57,6 +59,10 @@ export function buildMatchListWhere({
     orConditions.push({ ctId: contextId, createdByUserId });
   } else {
     orConditions.push({ createdByUserId });
+  }
+
+  if (scope?.includeAnnotatedByUser) {
+    orConditions.push({ annotationSessions: { some: { annotatorUserId: createdByUserId } } });
   }
 
   const ctxFilter: Record<string, unknown> = !contextId

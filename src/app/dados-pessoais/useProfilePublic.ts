@@ -7,6 +7,7 @@ import {
 } from './profile-public.api';
 
 export function useProfilePublic() {
+  const [userId, setUserId] = useState<string | null>(null);
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [cpf, setCpf] = useState('');
@@ -25,6 +26,7 @@ export function useProfilePublic() {
       try {
         const identity = await fetchCurrentIdentity();
         if (!identity || cancelled) return;
+        setUserId(identity.userId);
         setName(identity.name);
         setCpf(identity.cpf);
         if (!identity.playerId) return;
@@ -89,7 +91,7 @@ export function useProfilePublic() {
   }, [playerId]);
 
   return {
-    playerId, name, cpf, birthDate, nickname, poolVisible, minor, loading, saving, message, error,
+    userId, playerId, name, cpf, birthDate, nickname, poolVisible, minor, loading, saving, message, error,
     savePersonalData, saveNickname, toggleVisibility,
   };
 }

@@ -4,12 +4,14 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 import type { AdminClubBillingState } from '@/services/adminClient.types';
 
 export const dynamic = 'force-dynamic';
 
 function buildBillingState(ct: {
   billingExempt: boolean;
+  billingExemptRevokedAt?: Date | null;
   createdAt: Date;
   subscriptions: Array<{
     planTier: string;
@@ -24,7 +26,7 @@ function buildBillingState(ct: {
   const billing = calculateBillingState({
     activeArea: 'GESTOR',
     activeContextId: 'ct_placeholder',
-    isBillingExempt: ct.billingExempt,
+    isBillingExempt: isCtBillingExemptActive(ct),
     hasActivePaidPlan: sub?.status === 'ACTIVE',
     matchesCount: 0,
     accountCreatedAt: ct.createdAt,
@@ -64,6 +66,7 @@ export async function GET(request: NextRequest) {
           slug: true,
           status: true,
           billingExempt: true,
+          billingExemptRevokedAt: true,
           cnpj: true,
           legalName: true,
           email: true,
@@ -86,7 +89,12 @@ export async function GET(request: NextRequest) {
 
       const items = cts.map(({ createdAt, subscriptions, ...rest }) => ({
         ...rest,
-        billingState: buildBillingState({ billingExempt: rest.billingExempt ?? false, createdAt, subscriptions }),
+        billingState: buildBillingState({
+          billingExempt: rest.billingExempt ?? false,
+          billingExemptRevokedAt: rest.billingExemptRevokedAt ?? null,
+          createdAt,
+          subscriptions,
+        }),
       }));
 
       return NextResponse.json({ items }, { status: 200 });

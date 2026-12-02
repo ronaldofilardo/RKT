@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 
 export type CtAccessLevel = 'FULL' | 'EXEMPT' | 'READ_ONLY' | 'NOT_FOUND';
 
@@ -17,6 +18,7 @@ export async function resolveCtAccessLevel(ctId: string): Promise<CtAccessLevel>
     where: { id: ctId },
     select: {
       billingExempt: true,
+      billingExemptRevokedAt: true,
       createdAt: true,
       subscriptions: {
         where: { status: 'ACTIVE' },
@@ -31,7 +33,7 @@ export async function resolveCtAccessLevel(ctId: string): Promise<CtAccessLevel>
   const billing = calculateBillingState({
     activeArea: 'GESTOR',
     activeContextId: `ct_${ctId}`,
-    isBillingExempt: ct.billingExempt,
+    isBillingExempt: isCtBillingExemptActive(ct),
     hasActivePaidPlan: ct.subscriptions.length > 0,
     matchesCount: 0,
     accountCreatedAt: ct.createdAt,

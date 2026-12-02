@@ -20,7 +20,7 @@ function resolveDashboardDocumentKey(
   if (activeArea === 'ATLETA' && billingTarget === 'ATLETA_INDEPENDENTE') {
     return 'B2_ATLETA_v1';
   }
-  if (activeArea === 'ANOTADOR') {
+  if (activeArea === 'ANOTADOR' || activeArea === 'ESPECTADOR') {
     return 'B4_ANOTADOR_v1';
   }
   return null;

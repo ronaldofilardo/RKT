@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
 
 interface DependentCardProps {
@@ -11,6 +13,7 @@ interface DependentCardProps {
 }
 
 export function DependentCard({ dependent, mutatingId, onToggle, canOperate = false }: DependentCardProps) {
+  const [confirmRevokeBroadcast, setConfirmRevokeBroadcast] = useState(false);
   const isBroadcasting = dependent.consents.BROADCAST;
   const isStats = dependent.consents.STATS;
   const isMutatingBroad = mutatingId === `${dependent.playerId}-BROADCAST`;
@@ -37,6 +40,12 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
         </Link>
       </div>
 
+      {dependent.daysUntilMajority != null && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+          Aviso de maioridade (B.3 cl. 7.2): {dependent.name} completará 18 anos em {dependent.daysUntilMajority} dia(s), quando o acesso do responsável será encerrado.
+        </div>
+      )}
+
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-telemetry-text-muted">Autorizações de Uso (Termo v2.0)</h3>
@@ -58,7 +67,7 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
           </div>
           <button
             type="button" disabled={isMutatingBroad}
-            onClick={() => onToggle(dependent.playerId, 'BROADCAST', isBroadcasting)}
+            onClick={() => (isBroadcasting ? setConfirmRevokeBroadcast(true) : onToggle(dependent.playerId, 'BROADCAST', false))}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${isBroadcasting ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
           >
             {isMutatingBroad ? 'Salvando...' : isBroadcasting ? '✓ Autorizado' : '✕ Desativado'}
@@ -79,6 +88,17 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
           </button>
         </div>
       </div>
+
+      <ConfirmAlertDialog
+        open={confirmRevokeBroadcast}
+        title="Revogar autorização de transmissão?"
+        description="A revogação tem efeito imediato para partidas futuras, mas não retroage a registros, anotações ou transmissões já realizadas em partidas finalizadas anteriormente (B.3 cl. 5.3)."
+        confirmLabel="Confirmar revogação"
+        variant="danger"
+        loading={isMutatingBroad}
+        onCancel={() => setConfirmRevokeBroadcast(false)}
+        onConfirm={() => { setConfirmRevokeBroadcast(false); onToggle(dependent.playerId, 'BROADCAST', true); }}
+      />
     </div>
   );
 }

@@ -23,7 +23,8 @@ async function resolveScope(user: RLSUser, actor?: Actor | null): Promise<MatchL
     ctMemberUserIds = await loadCtMemberUserIds(user.contextId);
   }
 
-  return { unrestricted: isPlatform, ctMemberUserIds };
+  const includeAnnotatedByUser = actor?.activeArea === 'ESPECTADOR' || actor?.activeArea === 'ANOTADOR';
+  return { unrestricted: isPlatform, ctMemberUserIds, includeAnnotatedByUser };
 }
 
 export async function getMatchesResponse(

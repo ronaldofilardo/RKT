@@ -4,6 +4,7 @@ import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { useProfilePublic } from './useProfilePublic';
 import { PersonalDataSection } from './personal-data-section';
 import { PublicProfileSection } from './public-profile-section';
+import { AccountDeletionSection } from './account-deletion-section';
 
 export default function DadosPessoaisPage() {
   const profile = useProfilePublic();
@@ -34,6 +35,7 @@ export default function DadosPessoaisPage() {
           saveNickname={profile.saveNickname}
           toggleVisibility={profile.toggleVisibility}
         />
+        <AccountDeletionSection userId={profile.userId} minor={profile.minor} />
       </main>
     </div>
   );

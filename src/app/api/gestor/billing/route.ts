@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 import { getGestorCtId, denyGestor } from '../_logic';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
         select: {
           createdAt: true,
           billingExempt: true,
+          billingExemptRevokedAt: true,
           subscriptions: {
             where: { status: { not: 'CANCELED' } },
             orderBy: { createdAt: 'desc' },
@@ -56,7 +58,7 @@ export async function GET(request: NextRequest) {
       const rawState = calculateBillingState({
         activeArea: 'GESTOR',
         activeContextId: `ct_${ctId}`,
-        isBillingExempt: ct.billingExempt,
+        isBillingExempt: isCtBillingExemptActive(ct),
         hasActivePaidPlan: sub?.status === 'ACTIVE',
         matchesCount: 0,
         accountCreatedAt: ct.createdAt,

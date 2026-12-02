@@ -45,6 +45,7 @@ export const SUPORTE: readonly MenuItem[] = [
 export const ESPECTADOR: readonly MenuItem[] = [
   link('espectador-publicas', 'Partidas Públicas', '/partidas-publicas', '📡'),
   link('espectador-aovivo', 'Ao Vivo', '/partidasaovivo', '🔴'),
+  link('espectador-anotadas', 'Minhas Anotações', '/partidasanotadas', '📝'),
 ];
 
 export const RESPONSAVEL_ITEMS: readonly MenuItem[] = [

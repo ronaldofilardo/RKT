@@ -35,6 +35,7 @@ describe('LegalAcceptanceModal & DashboardLegalGate', () => {
     ['TREINADOR_AVULSO', 'TREINADOR_PARTICULAR', /Termo de Adesão — Treinador Particular/],
     ['ATLETA', 'ATLETA_INDEPENDENTE', /Termo de Adesão — Atleta Independente/],
     ['ANOTADOR', null, /Termo de Adesão — Anotador/],
+    ['ESPECTADOR', null, /Termo de Adesão — Anotador/],
   ] as const)('DashboardLegalGate exibe modal correto para %s', async (area, target, titleRegex) => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,

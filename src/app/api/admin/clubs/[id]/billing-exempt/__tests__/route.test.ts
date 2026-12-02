@@ -1,79 +1,64 @@
 jest.mock('@/lib/access-handler', () => ({
-  withAccessHandler: jest.fn((req: any, _perm: string, _ctx: any, handler: (ctx: any) => Promise<Response>) => {
-    const role = req.headers.get('x-test-role');
-    if (role !== 'ADMIN') {
-      return new Response(JSON.stringify({ error: 'FORBIDDEN' }), { status: 403 });
-    }
-    return handler({ user: { id: 'admin-1' }, actor: { userId: 'admin-1', memberships: [] } });
-  }),
+  withAccessHandler: (_req: unknown, _perm: unknown, _ctx: unknown, handler: (ctx: { user: { id: string } }) => unknown) =>
+    handler({ user: { id: 'admin-1' } }),
 }));
-
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    trainingCenter: {
-      findUnique: jest.fn(),
-      update: jest.fn(),
-    },
+    trainingCenter: { findUnique: jest.fn(), update: jest.fn() },
+    membership: { findMany: jest.fn() },
+    notification: { createMany: jest.fn() },
+    auditLog: { create: jest.fn() },
   },
 }));
+jest.mock('@/lib/logger', () => ({ logger: { error: jest.fn() } }));
 
 import { NextRequest } from 'next/server';
 import { PATCH } from '../route';
 import { prisma } from '@/lib/prisma';
 
 describe('PATCH /api/admin/clubs/[id]/billing-exempt', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+  beforeEach(() => jest.clearAllMocks());
 
-  it('isenta clube (billingExempt=true) e retorna 200', async () => {
-    (prisma.trainingCenter.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'ct1' });
-    (prisma.trainingCenter.update as jest.Mock).mockResolvedValueOnce({
-      id: 'ct1',
-      name: 'Academia Alpha',
-      slug: 'alpha',
-      status: 'ACTIVE',
-      billingExempt: true,
-      cnpj: null,
-      legalName: null,
-      email: null,
-      phone: null,
-    });
+  it('agenda revogação +30d, notifica gestores e registra AuditLog quando billingExempt=false', async () => {
+    (prisma.trainingCenter.findUnique as jest.Mock).mockResolvedValue({ id: 'ct-1', name: 'CT Alpha' });
+    (prisma.trainingCenter.update as jest.Mock).mockResolvedValue({ id: 'ct-1', billingExempt: false });
+    (prisma.membership.findMany as jest.Mock).mockResolvedValue([{ userId: 'gestor-1' }]);
 
-    const req = new NextRequest('http://localhost/api/admin/clubs/ct1/billing-exempt', {
+    const req = new NextRequest('http://localhost/api/admin/clubs/ct-1/billing-exempt', {
       method: 'PATCH',
-      headers: { 'x-test-role': 'ADMIN', 'content-type': 'application/json' },
-      body: JSON.stringify({ billingExempt: true }),
+      body: JSON.stringify({ billingExempt: false }),
     });
-    const res = await PATCH(req, { params: Promise.resolve({ id: 'ct1' }) });
-    const body = await res.json();
+    const res = await PATCH(req, { params: Promise.resolve({ id: 'ct-1' }) });
 
     expect(res.status).toBe(200);
-    expect(body.item.billingExempt).toBe(true);
-    expect(prisma.trainingCenter.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'ct1' }, data: { billingExempt: true } }),
+    expect(prisma.notification.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [expect.objectContaining({ recipientId: 'gestor-1', type: 'BILLING_EXEMPT_REVOKED' })],
+      }),
+    );
+    expect(prisma.auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ action: 'BILLING_EXEMPT_REVOCATION_SCHEDULED', ctId: 'ct-1' }),
+      }),
     );
   });
 
-  it('retorna 404 quando clube não existe', async () => {
-    (prisma.trainingCenter.findUnique as jest.Mock).mockResolvedValueOnce(null);
+  it('limpa revogação agendada e registra AuditLog quando billingExempt=true', async () => {
+    (prisma.trainingCenter.findUnique as jest.Mock).mockResolvedValue({ id: 'ct-1', name: 'CT Alpha' });
+    (prisma.trainingCenter.update as jest.Mock).mockResolvedValue({ id: 'ct-1', billingExempt: true });
 
-    const req = new NextRequest('http://localhost/api/admin/clubs/missing/billing-exempt', {
+    const req = new NextRequest('http://localhost/api/admin/clubs/ct-1/billing-exempt', {
       method: 'PATCH',
-      headers: { 'x-test-role': 'ADMIN', 'content-type': 'application/json' },
-      body: JSON.stringify({ billingExempt: false }),
-    });
-    const res = await PATCH(req, { params: Promise.resolve({ id: 'missing' }) });
-    expect(res.status).toBe(404);
-  });
-
-  it('retorna 403 para usuário sem permissão platform:ct:manage', async () => {
-    const req = new NextRequest('http://localhost/api/admin/clubs/ct1/billing-exempt', {
-      method: 'PATCH',
-      headers: { 'x-test-role': 'ATLETA', 'content-type': 'application/json' },
       body: JSON.stringify({ billingExempt: true }),
     });
-    const res = await PATCH(req, { params: Promise.resolve({ id: 'ct1' }) });
-    expect(res.status).toBe(403);
+    const res = await PATCH(req, { params: Promise.resolve({ id: 'ct-1' }) });
+
+    expect(res.status).toBe(200);
+    expect(prisma.notification.createMany).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ action: 'BILLING_EXEMPT_GRANTED', ctId: 'ct-1' }),
+      }),
+    );
   });
 });

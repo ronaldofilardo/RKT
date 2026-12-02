@@ -13,6 +13,9 @@ export interface QuotaEvaluationInput {
 }
 
 export function resolveBillingTarget(input: QuotaEvaluationInput): BillingTarget | null {
+  if (input.activeArea === 'ESPECTADOR' || input.activeArea === 'ANOTADOR') {
+    return 'ATLETA_INDEPENDENTE';
+  }
   if (input.activeContextId === 'PARTICULAR' || input.activeArea === 'TREINADOR_AVULSO') {
     return 'TREINADOR_PARTICULAR';
   }

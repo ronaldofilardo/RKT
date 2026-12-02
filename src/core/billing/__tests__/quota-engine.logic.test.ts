@@ -108,4 +108,9 @@ describe('quota-engine.logic', () => {
     expect(afterTrial.canCreateMatch).toBe(true);
     expect(afterTrial.canAddAthletes).toBe(true);
   });
+
+  it('resolveBillingTarget mapeia ESPECTADOR e ANOTADOR para ATLETA_INDEPENDENTE (ATLETA_PRO)', () => {
+    expect(resolveBillingTarget({ activeArea: 'ESPECTADOR', activeContextId: 'PARTICULAR', matchesCount: 0, accountCreatedAt: baseDate })).toBe('ATLETA_INDEPENDENTE');
+    expect(resolveBillingTarget({ activeArea: 'ANOTADOR', activeContextId: null, matchesCount: 0, accountCreatedAt: baseDate })).toBe('ATLETA_INDEPENDENTE');
+  });
 });

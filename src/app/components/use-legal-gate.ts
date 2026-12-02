@@ -17,7 +17,9 @@ export function useLegalGate(documentKey: LegalDocumentKey | null) {
     fetch(`/api/legal/accept?documentKey=${encodeURIComponent(documentKey)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (active && d && d.accepted === false) {
+        if (!active || !d) return;
+        const versionOutdated = Boolean(d.currentVersion && d.documentVersion !== d.currentVersion);
+        if (d.accepted === false || versionOutdated) {
           setNeedsAcceptance(true);
         }
       })

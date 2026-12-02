@@ -3,13 +3,13 @@ import { prisma } from '@/lib/prisma';
 export interface AnonymizeResult {
   userId: string;
   playerId?: string | null;
+  thirdPartyMatchesCount: number;
 }
 
 /**
- * Anonimiza dados civis de User e Player vinculado (Art. 18 LGPD).
- * Preserva integridade das partidas: não remove registros, apenas ofusca
- * dados pessoais. Histórico do adversário permanece intacto.
- * R-03: <= 100 linhas.
+ * Anonimiza dados civis de User e Player vinculado (Art. 18 LGPD e B.2 cl. 7.2-7.3).
+ * Preserva registros de partidas de terceiros: apenas ofusca os dados pessoais
+ * do titular, encerrando seus acessos e vínculos ativos.
  */
 export async function anonymizeUserAndPlayer(userId: string): Promise<AnonymizeResult> {
   const user = await prisma.user.findUnique({
@@ -19,6 +19,22 @@ export async function anonymizeUserAndPlayer(userId: string): Promise<AnonymizeR
   if (!user) throw new Error('USER_NOT_FOUND');
 
   const playerId = user.athleteProfile?.id ?? null;
+  const now = new Date();
+
+  const thirdPartyMatchesCount = playerId
+    ? await prisma.match.count({
+        where: {
+          deletedAt: null,
+          createdByUserId: { not: userId },
+          OR: [
+            { player1Id: playerId },
+            { player2Id: playerId },
+            { player1PartnerId: playerId },
+            { player2PartnerId: playerId },
+          ],
+        },
+      })
+    : 0;
 
   await prisma.$transaction([
     prisma.user.update({
@@ -30,6 +46,10 @@ export async function anonymizeUserAndPlayer(userId: string): Promise<AnonymizeR
         isActive: false,
         canOperate: false,
       },
+    }),
+    prisma.membership.updateMany({
+      where: { userId, status: 'ACTIVE' },
+      data: { status: 'ENDED', endedAt: now },
     }),
     ...(playerId
       ? [
@@ -46,5 +66,5 @@ export async function anonymizeUserAndPlayer(userId: string): Promise<AnonymizeR
       : []),
   ]);
 
-  return { userId, playerId };
+  return { userId, playerId, thirdPartyMatchesCount };
 }

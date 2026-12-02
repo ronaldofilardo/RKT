@@ -12,6 +12,7 @@ export interface VisibilityResponse {
 }
 
 export interface CurrentIdentity {
+  userId: string | null;
   playerId: string | null;
   name: string;
   cpf: string;
@@ -23,6 +24,7 @@ export async function fetchCurrentIdentity(): Promise<CurrentIdentity | null> {
   if (!res.ok) return null;
   const me = await res.json();
   return {
+    userId: me?.user?.id ?? null,
     playerId: me?.athlete?.playerId ?? me?.athletePlayerId ?? null,
     name: me?.user?.name ?? '',
     cpf: me?.user?.cpf ?? '',

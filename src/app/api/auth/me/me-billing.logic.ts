@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 import {
   hasActiveLinkedCtAccess,
   hasPersonalActiveSubscription,
@@ -46,6 +47,7 @@ export async function resolveUserBillingState(
           select: {
             createdAt: true,
             billingExempt: true,
+            billingExemptRevokedAt: true,
             subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
           },
         })
@@ -56,14 +58,15 @@ export async function resolveUserBillingState(
       activeContextId: opts.activeContextId,
       activeArea: opts.activeArea,
       isLinkedToPayingEntity: false,
-      isBillingExempt: Boolean(ct?.billingExempt),
+      isBillingExempt: isCtBillingExemptActive(ct),
       hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
       matchesCount,
       accountCreatedAt: ct?.createdAt ?? opts.createdAt,
     });
   }
 
-  const isLinkedToPayingEntity = isParticular || opts.activeArea === 'ATLETA'
+  const isAutonomousArea = opts.activeArea === 'ATLETA' || opts.activeArea === 'ESPECTADOR' || opts.activeArea === 'ANOTADOR';
+  const isLinkedToPayingEntity = isParticular || isAutonomousArea
     ? false
     : await hasActiveLinkedCtAccess(opts.memberships);
   const hasActivePaidPlan = await hasPersonalActiveSubscription(opts.userId);

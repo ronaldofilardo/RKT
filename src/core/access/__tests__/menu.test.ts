@@ -227,7 +227,7 @@ describe('buildMenu — regras gerais', () => {
     const menu = buildMenu(ctx({ activeArea: 'ESPECTADOR' }));
     expect(keys(menu)).toEqual(['operacao']);
     expect(find(menu, 'operacao')!.items.map((i) => i.key)).toEqual([
-      'espectador-publicas', 'espectador-aovivo',
+      'espectador-publicas', 'espectador-aovivo', 'espectador-anotadas',
     ]);
   });
 
