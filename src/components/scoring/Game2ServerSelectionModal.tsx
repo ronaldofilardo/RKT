@@ -62,7 +62,7 @@ export function Game2ServerSelectionModal({
           <div className={pillCls(servingSide === 'player2')}>Dupla 2</div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3 rounded-xl border border-green-500/30 bg-telemetry-elevated/40 space-y-2">
+          <div className={`p-3 rounded-xl border border-green-500/30 bg-telemetry-elevated/40 space-y-2 ${servingSide === 'player2' ? 'sm:order-2' : 'sm:order-1'}`}>
             <span className="text-xs font-bold text-green-400 block">Quem começa sacando na {teamName}?</span>
             <div className="flex flex-col gap-1.5">
               {[player1, player2].map((pl) => (
@@ -73,7 +73,7 @@ export function Game2ServerSelectionModal({
               ))}
             </div>
           </div>
-          <div className="p-3 rounded-xl border border-telemetry-blue-light/30 bg-telemetry-elevated/40 space-y-2">
+          <div className={`p-3 rounded-xl border border-telemetry-blue-light/30 bg-telemetry-elevated/40 space-y-2 ${servingSide === 'player2' ? 'sm:order-1' : 'sm:order-2'}`}>
             <span className="text-xs font-bold text-telemetry-blue-light block">Quem começa recebendo no deuce?</span>
             <div className="flex flex-col gap-1.5">
               {[receiverPlayer1, receiverPlayer2].map((pl) => (

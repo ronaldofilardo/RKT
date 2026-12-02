@@ -36,9 +36,10 @@ export function ClubMatchesTable({
   const [subTab, setSubTab] = useState<MatchSubTab>('my_club');
   const [annotator, setAnnotator] = useState('');
   const [onlyDesignated, setOnlyDesignated] = useState(false);
+  const [onlyMine, setOnlyMine] = useState(false);
 
   const annotators = listAnnotators(matches);
-  const groups = groupClubMatches(filterByAnnotator(matches, annotator || null, onlyDesignated));
+  const groups = groupClubMatches(filterByAnnotator(matches, annotator || null, onlyDesignated, onlyMine, currentUserId));
 
   if (loading) {
     return (
@@ -56,10 +57,10 @@ export function ClubMatchesTable({
 
       {subTab === 'my_club' ? (
         <ClubMatchesMyClubPanel
-          groups={groups} annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated}
+          groups={groups} annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} onlyMine={onlyMine}
           isReadOnly={isReadOnly}
           headCells={HEAD_CELLS} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
-          onAnnotatorChange={setAnnotator} onOnlyDesignatedChange={setOnlyDesignated}
+          onAnnotatorChange={setAnnotator} onOnlyDesignatedChange={setOnlyDesignated} onOnlyMineChange={setOnlyMine}
           onCreateMatch={onCreateMatch} onAssignCoach={onAssignCoach} onDeleteMatch={onDeleteMatch}
           onRequestDeleteMatch={onRequestDeleteMatch}
           onAnnotateMatch={onAnnotateMatch} onEditMatchInfo={onEditMatchInfo}

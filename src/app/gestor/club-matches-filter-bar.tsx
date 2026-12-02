@@ -6,9 +6,11 @@ interface ClubMatchesFilterBarProps {
   annotators: ClubAnnotatorOption[];
   annotator: string;
   onlyDesignated: boolean;
+  onlyMine?: boolean;
   isReadOnly?: boolean;
   onAnnotatorChange: (val: string) => void;
   onOnlyDesignatedChange: (val: boolean) => void;
+  onOnlyMineChange?: (val: boolean) => void;
   onCreateMatch?: () => void;
 }
 
@@ -16,9 +18,11 @@ export function ClubMatchesFilterBar({
   annotators,
   annotator,
   onlyDesignated,
+  onlyMine = false,
   isReadOnly = false,
   onAnnotatorChange,
   onOnlyDesignatedChange,
+  onOnlyMineChange,
   onCreateMatch,
 }: ClubMatchesFilterBarProps) {
   return (
@@ -28,6 +32,17 @@ export function ClubMatchesFilterBar({
         <p className="text-xs text-telemetry-text-muted">Todas as anotações agrupadas pela partida de origem; privadas ao final</p>
       </div>
       <div className="flex items-center gap-3 flex-wrap">
+        {onOnlyMineChange && (
+          <label className="flex items-center gap-1.5 text-xs text-telemetry-text-muted cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyMine}
+              onChange={(e) => onOnlyMineChange(e.target.checked)}
+              className="accent-telemetry-volt"
+            />
+            <span>Minhas partidas</span>
+          </label>
+        )}
         <label className="flex items-center gap-1.5 text-xs text-telemetry-text-muted cursor-pointer">
           <input
             type="checkbox"

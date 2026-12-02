@@ -17,13 +17,16 @@ export function listAnnotators(matches: readonly ClubMatchItem[]): ClubAnnotator
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Mantém cartazes apenas no filtro vazio e anotações pelo anotador/seleção designada. */
+/** Mantém cartazes apenas no filtro vazio (ou em Minhas partidas do autor) e anotações pelo filtro ativo. */
 export function filterByAnnotator(
   matches: readonly ClubMatchItem[],
   annotatorUserId: string | null,
   onlyDesignated = false,
+  onlyMine = false,
+  currentUserId?: string,
 ): ClubMatchItem[] {
   return matches.filter((match) => {
+    if (onlyMine && currentUserId && match.createdByUserId !== currentUserId) return false;
     if (match.isTemplate || match.isPublicTemplate) return !annotatorUserId && !onlyDesignated;
     if (annotatorUserId && match.createdByUserId !== annotatorUserId) return false;
     if (onlyDesignated && !match.isDesignatedAnnotator && !match.isOfficialClubAnnotation) return false;

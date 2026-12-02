@@ -13,6 +13,7 @@ interface MyClubPanelProps {
   annotators: ClubAnnotatorOption[];
   annotator: string;
   onlyDesignated: boolean;
+  onlyMine?: boolean;
   isReadOnly?: boolean;
   headCells: string[];
   currentUserId?: string;
@@ -20,6 +21,7 @@ interface MyClubPanelProps {
   floating?: { open: (matchId: string, title: string) => void } | null;
   onAnnotatorChange: (a: string) => void;
   onOnlyDesignatedChange: (v: boolean) => void;
+  onOnlyMineChange?: (v: boolean) => void;
   onCreateMatch?: () => void;
   onAssignCoach?: (match: ClubMatchItem) => void;
   onDeleteMatch?: (match: ClubMatchItem) => void;
@@ -29,8 +31,8 @@ interface MyClubPanelProps {
 }
 
 export function ClubMatchesMyClubPanel({
-  groups, annotators, annotator, onlyDesignated, isReadOnly = false, headCells,
-  currentUserId, currentUserRole, floating, onAnnotatorChange, onOnlyDesignatedChange,
+  groups, annotators, annotator, onlyDesignated, onlyMine = false, isReadOnly = false, headCells,
+  currentUserId, currentUserRole, floating, onAnnotatorChange, onOnlyDesignatedChange, onOnlyMineChange,
   onCreateMatch, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: MyClubPanelProps) {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
@@ -45,8 +47,9 @@ export function ClubMatchesMyClubPanel({
   return (
     <div id="subtab-panel-my-club" role="tabpanel" aria-labelledby="subtab-my-club" className="space-y-6">
       <ClubMatchesFilterBar
-        annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} isReadOnly={isReadOnly}
-        onAnnotatorChange={onAnnotatorChange} onOnlyDesignatedChange={onOnlyDesignatedChange} onCreateMatch={onCreateMatch}
+        annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} onlyMine={onlyMine} isReadOnly={isReadOnly}
+        onAnnotatorChange={onAnnotatorChange} onOnlyDesignatedChange={onOnlyDesignatedChange}
+        onOnlyMineChange={currentUserId ? onOnlyMineChange : undefined} onCreateMatch={onCreateMatch}
       />
       {sortedGroups.length === 0 ? (
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 p-8 text-center">

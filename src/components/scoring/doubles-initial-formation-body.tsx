@@ -23,10 +23,10 @@ export function DoublesInitialFormationBody({
   activeServerId, onSelectServer, activeReceiverDeuceId, onSelectReceiverDeuce,
 }: DoublesInitialFormationBodyProps) {
   const isP1Serving = servingSide === 'player1';
-  const servingLabel = isP1Serving ? 'Dupla 1' : 'Dupla 2';
-  const receivingLabel = isP1Serving ? 'Dupla 2' : 'Dupla 1';
-  const serverOpts = isP1Serving ? [p1, p1Partner] : [p2, p2Partner];
-  const receiverOpts = isP1Serving ? [p2, p2Partner] : [p1, p1Partner];
+  const d1ActiveId = isP1Serving ? activeServerId : activeReceiverDeuceId;
+  const d2ActiveId = isP1Serving ? activeReceiverDeuceId : activeServerId;
+  const onSelectD1 = isP1Serving ? onSelectServer : onSelectReceiverDeuce;
+  const onSelectD2 = isP1Serving ? onSelectReceiverDeuce : onSelectServer;
 
   return (
     <div className="space-y-4">
@@ -54,28 +54,32 @@ export function DoublesInitialFormationBody({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="p-3 rounded-xl border border-telemetry-blue-light/30 bg-telemetry-card/80 space-y-2">
-          <span className="text-xs font-bold text-telemetry-blue-light block">Quem começa sacando na {servingLabel}?</span>
+          <span className="text-xs font-bold text-telemetry-blue-light block">
+            {isP1Serving ? 'Quem começa sacando na Dupla 1?' : 'Recebedor no Deuce (Lado Direito) - Dupla 1'}
+          </span>
           <div className="flex flex-col gap-1.5">
-            {serverOpts.map((pl) => (
+            {[p1, p1Partner].map((pl) => (
               <button
-                key={pl.id} type="button" onClick={() => onSelectServer(pl.id)}
-                className={`py-2 px-3 text-xs rounded-lg text-left transition-all ${activeServerId === pl.id ? 'bg-telemetry-blue text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
+                key={pl.id} type="button" onClick={() => onSelectD1(pl.id)}
+                className={`py-2 px-3 text-xs rounded-lg text-left transition-all ${d1ActiveId === pl.id ? 'bg-telemetry-blue text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
               >
-                1º: {pl.name}
+                {isP1Serving ? `1º: ${pl.name}` : `Deuce: ${pl.name}`}
               </button>
             ))}
           </div>
         </div>
 
         <div className="p-3 rounded-xl border border-green-500/30 bg-telemetry-card/80 space-y-2">
-          <span className="text-xs font-bold text-green-400 block">Recebedor no Deuce (Lado Direito) - {receivingLabel}</span>
+          <span className="text-xs font-bold text-green-400 block">
+            {!isP1Serving ? 'Quem começa sacando na Dupla 2?' : 'Recebedor no Deuce (Lado Direito) - Dupla 2'}
+          </span>
           <div className="flex flex-col gap-1.5">
-            {receiverOpts.map((pl) => (
+            {[p2, p2Partner].map((pl) => (
               <button
-                key={pl.id} type="button" onClick={() => onSelectReceiverDeuce(pl.id)}
-                className={`py-2 px-3 text-xs rounded-lg text-left transition-all ${activeReceiverDeuceId === pl.id ? 'bg-green-600 text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
+                key={pl.id} type="button" onClick={() => onSelectD2(pl.id)}
+                className={`py-2 px-3 text-xs rounded-lg text-left transition-all ${d2ActiveId === pl.id ? 'bg-green-600 text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
               >
-                Deuce: {pl.name}
+                {!isP1Serving ? `1º: ${pl.name}` : `Deuce: ${pl.name}`}
               </button>
             ))}
           </div>

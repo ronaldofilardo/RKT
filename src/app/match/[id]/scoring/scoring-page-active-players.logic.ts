@@ -21,11 +21,15 @@ export function resolveActivePlayers(
       if (engineConfig.doubles) {
         activeServerId = getServingMemberId(effectiveScoreState, engineConfig.doubles);
 
-        // Se estiver no início do jogo (sem pontos jogados no game 1) e houver initialServerId definido,
+        // Se estiver no início do jogo (sem pontos jogados no game 1 nem no tiebreak) e houver initialServerId definido,
         // garante que o atleta indicado como sacador ativo seja o initialServerId
         const isVirgin =
           (effectiveScoreState.sets ?? []).every(
-            (s) => (s.player1 || 0) === 0 && (s.player2 || 0) === 0
+            (s) =>
+              (s.player1 || 0) === 0 &&
+              (s.player2 || 0) === 0 &&
+              (s.tiebreakScore?.player1 || 0) === 0 &&
+              (s.tiebreakScore?.player2 || 0) === 0
           ) &&
           !effectiveScoreState.currentGame?.player1 &&
           !effectiveScoreState.currentGame?.player2 &&
