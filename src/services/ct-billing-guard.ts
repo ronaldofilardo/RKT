@@ -21,8 +21,9 @@ export async function resolveCtAccessLevel(ctId: string): Promise<CtAccessLevel>
       billingExemptRevokedAt: true,
       createdAt: true,
       subscriptions: {
-        where: { status: 'ACTIVE' },
-        select: { id: true },
+        where: { status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+        orderBy: { updatedAt: 'desc' },
+        select: { id: true, status: true, pastDueSince: true },
         take: 1,
       },
     },
@@ -30,17 +31,22 @@ export async function resolveCtAccessLevel(ctId: string): Promise<CtAccessLevel>
 
   if (!ct) return 'NOT_FOUND';
 
+  const latestSub = ct.subscriptions[0];
   const billing = calculateBillingState({
     activeArea: 'GESTOR',
     activeContextId: `ct_${ctId}`,
     isBillingExempt: isCtBillingExemptActive(ct),
-    hasActivePaidPlan: ct.subscriptions.length > 0,
+    hasActivePaidPlan: latestSub?.status === 'ACTIVE',
+    subscriptionStatus: latestSub?.status ?? null,
+    pastDueSince: latestSub?.pastDueSince ?? null,
     matchesCount: 0,
     accountCreatedAt: ct.createdAt,
   });
 
   if (billing.status === 'EXEMPT') return 'EXEMPT';
-  if (billing.status === 'EXPIRED') return 'READ_ONLY';
+  if (billing.status === 'EXPIRED' || billing.status === 'PAST_DUE' || billing.status === 'INACTIVE') {
+    return 'READ_ONLY';
+  }
   return 'FULL';
 }
 

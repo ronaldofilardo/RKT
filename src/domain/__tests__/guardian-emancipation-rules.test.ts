@@ -1,4 +1,7 @@
-import { evaluateMinorLifecycle } from '../guardian-emancipation-rules';
+import {
+  computeMinorRetentionExpiresAt,
+  evaluateMinorLifecycle,
+} from '../guardian-emancipation-rules';
 
 describe('guardian-emancipation-rules', () => {
   const now = new Date('2026-12-02T12:00:00Z');
@@ -28,5 +31,11 @@ describe('guardian-emancipation-rules', () => {
       daysUntilMajority: null,
       adultOn: null,
     });
+  });
+
+  it('calcula retenção LGPD de 18 + 5 anos a partir do nascimento', () => {
+    const res = computeMinorRetentionExpiresAt('2008-12-01');
+    expect(res?.toISOString()).toBe('2031-12-01T00:00:00.000Z');
+    expect(computeMinorRetentionExpiresAt(null)).toBeNull();
   });
 });

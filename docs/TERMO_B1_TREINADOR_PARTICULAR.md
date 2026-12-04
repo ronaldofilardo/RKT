@@ -41,7 +41,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Treinador
 
 3.2 O Treinador poderá reativar seu acesso a qualquer momento entre D+30 e D+60, mediante pagamento integral do débito em aberto acrescido de multa de 10% (dez por cento) sobre o valor inadimplido.
 
-3.3 Após D+60 sem regularização, a conta é encerrada definitivamente. Os dados do Treinador e dos atletas vinculados entram no período de retenção previsto na Cláusula 7.
+3.3 Após D+60 sem regularização, a conta torna-se inativa e os dados do Treinador e dos atletas vinculados entram no período de retenção previsto na Cláusula 7. Enquanto não houver exclusão definitiva ao término do prazo de retenção, o Treinador poderá solicitar a reativação da conta a qualquer momento junto ao canal de suporte oficial, mediante regularização financeira ou contratação de novo plano vigente.
 
 3.4 Em caso de cancelamento antecipado de plano anual por iniciativa do Treinador, será devida multa rescisória de 20% (vinte por cento) sobre o valor das mensalidades restantes até o término do período contratado.
 

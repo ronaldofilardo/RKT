@@ -1,4 +1,4 @@
-export type BillingStatus = 'FREE_TRIAL' | 'LAST_FREE' | 'EXPIRED' | 'ACTIVE' | 'PAST_DUE' | 'EXEMPT';
+export type BillingStatus = 'FREE_TRIAL' | 'LAST_FREE' | 'EXPIRED' | 'ACTIVE' | 'PAST_DUE' | 'INACTIVE' | 'EXEMPT';
 
 export type BillingTarget = 'ATLETA_INDEPENDENTE' | 'TREINADOR_PARTICULAR' | 'GESTOR_CT';
 
@@ -46,5 +46,7 @@ export interface BillingAccountState {
   daysLimit: number | null;
   canCreateMatch: boolean;
   canAddAthletes: boolean;
+  daysOverdue?: number | null;
+  lateFeeRate?: number | null;
   message: string;
 }

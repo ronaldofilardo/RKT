@@ -12,13 +12,14 @@ import { useDashboardShare } from "./hooks/use-dashboard-share";
 import { useDashboardAuthMe } from "./hooks/use-dashboard-auth-me";
 import { BillingOverlayOrchestrator } from "@/components/billing/billing-overlay-orchestrator";
 import { DashboardLegalGate } from "./components/DashboardLegalGate";
+import { DashboardEmancipationNotice } from "./components/DashboardEmancipationNotice";
 
 export default function DashboardPage() {
   const model = useDashboardPageModel();
   const auth = useDashboardAuthMe();
   const actions = useDashboardMatchActions({
     ...model,
-    isReadOnly: auth.billing?.status === 'EXPIRED',
+    isReadOnly: auth.billing?.status === 'EXPIRED' || auth.billing?.status === 'PAST_DUE' || auth.billing?.status === 'INACTIVE',
   });
   const summary = useDashboardSetSummary();
   const share = useDashboardShare();
@@ -36,6 +37,11 @@ export default function DashboardPage() {
 
       <BillingOverlayOrchestrator billing={auth.billing} />
       <DashboardLegalGate activeArea={auth.activeArea} billingTarget={auth.billing?.target ?? null} />
+      <DashboardEmancipationNotice
+        emancipationStatus={auth.emancipationStatus}
+        activeArea={auth.activeArea}
+        userId={auth.userId}
+      />
 
       <main className="max-w-4xl mx-auto px-4 py-6">
         <DashboardViewRouter

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { TrainingCenter } from '../suporte/types';
 import { EditarClubeModalGestor } from './editar-clube-modal-gestor';
+import { ClubCloseAccountSection } from './club-close-account-section';
 
 interface ClubDadosProps {
   club: TrainingCenter;
@@ -143,6 +144,8 @@ export function ClubDados({ club, onEdit, onReload, editOpen, setEditOpen }: Clu
           <p className="text-sm text-telemetry-text-muted">Funcionalidade de convite de co-gestores disponível em breve.</p>
         </div>
       </section>
+
+      <ClubCloseAccountSection clubName={club.name} onClosed={onReload} />
 
       {editOpen && (
         <EditarClubeModalGestor

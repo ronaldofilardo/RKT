@@ -9,6 +9,7 @@ import { listAreas } from '@/core/access/areas';
 import { ME_USER_SELECT } from './me-select.logic';
 import { filterFollowedPlayers } from '@/services/access-actor.logic';
 import { resolveUserBillingState } from './me-billing.logic';
+import { reconcileAthleteEmancipationOnAccess } from '@/core/access/athlete-emancipation.logic';
 
 export async function GET(request: NextRequest) {
   try {
@@ -60,6 +61,14 @@ export async function GET(request: NextRequest) {
       memberships,
     });
 
+    const emancipationStatus = dbUser.athleteProfile?.birthDate
+      ? await reconcileAthleteEmancipationOnAccess({
+          userId: dbUser.id,
+          playerId: dbUser.athleteProfile.id,
+          birthDate: dbUser.athleteProfile.birthDate,
+        })
+      : null;
+
     return NextResponse.json({
       user: {
         id: dbUser.id,
@@ -79,6 +88,7 @@ export async function GET(request: NextRequest) {
       availableContexts,
       availableAreas,
       billing,
+      emancipationStatus,
       ...buildMeAccess(dbUser, new Date(), user.contextId),
     });
   } catch (error) {

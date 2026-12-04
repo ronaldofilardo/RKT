@@ -62,13 +62,17 @@ model User {
 
 model LoginAttempt {
   id        String   @id @default(cuid())
-  ip        String
+  ip        String?
   cpf       String?
+  ipHash    String?  @map("ip_hash")
+  cpfHash   String?  @map("cpf_hash")
   createdAt DateTime @default(now())
   success   Boolean  @default(false)
 
   @@index([ip, createdAt])
   @@index([cpf, createdAt])
+  @@index([ipHash, createdAt])
+  @@index([cpfHash, createdAt])
   @@map("login_attempts")
 }
 
@@ -123,6 +127,7 @@ model Player {
   athleteClaims     AthleteClaim[]
   coachAthleteLinks CoachAthleteLink[]
   coachInvitations  CoachInvitationToken[]
+  retentionExpiresAt DateTime? @map("retention_expires_at")
 
   matchesAsPlayer1        Match[] @relation("Player1")
   matchesAsPlayer2        Match[] @relation("Player2")
@@ -904,6 +909,7 @@ enum SubscriptionStatus {
   ACTIVE
   PAST_DUE
   CANCELED
+  INACTIVE
 }
 
 enum BillingCycle {
@@ -923,6 +929,9 @@ model Subscription {
   currentPeriodStart    DateTime           @default(now()) @map("current_period_start")
   currentPeriodEnd      DateTime?          @map("current_period_end")
   pastDueSince          DateTime?          @map("past_due_since")
+  rescissionReason      String?            @map("rescission_reason")
+  reajusteNotifiedAt    DateTime?          @map("reajuste_notified_at")
+  inactivatedAt         DateTime?          @map("inactivated_at")
   createdAt             DateTime           @default(now()) @map("created_at")
   updatedAt             DateTime           @updatedAt @map("updated_at")
 

@@ -1,5 +1,8 @@
 import { prisma } from '@/lib/prisma';
-import { evaluateMinorLifecycle } from '@/domain/guardian-emancipation-rules';
+import {
+  computeMinorRetentionExpiresAt,
+  evaluateMinorLifecycle,
+} from '@/domain/guardian-emancipation-rules';
 
 async function ensureMajorityNotice(
   userId: string,
@@ -63,7 +66,10 @@ export async function reconcileGuardianMajority(
         }),
         prisma.player.update({
           where: { id: link.player.id },
-          data: { guardianGate: 'LIBERADO_MAIOR' },
+          data: {
+            guardianGate: 'LIBERADO_MAIOR',
+            retentionExpiresAt: computeMinorRetentionExpiresAt(link.player.birthDate),
+          },
         }),
         prisma.auditLog.create({
           data: {

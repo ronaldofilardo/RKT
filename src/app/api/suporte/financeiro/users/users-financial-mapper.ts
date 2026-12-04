@@ -1,5 +1,6 @@
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
+import { evaluateNextPriceAdjustment } from '@/domain/ipca-adjustment-rules';
 
 export interface RawFinancialUserData {
   id: string;
@@ -27,9 +28,11 @@ export function mapUserFinancialStatus(user: RawFinancialUserData) {
 
   const finalStatus = sub?.status ?? quota.status;
   const lastInvoice = sub?.invoices?.[0];
+  const adjustment = evaluateNextPriceAdjustment(sub?.createdAt ?? null, sub?.reajusteNotifiedAt ?? null);
 
   return {
     id: user.id,
+    subscriptionId: sub?.id ?? null,
     name: user.name,
     email: user.email,
     cpf: user.cpf,
@@ -43,6 +46,10 @@ export function mapUserFinancialStatus(user: RawFinancialUserData) {
     billingType: lastInvoice?.billingType ?? null,
     monthlyFee: plan ? (sub?.cycle === 'YEARLY' ? plan.yearlyPrice / 12 : plan.monthlyPrice) : 0,
     dueDate: sub?.currentPeriodEnd?.toISOString() ?? lastInvoice?.dueDate?.toISOString() ?? null,
+    nextAdjustmentAt: adjustment.nextAdjustmentAt,
+    daysUntilAdjustment: adjustment.daysUntilAdjustment,
+    adjustmentUrgency: adjustment.urgency,
+    reajusteNotifiedAt: sub?.reajusteNotifiedAt?.toISOString() ?? null,
     matchesUsed: quota.matchesUsed,
     matchesLimit: quota.matchesLimit,
     daysRemaining: quota.daysRemaining,

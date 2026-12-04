@@ -71,15 +71,28 @@ export function FinanceiroUsersSubtab() {
               <th className="p-3">Forma Pagto</th>
               <th className="p-3">Mensalidade</th>
               <th className="p-3">Vencimento</th>
+              <th className="p-3">Reajuste previsto</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} className="p-6 text-center text-sm text-telemetry-text-muted">Carregando usuários...</td></tr>
+              <tr><td colSpan={8} className="p-6 text-center text-sm text-telemetry-text-muted">Carregando usuários...</td></tr>
             ) : filtered.length === 0 ? (
-              <tr><td colSpan={7} className="p-6 text-center text-sm text-telemetry-text-muted">Nenhum usuário encontrado com os filtros selecionados.</td></tr>
+              <tr><td colSpan={8} className="p-6 text-center text-sm text-telemetry-text-muted">Nenhum usuário encontrado com os filtros selecionados.</td></tr>
             ) : (
-              filtered.map((user) => <FinanceiroUserRow key={user.id} user={user} />)
+              filtered.map((user) => (
+                <FinanceiroUserRow
+                  key={user.id}
+                  user={user}
+                  onReajusteNotified={(subId, notifiedAt) =>
+                    setUsers((prev) =>
+                      prev.map((u) =>
+                        u.subscriptionId === subId ? { ...u, adjustmentUrgency: 'NOTIFIED', reajusteNotifiedAt: notifiedAt } : u,
+                      ),
+                    )
+                  }
+                />
+              ))
             )}
           </tbody>
         </table>

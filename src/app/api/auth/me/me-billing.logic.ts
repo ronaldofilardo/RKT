@@ -49,18 +49,26 @@ export async function resolveUserBillingState(
             createdAt: true,
             billingExempt: true,
             billingExemptRevokedAt: true,
-            subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
+            subscriptions: {
+              where: { status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+              orderBy: { updatedAt: 'desc' },
+              select: { id: true, status: true, pastDueSince: true },
+              take: 1,
+            },
           },
         })
       : null;
 
+    const latestSub = ct?.subscriptions?.[0];
     return calculateBillingState({
       role: opts.role,
       activeContextId: opts.activeContextId,
       activeArea: opts.activeArea,
       isLinkedToPayingEntity: false,
       isBillingExempt: isCtBillingExemptActive(ct),
-      hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
+      hasActivePaidPlan: latestSub?.status === 'ACTIVE',
+      subscriptionStatus: latestSub?.status ?? null,
+      pastDueSince: latestSub?.pastDueSince ?? null,
       matchesCount,
       accountCreatedAt: ct?.createdAt ?? opts.createdAt,
     });

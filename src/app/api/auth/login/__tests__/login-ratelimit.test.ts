@@ -2,6 +2,7 @@ import {
   checkLoginRateLimit,
   recordLoginAttempt,
   isLoginRateLimitEnabled,
+  hashLoginIdentifier,
   MAX_LOGIN_ATTEMPTS,
   RETRY_AFTER_SECONDS,
 } from '../login-ratelimit.logic';
@@ -80,15 +81,15 @@ describe('login-ratelimit.logic', () => {
   });
 
   describe('recordLoginAttempt', () => {
-    it('registra tentativa no banco quando rate limit está habilitado', async () => {
+    it('registra tentativa no banco com hashes SHA-256 sem PII em texto puro', async () => {
       process.env.ENABLE_LOGIN_RATELIMIT = 'true';
 
       await recordLoginAttempt('127.0.0.1', 'user@test.com', false);
 
       expect(prisma.loginAttempt.create).toHaveBeenCalledWith({
         data: {
-          ip: '127.0.0.1',
-          cpf: 'user@test.com',
+          ipHash: hashLoginIdentifier('127.0.0.1'),
+          cpfHash: hashLoginIdentifier('user@test.com'),
           success: false,
         },
       });

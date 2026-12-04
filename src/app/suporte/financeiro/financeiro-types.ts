@@ -2,6 +2,7 @@ export type FinanceiroSubtab = 'visao-geral' | 'usuarios' | 'cobrancas';
 
 export interface FinancialUserItem {
   id: string;
+  subscriptionId: string | null;
   name: string;
   email: string;
   cpf: string | null;
@@ -15,6 +16,10 @@ export interface FinancialUserItem {
   billingType: string | null;
   monthlyFee: number;
   dueDate: string | null;
+  nextAdjustmentAt: string | null;
+  daysUntilAdjustment: number | null;
+  adjustmentUrgency: 'NONE' | 'SCHEDULED' | 'SOON_45D' | 'URGENT_30D' | 'NOTIFIED';
+  reajusteNotifiedAt: string | null;
   matchesUsed: number;
   matchesLimit: number | null;
   daysRemaining: number | null;

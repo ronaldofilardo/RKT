@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { BillingAccountState } from '@/types/billing';
+import type { AthleteEmancipationState } from '@/core/access/athlete-emancipation.logic';
 
 export function useDashboardAuthMe() {
   const [ctId, setCtId] = useState<string | null>(null);
@@ -9,6 +10,7 @@ export function useDashboardAuthMe() {
   const [followedPlayerIds, setFollowedPlayerIds] = useState<string[]>([]);
   const [activeArea, setActiveArea] = useState<string | null>(null);
   const [billing, setBilling] = useState<BillingAccountState | null>(null);
+  const [emancipationStatus, setEmancipationStatus] = useState<AthleteEmancipationState | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -23,6 +25,7 @@ export function useDashboardAuthMe() {
           setFollowedPlayerIds(data.followedPlayerIds ?? []);
           setActiveArea(data.activeArea ?? null);
           setBilling(data.billing ?? null);
+          setEmancipationStatus(data.emancipationStatus ?? null);
           if (activeId && activeId !== 'PARTICULAR') {
             const currentMem = data.memberships?.find((m: any) => m.ctId === activeId);
             const currentCtx = data.availableContexts?.find((c: any) => c.id === activeId);
@@ -38,5 +41,5 @@ export function useDashboardAuthMe() {
     };
   }, []);
 
-  return { ctId, ctName, userId, userName, followedPlayerIds, activeArea, billing };
+  return { ctId, ctName, userId, userName, followedPlayerIds, activeArea, billing, emancipationStatus };
 }

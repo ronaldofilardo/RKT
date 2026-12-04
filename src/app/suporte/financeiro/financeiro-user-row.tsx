@@ -2,9 +2,11 @@
 
 import React from 'react';
 import type { FinancialUserItem } from './financeiro-types';
+import { FinanceiroReajusteBadge } from './financeiro-reajuste-badge';
 
 interface FinanceiroUserRowProps {
   user: FinancialUserItem;
+  onReajusteNotified?: (subscriptionId: string, notifiedAt: string) => void;
 }
 
 function getStatusBadge(status: string) {
@@ -26,7 +28,7 @@ function getStatusBadge(status: string) {
   }
 }
 
-export function FinanceiroUserRow({ user }: FinanceiroUserRowProps) {
+export function FinanceiroUserRow({ user, onReajusteNotified }: FinanceiroUserRowProps) {
   const quotaText = user.matchesLimit != null
     ? `${user.matchesUsed}/${user.matchesLimit} partidas`
     : user.daysRemaining != null
@@ -77,6 +79,9 @@ export function FinanceiroUserRow({ user }: FinanceiroUserRowProps) {
       </td>
       <td className="p-3">
         <span className="text-xs text-telemetry-text-muted">{dueDateText}</span>
+      </td>
+      <td className="p-3">
+        <FinanceiroReajusteBadge user={user} onNotified={onReajusteNotified} />
       </td>
     </tr>
   );

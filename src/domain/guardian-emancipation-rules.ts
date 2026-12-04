@@ -1,5 +1,6 @@
 const ADULT_AGE = 18;
 export const EMANCIPATION_NOTICE_DAYS = 30;
+export const RETENTION_YEARS_AFTER_MAJORITY = 5;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export type MinorLifecycleStatus = 'ACTIVE' | 'NOTICE_30D' | 'EMANCIPATED';
@@ -44,4 +45,18 @@ export function evaluateMinorLifecycle(
   }
 
   return { status: 'ACTIVE', daysUntilMajority, adultOn };
+}
+
+/** Calcula data limite de retenção LGPD do menor: 18 anos + 5 anos prescricionais (A.1 §7.4). */
+export function computeMinorRetentionExpiresAt(
+  birthDate: Date | string | null | undefined,
+): Date | null {
+  if (!birthDate) return null;
+  const parsed = typeof birthDate === 'string' ? new Date(birthDate) : birthDate;
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Date(Date.UTC(
+    parsed.getUTCFullYear() + ADULT_AGE + RETENTION_YEARS_AFTER_MAJORITY,
+    parsed.getUTCMonth(),
+    parsed.getUTCDate(),
+  ));
 }

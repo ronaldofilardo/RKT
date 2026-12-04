@@ -20,6 +20,7 @@ export async function processWebhookPaymentEvent(
       data: {
         status: 'ACTIVE',
         pastDueSince: null,
+        inactivatedAt: null,
       },
     });
   }
@@ -28,6 +29,7 @@ export async function processWebhookPaymentEvent(
     await prisma.subscription.update({
       where: { id: subscription.id },
       data: {
+        status: 'PAST_DUE',
         pastDueSince: subscription.pastDueSince ?? new Date(),
       },
     });

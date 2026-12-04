@@ -84,9 +84,9 @@ Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o repr
 - b) rescisão por falha comprovada da Plataforma em cumprir o SLA previsto na Cláusula 10, desde que o Clube tenha notificado formalmente a Plataforma e a falha não tenha sido sanada no prazo de 15 (quinze) dias;
 - c) rescisão por mútuo acordo.
 
-6.3 A reativação do acesso após rescisão por inadimplência, dentro da janela de D+30 a D+60, está condicionada ao pagamento integral do débito em aberto acrescido de multa de 10% (dez por cento) sobre o valor inadimplido. Após D+60, não haverá reativação — o Clube deverá realizar novo cadastro.
+6.3 A reativação do acesso após rescisão por inadimplência, dentro da janela de D+30 a D+60, está condicionada ao pagamento integral do débito em aberto acrescido de multa de 10% (dez por cento) sobre o valor inadimplido.
 
-6.4 Após D+60 sem regularização, a conta é encerrada definitivamente e os dados entram no período de retenção previsto na Cláusula 7.
+6.4 Após D+60 sem regularização, a conta torna-se inativa e os dados entram no período de retenção previsto na Cláusula 7. Enquanto não houver exclusão definitiva ao término do prazo de retenção, o Clube poderá solicitar a reativação da conta a qualquer momento junto ao canal de suporte oficial, mediante regularização financeira ou contratação de novo plano vigente.
 
 ## Cláusula 7 — Dados após Rescisão
 

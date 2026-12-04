@@ -1,4 +1,5 @@
 import type { BillingAccountState, BillingTarget } from '@/types/billing';
+import { buildDelinquencyBillingState } from './delinquency-state.logic';
 
 export interface QuotaEvaluationInput {
   role?: string;
@@ -7,6 +8,8 @@ export interface QuotaEvaluationInput {
   isLinkedToPayingEntity?: boolean;
   isBillingExempt?: boolean;
   hasActivePaidPlan?: boolean;
+  subscriptionStatus?: string | null;
+  pastDueSince?: Date | string | null;
   matchesCount: number;
   accountCreatedAt: Date | string;
   now?: Date;
@@ -41,6 +44,15 @@ export function calculateBillingState(input: QuotaEvaluationInput): BillingAccou
       canCreateMatch: true, canAddAthletes: true, message: 'Clube ou academia isento de cobrança.',
     };
   }
+
+  const delinquency = buildDelinquencyBillingState({
+    subscriptionStatus: input.subscriptionStatus,
+    pastDueSince: input.pastDueSince,
+    target: resolveBillingTarget(input),
+    matchesUsed: input.matchesCount,
+    now: input.now,
+  });
+  if (delinquency) return delinquency;
 
   if (input.hasActivePaidPlan || input.isLinkedToPayingEntity || input.role === 'ADMIN') {
     return {
