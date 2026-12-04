@@ -17,7 +17,9 @@ export async function createPlayer(data: CreatePlayerData) {
   const cpfLast2 = data.cpf ? data.cpf.replace(/\D/g, '').slice(-2) : null;
 
   const currentYear = new Date().getFullYear();
-  const age = data.age ?? (data.birthDate ? currentYear - data.birthDate.getFullYear() : data.birthYear ? currentYear - data.birthYear : undefined);
+  // Idade esportiva: apenas o ANO de nascimento (UTC para não deslocar em
+  // viradas de ano no fuso local). A maioridade civil é decidida por `isMinor`.
+  const age = data.age ?? (data.birthDate ? currentYear - data.birthDate.getUTCFullYear() : data.birthYear ? currentYear - data.birthYear : undefined);
 
   let rankingsPayload: Record<string, unknown> = data.rankings ? { ...data.rankings } : {};
   if (age !== undefined && age >= 11 && !rankingsPayload.ESTADUAL) {

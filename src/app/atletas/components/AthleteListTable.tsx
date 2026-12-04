@@ -1,7 +1,7 @@
 import type { Athlete } from '../atletas.types';
 import { AthleteTable } from '@/components/athlete/athlete-table';
 import type { AthleteTableRowData } from '@/components/athlete/athlete-table.types';
-import { computeAthleteAge } from '@/lib/athlete-labels.logic';
+import { isMinor } from '@/core/access/age';
 import { AthleteListEmpty } from './athlete-list-table-empty';
 import { toAthleteListRow } from './athlete-list-row-data';
 
@@ -30,8 +30,9 @@ export function AthleteListTable({
     const a = byId.get(row.id);
     if (!a) return { onEdit: () => {}, onDelete: () => {} };
 
-    const age = computeAthleteAge(a.birthDate, a.age);
-    const isUnder18 = age != null && age < 18;
+    // Maioridade civil: só a data completa decide. Sem ela o atleta é tratado
+    // como menor (§10.1) — a `age` gravada (por ano) não prova maioridade.
+    const isUnder18 = isMinor(a.birthDate);
     const isCreator = !a.createdByUserId || (currentUserId ? a.createdByUserId === currentUserId : true);
     const canDelete = !isClubCoach && (isCreator || userRole === 'ADMIN');
 

@@ -3,8 +3,23 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-12-01
+**Última Atualização:** 2026-12-04
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+## 2.61 Separação Idade Esportiva × Maioridade Civil + Data de Nascimento Completa Obrigatória — 2026-12-04
+- **Contexto (9 divergências confirmadas em auditoria):** o mesmo número de "idade" era usado para duas coisas distintas — classificação em ranking (COSAT/CBT/ITF, **só o ano**) e maioridade civil para portões LGPD/ECA (**data completa**). Exemplo real: nascido em 20/12/2008 consultado em 04/12/2026 → `calculateAge` devolvia 17 e **bloqueava** o cadastro, enquanto a idade esportiva correta é 18.
+- **Regra nova (decisão do usuário):** para atleta que **possa** ser menor, a data de nascimento **completa `dd/mm/aaaa` é obrigatória** — inclusive ao **editar** registros já existentes sem `birthDate` (ou criados só com `birthYear`); sem ela o save é bloqueado. Nada de fabricar `01/01` a partir de ano parcial. Isso se apoia em `isMinor(null) === true` (§10.1).
+- **Implementação:**
+  1. **Novo módulo canônico** `src/app/atletas/age-form.logic.ts` (`evaluateAthleteFormAge`) → `{ sportAge, isCivilMinor, hasFullBirthDate, birthDateIso }`. `sportAge = currentYear - birthYear` (nunca subtrai antes do aniversário); `isCivilMinor = isMinor(dataCompleta)` e, só com o ano, conservador enquanto `sportAge <= 18` (idade mínima possível = `sportAge - 1`). Rejeita datas inexistentes no calendário via comparação `Date.UTC` (rollover).
+  2. **`useAge`** agora devolve somente `sportAge` → `assignCategoryAutomatically` / `RankingForm` / abas técnicas usam idade esportiva.
+  3. **Portões de maioridade trocados** de `age < 18` para `isMinor(dataCompleta)`: `use-edit-athlete-modal` (guardião), `EditAthleteModal.isMinorBlocked`, `EditAthletePersonalTab` (campos de responsável), `NewAthleteModal.isMinorBlocked` e `NewAthleteCoachAlert` (prop `isMinor` + `age` só para exibição).
+  4. **Validação:** `validateAthleteForm(form, isAvulso)` exige `dd/mm/aaaa` quando `isCivilMinor` (`BIRTH_DATE_REQUIRED_MESSAGE` / `BIRTH_DATE_INCOMPLETE_MESSAGE`); avulsos isentos. `buildAthletePayload` e `buildSavePayload` passam a enviar apenas `birthDateIso` — fim do `${ano}-01-01`.
+  5. **Conservadorismo:** `AthleteListTable` (`isUnder18 = isMinor(birthDate)`), `user-export.logic` e `admin-player-export.logic` tratam `birthDate === null` como menor (pseudonimização `Atleta #XXXXXX`), alinhados a `isMinor(null) === true`.
+  6. **UTC nos handlers:** `player-create.logic.ts` e `resolveEffectiveProfile` (`player-put-validation.logic.ts`) usam `getUTCFullYear()` — `getFullYear()` deslocava a virada de ano em fusos negativos.
+- **Testes:** novo `age-form.logic.test.ts` (9 casos), `useAge.test.ts`/`useAge.real.test.ts` reescritos para a semântica por ano, `new-athlete-modal.logic.test.ts` com 5 casos da nova regra; `calculateAge.characterization.test.ts` intacto.
+- **Qualidade:** `pnpm typecheck` 0 erros · ESLint 0 avisos · suíte completa **919/924 suítes · 5459/5464 testes** verdes. As 5 falhas remanescentes (`ct-billing-guard`, `dependents-read`, `gestor-matches`, `auth/me route.characterization`, `gestor/club-tabs`) **já falhavam antes** e pertencem a outras frentes não commitadas no working tree (billing/dashboard/emancipation) — nenhuma importa os arquivos desta mudança.
+
+---
 
 ## 2.60 Saneamento Pós-Onda 4 — 6 Suítes Falhas Corrigidas e 3 Violações R-03 Resolvidas — 2026-12-01
 - **Contexto:** as 6 suítes que falhavam em HEAD (reproduzidas com stash na 2.59) eram **testes desatualizados** em relação ao contrato atual do código; além disso, a R-03 apontava 3 arquivos de produção >100L (`ScoringModals.tsx`, `scoring-session-modals.tsx`, `SectionRenderer.tsx`).

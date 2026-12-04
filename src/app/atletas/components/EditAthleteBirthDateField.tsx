@@ -1,5 +1,6 @@
 import React from 'react';
 import type { AthleteForm } from '../types';
+import { AthleteAgeDisplay } from './AthleteAgeDisplay';
 
 interface EditAthleteBirthDateFieldProps {
   form: AthleteForm;
@@ -36,11 +37,13 @@ export function EditAthleteBirthDateField({ form, setForm, saving, age, classNam
           disabled={saving} placeholder="AAAA" maxLength={4}
           className="w-20 px-2 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-center text-xs"
         />
-        {age !== null && age !== undefined && (
-          <span className="text-xs text-telemetry-text-primary ml-1 whitespace-nowrap">
-            Idade: <span className="font-semibold text-telemetry-volt">{age} anos</span>
-          </span>
-        )}
+        <AthleteAgeDisplay
+          birthYear={form.birthYear}
+          birthMonth={form.birthMonth}
+          birthDay={form.birthDay}
+          age={age}
+          className="ml-1"
+        />
       </div>
     </div>
   );

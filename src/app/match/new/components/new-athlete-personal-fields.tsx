@@ -1,4 +1,5 @@
 import type { AthleteForm } from '@/app/atletas/types';
+import { AthleteAgeDisplay } from '@/app/atletas/components/AthleteAgeDisplay';
 import { fieldIds, type NewAthleteModalFormProps } from './new-athlete-modal-form.types';
 import { BirthDateFields } from './new-athlete-birth-input';
 
@@ -80,11 +81,13 @@ export function NewAthletePersonalFields({
           <span className="block text-xs font-medium text-telemetry-text-primary mb-1">Data de Nascimento</span>
           <div className="flex items-center gap-1.5 flex-wrap">
             <BirthDateFields form={form} submitting={submitting} onChange={updateFieldValue} />
-            {age !== null && (
-              <span className="text-xs text-telemetry-text-primary ml-1 whitespace-nowrap">
-                Idade: <span className="font-semibold text-telemetry-volt">{age} anos</span>
-              </span>
-            )}
+            <AthleteAgeDisplay
+              birthYear={form.birthYear}
+              birthMonth={form.birthMonth}
+              birthDay={form.birthDay}
+              age={age}
+              className="ml-1"
+            />
           </div>
         </div>
         </div>

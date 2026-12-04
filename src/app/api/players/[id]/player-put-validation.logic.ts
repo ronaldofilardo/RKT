@@ -39,8 +39,10 @@ export function resolveEffectiveProfile(
   existing: { age?: number | null; gender?: string | null },
 ) {
   const parsedBirthDate = data.birthDate ?? undefined;
+  // Idade esportiva por ano (UTC): `getFullYear()` deslocava a virada de ano
+  // em fusos negativos (ex.: 01/01 → ano anterior).
   const calculatedAge = parsedBirthDate
-    ? new Date().getFullYear() - parsedBirthDate.getFullYear()
+    ? new Date().getFullYear() - parsedBirthDate.getUTCFullYear()
     : undefined;
   const effectiveAge = calculatedAge ?? existing.age ?? null;
   const effectiveGender = data.gender !== undefined && data.gender !== null ? data.gender : existing.gender;

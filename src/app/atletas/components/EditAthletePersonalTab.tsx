@@ -8,15 +8,17 @@ interface EditAthletePersonalTabProps {
   setForm: React.Dispatch<React.SetStateAction<AthleteForm>>;
   saving: boolean;
   age?: number | null;
+  /** Maioridade civil (data completa). Sem ela, `age` (por ano) não decide. */
+  isCivilMinor?: boolean;
   showCpf?: boolean;
   cpfRequired?: boolean;
   guardianImmutable?: boolean;
 }
 
 export function EditAthletePersonalTab({
-  form, setForm, saving, age, showCpf = true, cpfRequired = false, guardianImmutable = false,
+  form, setForm, saving, age, isCivilMinor, showCpf = true, cpfRequired = false, guardianImmutable = false,
 }: EditAthletePersonalTabProps) {
-  const isMinorAthlete = age != null && age < 18;
+  const isMinorAthlete = isCivilMinor ?? (age != null && age < 18);
 
   return (
     <div className="space-y-3">

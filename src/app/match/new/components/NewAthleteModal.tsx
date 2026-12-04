@@ -3,6 +3,7 @@
 import { NewAthleteModalForm } from './NewAthleteModalForm';
 import { NewAthleteModalFooter } from './NewAthleteModalFooter';
 import { NewAthleteCoachAlert } from './new-athlete-coach-alert';
+import { evaluateAthleteFormAge } from '@/app/atletas/age-form.logic';
 import { toggleRankingEntry, updateRankingField } from '@/app/atletas/rankingLogic';
 import { useNewAthleteModal } from './use-new-athlete-modal';
 import type { Athlete } from '../types';
@@ -23,7 +24,8 @@ export function NewAthleteModal({
     isAvulso, handleToggleAvulso, rankings, setRankings, age, submitNewAthleteForm,
   } = useNewAthleteModal({ isOpen, onClose, onCreated, myClub, ctId });
   const isParticular = Boolean(myClub && !ctId);
-  const isMinorBlocked = !isAvulso && isParticular && age !== null && age < 18;
+  const formAge = evaluateAthleteFormAge(form.birthYear, form.birthMonth, form.birthDay);
+  const isMinorBlocked = !isAvulso && isParticular && formAge.isCivilMinor;
   const canSubmit = !submitting && Boolean(form.name.trim()) && !isMinorBlocked;
 
   if (!isOpen) return null;
@@ -68,7 +70,7 @@ export function NewAthleteModal({
               Este atleta será vinculado ao seu clube.
             </div>
           )}
-          <NewAthleteCoachAlert isParticular={isParticular && !isAvulso} age={age} />
+          <NewAthleteCoachAlert isParticular={isParticular && !isAvulso} isMinor={formAge.isCivilMinor} age={age} />
 
           <NewAthleteModalForm
             form={form} setForm={setForm} rankings={rankings} setRankings={setRankings}

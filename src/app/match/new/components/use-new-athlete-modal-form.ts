@@ -25,7 +25,7 @@ export function useNewAthleteModalForm({
 
   const submitNewAthleteForm = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
-    const validationError = validateAthleteForm(form);
+    const validationError = validateAthleteForm(form, isAvulso);
     if (validationError) { setError(validationError); return; }
 
     setSubmitting(true); setError(null);

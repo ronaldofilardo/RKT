@@ -16,12 +16,16 @@ export function EditAthleteModal({
 }: EditAthleteModalProps) {
   const [activeTab, setActiveTab] = useState<AthleteEditTab>('pessoais');
   const {
-    form, setForm, rankings, age, saving, error,
+    form, setForm, rankings, age, isCivilMinor, hasFullBirthDate, saving, error,
     toggleRankingEntry, updateRankingField, saveEditedAthlete,
   } = useEditAthleteModal({ athlete, isOpen, onSave });
 
   if (!isOpen) return null;
-  const isMinorBlocked = Boolean(isParticularCoach && !athlete && age !== null && age < 18);
+  // Bloqueio conservador: sem data completa o ECA/LGPD tratam como menor.
+  const isMinorBlocked = Boolean(isParticularCoach && !athlete && isCivilMinor);
+  // Campos de responsável só fazem sentido quando a minoridade é CONHECIDA
+  // (data completa); com data ausente/parcial o próprio save exige o dd/mm/aaaa.
+  const isKnownMinor = isCivilMinor && hasFullBirthDate;
   const isLocked = saving || Boolean(readOnly);
   const modalTitle = readOnly ? 'Ficha do Atleta' : (title ?? (athlete ? 'Editar Atleta' : 'Novo Atleta'));
   const modalSubtitle = athlete?.name || 'Preencha os dados pessoais e técnicos';
@@ -43,7 +47,7 @@ export function EditAthleteModal({
         </div>
 
         <div className="px-4 pt-3">
-          <NewAthleteCoachAlert isParticular={Boolean(isParticularCoach && !athlete)} age={age} />
+          <NewAthleteCoachAlert isParticular={Boolean(isParticularCoach && !athlete)} isMinor={isCivilMinor} age={age} />
         </div>
         <AthleteEditTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
@@ -52,7 +56,7 @@ export function EditAthleteModal({
 
           <div id="panel-dados-pessoais" role="tabpanel" aria-labelledby="tab-dados-pessoais" className={activeTab === 'pessoais' ? 'block' : 'hidden'}>
             <EditAthletePersonalTab
-              form={form} setForm={setForm} saving={isLocked} age={age}
+              form={form} setForm={setForm} saving={isLocked} age={age} isCivilMinor={isKnownMinor}
               showCpf={showCpf} cpfRequired={cpfRequired} guardianImmutable={guardianImmutable}
             />
           </div>

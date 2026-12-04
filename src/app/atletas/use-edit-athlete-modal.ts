@@ -6,7 +6,12 @@ import {
   type RankingState,
 } from './edit-athlete-modal.logic';
 import type { EditAthleteModalProps, EditAthleteSavePayload } from './edit-athlete-modal.types';
-import { buildFormFromAthlete, buildSavePayload } from './edit-athlete-modal.submission';
+import { buildFormFromAthlete, buildSavePayload, validateAthleteSave } from './edit-athlete-modal.submission';
+import { evaluateAthleteFormAge } from './age-form.logic';
+import {
+  toggleRankingEntry as toggleRankingEntryState,
+  updateRankingField as updateRankingFieldState,
+} from './ranking-logic-mutations';
 import { calculateEffectiveAge, syncRankingsWithAgeAndGender } from './ranking-sync.logic';
 
 interface UseEditAthleteModalParams {
@@ -42,41 +47,32 @@ export function useEditAthleteModal({ athlete, isOpen, onSave }: UseEditAthleteM
     [form.birthYear, athlete?.age]
   );
 
+  /**
+   * Maioridade civil avaliada só pela data de nascimento completa. Sem data
+   * completa o atleta é tratado como potencialmente menor (§10.1) — a coluna
+   * `age` gravada no banco é calculada por ano e não prova maioridade.
+   */
+  const formAge = useMemo(
+    () => evaluateAthleteFormAge(form.birthYear, form.birthMonth, form.birthDay),
+    [form.birthYear, form.birthMonth, form.birthDay]
+  );
+  const isCivilMinor = formAge.isCivilMinor;
+
   useEffect(() => {
     setRankings((prev) => syncRankingsWithAgeAndGender(prev, age, form.gender));
   }, [age, form.gender]);
 
-  const toggleRankingEntry = (type: RankingType) => {
-    setRankings((prev) => ({
-      ...prev,
-      [type]: {
-        ...prev[type], enabled: !prev[type].enabled, category: '', class: '', position: '',
-        juvenilePosition: '', rankingDate: '', classPosition: '', classRankingDate: '',
-      },
-    }));
-  };
-
-  const updateRankingField = (type: RankingType, field: keyof RankingState, value: string) => {
-    setRankings((prev) => {
-      const updated = { ...prev[type], [field]: value };
-      if (field === 'category') {
-        updated.class = '';
-        updated.juvenilePosition = '';
-        updated.classPosition = '';
-        updated.classRankingDate = '';
-      }
-      if (field === 'classPosition') updated.juvenilePosition = value;
-      return { ...prev, [type]: updated };
-    });
-  };
+  // Handlers de ranking: mesma implementação usada em /match/new (DRY, R-04).
+  const toggleRankingEntry = (type: RankingType) => toggleRankingEntryState(setRankings, type);
+  const updateRankingField = (type: RankingType, field: keyof RankingState, value: string) =>
+    updateRankingFieldState(setRankings, type, field, value);
 
   const saveEditedAthlete = async () => {
     if (!form.name.trim()) return;
-    if (age != null && age < 18) {
-      if (!form.guardianName?.trim() || !form.guardianCpf?.trim()) {
-        setError('Para menores de 18 anos, preencha os dados do responsável legal (Nome e CPF).');
-        return;
-      }
+    const validationError = validateAthleteSave(form, formAge);
+    if (validationError) {
+      setError(validationError);
+      return;
     }
     setSaving(true);
     setError(null);
@@ -91,7 +87,7 @@ export function useEditAthleteModal({ athlete, isOpen, onSave }: UseEditAthleteM
   };
 
   return {
-    form, setForm, rankings, age, saving, error,
+    form, setForm, rankings, age, isCivilMinor, hasFullBirthDate: formAge.hasFullBirthDate, saving, error,
     toggleRankingEntry, updateRankingField, saveEditedAthlete,
   };
 }

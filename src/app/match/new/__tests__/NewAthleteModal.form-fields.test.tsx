@@ -4,7 +4,7 @@
 // Divisão de NewAthleteModal.characterization.test.tsx (381L) — campos do form.
 // Kit compartilhado: newAthleteModalTestKit.tsx.
 import { fireEvent, screen } from '@testing-library/react';
-import { fillBirthDateForAge, installFetchMock, seedSessionStorage, setupModal } from './newAthleteModalTestKit';
+import { fillBirthDate, fillBirthDateForAge, installFetchMock, seedSessionStorage, setupModal } from './newAthleteModalTestKit';
 
 const mockFetch = installFetchMock();
 
@@ -45,7 +45,19 @@ describe('NewAthleteModal — validação e campos básicos', () => {
   it('calculates age correctly from valid birth date', () => {
     setupModal();
     fillBirthDateForAge(20);
-    expect(screen.getByText((_, element) => element?.textContent === 'Idade: 20 anos')).toBeInTheDocument();
+    expect(screen.getByText('Idade:')).toBeInTheDocument();
+    // Data completa → idade decimal (hoje − nascimento) ÷ 365,25, com vírgula.
+    const value = screen.getByText(/^\d{1,3},\d{2} anos$/);
+    const decimal = Number(value.textContent?.replace(' anos', '').replace(',', '.'));
+    expect(decimal).toBeGreaterThanOrEqual(19.5);
+    expect(decimal).toBeLessThan(21.5);
+  });
+
+  it('shows only the integer age when the year is filled without day/month', () => {
+    setupModal();
+    fillBirthDate('', '', String(new Date().getFullYear() - 20));
+    expect(screen.getByText('Idade:')).toBeInTheDocument();
+    expect(screen.getByText('20 anos')).toBeInTheDocument();
   });
 
   it('renders dominance select', () => {

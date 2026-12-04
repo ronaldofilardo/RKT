@@ -1,5 +1,11 @@
 import type { RankingType } from '@/lib/ranking/rankingConstants';
 import type { AthleteForm } from './types';
+import {
+  BIRTH_DATE_INCOMPLETE_MESSAGE,
+  BIRTH_DATE_REQUIRED_MESSAGE,
+  type AthleteFormAge,
+  evaluateAthleteFormAge,
+} from './age-form.logic';
 import { rankingsStateToPayload, type RankingState } from './edit-athlete-modal.logic';
 import type { EditAthleteSavePayload } from './edit-athlete-modal.types';
 
@@ -43,14 +49,31 @@ export function buildFormFromAthlete(athlete: AthleteLike): AthleteForm {
   };
 }
 
-/** Monta o payload de salvamento (data de nascimento YYYY-MM-DD opcional). */
+/**
+ * Portões de salvamento (§10.1): menor — ou potencialmente menor por falta de
+ * data completa — exige `dd/mm/aaaa` e os dados do responsável legal.
+ */
+export function validateAthleteSave(
+  form: AthleteForm,
+  formAge: AthleteFormAge,
+): string | null {
+  if (!formAge.isCivilMinor) return null;
+  if (!formAge.hasFullBirthDate) {
+    return form.birthYear.trim() ? BIRTH_DATE_INCOMPLETE_MESSAGE : BIRTH_DATE_REQUIRED_MESSAGE;
+  }
+  if (!form.guardianName?.trim() || !form.guardianCpf?.trim()) {
+    return 'Para menores de 18 anos, preencha os dados do responsável legal (Nome e CPF).';
+  }
+  return null;
+}
+
+/** Monta o payload de salvamento. A data só é enviada quando COMPLETA e
+ *  válida (dd/mm/aaaa) — nunca se fabrica `01/01` a partir de um ano parcial. */
 export function buildSavePayload(
   form: AthleteForm,
   rankings: Record<RankingType, RankingState>,
 ): EditAthleteSavePayload {
-  const birthDate = form.birthYear
-    ? `${form.birthYear}-${(form.birthMonth || '01').padStart(2, '0')}-${(form.birthDay || '01').padStart(2, '0')}`
-    : undefined;
+  const birthDate = evaluateAthleteFormAge(form.birthYear, form.birthMonth, form.birthDay).birthDateIso ?? undefined;
   return {
     name: form.name.trim(),
     nickname: form.nickname?.trim() || undefined,

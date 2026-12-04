@@ -12,9 +12,10 @@ describe('useAge - Regressoes Reais', () => {
     expect(result.current).toBeGreaterThan(0);
   });
 
-  it('deve retornar null para data inexistente no calendario (ex: 31 de fevereiro)', () => {
+  it('deve manter a idade esportiva pelo ano mesmo com data inexistente no calendario (ex: 31 de fevereiro)', () => {
     const { result } = renderHook(() => useAge('2020', '2', '31'));
-    expect(result.current).toBeNull();
+    // O ano é válido; apenas a data fica incompleta/inválida para fins civis.
+    expect(result.current).toBe(new Date().getFullYear() - 2020);
   });
 
   it('deve retornar null para campos vazios ou invalidos', () => {

@@ -4,6 +4,11 @@
 import { renderHook } from '@testing-library/react';
 import { useAge } from '../useAge';
 
+/**
+ * `useAge` devolve a idade ESPORTIVA — sempre `currentYear - birthYear`,
+ * sem subtrair um ano antes do aniversário. A maioridade civil é coberta
+ * por `age-form.logic.test.ts`.
+ */
 describe('useAge', () => {
   beforeAll(() => {
     jest.useFakeTimers();
@@ -14,24 +19,16 @@ describe('useAge', () => {
     jest.useRealTimers();
   });
 
-  it('calculates age correctly for a past date', () => {
-    const { result } = renderHook(() => useAge('2000', '07', '22'));
-    expect(result.current).toBe(26);
+  it('usa somente o ano de nascimento (não subtrai antes do aniversário)', () => {
+    expect(renderHook(() => useAge('2000', '07', '22')).result.current).toBe(26);
+    // 24/07/2000 ainda não fez aniversário em 23/07/2026, mas a idade
+    // esportiva continua 26 — é isso que classifica em ranking.
+    expect(renderHook(() => useAge('2000', '07', '24')).result.current).toBe(26);
   });
 
-  it('calculates age correctly before birthday', () => {
-    const { result } = renderHook(() => useAge('2000', '07', '24'));
-    expect(result.current).toBe(25);
-  });
-
-  it('returns null for invalid month', () => {
-    const { result } = renderHook(() => useAge('2000', '13', '15'));
-    expect(result.current).toBeNull();
-  });
-
-  it('returns null for invalid day like 31/02', () => {
-    const { result } = renderHook(() => useAge('2000', '02', '31'));
-    expect(result.current).toBeNull();
+  it('ignora mês/dia inválidos e segue calculando pelo ano', () => {
+    expect(renderHook(() => useAge('2000', '13', '15')).result.current).toBe(26);
+    expect(renderHook(() => useAge('2000', '02', '31')).result.current).toBe(26);
   });
 
   it('returns null for future dates', () => {
