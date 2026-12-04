@@ -50,7 +50,7 @@ describe('getGestorAthletesList', () => {
         where: { ctId: 'ct-1', status: 'ACTIVE' },
       }),
     );
-    expect(result).toHaveLength(1);
-    expect(result[0].player.name).toBe('Atleta do Clube');
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].player.name).toBe('Atleta do Clube');
   });
 });

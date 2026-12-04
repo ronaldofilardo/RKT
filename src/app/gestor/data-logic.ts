@@ -3,11 +3,10 @@
  */
 
 import type { MeResponse, CoachItem, AthleteItem } from './types';
+import { fetchAuthMe } from '@/lib/auth-me-client';
 
 export async function fetchMe(): Promise<MeResponse | null> {
-  const res = await fetch('/api/auth/me');
-  if (!res.ok) return null;
-  return res.json();
+  return fetchAuthMe() as Promise<MeResponse | null>;
 }
 
 export async function fetchCoaches(): Promise<CoachItem[]> {

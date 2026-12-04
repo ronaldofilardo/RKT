@@ -16,7 +16,28 @@ export const ME_USER_SELECT = {
   canOperate: true,
   memberships: {
     where: { status: 'ACTIVE' },
-    select: { kind: true, preset: true, ctId: true, status: true },
+    select: {
+      kind: true,
+      preset: true,
+      ctId: true,
+      status: true,
+      ct: {
+        select: {
+          id: true,
+          name: true,
+          status: true,
+          createdAt: true,
+          billingExempt: true,
+          billingExemptRevokedAt: true,
+          subscriptions: {
+            where: { status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+            orderBy: { updatedAt: 'desc' },
+            select: { id: true, status: true, pastDueSince: true },
+            take: 1,
+          },
+        },
+      },
+    },
   },
   coachAthleteLinks: {
     where: { status: 'ACTIVE' },
@@ -39,7 +60,13 @@ export const ME_USER_SELECT = {
     select: {
       id: true,
       birthDate: true,
-      playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } },
+      playerCts: {
+        where: { status: 'ACTIVE' },
+        select: {
+          ctId: true,
+          ct: { select: { id: true, name: true, status: true } },
+        },
+      },
     },
   },
   guardianLinks: {

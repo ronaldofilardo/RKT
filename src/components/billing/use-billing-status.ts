@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { BillingAccountState } from '@/types/billing';
+import { fetchAuthMe } from '@/lib/auth-me-client';
 
 export function useBillingStatus(initialBilling?: BillingAccountState | null) {
   const [billing, setBilling] = useState<BillingAccountState | null>(initialBilling ?? null);
@@ -9,12 +10,9 @@ export function useBillingStatus(initialBilling?: BillingAccountState | null) {
 
   const fetchBilling = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth/me');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.billing) {
-          setBilling(data.billing);
-        }
+      const data = await fetchAuthMe();
+      if (data?.billing) {
+        setBilling(data.billing);
       }
     } catch {
       // Ignora erro de rede em background

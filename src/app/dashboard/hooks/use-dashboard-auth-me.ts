@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BillingAccountState } from '@/types/billing';
 import type { AthleteEmancipationState } from '@/core/access/athlete-emancipation.logic';
+import { fetchAuthMe } from '@/lib/auth-me-client';
 
 export function useDashboardAuthMe() {
   const [ctId, setCtId] = useState<string | null>(null);
@@ -14,8 +15,7 @@ export function useDashboardAuthMe() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/auth/me')
-      .then((res) => (res.ok ? res.json() : null))
+    fetchAuthMe()
       .then((data) => {
         if (!cancelled && data) {
           const activeId = data.activeContextId ?? null;

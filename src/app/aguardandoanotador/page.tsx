@@ -27,7 +27,10 @@ export default function AguardandoAnotadorPage() {
   useEffect(() => {
     if (!matchId) return;
 
+    let inFlight = false;
     const poll = setInterval(async () => {
+      if (inFlight || document.visibilityState === 'hidden') return;
+      inFlight = true;
       try {
         const token = sessionStorage.getItem('access_token');
         const match = await matchesClient.getMatch(matchId, token) as {
@@ -41,6 +44,8 @@ export default function AguardandoAnotadorPage() {
         }
       } catch {
         setError('Não foi possível verificar o status. Tentando novamente...');
+      } finally {
+        inFlight = false;
       }
     }, 3000);
 

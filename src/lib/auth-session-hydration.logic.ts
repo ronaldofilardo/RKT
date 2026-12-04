@@ -1,5 +1,6 @@
 import { readAuthState, writeToSessionOnly, redirectToLogin } from './auth-client-storage';
 import { logger } from './logger';
+import { refreshAuthMe, isAuthMeUnauthorized } from './auth-me-client';
 
 export interface HydrateResult {
   ok: boolean;
@@ -25,26 +26,21 @@ export async function hydrateSessionFromMe(options?: { force?: boolean }): Promi
 
   inFlightHydration = (async (): Promise<HydrateResult> => {
     try {
-      const res = await fetch('/api/auth/me', { method: 'GET', credentials: 'same-origin' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.user?.id && data?.user?.role) {
-          writeToSessionOnly({
-            userId: data.user.id,
-            userRole: data.user.role,
-            userName: data.user.name,
-          });
-          if (data.activeArea) sessionStorage.setItem('active_area', data.activeArea);
-          if (data.activeContextId) sessionStorage.setItem('active_context_id', data.activeContextId);
-          return {
-            ok: true,
-            user: { id: data.user.id, role: data.user.role, name: data.user.name },
-          };
-        }
+      const data = await refreshAuthMe();
+      if (data?.user?.id && data.user.role) {
+        writeToSessionOnly({
+          userId: data.user.id,
+          userRole: data.user.role,
+          userName: data.user.name,
+        });
+        if (data.activeArea) sessionStorage.setItem('active_area', data.activeArea);
+        if (data.activeContextId) sessionStorage.setItem('active_context_id', data.activeContextId);
+        return {
+          ok: true,
+          user: { id: data.user.id, role: data.user.role, name: data.user.name },
+        };
       }
-      if (res.status === 401) {
-        return { ok: false, reason: 'unauthorized' };
-      }
+      if (isAuthMeUnauthorized()) return { ok: false, reason: 'unauthorized' };
       return { ok: false, reason: 'server_error' };
     } catch (err) {
       logger.warn('[hydrateSessionFromMe] Falha de rede ao consultar /api/auth/me:', err);

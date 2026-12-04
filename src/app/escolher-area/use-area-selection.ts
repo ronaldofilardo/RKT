@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AreaOption, AreaCode } from '@/core/access/areas';
 import { purgeOfflineCaches } from '@/lib/offline-storage-purge';
+import { fetchAuthMe } from '@/lib/auth-me-client';
 
 export function useAreaSelection() {
   const router = useRouter();
@@ -13,11 +14,10 @@ export function useAreaSelection() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/auth/me')
-      .then((res) => (res.ok ? res.json() : null))
+    fetchAuthMe()
       .then((data) => {
         if (cancelled || !data) return;
-        const available: AreaOption[] = data.availableAreas || [];
+        const available = (data.availableAreas ?? []) as unknown as AreaOption[];
         setAreas(available);
         if (available.length === 1) {
           router.replace(available[0].home as any);

@@ -1,12 +1,10 @@
 import { prisma } from '@/lib/prisma';
-import { ensureCanInsertAthletesColumn } from './coaches-migration.logic';
 import { createCoach, type CoachInput } from './coaches-create.logic';
 
 export { createCoach, type CoachInput };
 
 export async function listCoaches(ctIds: string[] | string) {
   const ids = Array.isArray(ctIds) ? ctIds : [ctIds];
-  await ensureCanInsertAthletesColumn();
   const rows = await prisma.membership.findMany({
     where: { ctId: { in: ids }, kind: 'TREINADOR', status: 'ACTIVE' },
     select: {
@@ -32,7 +30,6 @@ export async function listCoaches(ctIds: string[] | string) {
 }
 
 export async function updateCoachPermissions(membershipId: string, data: { canInsertAthletes: boolean }) {
-  await ensureCanInsertAthletesColumn();
   try {
     await prisma.$executeRaw`UPDATE "memberships" SET "canInsertAthletes" = ${data.canInsertAthletes} WHERE "id" = ${membershipId}`;
   } catch {

@@ -1,3 +1,5 @@
+import { fetchAuthMe } from '@/lib/auth-me-client';
+
 export interface PlayerProfileResponse {
   id: string;
   nickname?: string | null;
@@ -20,9 +22,8 @@ export interface CurrentIdentity {
 
 /** Dados cadastrais da conta autenticada e ID do Player ligado a ela (se atleta). */
 export async function fetchCurrentIdentity(): Promise<CurrentIdentity | null> {
-  const res = await fetch('/api/auth/me');
-  if (!res.ok) return null;
-  const me = await res.json();
+  const me = await fetchAuthMe();
+  if (!me) return null;
   return {
     userId: me?.user?.id ?? null,
     playerId: me?.athlete?.playerId ?? me?.athletePlayerId ?? null,

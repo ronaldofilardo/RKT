@@ -12,6 +12,7 @@ import {
   onboardingProfileForArea,
   type OnboardingProfile,
 } from '@/lib/onboarding';
+import { fetchAuthMe } from '@/lib/auth-me-client';
 
 export const ONBOARDING_TOTAL_STEPS = 3;
 
@@ -30,8 +31,7 @@ export function useOnboarding() {
     const params = new URLSearchParams(paramsKey);
     const rawNext = params.get('next');
 
-    fetch('/api/auth/me')
-      .then((res) => (res.ok ? res.json() : null))
+    fetchAuthMe()
       .then((data) => {
         if (cancelled) return;
         const area = (data?.activeArea ?? null) as AreaCode | null;

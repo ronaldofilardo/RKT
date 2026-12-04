@@ -9,53 +9,53 @@ datasource db {
 }
 
 model User {
-  id             String    @id @default(cuid())
-  name           String
-  email          String    @unique
-  cpf            String?   @unique
-  passwordHash   String
-  role           Role      @default(ANNOTATOR)
-  isActive       Boolean   @default(true)
-  club           String?
+  id                    String    @id @default(cuid())
+  name                  String
+  email                 String    @unique
+  cpf                   String?   @unique
+  passwordHash          String
+  role                  Role      @default(ANNOTATOR)
+  isActive              Boolean   @default(true)
+  club                  String?
   /// Base operacional (o "anotador"): cadastrar/buscar atletas, criar e anotar partidas.
-  canOperate     Boolean   @default(false)
+  canOperate            Boolean   @default(false)
   /// Deve trocar a senha provisória no próximo acesso.
-  mustChangePassword  Boolean   @default(false)
+  mustChangePassword    Boolean   @default(false)
   /// Expiração da senha provisória (7 dias após emissão).
   tempPasswordExpiresAt DateTime?
   /// Incrementa para encerrar todas as sessões (troca de senha/vínculo/suspensão).
-  sessionVersion Int       @default(0)
-  lastLoginAt    DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  sessionVersion        Int       @default(0)
+  lastLoginAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  memberships            Membership[]             @relation("UserMemberships")
-  coachAthleteLinks      CoachAthleteLink[]       @relation("CoachAthleteLinks")
-  supportAccessRequests  SupportAccessRequest[]   @relation("SupportAccessRequester")
-  supportAccessTargets   SupportAccessRequest[]   @relation("SupportAccessTarget")
-  supportAccessApprovals SupportAccessRequest[]   @relation("SupportAccessApprover")
-  athleteProfile         Player?                  @relation("PlayerAccount")
-  guardianLinks          GuardianLink[]           @relation("GuardianUser")
-  coachInvitationsIssued CoachInvitationToken[]   @relation("CoachInvitationsIssued")
-  consentRecords         ConsentRecord[]          @relation("GuardianConsent")
-  guardianConsentEvents  ConsentEvent[]           @relation("GuardianConsentEvents")
-  guardianInvitesCreated GuardianInvite[]         @relation("GuardianInvitesCreated")
-  guardianInvitesAccepted GuardianInvite[]        @relation("GuardianInvitesAccepted")
-  athleteClaims          AthleteClaim[]           @relation("ClaimUser")
-  passwordResets         PasswordResetRequest[]   @relation("ResetUser")
-  createdMatches         Match[]                  @relation("CreatedMatches")
-  annotationSessions     MatchAnnotationSession[] @relation("AnnotationSessions")
-  endorsements           AnnotationEndorsement[]  @relation("Endorsements")
-  scoreEdits             MatchScoreEdit[]         @relation("ScoreEdits")
-  createdPlayers         Player[]                 @relation("CreatedPlayers")
-  authoredComments       MatchComment[]           @relation("AuthoredComments")
-  createdShareLinks      MatchShareLink[]         @relation("CreatedShareLinks")
-  spectatingMatches      MatchSpectator[]         @relation("UserSpectators")
-  assignedMatches        Match[]                  @relation("MatchAssignedCoach")
-  matchDesignations      MatchAssignedCoach[]
-  notifications          Notification[]
-  subscriptions          Subscription[]
-  legalAcceptances       LegalAcceptance[]
+  memberships             Membership[]             @relation("UserMemberships")
+  coachAthleteLinks       CoachAthleteLink[]       @relation("CoachAthleteLinks")
+  supportAccessRequests   SupportAccessRequest[]   @relation("SupportAccessRequester")
+  supportAccessTargets    SupportAccessRequest[]   @relation("SupportAccessTarget")
+  supportAccessApprovals  SupportAccessRequest[]   @relation("SupportAccessApprover")
+  athleteProfile          Player?                  @relation("PlayerAccount")
+  guardianLinks           GuardianLink[]           @relation("GuardianUser")
+  coachInvitationsIssued  CoachInvitationToken[]   @relation("CoachInvitationsIssued")
+  consentRecords          ConsentRecord[]          @relation("GuardianConsent")
+  guardianConsentEvents   ConsentEvent[]           @relation("GuardianConsentEvents")
+  guardianInvitesCreated  GuardianInvite[]         @relation("GuardianInvitesCreated")
+  guardianInvitesAccepted GuardianInvite[]         @relation("GuardianInvitesAccepted")
+  athleteClaims           AthleteClaim[]           @relation("ClaimUser")
+  passwordResets          PasswordResetRequest[]   @relation("ResetUser")
+  createdMatches          Match[]                  @relation("CreatedMatches")
+  annotationSessions      MatchAnnotationSession[] @relation("AnnotationSessions")
+  endorsements            AnnotationEndorsement[]  @relation("Endorsements")
+  scoreEdits              MatchScoreEdit[]         @relation("ScoreEdits")
+  createdPlayers          Player[]                 @relation("CreatedPlayers")
+  authoredComments        MatchComment[]           @relation("AuthoredComments")
+  createdShareLinks       MatchShareLink[]         @relation("CreatedShareLinks")
+  spectatingMatches       MatchSpectator[]         @relation("UserSpectators")
+  assignedMatches         Match[]                  @relation("MatchAssignedCoach")
+  matchDesignations       MatchAssignedCoach[]
+  notifications           Notification[]
+  subscriptions           Subscription[]
+  legalAcceptances        LegalAcceptance[]
 
   @@map("users")
 }
@@ -96,38 +96,38 @@ model Player {
   createdByUser   User?     @relation("CreatedPlayers", fields: [createdByUserId], references: [id], onDelete: SetNull)
 
   /// Código curto público do atleta (pool global). Preenchido por script/serviço na Fase 2.
-  athleteCode       String?            @unique
+  athleteCode        String?                @unique
   /// Apelido legível escolhido pelo próprio atleta (único globalmente no pool).
-  nickname          String?            @unique
+  nickname           String?                @unique
   /// true = aparece nas buscas do pool público. Opt-in explícito; default oculto.
-  poolVisible       Boolean            @default(false)
+  poolVisible        Boolean                @default(false)
   /// Quando o atleta (ou responsável) autorizou a visibilidade no pool.
-  poolVisibleSince  DateTime?
+  poolVisibleSince   DateTime?
   /// Conta ligada ao atleta (vínculo ATLETA).
-  userId            String?            @unique
-  user              User?              @relation("PlayerAccount", fields: [userId], references: [id], onDelete: SetNull)
-  clubId            String?
-  clubRef           Club?              @relation("PlayerClub", fields: [clubId], references: [id], onDelete: SetNull)
+  userId             String?                @unique
+  user               User?                  @relation("PlayerAccount", fields: [userId], references: [id], onDelete: SetNull)
+  clubId             String?
+  clubRef            Club?                  @relation("PlayerClub", fields: [clubId], references: [id], onDelete: SetNull)
   /// CPF completo (11 dígitos) de atleta SEM conta, visível apenas ao gestor do clube. Atleta com conta usa User.cpf.
-  cpf               String?
+  cpf                String?
   /// Hash HMAC-SHA256 do CPF (busca/deduplicação de atletas provisórios/sem conta).
-  cpfHash           String?
+  cpfHash            String?
   /// Dois últimos dígitos do CPF (índice leve de busca por proximidade).
-  cpfLast2          String?
-  identityStatus    IdentityStatus     @default(CONFIRMED)
-  mergedIntoId      String?
-  mergedInto        Player?            @relation("PlayerMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
-  mergedFrom        Player[]           @relation("PlayerMerge")
-  playerCts         PlayerCT[]
-  guardianLinks     GuardianLink[]
-  guardianInvites   GuardianInvite[]
-  consentRecords    ConsentRecord[]
-  consentEvents     ConsentEvent[]
-  guardianGate      GuardianGateStatus @default(LIBERADO)
-  athleteClaims     AthleteClaim[]
-  coachAthleteLinks CoachAthleteLink[]
-  coachInvitations  CoachInvitationToken[]
-  retentionExpiresAt DateTime? @map("retention_expires_at")
+  cpfLast2           String?
+  identityStatus     IdentityStatus         @default(CONFIRMED)
+  mergedIntoId       String?
+  mergedInto         Player?                @relation("PlayerMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom         Player[]               @relation("PlayerMerge")
+  playerCts          PlayerCT[]
+  guardianLinks      GuardianLink[]
+  guardianInvites    GuardianInvite[]
+  consentRecords     ConsentRecord[]
+  consentEvents      ConsentEvent[]
+  guardianGate       GuardianGateStatus     @default(LIBERADO)
+  athleteClaims      AthleteClaim[]
+  coachAthleteLinks  CoachAthleteLink[]
+  coachInvitations   CoachInvitationToken[]
+  retentionExpiresAt DateTime?              @map("retention_expires_at")
 
   matchesAsPlayer1        Match[] @relation("Player1")
   matchesAsPlayer2        Match[] @relation("Player2")
@@ -140,79 +140,79 @@ model Player {
 }
 
 model Match {
-  id                 String                   @id @default(cuid())
-  format             MatchFormat
-  state              MatchState               @default(SCHEDULED)
-  player1Id          String
-  player2Id          String
-  scoreState         Json?
-  initialServerId    String?
-  scheduledAt        DateTime?
-  startedAt          DateTime?
-  finishedAt         DateTime?
-  createdAt          DateTime                 @default(now())
-  updatedAt          DateTime                 @updatedAt
-  sportType          String                   @default("TENNIS")
-  courtType          String?
-  nickname           String?
-  visibility         String                   @default("PUBLIC")
+  id                       String                   @id @default(cuid())
+  format                   MatchFormat
+  state                    MatchState               @default(SCHEDULED)
+  player1Id                String
+  player2Id                String
+  scoreState               Json?
+  initialServerId          String?
+  scheduledAt              DateTime?
+  startedAt                DateTime?
+  finishedAt               DateTime?
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+  sportType                String                   @default("TENNIS")
+  courtType                String?
+  nickname                 String?
+  visibility               String                   @default("PUBLIC")
   /// true = este registro é um template de partida pública (pool).
   /// Nunca tem PointLog próprio. Apenas metadados.
-  isPublicTemplate   Boolean                  @default(false)
+  isPublicTemplate         Boolean                  @default(false)
   /// true = este registro é um cartaz (template) de qualquer escopo (público ou privado).
   /// Nunca tem PointLog próprio. Apenas metadados.
-  isTemplate         Boolean                  @default(false)
+  isTemplate               Boolean                  @default(false)
   /// Escopo de visibilidade do cartaz: PUBLIC, PRIVATE_CLUB, PRIVATE_COACH, PRIVATE_PLAYERS, PRIVATE_PERSONAL.
-  eventScope         MatchEventScope         @default(PRIVATE_PERSONAL)
+  eventScope               MatchEventScope          @default(PRIVATE_PERSONAL)
   /// true = esta anotação derivada foi feita pelo treinador designado pelo clube (assignedCoachId).
-  isOfficialClubAnnotation Boolean              @default(false)
+  isOfficialClubAnnotation Boolean                  @default(false)
   /// FK para o template quando esta Match é uma anotação derivada.
   /// null = partida privada normal.
-  sourceMatchId      String?
-  isResuming         Boolean                  @default(false)
-  openForAnnotation  Boolean                  @default(false)
-  tournamentName     String?
-  round              String?
-  bracketType        String?
-  temperature        Float?
-  humidity           Float?
-  version            Int                      @default(0)
-  category           String?
-  winnerId           String?
-  details            String?
-  clubName           String?
-  deletedAt          DateTime?
-  deletedBy          String?
-  finishNote         String?
-  finishReason       MatchFinishReason?
-  createdByUserId    String?
-  matchType          MatchType                @default(SINGLES)
-  player1PartnerId   String?
-  player2PartnerId   String?
-  doublesSetup       Json?
+  sourceMatchId            String?
+  isResuming               Boolean                  @default(false)
+  openForAnnotation        Boolean                  @default(false)
+  tournamentName           String?
+  round                    String?
+  bracketType              String?
+  temperature              Float?
+  humidity                 Float?
+  version                  Int                      @default(0)
+  category                 String?
+  winnerId                 String?
+  details                  String?
+  clubName                 String?
+  deletedAt                DateTime?
+  deletedBy                String?
+  finishNote               String?
+  finishReason             MatchFinishReason?
+  createdByUserId          String?
+  matchType                MatchType                @default(SINGLES)
+  player1PartnerId         String?
+  player2PartnerId         String?
+  doublesSetup             Json?
   /// CT dono da partida (tenant). Nulo = partida avulsa/legada.
-  ctId               String?
-  venueClubId        String?
-  tournamentId       String?
-  ct                 TrainingCenter?          @relation("CtMatches", fields: [ctId], references: [id], onDelete: SetNull)
-  venueClub          Club?                    @relation("VenueMatches", fields: [venueClubId], references: [id], onDelete: SetNull)
-  tournament         Tournament?              @relation(fields: [tournamentId], references: [id], onDelete: SetNull)
-  createdByUser      User?                    @relation("CreatedMatches", fields: [createdByUserId], references: [id], onDelete: SetNull)
-  assignedCoachId    String?
-  assignedCoach      User?                    @relation("MatchAssignedCoach", fields: [assignedCoachId], references: [id], onDelete: SetNull)
-  assignedCoaches    MatchAssignedCoach[]
-  player1            Player                   @relation("Player1", fields: [player1Id], references: [id])
-  player2            Player                   @relation("Player2", fields: [player2Id], references: [id])
-  player1Partner     Player?                  @relation("Player1Partner", fields: [player1PartnerId], references: [id])
-  player2Partner     Player?                  @relation("Player2Partner", fields: [player2PartnerId], references: [id])
-  sourceMatch        Match?                   @relation("MatchAnnotations", fields: [sourceMatchId], references: [id], onDelete: SetNull)
-  annotations        Match[]                  @relation("MatchAnnotations")
-  pointLog           PointLog[]
-  annotationSessions MatchAnnotationSession[]
-  scoreEdits         MatchScoreEdit[]
-  comments           MatchComment[]
-  shareLinks         MatchShareLink[]
-  spectators         MatchSpectator[]
+  ctId                     String?
+  venueClubId              String?
+  tournamentId             String?
+  ct                       TrainingCenter?          @relation("CtMatches", fields: [ctId], references: [id], onDelete: SetNull)
+  venueClub                Club?                    @relation("VenueMatches", fields: [venueClubId], references: [id], onDelete: SetNull)
+  tournament               Tournament?              @relation(fields: [tournamentId], references: [id], onDelete: SetNull)
+  createdByUser            User?                    @relation("CreatedMatches", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  assignedCoachId          String?
+  assignedCoach            User?                    @relation("MatchAssignedCoach", fields: [assignedCoachId], references: [id], onDelete: SetNull)
+  assignedCoaches          MatchAssignedCoach[]
+  player1                  Player                   @relation("Player1", fields: [player1Id], references: [id])
+  player2                  Player                   @relation("Player2", fields: [player2Id], references: [id])
+  player1Partner           Player?                  @relation("Player1Partner", fields: [player1PartnerId], references: [id])
+  player2Partner           Player?                  @relation("Player2Partner", fields: [player2PartnerId], references: [id])
+  sourceMatch              Match?                   @relation("MatchAnnotations", fields: [sourceMatchId], references: [id], onDelete: SetNull)
+  annotations              Match[]                  @relation("MatchAnnotations")
+  pointLog                 PointLog[]
+  annotationSessions       MatchAnnotationSession[]
+  scoreEdits               MatchScoreEdit[]
+  comments                 MatchComment[]
+  shareLinks               MatchShareLink[]
+  spectators               MatchSpectator[]
 
   @@index([state])
   @@index([deletedAt])
@@ -224,6 +224,8 @@ model Match {
   @@index([assignedCoachId], name: "Match_assignedCoachId_idx")
   @@index([isTemplate, eventScope])
   @@index([createdByUserId, sourceMatchId])
+  @@index([ctId, deletedAt])
+  @@index([createdByUserId, deletedAt, state])
 }
 
 model PointLog {
@@ -338,35 +340,35 @@ model AnnotationEndorsement {
 }
 
 model MatchShareLink {
-  id              String           @id @default(cuid())
+  id              String    @id @default(cuid())
   matchId         String
   createdByUserId String?
-  tokenHash       String           @unique
+  tokenHash       String    @unique
   label           String?
-  createdAt       DateTime         @default(now())
+  createdAt       DateTime  @default(now())
   revokedAt       DateTime?
   lastUsedAt      DateTime?
 
-  match           Match            @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  createdByUser   User?            @relation("CreatedShareLinks", fields: [createdByUserId], references: [id], onDelete: SetNull)
-  spectators      MatchSpectator[]
+  match         Match            @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  createdByUser User?            @relation("CreatedShareLinks", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  spectators    MatchSpectator[]
 
   @@index([matchId, revokedAt])
   @@map("match_share_links")
 }
 
 model MatchSpectator {
-  id        String          @id @default(cuid())
-  matchId   String
-  userId    String
-  linkId    String?
-  joinedAt  DateTime        @default(now())
+  id         String    @id @default(cuid())
+  matchId    String
+  userId     String
+  linkId     String?
+  joinedAt   DateTime  @default(now())
   lastSeenAt DateTime?
-  revokedAt DateTime?
+  revokedAt  DateTime?
 
-  match     Match           @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  user      User            @relation("UserSpectators", fields: [userId], references: [id], onDelete: Cascade)
-  link      MatchShareLink? @relation(fields: [linkId], references: [id], onDelete: SetNull)
+  match Match           @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User            @relation("UserSpectators", fields: [userId], references: [id], onDelete: Cascade)
+  link  MatchShareLink? @relation(fields: [linkId], references: [id], onDelete: SetNull)
 
   @@unique([matchId, userId])
   @@index([userId, revokedAt])
@@ -426,10 +428,10 @@ enum AnnotationSessionStatus {
 }
 
 enum MatchEventScope {
-  PUBLIC           // Pool público global (qualquer usuário autenticado pode anotar)
-  PRIVATE_CLUB     // Privada do clube: gestor, treinadores do CT e atletas envolvidos (+ responsáveis)
-  PRIVATE_COACH    // Privada do treinador particular: treinador criador e seus atletas envolvidos (+ responsáveis)
-  PRIVATE_PLAYERS  // Privada entre atletas: atletas diretamente envolvidos (+ responsáveis)
+  PUBLIC // Pool público global (qualquer usuário autenticado pode anotar)
+  PRIVATE_CLUB // Privada do clube: gestor, treinadores do CT e atletas envolvidos (+ responsáveis)
+  PRIVATE_COACH // Privada do treinador particular: treinador criador e seus atletas envolvidos (+ responsáveis)
+  PRIVATE_PLAYERS // Privada entre atletas: atletas diretamente envolvidos (+ responsáveis)
   PRIVATE_PERSONAL // Estritamente individual ("Só Eu") — sem compartilhamento de cartaz
 }
 
@@ -437,41 +439,41 @@ enum MatchEventScope {
 
 /// CT (Centro de Treinamento) = dono dos dados (tenant).
 model TrainingCenter {
-  id              String       @id @default(cuid())
-  name            String
-  slug            String       @unique
+  id                      String           @id @default(cuid())
+  name                    String
+  slug                    String           @unique
   /// CNPJ normalizado (14 dígitos numéricos).
-  cnpj            String?      @unique
+  cnpj                    String?          @unique
   /// Razão Social da Pessoa Jurídica.
-  legalName       String?
+  legalName               String?
   /// Telefone institucional.
-  phone           String?
+  phone                   String?
   /// E-mail institucional.
-  email           String?
+  email                   String?
   /// Endereço estruturado (rua, número, complemento, bairro, cidade, estado, CEP).
-  address         Json?
+  address                 Json?
   /// Nome do Representante Legal.
-  legalRepName    String?
+  legalRepName            String?
   /// CPF do Representante Legal.
-  legalRepCpf     String?
+  legalRepCpf             String?
   /// E-mail do Representante Legal.
-  legalRepEmail   String?
+  legalRepEmail           String?
   /// Telefone do Representante Legal.
-  legalRepPhone   String?
-  status                  String       @default("ACTIVE")
-  billingExempt           Boolean      @default(false) @map("billing_exempt")
-  billingExemptRevokedAt  DateTime?    @map("billing_exempt_revoked_at")
-  billingExemptNotifiedAt DateTime?    @map("billing_exempt_notified_at")
-  createdAt               DateTime     @default(now())
-  createdByUserId String?
-  memberships     Membership[]
-  playerCts       PlayerCT[]
-  linkInvites     LinkInvite[]
-  guardianInvites GuardianInvite[]
-  matches         Match[]      @relation("CtMatches")
-  tournaments     Tournament[]
-  clubs           Club[]       @relation("ClubCt")
-  subscriptions   Subscription[]
+  legalRepPhone           String?
+  status                  String           @default("ACTIVE")
+  billingExempt           Boolean          @default(false) @map("billing_exempt")
+  billingExemptRevokedAt  DateTime?        @map("billing_exempt_revoked_at")
+  billingExemptNotifiedAt DateTime?        @map("billing_exempt_notified_at")
+  createdAt               DateTime         @default(now())
+  createdByUserId         String?
+  memberships             Membership[]
+  playerCts               PlayerCT[]
+  linkInvites             LinkInvite[]
+  guardianInvites         GuardianInvite[]
+  matches                 Match[]          @relation("CtMatches")
+  tournaments             Tournament[]
+  clubs                   Club[]           @relation("ClubCt")
+  subscriptions           Subscription[]
 
   @@map("training_centers")
 }
@@ -494,15 +496,15 @@ model Tournament {
 
 /// Clube = apenas referência (adversário de fora, local da partida).
 model Club {
-  id           String   @id @default(cuid())
+  id           String          @id @default(cuid())
   name         String
   city         String?
   /// CT vinculado (único). Clube é referência/venue; CT é a entidade operacional.
-  ctId         String?  @unique
+  ctId         String?         @unique
   ct           TrainingCenter? @relation("ClubCt", fields: [ctId], references: [id], onDelete: SetNull)
-  createdAt    DateTime @default(now())
-  players      Player[] @relation("PlayerClub")
-  venueMatches Match[]  @relation("VenueMatches")
+  createdAt    DateTime        @default(now())
+  players      Player[]        @relation("PlayerClub")
+  venueMatches Match[]         @relation("VenueMatches")
 
   @@unique([name, city])
   @@map("clubs")
@@ -511,22 +513,23 @@ model Club {
 /// Vínculo de uma conta com a plataforma ou com um CT. ATLETA não é linha
 /// daqui: é `Player.userId`. `ctId` nulo = avulso (treinador) ou plataforma.
 model Membership {
-  id              String           @id @default(cuid())
-  userId          String
-  kind            MembershipKind
-  preset          PlatformPreset?
-  ctId            String?
-  status          MembershipStatus @default(ACTIVE)
+  id                String           @id @default(cuid())
+  userId            String
+  kind              MembershipKind
+  preset            PlatformPreset?
+  ctId              String?
+  status            MembershipStatus @default(ACTIVE)
   canInsertAthletes Boolean          @default(true)
-  createdByUserId String?
-  createdAt       DateTime       @default(now())
-  endedAt         DateTime?
-  user            User           @relation("UserMemberships", fields: [userId], references: [id], onDelete: Cascade)
-  ct              TrainingCenter?  @relation(fields: [ctId], references: [id], onDelete: Cascade)
+  createdByUserId   String?
+  createdAt         DateTime         @default(now())
+  endedAt           DateTime?
+  user              User             @relation("UserMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  ct                TrainingCenter?  @relation(fields: [ctId], references: [id], onDelete: Cascade)
 
   @@unique([userId, kind, ctId])
   @@index([userId, status])
   @@index([ctId])
+  @@index([ctId, kind, status, createdAt(sort: Desc)])
   @@map("memberships")
 }
 
@@ -543,6 +546,7 @@ model PlayerCT {
 
   @@unique([playerId, ctId])
   @@index([ctId])
+  @@index([ctId, status])
   @@map("player_cts")
 }
 
@@ -583,32 +587,32 @@ model ConsentRecord {
 }
 
 model GuardianInvite {
-  id                    String            @id @default(cuid())
-  playerId              String
-  ctId                  String?
-  createdByUserId       String
-  createdByKind         InviteCreatorKind
-  
-  preGuardianName       String?
-  preGuardianCpf        String?
-  preGuardianCpfHash    String?
-  preGuardianPhone      String?
-  preGuardianContact    String?
-  
-  tokenHash             String            @unique
+  id              String            @id @default(cuid())
+  playerId        String
+  ctId            String?
+  createdByUserId String
+  createdByKind   InviteCreatorKind
+
+  preGuardianName    String?
+  preGuardianCpf     String?
+  preGuardianCpfHash String?
+  preGuardianPhone   String?
+  preGuardianContact String?
+
+  tokenHash             String    @unique
   codeHash              String
   expiresAt             DateTime
   verificationHoldUntil DateTime?
   usedAt                DateTime?
   revokedAt             DateTime?
   guardianUserId        String?
-  createdAt             DateTime          @default(now())
+  createdAt             DateTime  @default(now())
 
-  player                Player            @relation(fields: [playerId], references: [id], onDelete: Restrict)
-  ct                    TrainingCenter?   @relation(fields: [ctId], references: [id], onDelete: Restrict)
-  createdByUser         User              @relation("GuardianInvitesCreated", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  guardianUser          User?             @relation("GuardianInvitesAccepted", fields: [guardianUserId], references: [id], onDelete: SetNull)
-  consentEvents         ConsentEvent[]
+  player        Player          @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  ct            TrainingCenter? @relation(fields: [ctId], references: [id], onDelete: Restrict)
+  createdByUser User            @relation("GuardianInvitesCreated", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  guardianUser  User?           @relation("GuardianInvitesAccepted", fields: [guardianUserId], references: [id], onDelete: SetNull)
+  consentEvents ConsentEvent[]
 
   @@index([playerId])
   @@index([ctId])
@@ -631,9 +635,9 @@ model ConsentEvent {
   inviteId          String?
   createdAt         DateTime       @default(now())
 
-  player            Player         @relation(fields: [playerId], references: [id], onDelete: Restrict)
-  guardian          User           @relation("GuardianConsentEvents", fields: [guardianUserId], references: [id], onDelete: Restrict)
-  invite            GuardianInvite? @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+  player   Player          @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  guardian User            @relation("GuardianConsentEvents", fields: [guardianUserId], references: [id], onDelete: Restrict)
+  invite   GuardianInvite? @relation(fields: [inviteId], references: [id], onDelete: SetNull)
 
   @@index([playerId])
   @@index([guardianUserId])
@@ -883,10 +887,11 @@ model Notification {
   createdAt   DateTime         @default(now())
   expiresAt   DateTime?
 
-  recipient   User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
 
   @@index([recipientId, readAt], name: "Notification_recipient_unread_idx")
-  @@index([createdAt],           name: "Notification_createdAt_idx")
+  @@index([recipientId], name: "Notification_recipient_idx")
+  @@index([createdAt], name: "Notification_createdAt_idx")
 }
 
 model MatchAssignedCoach {
@@ -896,8 +901,8 @@ model MatchAssignedCoach {
   assignedBy String?
   createdAt  DateTime @default(now())
 
-  match      Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  coach      User     @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  coach User  @relation(fields: [coachId], references: [id], onDelete: Cascade)
 
   @@unique([matchId, coachId], name: "MatchAssignedCoach_matchId_coachId_key")
   @@index([matchId], name: "MatchAssignedCoach_matchId_idx")
@@ -918,84 +923,85 @@ enum BillingCycle {
 }
 
 model Subscription {
-  id                    String             @id @default(cuid())
-  userId                String?            @map("user_id")
-  ctId                  String?            @map("ct_id")
-  planTier              String             @map("plan_tier")
-  cycle                 BillingCycle       @default(MONTHLY)
-  status                SubscriptionStatus @default(TRIAL)
-  asaasCustomerId       String?            @map("asaas_customer_id")
-  asaasSubscriptionId   String?            @unique @map("asaas_subscription_id")
-  currentPeriodStart    DateTime           @default(now()) @map("current_period_start")
-  currentPeriodEnd      DateTime?          @map("current_period_end")
-  pastDueSince          DateTime?          @map("past_due_since")
-  rescissionReason      String?            @map("rescission_reason")
-  reajusteNotifiedAt    DateTime?          @map("reajuste_notified_at")
-  inactivatedAt         DateTime?          @map("inactivated_at")
-  createdAt             DateTime           @default(now()) @map("created_at")
-  updatedAt             DateTime           @updatedAt @map("updated_at")
+  id                  String             @id @default(cuid())
+  userId              String?            @map("user_id")
+  ctId                String?            @map("ct_id")
+  planTier            String             @map("plan_tier")
+  cycle               BillingCycle       @default(MONTHLY)
+  status              SubscriptionStatus @default(TRIAL)
+  asaasCustomerId     String?            @map("asaas_customer_id")
+  asaasSubscriptionId String?            @unique @map("asaas_subscription_id")
+  currentPeriodStart  DateTime           @default(now()) @map("current_period_start")
+  currentPeriodEnd    DateTime?          @map("current_period_end")
+  pastDueSince        DateTime?          @map("past_due_since")
+  rescissionReason    String?            @map("rescission_reason")
+  reajusteNotifiedAt  DateTime?          @map("reajuste_notified_at")
+  inactivatedAt       DateTime?          @map("inactivated_at")
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
 
-  user                  User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ct                    TrainingCenter?    @relation(fields: [ctId], references: [id], onDelete: Cascade)
-  invoices              Invoice[]
+  user     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ct       TrainingCenter? @relation(fields: [ctId], references: [id], onDelete: Cascade)
+  invoices Invoice[]
 
   @@index([userId, status])
   @@index([ctId, status])
+  @@index([userId, ctId, status])
   @@map("subscriptions")
 }
 
 model Invoice {
-  id                    String             @id @default(cuid())
-  subscriptionId        String             @map("subscription_id")
-  asaasPaymentId        String?            @unique @map("asaas_payment_id")
-  value                 Decimal            @db.Decimal(10, 2)
+  id              String    @id @default(cuid())
+  subscriptionId  String    @map("subscription_id")
+  asaasPaymentId  String?   @unique @map("asaas_payment_id")
+  value           Decimal   @db.Decimal(10, 2)
   dueDate               DateTime           @db.Date @map("due_date")
-  status                String             @default("PENDING")
-  billingType           String?            @map("billing_type")
-  invoiceUrl            String?            @map("invoice_url")
-  bankSlipUrl           String?            @map("bank_slip_url")
-  pixCopiaECola         String?            @map("pix_copia_e_cola")
-  pixQrCodeBase64       String?            @map("pix_qrcode_base64")
-  paidAt                DateTime?          @map("paid_at")
-  createdAt             DateTime           @default(now()) @map("created_at")
+  status          String    @default("PENDING")
+  billingType     String?   @map("billing_type")
+  invoiceUrl      String?   @map("invoice_url")
+  bankSlipUrl     String?   @map("bank_slip_url")
+  pixCopiaECola   String?   @map("pix_copia_e_cola")
+  pixQrCodeBase64 String?   @map("pix_qrcode_base64")
+  paidAt          DateTime? @map("paid_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
 
-  subscription          Subscription       @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
   @@index([subscriptionId, status])
   @@map("invoices")
 }
 
 model AsaasWebhookEvent {
-  id                    String             @id @default(cuid())
-  asaasEventId          String             @unique @map("asaas_event_id")
-  eventType             String             @map("event_type")
-  payloadJson           Json               @map("payload_json")
-  processedAt           DateTime?          @map("processed_at")
-  error                 String?
-  createdAt             DateTime           @default(now()) @map("created_at")
+  id           String    @id @default(cuid())
+  asaasEventId String    @unique @map("asaas_event_id")
+  eventType    String    @map("event_type")
+  payloadJson  Json      @map("payload_json")
+  processedAt  DateTime? @map("processed_at")
+  error        String?
+  createdAt    DateTime  @default(now()) @map("created_at")
 
   @@map("asaas_webhook_events")
 }
 
 model Plan {
-  id                    String             @id @default(cuid())
-  tierCode              String             @unique @map("tier_code")
-  name                  String
-  target                String
+  id                String   @id @default(cuid())
+  tierCode          String   @unique @map("tier_code")
+  name              String
+  target            String
   monthlyPrice          Decimal            @db.Decimal(10, 2) @map("monthly_price")
   yearlyPrice           Decimal            @db.Decimal(10, 2) @map("yearly_price")
-  quotaAthletes         Int?               @map("quota_athletes")
-  quotaCoaches          Int?               @map("quota_coaches")
-  quotaMatches          Int?               @map("quota_matches")
+  quotaAthletes     Int?     @map("quota_athletes")
+  quotaCoaches      Int?     @map("quota_coaches")
+  quotaMatches      Int?     @map("quota_matches")
   extraAthletePrice     Decimal?           @db.Decimal(10, 2) @map("extra_athlete_price")
   extraCoachPrice       Decimal?           @db.Decimal(10, 2) @map("extra_coach_price")
-  tooltip               String             @default("")
-  features              Json               @default("[]")
-  poolMinGames          Int                @default(10) @map("pool_min_games")
-  poolMinAthletes       Int                @default(10) @map("pool_min_athletes")
-  isActive              Boolean            @default(true) @map("is_active")
-  createdAt             DateTime           @default(now()) @map("created_at")
-  updatedAt             DateTime           @updatedAt @map("updated_at")
+  tooltip           String   @default("")
+  features          Json     @default("[]")
+  poolMinGames      Int      @default(10) @map("pool_min_games")
+  poolMinAthletes   Int      @default(10) @map("pool_min_athletes")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
   @@map("plans")
 }
@@ -1020,4 +1026,3 @@ model LegalAcceptance {
   @@index([ctId])
   @@map("legal_acceptances")
 }
-

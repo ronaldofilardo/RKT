@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma';
 
-export async function getGestorAthletesList(ctId: string) {
+export async function getGestorAthletesList(ctId: string, limit = 50, offset = 0) {
+  const safeLimit = Math.min(Math.max(limit, 1), 100);
+  const safeOffset = Math.max(offset, 0);
   const playerCts = await prisma.playerCT.findMany({
     where: { ctId, status: 'ACTIVE' },
     include: {
@@ -49,9 +51,12 @@ export async function getGestorAthletesList(ctId: string) {
       },
     },
     orderBy: { since: 'desc' },
+    skip: safeOffset,
+    take: safeLimit + 1,
   });
 
-  return playerCts.map((pct) => {
+  const hasMore = playerCts.length > safeLimit;
+  const items = playerCts.slice(0, safeLimit).map((pct) => {
     const p = pct.player;
     const activeLink = p.guardianLinks?.[0];
     const invite = p.guardianInvites?.[0];
@@ -80,4 +85,5 @@ export async function getGestorAthletesList(ctId: string) {
       },
     };
   });
+  return { items, hasMore, nextOffset: hasMore ? safeOffset + safeLimit : null };
 }

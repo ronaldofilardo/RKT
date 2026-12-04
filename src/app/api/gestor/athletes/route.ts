@@ -15,8 +15,10 @@ export async function GET(request: NextRequest) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async () => {
     try {
-      const items = await getGestorAthletesList(ctId);
-      return NextResponse.json({ items }, { status: 200 });
+      const limit = Number(request.nextUrl.searchParams.get('limit') ?? 50);
+      const offset = Number(request.nextUrl.searchParams.get('offset') ?? 0);
+      const page = await getGestorAthletesList(ctId, limit, offset);
+      return NextResponse.json({ items: page.items, hasMore: page.hasMore, nextOffset: page.nextOffset }, { status: 200 });
     } catch (error) {
       logger.error('[GESTOR ATHLETES GET]', error);
       return reportApiError(error);

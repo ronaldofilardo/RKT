@@ -1,4 +1,5 @@
-import { loadAvailableCts, type CtOption } from './match-new-ct-logic';
+import { buildAvailableCts, loadAvailableCts, type CtOption } from './match-new-ct-logic';
+import { fetchAuthMe } from '@/lib/auth-me-client';
 
 type BooleanSetter = (value: boolean) => void;
 type ListSetter = (value: string[]) => void;
@@ -25,14 +26,17 @@ export async function loadActiveContext(setters: ActiveContextSetters): Promise<
     if (cts.length > 0) setters.setCtId((prev) => prev || cts[0].id);
   };
   try {
-    const res = await fetch('/api/auth/me');
-    const data = res.ok ? await res.json() : null;
+    const data = await fetchAuthMe();
+    if (!data) {
+      await applyCts().catch(() => undefined);
+      return;
+    }
     const particular = (data?.activeContextId ?? null) === 'PARTICULAR' || data?.activeArea === 'TREINADOR_AVULSO';
     setters.setIsParticular(particular);
     const ids = data?.followedPlayerIds ?? [];
     if (Array.isArray(ids)) setters.setFollowedPlayerIds(ids);
 
-    const cts = await loadAvailableCts();
+    const cts = buildAvailableCts(data);
     setters.setAvailableCts(cts);
     if (particular) setters.setCtId('');
     else if (cts.length > 0) setters.setCtId((prev) => prev || cts[0].id);

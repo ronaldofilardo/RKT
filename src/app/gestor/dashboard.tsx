@@ -32,9 +32,9 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
   const { toast } = useToast();
   const {
     coaches, athletes, matches, externalMatches, affiliates, requests, loading,
-    fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchRequestsData,
+    fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchAffiliatesData, fetchRequestsData,
     removeMatchOptimistic,
-  } = useGestorDashboardData();
+  } = useGestorDashboardData(tab);
 
   const [coachSelected, setCoachSelected] = useState<string[]>([]);
   const [athleteSelected, setAthleteSelected] = useState<string[]>([]);
@@ -53,15 +53,15 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
 
   return (
     <div className="min-h-screen bg-telemetry-base">
-      <DashboardChrome title="Painel do Gestor" showMenu={false} />
+      <DashboardChrome title="Painel do Gestor" showMenu={false} initialMe={me} />
       <BillingOverlayOrchestrator billing={me.billing ?? null} />
       <ClubA1ContractAcceptance ctId={gestorCtId} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <DashboardHeader me={me} />
         <TabNav tab={tab === 'solicitacoes' ? 'athletes' : tab} onTabChange={setTab} coachesCount={coaches.length} athletesCount={athletes.length} matchesCount={countDistinctClubMatches(matches) + externalMatches.length} />
         <div className="space-y-6">
-          {tab === 'coaches' && <CoachesTable coaches={coaches} isReadOnly={isReadOnly} selectedIds={coachSelected} onSelectChange={(id, chk) => setCoachSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setCoachSelected(chk ? coaches.map((c) => c.user.id) : [])} onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onRefresh={fetchCoachesData} />}
-          {(tab === 'athletes' || tab === 'solicitacoes') && <AthletesSection athletes={athletes} affiliates={affiliates} requests={requests} isReadOnly={isReadOnly} selectedIds={athleteSelected} onSelectChange={(id, chk) => setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setAthleteSelected(chk ? athletes.map((a) => a.player.id) : [])} onCreateAthlete={() => setNewAthleteOpen(true)} onRefresh={fetchAthletesData} onRefreshRequests={() => { fetchRequestsData(); fetchAthletesData(); }} />}
+          {tab === 'coaches' && <CoachesTable coaches={coaches} isReadOnly={isReadOnly} selectedIds={coachSelected} onSelectChange={(id, chk) => setCoachSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setCoachSelected(chk ? coaches.map((c) => c.user.id) : [])} onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onRefresh={() => fetchCoachesData(true)} />}
+          {(tab === 'athletes' || tab === 'solicitacoes') && <AthletesSection athletes={athletes} affiliates={affiliates} requests={requests} isReadOnly={isReadOnly} selectedIds={athleteSelected} onSelectChange={(id, chk) => setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setAthleteSelected(chk ? athletes.map((a) => a.player.id) : [])} onCreateAthlete={() => setNewAthleteOpen(true)} onRefresh={async () => { await fetchAthletesData(true); }} onLoadAffiliates={fetchAffiliatesData} onRefreshRequests={() => { fetchRequestsData(true); fetchAthletesData(true); }} />}
           {tab === 'matches' && (
             <ClubMatchesTable
               matches={matches} externalMatches={externalMatches} currentUserId={me.user.id} currentUserRole="GESTOR"
@@ -82,7 +82,7 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
           matchToAssign={matchToAssign} setMatchToAssign={setMatchToAssign}
           matchToEdit={matchToEdit} setMatchToEdit={setMatchToEdit}
           matchToDelete={matchToDelete} setMatchToDelete={setMatchToDelete}
-          coaches={coaches} fetchCoachesData={fetchCoachesData} fetchAthletesData={fetchAthletesData} fetchMatchesData={fetchMatchesData}
+          coaches={coaches} fetchCoachesData={() => fetchCoachesData(true)} fetchAthletesData={() => fetchAthletesData(true)} fetchMatchesData={() => fetchMatchesData(true)}
           onRemoveMatch={removeMatchOptimistic}
         />
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { AthleteItem, AthletesSubTab, PendingRequestItem } from './types';
 import type { AffiliateAthleteItem } from './affiliates.types';
 import { AthletesSubTabNav } from './athletes-sub-tab-nav';
@@ -19,12 +19,13 @@ interface AthletesSectionProps {
   onCreateAthlete: () => void;
   onRefresh?: () => void;
   onRefreshRequests?: () => void;
+  onLoadAffiliates?: () => void;
 }
 
 /** Aba Atletas do Gestor com sub-abas 'Meus atletas', 'Geral' e 'Solicitações'. */
 export function AthletesSection({
   athletes, affiliates, requests = [], selectedIds, isReadOnly = false,
-  onSelectChange, onSelectAll, onCreateAthlete, onRefresh, onRefreshRequests,
+  onSelectChange, onSelectAll, onCreateAthlete, onRefresh, onRefreshRequests, onLoadAffiliates,
 }: AthletesSectionProps) {
   const [subTab, setSubTab] = useState<AthletesSubTab>(() => {
     if (typeof window === 'undefined') return 'meus-atletas';
@@ -37,6 +38,10 @@ export function AthletesSection({
   });
 
   const activeSubTab = subTab === 'solicitacoes' && requests.length === 0 ? 'meus-atletas' : subTab;
+
+  useEffect(() => {
+    if (activeSubTab === 'geral') onLoadAffiliates?.();
+  }, [activeSubTab, onLoadAffiliates]);
 
   return (
     <div className="space-y-4">

@@ -16,6 +16,12 @@ export interface ResolveBillingOptions {
   activeContextId: string | null;
   activeArea: string | null;
   memberships: Array<{ kind: string; ctId: string | null; status: string }>;
+  activeCt?: {
+    createdAt: Date;
+    billingExempt: boolean;
+    billingExemptRevokedAt: Date | null;
+    subscriptions: Array<{ status: string; pastDueSince: Date | null }>;
+  } | null;
 }
 
 export async function resolveUserBillingState(
@@ -42,22 +48,7 @@ export async function resolveUserBillingState(
   }
 
   if (ctId) {
-    const ct = prisma.trainingCenter?.findUnique
-      ? await prisma.trainingCenter.findUnique({
-          where: { id: ctId },
-          select: {
-            createdAt: true,
-            billingExempt: true,
-            billingExemptRevokedAt: true,
-            subscriptions: {
-              where: { status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
-              orderBy: { updatedAt: 'desc' },
-              select: { id: true, status: true, pastDueSince: true },
-              take: 1,
-            },
-          },
-        })
-      : null;
+    const ct = opts.activeCt ?? null;
 
     const latestSub = ct?.subscriptions?.[0];
     return calculateBillingState({

@@ -25,8 +25,10 @@ export function AnnotationSessionPanel({ sessionId, matchId, isActive, onStart, 
     }
 
     let cancelled = false;
+    let inFlight = false;
     const poll = async () => {
-      if (document.visibilityState === 'hidden') return;
+      if (inFlight || document.visibilityState === 'hidden') return;
+      inFlight = true;
       try {
         const sessions = await listSessions(matchId);
         if (cancelled) return;
@@ -36,6 +38,8 @@ export function AnnotationSessionPanel({ sessionId, matchId, isActive, onStart, 
         }
       } catch (error) {
         logger.warn('[ANNOTATION PANEL] Falha ao atualizar endorsements; mantendo dados anteriores:', error);
+      } finally {
+        inFlight = false;
       }
     };
 

@@ -4,7 +4,7 @@ import { getUserFromRequestScoped } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { buildMeAccess } from './me-access.logic';
-import { resolveAvailableContexts } from '../login/login-contexts.logic';
+import { buildAvailableContexts } from '../login/login-contexts.logic';
 import { listAreas } from '@/core/access/areas';
 import { ME_USER_SELECT } from './me-select.logic';
 import { filterFollowedPlayers } from '@/services/access-actor.logic';
@@ -33,17 +33,34 @@ export async function GET(request: NextRequest) {
     const followedPlayerIds = filterFollowedPlayers(dbUser as any, user.contextId, user.activeArea);
     const guardianOfPlayerIds = ((dbUser as any).guardianLinks ?? []).map((l: any) => l.playerId);
 
-    let ctStatus: 'ACTIVE' | 'SUSPENDED' | null = null;
-    const gestorMembership = memberships.find((m) => m.kind === 'GESTOR' && m.ctId);
-    if (gestorMembership?.ctId) {
-      const ct = await prisma.trainingCenter.findUnique({
-        where: { id: gestorMembership.ctId },
-        select: { status: true },
-      });
-      ctStatus = (ct?.status as 'ACTIVE' | 'SUSPENDED') ?? null;
-    }
+    const dbMemberships = dbUser.memberships ?? [];
+    const gestorMembership = dbMemberships.find((m) => m.kind === 'GESTOR' && m.ctId);
+    const activeMembership = dbMemberships.find((m) => m.ctId === user.contextId);
+    const activeCt = gestorMembership?.ct ?? activeMembership?.ct ?? null;
+    const availableContexts = buildAvailableContexts(dbUser as any);
 
-    const availableContexts = await resolveAvailableContexts(dbUser.id);
+    // Consultas independentes: executar em paralelo reduz as idas sequenciais ao banco.
+    const [billing, emancipationStatus] = await Promise.all([
+      resolveUserBillingState({
+        userId: dbUser.id,
+        role: dbUser.role,
+        createdAt: dbUser.createdAt,
+        activeContextId: user.contextId ?? null,
+        activeArea: user.activeArea ?? (dbUser.role === 'ANNOTATOR' ? 'ANOTADOR' : null),
+        memberships,
+        activeCt,
+      }),
+      dbUser.athleteProfile?.birthDate
+        ? reconcileAthleteEmancipationOnAccess({
+            userId: dbUser.id,
+            playerId: dbUser.athleteProfile.id,
+            birthDate: dbUser.athleteProfile.birthDate,
+          })
+        : Promise.resolve(null),
+    ]);
+    const ctStatus: 'ACTIVE' | 'SUSPENDED' | null =
+      (gestorMembership?.ct?.status as 'ACTIVE' | 'SUSPENDED') ?? null;
+
     const availableAreas = listAreas({
       role: dbUser.role,
       canOperate: dbUser.canOperate,
@@ -51,23 +68,6 @@ export async function GET(request: NextRequest) {
       athlete: dbUser.athleteProfile ? { playerId: dbUser.athleteProfile.id } : null,
       isGuardian: guardianOfPlayerIds.length > 0,
     });
-
-    const billing = await resolveUserBillingState({
-      userId: dbUser.id,
-      role: dbUser.role,
-      createdAt: dbUser.createdAt,
-      activeContextId: user.contextId ?? null,
-      activeArea: user.activeArea ?? null,
-      memberships,
-    });
-
-    const emancipationStatus = dbUser.athleteProfile?.birthDate
-      ? await reconcileAthleteEmancipationOnAccess({
-          userId: dbUser.id,
-          playerId: dbUser.athleteProfile.id,
-          birthDate: dbUser.athleteProfile.birthDate,
-        })
-      : null;
 
     return NextResponse.json({
       user: {

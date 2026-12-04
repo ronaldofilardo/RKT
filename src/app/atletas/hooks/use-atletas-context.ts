@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { SessionContextOption } from '@/lib/auth-client-login';
+import { fetchAuthMe } from '@/lib/auth-me-client';
 
 export function useAtletasContext() {
   const [activeContextId, setActiveContextId] = useState<string | null>(null);
@@ -13,9 +14,8 @@ export function useAtletasContext() {
 
   const loadContext = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth/me');
-      if (res.ok) {
-        const data = await res.json();
+      const data = await fetchAuthMe();
+      if (data) {
         const ctxId = data.activeContextId ?? null;
         const area = data.activeArea ?? null;
         setActiveContextId(ctxId);

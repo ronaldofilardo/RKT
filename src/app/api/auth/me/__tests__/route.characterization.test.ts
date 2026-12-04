@@ -123,14 +123,23 @@ describe('GET /api/auth/me — characterization', () => {
     async (status) => {
       prisma.user.findUnique.mockResolvedValueOnce({
         ...baseUser,
-        memberships: [{ kind: 'GESTOR', ctId: 'ct-1', status: 'ACTIVE' }],
+        memberships: [{
+          kind: 'GESTOR',
+          ctId: 'ct-1',
+          status: 'ACTIVE',
+          ct: {
+            id: 'ct-1',
+            name: 'CT',
+            status,
+            createdAt: new Date(),
+            billingExempt: false,
+            billingExemptRevokedAt: null,
+            subscriptions: [],
+          },
+        }],
       });
-      prisma.trainingCenter.findUnique.mockResolvedValueOnce({ status });
       const data = await (await callMe()).json();
-      expect(prisma.trainingCenter.findUnique).toHaveBeenCalledWith({
-        where: { id: 'ct-1' },
-        select: { status: true },
-      });
+      expect(prisma.trainingCenter.findUnique).not.toHaveBeenCalled();
       expect(data.ctStatus).toBe(status);
     },
   );

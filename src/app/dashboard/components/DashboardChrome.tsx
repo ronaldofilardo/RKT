@@ -12,6 +12,7 @@ import { DashboardTopBar } from './DashboardTopBar';
 import { DashboardSidebar } from './DashboardSidebar';
 import { getDefaultMenuContext, mapMenuSectionsToSidebar } from './dashboard-menu.logic';
 import { CoachEcaGuard } from '@/components/coach/coach-eca-guard';
+import { fetchAuthMe, refreshAuthMe } from '@/lib/auth-me-client';
 import type { DashboardView } from '../dashboard.types';
 
 interface DashboardChromeProps {
@@ -24,31 +25,35 @@ interface DashboardChromeProps {
   showLogout?: boolean;
   onBack?: () => void;
   showBackButton?: boolean;
+  /** Payload de /api/auth/me já carregado pela página; evita uma nova consulta. */
+  initialMe?: import('@/lib/auth-me-client').AuthMePayload | null;
 }
 
 export function DashboardChrome({
   user, navigateToTarget, title, onLogout, onContextSwitched,
-  showMenu = true, showLogout = true, onBack, showBackButton,
+  showMenu = true, showLogout = true, onBack, showBackButton, initialMe,
 }: DashboardChromeProps) {
   const router = useRouter();
   const toAreaPath = useAreaPath();
   const activeArea = useActiveArea();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const [meData, setMeData] = useState<any>(null);
+  const [meData, setMeData] = useState<import('@/lib/auth-me-client').AuthMePayload | null>(initialMe ?? null);
 
   const refreshMe = useCallback(() => {
-    fetch('/api/auth/me').then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (data) setMeData(data); }).catch(() => { });
+    refreshAuthMe().then((data) => { if (data) setMeData(data); }).catch(() => { });
     onContextSwitched?.();
   }, [onContextSwitched]);
 
   useEffect(() => {
+    if (initialMe) {
+      setMeData(initialMe);
+      return;
+    }
     let cancelled = false;
-    fetch('/api/auth/me').then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (!cancelled && data) setMeData(data); }).catch(() => { });
+    fetchAuthMe().then((data) => { if (!cancelled && data) setMeData(data); }).catch(() => { });
     return () => { cancelled = true; };
-  }, []);
+  }, [initialMe]);
 
   const internalEndSession = useCallback(() => { setLogoutConfirmOpen(true); }, []);
   const endSession = onLogout ?? internalEndSession;
