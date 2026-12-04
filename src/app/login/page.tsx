@@ -5,7 +5,7 @@ import { BrandLogo } from '@/components/ui/brand-logo';
 import { useLoginForm } from './use-login-form';
 import { LoginFormFields } from './login-form-fields';
 import { LoginContextSelector } from './login-context-selector';
-import { LoginErrorAlert, PasswordChangeNotice } from './login-alerts';
+import { ClosedAccountNotice, LoginErrorAlert, PasswordChangeNotice } from './login-alerts';
 
 function LoginFormContent() {
   const {
@@ -14,6 +14,7 @@ function LoginFormContent() {
     errorField,
     isLoading,
     pendingContexts,
+    closedContexts,
     passwordChangeNotice,
     submitLoginForm,
     selectContext,
@@ -30,6 +31,7 @@ function LoginFormContent() {
       {error && <LoginErrorAlert message={error} />}
 
       {passwordChangeNotice && <PasswordChangeNotice />}
+      {closedContexts.length > 0 && <ClosedAccountNotice clubName={closedContexts[0].clubName} />}
 
       {pendingContexts ? (
         <LoginContextSelector

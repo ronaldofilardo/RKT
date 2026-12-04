@@ -15,8 +15,9 @@ jest.mock('@/lib/access-handler', () => ({
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    trainingCenter: { findUnique: jest.fn() },
+    trainingCenter: { findUnique: jest.fn(), update: jest.fn() },
     subscription: { findFirst: jest.fn(), update: jest.fn() },
+    user: { findUnique: jest.fn() },
     auditLog: { create: jest.fn() },
   },
 }));
@@ -33,13 +34,13 @@ describe('POST /api/gestor/club/close-account', () => {
     });
 
   it('rejeita quando nome do clube não confere', async () => {
-    (mockPrisma.trainingCenter.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'ct-1', name: 'Clube Alpha' });
+    (mockPrisma.trainingCenter.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'ct-1', name: 'Clube Alpha', closureStatus: 'NONE' });
     const res = await POST(makeReq({ reason: 'NOT_USING', clubNameConfirmation: 'Outro' }));
     expect(res.status).toBe(400);
   });
 
   it('bloqueia IPCA_DISAGREEMENT sem janela ativa de reajuste', async () => {
-    (mockPrisma.trainingCenter.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'ct-1', name: 'Clube Alpha' });
+    (mockPrisma.trainingCenter.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'ct-1', name: 'Clube Alpha', closureStatus: 'NONE' });
     (mockPrisma.subscription.findFirst as jest.Mock).mockResolvedValueOnce({
       id: 'sub-1', planTier: 'CT_PERFORMANCE', cycle: 'YEARLY', currentPeriodEnd: new Date(), reajusteNotifiedAt: null,
     });
@@ -47,18 +48,16 @@ describe('POST /api/gestor/club/close-account', () => {
     expect(res.status).toBe(400);
   });
 
-  it('cancela assinatura e grava AuditLog quando válido', async () => {
-    (mockPrisma.trainingCenter.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'ct-1', name: 'Clube Alpha' });
+  it('registra pedido, não cancela assinatura e grava AuditLog quando válido', async () => {
+    (mockPrisma.trainingCenter.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'ct-1', name: 'Clube Alpha', closureStatus: 'NONE' });
     (mockPrisma.subscription.findFirst as jest.Mock).mockResolvedValueOnce({
       id: 'sub-1', planTier: 'CT_PERFORMANCE', cycle: 'MONTHLY', currentPeriodEnd: new Date(), reajusteNotifiedAt: null,
     });
     const res = await POST(makeReq({ reason: 'NOT_USING', clubNameConfirmation: 'Clube Alpha' }));
     expect(res.status).toBe(200);
-    expect(mockPrisma.subscription.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: 'sub-1' },
-        data: { status: 'CANCELED', rescissionReason: 'NOT_USING' },
-      }),
+    expect(mockPrisma.subscription.update).not.toHaveBeenCalled();
+    expect(mockPrisma.trainingCenter.update).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'ct-1' }, data: expect.objectContaining({ closureStatus: 'PENDING', closureReason: 'NOT_USING' }) }),
     );
     expect(mockPrisma.auditLog.create).toHaveBeenCalledTimes(1);
   });

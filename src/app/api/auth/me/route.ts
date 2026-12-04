@@ -60,6 +60,8 @@ export async function GET(request: NextRequest) {
     ]);
     const ctStatus: 'ACTIVE' | 'SUSPENDED' | null =
       (gestorMembership?.ct?.status as 'ACTIVE' | 'SUSPENDED') ?? null;
+    const ctClosureStatus = (gestorMembership?.ct as any)?.closureStatus as
+      'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | undefined;
 
     const availableAreas = listAreas({
       role: dbUser.role,
@@ -80,6 +82,7 @@ export async function GET(request: NextRequest) {
       },
       memberships,
       ctStatus,
+      ctClosureStatus: ctClosureStatus ?? null,
       activeContextId: user.contextId ?? null,
       activeArea: user.activeArea ?? null,
       followedPlayerIds,

@@ -47,6 +47,14 @@ export async function GET(request: NextRequest) {
             legalRepName: ct.legalRepName,
             legalRepEmail: ct.legalRepEmail,
             legalRepPhone: ct.legalRepPhone,
+            closureStatus: ct.closureStatus,
+            closureRequestedAt: ct.closureRequestedAt,
+            closureRequestedByUserId: ct.closureRequestedByUserId,
+            closureRequestedByName: ct.closureRequestedByName,
+            closureRequestedByEmail: ct.closureRequestedByEmail,
+            closureReason: ct.closureReason,
+            closureDecidedAt: ct.closureDecidedAt,
+            closureDecidedByUserId: ct.closureDecidedByUserId,
           };
         }
         return base;

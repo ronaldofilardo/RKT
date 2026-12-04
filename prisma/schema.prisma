@@ -461,6 +461,16 @@ model TrainingCenter {
   /// Telefone do Representante Legal.
   legalRepPhone           String?
   status                  String           @default("ACTIVE")
+  /// Fluxo de encerramento de conta (A.1 cl. 5.1-b): NONE | PENDING | APPROVED | REJECTED.
+  closureStatus           String           @default("NONE") @map("closure_status")
+  closureRequestedAt      DateTime?        @map("closure_requested_at")
+  closureRequestedByUserId String?         @map("closure_requested_by_user_id")
+  /// Snapshot de quem pediu (suporte vê nome/e-mail sem join).
+  closureRequestedByName  String?          @map("closure_requested_by_name")
+  closureRequestedByEmail String?          @map("closure_requested_by_email")
+  closureReason           String?          @map("closure_reason")
+  closureDecidedAt        DateTime?        @map("closure_decided_at")
+  closureDecidedByUserId  String?          @map("closure_decided_by_user_id")
   billingExempt           Boolean          @default(false) @map("billing_exempt")
   billingExemptRevokedAt  DateTime?        @map("billing_exempt_revoked_at")
   billingExemptNotifiedAt DateTime?        @map("billing_exempt_notified_at")
@@ -475,6 +485,7 @@ model TrainingCenter {
   clubs                   Club[]           @relation("ClubCt")
   subscriptions           Subscription[]
 
+  @@index([closureStatus])
   @@map("training_centers")
 }
 

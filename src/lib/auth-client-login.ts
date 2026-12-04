@@ -5,10 +5,17 @@ export interface SessionContextOption {
   type: 'CT' | 'PARTICULAR' | 'PLATAFORMA';
 }
 
+export interface ClosedContextOption {
+  ctId: string;
+  clubName: string;
+  decidedAt: string | null;
+}
+
 export interface LoginResponse {
   accessToken?: string;
   requireContext?: boolean;
   availableContexts?: SessionContextOption[];
+  closedContexts?: ClosedContextOption[];
   availableAreas?: Array<{ code: string }>;
   activeContextId?: string | null;
   user: {

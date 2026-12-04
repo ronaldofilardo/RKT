@@ -24,3 +24,15 @@ export function PasswordChangeNotice() {
     </div>
   );
 }
+
+export function ClosedAccountNotice({ clubName }: { clubName: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mb-4 p-3 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-sm rounded-lg"
+    >
+      O clube {clubName} teve a conta encerrada a pedido do gestor. Fale com o suporte para mais informações.
+    </div>
+  );
+}

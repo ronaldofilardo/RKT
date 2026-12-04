@@ -43,6 +43,7 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
   const userIdsWithMemberships = new Set(memberships.map((m) => m.userId));
   const avulsosCount = users.filter((u) => !userIdsWithMemberships.has(u.id)).length;
   const externosCount = data?.externos?.totalAthletes ?? 0;
+  const pendingClosureCount = clubs.filter((club) => club.closureStatus === 'PENDING').length;
 
   const closeEditClub = () => {
     setEditClubOpen(false);
@@ -50,13 +51,31 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
   };
   const { handleSuspend, handleReactivate, handleEditUser, handleEditClub } =
     createSuporteActions({ onRetry, setError, closeEditClub });
+  const handleClosureDecision = async (ct: TrainingCenter, decision: 'CONFIRM' | 'REJECT') => {
+    const confirmed = decision === 'CONFIRM'
+      ? window.confirm(`Confirmar o encerramento da academia ${ct.name}? Gestor, treinadores e atletas perderão acesso.`)
+      : window.confirm(`Recusar o pedido de encerramento da academia ${ct.name}?`);
+    if (!confirmed) return;
+    try {
+      const res = await fetch(`/api/suporte/clubs/${ct.id}/closure`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Falha ao processar encerramento');
+      onRetry();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao processar encerramento');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-telemetry-base">
       <DashboardChrome title="Painel do Suporte" showLogout={false} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <SuporteHeader clubsCount={clubs.length} gestoresCount={gestoresCount} avulsosCount={avulsosCount} externosCount={externosCount} />
-        <SuporteTabNav tab={tab} onTabChange={setTab} />
+        <SuporteTabNav tab={tab} onTabChange={setTab} clubesBadge={pendingClosureCount} />
         <div className="space-y-6">
           {tab === 'clubes' && (
             <ClubesSection
@@ -66,6 +85,8 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
               onSuspend={handleSuspend}
               onReactivate={handleReactivate}
               onEditClub={(ct) => { setSelectedClub(ct); setEditClubOpen(true); }}
+              onConfirmClosure={(ct) => void handleClosureDecision(ct, 'CONFIRM')}
+              onRejectClosure={(ct) => void handleClosureDecision(ct, 'REJECT')}
             />
           )}
           {tab === 'gestores' && (

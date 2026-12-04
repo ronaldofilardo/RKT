@@ -28,6 +28,7 @@ function renderSection(clubs: TrainingCenter[], filter: CtStatusFilter = 'ALL') 
     <ClubesSection
       clubs={clubs} filter={filter} onFilterChange={onFilterChange}
       onSuspend={onSuspend} onReactivate={onReactivate} onEditClub={onEditClub}
+      onConfirmClosure={jest.fn()} onRejectClosure={jest.fn()}
     />
   );
 }

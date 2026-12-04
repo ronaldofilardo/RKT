@@ -18,6 +18,7 @@ export function useLoginForm() {
   const [errorField, setErrorField] = useState<LoginErrorField>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [pendingContexts, setPendingContexts] = useState<SessionContextOption[] | null>(null);
+  const [closedContexts, setClosedContexts] = useState<{ clubName: string }[]>([]);
   const [savedCredentials, setSavedCredentials] = useState<{ identifier: string; password: string } | null>(null);
   const { passwordChangeNotice, scheduleRedirect } = usePasswordChangeNotice();
   const resetContexts = useCallback(() => {
@@ -33,6 +34,7 @@ export function useLoginForm() {
 
     try {
       const data = await loginRequest(payload);
+      setClosedContexts((data.closedContexts ?? []).map((item) => ({ clubName: item.clubName })));
       if (data.requireContext && data.availableContexts?.length) {
         setPendingContexts(data.availableContexts);
         setSavedCredentials({ identifier: payload.identifier, password: payload.password });
@@ -86,6 +88,7 @@ export function useLoginForm() {
     errorField,
     isLoading,
     pendingContexts,
+    closedContexts,
     passwordChangeNotice,
     submitLoginForm,
     selectContext,

@@ -7,16 +7,22 @@ export interface SessionContextOption {
   type: 'CT' | 'PARTICULAR' | 'PLATAFORMA';
 }
 
+export interface ClosedContextOption {
+  ctId: string;
+  clubName: string;
+  decidedAt: string | null;
+}
+
 /** Dados mínimos de usuário necessários para montar os contextos disponíveis. */
 export interface ContextSourceRow {
   memberships?: Array<{
     kind: string;
     ctId: string | null;
-    ct?: { id: string; name: string; status: string } | null;
+    ct?: { id: string; name: string; status: string; closureStatus?: string; closureDecidedAt?: Date | null } | null;
   }>;
   coachAthleteLinks?: Array<{ playerId: string }>;
   athleteProfile?: {
-    playerCts?: Array<{ ctId: string; ct?: { id: string; name: string; status: string } | null }>;
+    playerCts?: Array<{ ctId: string; ct?: { id: string; name: string; status: string; closureStatus?: string; closureDecidedAt?: Date | null } | null }>;
   } | null;
 }
 
@@ -64,6 +70,23 @@ export function buildAvailableContexts(row: ContextSourceRow): SessionContextOpt
   return contexts;
 }
 
+export function buildClosedContexts(row: ContextSourceRow): ClosedContextOption[] {
+  const closed = new Map<string, ClosedContextOption>();
+  for (const membership of row.memberships ?? []) {
+    const ct = membership.ct;
+    if (ct?.closureStatus === 'APPROVED') {
+      closed.set(ct.id, { ctId: ct.id, clubName: ct.name, decidedAt: ct.closureDecidedAt?.toISOString() ?? null });
+    }
+  }
+  for (const playerCt of row.athleteProfile?.playerCts ?? []) {
+    const ct = playerCt.ct;
+    if (ct?.closureStatus === 'APPROVED') {
+      closed.set(ct.id, { ctId: ct.id, clubName: ct.name, decidedAt: ct.closureDecidedAt?.toISOString() ?? null });
+    }
+  }
+  return Array.from(closed.values());
+}
+
 export async function resolveAvailableContexts(
   userId: string,
   preloaded?: ContextSourceRow | null,
@@ -82,7 +105,7 @@ export async function resolveAvailableContexts(
             kind: true,
             ctId: true,
             preset: true,
-            ct: { select: { id: true, name: true, status: true } },
+            ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } },
           },
         },
         coachAthleteLinks: {
@@ -94,7 +117,7 @@ export async function resolveAvailableContexts(
           select: {
             playerCts: {
               where: { status: 'ACTIVE' },
-              select: { ctId: true, ct: { select: { id: true, name: true, status: true } } },
+              select: { ctId: true, ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } } },
             },
           },
         },
@@ -104,6 +127,37 @@ export async function resolveAvailableContexts(
     if (!row) return [];
 
     return buildAvailableContexts(row);
+  } catch {
+    return [];
+  }
+}
+
+export async function resolveClosedContexts(
+  userId: string,
+): Promise<ClosedContextOption[]> {
+  try {
+    const row = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        memberships: {
+          where: { status: 'ACTIVE' },
+          select: {
+            kind: true,
+            ctId: true,
+            ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } },
+          },
+        },
+        athleteProfile: {
+          select: {
+            playerCts: {
+              where: { status: 'ACTIVE' },
+              select: { ctId: true, ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } } },
+            },
+          },
+        },
+      },
+    });
+    return row ? buildClosedContexts(row as ContextSourceRow) : [];
   } catch {
     return [];
   }

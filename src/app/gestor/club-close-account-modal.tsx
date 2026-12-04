@@ -58,7 +58,7 @@ export function ClubCloseAccountModal({ clubName, onClose, onConfirmed }: ClubCl
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
       <div className="w-full max-w-md rounded-2xl border border-telemetry-border/30 bg-telemetry-card p-5 space-y-4 shadow-xl">
-        <h3 className="text-base font-bold text-telemetry-text-primary">Encerrar conta ({step}/3)</h3>
+        <h3 className="text-base font-bold text-telemetry-text-primary">Solicitar encerramento ({step}/3)</h3>
         {error && <p className="text-xs text-telemetry-error bg-telemetry-error/10 p-2 rounded-lg">{error}</p>}
 
         {step === 1 && (
@@ -77,8 +77,8 @@ export function ClubCloseAccountModal({ clubName, onClose, onConfirmed }: ClubCl
           <div className="space-y-2 text-xs text-telemetry-text-muted">
             <p className="text-amber-300 font-semibold">Impacto no clube, treinadores e atletas:</p>
             <ul className="list-disc pl-4 space-y-1">
-              <li>{preview?.coachesCount ?? 0} treinador(es) e {preview?.athletesCount ?? 0} atleta(s) vinculados perderão acesso de criação/edição.</li>
-              <li>Partidas em andamento serão congeladas após o fim do ciclo / modo consulta.</li>
+              <li>{preview?.coachesCount ?? 0} treinador(es) e {preview?.athletesCount ?? 0} atleta(s) vinculados perderão acesso após a confirmação do suporte.</li>
+              <li>A assinatura permanece ativa até a confirmação. Após a confirmação, a conta será suspensa.</li>
               {showFee && <li className="text-telemetry-error font-semibold">Multa rescisória de plano anual (20%): R$ {preview.estimatedFee.toFixed(2)}.</li>}
               {reason === 'IPCA_DISAGREEMENT' && preview?.ipcaExemptEligible && <li className="text-emerald-400">Multa isenta por discordância dentro da janela de reajuste IPCA.</li>}
             </ul>
@@ -98,7 +98,7 @@ export function ClubCloseAccountModal({ clubName, onClose, onConfirmed }: ClubCl
             <button type="button" onClick={() => setStep((step + 1) as 2 | 3)} className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-telemetry-blue text-white">Avançar</button>
           ) : (
             <button type="button" disabled={submitting || confirmText.trim().toLowerCase() !== clubName.trim().toLowerCase()} onClick={handleConfirm} className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-telemetry-error text-white disabled:opacity-50">
-              {submitting ? 'Encerrando...' : 'Confirmar encerramento'}
+              {submitting ? 'Enviando...' : 'Solicitar encerramento'}
             </button>
           )}
         </div>

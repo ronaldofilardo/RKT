@@ -145,7 +145,12 @@ export function ClubDados({ club, onEdit, onReload, editOpen, setEditOpen }: Clu
         </div>
       </section>
 
-      <ClubCloseAccountSection clubName={club.name} onClosed={onReload} />
+      <ClubCloseAccountSection
+        clubName={club.name}
+        closureStatus={club.closureStatus}
+        closureRequestedAt={club.closureRequestedAt}
+        onClosed={onReload}
+      />
 
       {editOpen && (
         <EditarClubeModalGestor

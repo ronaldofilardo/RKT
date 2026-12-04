@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
           id: true, name: true, slug: true, cnpj: true, legalName: true,
           phone: true, email: true, address: true, legalRepName: true,
           legalRepCpf: true, legalRepEmail: true, legalRepPhone: true, status: true,
+          closureStatus: true, closureRequestedAt: true, closureReason: true,
         },
       });
       if (!ct) return NextResponse.json({ error: 'NOT_FOUND', message: 'Academia não encontrada' }, { status: 404 });

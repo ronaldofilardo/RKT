@@ -47,8 +47,14 @@ export async function executeClubClosure(opts: {
   reason: RescissionReason;
   clubNameConfirmation: string;
 }) {
-  const ct = await prisma.trainingCenter.findUnique({ where: { id: opts.ctId }, select: { id: true, name: true } });
+  const ct = await prisma.trainingCenter.findUnique({
+    where: { id: opts.ctId },
+    select: { id: true, name: true, closureStatus: true },
+  });
   if (!ct) return { ok: false as const, status: 404, error: 'NOT_FOUND', message: 'Academia não encontrada.' };
+  if (ct.closureStatus === 'PENDING') {
+    return { ok: false as const, status: 409, error: 'ALREADY_REQUESTED', message: 'Já existe um pedido de encerramento em análise.' };
+  }
 
   if (opts.clubNameConfirmation.trim().toLowerCase() !== ct.name.trim().toLowerCase()) {
     return { ok: false as const, status: 400, error: 'NAME_MISMATCH', message: 'O nome do clube não confere.' };
@@ -79,18 +85,32 @@ export async function executeClubClosure(opts: {
     reajusteNotifiedAt: sub?.reajusteNotifiedAt ?? null,
   });
 
-  if (sub) {
-    await prisma.subscription.update({
-      where: { id: sub.id },
-      data: { status: 'CANCELED', rescissionReason: opts.reason },
-    });
-  }
+  const requester = prisma.user?.findUnique
+    ? await prisma.user.findUnique({
+        where: { id: opts.userId },
+        select: { id: true, name: true, email: true },
+      })
+    : null;
+
+  await prisma.trainingCenter.update({
+    where: { id: opts.ctId },
+    data: {
+      closureStatus: 'PENDING',
+      closureRequestedAt: new Date(),
+      closureRequestedByUserId: opts.userId,
+      closureRequestedByName: requester?.name ?? null,
+      closureRequestedByEmail: requester?.email ?? null,
+      closureReason: opts.reason,
+      closureDecidedAt: null,
+      closureDecidedByUserId: null,
+    },
+  });
 
   await prisma.auditLog.create({
     data: {
       actorUserId: opts.userId,
       ctId: opts.ctId,
-      action: 'CLUB_ACCOUNT_CLOSED',
+      action: 'CLUB_CLOSURE_REQUESTED',
       resourceType: 'TrainingCenter',
       resourceId: opts.ctId,
       meta: { reason: opts.reason, feeAmount: fee.feeAmount, exempt: fee.exempt },

@@ -5,9 +5,10 @@ import type { SuporteTab } from './types';
 interface SuporteTabNavProps {
   tab: SuporteTab;
   onTabChange: (tab: SuporteTab) => void;
+  clubesBadge?: number;
 }
 
-export function SuporteTabNav({ tab, onTabChange }: SuporteTabNavProps) {
+export function SuporteTabNav({ tab, onTabChange, clubesBadge = 0 }: SuporteTabNavProps) {
   const tabs: Array<{ key: SuporteTab; label: string }> = [
     { key: 'clubes', label: 'Academias' },
     { key: 'gestores', label: 'Gestores' },
@@ -28,6 +29,11 @@ export function SuporteTabNav({ tab, onTabChange }: SuporteTabNavProps) {
           }`}
         >
           {t.label}
+          {t.key === 'clubes' && clubesBadge > 0 && (
+            <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-telemetry-error text-white text-[10px] font-bold tabular-nums">
+              {clubesBadge}
+            </span>
+          )}
         </button>
       ))}
     </div>

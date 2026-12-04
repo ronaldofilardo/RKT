@@ -1,6 +1,6 @@
 # 📋 Tarefas do Projeto RKT
 
-> **Última atualização:** 2026-11-15  
+> **Última atualização:** 2026-12-04
 > **Fonte única de verdade para o backlog do projeto.**
 
 ---
@@ -25,6 +25,15 @@
 ---
 
 ## 2. Funcionalidades Ausentes (MVP Incompleto)
+
+### A0.25. Exportação de Dados do Clube via Suporte (JSON) 🔴
+- **Prioridade:** Média (funcionalidade derivada do fluxo de encerramento de conta)
+- **Status:** **Não iniciada** — marcada como feature em 2026-12-04 (decisão: **não** implementar junto ao fluxo de encerramento; o export é atendido pelo canal de suporte, manualmente)
+- **Contexto:** A Cláusula 7.1 do Contrato A.1 (texto revisado em 2026-12-04, sincronizado em `docs/CONTRATO_A1_CLUBE_ACADEMIA.md` e `src/core/legal/legal-text-a1.ts`) garante ao Clube exportar seus dados em formato aberto mediante solicitação formal ao canal de suporte oficial — gratuita dentro dos 30 dias da rescisão; após esse prazo, aplica-se a Cl. 7.2 (taxa de R$ 150,00). Sem ferramenta no painel, o suporte atende por extração manual, com registro em AuditLog recomendado.
+- **DoD:**
+  1. [ ] `GET /api/suporte/clubs/[id]/export` — JSON com cadastro, representante legal, treinadores, atletas e resumo de partidas finalizadas; permissão `platform:memberships:manage` + AuditLog `CLUB_DATA_EXPORTED`.
+  2. [ ] Botão "Exportar dados" na linha da academia com `closureStatus = APPROVED` no painel do suporte (destaque para a janela de 30 dias).
+  3. [ ] Testes de rota + conformidade R-03 (≤ 100 linhas) e `pnpm typecheck` verde.
 
 ### A0.24. Integração com Gateway Asaas para Cobrança Recorrente ✅
 - **Prioridade:** Alta (SaaS, Pagamentos, Webhooks e Automatização)

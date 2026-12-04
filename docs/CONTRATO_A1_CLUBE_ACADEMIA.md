@@ -67,13 +67,13 @@ Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o repr
 
 5.1 Este Contrato poderá ser rescindido nas seguintes hipóteses:
 - a) Por inadimplência: automaticamente, de pleno direito, em D+30 contado do vencimento não pago, independentemente de notificação judicial ou extrajudicial;
-- b) Por iniciativa do Clube: a qualquer tempo, mediante solicitação formal ao canal de suporte oficial, com efeito a partir da data da solicitação;
+- b) Por iniciativa do Clube: a qualquer tempo, mediante solicitação formal registrada na Plataforma (painel do Clube) ou no canal de suporte oficial, com efeito a partir da data da confirmação pela Plataforma, a qual ocorrerá no prazo máximo de 5 (cinco) dias úteis contados do recebimento da solicitação. Até a data da confirmação, o acesso do Clube, de seus treinadores e de seus atletas permanece pleno;
 - c) Por iniciativa da Plataforma: em caso de descumprimento grave das obrigações previstas neste Contrato, especialmente nas Cláusulas 8 e 9, com notificação prévia de 15 (quinze) dias, salvo nas hipóteses de violação envolvendo dados de menores, em que a rescisão é imediata;
 - d) Por mútuo acordo: a qualquer tempo, mediante comunicação escrita entre as partes.
 
 5.2 A rescisão por qualquer motivo não exime o Clube do pagamento dos valores vencidos até a data da rescisão.
 
-5.3 Após a rescisão, o Clube terá 30 (trinta) dias para exportar seus dados, nos termos da Cláusula 7, findo os quais os dados entram no período de retenção.
+5.3 Após a rescisão, o Clube terá 30 (trinta) dias para solicitar a exportação de seus dados, nos termos da Cláusula 7, findo os quais os dados entram no período de retenção.
 
 ## Cláusula 6 — Multa Rescisória
 
@@ -90,7 +90,7 @@ Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o repr
 
 ## Cláusula 7 — Dados após Rescisão
 
-7.1 Exportação: após a rescisão por qualquer motivo, o Clube terá uma janela de 30 (trinta) dias para exportar seus dados — incluindo histórico de partidas, atletas e treinadores vinculados — em formato aberto disponibilizado pela Plataforma, diretamente no painel administrativo.
+7.1 Exportação: após a rescisão por qualquer motivo, o Clube poderá solicitar a exportação de seus dados — incluindo histórico de partidas, atletas e treinadores vinculados — em formato aberto disponibilizado pela Plataforma, mediante solicitação formal ao canal de suporte oficial. As solicitações recebidas dentro dos 30 (trinta) dias contados da data da rescisão serão atendidas gratuitamente; após esse prazo, aplica-se o item 7.2.
 
 7.2 Após o prazo previsto no item 7.1, a exportação somente será possível mediante solicitação formal ao canal de suporte oficial, sujeita a análise e eventual cobrança de taxa de recuperação de dados no valor de R$ 150,00 (cento e cinquenta reais) por extração.
 

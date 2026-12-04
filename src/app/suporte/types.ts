@@ -16,6 +16,14 @@ export interface TrainingCenter {
   legalRepCpf: string | null;
   legalRepEmail: string | null;
   legalRepPhone: string | null;
+  closureStatus?: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  closureRequestedAt?: string | null;
+  closureRequestedByUserId?: string | null;
+  closureRequestedByName?: string | null;
+  closureRequestedByEmail?: string | null;
+  closureReason?: string | null;
+  closureDecidedAt?: string | null;
+  closureDecidedByUserId?: string | null;
 }
 
 export interface UserItem {
@@ -49,7 +57,7 @@ export type { FinanceiroSubtab } from './financeiro/financeiro-types';
 export type SuporteModule = SuporteTab;
 
 /** Filtros de status do CT — apenas estados operacionais (aprovação removida). */
-export type CtStatusFilter = 'ACTIVE' | 'SUSPENDED' | 'ALL';
+export type CtStatusFilter = 'ACTIVE' | 'SUSPENDED' | 'PENDING_CLOSURE' | 'ALL';
 
 /** Resultado da busca de usuário para emissão de senha provisória (F4). */
 export interface UserSearchResult {

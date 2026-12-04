@@ -5,11 +5,13 @@ import { ClubCloseAccountModal } from './club-close-account-modal';
 
 interface ClubCloseAccountSectionProps {
   clubName: string;
+  closureStatus?: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  closureRequestedAt?: string | null;
   onClosed: () => void;
 }
 
 /** Seção "Encerrar conta" abaixo de Gestores Adicionais em Dados do Clube. */
-export function ClubCloseAccountSection({ clubName, onClosed }: ClubCloseAccountSectionProps) {
+export function ClubCloseAccountSection({ clubName, closureStatus, closureRequestedAt, onClosed }: ClubCloseAccountSectionProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [closedDone, setClosedDone] = useState(false);
 
@@ -25,15 +27,22 @@ export function ClubCloseAccountSection({ clubName, onClosed }: ClubCloseAccount
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-telemetry-error text-white hover:bg-telemetry-error/90 shrink-0 cursor-pointer"
+          disabled={closureStatus === 'PENDING'}
+          className="px-4 py-2 rounded-lg text-xs font-semibold bg-telemetry-error text-white hover:bg-telemetry-error/90 shrink-0 cursor-pointer disabled:opacity-50"
         >
-          Encerrar conta
+          {closureStatus === 'PENDING' ? 'Pedido em análise' : 'Encerrar conta'}
         </button>
       </div>
 
       {closedDone && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-          Conta em processo de encerramento. Os dados permanecerão disponíveis em modo consulta conforme prazo contratual.
+          Pedido enviado ao suporte. O encerramento terá efeito após a confirmação pela Plataforma.
+        </div>
+      )}
+      {closureStatus === 'PENDING' && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          Pedido em análise pelo suporte desde {closureRequestedAt ? new Date(closureRequestedAt).toLocaleString('pt-BR') : 'data não informada'}.
+          A assinatura permanece ativa até a confirmação. O suporte deve responder em até 5 dias úteis.
         </div>
       )}
 

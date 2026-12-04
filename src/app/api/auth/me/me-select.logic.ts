@@ -26,6 +26,8 @@ export const ME_USER_SELECT = {
           id: true,
           name: true,
           status: true,
+          closureStatus: true,
+          closureDecidedAt: true,
           createdAt: true,
           billingExempt: true,
           billingExemptRevokedAt: true,
@@ -64,7 +66,7 @@ export const ME_USER_SELECT = {
         where: { status: 'ACTIVE' },
         select: {
           ctId: true,
-          ct: { select: { id: true, name: true, status: true } },
+          ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } },
         },
       },
     },

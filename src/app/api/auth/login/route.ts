@@ -6,7 +6,7 @@ import { logger } from '@/lib/logger';
 import { getActor } from '@/services/accessService';
 import { generateLoginToken } from './login-token-logic';
 import { computeLoginProfile } from './login-profile-logic';
-import { resolveAvailableContexts } from './login-contexts.logic';
+import { resolveAvailableContexts, resolveClosedContexts } from './login-contexts.logic';
 import { checkLoginRateLimit, recordLoginAttempt } from './login-ratelimit.logic';
 import { applyLoginCookies, resolveLoginArea } from './login-response.logic';
 import type { ActorMembership } from '@/core/access';
@@ -52,13 +52,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'UNAUTHORIZED', code: reason, message }, { status: 401 });
     }
 
-    const availableContexts = await resolveAvailableContexts(user.id);
+    const [availableContexts, closedContexts] = await Promise.all([
+      resolveAvailableContexts(user.id),
+      resolveClosedContexts(user.id),
+    ]);
     let chosenContextId: string | null = payload.contextId ?? null;
 
     if (availableContexts.length > 1 && !chosenContextId) {
       return NextResponse.json({
         requireContext: true,
         availableContexts,
+        closedContexts,
         user: { id: user.id, name: user.name, email: user.email },
       });
     }
@@ -91,6 +95,7 @@ export async function POST(request: NextRequest) {
       activeContextId: chosenContextId,
       availableContexts,
       availableAreas,
+      closedContexts,
       user: {
         id: user.id,
         name: user.name,

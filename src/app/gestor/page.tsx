@@ -7,7 +7,7 @@ import type { MeResponse, GestorTab } from './types';
 import { fetchMe } from './data-logic';
 import { GestorLoading } from './loading';
 import { GestorError } from './error-state';
-import { SuspendedStatus } from './status-pages';
+import { SuspendedStatus, ClosedAccountStatus } from './status-pages';
 import { GestorDashboard } from './dashboard';
 
 export default function GestorPage() {
@@ -35,6 +35,7 @@ export default function GestorPage() {
 
   if (!me) return <GestorLoading />;
   if (error) return <GestorError error={error} />;
+  if (me.ctClosureStatus === 'APPROVED') return <ClosedAccountStatus />;
   if (me.ctStatus === 'SUSPENDED') return <SuspendedStatus />;
 
   return (
