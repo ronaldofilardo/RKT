@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { recordMatchAudit } from "./match-audit.service";
 
 /**
  * Guarda de envelope de scoreState: `{ state, history }` com history array
@@ -77,19 +78,10 @@ export async function recordScoreEditSegment(
   });
 
   // AuditLog: edição manual de placar
-  if (options?.editedByUserId) {
-    try {
-      await tx.auditLog.create({
-        data: {
-          actorUserId: options.editedByUserId,
-          action: 'MATCH_SCORE_EDIT',
-          resourceType: 'Match',
-          resourceId: matchId,
-          meta: { note: options?.note ?? null, sequenceAtEdit: maxSeq },
-        },
-      });
-    } catch {
-      // Falha silenciosa de auditoria não deve bloquear a edição
-    }
-  }
+  await recordMatchAudit({
+    action: 'SCORE_EDITED',
+    matchId,
+    actorUserId: options?.editedByUserId ?? null,
+    meta: { note: options?.note ?? null, sequenceAtEdit: maxSeq, hasPreviousState: Boolean(previousScoreState) },
+  }, tx);
 }

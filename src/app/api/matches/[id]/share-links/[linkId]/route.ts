@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { withAccessHandler } from '@/lib/access-handler';
 import { revokeShareLink } from '@/services/spectator-share.service';
 import { flexibleIdValidator } from '@/schemas/common';
+import { recordMatchAudit } from '@/services/match-audit.service';
 
 const ParamsSchema = z.object({
   id: flexibleIdValidator,
@@ -21,6 +22,12 @@ export async function DELETE(
     if (!result.ok) {
       return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para revogar o convite' }, { status: 403 });
     }
+    await recordMatchAudit({
+      action: 'SHARE_LINK_REVOKED',
+      matchId: id,
+      actorUserId: user.id,
+      meta: { linkId },
+    });
     return NextResponse.json({ success: true });
   });
 }

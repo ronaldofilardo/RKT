@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getPrismaErrorCode } from "@/lib/errors";
+import { recordMatchAudit } from "./match-audit.service";
 import {
   sanitizeMatchUpdate,
   buildMatchUpdateData,
@@ -9,6 +10,7 @@ export async function updateMatch(
   id: string,
   data: Record<string, unknown>,
   expectedVersion?: number,
+  actorUserId?: string,
 ) {
   const match = await prisma.match.findFirst({ where: { id } });
   if (!match) return null;
@@ -19,11 +21,21 @@ export async function updateMatch(
   const whereClause = expectedVersion !== undefined ? { id, version: expectedVersion } : { id };
 
   try {
-    return await prisma.match.update({
+    const updated = await prisma.match.update({
       where: whereClause,
       data: { ...updateData, version: { increment: 1 } },
       include: { player1: true, player2: true },
     });
+    if (updateData.visibility && updateData.visibility !== match.visibility) {
+      await recordMatchAudit({
+        action: 'VISIBILITY_CHANGED',
+        matchId: id,
+        actorUserId: actorUserId ?? null,
+        ctId: match.ctId ?? null,
+        meta: { from: match.visibility, to: updateData.visibility },
+      });
+    }
+    return updated;
   } catch (error) {
     if (getPrismaErrorCode(error) === 'P2025') return { error: 'VERSION_CONFLICT' } as const;
     throw error;

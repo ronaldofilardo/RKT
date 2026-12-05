@@ -4,6 +4,7 @@ import { getRLSUser } from '@/lib/rls-context';
 import { reportApiError } from '@/lib/api.logic';
 import { emitMatchEvent } from '@/lib/match-events';
 import { logger } from '@/lib/logger';
+import { recordMatchAudit } from '@/services/match-audit.service';
 
 // ============================================================================
 // DELETE /api/matches/[id]/comments/[commentId]
@@ -48,6 +49,12 @@ export async function deleteCommentResponse(
     });
 
     emitMatchEvent(id, 'comment_deleted', { commentId });
+    await recordMatchAudit({
+      action: 'COMMENT_DELETED',
+      matchId: id,
+      actorUserId: user.id,
+      meta: { commentId },
+    });
 
     logger.log(`[COMMENT] Deleted ${commentId} by ${user.id}`);
 

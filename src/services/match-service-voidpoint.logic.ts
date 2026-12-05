@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { recordMatchAudit } from './match-audit.service';
 
 export interface VoidPointLogOptions {
   voidPointLogId?: string;
@@ -23,6 +24,10 @@ async function voidLatestPoint(
       where: { id: lastLog.id },
       data: { voidedAt: new Date(), sequenceNumber: null, voidedByUserId, voidReason },
     });
+    await recordMatchAudit(
+      { action: 'POINT_VOIDED', matchId, actorUserId: voidedByUserId, meta: { pointId: lastLog.id, voidReason, via: 'UNDO_PATCH' } },
+      tx,
+    );
   }
 }
 
@@ -39,7 +44,12 @@ export async function voidPointLogSegment(
       where: { id: options.voidPointLogId, matchId, voidedAt: null },
       data: { voidedAt: new Date(), sequenceNumber: null, voidedByUserId, voidReason },
     });
-    if (updateResult.count === 0 && (options.voidLastPoint || options.isUndo)) {
+    if (updateResult.count > 0) {
+      await recordMatchAudit(
+        { action: 'POINT_VOIDED', matchId, actorUserId: voidedByUserId, meta: { pointId: options.voidPointLogId, voidReason, via: 'UNDO_PATCH' } },
+        tx,
+      );
+    } else if (options.voidLastPoint || options.isUndo) {
       await voidLatestPoint(tx, matchId, voidedByUserId, voidReason);
     }
   } else if (options.voidLastPoint || options.isUndo) {

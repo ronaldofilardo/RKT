@@ -61,6 +61,10 @@ jest.mock('@/services/match-duplicate.service', () => ({
   findDuplicateMatch: jest.fn(),
 }));
 
+jest.mock('@/services/match-audit.service', () => ({
+  recordMatchAudit: jest.fn().mockResolvedValue(undefined),
+}));
+
 const mockPrisma = prisma as jest.Mocked<typeof prisma>;
 const mockFindDuplicate = findDuplicateMatch as jest.MockedFunction<typeof findDuplicateMatch>;
 

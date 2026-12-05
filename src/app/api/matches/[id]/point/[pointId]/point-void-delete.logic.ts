@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { emitMatchEvent } from '@/lib/match-events';
+import { recordMatchAudit } from '@/services/match-audit.service';
 
 const VoidReasonSchema = z.string().trim().min(1).max(200);
 
@@ -50,6 +51,12 @@ export async function deletePointLog(
     });
 
     emitMatchEvent(id, 'state_changed', { action: 'point_voided', pointId });
+    await recordMatchAudit({
+      action: 'POINT_VOIDED',
+      matchId: id,
+      actorUserId: actorUserId ?? null,
+      meta: { pointId, voidReason, via: 'DELETE' },
+    });
 
     return NextResponse.json({ success: true, voidedAt: updated.voidedAt });
   } catch (error) {

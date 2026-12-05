@@ -5,6 +5,7 @@ import { findDuplicateMatch } from '@/services/match-duplicate.service';
 import { findAvailableTemplateForMatch } from '@/services/match-template-duplicate.logic';
 import { createMatch } from '@/services/matchService';
 import { ConflictError } from '@/lib/errors';
+import { recordMatchAudit } from '@/services/match-audit.service';
 
 type MatchInput = Parameters<typeof createMatch>[0];
 
@@ -12,7 +13,7 @@ async function createMatchWithDuplicateCheck(
   input: MatchInput,
   currentUserId: string | undefined,
 ): Promise<Awaited<ReturnType<typeof createMatch>>> {
-  return prisma.$transaction(async (tx) => {
+  const created = await prisma.$transaction(async (tx) => {
     const [firstPlayer, secondPlayer] = [input.player1Id, input.player2Id].sort();
     const partnerIds = [input.player1PartnerId, input.player2PartnerId].filter(Boolean).sort();
     const lockKey = `match_create_${input.matchType}_${firstPlayer}_${secondPlayer}_${partnerIds.join('_')}`;
@@ -70,6 +71,20 @@ async function createMatchWithDuplicateCheck(
 
     return createMatch(input, currentUserId, tx);
   });
+
+  await recordMatchAudit({
+    action: 'MATCH_CREATED',
+    matchId: created.id,
+    actorUserId: currentUserId ?? null,
+    ctId: created.ctId ?? null,
+    meta: {
+      sportType: created.sportType,
+      matchType: created.matchType,
+      visibility: created.visibility,
+      isTemplate: created.isTemplate,
+    },
+  });
+  return created;
 }
 
 export { createMatchWithDuplicateCheck };

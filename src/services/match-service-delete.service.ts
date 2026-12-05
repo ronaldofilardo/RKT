@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { recordMatchAudit } from "./match-audit.service";
 
 export async function deleteMatch(
   id: string,
@@ -26,6 +27,10 @@ export async function deleteMatch(
       prisma.matchAnnotationSession.deleteMany({ where: { matchId: id } }),
       prisma.match.delete({ where: { id } }),
     ]);
+    await recordMatchAudit({
+      action: 'MATCH_DELETED', matchId: id, actorUserId: options.deletedBy ?? null, ctId: match.ctId ?? null,
+      meta: { previousState: match.state, deleteType: 'hard', reason: options.reason ?? null },
+    });
     return {
       success: true,
       type: 'hard',
@@ -38,6 +43,10 @@ export async function deleteMatch(
   if (options.reason) updateData.finishNote = options.reason;
 
   await prisma.match.update({ where: { id }, data: updateData });
+  await recordMatchAudit({
+    action: 'MATCH_DELETED', matchId: id, actorUserId: options.deletedBy ?? null, ctId: match.ctId ?? null,
+    meta: { previousState: match.state, deleteType: 'soft', reason: options.reason ?? null },
+  });
 
   return {
     success: true,

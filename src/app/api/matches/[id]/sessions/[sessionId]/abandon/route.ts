@@ -4,6 +4,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { MarkSessionAbandonedInputSchema } from '@/schemas/contracts';
 import { getSessionWithMatch, getMatchScoreState, updateSession } from '@/services/sessionService';
 import { SessionPathParamsSchema } from '@/schemas/comment';
+import { recordMatchAudit } from '@/services/match-audit.service';
 
 export async function POST(
   request: NextRequest,
@@ -67,6 +68,7 @@ export async function POST(
         isActive: false,
         matchStateSnapshot: matchStateSnapshot ?? null,
       });
+      await recordMatchAudit({ action: 'ANNOTATION_ENDED', matchId, actorUserId: user.id, meta: { sessionId, endReason: 'ABANDONED' } });
 
       return NextResponse.json(updated);
     } catch (error) {

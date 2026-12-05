@@ -72,7 +72,7 @@ export async function handleMatchPut(
     const body = (await request.json().catch(() => null)) ?? {};
     const { version, ...data } = body;
     const expectedVersion = typeof version === 'number' ? version : undefined;
-    const updated = await updateMatch(id, data, expectedVersion);
+    const updated = await updateMatch(id, data, expectedVersion, currentUserId);
 
     if (!updated) {
       return NextResponse.json({ error: 'MATCH_NOT_FOUND' }, { status: 404 });

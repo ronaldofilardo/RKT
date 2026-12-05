@@ -3,6 +3,7 @@ import { checkMatchExists, getUserSessions, reactivateOrCreateSession } from '@/
 import { computeSnapshotStatus, type SnapshotStatus } from '@/lib/snapshot.logic';
 import { StartSessionInputSchema } from '@/schemas/session';
 import { logger } from '@/lib/logger';
+import { recordMatchAudit } from '@/services/match-audit.service';
 import { resumeSuspendedSession } from './session-resume.logic';
 
 type RLSUser = { id: string; role: string } | null | undefined;
@@ -44,12 +45,14 @@ export async function postSessionResponse(
 
     const allSessions = await getUserSessions(matchId, user.id);
     if (autoStarted && allSessions.length > 0 && allSessions[0].isActive === false) {
+      await recordMatchAudit({ action: 'ANNOTATION_STARTED', matchId, actorUserId: user.id, meta: { sessionId: allSessions[0].id, resumed: true } });
       return await resumeSuspendedSession(match, allSessions[0]);
     }
 
     const isNew = allSessions.length === 0;
     const session = await reactivateOrCreateSession(matchId, user.id);
     const wasSuspended = !isNew && allSessions[0].isActive === false;
+    await recordMatchAudit({ action: 'ANNOTATION_STARTED', matchId, actorUserId: user.id, meta: { sessionId: session.id, resumed: wasSuspended } });
 
     let snapshotStatus: SnapshotStatus | undefined;
     let snapshotPointCount: number | undefined;

@@ -4,6 +4,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { createShareLink, listShareLinks } from '@/services/spectator-share.service';
 import { CreateShareLinkInputSchema } from '@/schemas/spectate';
 import { flexibleIdValidator } from '@/schemas/common';
+import { recordMatchAudit } from '@/services/match-audit.service';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -42,6 +43,12 @@ export async function POST(
         { status: 403 }
       );
     }
+    await recordMatchAudit({
+      action: 'SHARE_LINK_CREATED',
+      matchId: id,
+      actorUserId: user.id,
+      meta: { linkId: result.linkId, label: result.label ?? null },
+    });
     return NextResponse.json(result, { status: 201 });
   });
 }

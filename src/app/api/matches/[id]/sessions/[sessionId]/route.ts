@@ -5,6 +5,7 @@ import { withRLSHandler } from '@/lib/auth';
 import { EndSessionInputSchema } from '@/schemas/contracts';
 import { getSessionWithMatch, getMatchScoreState, updateSession } from '@/services/sessionService';
 import { logger } from '@/lib/logger';
+import { recordMatchAudit } from '@/services/match-audit.service';
 import { buildEndSessionUpdate } from './session-end-update.logic';
 
 const ParamsSchema = z.object({
@@ -74,6 +75,9 @@ export async function PATCH(
       const match = await getMatchScoreState(matchId);
       const updateData = buildEndSessionUpdate(newStatus, parsed.data.finalState, match?.scoreState);
       const updated = await updateSession(sessionId, updateData);
+      if (newStatus === 'COMPLETED' || newStatus === 'ABANDONED') {
+        await recordMatchAudit({ action: 'ANNOTATION_ENDED', matchId, actorUserId: user.id, meta: { sessionId, endReason: newStatus } });
+      }
       return NextResponse.json(updated);
     } catch (error) {
       logger.error('[PATCH /api/matches/:id/sessions/:sessionId] Error:', error);

@@ -11,6 +11,7 @@ import { checkCanModifyMatchState } from '../state/state-route-guards.logic';
 import { markAssignedNotificationsRead } from './finish-notify.logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
 import { flexibleIdValidator } from '@/schemas/common';
+import { recordMatchAudit } from '@/services/match-audit.service';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -82,6 +83,10 @@ export async function POST(
 
       emitMatchEvent(id, 'state_changed', { action: 'match_finished', scoreState: parsed.data.scoreState });
       await markAssignedNotificationsRead(user.id, id, match.sourceMatchId);
+      await recordMatchAudit({
+        action: 'MATCH_FINISHED', matchId: id, actorUserId: user.id, ctId: match.ctId,
+        meta: { finishReason: parsed.data.reason ?? 'NORMAL', winnerId: parsed.data.winnerId ?? null },
+      });
 
       return NextResponse.json(result);
     } catch (error) {
