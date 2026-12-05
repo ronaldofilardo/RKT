@@ -7,6 +7,7 @@ import { ClubesSection } from './clubes-section';
 import { GestoresSection } from './gestores-section';
 import { AvulsosSection } from './avulsos-section';
 import { FinanceiroSection } from './financeiro-section';
+import { EncerramentosSection } from './encerramentos-section';
 import { EditarClubeModal } from './editar-clube-modal';
 import { createSuporteActions } from './create-suporte-actions';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
@@ -31,7 +32,7 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
       // Aceita ?tab= (novo) e ?module= (legado). "externos" → "avulsos".
       const raw = params.get('tab') ?? params.get('module');
       const q = (raw === 'externos' ? 'avulsos' : raw) as SuporteTab;
-      if (q && (['clubes', 'gestores', 'avulsos', 'financeiro'] as SuporteTab[]).includes(q)) setTab(q);
+      if (q && (['clubes', 'gestores', 'avulsos', 'financeiro', 'encerramentos'] as SuporteTab[]).includes(q)) setTab(q);
     }
   }, []);
 
@@ -103,6 +104,7 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
             />
           )}
           {tab === 'financeiro' && <FinanceiroSection />}
+          {tab === 'encerramentos' && <EncerramentosSection />}
         </div>
         {editClubOpen && selectedClub && (
           <EditarClubeModal

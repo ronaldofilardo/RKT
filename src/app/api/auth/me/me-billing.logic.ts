@@ -7,12 +7,14 @@ import {
   resolveActiveCtId,
 } from '@/services/ct-billing-guard';
 import { resolveClubLinkedAthleteBilling } from '@/services/athlete-club-billing.logic';
+import { getLatestPersonalSubscription, resolveCoachLinkedAthleteBilling } from '@/services/athlete-coach-billing.logic';
 import type { BillingAccountState } from '@/types/billing';
 
 export interface ResolveBillingOptions {
   userId: string;
   role: string;
   createdAt: Date;
+  userBillingExempt?: boolean;
   activeContextId: string | null;
   activeArea: string | null;
   memberships: Array<{ kind: string; ctId: string | null; status: string }>;
@@ -69,22 +71,37 @@ export async function resolveUserBillingState(
     userId: opts.userId,
     activeContextId: opts.activeContextId,
     activeArea: opts.activeArea,
+    personalMatchesCount: matchesCount,
+    userCreatedAt: opts.createdAt,
+    userBillingExempt: opts.userBillingExempt,
   });
   if (clubAthleteBilling) return clubAthleteBilling;
+
+  const coachAthleteBilling = await resolveCoachLinkedAthleteBilling({
+    userId: opts.userId,
+    activeArea: opts.activeArea,
+    personalMatchesCount: matchesCount,
+    userCreatedAt: opts.createdAt,
+    userBillingExempt: opts.userBillingExempt,
+  });
+  if (coachAthleteBilling) return coachAthleteBilling;
 
   const isAutonomousArea = opts.activeArea === 'ATLETA' || opts.activeArea === 'ESPECTADOR' || opts.activeArea === 'ANOTADOR';
   const isLinkedToPayingEntity = isParticular || isAutonomousArea
     ? false
     : await hasActiveLinkedCtAccess(opts.memberships);
   const hasActivePaidPlan = await hasPersonalActiveSubscription(opts.userId);
+  const latestPersonalSub = hasActivePaidPlan ? null : await getLatestPersonalSubscription(opts.userId);
 
   return calculateBillingState({
     role: opts.role,
     activeContextId: opts.activeContextId,
     activeArea: opts.activeArea,
     isLinkedToPayingEntity,
-    isBillingExempt: false,
+    isBillingExempt: Boolean(opts.userBillingExempt),
     hasActivePaidPlan,
+    subscriptionStatus: latestPersonalSub?.status ?? null,
+    pastDueSince: latestPersonalSub?.pastDueSince ?? null,
     matchesCount,
     accountCreatedAt: opts.createdAt,
   });

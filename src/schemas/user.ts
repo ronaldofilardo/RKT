@@ -42,7 +42,7 @@ export type UpdateUserInput = z.infer<typeof UpdateUserInputSchema>;
 
 export const ListUsersInputSchema = z.object({
   cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(500).default(20),
   role: RoleSchema.optional(),
 });
 export type ListUsersInput = z.infer<typeof ListUsersInputSchema>;

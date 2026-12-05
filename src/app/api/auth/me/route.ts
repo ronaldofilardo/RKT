@@ -45,6 +45,7 @@ export async function GET(request: NextRequest) {
         userId: dbUser.id,
         role: dbUser.role,
         createdAt: dbUser.createdAt,
+        userBillingExempt: Boolean((dbUser as any).billingExempt),
         activeContextId: user.contextId ?? null,
         activeArea: user.activeArea ?? (dbUser.role === 'ANNOTATOR' ? 'ANOTADOR' : null),
         memberships,
@@ -59,14 +60,21 @@ export async function GET(request: NextRequest) {
         : Promise.resolve(null),
     ]);
     const ctStatus: 'ACTIVE' | 'SUSPENDED' | null =
-      (gestorMembership?.ct?.status as 'ACTIVE' | 'SUSPENDED') ?? null;
-    const ctClosureStatus = (gestorMembership?.ct as any)?.closureStatus as
+      (activeCt?.status as 'ACTIVE' | 'SUSPENDED') ?? null;
+    const ctClosureStatus = (activeCt as any)?.closureStatus as
       'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | undefined;
 
     const availableAreas = listAreas({
       role: dbUser.role,
       canOperate: dbUser.canOperate,
-      memberships: dbUser.memberships,
+      memberships: dbMemberships.map((m) => ({
+        kind: m.kind,
+        preset: m.preset,
+        ctId: m.ctId,
+        ctName: m.ct?.name ?? null,
+        status: m.status,
+        ctStatus: m.ct?.status ?? null,
+      })),
       athlete: dbUser.athleteProfile ? { playerId: dbUser.athleteProfile.id } : null,
       isGuardian: guardianOfPlayerIds.length > 0,
     });

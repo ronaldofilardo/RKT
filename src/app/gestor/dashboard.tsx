@@ -54,7 +54,12 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
   return (
     <div className="min-h-screen bg-telemetry-base">
       <DashboardChrome title="Painel do Gestor" showMenu={false} initialMe={me} />
-      <BillingOverlayOrchestrator billing={me.billing ?? null} />
+      <BillingOverlayOrchestrator billing={me.billing ?? null} activeArea="GESTOR" />
+      {me.ctClosureStatus === 'PENDING' && (
+        <div role="status" className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-2 text-xs text-amber-200 text-center">
+          Pedido de encerramento de conta em análise pelo suporte (prazo de resposta: até 5 dias úteis).
+        </div>
+      )}
       <ClubA1ContractAcceptance ctId={gestorCtId} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <DashboardHeader me={me} />

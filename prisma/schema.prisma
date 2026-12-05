@@ -16,6 +16,7 @@ model User {
   passwordHash          String
   role                  Role      @default(ANNOTATOR)
   isActive              Boolean   @default(true)
+  billingExempt         Boolean   @default(false) @map("billing_exempt")
   club                  String?
   /// Base operacional (o "anotador"): cadastrar/buscar atletas, criar e anotar partidas.
   canOperate            Boolean   @default(false)

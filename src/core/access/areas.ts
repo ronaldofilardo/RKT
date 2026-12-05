@@ -29,6 +29,7 @@ export interface UserAreaDiscoveryInput {
     ctId?: string | null;
     ctName?: string | null;
     status?: string | null;
+    ctStatus?: string | null;
   }> | null;
   athlete?: { playerId: string } | null;
   hasParticularCoach?: boolean;
@@ -57,7 +58,9 @@ function createOption(code: AreaCode, label: string, ctId?: string | null, ctNam
 
 export function listAreas(input: UserAreaDiscoveryInput): AreaOption[] {
   const areas: AreaOption[] = [];
-  const memberships = (input.memberships || []).filter((m) => m.status !== 'SUSPENDED');
+  const memberships = (input.memberships || []).filter(
+    (m) => m.status !== 'SUSPENDED' && m.ctStatus !== 'SUSPENDED',
+  );
 
   if (input.isAdmin || input.role === 'ADMIN' || memberships.some((m) => m.preset === 'ADMIN')) {
     areas.push(createOption('ADMIN', 'Administração Global'));

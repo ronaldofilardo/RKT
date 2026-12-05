@@ -9,11 +9,13 @@ import { CheckoutModal } from './checkout-modal';
 
 interface BillingOverlayOrchestratorProps {
   billing: BillingAccountState | null;
+  activeArea?: string | null;
   onRefreshBilling?: () => void;
 }
 
 export function BillingOverlayOrchestrator({
   billing,
+  activeArea,
   onRefreshBilling,
 }: BillingOverlayOrchestratorProps) {
   const [showLastFreeModal, setShowLastFreeModal] = useState(false);
@@ -46,6 +48,7 @@ export function BillingOverlayOrchestrator({
     <>
       <TrialCounterBar
         billing={billing}
+        activeArea={activeArea}
         onOpenPlans={() => setShowPaywallModal(true)}
       />
 

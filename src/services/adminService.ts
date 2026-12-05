@@ -21,6 +21,7 @@ export async function listAllUsers(options?: {
       role: true,
       club: true,
       isActive: true,
+      billingExempt: true,
       createdAt: true,
       canOperate: true,
       memberships: {
@@ -30,8 +31,26 @@ export async function listAllUsers(options?: {
           preset: true,
           status: true,
           ctId: true,
-          ct: { select: { name: true } },
+          ct: {
+            select: {
+              name: true,
+              status: true,
+              closureStatus: true,
+              subscriptions: {
+                orderBy: { updatedAt: 'desc' },
+                take: 1,
+                select: { status: true, pastDueSince: true, rescissionReason: true },
+              },
+            },
+          },
         },
+      },
+      coachAthleteLinks: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
+      subscriptions: {
+        where: { ctId: null },
+        orderBy: { updatedAt: 'desc' },
+        take: 1,
+        select: { status: true, pastDueSince: true, rescissionReason: true },
       },
       athleteProfile: {
         select: {
@@ -41,10 +60,32 @@ export async function listAllUsers(options?: {
             where: { status: 'ACTIVE' },
             select: {
               status: true,
-              ct: { select: { name: true } },
+              ct: { select: { name: true, status: true, closureStatus: true } },
+            },
+          },
+          coachAthleteLinks: {
+            where: { status: 'ACTIVE' },
+            select: {
+              coach: {
+                select: {
+                  name: true,
+                  isActive: true,
+                  subscriptions: {
+                    where: { ctId: null },
+                    orderBy: { updatedAt: 'desc' },
+                    take: 1,
+                    select: { status: true, pastDueSince: true, rescissionReason: true },
+                  },
+                },
+              },
             },
           },
         },
+      },
+      guardianLinks: {
+        where: { status: 'ACTIVE', revokedAt: null },
+        select: { id: true },
+        take: 1,
       },
     },
     where: {

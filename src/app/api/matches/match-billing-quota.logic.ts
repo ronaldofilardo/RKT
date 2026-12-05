@@ -21,6 +21,7 @@ export async function checkMatchCreationQuota(
       where: { id: userId },
       select: {
         createdAt: true,
+        billingExempt: true,
         memberships: { where: { status: 'ACTIVE' }, select: { kind: true, ctId: true, status: true } },
       },
     });
@@ -68,7 +69,15 @@ export async function checkMatchCreationQuota(
       return { allowed: billing.canCreateMatch, message: billing.message };
     }
 
-    const clubAthleteBilling = await resolveClubLinkedAthleteBilling({ userId, activeContextId, activeArea });
+    const userExempt = Boolean((dbUser as { billingExempt?: boolean }).billingExempt);
+    if (!ctId && userExempt) return { allowed: true };
+
+    const clubAthleteBilling = await resolveClubLinkedAthleteBilling({
+      userId,
+      activeContextId,
+      activeArea,
+      userBillingExempt: userExempt,
+    });
     if (clubAthleteBilling) return { allowed: clubAthleteBilling.canCreateMatch, message: clubAthleteBilling.message };
 
     const isAutonomousArea = activeArea === 'ATLETA' || activeArea === 'ESPECTADOR' || activeArea === 'ANOTADOR';
@@ -77,7 +86,7 @@ export async function checkMatchCreationQuota(
 
     const billing = calculateBillingState({
       role: user?.role, activeContextId, activeArea, isLinkedToPayingEntity,
-      isBillingExempt: false, hasActivePaidPlan, matchesCount, accountCreatedAt: dbUser.createdAt,
+      isBillingExempt: userExempt, hasActivePaidPlan, matchesCount, accountCreatedAt: dbUser.createdAt,
     });
 
     return { allowed: billing.canCreateMatch, message: billing.message };

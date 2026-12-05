@@ -1,3 +1,5 @@
+import type { AdminUserAccessStatus } from './admin-user-access-status.logic';
+
 /** Tipos retornados pelas rotas de administração. */
 export interface AdminUser {
   id: string;
@@ -7,6 +9,12 @@ export interface AdminUser {
   role: string;
   profile?: string;
   club: string | null;
+  isActive?: boolean;
+  billingExempt?: boolean;
+  isGuardian?: boolean;
+  hasParticularCoach?: boolean;
+  accessStatus?: AdminUserAccessStatus;
+  accessStatusDetail?: string | null;
   createdAt: string;
 }
 

@@ -15,6 +15,8 @@ export interface AuthMePayload {
   memberships?: Array<{ kind: string; ctId: string | null; status: string; ct?: { name: string } | null }>;
   activeContextId?: string | null;
   activeArea?: string | null;
+  ctStatus?: 'ACTIVE' | 'SUSPENDED' | null;
+  ctClosureStatus?: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | null;
   followedPlayerIds?: string[];
   availableContexts?: SessionContextOption[];
   billing?: BillingAccountState | null;

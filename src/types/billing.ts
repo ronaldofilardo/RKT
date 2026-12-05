@@ -48,5 +48,7 @@ export interface BillingAccountState {
   canAddAthletes: boolean;
   daysOverdue?: number | null;
   lateFeeRate?: number | null;
+  linkedEntityNotice?: 'CLUB_CLOSED' | 'CLUB_SUSPENDED' | 'CLUB_EXPIRED' | 'COACH_ACTIVE' | 'COACH_CANCELED' | 'COACH_EXPIRED' | null;
+  linkedEntityName?: string | null;
   message: string;
 }

@@ -7,6 +7,7 @@ import { getActor } from '@/services/accessService';
 import { generateLoginToken } from './login-token-logic';
 import { computeLoginProfile } from './login-profile-logic';
 import { resolveAvailableContexts, resolveClosedContexts } from './login-contexts.logic';
+import { evaluateClosedLoginGuard } from './login-closed-guard.logic';
 import { checkLoginRateLimit, recordLoginAttempt } from './login-ratelimit.logic';
 import { applyLoginCookies, resolveLoginArea } from './login-response.logic';
 import type { ActorMembership } from '@/core/access';
@@ -57,8 +58,16 @@ export async function POST(request: NextRequest) {
       resolveClosedContexts(user.id),
     ]);
     let chosenContextId: string | null = payload.contextId ?? null;
+    const closedGuard = evaluateClosedLoginGuard({ availableContexts, closedContexts, chosenContextId });
 
-    if (availableContexts.length > 1 && !chosenContextId) {
+    if (closedGuard.action === 'BLOCK_CLUB_CLOSED') {
+      return NextResponse.json(
+        { error: 'CLUB_CLOSED', code: 'CLUB_CLOSED', message: closedGuard.message, closedContexts },
+        { status: 403 },
+      );
+    }
+
+    if ((availableContexts.length > 1 || closedGuard.action === 'REQUIRE_CONTEXT') && !chosenContextId) {
       return NextResponse.json({
         requireContext: true,
         availableContexts,

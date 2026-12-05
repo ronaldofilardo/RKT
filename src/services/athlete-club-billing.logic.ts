@@ -12,7 +12,17 @@ export async function resolveClubLinkedAthleteBilling(opts: {
   userId: string;
   activeContextId: string | null;
   activeArea: string | null;
+  personalMatchesCount?: number;
+  userCreatedAt?: Date;
+  userBillingExempt?: boolean;
 }): Promise<BillingAccountState | null> {
+  if (opts.userBillingExempt && opts.activeArea === 'ATLETA') {
+    return {
+      status: 'EXEMPT', target: 'ATLETA_INDEPENDENTE', planId: null,
+      matchesUsed: opts.personalMatchesCount ?? 0, matchesLimit: null, daysRemaining: null, daysLimit: null,
+      canCreateMatch: true, canAddAthletes: true, message: 'Conta isenta de cobrança.',
+    };
+  }
   if (opts.activeContextId === 'PARTICULAR') return null;
   if (opts.activeArea !== 'ATLETA') return null;
   if (typeof prisma.playerCT?.findMany !== 'function') return null;
@@ -27,8 +37,10 @@ export async function resolveClubLinkedAthleteBilling(opts: {
       ct: {
         select: {
           id: true,
+          name: true,
           createdAt: true,
           status: true,
+          closureStatus: true,
           billingExempt: true,
           billingExemptRevokedAt: true,
           subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
@@ -57,20 +69,22 @@ export async function resolveClubLinkedAthleteBilling(opts: {
 
   const states = links.map(({ ct }) => {
     if (ct.status === 'SUSPENDED') {
+      const personalState = calculateBillingState({
+        activeArea: 'ATLETA',
+        activeContextId: null,
+        hasActivePaidPlan: false,
+        matchesCount: opts.personalMatchesCount ?? 0,
+        accountCreatedAt: opts.userCreatedAt ?? new Date(),
+      });
       return {
-        status: 'EXPIRED' as const,
-        target: 'GESTOR_CT' as const,
-        planId: null,
-        matchesUsed: 0,
-        matchesLimit: null,
-        daysRemaining: 0,
-        daysLimit: 30,
-        canCreateMatch: false,
-        canAddAthletes: false,
-        message: 'Clube suspenso ou sem plano ativo. Use sua conta pessoal para continuar.',
+        ...personalState,
+        linkedEntityNotice: (ct as { closureStatus?: string }).closureStatus === 'APPROVED'
+          ? ('CLUB_CLOSED' as const)
+          : ('CLUB_SUSPENDED' as const),
+        linkedEntityName: ct.name ?? null,
       };
     }
-    return calculateBillingState({
+    const clubState = calculateBillingState({
       activeArea: 'GESTOR',
       activeContextId: ct.id,
       isBillingExempt: isCtBillingExemptActive(ct),
@@ -78,6 +92,15 @@ export async function resolveClubLinkedAthleteBilling(opts: {
       matchesCount: 0,
       accountCreatedAt: ct.createdAt,
     });
+    if (!clubState.canCreateMatch) {
+      return {
+        ...clubState,
+        target: 'ATLETA_INDEPENDENTE' as const,
+        linkedEntityNotice: 'CLUB_EXPIRED' as const,
+        linkedEntityName: ct.name ?? null,
+      };
+    }
+    return clubState;
   });
 
   const writable = states.find((s) => s.canCreateMatch);

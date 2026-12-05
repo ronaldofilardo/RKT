@@ -18,6 +18,7 @@ export function useAdminPage() {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<AdminUser | null>(null);
   const [deletingUser, setDeletingUser] = useState(false);
+  const [togglingExemptUserId, setTogglingExemptUserId] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
     setError(null);
@@ -82,12 +83,26 @@ export function useAdminPage() {
     }
   };
 
+  const toggleUserBillingExempt = async (u: AdminUser) => {
+    setError(null);
+    setTogglingExemptUserId(u.id);
+    try {
+      const nextExempt = !u.billingExempt;
+      const { item } = await adminClient.setUserBillingExempt(u.id, nextExempt, null);
+      setUsers((prev) => prev.map((row) => (row.id === u.id ? { ...row, billingExempt: item.billingExempt } : row)));
+    } catch {
+      setError('Erro ao atualizar isenção do usuário');
+    } finally {
+      setTogglingExemptUserId(null);
+    }
+  };
+
   return {
     router, loading, showUsers, setShowUsers, users, error,
     editingUser, setEditingUser, newRole, setNewRole,
     logoutConfirmOpen, setLogoutConfirmOpen,
-    userToDelete, setUserToDelete, deletingUser,
+    userToDelete, setUserToDelete, deletingUser, togglingExemptUserId,
     endSession, confirmLogout, loadUsers,
-    updateUserRole, removeUserAccount, confirmDeleteUser,
+    updateUserRole, removeUserAccount, confirmDeleteUser, toggleUserBillingExempt,
   };
 }

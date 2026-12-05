@@ -14,6 +14,7 @@ export function SuporteTabNav({ tab, onTabChange, clubesBadge = 0 }: SuporteTabN
     { key: 'gestores', label: 'Gestores' },
     { key: 'avulsos', label: 'Contas Avulsas' },
     { key: 'financeiro', label: 'Financeiro' },
+    { key: 'encerramentos', label: 'Encerramentos' },
   ];
 
   return (

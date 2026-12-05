@@ -152,6 +152,11 @@ describe('admin-service-profile.logic', () => {
       profile: 'vinculado',
       club: 'TENNIS',
       isActive: true,
+      billingExempt: false,
+      isGuardian: false,
+      hasParticularCoach: false,
+      accessStatus: 'ACTIVE',
+      accessStatusDetail: null,
       createdAt: '2026-10-27T10:00:00.000Z',
     });
   });

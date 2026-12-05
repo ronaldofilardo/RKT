@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import type { AdminUser } from '@/services/adminClient';
-import { PROFILE_OPTIONS, getProfileBadgeClass, getInitialRole } from './admin-profile-options';
+import { AdminUserRow } from './admin-user-row';
+import { AdminUsersSummary } from './admin-users-summary';
+import { AdminUsersFilters, type AdminUserStatusFilter } from './admin-users-filters';
 
 type SortField = 'name' | 'cpf' | 'club' | null;
 type SortDirection = 'asc' | 'desc';
@@ -11,126 +13,99 @@ interface AdminUsersTableProps {
   users: AdminUser[];
   editingUser: string | null;
   newRole: string;
+  togglingExemptUserId?: string | null;
   setNewRole: (v: string) => void;
   setEditingUser: (v: string | null) => void;
   updateUserRole: (userId: string) => Promise<void>;
   removeUserAccount: (u: AdminUser) => void;
+  onToggleBillingExempt?: (u: AdminUser) => void;
+  onRefresh?: () => void;
 }
 
-/** Tabela de usuários cadastrados com contraste nítido, edição de perfil, exclusão e ordenação. */
+function matchesStatusFilter(u: AdminUser, filter: AdminUserStatusFilter): boolean {
+  if (filter === 'ALL') return true;
+  if (filter === 'BLOCKED_CLUB') {
+    return u.accessStatus === 'CLUB_CLOSED_BLOCKED' || u.accessStatus === 'CLUB_SUSPENDED_BLOCKED' || u.accessStatus === 'CLUB_CLOSED_PERSONAL_KEPT';
+  }
+  if (filter === 'PERSONAL_KEPT') return u.accessStatus === 'CLUB_CLOSED_PERSONAL_KEPT' || u.accessStatus === 'COACH_CANCELED_PERSONAL_KEPT';
+  if (filter === 'PAST_DUE') return u.accessStatus === 'PAST_DUE';
+  if (filter === 'INACTIVE') return u.accessStatus === 'USER_INACTIVE';
+  return Boolean(u.billingExempt);
+}
+
+/** Tabela de usuários cadastrados com distribuição compacta sem rolagem horizontal. */
 export function AdminUsersTable({
-  users, editingUser, newRole, setNewRole, setEditingUser, updateUserRole, removeUserAccount,
+  users, editingUser, newRole, togglingExemptUserId,
+  setNewRole, setEditingUser, updateUserRole, removeUserAccount, onToggleBillingExempt, onRefresh,
 }: AdminUsersTableProps) {
   const [sortState, setSortState] = useState<{ field: SortField; direction: SortDirection }>({ field: null, direction: 'asc' });
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<AdminUserStatusFilter>('ALL');
+  const [profileFilter, setProfileFilter] = useState('ALL');
 
-  const sortedUsers = useMemo(() => {
-    if (!sortState.field) return users;
-    return [...users].sort((a, b) => {
-      let aVal: string | number = '';
-      let bVal: string | number = '';
-      switch (sortState.field) {
-        case 'name':
-          aVal = a.name.toLowerCase();
-          bVal = b.name.toLowerCase();
-          break;
-        case 'cpf':
-          aVal = a.cpf || '';
-          bVal = b.cpf || '';
-          break;
-        case 'club':
-          aVal = a.club || '';
-          bVal = b.club || '';
-          break;
-      }
-      if (aVal < bVal) return sortState.direction === 'asc' ? -1 : 1;
-      if (aVal > bVal) return sortState.direction === 'asc' ? 1 : -1;
-      return 0;
+  const profiles = useMemo(() => Array.from(new Set(users.map((u) => u.profile || u.role).filter(Boolean))).sort(), [users]);
+
+  const visibleUsers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = users.filter((u) => {
+      if (!matchesStatusFilter(u, statusFilter)) return false;
+      if (profileFilter !== 'ALL' && (u.profile || u.role) !== profileFilter) return false;
+      if (!q) return true;
+      return u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.cpf ?? '').includes(q) || (u.club ?? '').toLowerCase().includes(q);
     });
-  }, [users, sortState.field, sortState.direction]);
+    if (!sortState.field) return filtered;
+    const field = sortState.field;
+    return [...filtered].sort((a, b) => {
+      const aVal = field === 'name' ? a.name.toLowerCase() : (a[field] || '');
+      const bVal = field === 'name' ? b.name.toLowerCase() : (b[field] || '');
+      return aVal < bVal ? (sortState.direction === 'asc' ? -1 : 1) : aVal > bVal ? (sortState.direction === 'asc' ? 1 : -1) : 0;
+    });
+  }, [users, search, statusFilter, profileFilter, sortState.field, sortState.direction]);
 
-  const handleSort = (field: SortField) => {
-    setSortState((prev) => ({
-      field,
-      direction: prev.field === field && prev.direction === 'asc' ? 'desc' : 'asc',
-    }));
-  };
-
-  const SortIcon = ({ field }: { field: SortField }) => {
-    if (sortState.field !== field) return <span className="ml-1 text-telemetry-text-muted">⇅</span>;
-    return <span className="ml-1">{sortState.direction === 'asc' ? '▲' : '▼'}</span>;
-  };
+  const handleSort = (field: SortField) => setSortState((p) => ({ field, direction: p.field === field && p.direction === 'asc' ? 'desc' : 'asc' }));
 
   return (
-    <div className="mt-6 sm:mt-8 bg-telemetry-card rounded-lg shadow-sm border border-telemetry-border/20 overflow-hidden text-telemetry-text-primary">
-      <div className="px-4 sm:px-6 py-4 border-b border-telemetry-border/20 bg-telemetry-elevated/50">
-        <h3 className="text-lg font-bold text-telemetry-text-primary">Usuários Cadastrados</h3>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm text-telemetry-text-primary">
-          <thead className="bg-telemetry-elevated/30 text-telemetry-text-muted border-b border-telemetry-border/20">
-            <tr>
-              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary cursor-pointer hover:bg-telemetry-elevated/30 select-none" onClick={() => handleSort('name')}>
-                <span className="flex items-center">Nome <SortIcon field="name" /></span>
-              </th>
-              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Email</th>
-              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary cursor-pointer hover:bg-telemetry-elevated/30 select-none" onClick={() => handleSort('cpf')}>
-                <span className="flex items-center">CPF <SortIcon field="cpf" /></span>
-              </th>
-              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Perfil</th>
-              <th className="text-left px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary cursor-pointer hover:bg-telemetry-elevated/30 select-none" onClick={() => handleSort('club')}>
-                <span className="flex items-center">Clube <SortIcon field="club" /></span>
-              </th>
-              <th className="text-right px-4 sm:px-6 py-3 font-semibold text-telemetry-text-primary">Ações</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-telemetry-border/10">
-            {sortedUsers.map((u) => (
-              <tr key={u.id} className="hover:bg-telemetry-elevated/30 text-telemetry-text-primary">
-                <td className="px-4 sm:px-6 py-3 font-medium text-telemetry-text-primary">{u.name}</td>
-                <td className="px-4 sm:px-6 py-3 text-telemetry-text-muted">{u.email}</td>
-                <td className="px-4 sm:px-6 py-3 text-telemetry-text-muted">{u.cpf || '-'}</td>
-                <td className="px-4 sm:px-6 py-3">
-                  {editingUser === u.id ? (
-                    <select
-                      value={newRole}
-                      onChange={(e) => setNewRole(e.target.value)}
-                      className="border border-telemetry-border bg-telemetry-card text-telemetry-text-primary rounded px-2 py-1 text-xs"
-                    >
-                      {PROFILE_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span className={`px-2 py-0.5 rounded text-xs font-semibold ${getProfileBadgeClass(u.profile, u.role)}`}>
-                      {u.profile || (u.role === 'ANNOTATOR' ? 'ANOTADOR' : u.role)}
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 sm:px-6 py-3 text-telemetry-text-muted">{u.club || '-'}</td>
-                <td className="px-4 sm:px-6 py-3 text-right whitespace-nowrap">
-                  {editingUser === u.id ? (
-                    <>
-                      <button onClick={() => updateUserRole(u.id)} className="text-xs font-semibold text-telemetry-volt hover:underline">Salvar</button>
-                      <button onClick={() => setEditingUser(null)} className="text-xs text-telemetry-text-muted hover:underline ml-2">Cancelar</button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        onClick={() => { setEditingUser(u.id); setNewRole(getInitialRole(u.profile, u.role)); }}
-                        className="text-xs font-semibold text-telemetry-blue hover:underline"
-                      >
-                        Alterar Perfil
-                      </button>
-                      <button onClick={() => removeUserAccount(u)} className="text-xs font-semibold text-telemetry-error hover:underline ml-2">
-                        Excluir
-                      </button>
-                    </>
-                  )}
-                </td>
+    <div className="mt-6">
+      <AdminUsersSummary users={users} />
+      <AdminUsersFilters
+        search={search} onSearchChange={setSearch} statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter} profileFilter={profileFilter} onProfileFilterChange={setProfileFilter} profiles={profiles}
+      />
+      <div className="bg-telemetry-card rounded-lg shadow-sm border border-telemetry-border/20 overflow-hidden text-telemetry-text-primary">
+        <div className="px-4 py-3 border-b border-telemetry-border/20 bg-telemetry-elevated/50 flex justify-between items-center">
+          <h3 className="text-base font-bold text-telemetry-text-primary">Usuários Cadastrados ({visibleUsers.length})</h3>
+          {onRefresh && (
+            <button type="button" onClick={onRefresh} className="px-2.5 py-1 rounded text-xs font-medium bg-telemetry-elevated text-telemetry-text-primary hover:bg-telemetry-blue/20 transition-colors">
+              Atualizar
+            </button>
+          )}
+        </div>
+        <div className="overflow-hidden">
+          <table className="w-full table-fixed text-xs text-telemetry-text-primary">
+            <thead className="bg-telemetry-elevated/30 text-telemetry-text-muted border-b border-telemetry-border/20">
+              <tr>
+                <th className="w-[14%] text-left px-2.5 py-2.5 font-semibold cursor-pointer select-none" onClick={() => handleSort('name')}>Nome</th>
+                <th className="w-[21%] text-left px-2.5 py-2.5 font-semibold cursor-pointer select-none" onClick={() => handleSort('cpf')}>Email / CPF</th>
+                <th className="w-[13%] text-left px-2.5 py-2.5 font-semibold">Perfil</th>
+                <th className="w-[11%] text-left px-2.5 py-2.5 font-semibold cursor-pointer select-none" onClick={() => handleSort('club')}>Clube</th>
+                <th className="w-[15%] text-left px-2.5 py-2.5 font-semibold">Situação</th>
+                <th className="w-[9%] text-left px-2.5 py-2.5 font-semibold">Cobrança</th>
+                <th className="w-[17%] text-right px-2.5 py-2.5 font-semibold">Ações</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-telemetry-border/10">
+              {visibleUsers.map((u) => (
+                <AdminUserRow
+                  key={u.id} user={u} editingUser={editingUser} newRole={newRole} togglingExempt={togglingExemptUserId === u.id}
+                  setNewRole={setNewRole} setEditingUser={setEditingUser} updateUserRole={updateUserRole} removeUserAccount={removeUserAccount} onToggleBillingExempt={onToggleBillingExempt}
+                />
+              ))}
+              {visibleUsers.length === 0 && (
+                <tr><td colSpan={7} className="px-4 py-6 text-center text-xs text-telemetry-text-muted">Nenhum usuário encontrado para os filtros aplicados.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

@@ -59,7 +59,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         data: { closureStatus: 'APPROVED', closureDecidedAt: new Date(), closureDecidedByUserId: user.id, status: 'SUSPENDED' },
       });
       const memberships = await prisma.membership.findMany({ where: { ctId: id, status: 'ACTIVE' }, select: { userId: true } });
-      await Promise.all(memberships.map((membership) => bumpSessionVersion(membership.userId)));
+      const playerCts = typeof prisma.playerCT?.findMany === 'function'
+        ? await prisma.playerCT.findMany({
+            where: { ctId: id, status: 'ACTIVE', player: { userId: { not: null } } },
+            select: { player: { select: { userId: true } } },
+          })
+        : [];
+      const userIds = Array.from(new Set([
+        ...memberships.map((membership) => membership.userId),
+        ...playerCts.map((pc) => pc.player.userId).filter((uid): uid is string => Boolean(uid)),
+      ]));
+      await Promise.all(userIds.map((uid) => bumpSessionVersion(uid)));
       await prisma.auditLog.create({
         data: {
           actorUserId: user.id, ctId: id, action: 'CLUB_CLOSURE_CONFIRMED',

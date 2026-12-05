@@ -50,7 +50,7 @@ export interface MembershipItem {
   createdAt: string;
 }
 
-export type SuporteTab = 'clubes' | 'gestores' | 'avulsos' | 'financeiro';
+export type SuporteTab = 'clubes' | 'gestores' | 'avulsos' | 'financeiro' | 'encerramentos';
 export type { FinanceiroSubtab } from './financeiro/financeiro-types';
 
 /** @deprecated Use SuporteTab */

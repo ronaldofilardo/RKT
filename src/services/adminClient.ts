@@ -26,7 +26,7 @@ function createAdminClient(config: AdminClientConfig) {
 
   return {
     listUsers: (token: string | null): Promise<AdminUserListResponse> =>
-      requestJson(baseUrl, "/admin/users", { headers: { authorization: `Bearer ${token}` } }, "Erro ao carregar usuários"),
+      requestJson(baseUrl, "/admin/users?limit=200", { headers: { authorization: `Bearer ${token}` } }, "Erro ao carregar usuários"),
 
     updateUserRole: (userId: string, role: string, token: string | null): Promise<unknown> =>
       requestJson(
@@ -48,6 +48,14 @@ function createAdminClient(config: AdminClientConfig) {
         `/admin/clubs/${clubId}/billing-exempt`,
         { method: "PATCH", headers: authHeaders(token, true), body: JSON.stringify({ billingExempt }) },
         "Erro ao atualizar isenção de cobrança",
+      ),
+
+    setUserBillingExempt: (userId: string, billingExempt: boolean, token: string | null): Promise<{ item: { id: string; billingExempt: boolean } }> =>
+      requestJson(
+        baseUrl,
+        `/admin/users/${userId}/billing-exempt`,
+        { method: "PATCH", headers: authHeaders(token, true), body: JSON.stringify({ billingExempt }) },
+        "Erro ao atualizar isenção do usuário",
       ),
   };
 }

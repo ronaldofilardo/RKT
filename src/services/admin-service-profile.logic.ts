@@ -1,15 +1,20 @@
-export interface UserAccessData {
+import {
+  deriveAdminUserAccessStatus,
+  type AccessStatusSource,
+  type AdminUserAccessStatus,
+} from './admin-user-access-status.logic';
+
+export interface UserAccessData extends AccessStatusSource {
   id: string;
   name: string;
   email: string;
   cpf?: string | null;
   role: string;
   club?: string | null;
-  isActive: boolean;
+  billingExempt?: boolean;
   createdAt: Date | string;
   canOperate?: boolean;
-  memberships?: Array<{ kind: string; preset?: string | null; status: string; ct?: { name: string } | null }> | null;
-  athleteProfile?: { id: string; club?: string | null; playerCts?: Array<{ status: string; ct?: { name: string } | null }> | null } | null;
+  guardianLinks?: Array<{ id: string }> | null;
 }
 
 export interface FormattedAdminUser {
@@ -21,6 +26,11 @@ export interface FormattedAdminUser {
   profile: string;
   club: string;
   isActive: boolean;
+  billingExempt: boolean;
+  isGuardian: boolean;
+  hasParticularCoach: boolean;
+  accessStatus: AdminUserAccessStatus;
+  accessStatusDetail: string | null;
   createdAt: string;
 }
 
@@ -37,6 +47,8 @@ export function deriveUserProfile(user: UserAccessData): string {
     const activeCts = (user.athleteProfile.playerCts || []).filter((pc) => pc.status === 'ACTIVE');
     return activeCts.length > 0 || user.athleteProfile.club ? 'vinculado' : 'Atleta avulso';
   }
+  if ((user.coachAthleteLinks?.length ?? 0) > 0) return 'Treinador avulso';
+  if ((user.guardianLinks?.length ?? 0) > 0) return 'Responsável';
   return 'Anotador';
 }
 
@@ -58,6 +70,11 @@ export function deriveUserClub(user: UserAccessData): string {
 }
 
 export function formatAdminUser(user: UserAccessData): FormattedAdminUser {
+  const active = (user.memberships || []).filter((m) => m.status === 'ACTIVE');
+  const hasParticularCoach =
+    active.some((m) => m.kind === 'TREINADOR' && !m.ctId) || (user.coachAthleteLinks?.length ?? 0) > 0;
+  const { accessStatus, accessStatusDetail } = deriveAdminUserAccessStatus(user);
+
   return {
     id: user.id,
     name: user.name,
@@ -67,6 +84,11 @@ export function formatAdminUser(user: UserAccessData): FormattedAdminUser {
     profile: deriveUserProfile(user),
     club: deriveUserClub(user),
     isActive: user.isActive,
+    billingExempt: Boolean(user.billingExempt),
+    isGuardian: (user.guardianLinks?.length ?? 0) > 0,
+    hasParticularCoach,
+    accessStatus,
+    accessStatusDetail,
     createdAt: user.createdAt instanceof Date ? user.createdAt.toISOString() : String(user.createdAt),
   };
 }

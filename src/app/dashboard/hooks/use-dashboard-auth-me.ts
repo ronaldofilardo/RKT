@@ -10,6 +10,8 @@ export function useDashboardAuthMe() {
   const [userName, setUserName] = useState<string | null>(null);
   const [followedPlayerIds, setFollowedPlayerIds] = useState<string[]>([]);
   const [activeArea, setActiveArea] = useState<string | null>(null);
+  const [ctStatus, setCtStatus] = useState<'ACTIVE' | 'SUSPENDED' | null>(null);
+  const [ctClosureStatus, setCtClosureStatus] = useState<'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | null>(null);
   const [billing, setBilling] = useState<BillingAccountState | null>(null);
   const [emancipationStatus, setEmancipationStatus] = useState<AthleteEmancipationState | null>(null);
 
@@ -24,6 +26,8 @@ export function useDashboardAuthMe() {
           setUserName(data.user?.name ?? null);
           setFollowedPlayerIds(data.followedPlayerIds ?? []);
           setActiveArea(data.activeArea ?? null);
+          setCtStatus((data.ctStatus as 'ACTIVE' | 'SUSPENDED' | null) ?? null);
+          setCtClosureStatus((data.ctClosureStatus as 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | null) ?? null);
           setBilling(data.billing ?? null);
           setEmancipationStatus(data.emancipationStatus ?? null);
           if (activeId && activeId !== 'PARTICULAR') {
@@ -41,5 +45,5 @@ export function useDashboardAuthMe() {
     };
   }, []);
 
-  return { ctId, ctName, userId, userName, followedPlayerIds, activeArea, billing, emancipationStatus };
+  return { ctId, ctName, userId, userName, followedPlayerIds, activeArea, ctStatus, ctClosureStatus, billing, emancipationStatus };
 }

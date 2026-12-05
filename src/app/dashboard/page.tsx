@@ -13,6 +13,7 @@ import { useDashboardAuthMe } from "./hooks/use-dashboard-auth-me";
 import { BillingOverlayOrchestrator } from "@/components/billing/billing-overlay-orchestrator";
 import { DashboardLegalGate } from "./components/DashboardLegalGate";
 import { DashboardEmancipationNotice } from "./components/DashboardEmancipationNotice";
+import { ClosedAccountStatus, SuspendedStatus } from "@/app/gestor/status-pages";
 
 export default function DashboardPage() {
   const model = useDashboardPageModel();
@@ -23,6 +24,10 @@ export default function DashboardPage() {
   });
   const summary = useDashboardSetSummary();
   const share = useDashboardShare();
+
+  const isClubArea = auth.activeArea === 'TREINADOR_CLUBE' || auth.activeArea === 'GESTOR';
+  if (isClubArea && auth.ctClosureStatus === 'APPROVED') return <ClosedAccountStatus />;
+  if (isClubArea && auth.ctStatus === 'SUSPENDED') return <SuspendedStatus />;
 
   return (
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
@@ -35,7 +40,7 @@ export default function DashboardPage() {
         showBackButton={model.view !== 'dashboard'}
       />
 
-      <BillingOverlayOrchestrator billing={auth.billing} />
+      <BillingOverlayOrchestrator billing={auth.billing} activeArea={auth.activeArea} />
       <DashboardLegalGate activeArea={auth.activeArea} billingTarget={auth.billing?.target ?? null} />
       <DashboardEmancipationNotice
         emancipationStatus={auth.emancipationStatus}

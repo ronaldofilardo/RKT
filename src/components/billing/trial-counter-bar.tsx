@@ -2,58 +2,46 @@
 
 import React from 'react';
 import type { BillingAccountState } from '@/types/billing';
+import { resolveBillingBarCopy } from './billing-bar-copy.logic';
 
 interface TrialCounterBarProps {
   billing: BillingAccountState | null;
+  activeArea?: string | null;
   onOpenPlans: () => void;
 }
 
-export function TrialCounterBar({ billing, onOpenPlans }: TrialCounterBarProps) {
+export function TrialCounterBar({ billing, activeArea, onOpenPlans }: TrialCounterBarProps) {
   if (!billing || billing.status === 'ACTIVE' || billing.status === 'EXEMPT') {
     return null;
   }
 
-  const isExpired = billing.status === 'EXPIRED';
-  const isLastFree = billing.status === 'LAST_FREE';
-
-  const containerClasses = isExpired
+  const copy = resolveBillingBarCopy(billing, activeArea);
+  const containerClasses = copy.tone === 'red'
     ? 'bg-telemetry-red/10 border-telemetry-red/30 text-telemetry-red'
-    : isLastFree
+    : copy.tone === 'amber'
     ? 'bg-telemetry-amber/10 border-telemetry-amber/30 text-telemetry-amber'
     : 'bg-telemetry-surface border-telemetry-border text-telemetry-text-primary';
-
-  const badgeText = isExpired
-    ? 'Modo Consulta'
-    : isLastFree
-    ? 'Último Acesso Livre'
-    : billing.daysRemaining !== null
-    ? `${billing.daysRemaining} dias de teste`
-    : `${billing.matchesUsed}/${billing.matchesLimit ?? 3} partidas`;
 
   return (
     <aside aria-label="Status da franquia" className={`border-b px-4 py-2.5 transition-colors ${containerClasses}`}>
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="shrink-0 px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-black/20">
-            {badgeText}
+            {copy.badgeText}
           </span>
           <p className="text-xs sm:text-sm text-telemetry-text-secondary truncate">
-            {isExpired && 'Degustação encerrada. Treinadores e atletas cadastrados no período podem consultar apenas partidas finalizadas. Assine para liberar.'}
-            {isLastFree && 'Você está na última partida livre. Ao concluir, novas criações serão restritas a assinantes.'}
-            {!isExpired && !isLastFree && (
-              billing.daysRemaining !== null
-                ? `Degustação Academia: restam ${billing.daysRemaining} de 30 dias. Contrate a qualquer momento; após o prazo, treinadores e atletas consultarão apenas partidas finalizadas.`
-                : `Franquia gratuita: ${billing.matchesUsed} de ${billing.matchesLimit ?? 3} usadas. Ao final, a conta migra para modo consulta.`
-            )}
+            {copy.message}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onOpenPlans}
-          className="shrink-0 self-start sm:self-auto px-3 py-1 rounded text-xs font-medium bg-telemetry-blue hover:bg-telemetry-blue/80 text-white transition-colors"
-        >
-          {isExpired ? 'Assinar Agora' : 'Ver Planos'}
-        </button>
+        {copy.showCta && (
+          <button
+            type="button"
+            onClick={onOpenPlans}
+            className="shrink-0 self-start sm:self-auto px-3 py-1 rounded text-xs font-medium bg-telemetry-blue hover:bg-telemetry-blue/80 text-white transition-colors"
+          >
+            {copy.ctaLabel}
+          </button>
+        )}
       </div>
     </aside>
   );
