@@ -1,6 +1,6 @@
 'use client';
 
-import { MatchSummary, EditableSetsSummary } from './edit-score-summary';
+import { MatchSummary, SetsSummary } from './edit-score-summary';
 import { EditScoreNoteField } from './edit-score-note-field';
 import { EditScoreSetInputSection } from './edit-score-set-input-section';
 import { EditScoreServerSection } from './EditScoreServerSection';
@@ -38,10 +38,11 @@ export function EditScoreModalContent({
         </div>
       )}
 
-      <EditableSetsSummary
-        title="Sets Completados" sets={editableCompletedSets} playerNames={effectivePlayerNames}
-        startIndex={0} validationErrors={completedSetValidationErrors}
-        onEditSet={(index: number, p1: number, p2: number) => handlers.openEditCompletedSet(index, p1, p2)}
+      <SetsSummary
+        title="Sets Completados"
+        sets={editableCompletedSets}
+        playerNames={effectivePlayerNames}
+        startIndex={0}
       />
 
       <MatchSummary p1SetsWon={p1SetsWon} p2SetsWon={p2SetsWon} setsToWin={setsToWin}

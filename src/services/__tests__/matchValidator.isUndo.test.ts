@@ -57,15 +57,35 @@ describe('matchValidator - isUndo and tiebreak bugfix', () => {
     expect(resultUndo.valid).toBe(true);
   });
 
-  it('should allow same tiebreak score regression if winner is different or tie', () => {
-    // Esse teste cobre o bug 7, onde 10-8 -> 10-6 era rejeitado (mudança de pontuação do perdedor)
-    const match: MatchData = {
+  it('should allow same tiebreak score correction while set is in progress and block once completed', () => {
+    const matchInProgress: MatchData = {
       id: 'm1',
       format: 'BEST_OF_3',
       player1: { id: 'p1', name: 'P1' },
       player2: { id: 'p2', name: 'P2' },
       initialServerId: 'p1',
       state: 'IN_PROGRESS',
+      scoreState: {
+        sets: [{ player1: 6, player2: 6, isTiebreak: true, tiebreakScore: { player1: 6, player2: 5 } }],
+        currentGame: { player1: 0, player2: 0, isDeuce: false, advantage: null },
+        setsWon: { player1: 0, player2: 0 },
+        isFinished: false,
+        winner: null,
+      } as ScoringState,
+    };
+
+    const correctedOngoing = {
+      sets: [{ player1: 6, player2: 6, isTiebreak: true, tiebreakScore: { player1: 6, player2: 4 } }],
+      currentGame: { player1: 0, player2: 0, isDeuce: false, advantage: null },
+      setsWon: { player1: 0, player2: 0 },
+      isFinished: false,
+      winner: null,
+    };
+
+    expect(validateTransitionState(matchInProgress, 'IN_PROGRESS', correctedOngoing).valid).toBe(true);
+
+    const matchCompletedSet: MatchData = {
+      ...matchInProgress,
       scoreState: {
         sets: [{ player1: 6, player2: 6, isTiebreak: true, tiebreakScore: { player1: 10, player2: 8 } }],
         currentGame: { player1: 0, player2: 0, isDeuce: false, advantage: null },
@@ -74,9 +94,7 @@ describe('matchValidator - isUndo and tiebreak bugfix', () => {
         winner: null,
       } as ScoringState,
     };
-
-    const newState: MatchState = 'IN_PROGRESS';
-    const oldScoreState = {
+    const mutatedCompleted = {
       sets: [{ player1: 6, player2: 6, isTiebreak: true, tiebreakScore: { player1: 10, player2: 6 } }],
       currentGame: { player1: 0, player2: 0, isDeuce: false, advantage: null },
       setsWon: { player1: 1, player2: 0 },
@@ -84,9 +102,8 @@ describe('matchValidator - isUndo and tiebreak bugfix', () => {
       winner: null,
     };
 
-    // Aqui o vencedor (player1) é o mesmo, então não é tratado como erro
-    // É uma correção (ex. 10-8 -> 10-6)
-    const result = validateTransitionState(match, newState, oldScoreState);
-    expect(result.valid).toBe(true);
+    const completedResult = validateTransitionState(matchCompletedSet, 'IN_PROGRESS', mutatedCompleted);
+    expect(completedResult.valid).toBe(false);
+    expect(completedResult.error).toContain('COMPLETED_SET_IMMUTABLE');
   });
 });

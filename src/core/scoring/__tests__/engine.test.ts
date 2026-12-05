@@ -123,7 +123,7 @@ describe('ScoringEngine', () => {
 
     const state = engine.getState();
     expect(state.setsWon.player1).toBe(1);
-    expect(state.sets.length).toBe(1);
+    expect(state.sets.length).toBe(2);
     expect(state.sets[0].player1).toBe(6);
     expect(state.sets[0].player2).toBe(0);
   });

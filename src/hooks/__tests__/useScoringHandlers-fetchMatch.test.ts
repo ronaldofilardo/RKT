@@ -255,6 +255,46 @@ describe('useScoringHandlers - fetchMatch error handling', () => {
 
     expect(pointSequenceRef.current).toBe(5);
   });
+
+  it('não deve sobrescrever setMatch quando resposta tem versão mais antiga que matchVersionRef', async () => {
+    const setMatch = jest.fn();
+    const staleData = {
+      id: 'match-1',
+      format: 'BEST_OF_3',
+      player1: { id: 'p1', name: 'Player 1' },
+      player2: { id: 'p2', name: 'Player 2' },
+      initialServerId: 'p1',
+      scoreState: null,
+      state: 'IN_PROGRESS',
+      version: 2,
+    };
+
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => staleData,
+    });
+
+    const ctx = createMockContext({
+      match: {
+        id: 'match-1',
+        format: 'BEST_OF_3',
+        player1: { id: 'p1', name: 'Player 1' },
+        player2: { id: 'p2', name: 'Player 2' },
+        initialServerId: 'p1',
+        scoreState: null,
+        state: 'IN_PROGRESS',
+        version: 5,
+      } as any,
+      setMatch,
+    });
+    const { result } = renderHook(() => useScoringHandlers(ctx));
+
+    await act(async () => {
+      await result.current.fetchMatch();
+    });
+
+    expect(setMatch).not.toHaveBeenCalled();
+  });
 });
 
 describe('useScoringHandlers - fetchMatch(true) preserva histórico do engine (bug do Voltar inativo)', () => {

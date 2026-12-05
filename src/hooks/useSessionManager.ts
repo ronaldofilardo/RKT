@@ -16,7 +16,7 @@ export type { SuspendedSessionState, SessionManagerContext } from "./useSessionM
 export function useSessionManager(ctx: SessionManagerContext) {
   const {
     matchId, match, fetchMatch, persistState, sessionIdRef, tokenRef, engineRef,
-    setScoreState, setSessionActive, setSuspendedSession, suspendedSession, setFloorCurrentSets,
+    matchVersionRef, setScoreState, setSessionActive, setSuspendedSession, suspendedSession, setFloorCurrentSets,
   } = ctx;
 
   const { toast } = useToast();
@@ -50,13 +50,13 @@ export function useSessionManager(ctx: SessionManagerContext) {
     ): Promise<import("./useSessionManager.edit-score").EditScoreResult> => {
       return await executeScoreEdit({
         setResults, server, note, onMatchFinished, ctx, match, matchId,
-        tokenRef, engineRef, suspendedSession, persistState, fetchMatch,
+        tokenRef, engineRef, matchVersionRef, suspendedSession, persistState, fetchMatch,
         setScoreState, setSessionActive, setSuspendedSession,
         abandonCurrentSession, toast,
       });
     },
     [
-      match, matchId, engineRef, setScoreState, setSessionActive, setSuspendedSession,
+      match, matchId, engineRef, matchVersionRef, setScoreState, setSessionActive, setSuspendedSession,
       suspendedSession, persistState, abandonCurrentSession, ctx, tokenRef, fetchMatch, toast,
     ],
   );

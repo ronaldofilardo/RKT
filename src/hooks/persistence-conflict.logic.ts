@@ -32,10 +32,5 @@ export async function handleVersionConflict(
     return { success: false, needsResync: true, conflict: true };
   }
 
-  setError(
-    label === "undo"
-      ? "Outro dispositivo atualizou o placar. Sincronizado com a versão mais recente."
-      : "Conflito de versão resolvido: placar re-sincronizado.",
-  );
   return { success: false, needsResync: true, conflict: true };
 }

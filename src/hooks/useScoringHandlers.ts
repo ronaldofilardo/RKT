@@ -61,6 +61,7 @@ export function useScoringHandlers(
     },
     updateDoublesArrangement: arrangementService.updateDoublesArrangement,
     changeGameServer: serverChangeService.changeGameServer,
+    matchVersionRef,
     isProcessing: ctx.isProcessingRef.current,
   };
 }

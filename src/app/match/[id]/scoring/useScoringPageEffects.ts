@@ -28,11 +28,12 @@ export function useScoringPageEffects(state: ScoringPageState): ScoringPageHandl
     confirmPointDetails,
     updateDoublesArrangement,
     changeGameServer,
+    matchVersionRef,
     isProcessing,
   } = useScoringPageHandlersBridge(state);
 
   const { abandonCurrentSession, openEditScoreModal: originalHandleEditScore } =
-    useScoringPageSessionBridge(state, fetchMatch, persistState);
+    useScoringPageSessionBridge(state, fetchMatch, persistState, matchVersionRef);
 
   useScoringLifecycleEffects({ state, fetchMatch });
 
@@ -42,10 +43,7 @@ export function useScoringPageEffects(state: ScoringPageState): ScoringPageHandl
     openEditScoreModal,
     cancelEditScore,
     refreshEditScoreFloor,
-  } = useScoringEditScore({
-    state,
-    originalHandleEditScore,
-  });
+  } = useScoringEditScore({ state, originalHandleEditScore });
 
   const onPointSelectFromCard = useCallback(
     (winnerSide: "player1" | "player2") => {

@@ -103,7 +103,7 @@ describe('validateTransitionState - Correção SCORE_REGRESSION com tiebreak', (
       expect(result.error).toContain('SCORE_REGRESSION');
     });
 
-    it('deve permitir edição quando tiebreakScore está sendo corrigido mas setsWon é igual', () => {
+    it('deve bloquear alteração de tiebreakScore em set já encerrado mesmo com setsWon igual', () => {
       const oldState = {
         sets: [
           { player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null },
@@ -124,7 +124,6 @@ describe('validateTransitionState - Correção SCORE_REGRESSION com tiebreak', (
         secondServe: false,
       };
 
-      // Usuário corrige placar do tiebreak (10-8 -> 10-6) mas mantém mesmo vencedor
       const newState = {
         ...oldState,
         sets: [
@@ -143,6 +142,41 @@ describe('validateTransitionState - Correção SCORE_REGRESSION com tiebreak', (
       const result = validateTransitionState(
         { ...matchData, scoreState: oldState },
         'FINISHED',
+        newState,
+        { allowScoreEdit: true }
+      );
+
+      expect(result.valid).toBe(false);
+      expect(result.error).toContain('COMPLETED_SET_IMMUTABLE');
+    });
+
+    it('deve permitir correção de tiebreakScore em andamento (setsWon 1-1)', () => {
+      const oldState = {
+        sets: [
+          { player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null },
+          { player1: 3, player2: 6, isTiebreak: false, tiebreakScore: null },
+          { player1: 0, player2: 0, isTiebreak: true, tiebreakScore: { player1: 8, player2: 6 } },
+        ],
+        setsWon: { player1: 1, player2: 1 },
+        currentGame: { player1: 0, player2: 0, isDeuce: false, advantage: null, secondServe: false },
+        server: 'player1' as const,
+        isFinished: false,
+        winner: null,
+        startedAt: Date.now(),
+        secondServe: false,
+      };
+      const newState = {
+        ...oldState,
+        sets: [
+          { player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null },
+          { player1: 3, player2: 6, isTiebreak: false, tiebreakScore: null },
+          { player1: 0, player2: 0, isTiebreak: true, tiebreakScore: { player1: 7, player2: 5 } },
+        ],
+      };
+
+      const result = validateTransitionState(
+        { ...matchData, scoreState: oldState },
+        'IN_PROGRESS',
         newState,
         { allowScoreEdit: true }
       );

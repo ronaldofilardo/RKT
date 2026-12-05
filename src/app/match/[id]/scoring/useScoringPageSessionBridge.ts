@@ -9,6 +9,7 @@ export function useScoringPageSessionBridge(
   state: ScoringPageState,
   fetchMatch: Parameters<typeof useSessionManager>[0]["fetchMatch"],
   persistState: Parameters<typeof useSessionManager>[0]["persistState"],
+  matchVersionRef?: Parameters<typeof useSessionManager>[0]["matchVersionRef"],
 ) {
   const {
     suspendedSession,
@@ -31,6 +32,7 @@ export function useScoringPageSessionBridge(
     tokenRef: state.tokenRef,
     sessionIdRef: state.sessionIdRef,
     matchIdRef: state.matchIdRef,
+    matchVersionRef,
     suspendedSession,
     fetchMatch,
     persistState,

@@ -27,8 +27,10 @@ export function deriveDoublesSetStartSelection(
 ) {
   const scoreState = derived.effectiveScoreState;
   const sets = scoreState?.sets ?? [];
-  const currentSetIndex = Math.max(0, sets.length - 1);
-  const currentSet = sets[currentSetIndex];
+  const setsDecided = (scoreState?.setsWon?.player1 ?? 0) + (scoreState?.setsWon?.player2 ?? 0);
+  const isLegacyUnpushed = sets.length > 0 && setsDecided >= sets.length;
+  const currentSetIndex = isLegacyUnpushed ? setsDecided : Math.max(0, sets.length - 1);
+  const currentSet = isLegacyUnpushed ? undefined : sets[currentSetIndex];
 
   const isDoubles = match.matchType === 'DOUBLES' && Boolean(match.player1Partner && match.player2Partner);
 
@@ -50,7 +52,9 @@ export function deriveDoublesSetStartSelection(
   const currentGame = scoreState.currentGame;
   const hasPointsInCurrentGame =
     currentGame.player1 > 0 || currentGame.player2 > 0 || currentGame.secondServe;
-  const isNewSetStart = completedGamesInSet === 0 && !hasPointsInCurrentGame;
+  const isNewSetStart = isLegacyUnpushed
+    ? !hasPointsInCurrentGame
+    : completedGamesInSet === 0 && !hasPointsInCurrentGame;
 
   // Não abre durante Modal Tie-Break ou Super Tie-Break
   const isMtbSet =

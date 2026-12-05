@@ -78,7 +78,7 @@ export function applyDeucePoint(
 ): ScoringState {
   const game = { ...state.currentGame };
 
-  if (game.advantage === null) {
+  if (!game.advantage) {
     game.advantage = winner;
   } else if (game.advantage === winner) {
     return onGameWon(winner, game, state, config);

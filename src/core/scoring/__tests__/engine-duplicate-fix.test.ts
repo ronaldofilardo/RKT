@@ -49,7 +49,7 @@ describe('ScoringEngine - Duplicate Function Removal', () => {
       }
 
       const state = engine.getState();
-      expect(state.sets.length).toBe(1);
+      expect(state.sets.length).toBe(2);
       expect(state.sets[0].player1).toBe(6);
       expect(state.sets[0].player2).toBe(0);
     });
@@ -89,7 +89,7 @@ describe('ScoringEngine - Duplicate Function Removal', () => {
 
       // Third set (match tiebreak set): should go to 10pts match TB at 1-1 in sets
       const state = engine.getState();
-      expect(state.sets.length).toBe(2);
+      expect(state.sets.length).toBe(3);
       expect(state.setsWon.player1).toBe(1);
       expect(state.setsWon.player2).toBe(1);
     });

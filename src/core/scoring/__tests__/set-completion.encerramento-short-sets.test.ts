@@ -40,11 +40,12 @@ describe('completeSet — encerramento e Sets Curtos 2/2', () => {
     expect(result.sets[2]).toMatchObject({ isTiebreak: true, tiebreakScore: { player1: 0, player2: 0 } });
   });
 
-  it('formatos que iniciam em 0-0 não empilham set vazio ao completar o set', () => {
+  it('formatos que iniciam em 0-0 empilham set vazio ao completar o set', () => {
     const state = createBaseState();
     const config = createConfig({ format: 'BEST_OF_3' });
     const sets = [setScore(6, 4)];
     const result = completeSet('player1', sets[0], sets, 'player2', state, config);
-    expect(result.sets).toHaveLength(1);
+    expect(result.sets).toHaveLength(2);
+    expect(result.sets[1]).toEqual({ player1: 0, player2: 0, isTiebreak: false, tiebreakScore: null });
   });
 });

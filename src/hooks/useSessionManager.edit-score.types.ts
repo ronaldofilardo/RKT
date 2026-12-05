@@ -16,12 +16,13 @@ export interface ExecuteEditScoreOptions {
   matchId: string;
   tokenRef: MutableRefObject<string | null>;
   engineRef: MutableRefObject<ScoringEngine | null>;
+  matchVersionRef?: MutableRefObject<number | null>;
   suspendedSession: SuspendedSessionState | null;
   persistState: (
     state: ScoringState,
     label: string,
     persistOptions?: { allowScoreEdit?: boolean; isManualScoreEdit?: boolean; history?: HistoryEntry[]; note?: string },
-  ) => Promise<{ success: boolean; needsResync?: boolean }>;
+  ) => Promise<{ success: boolean; needsResync?: boolean; code?: string }>;
   fetchMatch: (forceEngineReset?: boolean) => Promise<void>;
   setScoreState: Dispatch<ScoreAction>;
   setSessionActive: Dispatch<SetStateAction<boolean>>;

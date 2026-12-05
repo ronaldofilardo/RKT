@@ -13,17 +13,8 @@ export { syncRecentBadges } from './match-fetch-badges.logic';
 
 export function createMatchFetchService(deps: MatchFetchDeps) {
   const {
-    matchId,
-    tokenRef,
-    matchVersionRef,
-    pointSequenceRef,
-    engineRef,
-    openRef,
-    setMatch,
-    setScoreState,
-    setPointsHistory,
-    setIsLoading,
-    setError,
+    matchId, tokenRef, matchVersionRef, pointSequenceRef, engineRef,
+    openRef, setMatch, setScoreState, setPointsHistory, setIsLoading, setError,
   } = deps;
 
   const fetchMatch = async (forceEngineReset = false) => {
@@ -41,7 +32,6 @@ export function createMatchFetchService(deps: MatchFetchDeps) {
         throw new Error(errorData.error || `Erro ao buscar partida: ${res.status}`);
       }
       const data = (await res.json()) as MatchDataWithSequence;
-      setMatch(data);
 
       if (typeof data.version === 'number') {
         if (matchVersionRef.current !== null && data.version < matchVersionRef.current) {
@@ -51,6 +41,8 @@ export function createMatchFetchService(deps: MatchFetchDeps) {
         }
         matchVersionRef.current = data.version;
       }
+
+      setMatch(data);
 
       if (data.lastPointSequence !== undefined) {
         pointSequenceRef.current = data.lastPointSequence;

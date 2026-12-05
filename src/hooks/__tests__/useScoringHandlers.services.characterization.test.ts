@@ -98,7 +98,7 @@ describe('useScoringHandlers - composição dos serviços core (characterizaçã
     jest.clearAllMocks();
   });
 
-  it('return expõe o contrato completo (19 chaves de ScoringHandlersReturn)', () => {
+  it('return expõe o contrato completo (20 chaves de ScoringHandlersReturn)', () => {
     const { result } = renderHook(() => useScoringHandlers(createMockContext()));
 
     expect(Object.keys(result.current).sort()).toEqual(
@@ -121,14 +121,16 @@ describe('useScoringHandlers - composição dos serviços core (characterizaçã
         'confirmPointDetails',
         'updateDoublesArrangement',
         'changeGameServer',
+        'matchVersionRef',
         'isProcessing',
       ].sort()
     );
     for (const key of Object.keys(result.current)) {
-      if (key !== 'isProcessing') {
+      if (key !== 'isProcessing' && key !== 'matchVersionRef') {
         expect(typeof result.current[key as keyof typeof result.current]).toBe('function');
       }
     }
+    expect(typeof result.current.matchVersionRef).toBe('object');
     expect(result.current.isProcessing).toBe(false);
   });
 

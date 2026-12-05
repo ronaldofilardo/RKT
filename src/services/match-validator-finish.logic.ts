@@ -3,6 +3,7 @@ import { buildEngineConfig } from "@/core/scoring/engine-config";
 import type { MatchState, MatchFinishReason } from "@/schemas/contracts";
 
 import type { MatchData, ValidationResult } from "./match-validator-types";
+import { validateCompletedSetsImmutable } from "./match-validator-completed-sets.logic";
 
 export const ALLOWED_TRANSITIONS: Record<MatchState, MatchState[]> = {
   SCHEDULED: ["IN_PROGRESS", "CANCELLED"],
@@ -36,19 +37,17 @@ export function validateFinishMatch(
     return { error: "MATCH_NOT_STARTED: Partida sem primeiro sacador definido", valid: false };
   }
 
-  const stateToValidate = scoreState ? JSON.stringify(scoreState) : JSON.stringify(match.scoreState);
-  const engine = ScoringEngine.fromSerialized(
-    buildEngineConfig(match),
-    stateToValidate,
-  );
+  if (scoreState && match.scoreState) {
+    const immutableError = validateCompletedSetsImmutable(match.scoreState, scoreState);
+    if (immutableError) return immutableError;
+  }
 
+  const stateToValidate = scoreState ? JSON.stringify(scoreState) : JSON.stringify(match.scoreState);
+  const engine = ScoringEngine.fromSerialized(buildEngineConfig(match), stateToValidate);
   if (!engine.isFinished()) {
     return { error: "CANNOT_FINISH: Motor de pontuação indica partida em andamento", valid: false };
   }
-
-  // Valida se o winner está definido no estado do engine
-  const winner = engine.getWinner();
-  if (!winner) {
+  if (!engine.getWinner()) {
     return { error: "CANNOT_FINISH: Estado do placar não define um vencedor", valid: false };
   }
 
@@ -60,22 +59,12 @@ export function validateAllowedTransition(
   newState: MatchState,
   isUndo?: boolean,
 ): ValidationResult | null {
-  if (ALLOWED_TRANSITIONS[currentState].includes(newState)) {
-    return null;
-  }
-  if (isUndo && currentState === "FINISHED" && newState === "IN_PROGRESS") {
-    return null;
-  }
-  return {
-    error: `INVALID_TRANSITION: Transição ${currentState} → ${newState} não permitida`,
-    valid: false,
-  };
+  if (ALLOWED_TRANSITIONS[currentState].includes(newState)) return null;
+  if (isUndo && currentState === "FINISHED" && newState === "IN_PROGRESS") return null;
+  return { error: `INVALID_TRANSITION: Transição ${currentState} → ${newState} não permitida`, valid: false };
 }
 
-export function validateFinishedTransition(
-  match: MatchData,
-  scoreState?: unknown,
-): ValidationResult | null {
+export function validateFinishedTransition(match: MatchData, scoreState?: unknown): ValidationResult | null {
   if (!match.scoreState && !scoreState) {
     return { error: "CANNOT_FINISH: Partida sem pontuação registrada", valid: false };
   }
@@ -84,10 +73,7 @@ export function validateFinishedTransition(
   }
 
   const stateToValidate = scoreState ? JSON.stringify(scoreState) : JSON.stringify(match.scoreState);
-  const engine = ScoringEngine.fromSerialized(
-    buildEngineConfig(match),
-    stateToValidate,
-  );
+  const engine = ScoringEngine.fromSerialized(buildEngineConfig(match), stateToValidate);
   if (!engine.isFinished()) {
     return { error: "CANNOT_FINISH: Motor de pontuação indica partida em andamento", valid: false };
   }

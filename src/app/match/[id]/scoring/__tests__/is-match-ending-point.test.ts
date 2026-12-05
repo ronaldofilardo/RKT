@@ -1,4 +1,4 @@
-import { isMatchEndingPoint } from '../scoring-point-checks.logic';
+import { isMatchEndingPoint, checkMatchPoint, checkSetPoint } from '../scoring-point-checks.logic';
 import type { ScoringState } from '@/core/scoring/scoring-state.types';
 
 const baseState: ScoringState = {
@@ -25,5 +25,35 @@ describe('isMatchEndingPoint', () => {
 
   it('retorna false se o estado já estiver finalizado', () => {
     expect(isMatchEndingPoint({ ...baseState, isFinished: true }, 'player1', 'BEST_OF_3')).toBe(false);
+  });
+
+  it('retorna false em 40-40 (deuce sem vantagem) em formato BEST_OF_3 com 5x2', () => {
+    const deuceAt5x2: ScoringState = {
+      ...baseState,
+      sets: [{ player1: 5, player2: 2, isTiebreak: false }],
+      currentGame: { player1: 3, player2: 3, isDeuce: true, advantage: null, secondServe: false },
+    };
+    expect(isMatchEndingPoint(deuceAt5x2, 'player1', 'BEST_OF_3')).toBe(false);
+    expect(checkMatchPoint(deuceAt5x2, 'BEST_OF_3')).toBe(false);
+    expect(checkSetPoint(deuceAt5x2, 'BEST_OF_3')).toBe(false);
+  });
+
+  it('retorna true somente para quem tem ADV em formato BEST_OF_3 com 5x2', () => {
+    const advP1At5x2: ScoringState = {
+      ...baseState,
+      sets: [{ player1: 5, player2: 2, isTiebreak: false }],
+      currentGame: { player1: 3, player2: 3, isDeuce: true, advantage: 'player1', secondServe: false },
+    };
+    expect(isMatchEndingPoint(advP1At5x2, 'player1', 'BEST_OF_3')).toBe(true);
+    expect(isMatchEndingPoint(advP1At5x2, 'player2', 'BEST_OF_3')).toBe(false);
+  });
+
+  it('retorna true em 40-40 (ponto decisivo) em formato BEST_OF_3_NO_AD com 5x2', () => {
+    const noAdAt5x2: ScoringState = {
+      ...baseState,
+      sets: [{ player1: 5, player2: 2, isTiebreak: false }],
+      currentGame: { player1: 3, player2: 3, isDeuce: true, advantage: null, secondServe: false },
+    };
+    expect(isMatchEndingPoint(noAdAt5x2, 'player1', 'BEST_OF_3_NO_AD')).toBe(true);
   });
 });

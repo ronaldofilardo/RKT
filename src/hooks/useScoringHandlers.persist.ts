@@ -20,6 +20,7 @@ export interface PersistStateResult {
   needsResync?: boolean;
   conflict?: boolean;
   version?: number;
+  code?: string;
 }
 
 export type PersistStateFn = (
@@ -40,25 +41,14 @@ interface PersistStateServiceDeps {
 }
 
 export function createPersistStateService({
-  matchId,
-  match,
-  engineRef,
-  matchVersionRef,
-  tokenRef,
-  setError,
-  fetchMatch,
-  setMatch,
+  matchId, match, engineRef, matchVersionRef, tokenRef, setError, fetchMatch, setMatch,
 }: PersistStateServiceDeps) {
   const persistState = async (
     state: ScoringState,
     label: string,
     persistOptions?: PersistStateOptions,
   ): Promise<PersistStateResult> => {
-    const engineAny = engineRef.current as
-      | ({
-          getPointHistory?: () => HistoryEntry[];
-        } & typeof engineRef.current)
-      | null;
+    const engineAny = engineRef.current as ({ getPointHistory?: () => HistoryEntry[] } & typeof engineRef.current) | null;
     const history = persistOptions?.history !== undefined
       ? persistOptions.history
       : engineAny?.getPointHistory?.();

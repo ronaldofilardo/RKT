@@ -33,16 +33,14 @@ describe("useEditScoreModal — sacador recalculado após editar set concluído"
     onCancel: jest.fn(),
   };
 
-  it("recalcula o sacador com base no placar editado do set concluído, não no original", () => {
+  it("exibe sets concluídos em modo somente leitura (imutáveis) e mantém placar original ao confirmar", () => {
     const onConfirm = jest.fn();
     render(<EditScoreModal {...baseProps} onConfirm={onConfirm} />);
 
-    // Corrige o placar do jogador 2 no Set 1 de 2 para 3 (6-2 -> 6-3) via o
-    // input numérico do resumo de sets completados (EditableSetsSummary).
-    const p2CompletedInput = screen.getByDisplayValue("2");
-    fireEvent.change(p2CompletedInput, { target: { value: "3" } });
+    // Sets concluídos são exibidos como texto (SetsSummary), sem inputs editáveis.
+    expect(screen.queryByDisplayValue("2")).toBeNull();
+    expect(screen.getByText("2")).toBeInTheDocument();
 
-    // Confirma sem preencher um set novo — deve salvar só a correção.
     const confirmButton = screen.getByRole("button", { name: "Confirmar" });
     expect(confirmButton).not.toBeDisabled();
     fireEvent.click(confirmButton);
@@ -50,12 +48,7 @@ describe("useEditScoreModal — sacador recalculado após editar set concluído"
     expect(onConfirm).toHaveBeenCalledTimes(1);
     const [savedSets, nextServer] = onConfirm.mock.calls[0];
 
-    // Placar salvo reflete a correção.
-    expect(savedSets[0]).toMatchObject({ p1Games: 6, p2Games: 3 });
-
-    // Sacador recalculado a partir do placar CORRIGIDO (6+3=9, ímpar) ->
-    // inverte currentServer ("player1" -> "player2"). Antes da correção,
-    // o código repassava currentServer ("player1") sem ajuste.
-    expect(nextServer).toBe("player2");
+    expect(savedSets[0]).toMatchObject({ p1Games: 6, p2Games: 2 });
+    expect(nextServer).toBe("player1");
   });
 });

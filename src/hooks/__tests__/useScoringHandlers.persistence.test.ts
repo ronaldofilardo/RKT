@@ -68,9 +68,27 @@ describe("persistStateWithRetry", () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
     expect(fetchMatch).toHaveBeenCalledTimes(1);
     expect(fetchMatch).toHaveBeenCalledWith(true);
-    expect(setError).toHaveBeenCalledWith(
-      expect.stringContaining("Sincronizado"),
-    );
+    expect(setError).not.toHaveBeenCalled();
+  });
+
+  it("não deve chamar setError fatal ao ressincronizar edit-score em 409", async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce({
+      status: 409,
+      ok: false,
+      json: async () => ({ error: "VERSION_CONFLICT", currentVersion: 34 }),
+    });
+
+    const result = await persistStateWithRetry(baseState, "edit-score", {
+      matchId: "m1",
+      match,
+      tokenRef: { current: "tok" },
+      setError,
+      fetchMatch,
+    });
+
+    expect(result).toEqual({ success: false, needsResync: true, conflict: true });
+    expect(fetchMatch).toHaveBeenCalledWith(true);
+    expect(setError).not.toHaveBeenCalled();
   });
 
   it("deve retornar needsResync sem retry se 409 vier sem fetchMatch disponível", async () => {

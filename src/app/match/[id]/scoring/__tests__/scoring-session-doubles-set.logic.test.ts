@@ -55,4 +55,18 @@ describe('deriveDoublesSetStartSelection', () => {
     const result = deriveDoublesSetStartSelection(baseMatch, derived, null, false, new Set([1]));
     expect(result.showArrangementModal).toBe(false);
   });
+
+  it('deve disparar no início do Set 2 mesmo em estado legado sem set vazio empilhado', () => {
+    const derived = {
+      effectiveScoreState: {
+        sets: [{ player1: 6, player2: 4 }],
+        setsWon: { player1: 1, player2: 0 },
+        currentGame: { player1: 0, player2: 0, secondServe: false },
+      },
+      isFinished: false,
+    } as any;
+    const result = deriveDoublesSetStartSelection(baseMatch, derived, null, false, new Set());
+    expect(result.showArrangementModal).toBe(true);
+    expect(result.currentSetIndex).toBe(1);
+  });
 });

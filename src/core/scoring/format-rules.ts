@@ -48,8 +48,12 @@ export function totalSetsForFormat(format: TennisFormat): number {
   }
 }
 
+export function isNoAdFormat(format: TennisFormat | string): boolean {
+  return format === 'SHORT_SET_2V2_NO_AD' || format === 'BEST_OF_3_NO_AD';
+}
+
 export function usesNoAd(config: ScoringEngineConfig): boolean {
-  return config.format === 'SHORT_SET_2V2_NO_AD' || config.format === 'BEST_OF_3_NO_AD';
+  return isNoAdFormat(config.format);
 }
 
 export function isFinalSet(config: ScoringEngineConfig): boolean {

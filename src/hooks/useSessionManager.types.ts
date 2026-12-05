@@ -22,10 +22,11 @@ export interface SessionManagerContext {
   tokenRef: MutableRefObject<string | null>;
   sessionIdRef: MutableRefObject<string | null>;
   matchIdRef: MutableRefObject<string>;
+  matchVersionRef?: MutableRefObject<number | null>;
 
   suspendedSession: SuspendedSessionState | null;
   fetchMatch: (forceEngineReset?: boolean) => Promise<void>;
-  persistState: (state: ScoringState, label: string, persistOptions?: { allowScoreEdit?: boolean; isManualScoreEdit?: boolean; history?: HistoryEntry[]; note?: string }) => Promise<{ success: boolean; needsResync?: boolean }>;
+  persistState: (state: ScoringState, label: string, persistOptions?: { allowScoreEdit?: boolean; isManualScoreEdit?: boolean; history?: HistoryEntry[]; note?: string }) => Promise<{ success: boolean; needsResync?: boolean; code?: string }>;
 
   setScoreState: Dispatch<ScoreAction>;
   setSessionActive: Dispatch<SetStateAction<boolean>>;

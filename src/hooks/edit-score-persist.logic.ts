@@ -9,11 +9,12 @@ export async function persistFinishedMatch(
   options: ExecuteEditScoreOptions,
   winnerPlayerId: string,
 ): Promise<{ success: boolean; reason?: string }> {
-  const { matchId, tokenRef, match, toast, fetchMatch } = options;
+  const { matchId, tokenRef, match, matchVersionRef, toast, fetchMatch } = options;
+  const currentVersion = matchVersionRef?.current ?? match?.version;
 
   logger.log("[openEditScoreModal] Match finished by edit — calling finishMatch directly", newState.currentGame);
   const finishResult = await finishMatch(
-    { matchId, tokenRef, matchVersion: match?.version },
+    { matchId, tokenRef, matchVersion: currentVersion },
     winnerPlayerId,
     newState,
     { isManualScoreEdit: true, note: options.note },
@@ -44,7 +45,7 @@ export async function persistOngoingMatch(
   newState: ScoringState,
   options: ExecuteEditScoreOptions,
 ): Promise<{ success: boolean; reason?: string }> {
-  const { persistState, fetchMatch, toast } = options;
+  const { persistState, toast } = options;
 
   logger.log("[openEditScoreModal] Calling persistState with currentGame:", newState.currentGame);
   const result = await persistState(newState, "edit-score", { isManualScoreEdit: true, history: [], note: options.note });
@@ -56,7 +57,6 @@ export async function persistOngoingMatch(
 
   if (result.needsResync) {
     logger.warn("[openEditScoreModal] Needs resync due to version conflict — state re-synced from server");
-    await fetchMatch(true);
     toast({
       type: 'error',
       message: getEditScoreErrorMessage('VERSION_CONFLICT'),
@@ -65,7 +65,7 @@ export async function persistOngoingMatch(
   }
 
   logger.error("[openEditScoreModal] Failed to persist state");
-  const reason = 'PERSIST_FAILED';
+  const reason = result.code ?? 'PERSIST_FAILED';
   toast({ type: 'error', message: getEditScoreErrorMessage(reason) });
   return { success: false, reason };
 }

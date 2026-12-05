@@ -1,6 +1,6 @@
 import type { ScoringEngineConfig, ScoringState, SetScore } from './types';
 import { createEmptyGame } from './engine.state';
-import { getSetsToWin, getInitialGames, createEmptySetForFormat } from './format-rules';
+import { getSetsToWin, createEmptySetForFormat } from './format-rules';
 import { DECISIVE_MATCH_TB_FORMATS, getMatchWinner, createMatchTiebreakSet, isMatchTiebreakSet } from './set-completion-rules.logic';
 
 export function completeSet(
@@ -36,7 +36,7 @@ export function completeSet(
 
   if (shouldStartMatchTiebreak) {
     newSets.push(createMatchTiebreakSet());
-  } else if (getInitialGames(config.format) > 0) {
+  } else {
     newSets.push(createEmptySetForFormat(config.format));
   }
 

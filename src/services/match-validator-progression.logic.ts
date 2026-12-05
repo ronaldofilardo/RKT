@@ -3,6 +3,7 @@ import {
   isCurrentGameRegressing,
   isTiebreakRegressing,
 } from "./match-validator-points.logic";
+import { validateCompletedSetsImmutable } from "./match-validator-completed-sets.logic";
 import type { ValidationResult } from "./match-validator-types";
 
 function isSetsWonRegressing(
@@ -30,6 +31,9 @@ export function validateScoreProgression(
   if (!isManualScoreEdit && isSetsWonRegressing(oldWon, newWon)) {
     return { error: "SCORE_REGRESSION: Placar não pode ser inferior ao estado atual", valid: false };
   }
+
+  const immutableError = validateCompletedSetsImmutable(rawOldScoreState, rawNewScoreState);
+  if (immutableError) return immutableError;
 
   // Verificação de regressão de tiebreak - sempre aplicável, mesmo em modo de edição
   const oldLastSet = oldState?.sets?.[(oldState.sets.length || 1) - 1];

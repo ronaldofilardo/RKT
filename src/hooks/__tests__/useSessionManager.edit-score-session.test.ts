@@ -92,4 +92,32 @@ describe('executeScoreEdit - Session lifecycle (D6)', () => {
     expect(finishOptions.abandonCurrentSession).toHaveBeenCalled();
     expect(finishOptions.setSessionActive).toHaveBeenCalledWith(false);
   });
+
+  it('usa matchVersionRef.current em vez de match.version defasada ao finalizar via edit-score', async () => {
+    const { buildNewScoringState } = require('../useSessionManager.state-builder');
+    const { finishMatch } = require('../useSessionManager.match-finish');
+    finishMatch.mockClear();
+    buildNewScoringState.mockReturnValueOnce({
+      sets: [{ player1: 6, player2: 0, isTiebreak: false }, { player1: 6, player2: 0, isTiebreak: false }],
+      currentGame: { player1: 0, player2: 0, isDeuce: false, advantage: null, secondServe: false },
+      server: 'player1',
+      isFinished: true,
+      winner: 'player1',
+      setsWon: { player1: 2, player2: 0 },
+      startedAt: 1000,
+      secondServe: false,
+    });
+
+    await executeScoreEdit({
+      ...defaultOptions,
+      matchVersionRef: { current: 9 },
+    });
+
+    expect(finishMatch).toHaveBeenCalledWith(
+      expect.objectContaining({ matchVersion: 9 }),
+      'p1',
+      expect.any(Object),
+      expect.objectContaining({ isManualScoreEdit: true }),
+    );
+  });
 });

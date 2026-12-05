@@ -18,7 +18,7 @@ export async function respondWithApiSuccess(res: Response): Promise<PointSyncRes
 export async function respondWithConflict(
   res: Response,
   pointSequenceRef: React.MutableRefObject<number>,
-  setError: (msg: string) => void,
+  _setError: (msg: string) => void,
 ): Promise<PointSyncResult> {
   try {
     const errData = (await res.json()) as VersionConflictBody;
@@ -28,7 +28,7 @@ export async function respondWithConflict(
   } catch (e) {
     logger.warn("[syncPointToServer] Falha ao parsear body do 409:", e);
   }
-  setError("Conflito de sequência — sincronizando...");
+  logger.warn("[syncPointToServer] Conflito de sequência (409) — ressincronizando");
   return { success: false, needsResync: true };
 }
 

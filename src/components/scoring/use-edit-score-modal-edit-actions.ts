@@ -4,7 +4,6 @@ import { useCallback } from 'react';
 import type { TennisFormat } from '@/core/scoring/types';
 import { createInitialEditScoreState } from '@/core/scoring/edit-score-state';
 import { isMatchTiebreakSet as isMatchTiebreakSetUtil } from '@/hooks/use-session-manager.logic';
-import { applyCompletedSetEdit } from './use-edit-score-modal-input.logic';
 import type { CompletedSet } from '@/core/scoring/edit-score-state';
 import type { EditScoreModalState } from './useEditScoreModal.types';
 
@@ -49,27 +48,16 @@ export function useEditScoreModalEditActions({
   matchFormat,
   completedSets,
   currentServer,
-  floorCurrentSets,
-  editedCompletedSetIndicesRef,
+  floorCurrentSets: _floorCurrentSets,
+  editedCompletedSetIndicesRef: _editedCompletedSetIndicesRef,
   initializedRef,
   setState,
   setConfirmError,
   setFloorValidationError,
 }: EditActionsParams) {
-  const openEditCompletedSet = useCallback((index: number, p1Games: number, p2Games: number) => {
-    applyCompletedSetEdit({
-      index,
-      p1Games,
-      p2Games,
-      matchFormat: matchFormat,
-      completedSets: completedSets,
-      floorCurrentSets: floorCurrentSets,
-      editedCompletedSetIndicesRef: editedCompletedSetIndicesRef,
-      setState: setState,
-      setConfirmError: setConfirmError,
-      setFloorValidationError: setFloorValidationError,
-    });
-  }, [matchFormat, completedSets, floorCurrentSets, editedCompletedSetIndicesRef, setState, setConfirmError, setFloorValidationError]);
+  const openEditCompletedSet = useCallback((_index: number, _p1Games: number, _p2Games: number) => {
+    // Regra de negócio: sets encerrados nunca podem ser editados.
+  }, []);
 
   const resetState = useCallback(() => {
     setState({

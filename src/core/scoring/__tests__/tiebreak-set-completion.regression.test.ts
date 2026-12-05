@@ -29,7 +29,7 @@ describe('Regression: Completed tiebreak sets must not accumulate next set games
     const stateAfterTiebreak = engine.getState();
     expect(stateAfterTiebreak.sets[0].player1).toBe(7);
     expect(stateAfterTiebreak.sets[0].player2).toBe(6);
-    expect(stateAfterTiebreak.sets.length).toBe(1);
+    expect(stateAfterTiebreak.sets.length).toBe(2);
 
     // Agora o bug real: P1 ganha mais um game no SEGUNDO set
     for (let i = 0; i < 4; i++) {

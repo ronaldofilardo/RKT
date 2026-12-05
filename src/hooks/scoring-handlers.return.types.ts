@@ -1,3 +1,4 @@
+import type { MutableRefObject } from "react";
 import type { ScoringState, PointFlow, RallyDetailsWithAttribution, DoublesArrangement } from "@/core/scoring/types";
 
 export interface ScoringHandlersReturn {
@@ -37,5 +38,6 @@ export interface ScoringHandlersReturn {
     arrangement: DoublesArrangement
   ) => Promise<void>;
   changeGameServer?: (serverId: string) => Promise<{ success: boolean }>;
+  matchVersionRef?: MutableRefObject<number | null>;
   isProcessing: boolean;
 }

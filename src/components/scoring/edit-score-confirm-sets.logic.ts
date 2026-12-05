@@ -26,21 +26,11 @@ function isCompletedSetGenuinelyPartial(
   return true;
 }
 
-export function getCompletedSets(state: EditableState, completedSets: CompletedSet[], matchFormat: TennisFormat): SetEditData[] {
-  // Always use editableCompletedSets when defined (initialized from props on
-  // open). Falling back to `completedSets` when the array is empty discards
-  // user removals — Bug #11.
-  const source = state.editableCompletedSets ?? completedSets;
-  return source.map((set) => {
-    const p1Games = 'games' in set ? set.games.player1 : set.p1Games;
-    const p2Games = 'games' in set ? set.games.player2 : set.p2Games;
+export function getCompletedSets(_state: EditableState, completedSets: CompletedSet[], matchFormat: TennisFormat): SetEditData[] {
+  return completedSets.map((set) => {
+    const p1Games = set.games.player1;
+    const p2Games = set.games.player2;
     const tiebreakScore = set.tiebreakScore ?? null;
-    // Bug (2026-09-07) — ALTO: antes, `isPartial` era sempre `false` aqui,
-    // independente do placar real. Isso permitia que um set completado
-    // editado pelo usuário para um placar incompleto (ex.: 5-4, que
-    // openEditCompletedSet aceita sem erro por não ser tecnicamente
-    // inválido) fosse enviado a onConfirm/ao backend marcado como um set
-    // COMPLETO e vencido por alguém, contaminando o placar da partida.
     return {
       p1Games,
       p2Games,

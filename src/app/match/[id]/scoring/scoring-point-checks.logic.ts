@@ -1,4 +1,5 @@
 import type { ScoringState } from "@/core/scoring/types";
+import { isNoAdFormat, setsToWinForFormat } from "@/core/scoring/format-rules";
 import type { TennisFormat } from "@/lib/matchConfig";
 import { getTiebreakMinimumForSet, isSetCompleted } from "./scoring-set-completed.logic";
 
@@ -18,7 +19,8 @@ function isPlayerOnePointAway(state: ScoringState, player: 'player1' | 'player2'
     const game = state.currentGame;
     if (!game) return false;
     if (game.isDeuce) {
-      return game.advantage === player || game.advantage === null;
+      const noAd = Boolean(format && isNoAdFormat(format));
+      return noAd ? (game.advantage === player || !game.advantage) : game.advantage === player;
     }
     return game[player] >= 3 && game[opponent] <= 2;
   }
@@ -38,10 +40,7 @@ function isPlayerOneGameAwayFromWinningSet(state: ScoringState, player: 'player1
 
 function isPlayerOneSetAwayFromWinningMatch(state: ScoringState, player: 'player1' | 'player2', format?: string): boolean {
   if (!state.setsWon) return false;
-  let setsToWin = 2;
-  if (format === 'BEST_OF_5' || format === 'BEST_OF_5_MATCH_TB') setsToWin = 3;
-  else if (format === 'MATCH_TB_10') setsToWin = 1;
-
+  const setsToWin = format ? setsToWinForFormat(format as TennisFormat) : 2;
   return state.setsWon[player] === setsToWin - 1;
 }
 
