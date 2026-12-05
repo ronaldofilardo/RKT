@@ -1047,3 +1047,57 @@ model LegalAcceptance {
   @@index([ctId])
   @@map("legal_acceptances")
 }
+
+/// Eventos estruturados de acesso, sessão e troca/emissão de senha (Fase 2a). Sem FK: sobrevive à exclusão.
+model AccessEvent {
+  id             String   @id @default(cuid())
+  userId         String?  @map("user_id")
+  identifierHash String?  @map("identifier_hash")
+  profile        String?
+  ctId           String?  @map("ct_id")
+  event          String
+  reason         String?
+  method         String?
+  ipHash         String?  @map("ip_hash")
+  userAgent      String?  @map("user_agent")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([event, createdAt])
+  @@index([ctId, createdAt])
+  @@index([profile, createdAt])
+  @@map("access_events")
+}
+
+/// Catálogo versionado de termos e políticas com hash SHA-256 do texto (Fase 2b).
+model TermsVersion {
+  id          String            @id @default(cuid())
+  kind        String
+  version     String
+  contentHash String            @map("content_hash")
+  effectiveAt DateTime          @default(now()) @map("effective_at")
+  archivedUrl String?           @map("archived_url")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  acceptances TermsAcceptance[]
+
+  @@unique([kind, version])
+  @@map("terms_versions")
+}
+
+/// Registro append-only de aceites de termos (Fase 2b). Sem FK para User: sobrevive à exclusão.
+model TermsAcceptance {
+  id             String       @id @default(cuid())
+  userId         String       @map("user_id")
+  termsVersionId String       @map("terms_version_id")
+  contentHash    String       @map("content_hash")
+  origin         String
+  ipHash         String?      @map("ip_hash")
+  userAgent      String?      @map("user_agent")
+  acceptedAt     DateTime     @default(now()) @map("accepted_at")
+  termsVersion   TermsVersion @relation(fields: [termsVersionId], references: [id], onDelete: Restrict)
+
+  @@index([userId, acceptedAt])
+  @@index([termsVersionId, acceptedAt])
+  @@map("terms_acceptances")
+}

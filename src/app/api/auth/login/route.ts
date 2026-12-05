@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
     });
 
     applyLoginCookies(response, accessToken, user.mustChangePassword);
-    await recordUserLoginAudit(user.id, request);
+    await recordUserLoginAudit(user.id, request, { profile: effectiveProfile, ctId: chosenContext?.type === 'CT' ? chosenContextId : null });
     return response;
   } catch (error) {
     logger.error('[LOGIN POST]', error);

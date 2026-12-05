@@ -37,6 +37,8 @@ beforeEach(async () => {
   mockPrisma.$transaction.mockResolvedValue(undefined);
 
   jest.doMock('@/lib/prisma', () => ({ prisma: mockPrisma }));
+  jest.doMock('@/services/access-event.service', () => ({ recordAccessEvent: jest.fn().mockResolvedValue(undefined) }));
+  jest.doMock('@/services/audit-log.service', () => ({ writeAuditLog: jest.fn().mockResolvedValue({ id: 'al-1' }) }));
   const mod = await import('../route');
   POST = mod.POST;
 });

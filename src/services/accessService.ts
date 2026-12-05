@@ -4,6 +4,8 @@ import { SESSION_CACHE_TTL_MS, invalidateSessionCache } from '@/lib/session-vers
 import { buildActor } from './access-actor.logic';
 import { ACTOR_USER_SELECT } from './access-select.logic';
 import { isDatabaseConnectionError, DatabaseConnectionError } from './access-error.logic';
+import { recordAccessEvent } from './access-event.service';
+import { writeAuditLog } from './audit-log.service';
 
 interface CacheEntry {
   actor: Actor | null;
@@ -63,12 +65,32 @@ export function invalidateActor(userId?: string): void {
   }
 }
 
+export interface BumpSessionContext {
+  reason?: string;
+  actorUserId?: string;
+  ipHash?: string | null;
+  userAgent?: string | null;
+}
+
 /** Encerra todas as sessões da conta (troca de senha/vínculo/suspensão). */
-export async function bumpSessionVersion(userId: string): Promise<void> {
-  await prisma.user.update({
-    where: { id: userId },
-    data: { sessionVersion: { increment: 1 } },
-  });
+export async function bumpSessionVersion(userId: string, context?: BumpSessionContext): Promise<void> {
+  await prisma.user.update({ where: { id: userId }, data: { sessionVersion: { increment: 1 } } });
   invalidateActor(userId);
   invalidateSessionCache(userId);
+
+  const reason = context?.reason ?? 'SESSION_INVALIDATED';
+  const ipHash = context?.ipHash ?? null;
+  const userAgent = context?.userAgent ?? null;
+  await Promise.all([
+    recordAccessEvent({ userId, event: 'SESSION_REVOKED', reason, ipHash, userAgent }).catch(() => null),
+    writeAuditLog({
+      actorUserId: context?.actorUserId ?? userId,
+      action: 'SESSION_REVOKED',
+      resourceType: 'User',
+      resourceId: userId,
+      ipHash,
+      userAgent,
+      meta: { reason },
+    }).catch(() => null),
+  ]);
 }

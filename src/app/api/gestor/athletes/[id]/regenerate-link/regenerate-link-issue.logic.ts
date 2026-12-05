@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
+import { recordTempPasswordIssued } from '@/services/access-event.service';
 
 export async function issueAthleteLink(input: {
   ctId: string;
@@ -32,6 +33,7 @@ export async function issueAthleteLink(input: {
     where: { id: userId },
     data: { mustChangePassword: true, tempPasswordExpiresAt: expiresAt },
   });
+  await recordTempPasswordIssued({ targetUserId: userId, actorUserId: userId, profile: 'ATLETA', ctId, method: 'REGENERATE_ATHLETE_LINK' });
 
   return { token, expiresAt };
 }

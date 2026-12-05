@@ -5,6 +5,11 @@ import { createHash } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { invalidateActor } from '@/services/accessService';
+import { invalidateSessionCache } from '@/lib/session-version.logic';
+import { recordAccessEvent } from '@/services/access-event.service';
+import { writeAuditLog } from '@/services/audit-log.service';
 
 const ResetSchema = z.object({
   token: z.string().min(10),
@@ -42,6 +47,16 @@ export async function POST(request: NextRequest) {
         data: { status: 'DONE', doneAt: new Date() },
       }),
     ]);
+
+    invalidateActor(req.userId);
+    invalidateSessionCache(req.userId);
+    const ipHash = hashIp(extractClientIp(request));
+    const userAgent = request.headers.get('user-agent') ?? null;
+    await recordAccessEvent({ userId: req.userId, event: 'PASSWORD_CHANGED', method: 'RESET_TOKEN', ipHash, userAgent });
+    await recordAccessEvent({ userId: req.userId, event: 'SESSION_REVOKED', reason: 'PASSWORD_RESET', ipHash, userAgent });
+    await writeAuditLog({ actorUserId: req.userId, action: 'PASSWORD_CHANGED', resourceType: 'User', resourceId: req.userId, ipHash, userAgent, meta: { method: 'RESET_TOKEN' } }).catch(() => null);
+    await writeAuditLog({ actorUserId: req.userId, action: 'SESSION_REVOKED', resourceType: 'User', resourceId: req.userId, ipHash, userAgent, meta: { reason: 'PASSWORD_RESET' } }).catch(() => null);
+
     const response = NextResponse.json({ message: 'Senha redefinida.' }, { status: 200 });
     const cookieOpts = { path: '/', maxAge: 0, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production' };
     response.cookies.set('rkt_access_token', '', { ...cookieOpts, httpOnly: true });

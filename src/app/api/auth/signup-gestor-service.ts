@@ -3,8 +3,11 @@ import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import type { GestorSignupInput } from '@/lib/validators/gestor-signup.schema';
 import { resolveUniqueSlug } from './signup-gestor-logic';
+import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 
-export async function createGestorClub(input: GestorSignupInput) {
+type GestorClubInput = GestorSignupInput & { ipHash?: string | null; userAgent?: string | null };
+
+export async function createGestorClub(input: GestorClubInput) {
   const {
     cnpj, razaoSocial, nomeFantasia, telefone, email, endereco = {},
     legalRepName, legalRepCpf, legalRepEmail, legalRepPhone,
@@ -43,6 +46,10 @@ export async function createGestorClub(input: GestorSignupInput) {
     });
 
     await tx.membership.create({ data: { userId: user.id, kind: 'GESTOR', ctId: ct.id, status: 'ACTIVE' } });
+    await recordTermsAcceptance({
+      userId: user.id, kind: 'TERMOS', origin: 'SIGNUP_GESTOR',
+      ipHash: input.ipHash ?? null, userAgent: input.userAgent ?? null, ctId: ct.id,
+    }, tx);
     await tx.auditLog.create({
       data: {
         actorUserId: user.id, action: 'CLUBE_CADASTRADO', resourceType: 'TrainingCenter', resourceId: ct.id, ctId: ct.id,

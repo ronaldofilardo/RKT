@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { recordTempPasswordIssued } from '@/services/access-event.service';
 import type { AthleteAccountResult, AthleteAccountError } from './athletes-provision.logic';
 
 /**
@@ -34,6 +35,7 @@ export async function createProvisionedAthleteAccount(input: {
         where: { id: playerId },
         data: { userId: user.id, identityStatus: 'CONFIRMED' },
       });
+      await recordTempPasswordIssued({ targetUserId: user.id, profile: 'ATLETA', method: 'GESTOR_PROVISION_ATHLETE' }, tx);
 
       return user;
     });

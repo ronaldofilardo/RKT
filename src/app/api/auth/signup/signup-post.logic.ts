@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { CURRENT_TERMS_VERSION } from '@/core/access';
 import { cleanCpf, isValidCpf } from '@/core/athlete/cpf';
+import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 import { ensureAthletePlayer } from './signup-athlete.logic';
 import { registerGuardianSignup } from './signup-guardian.logic';
 import { validateAthleteSignupAge } from './signup-athlete-validation.logic';
@@ -21,7 +21,11 @@ export type SignupInput = {
   guardianProfile?: GuardianProfileInput | null;
 };
 
-export async function registerUserSignup(input: SignupInput, ipHash: string): Promise<NextResponse> {
+export async function registerUserSignup(
+  input: SignupInput,
+  ipHash: string,
+  userAgent: string | null = null,
+): Promise<NextResponse> {
   const { name, identifier, password, role, cpf: cpfRaw, email: emailRaw, birthDate: birthDateRaw, origem } = input;
   const trimmed = identifier.trim();
   const isEmail = trimmed.includes('@');
@@ -50,49 +54,35 @@ export async function registerUserSignup(input: SignupInput, ipHash: string): Pr
 
   // A0.21: cadastro de responsável é atômico (User + Player + GuardianLink + ConsentRecord).
   if (role === 'RESPONSAVEL') {
-    return registerGuardianSignup({ input, email, cpfValue, passwordHash, ipHash });
+    return registerGuardianSignup({ input, email, cpfValue, passwordHash, ipHash, userAgent });
   }
 
   const user = await prisma.user.create({
     data: { name, email: email ?? `${cpfValue}@local`, cpf: cpfValue, passwordHash, canOperate: true, role: 'ANNOTATOR' },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      actorUserId: user.id, action: 'TERMS_ACCEPTED', resourceType: 'User', resourceId: user.id,
-      meta: { termsVersion: CURRENT_TERMS_VERSION, origem },
-    },
-  });
+  await recordTermsAcceptance({ userId: user.id, kind: 'TERMOS', origin: origem ?? 'SIGNUP', ipHash, userAgent });
 
   if (role === 'TREINADOR') {
-    await prisma.membership.create({
-      data: { userId: user.id, kind: 'TREINADOR', status: 'ACTIVE' },
-    });
+    await prisma.membership.create({ data: { userId: user.id, kind: 'TREINADOR', status: 'ACTIVE' } });
     return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });
   }
 
   if (role === 'ATLETA' || role === 'ATLETA_AVULSO' || role === 'ATLETA_CLUBE') {
     const result = await ensureAthletePlayer({
-      userId: user.id,
-      name,
-      email: email ?? null,
-      role: role as 'ATLETA' | 'ATLETA_AVULSO' | 'ATLETA_CLUBE',
-      cpfRaw: resolvedCpf,
-      birthDateRaw,
+      userId: user.id, name, email: email ?? null,
+      role: role as 'ATLETA' | 'ATLETA_AVULSO' | 'ATLETA_CLUBE', cpfRaw: resolvedCpf, birthDateRaw,
     });
-    return NextResponse.json(
-      { id: user.id, name: user.name, role, ...result },
-      { status: 201 },
-    );
+    return NextResponse.json({ id: user.id, name: user.name, role, ...result }, { status: 201 });
   }
 
   return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });
 }
 
-export async function signupPost(request: Request, ipHash: string): Promise<NextResponse> {
+export async function signupPost(request: Request, ipHash: string, userAgent: string | null = null): Promise<NextResponse> {
   try {
     const body = (await request.json().catch(() => null)) as SignupInput;
-    return registerUserSignup(body, ipHash);
+    return registerUserSignup(body, ipHash, userAgent);
   } catch (error) {
     logger.error('[SIGNUP POST]', error);
     return NextResponse.json({ error: 'INTERNAL_ERROR' }, { status: 500 });

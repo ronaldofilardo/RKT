@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserFromRequest } from '@/lib/auth-credentials.logic';
-import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,19 +10,14 @@ export async function POST(request: NextRequest) {
     if (!auth?.id) return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
 
     const userAgent = request.headers.get('user-agent') ?? 'unknown';
-    await prisma.auditLog.create({
-      data: {
-        actorUserId: auth.id,
-        action: 'COACH_ECA_TERMS_ACCEPTED',
-        resourceType: 'User',
-        resourceId: auth.id,
-        meta: {
-          termsVersion: '2.0',
-          law: 'ECA Digital (Lei 15.211/2025) & LGPD Art. 14',
-          userAgent,
-          acceptedAt: new Date().toISOString(),
-        },
-      },
+    const ipHash = hashIp(extractClientIp(request));
+    await recordTermsAcceptance({
+      userId: auth.id,
+      kind: 'TREINADOR_ECA',
+      origin: 'COACH_ECA',
+      ipHash,
+      userAgent,
+      auditAction: 'COACH_ECA_TERMS_ACCEPTED',
     });
 
     return NextResponse.json({ success: true, acceptedAt: new Date().toISOString() });

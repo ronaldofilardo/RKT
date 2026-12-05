@@ -4,10 +4,11 @@ import { reportApiError, validatedRequest } from '@/lib/api.logic';
 import { GestorSignupSchema } from '@/lib/validators/gestor-signup.schema';
 import { checkRateLimit } from '../signup-gestor-logic';
 import { createGestorClub } from '../signup-gestor-service';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
 
 export async function POST(request: NextRequest) {
   try {
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
+    const ip = extractClientIp(request) ?? 'unknown';
     const rateLimit = checkRateLimit(ip);
     if (!rateLimit.allowed) {
       return NextResponse.json(
@@ -17,7 +18,12 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await validatedRequest(request, GestorSignupSchema);
-    const result = await createGestorClub({ ...body, sameAsLegalRep: body.sameAsLegalRep ?? false });
+    const result = await createGestorClub({
+      ...body,
+      sameAsLegalRep: body.sameAsLegalRep ?? false,
+      ipHash: hashIp(extractClientIp(request)),
+      userAgent: request.headers.get('user-agent') ?? null,
+    });
 
     if ('error' in result) {
       return NextResponse.json({ error: result.error, message: result.message }, { status: result.status as number });

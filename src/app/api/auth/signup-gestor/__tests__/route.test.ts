@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 
 const mockPrisma = {
+  $executeRaw: jest.fn().mockResolvedValue(1),
   trainingCenter: {
     findUnique: jest.fn(),
     create: jest.fn(),
@@ -13,7 +14,14 @@ const mockPrisma = {
   membership: {
     create: jest.fn(),
   },
+  termsVersion: {
+    upsert: jest.fn().mockResolvedValue({ id: 'tv-1' }),
+  },
+  termsAcceptance: {
+    create: jest.fn().mockResolvedValue({ id: 'ta-1' }),
+  },
   auditLog: {
+    findFirst: jest.fn().mockResolvedValue(null),
     create: jest.fn(),
   },
   $transaction: jest.fn(async (fn: any) => fn(mockPrisma)),
@@ -41,6 +49,9 @@ describe('createGestorClub', () => {
       email: 'joao@teste.com',
     });
     mockPrisma.membership.create.mockResolvedValue({});
+    mockPrisma.termsVersion.upsert.mockResolvedValue({ id: 'tv-1' });
+    mockPrisma.termsAcceptance.create.mockResolvedValue({ id: 'ta-1' });
+    mockPrisma.auditLog.findFirst.mockResolvedValue(null);
     mockPrisma.auditLog.create.mockResolvedValue({});
 
     jest.doMock('@/lib/prisma', () => ({ prisma: mockPrisma }));

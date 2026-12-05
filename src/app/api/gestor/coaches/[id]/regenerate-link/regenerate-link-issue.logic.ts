@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
 import { prisma } from '@/lib/prisma';
+import { recordTempPasswordIssued } from '@/services/access-event.service';
 
 /** Emite link de acesso do treinador (espelho de issueAthleteLink, kind TREINADOR). */
 export async function issueCoachLink(input: {
@@ -33,6 +34,7 @@ export async function issueCoachLink(input: {
     where: { id: userId },
     data: { mustChangePassword: true, tempPasswordExpiresAt: expiresAt },
   });
+  await recordTempPasswordIssued({ targetUserId: userId, actorUserId: userId, profile: 'TREINADOR', ctId, method: 'REGENERATE_COACH_LINK' });
 
   return { token, expiresAt };
 }

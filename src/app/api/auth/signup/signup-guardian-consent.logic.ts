@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
-import { CURRENT_TERMS_VERSION, GUARDIAN_TERMS_VERSION } from '@/core/access';
+import { GUARDIAN_TERMS_VERSION } from '@/core/access';
 import type { GuardianProfileInput } from '@/schemas/guardian';
+import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 
 type Tx = Prisma.TransactionClient;
 
@@ -9,6 +10,7 @@ interface ConsentBundleInput {
   playerId: string;
   profile: GuardianProfileInput;
   ipHash: string;
+  userAgent?: string | null;
   origem: string | null;
   now: Date;
 }
@@ -18,21 +20,15 @@ interface ConsentBundleInput {
  * `ConsentRecord` imutável + `ConsentEvent` auditável + trilha de auditoria do vínculo.
  */
 export async function recordGuardianConsents(tx: Tx, input: ConsentBundleInput): Promise<void> {
-  const { guardianUserId, playerId, profile, ipHash, origem, now } = input;
+  const { guardianUserId, playerId, profile, ipHash, userAgent = null, origem, now } = input;
   const verificationLevel = 'N1_CADASTRO_FAMILIAR';
-
-  await tx.auditLog.create({
-    data: {
-      actorUserId: guardianUserId,
-      action: 'TERMS_ACCEPTED',
-      resourceType: 'User',
-      resourceId: guardianUserId,
-      meta: { termsVersion: CURRENT_TERMS_VERSION, origem },
-      ipHash,
-    },
-  });
-
   const termsVersion = profile.termsVersion ?? GUARDIAN_TERMS_VERSION;
+
+  await recordTermsAcceptance(
+    { userId: guardianUserId, kind: 'RESPONSAVEL', version: termsVersion, origin: origem ?? 'SIGNUP', ipHash, userAgent },
+    tx,
+  );
+
   const contentHash = profile.contentHash ?? 'v2.0-initial-hash';
 
   for (const purpose of profile.purposes) {
@@ -48,6 +44,7 @@ export async function recordGuardianConsents(tx: Tx, input: ConsentBundleInput):
         termsVersion,
         contentHash,
         ipHash,
+        userAgent,
         authMethod: 'SIGNUP',
         verificationLevel,
       },

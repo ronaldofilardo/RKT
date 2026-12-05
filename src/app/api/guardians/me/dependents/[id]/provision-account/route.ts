@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import { cleanCpf } from '@/core/athlete/cpf';
 import { logger } from '@/lib/logger';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { recordTempPasswordIssued } from '@/services/access-event.service';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -57,6 +59,14 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
           meta: { playerId, dependentName: link.player.name, law: 'ECA Digital 15.211/2025' },
         },
       });
+      await recordTempPasswordIssued({
+        targetUserId: user.id,
+        actorUserId: auth.id,
+        profile: 'ATLETA',
+        method: 'GUARDIAN_PROVISION_DEPENDENT',
+        ipHash: hashIp(extractClientIp(request)),
+        userAgent: request.headers.get('user-agent') ?? null,
+      }, tx);
 
       return { user, tempPassword };
     });

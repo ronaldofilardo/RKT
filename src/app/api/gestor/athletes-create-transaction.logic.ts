@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { createHash } from 'crypto';
 import { isMinor } from '@/core/access/age';
+import { recordTempPasswordIssued } from '@/services/access-event.service';
 
 export interface GuardianPreliminaryInput {
   guardianName?: string;
@@ -90,6 +91,7 @@ export async function createGestorAthleteTransaction(data: {
       data: coaches.map((c) => ({ coachUserId: c.userId, playerId: player.id, status: 'ACTIVE' })),
       skipDuplicates: true,
     });
+    await recordTempPasswordIssued({ targetUserId: user.id, actorUserId: issuedByUserId, profile: 'ATLETA', ctId, method: 'GESTOR_CREATE_ATHLETE' }, tx);
 
     return { user, player };
   });

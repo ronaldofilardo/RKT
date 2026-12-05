@@ -4,11 +4,16 @@ import * as authCredentials from '@/lib/auth-credentials.logic';
 import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/auth-credentials.logic');
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
-    auditLog: { create: jest.fn().mockResolvedValue({ id: 'log-1' }) },
-  },
-}));
+jest.mock('@/lib/prisma', () => {
+  const prismaMock: Record<string, unknown> = {
+    $executeRaw: jest.fn().mockResolvedValue(1),
+    termsVersion: { upsert: jest.fn().mockResolvedValue({ id: 'tv-1' }) },
+    termsAcceptance: { create: jest.fn().mockResolvedValue({ id: 'ta-1' }) },
+    auditLog: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 'log-1' }) },
+  };
+  prismaMock.$transaction = jest.fn(async (cb: (tx: unknown) => unknown) => cb(prismaMock));
+  return { prisma: prismaMock };
+});
 
 describe('POST /api/coach/particular/accept-terms', () => {
   beforeEach(() => {

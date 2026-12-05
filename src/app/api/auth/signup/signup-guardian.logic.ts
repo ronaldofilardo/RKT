@@ -12,6 +12,7 @@ export interface GuardianSignupDeps {
   cpfValue: string;
   passwordHash: string;
   ipHash: string;
+  userAgent?: string | null;
 }
 
 /**
@@ -19,7 +20,7 @@ export interface GuardianSignupDeps {
  * `GuardianLink` + `ConsentRecord` numa única transação, com monotutela estrita.
  */
 export async function registerGuardianSignup(deps: GuardianSignupDeps): Promise<NextResponse> {
-  const { input, email, cpfValue, passwordHash, ipHash } = deps;
+  const { input, email, cpfValue, passwordHash, ipHash, userAgent = null } = deps;
   const profile = input.guardianProfile;
   if (!profile) {
     return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Dados do responsável ausentes.' }, { status: 400 });
@@ -41,6 +42,7 @@ export async function registerGuardianSignup(deps: GuardianSignupDeps): Promise<
         guardianUserId: user.id,
         profile,
         ipHash,
+        userAgent,
         origem: input.origem ?? null,
       });
       return { user, playerId };

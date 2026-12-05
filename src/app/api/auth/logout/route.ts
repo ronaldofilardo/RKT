@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger';
 import { bumpSessionVersion } from '@/services/accessService';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
 import { writeAuditLog } from '@/services/audit-log.service';
+import { recordAccessEvent } from '@/services/access-event.service';
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,15 +16,18 @@ export async function POST(request: NextRequest) {
         );
         const userAgent = request.headers.get('user-agent') ?? 'unknown';
         const ipHash = hashIp(extractClientIp(request));
-        await writeAuditLog({
-          actorUserId: auth.id,
-          action: 'USER_LOGOUT',
-          resourceType: 'User',
-          resourceId: auth.id,
-          ipHash,
-          userAgent,
-          meta: { userAgent },
-        }).catch((err) => logger.warn('[LOGOUT AUDIT] Falha ao registrar log:', err));
+        await Promise.all([
+          writeAuditLog({
+            actorUserId: auth.id,
+            action: 'USER_LOGOUT',
+            resourceType: 'User',
+            resourceId: auth.id,
+            ipHash,
+            userAgent,
+            meta: { userAgent },
+          }).catch((err) => logger.warn('[LOGOUT AUDIT] Falha ao registrar log:', err)),
+          recordAccessEvent({ userId: auth.id, event: 'LOGOUT', ipHash, userAgent }),
+        ]);
       }
     }
   } catch {

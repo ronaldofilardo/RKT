@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
+import { recordTempPasswordIssued } from '@/services/access-event.service';
 import { linkExistingCoach } from './coaches-link.logic';
 
 export interface CoachInput {
@@ -74,6 +75,7 @@ export async function createCoach(ctId: string, issuedByUserId: string, input: C
       },
       select: { id: true },
     });
+    await recordTempPasswordIssued({ targetUserId: createdUser.id, actorUserId: issuedByUserId, profile: 'TREINADOR', ctId, method: 'GESTOR_CREATE_COACH' }, tx);
 
     return createdUser.id;
   });

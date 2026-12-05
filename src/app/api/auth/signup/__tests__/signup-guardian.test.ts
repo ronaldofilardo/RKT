@@ -5,12 +5,15 @@ import { POST } from '../route';
 
 jest.mock('@/lib/prisma', () => {
   const tx = {
+    $executeRaw: jest.fn().mockResolvedValue(1),
     user: { create: jest.fn() },
     player: { findFirst: jest.fn(), create: jest.fn() },
     guardianLink: { findFirst: jest.fn(), create: jest.fn() },
     consentRecord: { create: jest.fn() },
     consentEvent: { create: jest.fn() },
-    auditLog: { create: jest.fn() },
+    termsVersion: { upsert: jest.fn().mockResolvedValue({ id: 'tv-1' }) },
+    termsAcceptance: { create: jest.fn().mockResolvedValue({ id: 'ta-1' }) },
+    auditLog: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
   };
   return { prisma: { ...tx, user: { ...tx.user, findFirst: jest.fn() }, $transaction: jest.fn(async (cb: any) => cb(tx)), __tx: tx } };
 });

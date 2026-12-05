@@ -85,10 +85,11 @@ export async function POST(request: NextRequest) {
   if (!validation.ok) return validation.response;
 
   const ipHash = hashIp(extractClientIp(request)) ?? 'v2:unknown';
+  const userAgent = request.headers.get('user-agent') ?? null;
   const req = new NextRequest(request.url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(validation.data),
   });
-  return signupPost(req as unknown as Request, ipHash);
+  return signupPost(req as unknown as Request, ipHash, userAgent);
 }

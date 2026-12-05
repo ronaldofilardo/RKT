@@ -49,6 +49,7 @@ export interface GuardianBundleInput {
   guardianUserId: string;
   profile: GuardianProfileInput;
   ipHash: string;
+  userAgent?: string | null;
   origem: string | null;
 }
 
@@ -57,7 +58,7 @@ export async function createGuardianTutelaBundle(
   tx: Tx,
   input: GuardianBundleInput,
 ): Promise<{ playerId: string }> {
-  const { guardianUserId, profile, ipHash, origem } = input;
+  const { guardianUserId, profile, ipHash, userAgent = null, origem } = input;
   const birthDate = new Date(profile.minorBirthDate);
   const playerId = await resolveMinorPlayer(tx, guardianUserId, profile, birthDate);
 
@@ -80,6 +81,6 @@ export async function createGuardianTutelaBundle(
       verificationLevel: 'N1_CADASTRO_FAMILIAR',
     },
   });
-  await recordGuardianConsents(tx, { guardianUserId, playerId, profile, ipHash, origem, now });
+  await recordGuardianConsents(tx, { guardianUserId, playerId, profile, ipHash, userAgent, origem, now });
   return { playerId };
 }

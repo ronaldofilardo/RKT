@@ -2,14 +2,19 @@ import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { POST } from '../route';
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+jest.mock('@/lib/prisma', () => {
+  const prismaMock: Record<string, unknown> = {
+    $executeRaw: jest.fn().mockResolvedValue(1),
     user: { findFirst: jest.fn(), create: jest.fn() },
     membership: { create: jest.fn() },
     player: { create: jest.fn(), findFirst: jest.fn(), update: jest.fn() },
-    auditLog: { create: jest.fn() },
-  },
-}));
+    termsVersion: { upsert: jest.fn().mockResolvedValue({ id: 'tv-1' }) },
+    termsAcceptance: { create: jest.fn().mockResolvedValue({ id: 'ta-1' }) },
+    auditLog: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
+  };
+  prismaMock.$transaction = jest.fn(async (cb: (tx: unknown) => unknown) => cb(prismaMock));
+  return { prisma: prismaMock };
+});
 
 jest.mock('bcryptjs', () => ({
   hash: jest.fn().mockResolvedValue('hashed-pass'),
