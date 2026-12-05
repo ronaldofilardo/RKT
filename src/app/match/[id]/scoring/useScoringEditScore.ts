@@ -22,7 +22,7 @@ export function useScoringEditScore({
     async (setResults: SetEditData[], server: "player1" | "player2", note?: string) => {
       const result = await originalHandleEditScore(setResults, server, undefined, note);
       if (result.ok) {
-        await fetchTimelinePoints?.();
+        void fetchTimelinePoints?.()?.catch(() => {});
       }
       return result;
     },

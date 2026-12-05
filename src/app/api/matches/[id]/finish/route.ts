@@ -4,7 +4,6 @@ import { logger } from '@/lib/logger';
 import { withAccessHandler } from '@/lib/access-handler';
 import { prisma } from '@/lib/prisma';
 import { finishMatch } from '@/services/matchService';
-import { getActor } from '@/services/accessService';
 import { FinishMatchInputSchema } from '@/schemas/contracts';
 import { emitMatchEvent } from '@/lib/match-events';
 import { checkCanModifyMatchState } from '../state/state-route-guards.logic';
@@ -19,7 +18,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  return withAccessHandler(request, null, null, async ({ user }) => {
+  return withAccessHandler(request, null, null, async ({ user, actor }) => {
     try {
       const parsedParams = ParamsSchema.safeParse(await params);
       if (!parsedParams.success) return NextResponse.json({ error: 'INVALID_PARAMS' }, { status: 400 });
@@ -54,7 +53,6 @@ export async function POST(
         return NextResponse.json({ error: 'MATCH_NOT_FOUND', message: 'Partida não encontrada' }, { status: 404 });
       }
 
-      const actor = user ? await getActor(user.id) : null;
       const canModify = await checkCanModifyMatchState(match, id, user, actor?.athletePlayerId ?? null);
       if (!canModify) {
         return NextResponse.json(
@@ -82,11 +80,13 @@ export async function POST(
       }
 
       emitMatchEvent(id, 'state_changed', { action: 'match_finished', scoreState: parsed.data.scoreState });
-      await markAssignedNotificationsRead(user.id, id, match.sourceMatchId);
-      await recordMatchAudit({
-        action: 'MATCH_FINISHED', matchId: id, actorUserId: user.id, ctId: match.ctId,
-        meta: { finishReason: parsed.data.reason ?? 'NORMAL', winnerId: parsed.data.winnerId ?? null },
-      });
+      await Promise.all([
+        markAssignedNotificationsRead(user.id, id, match.sourceMatchId),
+        recordMatchAudit({
+          action: 'MATCH_FINISHED', matchId: id, actorUserId: user.id, ctId: match.ctId,
+          meta: { finishReason: parsed.data.reason ?? 'NORMAL', winnerId: parsed.data.winnerId ?? null },
+        }),
+      ]);
 
       return NextResponse.json(result);
     } catch (error) {

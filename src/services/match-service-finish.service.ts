@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { MatchFormat, MatchFinishReason } from "@/schemas/contracts";
 import { getPrismaErrorCode } from "@/lib/errors";
 import { validateFinishMatch } from "./matchValidator";
+import { recordMatchAudit } from "./match-audit.service";
 import {
   buildFinishUpdateData,
   resolvePersistedScoreState,
@@ -23,7 +24,15 @@ export async function finishMatch(
 ) {
   const match = await prisma.match.findFirst({
     where: { id },
-    include: { player1: true, player2: true },
+    select: {
+      id: true,
+      format: true,
+      player1Id: true,
+      player2Id: true,
+      initialServerId: true,
+      scoreState: true,
+      state: true,
+    },
   });
 
   if (!match) return { error: 'MATCH_NOT_FOUND' } as const;
@@ -55,12 +64,20 @@ export async function finishMatch(
   );
 
   const whereClause = options?.expectedVersion !== undefined ? { id, version: options.expectedVersion } : { id };
+  let editedSeq: number | null = null;
 
   try {
-    return await prisma.$transaction(async (tx) => {
-      await recordScoreEditSegment(tx, id, options, match.scoreState, scoreState);
+    const updated = await prisma.$transaction(async (tx) => {
+      editedSeq = await recordScoreEditSegment(tx, id, options, match.scoreState, scoreState);
       return tx.match.update({ where: whereClause, data: updateData, include: { player1: true, player2: true } });
     });
+    if (editedSeq !== null) {
+      void recordMatchAudit({
+        action: 'SCORE_EDITED', matchId: id, actorUserId: options?.editedByUserId ?? null,
+        meta: { note: options?.note ?? null, sequenceAtEdit: editedSeq, hasPreviousState: Boolean(match.scoreState) },
+      }).catch(() => {});
+    }
+    return updated;
   } catch (error) {
     if (getPrismaErrorCode(error) === 'P2025' && options?.expectedVersion !== undefined) {
       return { error: 'VERSION_CONFLICT' } as const;

@@ -65,8 +65,10 @@ export async function executeScoreEdit(options: ExecuteEditScoreOptions): Promis
 
     if (!persistRes.success) return { ok: false, reason: persistRes.reason ?? 'PERSIST_FAILED' };
 
-    await ctx.fetchMatch?.(true);
     await applyEditScoreStateAndCleanup(newState, options);
+    if (isFinished) {
+      void ctx.fetchMatch?.(false)?.catch(() => {});
+    }
 
     return { ok: true };
   } finally {

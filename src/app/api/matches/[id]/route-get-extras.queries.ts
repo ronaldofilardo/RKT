@@ -21,36 +21,36 @@ function editSequenceOf(lastScoreEdit: { newScoreState: unknown } | null): numbe
  * recentes, última edição de score e logs ativos desde essa edição.
  */
 export async function fetchMatchPointExtras(matchId: string) {
-  const maxSequenceRow = prisma.pointLog
-    ? await prisma.pointLog.aggregate({
-        where: { matchId, voidedAt: null, sequenceNumber: { not: null } },
-        _max: { sequenceNumber: true },
-      })
-    : null;
+  const [maxSequenceRow, recentLogs, lastScoreEdit] = await Promise.all([
+    prisma.pointLog
+      ? prisma.pointLog.aggregate({
+          where: { matchId, voidedAt: null, sequenceNumber: { not: null } },
+          _max: { sequenceNumber: true },
+        })
+      : Promise.resolve(null),
+    prisma.pointLog
+      ? prisma.pointLog.findMany({
+          where: { matchId, voidedAt: null },
+          orderBy: { sequenceNumber: 'desc' },
+          take: 20,
+          select: { winnerId: true },
+        })
+      : Promise.resolve([]),
+    prisma.matchScoreEdit
+      ? prisma.matchScoreEdit.findFirst({
+          where: { matchId },
+          orderBy: { editedAt: 'desc' },
+          select: {
+            id: true,
+            editedAt: true,
+            newScoreState: true,
+          },
+        })
+      : Promise.resolve(null),
+  ]);
+
   const lastPointSequence = maxSequenceRow?._max?.sequenceNumber ?? 0;
-
-  const recentLogs = prisma.pointLog
-    ? await prisma.pointLog.findMany({
-        where: { matchId, voidedAt: null },
-        orderBy: { sequenceNumber: 'desc' },
-        take: 20,
-        select: { winnerId: true },
-      })
-    : [];
   const recentWinnerIds = recentLogs.reverse().map((l) => l.winnerId);
-
-  const lastScoreEdit = prisma.matchScoreEdit
-    ? await prisma.matchScoreEdit.findFirst({
-        where: { matchId },
-        orderBy: { editedAt: 'desc' },
-        select: {
-          id: true,
-          editedAt: true,
-          newScoreState: true,
-        },
-      })
-    : null;
-
   const editSeq = editSequenceOf(lastScoreEdit);
 
   const activeLogsSinceEdit = prisma.pointLog

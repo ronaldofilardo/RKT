@@ -38,6 +38,10 @@ export async function persistFinishedMatch(
     return { success: false, reason };
   }
 
+  if (finishResult.version !== undefined && options.matchVersionRef) {
+    options.matchVersionRef.current = finishResult.version;
+  }
+
   return { success: true };
 }
 

@@ -120,4 +120,45 @@ describe('executeScoreEdit - Session lifecycle (D6)', () => {
       expect.objectContaining({ isManualScoreEdit: true }),
     );
   });
+
+  it('não aguarda nem chama fetchMatch em edição IN_PROGRESS, fechando modal imediatamente', async () => {
+    const fetchMatch = jest.fn().mockResolvedValue(undefined);
+    const loadState = jest.fn();
+    const closeAll = jest.fn();
+
+    await executeScoreEdit({
+      ...defaultOptions,
+      fetchMatch,
+      engineRef: { current: { loadState } } as any,
+      ctx: { ...defaultOptions.ctx, fetchMatch, closeAll },
+    });
+
+    expect(fetchMatch).not.toHaveBeenCalled();
+    expect(loadState).toHaveBeenCalledTimes(1);
+    expect(closeAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('atualiza matchVersionRef.current com version retornada por finishMatch', async () => {
+    const { buildNewScoringState } = require('../useSessionManager.state-builder');
+    const { finishMatch } = require('../useSessionManager.match-finish');
+    finishMatch.mockResolvedValueOnce({ success: true, version: 12 });
+    buildNewScoringState.mockReturnValueOnce({
+      sets: [{ player1: 6, player2: 0, isTiebreak: false }, { player1: 6, player2: 0, isTiebreak: false }],
+      currentGame: { player1: 0, player2: 0, isDeuce: false, advantage: null, secondServe: false },
+      server: 'player1',
+      isFinished: true,
+      winner: 'player1',
+      setsWon: { player1: 2, player2: 0 },
+      startedAt: 1000,
+      secondServe: false,
+    });
+
+    const matchVersionRef = { current: 9 };
+    await executeScoreEdit({
+      ...defaultOptions,
+      matchVersionRef,
+    });
+
+    expect(matchVersionRef.current).toBe(12);
+  });
 });

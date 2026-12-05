@@ -1,5 +1,4 @@
 import type { Prisma } from "@prisma/client";
-import { recordMatchAudit } from "./match-audit.service";
 
 /**
  * Guarda de envelope de scoreState: `{ state, history }` com history array
@@ -52,9 +51,9 @@ export async function recordScoreEditSegment(
   },
   previousScoreState?: unknown,
   newScoreState?: unknown,
-): Promise<void> {
+): Promise<number | null> {
   const shouldRecordSegment = Boolean(options?.isManualScoreEdit) && Boolean(newScoreState);
-  if (!shouldRecordSegment) return;
+  if (!shouldRecordSegment) return null;
 
   const maxRow = await tx.pointLog.aggregate({
     where: { matchId, voidedAt: null, sequenceNumber: { not: null } },
@@ -77,11 +76,5 @@ export async function recordScoreEditSegment(
     },
   });
 
-  // AuditLog: edição manual de placar
-  await recordMatchAudit({
-    action: 'SCORE_EDITED',
-    matchId,
-    actorUserId: options?.editedByUserId ?? null,
-    meta: { note: options?.note ?? null, sequenceAtEdit: maxSeq, hasPreviousState: Boolean(previousScoreState) },
-  }, tx);
+  return maxSeq;
 }

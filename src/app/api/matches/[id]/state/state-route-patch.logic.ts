@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
 import { MatchStateInputSchema } from '@/schemas/contracts';
-import { getActor } from '@/services/accessService';
 import { transitionMatchState } from '@/services/matchService';
 import { prisma } from '@/lib/prisma';
 import { assertCtWritable } from '@/services/ct-billing-guard';
@@ -25,7 +24,6 @@ export async function patchMatchState(
       );
     }
 
-    const actor = user ? await getActor(user.id) : null;
     const match = await prisma.match.findFirst({
       where: { id },
       select: {
@@ -36,7 +34,7 @@ export async function patchMatchState(
 
     if (!match) return NextResponse.json({ error: 'MATCH_NOT_FOUND', message: 'Partida não encontrada' }, { status: 404 });
 
-    const canModify = await checkCanModifyMatchState(match, id, user, actor?.athletePlayerId ?? null);
+    const canModify = await checkCanModifyMatchState(match, id, user, null);
     if (!canModify) {
       return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para alterar o estado desta partida' }, { status: 403 });
     }

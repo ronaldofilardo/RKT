@@ -43,8 +43,12 @@ export async function GET(
       return NextResponse.json({ ...match, myAnnotationId: access.myAnnotationId ?? null });
     }
 
-    const extras = await fetchMatchPointExtras(id);
-    const canShare = await isCreatorOrActiveAnnotator(id, actor.userId).catch(() => false);
+    const [extras, canShare] = await Promise.all([
+      fetchMatchPointExtras(id),
+      match.createdByUserId === actor.userId
+        ? Promise.resolve(true)
+        : isCreatorOrActiveAnnotator(id, actor.userId).catch(() => false),
+    ]);
     return NextResponse.json({ ...match, ...extras, canShare });
   });
 }

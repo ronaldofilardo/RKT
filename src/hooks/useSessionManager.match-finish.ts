@@ -14,6 +14,7 @@ export interface MatchFinishResult {
   status?: number;
   code?: string;
   error?: string;
+  version?: number;
 }
 
 export async function finishMatch(
@@ -50,7 +51,8 @@ export async function finishMatch(
       };
     }
 
-    return { success: true, status: response.status };
+    const body = (await response.json().catch(() => ({}))) as { version?: number };
+    return { success: true, status: response.status, version: body.version };
   } catch (err) {
     logger.error('Failed to update match winner:', err);
     
