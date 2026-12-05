@@ -3,7 +3,7 @@
 import type { ClubMatchItem } from './types';
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import { getMatchFormatDisplayLabel, getMatchFormatShortLabel } from './club-matches.logic';
-import { opensLiveView } from './club-match-formatters';
+import { opensLiveView, resolveRowAnnotateAction } from './club-match-formatters';
 import { resolvePlayerAffiliation } from './gestor-match-display.logic';
 import { getGroupScheduledDate } from './club-matches-sort.logic';
 import { ClubMatchPlayersCell } from './club-match-players-cell';
@@ -47,6 +47,7 @@ export function ClubMatchRow({
   const isCreator = currentUserId ? m.createdByUserId === currentUserId : true;
   const isManager = currentUserRole === 'GESTOR';
   const scope = group.source?.eventScope ?? m.eventScope;
+  const annotateAction = resolveRowAnnotateAction(group, m, currentUserId);
 
   return (
     <tr className="hover:bg-telemetry-elevated/40 transition-colors">
@@ -79,9 +80,10 @@ export function ClubMatchRow({
       <ClubMatchAnnotatorsCell group={group} />
       <ClubMatchActionsCell
         match={m} isReadOnly={isReadOnly} hasDesignated={hasDesignated} matchTitle={matchTitle} isCreator={isCreator} isManager={isManager}
+        canAnnotate={annotateAction.canAnnotate} isAnnotateInProgress={annotateAction.isInProgress}
         openLive={openLive} floating={floating}
         onAssign={onAssign ? () => onAssign(group.template ?? m) : undefined}
-        onAnnotate={onAnnotate ? () => onAnnotate(group.template ?? m) : undefined}
+        onAnnotate={onAnnotate ? () => onAnnotate(annotateAction.target) : undefined}
         onDelete={onDelete} onRequestDelete={onRequestDelete} onEditInfo={onEditInfo}
       />
     </tr>

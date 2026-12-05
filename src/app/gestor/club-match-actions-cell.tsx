@@ -13,6 +13,8 @@ export interface ActionsCellProps {
   matchTitle: string;
   isCreator: boolean;
   isManager: boolean;
+  canAnnotate?: boolean;
+  isAnnotateInProgress?: boolean;
   openLive: boolean;
   floating?: { open: (matchId: string, title: string) => void } | null;
   onAssign?: (match: ClubMatchItem) => void;
@@ -23,7 +25,8 @@ export interface ActionsCellProps {
 }
 
 export function ClubMatchActionsCell({
-  match: m, isReadOnly = false, hasDesignated, matchTitle, isCreator, isManager, openLive, floating,
+  match: m, isReadOnly = false, hasDesignated, matchTitle, isCreator, isManager,
+  canAnnotate, isAnnotateInProgress, openLive, floating,
   onAssign, onAnnotate, onDelete, onRequestDelete, onEditInfo,
 }: ActionsCellProps) {
   const [showDeleteRequestModal, setShowDeleteRequestModal] = useState(false);
@@ -39,6 +42,7 @@ export function ClubMatchActionsCell({
         <div className="inline-flex items-center gap-1">
           <ClubMatchActionButtons
             match={m} isReadOnly={isReadOnly} hasDesignated={hasDesignated} isCreator={isCreator} isManager={isManager}
+            canAnnotate={canAnnotate} isAnnotateInProgress={isAnnotateInProgress}
             onAssign={onAssign} onAnnotate={onAnnotate} onDelete={onDelete} onEditInfo={onEditInfo}
             onOpenDeleteRequest={onRequestDelete ? () => setShowDeleteRequestModal(true) : undefined}
           />

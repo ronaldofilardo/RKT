@@ -1,31 +1,9 @@
 import type { ClubMatchGroup } from './group-club-matches.logic';
-import type { ClubMatchItem } from './types';
 import { formatClubMatchScore } from './club-matches.logic';
 import { getStateBadge, getStateLabel } from './club-match-formatters';
-import { normalizeScoreState } from '@/core/scoring/score-normalizer';
-import type { TennisFormat } from '@/core/scoring/types';
 
 interface ClubMatchAnnotatorsCellProps {
   group: ClubMatchGroup;
-}
-
-function formatPointValue(p: string | number): string {
-  if (typeof p === 'string') return p;
-  if (p === 0) return '0';
-  if (p === 1) return '15';
-  if (p === 2) return '30';
-  if (p === 3) return '40';
-  return 'AD';
-}
-
-function formatAnnotatorScore(m: ClubMatchItem): string {
-  const base = formatClubMatchScore(m.scoreState, m.format, m.state);
-  const norm = normalizeScoreState(m.scoreState, m.format as TennisFormat);
-  if (!norm || m.state !== 'IN_PROGRESS' || !norm.currentGame) return base;
-  const sets = norm.setsWon ? `${norm.setsWon.player1}x${norm.setsWon.player2} ` : '';
-  const g1 = formatPointValue(norm.currentGame.player1 ?? 0);
-  const g2 = formatPointValue(norm.currentGame.player2 ?? 0);
-  return `${sets}${base} ${g1}x${g2}`.trim();
 }
 
 export function ClubMatchAnnotatorsCell({ group }: ClubMatchAnnotatorsCellProps) {
@@ -52,7 +30,7 @@ export function ClubMatchAnnotatorsCell({ group }: ClubMatchAnnotatorsCellProps)
       <div className="flex flex-wrap items-center gap-1">
         {group.matches.map((m) => {
           const name = m.createdByUser?.name || m.assignedCoach?.name || 'Anotador';
-          const scoreText = formatAnnotatorScore(m);
+          const scoreText = formatClubMatchScore(m.scoreState, m.format, m.state);
           return (
             <div
               key={m.id}

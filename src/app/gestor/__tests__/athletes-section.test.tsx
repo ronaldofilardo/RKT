@@ -26,12 +26,12 @@ describe('AthletesSection - Sub-abas de Atletas', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /Meus atletas 0/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Geral 0/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Meus atletas' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Geral' })).toBeInTheDocument();
     expect(screen.getByTestId('athletes-table')).toBeInTheDocument();
     expect(screen.queryByTestId('affiliates-table')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Geral 0/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Geral' }));
 
     expect(screen.getByTestId('affiliates-table')).toBeInTheDocument();
     expect(screen.queryByTestId('athletes-table')).not.toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('AthletesSection - Sub-abas de Atletas', () => {
       />,
     );
 
-    const reqBtn = screen.getByRole('button', { name: /Solicitações 1/i });
+    const reqBtn = screen.getByRole('button', { name: 'Solicitações' });
     expect(reqBtn).toBeInTheDocument();
     fireEvent.click(reqBtn);
     expect(screen.getByText('João')).toBeInTheDocument();

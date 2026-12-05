@@ -5,22 +5,16 @@ import type { GestorTab } from './types';
 interface TabNavProps {
   tab: GestorTab;
   onTabChange: (tab: GestorTab) => void;
-  matchesCount?: number;
-  coachesCount?: number;
-  athletesCount?: number;
 }
 
 export function TabNav({
   tab,
   onTabChange,
-  matchesCount,
-  coachesCount,
-  athletesCount,
 }: TabNavProps) {
-  const tabs: Array<{ key: GestorTab; label: string; badge?: number }> = [
-    { key: 'coaches', label: 'Treinadores', badge: coachesCount },
-    { key: 'athletes', label: 'Atletas', badge: athletesCount },
-    { key: 'matches', label: 'Partidas', badge: matchesCount },
+  const tabs: Array<{ key: GestorTab; label: string }> = [
+    { key: 'coaches', label: 'Treinadores' },
+    { key: 'athletes', label: 'Atletas' },
+    { key: 'matches', label: 'Partidas' },
     { key: 'club', label: 'Clube' },
     { key: 'help', label: 'Ajuda' },
   ];
@@ -40,17 +34,6 @@ export function TabNav({
             }`}
           >
             {t.label}
-            {typeof t.badge === 'number' && t.badge >= 0 && (
-              <span
-                className={`text-xs px-1.5 py-0.5 rounded-full font-bold transition-colors ${
-                  isActive
-                    ? 'bg-telemetry-blue/40 text-telemetry-blue-light border border-telemetry-blue-light/30'
-                    : 'bg-telemetry-border/10 text-telemetry-text-muted'
-                }`}
-              >
-                {t.badge}
-              </span>
-            )}
           </button>
         );
       })}

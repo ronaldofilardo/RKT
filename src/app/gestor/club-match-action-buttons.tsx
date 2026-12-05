@@ -9,6 +9,8 @@ export interface ClubMatchActionButtonsProps {
   hasDesignated: boolean;
   isCreator: boolean;
   isManager: boolean;
+  canAnnotate?: boolean;
+  isAnnotateInProgress?: boolean;
   onOpenDeleteRequest?: () => void;
   onAssign?: (match: ClubMatchItem) => void;
   onAnnotate?: (match: ClubMatchItem) => void;
@@ -18,9 +20,12 @@ export interface ClubMatchActionButtonsProps {
 
 /** Botões de ação da célula: designar, anotar, editar e excluir a partida. */
 export function ClubMatchActionButtons({
-  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, onOpenDeleteRequest, onAssign, onAnnotate, onDelete, onEditInfo,
+  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, canAnnotate, isAnnotateInProgress,
+  onOpenDeleteRequest, onAssign, onAnnotate, onDelete, onEditInfo,
 }: ClubMatchActionButtonsProps) {
   const isUnfinished = m.state !== 'FINISHED' && m.state !== 'CANCELLED';
+  const allowAnnotate = canAnnotate ?? isUnfinished;
+  const continuing = isAnnotateInProgress ?? (m.state === 'IN_PROGRESS');
   if (isReadOnly) {
     return isUnfinished ? (
       <span
@@ -42,12 +47,12 @@ export function ClubMatchActionButtons({
           {hasDesignated ? 'Alterar' : 'Indicar'}
         </button>
       )}
-      {onAnnotate && (isManager || isCreator) && m.state !== 'FINISHED' && m.state !== 'CANCELLED' && (
+      {onAnnotate && (isManager || isCreator) && allowAnnotate && (
         <button
-          type="button" onClick={() => onAnnotate(m)} title={m.state === 'IN_PROGRESS' ? 'Continuar anotação' : 'Anotar partida'}
+          type="button" onClick={() => onAnnotate(m)} title={continuing ? 'Continuar anotação' : 'Anotar partida'}
           className="inline-flex items-center px-2 py-1 bg-telemetry-volt/20 border border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/30 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
         >
-          {m.state === 'IN_PROGRESS' ? 'Continuar' : 'Anotar'}
+          {continuing ? 'Continuar' : 'Anotar'}
         </button>
       )}
       {onEditInfo && (

@@ -53,8 +53,6 @@ export function AthletesSection({
       <AthletesSubTabNav
         subTab={activeSubTab}
         onSubTabChange={setSubTab}
-        clubCount={athletes.length}
-        generalCount={affiliates.length}
         requestsCount={requests.length}
       />
       {activeSubTab === 'meus-atletas' && (

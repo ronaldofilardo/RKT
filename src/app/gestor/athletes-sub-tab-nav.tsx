@@ -5,8 +5,6 @@ import type { AthletesSubTab } from './types';
 interface AthletesSubTabNavProps {
   subTab: AthletesSubTab;
   onSubTabChange: (tab: AthletesSubTab) => void;
-  clubCount: number;
-  generalCount: number;
   requestsCount?: number;
 }
 
@@ -14,16 +12,14 @@ interface AthletesSubTabNavProps {
 export function AthletesSubTabNav({
   subTab,
   onSubTabChange,
-  clubCount,
-  generalCount,
   requestsCount = 0,
 }: AthletesSubTabNavProps) {
-  const tabs: Array<{ key: AthletesSubTab; label: string; count: number }> = [
-    { key: 'meus-atletas', label: 'Meus atletas', count: clubCount },
-    { key: 'geral', label: 'Geral', count: generalCount },
+  const tabs: Array<{ key: AthletesSubTab; label: string }> = [
+    { key: 'meus-atletas', label: 'Meus atletas' },
+    { key: 'geral', label: 'Geral' },
   ];
   if (requestsCount > 0) {
-    tabs.push({ key: 'solicitacoes', label: 'Solicitações', count: requestsCount });
+    tabs.push({ key: 'solicitacoes', label: 'Solicitações' });
   }
 
   return (
@@ -42,9 +38,6 @@ export function AthletesSubTabNav({
             }`}
           >
             {t.label}
-            <span className="text-xs px-1.5 py-0.5 rounded-full bg-telemetry-border/10 text-telemetry-text-muted font-bold">
-              {t.count}
-            </span>
           </button>
         );
       })}

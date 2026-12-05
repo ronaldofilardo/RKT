@@ -3,15 +3,11 @@ import type { MatchSubTab } from './club-matches-table';
 interface SubTabsProps {
   subTab: MatchSubTab;
   onSubTabChange: (tab: MatchSubTab) => void;
-  matchesCount: number;
-  externalCount: number;
 }
 
 export function ClubMatchesSubTabs({
   subTab,
   onSubTabChange,
-  matchesCount,
-  externalCount,
 }: SubTabsProps) {
   return (
     <div className="flex items-center justify-between flex-wrap gap-3">
@@ -34,15 +30,6 @@ export function ClubMatchesSubTabs({
           }`}
         >
           <span>Meu clube</span>
-          <span
-            className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold transition-colors ${
-              subTab === 'my_club'
-                ? 'bg-telemetry-blue/30 text-telemetry-blue-light'
-                : 'bg-white/5 text-telemetry-text-muted'
-            }`}
-          >
-            {matchesCount}
-          </span>
         </button>
         <button
           type="button"
@@ -58,15 +45,6 @@ export function ClubMatchesSubTabs({
           }`}
         >
           <span>Outros</span>
-          <span
-            className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold transition-colors ${
-              externalCount > 0
-                ? 'bg-telemetry-volt/20 text-telemetry-volt border border-telemetry-volt/30'
-                : 'bg-white/5 text-telemetry-text-muted'
-            }`}
-          >
-            {externalCount}
-          </span>
         </button>
       </div>
     </div>
