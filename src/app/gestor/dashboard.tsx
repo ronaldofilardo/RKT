@@ -31,9 +31,9 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
   const toAreaPath = useAreaPath();
   const { toast } = useToast();
   const {
-    coaches, athletes, matches, externalMatches, affiliates, requests, loading,
-    fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchAffiliatesData, fetchRequestsData,
-    removeMatchOptimistic,
+    coaches, athletes, matches, externalMatches, affiliates, requests, loading, loadingTabs,
+    matchesHasMore, loadingMoreMatches, loadMoreMatches, affiliatesHasMore, loadingMoreAffiliates, loadMoreAffiliates,
+    fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchAffiliatesData, fetchRequestsData, removeMatchOptimistic,
   } = useGestorDashboardData(tab);
 
   const [coachSelected, setCoachSelected] = useState<string[]>([]);
@@ -66,14 +66,14 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
         <TabNav tab={tab === 'solicitacoes' ? 'athletes' : tab} onTabChange={setTab} coachesCount={coaches.length} athletesCount={athletes.length} matchesCount={countDistinctClubMatches(matches) + externalMatches.length} />
         <div className="space-y-6">
           {tab === 'coaches' && <CoachesTable coaches={coaches} isReadOnly={isReadOnly} selectedIds={coachSelected} onSelectChange={(id, chk) => setCoachSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setCoachSelected(chk ? coaches.map((c) => c.user.id) : [])} onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onRefresh={() => fetchCoachesData(true)} />}
-          {(tab === 'athletes' || tab === 'solicitacoes') && <AthletesSection athletes={athletes} affiliates={affiliates} requests={requests} isReadOnly={isReadOnly} selectedIds={athleteSelected} onSelectChange={(id, chk) => setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setAthleteSelected(chk ? athletes.map((a) => a.player.id) : [])} onCreateAthlete={() => setNewAthleteOpen(true)} onRefresh={async () => { await fetchAthletesData(true); }} onLoadAffiliates={fetchAffiliatesData} onRefreshRequests={() => { fetchRequestsData(true); fetchAthletesData(true); }} />}
+          {(tab === 'athletes' || tab === 'solicitacoes') && <AthletesSection athletes={athletes} affiliates={affiliates} affiliatesLoading={loadingTabs.affiliates} affiliatesHasMore={affiliatesHasMore} loadingMoreAffiliates={loadingMoreAffiliates} onLoadMoreAffiliates={loadMoreAffiliates} requests={requests} isReadOnly={isReadOnly} selectedIds={athleteSelected} onSelectChange={(id, chk) => setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setAthleteSelected(chk ? athletes.map((a) => a.player.id) : [])} onCreateAthlete={() => setNewAthleteOpen(true)} onRefresh={async () => { await fetchAthletesData(true); }} onLoadAffiliates={fetchAffiliatesData} onRefreshRequests={() => { fetchRequestsData(true); fetchAthletesData(true); }} />}
           {tab === 'matches' && (
             <ClubMatchesTable
-              matches={matches} externalMatches={externalMatches} currentUserId={me.user.id} currentUserRole="GESTOR"
-              isReadOnly={isReadOnly}
+              matches={matches} externalMatches={externalMatches} loading={loadingTabs.matches}
+              hasMore={matchesHasMore} loadingMore={loadingMoreMatches} onLoadMore={loadMoreMatches}
+              currentUserId={me.user.id} currentUserRole="GESTOR" isReadOnly={isReadOnly}
               onCreateMatch={() => router.push(toAreaPath('/match/new?from=gestor') as any)} onAssignCoach={setMatchToAssign}
-              onDeleteMatch={setMatchToDelete}
-              onRequestDeleteMatch={() => {}}
+              onDeleteMatch={setMatchToDelete} onRequestDeleteMatch={() => {}}
               onAnnotateMatch={(m) => requestAnnotateMatch(m, (path) => router.push(toAreaPath(path) as any), (message) => toast({ type: 'error', message }), me.user.id)}
               onEditMatchInfo={setMatchToEdit}
             />

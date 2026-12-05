@@ -8,6 +8,7 @@ import { filterByAnnotator, listAnnotators } from './club-matches-filter.logic';
 import { useFloatingSpectatorOptional } from '@/contexts/FloatingSpectatorContext';
 import { ClubMatchesSubTabs } from './club-matches-sub-tabs';
 import { ClubMatchesMyClubPanel } from './club-matches-my-club-panel';
+import { LoadMoreButton } from './load-more-button';
 
 export type MatchSubTab = 'my_club' | 'others';
 
@@ -15,6 +16,9 @@ interface ClubMatchesTableProps {
   matches: ClubMatchItem[];
   externalMatches?: ClubMatchItem[];
   loading?: boolean;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
   isReadOnly?: boolean;
   currentUserId?: string;
   currentUserRole?: string;
@@ -29,8 +33,9 @@ interface ClubMatchesTableProps {
 const HEAD_CELLS = ['Data', 'Confronto', 'Anotadores / Status', 'Ações'];
 
 export function ClubMatchesTable({
-  matches, externalMatches = [], loading, isReadOnly = false, currentUserId, currentUserRole, onCreateMatch,
-  onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
+  matches, externalMatches = [], loading, hasMore, loadingMore, onLoadMore, isReadOnly = false,
+  currentUserId, currentUserRole, onCreateMatch, onAssignCoach, onDeleteMatch,
+  onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: ClubMatchesTableProps) {
   const floating = useFloatingSpectatorOptional();
   const [subTab, setSubTab] = useState<MatchSubTab>('my_club');
@@ -56,15 +61,16 @@ export function ClubMatchesTable({
       <ClubMatchesSubTabs subTab={subTab} onSubTabChange={setSubTab} matchesCount={distinctMatchesCount} externalCount={externalMatches.length} />
 
       {subTab === 'my_club' ? (
-        <ClubMatchesMyClubPanel
-          groups={groups} annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} onlyMine={onlyMine}
-          isReadOnly={isReadOnly}
-          headCells={HEAD_CELLS} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
-          onAnnotatorChange={setAnnotator} onOnlyDesignatedChange={setOnlyDesignated} onOnlyMineChange={setOnlyMine}
-          onCreateMatch={onCreateMatch} onAssignCoach={onAssignCoach} onDeleteMatch={onDeleteMatch}
-          onRequestDeleteMatch={onRequestDeleteMatch}
-          onAnnotateMatch={onAnnotateMatch} onEditMatchInfo={onEditMatchInfo}
-        />
+        <div className="space-y-4">
+          <ClubMatchesMyClubPanel
+            groups={groups} annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} onlyMine={onlyMine}
+            isReadOnly={isReadOnly} headCells={HEAD_CELLS} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
+            onAnnotatorChange={setAnnotator} onOnlyDesignatedChange={setOnlyDesignated} onOnlyMineChange={setOnlyMine}
+            onCreateMatch={onCreateMatch} onAssignCoach={onAssignCoach} onDeleteMatch={onDeleteMatch}
+            onRequestDeleteMatch={onRequestDeleteMatch} onAnnotateMatch={onAnnotateMatch} onEditMatchInfo={onEditMatchInfo}
+          />
+          <LoadMoreButton hasMore={hasMore} loading={loadingMore} label="Carregar mais partidas" onClick={onLoadMore} />
+        </div>
       ) : (
         <div id="subtab-panel-others" role="tabpanel" aria-labelledby="subtab-others" className="space-y-6">
           {externalMatches.length === 0 ? (

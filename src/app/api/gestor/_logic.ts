@@ -7,7 +7,7 @@ export async function getGestorCtIds(request: Request | any): Promise<string[]> 
   const user = await getAccessUserFromRequest(req);
   if (!user) return [];
 
-  const actor = await getActor(user.id);
+  const actor = await getActor(user.id, user.contextId, undefined, user.activeArea);
   if (!actor || !actor.isActive) return [];
 
   return actor.memberships

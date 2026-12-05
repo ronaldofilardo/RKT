@@ -5,6 +5,7 @@ import { loadGestorExternalScheduledMatches } from '../gestor-external-matches.l
 describe('loadGestorExternalScheduledMatches', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(prisma.coachAthleteLink, 'findMany').mockResolvedValue([]);
   });
 
   it('retorna vazio se o clube não tiver atletas vinculados', async () => {

@@ -32,10 +32,8 @@ export async function persistStateWithRetry(
         },
         body: JSON.stringify({
           state: state.isFinished ? "FINISHED" : "IN_PROGRESS",
-          // Persiste snapshot `{ state, history }` quando history estiver
-          // disponível, preservando anotações detalhadas para o relatório.
-          // Caso contrário, mantém o legado (somente `state`).
-          scoreState: options.history ? { state, history: options.history } : state,
+          // Persiste apenas `{ state, history: [] }`; histórico vem de PointLog + MatchScoreEdit.
+          scoreState: { state, history: [] },
           version: currentMatch.version,
           allowScoreEdit,
           isManualScoreEdit: options.isManualScoreEdit,

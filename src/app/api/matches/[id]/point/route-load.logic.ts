@@ -22,7 +22,13 @@ export type LoadedPointMatch = NonNullable<Awaited<ReturnType<typeof findMatchWi
 async function findMatchWithPlayers(tx: Prisma.TransactionClient, id: string) {
   return tx.match.findFirst({
     where: { id },
-    include: { player1: true, player2: true, player1Partner: true, player2Partner: true },
+    select: {
+      id: true, format: true, state: true, matchType: true,
+      player1Id: true, player2Id: true, player1PartnerId: true, player2PartnerId: true,
+      initialServerId: true, scoreState: true, doublesSetup: true, version: true,
+      startedAt: true, createdAt: true, createdByUserId: true,
+      openForAnnotation: true, isTemplate: true, ctId: true,
+    },
   });
 }
 
@@ -48,7 +54,7 @@ export async function loadMatchForPoint(
   await validateMatchAnnotatorPermission(match, id, userId, userRole, tx, actorPlayerId);
 
   if (match.ctId) {
-    const accessLevel = await resolveCtAccessLevel(match.ctId);
+    const accessLevel = await resolveCtAccessLevel(match.ctId, tx);
     if (accessLevel === 'READ_ONLY') {
       throw new TransactionError(
         'Clube em modo consulta. Assine para continuar anotando.',

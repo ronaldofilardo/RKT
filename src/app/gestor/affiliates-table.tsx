@@ -6,6 +6,7 @@ import type { AffiliateAthleteItem } from './affiliates.types';
 import { AffiliatesRow } from './affiliates-row';
 import { AffiliatesMobileCard } from './affiliates-mobile-card';
 import { AffiliatesFilterBar } from './affiliates-filter-bar';
+import { LoadMoreButton } from './load-more-button';
 import {
   INITIAL_AFFILIATES_FILTERS,
   extractUniqueClubs,
@@ -18,9 +19,12 @@ import {
 interface AffiliatesTableProps {
   athletes: AffiliateAthleteItem[];
   loading?: boolean;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 }
 
-export function AffiliatesTable({ athletes, loading }: AffiliatesTableProps) {
+export function AffiliatesTable({ athletes, loading, hasMore, loadingMore, onLoadMore }: AffiliatesTableProps) {
   const isMobile = useIsMobile();
   const [filters, setFilters] = useState<AffiliatesFilterState>(INITIAL_AFFILIATES_FILTERS);
 
@@ -82,6 +86,7 @@ export function AffiliatesTable({ athletes, loading }: AffiliatesTableProps) {
           </table>
         </div>
       )}
+      <LoadMoreButton hasMore={hasMore} loading={loadingMore} label="Carregar mais atletas" onClick={onLoadMore} />
     </div>
   );
 }

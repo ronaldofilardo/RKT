@@ -1,20 +1,24 @@
+import type { Prisma } from '@prisma/client';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
+import { getCachedCtAccess, invalidateCtAccessCache, setCachedCtAccess } from './ct-billing-cache.logic';
+
+export { invalidateCtAccessCache };
+export { resolveActiveCtId, hasPersonalActiveSubscription } from './ct-billing-helpers.logic';
 
 export type CtAccessLevel = 'FULL' | 'EXEMPT' | 'READ_ONLY' | 'NOT_FOUND';
+type CtLookupDb = Pick<Prisma.TransactionClient, 'trainingCenter'>;
 
-/**
- * Resolve o nível de acesso operacional do CT/clube.
- * READ_ONLY indica período de degustação encerrado sem assinatura ativa.
- */
-export async function resolveCtAccessLevel(ctId: string): Promise<CtAccessLevel> {
-  if (typeof prisma.trainingCenter?.findUnique !== 'function') {
-    return 'FULL';
-  }
+/** Resolve o nível de acesso operacional do CT/clube (cache TTL 60s). */
+export async function resolveCtAccessLevel(ctId: string, db: CtLookupDb = prisma): Promise<CtAccessLevel> {
+  if (typeof db.trainingCenter?.findUnique !== 'function') return 'FULL';
 
-  const ct = await prisma.trainingCenter.findUnique({
+  const cached = getCachedCtAccess(ctId);
+  if (cached) return cached;
+
+  const ct = await db.trainingCenter.findUnique({
     where: { id: ctId },
     select: {
       billingExempt: true,
@@ -29,7 +33,10 @@ export async function resolveCtAccessLevel(ctId: string): Promise<CtAccessLevel>
     },
   });
 
-  if (!ct) return 'NOT_FOUND';
+  if (!ct) {
+    setCachedCtAccess(ctId, 'NOT_FOUND');
+    return 'NOT_FOUND';
+  }
 
   const latestSub = ct.subscriptions[0];
   const billing = calculateBillingState({
@@ -43,20 +50,20 @@ export async function resolveCtAccessLevel(ctId: string): Promise<CtAccessLevel>
     accountCreatedAt: ct.createdAt,
   });
 
-  if (billing.status === 'EXEMPT') return 'EXEMPT';
-  if (billing.status === 'EXPIRED' || billing.status === 'PAST_DUE' || billing.status === 'INACTIVE') {
-    return 'READ_ONLY';
-  }
-  return 'FULL';
+  const level: CtAccessLevel = billing.status === 'EXEMPT'
+    ? 'EXEMPT'
+    : (billing.status === 'EXPIRED' || billing.status === 'PAST_DUE' || billing.status === 'INACTIVE')
+      ? 'READ_ONLY'
+      : 'FULL';
+
+  setCachedCtAccess(ctId, level);
+  return level;
 }
 
 export function denyReadOnly(
   message = 'Clube em modo consulta. Assine para liberar esta ação.',
 ): NextResponse {
-  return NextResponse.json(
-    { error: 'READ_ONLY_MODE', message },
-    { status: 403 },
-  );
+  return NextResponse.json({ error: 'READ_ONLY_MODE', message }, { status: 403 });
 }
 
 /** Retorna NextResponse 403 se o CT estiver em modo consulta, ou null se liberado. */
@@ -66,10 +73,7 @@ export async function assertCtWritable(
 ): Promise<NextResponse | null> {
   if (!ctId) return null;
   const level = await resolveCtAccessLevel(ctId);
-  if (level === 'READ_ONLY') {
-    return denyReadOnly(message);
-  }
-  return null;
+  return level === 'READ_ONLY' ? denyReadOnly(message) : null;
 }
 
 /** Verifica se algum CT vinculado como TREINADOR possui acesso operacional ativo. */
@@ -85,32 +89,4 @@ export async function hasActiveLinkedCtAccess(
 
   const levels = await Promise.all(coachCtIds.map((id) => resolveCtAccessLevel(id)));
   return levels.some((level) => level === 'FULL' || level === 'EXEMPT');
-}
-
-/** Resolve o ctId ativo apenas quando o contexto não é PARTICULAR nem ATLETA. */
-export function resolveActiveCtId(
-  activeContextId: string | null | undefined,
-  activeArea: string | null | undefined,
-  memberships: Array<{ kind: string; ctId: string | null; status: string }>,
-): string | null {
-  if (activeContextId === 'PARTICULAR' || activeArea === 'TREINADOR_AVULSO' || activeArea === 'ATLETA') {
-    return null;
-  }
-  if (activeContextId) {
-    return activeContextId.startsWith('ct_') ? activeContextId.slice(3) : activeContextId;
-  }
-  if (activeArea === 'GESTOR') {
-    return memberships.find((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE' && m.ctId)?.ctId ?? null;
-  }
-  return null;
-}
-
-/** Verifica se o usuário possui assinatura particular ativa (ctId nulo). */
-export async function hasPersonalActiveSubscription(userId: string): Promise<boolean> {
-  if (typeof prisma.subscription?.findFirst !== 'function') return false;
-  const sub = await prisma.subscription.findFirst({
-    where: { userId, ctId: null, status: 'ACTIVE' },
-    select: { id: true },
-  });
-  return Boolean(sub);
 }

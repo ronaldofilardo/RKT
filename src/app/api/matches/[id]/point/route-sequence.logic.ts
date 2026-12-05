@@ -7,13 +7,6 @@ export async function resolveNextSequence(
   matchId: string,
   receivedSequenceNumber: number | undefined,
 ): Promise<number> {
-  if (typeof tx.pointLog.updateMany === 'function') {
-    await tx.pointLog.updateMany({
-      where: { matchId, voidedAt: { not: null }, sequenceNumber: { not: null } },
-      data: { sequenceNumber: null },
-    });
-  }
-
   // P2-12 FIX: Usar MAX(sequenceNumber) + 1 em vez de count + 1
   // para evitar conflito de unique constraint após anulação de pontos.
   const maxRow = await tx.pointLog.aggregate({

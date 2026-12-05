@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import type { AsaasWebhookPayload } from './webhook-dedup.logic';
 
 export async function processWebhookSubscriptionEvent(
@@ -16,10 +17,12 @@ export async function processWebhookSubscriptionEvent(
       where: { id: subscription.id },
       data: { status: 'CANCELED' },
     });
+    if (subscription.ctId) invalidateCtAccessCache(subscription.ctId);
   } else if (event === 'SUBSCRIPTION_UPDATED' && subscriptionData.status === 'ACTIVE') {
     await prisma.subscription.update({
       where: { id: subscription.id },
       data: { status: 'ACTIVE', pastDueSince: null },
     });
+    if (subscription.ctId) invalidateCtAccessCache(subscription.ctId);
   }
 }

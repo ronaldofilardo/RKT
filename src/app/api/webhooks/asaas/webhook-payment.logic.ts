@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import type { AsaasWebhookPayload } from './webhook-dedup.logic';
 
 export async function processWebhookPaymentEvent(
@@ -23,6 +24,7 @@ export async function processWebhookPaymentEvent(
         inactivatedAt: null,
       },
     });
+    if (subscription.ctId) invalidateCtAccessCache(subscription.ctId);
   }
 
   if (subscription && isOverdue) {
@@ -33,6 +35,7 @@ export async function processWebhookPaymentEvent(
         pastDueSince: subscription.pastDueSince ?? new Date(),
       },
     });
+    if (subscription.ctId) invalidateCtAccessCache(subscription.ctId);
   }
 
   // Atualiza ou cria a fatura local

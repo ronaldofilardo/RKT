@@ -1,3 +1,7 @@
+const PLAYER_SELECT = {
+  select: { id: true, name: true, club: true },
+} as const;
+
 export const GESTOR_MATCH_SELECT = {
   id: true, format: true, state: true, createdAt: true, startedAt: true, finishedAt: true,
   scheduledAt: true, scoreState: true, createdByUserId: true, assignedCoachId: true,
@@ -13,46 +17,10 @@ export const GESTOR_MATCH_SELECT = {
   },
   isPublicTemplate: true, isTemplate: true, eventScope: true,
   isOfficialClubAnnotation: true, sourceMatchId: true, tournamentName: true,
-  player1: {
-    select: {
-      id: true, name: true, club: true,
-      coachAthleteLinks: {
-        where: { status: 'ACTIVE' },
-        select: { coach: { select: { name: true } } },
-        take: 1,
-      },
-    },
-  },
-  player2: {
-    select: {
-      id: true, name: true, club: true,
-      coachAthleteLinks: {
-        where: { status: 'ACTIVE' },
-        select: { coach: { select: { name: true } } },
-        take: 1,
-      },
-    },
-  },
-  player1Partner: {
-    select: {
-      id: true, name: true, club: true,
-      coachAthleteLinks: {
-        where: { status: 'ACTIVE' },
-        select: { coach: { select: { name: true } } },
-        take: 1,
-      },
-    },
-  },
-  player2Partner: {
-    select: {
-      id: true, name: true, club: true,
-      coachAthleteLinks: {
-        where: { status: 'ACTIVE' },
-        select: { coach: { select: { name: true } } },
-        take: 1,
-      },
-    },
-  },
+  player1: PLAYER_SELECT,
+  player2: PLAYER_SELECT,
+  player1Partner: PLAYER_SELECT,
+  player2Partner: PLAYER_SELECT,
   createdByUser: {
     select: {
       id: true, name: true, email: true, role: true,

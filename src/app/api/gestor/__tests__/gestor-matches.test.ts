@@ -69,8 +69,9 @@ describe('GET /api/gestor/matches', () => {
           deletedAt: null,
           OR: expect.arrayContaining([
             { ctId: 'ct-123' },
-            { createdByUserId: { in: expect.arrayContaining(['u-coach-1', 'u-athlete-1']) } },
+            { createdByUserId: { in: ['u-coach-1'] } },
             { sourceMatch: { ctId: 'ct-123', eventScope: 'PRIVATE_CLUB' } },
+            { createdByUserId: 'u-athlete-1', createdAt: { gte: expect.any(Date) } },
           ]),
         }),
       }),

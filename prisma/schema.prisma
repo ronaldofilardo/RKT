@@ -227,6 +227,11 @@ model Match {
   @@index([createdByUserId, sourceMatchId])
   @@index([ctId, deletedAt])
   @@index([createdByUserId, deletedAt, state])
+  @@index([ctId, deletedAt, createdAt(sort: Desc)])
+  @@index([player1Id, createdAt(sort: Desc)])
+  @@index([player2Id, createdAt(sort: Desc)])
+  @@index([player1PartnerId])
+  @@index([player2PartnerId])
 }
 
 model PointLog {

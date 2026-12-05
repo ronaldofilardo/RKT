@@ -11,6 +11,10 @@ import { SolicitacoesTable } from './solicitacoes-table';
 interface AthletesSectionProps {
   athletes: AthleteItem[];
   affiliates: AffiliateAthleteItem[];
+  affiliatesLoading?: boolean;
+  affiliatesHasMore?: boolean;
+  loadingMoreAffiliates?: boolean;
+  onLoadMoreAffiliates?: () => void;
   requests?: PendingRequestItem[];
   selectedIds: string[];
   isReadOnly?: boolean;
@@ -24,7 +28,8 @@ interface AthletesSectionProps {
 
 /** Aba Atletas do Gestor com sub-abas 'Meus atletas', 'Geral' e 'Solicitações'. */
 export function AthletesSection({
-  athletes, affiliates, requests = [], selectedIds, isReadOnly = false,
+  athletes, affiliates, affiliatesLoading, affiliatesHasMore, loadingMoreAffiliates, onLoadMoreAffiliates,
+  requests = [], selectedIds, isReadOnly = false,
   onSelectChange, onSelectAll, onCreateAthlete, onRefresh, onRefreshRequests, onLoadAffiliates,
 }: AthletesSectionProps) {
   const [subTab, setSubTab] = useState<AthletesSubTab>(() => {
@@ -59,7 +64,15 @@ export function AthletesSection({
           onCreateAthlete={onCreateAthlete} onRefresh={onRefresh}
         />
       )}
-      {activeSubTab === 'geral' && <AffiliatesTable athletes={affiliates} />}
+      {activeSubTab === 'geral' && (
+        <AffiliatesTable
+          athletes={affiliates}
+          loading={affiliatesLoading}
+          hasMore={affiliatesHasMore}
+          loadingMore={loadingMoreAffiliates}
+          onLoadMore={onLoadMoreAffiliates}
+        />
+      )}
       {activeSubTab === 'solicitacoes' && (
         <SolicitacoesTable requests={requests} onRefresh={onRefreshRequests ?? onRefresh ?? (() => {})} />
       )}

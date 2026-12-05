@@ -2,6 +2,7 @@ import {
   resolveCtAccessLevel,
   assertCtWritable,
   hasActiveLinkedCtAccess,
+  invalidateCtAccessCache,
 } from '../ct-billing-guard';
 import { prisma } from '@/lib/prisma';
 
@@ -20,6 +21,7 @@ const RECENT_DATE = new Date();
 describe('ct-billing-guard', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    invalidateCtAccessCache();
   });
 
   it('retorna NOT_FOUND quando o CT não existe', async () => {
@@ -42,7 +44,7 @@ describe('ct-billing-guard', () => {
     mockFindUnique.mockResolvedValueOnce({
       billingExempt: false,
       createdAt: OLD_DATE,
-      subscriptions: [{ id: 'sub-1' }],
+      subscriptions: [{ id: 'sub-1', status: 'ACTIVE', pastDueSince: null }],
     });
     const level = await resolveCtAccessLevel('ct-ativo');
     expect(level).toBe('FULL');

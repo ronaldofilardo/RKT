@@ -1,15 +1,8 @@
-const COACH_LINK_SELECT = {
-  where: { status: 'ACTIVE' as const },
-  select: { coach: { select: { name: true } } },
-  take: 1,
-};
-
 const PLAYER_SELECT = {
   select: {
     id: true,
     name: true,
     club: true,
-    coachAthleteLinks: COACH_LINK_SELECT,
   },
 };
 
