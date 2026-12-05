@@ -326,6 +326,7 @@ export const MatchStateInputSchema = z
      * pointLog e match.scoreState caso haja falha ou conflito de versão).
      */
     voidPointLogId: flexibleIdValidator.optional(),
+    voidReason: z.string().trim().max(200).optional(),
     voidLastPoint: z.boolean().optional(),
     isUndo: z.boolean().optional(),
   })

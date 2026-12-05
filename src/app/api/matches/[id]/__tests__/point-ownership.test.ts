@@ -80,13 +80,17 @@ describe('DELETE/PATCH /api/matches/[id]/point/[pointId] (isolamento por dono)',
     mockPointFindFirst.mockResolvedValue({ id: 'pt-1', matchId: 'm-a' });
     mockPointUpdate.mockResolvedValue({ id: 'pt-1', voidedAt: new Date() });
 
-    const delReq = new NextRequest('http://localhost/api/matches/m-a/point/pt-1', {
+    const delReq = new NextRequest('http://localhost/api/matches/m-a/point/pt-1?reason=toque+errado', {
       method: 'DELETE',
       headers: { 'x-test-user': 'user-a' },
     });
     const delRes = await DELETE(delReq, { params: Promise.resolve({ id: 'm-a', pointId: 'pt-1' }) });
     expect(delRes.status).toBe(200);
-    expect(mockPointUpdate).toHaveBeenCalled();
+    expect(mockPointUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ voidedByUserId: 'user-a', voidReason: 'toque errado' }),
+      }),
+    );
   });
 });
 

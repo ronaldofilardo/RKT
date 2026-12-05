@@ -19,7 +19,7 @@ export async function DELETE(
     return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Parâmetros inválidos', details: parsedParams.error.flatten() }, { status: 400 });
   }
   const { id } = parsedParams.data;
-  return withPointOwnerAccess(request, id, () => deletePointLog({ params }));
+  return withPointOwnerAccess(request, id, ({ userId }) => deletePointLog({ params }, request, userId));
 }
 
 export async function PATCH(

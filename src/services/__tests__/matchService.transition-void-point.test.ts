@@ -18,14 +18,14 @@ describe('matchService.transitionMatchState - voidPointLogId atomic undo', () =>
 
     const result = await transitionMatchState(
       'm1', 'IN_PROGRESS', undefined, undoneState,
-      { allowScoreEdit: true, expectedVersion: 5, voidPointLogId: 'point-123' },
+      { allowScoreEdit: true, expectedVersion: 5, voidPointLogId: 'point-123', voidedByUserId: 'u-1', voidReason: 'CORRECAO' },
     );
 
     expect(result).toEqual({ id: 'm1', version: 6 });
     expect(mockPrisma.pointLog.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'point-123', matchId: 'm1', voidedAt: null },
-        data: expect.objectContaining({ voidedAt: expect.any(Date) }),
+        data: expect.objectContaining({ voidedAt: expect.any(Date), voidedByUserId: 'u-1', voidReason: 'CORRECAO' }),
       }),
     );
   });
@@ -56,7 +56,7 @@ describe('matchService.transitionMatchState - voidPointLogId atomic undo', () =>
 
     const result = await transitionMatchState(
       'm1', 'IN_PROGRESS', undefined, null,
-      { allowScoreEdit: true, expectedVersion: 5, isUndo: true },
+      { allowScoreEdit: true, expectedVersion: 5, isUndo: true, voidedByUserId: 'u-undo' },
     );
 
     expect(result).toEqual({ id: 'm1', version: 6 });
@@ -69,7 +69,7 @@ describe('matchService.transitionMatchState - voidPointLogId atomic undo', () =>
     expect(mockPrisma.pointLog.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'point-last-999' },
-        data: expect.objectContaining({ sequenceNumber: null }),
+        data: expect.objectContaining({ sequenceNumber: null, voidedByUserId: 'u-undo', voidReason: 'UNDO' }),
       }),
     );
   });

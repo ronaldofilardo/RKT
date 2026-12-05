@@ -24,6 +24,8 @@ export async function transitionMatchState(
     editedByUserId?: string;
     note?: string;
     voidPointLogId?: string;
+    voidedByUserId?: string;
+    voidReason?: string;
     voidLastPoint?: boolean;
     isUndo?: boolean;
   },
@@ -36,16 +38,11 @@ export async function transitionMatchState(
 
   const validation = validateTransitionState(
     {
-      format: match.format as MatchFormat,
-      matchType: match.matchType,
-      player1Id: match.player1Id,
-      player2Id: match.player2Id,
-      player1PartnerId: match.player1PartnerId,
-      player2PartnerId: match.player2PartnerId,
-      initialServerId: match.initialServerId,
-      scoreState: match.scoreState,
-      state: match.state,
-      doublesSetup: match.doublesSetup,
+      format: match.format as MatchFormat, matchType: match.matchType,
+      player1Id: match.player1Id, player2Id: match.player2Id,
+      player1PartnerId: match.player1PartnerId, player2PartnerId: match.player2PartnerId,
+      initialServerId: match.initialServerId, scoreState: match.scoreState,
+      state: match.state, doublesSetup: match.doublesSetup,
     },
     newState,
     scoreState,

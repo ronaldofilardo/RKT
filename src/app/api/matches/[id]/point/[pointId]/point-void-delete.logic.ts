@@ -1,10 +1,29 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { emitMatchEvent } from '@/lib/match-events';
 
+const VoidReasonSchema = z.string().trim().min(1).max(200);
+
+async function resolveVoidReason(request?: NextRequest): Promise<string | null> {
+  if (!request) return null;
+  const queryReason = request.nextUrl?.searchParams?.get('reason');
+  const parsedQuery = VoidReasonSchema.safeParse(queryReason);
+  if (parsedQuery.success) return parsedQuery.data;
+
+  const body = await request.json().catch(() => null);
+  if (body && typeof body === 'object' && 'reason' in body) {
+    const parsedBody = VoidReasonSchema.safeParse((body as { reason?: unknown }).reason);
+    if (parsedBody.success) return parsedBody.data;
+  }
+  return null;
+}
+
 export async function deletePointLog(
-  { params }: { params: Promise<{ id: string; pointId: string }> }
+  { params }: { params: Promise<{ id: string; pointId: string }> },
+  request?: NextRequest,
+  actorUserId?: string | null,
 ) {
   try {
     const { id, pointId } = await params;
@@ -18,9 +37,15 @@ export async function deletePointLog(
       return NextResponse.json({ error: 'POINT_NOT_FOUND' }, { status: 404 });
     }
 
+    const voidReason = await resolveVoidReason(request);
     const updated = await prisma.pointLog.update({
       where: { id: pointId },
-      data: { voidedAt: new Date(), sequenceNumber: null },
+      data: {
+        voidedAt: new Date(),
+        sequenceNumber: null,
+        voidedByUserId: actorUserId ?? null,
+        voidReason,
+      },
       select: { id: true, voidedAt: true },
     });
 

@@ -40,6 +40,7 @@ export async function deleteCommentResponse(
       where: { id: commentId },
       data: {
         deletedAt: new Date(),
+        deletedByUserId: user.id,
         audioNote: null,
         audioNoteMime: null,
         audioNoteDuration: null,
