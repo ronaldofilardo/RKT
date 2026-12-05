@@ -5,6 +5,7 @@ import { GET } from '../route';
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    $queryRaw: jest.fn(),
     membership: { findMany: jest.fn() },
     playerCT: { findMany: jest.fn() },
     match: { findMany: jest.fn() },
@@ -30,6 +31,7 @@ const mockPrisma = prisma as any;
 describe('GET /api/gestor/matches', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPrisma.$queryRaw.mockResolvedValue([{ id: 'match-sem-anotador', total: 11 }]);
   });
 
   it('lista partidas do clube criadas sem indicação de anotador', async () => {
@@ -72,6 +74,7 @@ describe('GET /api/gestor/matches', () => {
     expect(res.status).toBe(200);
     expect(json.items).toHaveLength(1);
     expect(json.items[0].id).toBe('match-sem-anotador');
+    expect(json.total).toBe(11);
     expect(json.items[0].assignedCoachId).toBeNull();
     expect(json.items[0].assignedCoach).toBeNull();
   });

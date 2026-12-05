@@ -3,8 +3,14 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-12-04
+**Última Atualização:** 2026-12-05
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+## 2.62 Contagem Total de Partidas no Painel do Gestor — 2026-12-05
+- **Problema:** o badge da aba `Partidas` contava apenas os itens da página carregada (30 registros brutos, agrupados por cartaz), fazendo um CT com mais partidas aparecer como `27 + 2`.
+- **Correção:** `GET /api/gestor/matches` retorna o total de grupos lógicos em todas as partidas visíveis ao CT, usando a mesma consulta de visibilidade da paginação. O dashboard usa esse total no badge e mantém o carregamento da lista paginado; os agendamentos externos continuam somados separadamente.
+- **Compatibilidade:** o agrupamento considera cartazes/templates pelo próprio ID e anotações derivadas por `sourceMatchId`, igual ao `groupClubMatches`.
+- **Validação:** testes focados de rota, IDs e agrupamento (13/13), `pnpm typecheck` e ESLint direcionado aprovados.
 
 ## 2.61 Separação Idade Esportiva × Maioridade Civil + Data de Nascimento Completa Obrigatória — 2026-12-04
 - **Contexto (9 divergências confirmadas em auditoria):** o mesmo número de "idade" era usado para duas coisas distintas — classificação em ranking (COSAT/CBT/ITF, **só o ano**) e maioridade civil para portões LGPD/ECA (**data completa**). Exemplo real: nascido em 20/12/2008 consultado em 04/12/2026 → `calculateAge` devolvia 17 e **bloqueava** o cadastro, enquanto a idade esportiva correta é 18.

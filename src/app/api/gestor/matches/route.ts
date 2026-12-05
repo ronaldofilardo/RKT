@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         items: data.items,
         externalItems: data.externalItems,
-        total: data.items.length,
+        total: data.total ?? data.items.length,
         hasMore: data.hasMore,
         nextOffset: data.nextOffset,
       }, { status: 200 });

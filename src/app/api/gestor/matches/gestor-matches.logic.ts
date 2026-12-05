@@ -20,11 +20,11 @@ async function fetchClubMatchRowsPage(
 ) {
   const ids = await findClubMatchIdsPage(ctId, staffUserIds, limit + 1, offset);
   if (ids !== null) {
-    const pageIds = ids.slice(0, limit);
+    const pageIds = ids.ids.slice(0, limit);
     const rows = pageIds.length > 0
       ? await prisma.match.findMany({ where: { id: { in: pageIds } }, select: GESTOR_MATCH_SELECT, orderBy: { createdAt: 'desc' } })
       : [];
-    return { rows, hasMore: ids.length > limit };
+    return { rows, hasMore: ids.ids.length > limit, total: ids.total };
   }
   const rows = await prisma.match.findMany({
     where: {
@@ -39,7 +39,7 @@ async function fetchClubMatchRowsPage(
     },
     select: GESTOR_MATCH_SELECT, orderBy: { createdAt: 'desc' }, skip: offset, take: limit + 1,
   });
-  return { rows: rows.slice(0, limit), hasMore: rows.length > limit };
+  return { rows: rows.slice(0, limit), hasMore: rows.length > limit, total: null };
 }
 
 export async function loadGestorMatchesData(ctId: string, options: LoadGestorMatchesOptions = {}) {
@@ -68,6 +68,7 @@ export async function loadGestorMatchesData(ctId: string, options: LoadGestorMat
   return {
     items: mapClubMatchRows(clubPage.rows, clubPlayerSet, coachMap),
     externalItems,
+    total: clubPage.total,
     hasMore: clubPage.hasMore,
     nextOffset: clubPage.hasMore ? safeOffset + safeLimit : null,
   };

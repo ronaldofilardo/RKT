@@ -20,6 +20,7 @@ export function mergeUniqueById<T extends { id: string }>(prev: T[], next: T[]):
 export async function fetchMatchesPage(offset: number, limit = 30): Promise<{
   items: ClubMatchItem[];
   externalItems: ClubMatchItem[];
+  total: number;
   hasMore: boolean;
   nextOffset: number | null;
 } | null> {
@@ -29,6 +30,7 @@ export async function fetchMatchesPage(offset: number, limit = 30): Promise<{
   return {
     items: d.items || [],
     externalItems: d.externalItems || [],
+    total: typeof d.total === 'number' ? d.total : (d.items || []).length,
     hasMore: Boolean(d.hasMore),
     nextOffset: typeof d.nextOffset === 'number' ? d.nextOffset : null,
   };

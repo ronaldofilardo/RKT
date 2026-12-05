@@ -14,6 +14,7 @@ interface PaginatedListsDeps {
 export function useGestorPaginatedLists({ loaded, inFlight, setTabLoading }: PaginatedListsDeps) {
   const [matches, setMatches] = useState<ClubMatchItem[]>([]);
   const [externalMatches, setExternalMatches] = useState<ClubMatchItem[]>([]);
+  const [matchesTotal, setMatchesTotal] = useState<number | null>(null);
   const [affiliates, setAffiliates] = useState<AffiliateAthleteItem[]>([]);
   const [matchesHasMore, setMatchesHasMore] = useState(false);
   const [loadingMoreMatches, setLoadingMoreMatches] = useState(false);
@@ -29,6 +30,7 @@ export function useGestorPaginatedLists({ loaded, inFlight, setTabLoading }: Pag
       const page = await fetchMatchesPage(0);
       if (page) {
         setMatches(page.items); setExternalMatches(page.externalItems);
+        setMatchesTotal(page.total);
         setMatchesHasMore(page.hasMore); matchesNextOffset.current = page.nextOffset;
         loaded.current.add('matches');
       }
@@ -43,6 +45,7 @@ export function useGestorPaginatedLists({ loaded, inFlight, setTabLoading }: Pag
       const page = await fetchMatchesPage(offset);
       if (page) {
         setMatches((p) => mergeUniqueById(p, page.items));
+        setMatchesTotal(page.total);
         setMatchesHasMore(page.hasMore); matchesNextOffset.current = page.nextOffset;
       }
     } catch {} finally { setLoadingMoreMatches(false); }
@@ -79,7 +82,7 @@ export function useGestorPaginatedLists({ loaded, inFlight, setTabLoading }: Pag
   }, []);
 
   return {
-    matches, externalMatches, affiliates,
+    matches, externalMatches, matchesTotal, affiliates,
     matchesHasMore, loadingMoreMatches, loadMoreMatches,
     affiliatesHasMore, loadingMoreAffiliates, loadMoreAffiliates,
     fetchMatchesData, fetchAffiliatesData, removeMatchOptimistic,
