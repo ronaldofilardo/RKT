@@ -1,6 +1,7 @@
 'use client';
 
 import type { ClubAnnotatorOption } from './club-matches-filter.logic';
+import { LoadMoreButton } from './load-more-button';
 
 interface ClubMatchesFilterBarProps {
   annotators: ClubAnnotatorOption[];
@@ -12,6 +13,9 @@ interface ClubMatchesFilterBarProps {
   onOnlyDesignatedChange: (val: boolean) => void;
   onOnlyMineChange?: (val: boolean) => void;
   onCreateMatch?: () => void;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 }
 
 export function ClubMatchesFilterBar({
@@ -24,6 +28,9 @@ export function ClubMatchesFilterBar({
   onOnlyDesignatedChange,
   onOnlyMineChange,
   onCreateMatch,
+  hasMore,
+  loadingMore,
+  onLoadMore,
 }: ClubMatchesFilterBarProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -65,6 +72,13 @@ export function ClubMatchesFilterBar({
             ))}
           </select>
         </label>
+        <LoadMoreButton
+          hasMore={hasMore}
+          loading={loadingMore}
+          label="Carregar mais partidas"
+          onClick={onLoadMore}
+          inline
+        />
         {onCreateMatch && (
           <button
             type="button"

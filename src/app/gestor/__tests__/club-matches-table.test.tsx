@@ -91,6 +91,24 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(onCreateMatch).toHaveBeenCalledTimes(1);
   });
 
+  it('mantém "Carregar mais partidas" junto dos filtros, antes da listagem', () => {
+    const onLoadMore = jest.fn();
+    render(
+      <ClubMatchesTable
+        matches={[match('m-load-more', 'SCHEDULED')]}
+        hasMore
+        onLoadMore={onLoadMore}
+        onCreateMatch={jest.fn()}
+      />
+    );
+
+    const loadMore = screen.getByRole('button', { name: 'Carregar mais partidas' });
+    const createMatch = screen.getByRole('button', { name: /Nova Partida/i });
+    expect(createMatch.parentElement).toContainElement(loadMore);
+    fireEvent.click(loadMore);
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
+
   it('renderiza o botão "Indicar" e aciona onAssignCoach', () => {
     const onAssignCoach = jest.fn();
     const m = match('m7', 'SCHEDULED');

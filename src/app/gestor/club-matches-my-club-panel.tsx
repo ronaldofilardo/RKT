@@ -28,12 +28,16 @@ interface MyClubPanelProps {
   onRequestDeleteMatch?: (match: ClubMatchItem, reason?: string) => void;
   onAnnotateMatch?: (match: ClubMatchItem) => void;
   onEditMatchInfo?: (match: ClubMatchItem) => void;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 }
 
 export function ClubMatchesMyClubPanel({
   groups, annotators, annotator, onlyDesignated, onlyMine = false, isReadOnly = false, headCells,
   currentUserId, currentUserRole, floating, onAnnotatorChange, onOnlyDesignatedChange, onOnlyMineChange,
   onCreateMatch, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
+  hasMore, loadingMore, onLoadMore,
 }: MyClubPanelProps) {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
@@ -50,6 +54,7 @@ export function ClubMatchesMyClubPanel({
         annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} onlyMine={onlyMine} isReadOnly={isReadOnly}
         onAnnotatorChange={onAnnotatorChange} onOnlyDesignatedChange={onOnlyDesignatedChange}
         onOnlyMineChange={currentUserId ? onOnlyMineChange : undefined} onCreateMatch={onCreateMatch}
+        hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore}
       />
       {sortedGroups.length === 0 ? (
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 p-8 text-center">

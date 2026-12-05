@@ -5,13 +5,14 @@ interface LoadMoreButtonProps {
   loading?: boolean;
   label: string;
   onClick?: () => void;
+  inline?: boolean;
 }
 
-export function LoadMoreButton({ hasMore, loading, label, onClick }: LoadMoreButtonProps) {
+export function LoadMoreButton({ hasMore, loading, label, onClick, inline = false }: LoadMoreButtonProps) {
   if (!hasMore || !onClick) return null;
 
   return (
-    <div className="flex justify-center pt-2">
+    <div className={inline ? 'flex' : 'flex justify-center pt-2'}>
       <button
         type="button"
         onClick={onClick}

@@ -8,7 +8,6 @@ import { filterByAnnotator, listAnnotators } from './club-matches-filter.logic';
 import { useFloatingSpectatorOptional } from '@/contexts/FloatingSpectatorContext';
 import { ClubMatchesSubTabs } from './club-matches-sub-tabs';
 import { ClubMatchesMyClubPanel } from './club-matches-my-club-panel';
-import { LoadMoreButton } from './load-more-button';
 
 export type MatchSubTab = 'my_club' | 'others';
 
@@ -68,8 +67,8 @@ export function ClubMatchesTable({
             onAnnotatorChange={setAnnotator} onOnlyDesignatedChange={setOnlyDesignated} onOnlyMineChange={setOnlyMine}
             onCreateMatch={onCreateMatch} onAssignCoach={onAssignCoach} onDeleteMatch={onDeleteMatch}
             onRequestDeleteMatch={onRequestDeleteMatch} onAnnotateMatch={onAnnotateMatch} onEditMatchInfo={onEditMatchInfo}
+            hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore}
           />
-          <LoadMoreButton hasMore={hasMore} loading={loadingMore} label="Carregar mais partidas" onClick={onLoadMore} />
         </div>
       ) : (
         <div id="subtab-panel-others" role="tabpanel" aria-labelledby="subtab-others" className="space-y-6">
