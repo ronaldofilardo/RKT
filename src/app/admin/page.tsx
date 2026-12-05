@@ -10,6 +10,7 @@ import { AdminClubsTable } from './admin-clubs-table';
 import { AdminTabNav, type AdminTab } from './admin-tab-nav';
 import { AdminLoadingScreen, AdminBackLink } from './admin-dashboard-chrome';
 import { AdminOperationalSettings } from './configuracoes/admin-operational-settings';
+import { AuditHubPanel } from './auditoria/audit-hub-panel';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { homeForProfileString } from '@/core/access/home';
 
@@ -47,15 +48,9 @@ export default function AdminPage() {
 
         {activeTab === 'users' && (
           <AdminUsersTable
-            users={users}
-            editingUser={editingUser}
-            newRole={newRole}
-            togglingExemptUserId={togglingExemptUserId}
-            setNewRole={setNewRole}
-            setEditingUser={setEditingUser}
-            updateUserRole={updateUserRole}
-            removeUserAccount={removeUserAccount}
-            onToggleBillingExempt={toggleUserBillingExempt}
+            users={users} editingUser={editingUser} newRole={newRole} togglingExemptUserId={togglingExemptUserId}
+            setNewRole={setNewRole} setEditingUser={setEditingUser} updateUserRole={updateUserRole}
+            removeUserAccount={removeUserAccount} onToggleBillingExempt={toggleUserBillingExempt}
             onRefresh={() => void loadUsers()}
           />
         )}
@@ -64,40 +59,26 @@ export default function AdminPage() {
 
         {activeTab === 'clubs' && (
           <AdminClubsTable
-            clubs={clubs}
-            loading={clubsLoading}
-            error={clubsError}
-            togglingClubId={togglingClubId}
-            onToggleBillingExempt={toggleBillingExempt}
+            clubs={clubs} loading={clubsLoading} error={clubsError}
+            togglingClubId={togglingClubId} onToggleBillingExempt={toggleBillingExempt}
           />
         )}
+
+        {activeTab === 'audit' && <AuditHubPanel />}
 
         <AdminBackLink onBack={() => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any)} />
       </main>
 
       <ConfirmAlertDialog
-        open={logoutConfirmOpen}
-        title="Sair?"
-        description="Tem certeza que deseja sair?"
-        confirmLabel="Sair"
-        onConfirm={confirmLogout}
-        onCancel={() => setLogoutConfirmOpen(false)}
+        open={logoutConfirmOpen} title="Sair?" description="Tem certeza que deseja sair?"
+        confirmLabel="Sair" onConfirm={confirmLogout} onCancel={() => setLogoutConfirmOpen(false)}
       />
 
       <ConfirmAlertDialog
-        open={userToDelete !== null}
-        title="Excluir usuário?"
-        description={
-          userToDelete
-            ? `${userToDelete.name} (${userToDelete.email}) será excluído. Esta ação não pode ser desfeita.`
-            : undefined
-        }
-        confirmLabel="Excluir"
-        loadingLabel="Excluindo..."
-        variant="danger"
-        loading={deletingUser}
-        onConfirm={confirmDeleteUser}
-        onCancel={() => setUserToDelete(null)}
+        open={userToDelete !== null} title="Excluir usuário?"
+        description={userToDelete ? `${userToDelete.name} (${userToDelete.email}) será excluído. Esta ação não pode ser desfeita.` : undefined}
+        confirmLabel="Excluir" loadingLabel="Excluindo..." variant="danger" loading={deletingUser}
+        onConfirm={confirmDeleteUser} onCancel={() => setUserToDelete(null)}
       />
     </div>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-export type AdminTab = 'users' | 'operational' | 'clubs';
+export type AdminTab = 'users' | 'operational' | 'clubs' | 'audit';
 
 interface AdminTabNavProps {
   tab: AdminTab;
@@ -11,6 +11,7 @@ const ADMIN_TABS: Array<{ key: AdminTab; label: string }> = [
   { key: 'users', label: 'Usuários' },
   { key: 'operational', label: 'Operacionais' },
   { key: 'clubs', label: 'Clubes e Academias' },
+  { key: 'audit', label: 'Auditoria' },
 ];
 
 /** Navegação por abas do painel Admin. */
