@@ -2,7 +2,6 @@ import type { Prisma } from '@prisma/client';
 import { logger } from '@/lib/logger';
 import type { ScoringState } from '@/core/scoring/types';
 import { TransactionError, validateMatchAnnotatorPermission } from './route.logic';
-import { getActor } from '@/services/accessService';
 import { resolveCtAccessLevel } from '@/services/ct-billing-guard';
 
 export interface PointTransactionResult {
@@ -37,6 +36,7 @@ export async function loadMatchForPoint(
   clientEventId: string | undefined,
   userId: string | undefined,
   userRole: string | undefined,
+  actorPlayerId: string | null = null,
 ): Promise<LoadPointMatchResult> {
   const match = await findMatchWithPlayers(tx, id);
 
@@ -45,8 +45,7 @@ export async function loadMatchForPoint(
     throw new TransactionError('Partida não encontrada', 404, 'MATCH_NOT_FOUND');
   }
 
-  const actor = userId ? await getActor(userId) : null;
-  await validateMatchAnnotatorPermission(match, id, userId, userRole, tx, actor?.athletePlayerId ?? null);
+  await validateMatchAnnotatorPermission(match, id, userId, userRole, tx, actorPlayerId);
 
   if (match.ctId) {
     const accessLevel = await resolveCtAccessLevel(match.ctId);

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import type { PointFlowInput } from '@/schemas/contracts';
 import { logger } from '@/lib/logger';
+import { getActor } from '@/services/accessService';
 import { restoreEngineFromMatch } from './route.logic';
 import {
   loadMatchForPoint,
@@ -21,6 +22,7 @@ export async function runPointTransaction(params: {
   userRole?: string;
 }): Promise<PointTransactionResult | null> {
   const { matchId, data, userId, userRole } = params;
+  const actor = userId ? await getActor(userId) : null;
 
   return prisma.$transaction(async (tx) => {
     const loaded = await loadMatchForPoint(
@@ -29,6 +31,7 @@ export async function runPointTransaction(params: {
       data.clientEventId,
       userId,
       userRole,
+      actor?.athletePlayerId ?? null,
     );
     if (loaded.kind === 'existing') return loaded.result;
     const match = loaded.match;
@@ -83,5 +86,5 @@ export async function runPointTransaction(params: {
     logger.point.transactionCompleted();
     logger.point.newStateSets(newState.sets);
     return { scoreState: newState, version: nextVersion, pointLogId: pointLog.id };
-  });
+  }, { maxWait: 5000, timeout: 15000 });
 }
