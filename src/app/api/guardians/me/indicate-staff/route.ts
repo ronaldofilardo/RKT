@@ -6,10 +6,7 @@ import { formatZodMessage } from '@/lib/api-response.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { IndicateStaffRequestSchema } from '@/schemas/guardian';
 import { indicateStaff } from '@/services/guardian-staff-indicate.logic';
-
-function ipHashOf(request: NextRequest): string {
-  return Buffer.from(request.headers.get('x-forwarded-for') || 'local').toString('base64');
-}
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
 
 /**
  * POST /api/guardians/me/indicate-staff — o responsável indica clube/treinador
@@ -40,7 +37,7 @@ export async function POST(request: NextRequest) {
             resourceType: 'Player',
             resourceId: playerId,
             meta: { kind: indication.kind, targetId: indication.targetId ?? null },
-            ipHash: ipHashOf(request),
+            ipHash: hashIp(extractClientIp(request)),
           },
         })
         .catch(() => null);

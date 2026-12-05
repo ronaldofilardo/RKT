@@ -767,17 +767,26 @@ model PasswordResetRequest {
 model AuditLog {
   id           String   @id @default(cuid())
   actorUserId  String?
+  actorProfile String?  @map("actor_profile")
+  actorCtId    String?  @map("actor_ct_id")
   action       String
   resourceType String
   resourceId   String?
   ctId         String?
   meta         Json?
   ipHash       String?
+  userAgent    String?  @map("user_agent")
+  requestId    String?  @map("request_id")
+  chainSeq     Int?     @unique @map("chain_seq")
+  prevHash     String?  @map("prev_hash")
+  hash         String?
   createdAt    DateTime @default(now())
 
   @@index([createdAt])
   @@index([ctId, createdAt])
   @@index([actorUserId, createdAt])
+  @@index([resourceType, resourceId, createdAt])
+  @@index([action, createdAt])
   @@map("audit_logs")
 }
 

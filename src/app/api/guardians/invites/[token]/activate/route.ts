@@ -3,6 +3,7 @@ import { createHash } from 'crypto';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
 
 const ActivateSchema = z.object({
   password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres.'),
@@ -60,7 +61,7 @@ export async function POST(
     data: { passwordHash, canOperate, mustChangePassword: false },
   });
 
-  const ipHash = Buffer.from(request.headers.get('x-forwarded-for') || 'local').toString('base64');
+  const ipHash = hashIp(extractClientIp(request));
   await prisma.auditLog.create({
     data: {
       actorUserId: guardianUser.id,

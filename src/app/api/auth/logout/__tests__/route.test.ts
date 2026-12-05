@@ -2,7 +2,7 @@ import { POST } from '../route';
 import { NextRequest } from 'next/server';
 import { bumpSessionVersion } from '@/services/accessService';
 import { getUserFromRequest } from '@/lib/auth-credentials.logic';
-import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from '@/services/audit-log.service';
 
 jest.mock('@/services/accessService', () => ({
   bumpSessionVersion: jest.fn().mockResolvedValue(undefined),
@@ -12,12 +12,8 @@ jest.mock('@/lib/auth-credentials.logic', () => ({
   getUserFromRequest: jest.fn(),
 }));
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
-    auditLog: {
-      create: jest.fn().mockResolvedValue({ id: 'audit-1' }),
-    },
-  },
+jest.mock('@/services/audit-log.service', () => ({
+  writeAuditLog: jest.fn().mockResolvedValue({ id: 'audit-1' }),
 }));
 
 describe('POST /api/auth/logout', () => {
@@ -62,5 +58,12 @@ describe('POST /api/auth/logout', () => {
     expect(response.status).toBe(200);
 
     expect(bumpSessionVersion).toHaveBeenCalledWith('user-auth-123');
+    expect(writeAuditLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorUserId: 'user-auth-123',
+        action: 'USER_LOGOUT',
+        userAgent: 'Jest-Agent',
+      }),
+    );
   });
 });

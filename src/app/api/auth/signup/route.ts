@@ -5,6 +5,7 @@ import { GuardianProfileSchema } from '@/schemas/guardian';
 import { signupPost, type SignupInput } from './signup-post.logic';
 import { checkSignupRateLimit } from './signup-ratelimit.logic';
 import { RateLimitError } from '@/lib/errors';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
 
 const SignupSchema = z.object({
   name: z.string().min(2).max(120),
@@ -66,7 +67,7 @@ function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: f
 }
 
 export async function POST(request: NextRequest) {
-  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  const ip = extractClientIp(request) ?? 'unknown';
   try {
     await checkSignupRateLimit(ip);
   } catch (error) {
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
   const validation = validateInput(body);
   if (!validation.ok) return validation.response;
 
-  const ipHash = Buffer.from(request.headers.get('x-forwarded-for') || 'local').toString('base64');
+  const ipHash = hashIp(extractClientIp(request)) ?? 'v2:unknown';
   const req = new NextRequest(request.url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       }
 
       await prisma.user.update({ where: { id: userId }, data: { mustChangePassword: true, tempPasswordExpiresAt: expiresAt } });
-      await prisma.auditLog.create({ data: { actorUserId: user.id, action: 'PASSWORD_RESET_TOKEN_ISSUED', resourceType: 'User', resourceId: userId, meta: { targetEmail: targetUser.email } } });
+      await prisma.auditLog.create({ data: { actorUserId: user.id, action: 'PASSWORD_RESET_TOKEN_ISSUED', resourceType: 'User', resourceId: userId } });
 
       return NextResponse.json({ message: 'Link gerado.', token, expiresAt }, { status: 201 });
     } catch (error) {

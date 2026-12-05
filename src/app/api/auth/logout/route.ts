@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserFromRequest } from '@/lib/auth-credentials.logic';
-import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { bumpSessionVersion } from '@/services/accessService';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { writeAuditLog } from '@/services/audit-log.service';
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,14 +14,15 @@ export async function POST(request: NextRequest) {
           logger.warn('[LOGOUT REVOKE] Falha ao revogar sessão no servidor:', err),
         );
         const userAgent = request.headers.get('user-agent') ?? 'unknown';
-        void prisma.auditLog.create({
-          data: {
-            actorUserId: auth.id,
-            action: 'USER_LOGOUT',
-            resourceType: 'User',
-            resourceId: auth.id,
-            meta: { userAgent },
-          },
+        const ipHash = hashIp(extractClientIp(request));
+        await writeAuditLog({
+          actorUserId: auth.id,
+          action: 'USER_LOGOUT',
+          resourceType: 'User',
+          resourceId: auth.id,
+          ipHash,
+          userAgent,
+          meta: { userAgent },
         }).catch((err) => logger.warn('[LOGOUT AUDIT] Falha ao registrar log:', err));
       }
     }

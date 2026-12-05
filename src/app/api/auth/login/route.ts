@@ -12,13 +12,14 @@ import { checkLoginRateLimit, recordLoginAttempt } from './login-ratelimit.logic
 import { applyLoginCookies, resolveLoginArea } from './login-response.logic';
 import type { ActorMembership } from '@/core/access';
 import { computeAvailableAreas } from './login-available-areas.logic';
-import { recordUserLoginAudit } from './login-audit.logic';
-import { prisma } from '@/lib/prisma';
+import { recordLoginFailedAudit, recordUserLoginAudit } from './login-audit.logic';
+import { extractClientIp } from '@/lib/hash-ip';
 
 export async function POST(request: NextRequest) {
   try {
     const payload = await validatedRequest(request, LoginPayloadSchema);
-    const identifier = (payload.identifier || payload.email || '').trim(), ip = request.headers.get('x-forwarded-for') || 'unknown';
+    const identifier = (payload.identifier || payload.email || '').trim();
+    const ip = extractClientIp(request) ?? 'unknown';
     await checkLoginRateLimit(ip);
 
     const authRes = typeof (authModule as any).authenticateUserDetailed === 'function'
@@ -34,21 +35,7 @@ export async function POST(request: NextRequest) {
       const reason = authRes && 'reason' in authRes ? authRes.reason : 'UNAUTHORIZED';
       const message = authRes && 'message' in authRes ? authRes.message : 'E-mail, CPF ou senha inválidos';
       logger.warn('[LOGIN POST] credenciais inválidas:', reason);
-
-      // AuditLog: tentativa de login falha
-      try {
-        await prisma.auditLog.create({
-          data: {
-            actorUserId: null,
-            action: 'LOGIN_FAILED',
-            resourceType: 'User',
-            resourceId: identifier,
-            meta: { reason, identifier, ip },
-          },
-        });
-      } catch {
-        // Falha silenciosa de auditoria
-      }
+      await recordLoginFailedAudit(identifier, reason, request);
 
       return NextResponse.json({ error: 'UNAUTHORIZED', code: reason, message }, { status: 401 });
     }
@@ -117,7 +104,7 @@ export async function POST(request: NextRequest) {
     });
 
     applyLoginCookies(response, accessToken, user.mustChangePassword);
-    void recordUserLoginAudit(user.id, request);
+    await recordUserLoginAudit(user.id, request);
     return response;
   } catch (error) {
     logger.error('[LOGIN POST]', error);

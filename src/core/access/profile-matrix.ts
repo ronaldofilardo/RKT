@@ -29,6 +29,7 @@ export const PROFILE_MATRIX: Record<Profile, Row> = {
     'platform:memberships:manage': ['NON_PLATFORM_TARGET'],
     'support:account:assist': ['P'],
     'platform:player:merge': ['P'],
+    'audit:read': ['P'],
     'finance:subscriptions:read': ['P'],
     'finance:subscriptions:manage': ['P'],
     'finance:invoices:manage': ['P'],

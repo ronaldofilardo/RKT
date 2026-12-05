@@ -1,14 +1,14 @@
-import { createHash } from 'crypto';
 import { logger } from '@/lib/logger';
 import { RateLimitError } from '@/lib/errors';
+import { hashIdentifier } from '@/lib/hash-ip';
 
 export const MAX_LOGIN_ATTEMPTS = 5;
 export const LOGIN_WINDOW_MINUTES = 5;
 export const RETRY_AFTER_SECONDS = 300;
 
-/** Gera hash SHA-256 para IP ou identificador de login sem armazenar PII em texto puro (LGPD). */
+/** Gera hash HMAC-SHA256 para IP ou identificador de login sem armazenar PII em texto puro (LGPD). */
 export function hashLoginIdentifier(value: string): string {
-  return createHash('sha256').update(value.trim()).digest('hex');
+  return hashIdentifier(value);
 }
 
 export function isLoginRateLimitEnabled(): boolean {

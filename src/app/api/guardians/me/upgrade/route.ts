@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAccessHandler } from '@/lib/access-handler';
 import { prisma } from '@/lib/prisma';
 import { reportApiError } from '@/lib/api.logic';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
 
 export async function POST(request: NextRequest) {
   return withAccessHandler(request, null, null, async ({ user }) => {
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
         data: { canOperate: true },
       });
 
-      const ipHash = Buffer.from(request.headers.get('x-forwarded-for') || 'local').toString('base64');
+      const ipHash = hashIp(extractClientIp(request));
       await prisma.auditLog.create({
         data: {
           actorUserId: user.id,

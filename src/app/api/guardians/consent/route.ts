@@ -5,13 +5,14 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { isMinor } from '@/core/access/age';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { persistGuardianConsent } from './consent-post.logic';
 
 const BodySchema = z.object({
   playerId: z.string().min(1),
   purpose: z.enum(['DATA', 'BROADCAST', 'STATS']),
   action: z.enum(['grant', 'revoke']),
   termsVersion: z.string().min(1).default('2.0'),
-  contentHash: z.string().optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
       }
 
-      const { playerId, purpose, action, termsVersion, contentHash } = parsed.data;
+      const { playerId, purpose, action, termsVersion } = parsed.data;
 
       // O responsável deve ter vínculo ativo confirmado com o atleta
       const link = await prisma.guardianLink.findFirst({
@@ -44,42 +45,17 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'O atleta não pode autorizar seu próprio responsável' }, { status: 403 });
       }
 
-      const ipHash = Buffer.from(request.headers.get('x-forwarded-for') || 'unknown').toString('base64');
+      const ipHash = hashIp(extractClientIp(request));
+      const userAgent = request.headers.get('user-agent') ?? null;
 
-      if (action === 'revoke') {
-        await prisma.consentRecord.updateMany({
-          where: { guardianUserId: user.id, playerId, purpose, revokedAt: null },
-          data: { revokedAt: new Date() },
-        });
-      } else {
-        const existing = await prisma.consentRecord.findFirst({
-          where: { guardianUserId: user.id, playerId, purpose },
-        });
-        if (existing) {
-          await prisma.consentRecord.update({
-            where: { id: existing.id },
-            data: { revokedAt: null, grantedAt: new Date(), termsVersion: termsVersion ?? '2.0', ipHash },
-          });
-        } else {
-          await prisma.consentRecord.create({
-            data: { guardianUserId: user.id, playerId, purpose, termsVersion: termsVersion ?? '2.0', grantedAt: new Date(), ipHash },
-          });
-        }
-      }
-
-      await prisma.consentEvent.create({
-        data: {
-          playerId, guardianUserId: user.id, purpose,
-          action: action === 'grant' ? 'GRANT' : 'REVOKE', termsVersion: termsVersion ?? '2.0',
-          contentHash, ipHash,
-        },
-      });
-
-      await prisma.auditLog.create({
-        data: {
-          actorUserId: user.id, action: action === 'grant' ? 'CONSENT_GRANTED' : 'CONSENT_REVOKED',
-          resourceType: 'ConsentRecord', resourceId: playerId, meta: { purpose, termsVersion, contentHash }, ipHash,
-        },
+      await persistGuardianConsent({
+        guardianUserId: user.id,
+        playerId,
+        purpose,
+        action,
+        termsVersion: termsVersion ?? '2.0',
+        ipHash,
+        userAgent,
       });
 
       return NextResponse.json({ ok: true, playerId, purpose, action }, { status: 200 });

@@ -3,6 +3,7 @@ import { createHash } from 'crypto';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
 import { validateGuardianCrossCheck, resolveGuardianUser } from './accept-validation.logic';
 
 const AcceptSchema = z.object({
@@ -59,7 +60,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: 'SELF_GUARDIAN_PROHIBITED', message: 'O atleta não pode ser seu próprio responsável.' }, { status: 403 });
   }
 
-  const ipHash = Buffer.from(request.headers.get('x-forwarded-for') || 'local').toString('base64');
+  const ipHash = hashIp(extractClientIp(request));
+  const userAgent = request.headers.get('user-agent') ?? null;
   const now = new Date();
   const verificationLevel = crossCheck.isPreValidated ? 'N2_PRE_VALIDADO' : 'N1_CONVITE';
 
@@ -70,7 +72,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
     for (const purpose of purposes) {
       await tx.consentRecord.create({ data: { guardianUserId: user.id, playerId: invite.playerId, purpose, termsVersion, grantedAt: now, ipHash } });
-      await tx.consentEvent.create({ data: { playerId: invite.playerId, guardianUserId: user.id, purpose, action: 'GRANT', termsVersion, contentHash, ipHash, inviteId: invite.id, verificationLevel } });
+      await tx.consentEvent.create({ data: { playerId: invite.playerId, guardianUserId: user.id, purpose, action: 'GRANT', termsVersion, contentHash, ipHash, userAgent, inviteId: invite.id, verificationLevel } });
     }
     await tx.auditLog.create({
       data: {

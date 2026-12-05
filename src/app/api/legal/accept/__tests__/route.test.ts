@@ -8,11 +8,11 @@ jest.mock('@/lib/prisma', () => ({
 }));
 jest.mock('@/lib/logger', () => ({ logger: { error: jest.fn() } }));
 
-import { createHash } from 'crypto';
 import { NextRequest } from 'next/server';
 import { GET, POST } from '../route';
 import { getUserFromRequestScoped } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { hashIp } from '@/lib/hash-ip';
 
 const USER = { id: 'user-1', role: 'PLAYER' };
 
@@ -70,7 +70,7 @@ describe('/api/legal/accept', () => {
       body: JSON.stringify({ documentKey: 'B4_ANOTADOR_v1', documentVersion: '1.0' }),
     });
     const res = await POST(req);
-    const expectedHash = createHash('sha256').update('200.10.20.30').digest('hex');
+    const expectedHash = hashIp('200.10.20.30');
     expect(res.status).toBe(200);
     expect(prisma.legalAcceptance.upsert).toHaveBeenCalledWith(
       expect.objectContaining({

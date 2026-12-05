@@ -1,5 +1,5 @@
-import { createHash } from 'crypto';
 import { prisma } from '@/lib/prisma';
+import { hashIp } from '@/lib/hash-ip';
 
 export interface A1LegalRepResult {
   ok: true;
@@ -13,10 +13,9 @@ export interface A1LegalRepError {
   error: string;
 }
 
-/** Gera hash SHA-256 do endereço IP para auditoria sem armazenar IP bruto (LGPD). */
+/** Gera hash HMAC-SHA256 do endereço IP para auditoria sem armazenar IP bruto (LGPD). */
 export function hashIpAddress(ip: string | null): string | null {
-  if (!ip) return null;
-  return createHash('sha256').update(ip).digest('hex');
+  return hashIp(ip);
 }
 
 /** Valida que o usuário é GESTOR ativo do CT e obtém o snapshot do representante legal (A.1). */
