@@ -40,8 +40,10 @@ export const persistLogger = {
     console.error(`[persistState:${label}] Failed to refetch match after conflict:`, err),
   httpError: (label: string, status: number, body: unknown) =>
     console.error(`[persistState:${label}] HTTP ${status} body:`, body),
-  attemptFailed: (label: string, attempt: number, maxRetries: number, err: unknown) =>
-    console.error(`[persistState:${label}] Attempt ${attempt}/${maxRetries} failed:`, err),
+  attemptFailed: (label: string, attempt: number, maxRetries: number, err: unknown) => {
+    const fn = attempt < maxRetries ? console.warn : console.error;
+    fn(`[persistState:${label}] Attempt ${attempt}/${maxRetries} failed:`, err);
+  },
   maxRetriesExhausted: (label: string) =>
     console.error(`[persistState:${label}] Max retries exhausted`),
   retrying: (label: string, delay: number) =>

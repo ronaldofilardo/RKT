@@ -87,7 +87,7 @@ export async function transitionMatchState(
         data: updateData,
         include: { player1: true, player2: true, player1Partner: true, player2Partner: true },
       });
-    });
+    }, { maxWait: 5000, timeout: 15000 });
   } catch (error) {
     if (getPrismaErrorCode(error) === 'P2025') {
       return { error: 'VERSION_CONFLICT' } as const;

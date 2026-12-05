@@ -25,9 +25,10 @@ export async function persistStateWithRetry(
     try {
       const response = await fetch(`/api/matches/${matchId}/state`, {
         method: "PATCH",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          authorization: `Bearer ${tokenRef.current}`,
+          ...(tokenRef.current ? { authorization: `Bearer ${tokenRef.current}` } : {}),
         },
         body: JSON.stringify({
           state: state.isFinished ? "FINISHED" : "IN_PROGRESS",

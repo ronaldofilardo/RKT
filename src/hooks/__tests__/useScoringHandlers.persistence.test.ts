@@ -146,4 +146,54 @@ describe("persistStateWithRetry", () => {
       jest.restoreAllMocks();
     });
   });
+
+  it("envia credentials include e omite authorization quando tokenRef.current é null", async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce({
+      status: 200,
+      ok: true,
+      json: async () => ({ version: 35 }),
+    });
+
+    await persistStateWithRetry(baseState, "server-change", {
+      matchId: "m1",
+      match,
+      tokenRef: { current: null },
+      setError,
+      fetchMatch,
+    });
+
+    const fetchOpts = (global.fetch as jest.Mock).mock.calls[0][1];
+    expect(fetchOpts.credentials).toBe("include");
+    expect(fetchOpts.headers.authorization).toBeUndefined();
+  });
+
+  it("usa console.warn em falha transitória na tentativa 1 e conclui com sucesso no retry", async () => {
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const realSetTimeout = global.setTimeout;
+    jest.spyOn(global, "setTimeout").mockImplementation(((cb: () => void) => realSetTimeout(cb, 0)) as any);
+
+    (global.fetch as jest.Mock)
+      .mockRejectedValueOnce(new TypeError("NetworkError when attempting to fetch resource."))
+      .mockResolvedValueOnce({
+        status: 200,
+        ok: true,
+        json: async () => ({ version: 36 }),
+      });
+
+    const result = await persistStateWithRetry(baseState, "server-change", {
+      matchId: "m1",
+      match,
+      tokenRef: { current: "tok" },
+      setError,
+      fetchMatch,
+    });
+
+    expect(result).toEqual({ success: true, version: 36 });
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).not.toHaveBeenCalled();
+    expect(setError).not.toHaveBeenCalled();
+
+    jest.restoreAllMocks();
+  });
 });
