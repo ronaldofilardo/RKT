@@ -45,4 +45,18 @@ describe('HowPointEndedBar - checkboxes de detalhes do saque', () => {
     expect(onAceDetailsToggle).toHaveBeenCalledTimes(1);
     expect(onDfDetailsToggle).toHaveBeenCalledTimes(1);
   });
+
+  it('exibe "2º saque" quando erro de 1º saque já foi registrado', () => {
+    render(
+      <HowPointEndedBar
+        selected={null}
+        firstServeErrorRegistered={true}
+        onSelect={() => undefined}
+        onSelectFault={() => undefined}
+      />,
+    );
+
+    expect(screen.getByText('2º saque')).toBeInTheDocument();
+    expect(screen.queryByText('Dupla Falta')).not.toBeInTheDocument();
+  });
 });

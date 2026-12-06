@@ -69,7 +69,7 @@ export function HowPointEndedServeRow({
 
       <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-1.5 gap-1">
         <span className="text-[11px] font-semibold text-telemetry-text-primary leading-none text-center">
-          {firstServeErrorRegistered ? 'Dupla Falta' : '1º saque'}
+          {firstServeErrorRegistered ? '2º saque' : '1º saque'}
         </span>
         <div className="grid grid-cols-2 gap-1.5 w-full flex-1 items-center">
           {faultBtn('out')}
