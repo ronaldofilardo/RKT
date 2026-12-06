@@ -65,7 +65,7 @@ function formatMarkdownBlock(block: string): string {
 
 /** Carrega e converte em HTML as cláusulas do Contrato A.1 a partir da Cláusula 1. */
 export function renderContractClauses(publishedDate: string): string {
-  const templatePath = join(process.cwd(), 'docs', 'CONTRATO_A1_CLUBE_ACADEMIA.md');
+  const templatePath = join(process.cwd(), 'docs', 'legal', 'CONTRATO_A1_CLUBE_ACADEMIA.md');
   const raw = readFileSync(templatePath, 'utf-8');
   const startIdx = raw.indexOf('## Cláusula 1');
   const body = (startIdx >= 0 ? raw.slice(startIdx) : raw)

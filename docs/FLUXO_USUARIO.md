@@ -2,7 +2,7 @@
 
 Do login ao fim da partida, baseado nas telas reais do repositório (`src/app`).
 
-> Fluxo simplificado: omite as telas de área (`/gestor`, `/suporte`, `/responsavel`, `/admin`, `/escolher-area`), recuperação de senha (`/forgot`, `/trocar-senha`) e ajuda (`/help`).
+> Fluxo simplificado do núcleo de partida: abaixo constam também os fluxos complementares de cadastro/LGPD, roteamento por área, vínculos, acompanhamento de espectador, recuperação de senha e ajuda.
 
 ```mermaid
 graph TD
@@ -68,3 +68,13 @@ graph TD
 ## Etapa final (caixa amarela)
 
 - Relatório da partida gerado com estatísticas completas e opção de exportação
+
+## Fluxos complementares (áreas, cadastro, vínculos e espectador)
+
+| Fluxo | Rotas principais | Objetivo |
+|---|---|---|
+| Cadastro & Gate de menor | `/signup` → `/aguardando-responsavel` (se menor) ou `/onboarding` + `/termos`, `/termos/responsavel`, `/privacidade` | Criação de conta, trava de autocadastro para menores de 18 anos e aceites legais |
+| Roteamento por área | `/escolher-area` → `/admin`, `/suporte`, `/gestor`, `/treinador`, `/atleta`, `/responsavel`, `/painel` | Seleção e redirecionamento para o workspace do perfil ativo |
+| Vínculos e convites | `/responsavel/convite/[token]`, `/responsavel/aviso-ativacao/[token]`, `/atleta/clubes`, `/treinador/solicitacoes` | Aceite de tutela, ativação de responsável e solicitações de vínculo atleta/treinador/clube |
+| Espectador / Público | `/matches/convite/[token]` → `/matches/acompanhar/[matchId]`, `/matches/locate`, `/partidas-publicas` | Acompanhamento ao vivo em modo somente-leitura e localização de partidas |
+| Suporte & Ajuda | `/forgot`, `/trocar-senha`, `/help` (`/help/[perfil]`, `/help/faq`, `/help/glosario`) | Recuperação/troca de senha e base de conhecimento autenticada |

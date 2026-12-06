@@ -1,5 +1,7 @@
 # Plano de Implementação — Correção de Segurança (Checklist dos 15 Testes)
 
+> **Status:** Concluído (2026-12-02, commit `c1f7fbf8`; auditado e arquivado em 2026-12-06 — 0 resíduos).
+
 Prioridade: P0 (bloqueador) > P1 (alta) > P2 (média) > P3 (baixa)
 
 ---

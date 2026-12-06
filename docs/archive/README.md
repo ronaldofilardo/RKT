@@ -44,11 +44,22 @@ Um documento vai para `archive/` quando:
 | `PLANO_USABILIDADE_OUTDOOR_E_CORES_PERCEPTUAIS_2026-11-03.md` | Cores OKLCH outdoor e contraste AAA | Concluído (2026-11-14, MEMORY §2.42/§2.44) | Tokens, acentos de quadra e suíte WCAG entregues; os 3 resíduos do TD-066 corrigidos em 2026-11-14 (wiring `score`, modo outdoor e court-pill) |
 | `PLANO_CADASTRO_ATLETA_OUTRO_CLUBE_UF_CIDADE_2026-11-01.md` | Cadastro de atleta de outro clube (UF/cidade/clube) | Concluído (2026-11-01/09, MEMORY §2.3/§2.43/§2.45) | Fases 1-7 entregues; resíduos DoD 5 e 6 resolvidos em 2026-11-14 (`TASKS.md` A0.12) |
 | `PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md` | Correção dos filtros de partidas | Concluído (2026-11-14, MEMORY §2.43/§2.46) | Fases A-E entregues; Fase E (diagnóstico, saneamento e testes) resolvida em 2026-11-14 (`TASKS.md` TD-065) |
-| `PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md` | Pool de partidas públicas + nickname | Concluído com resíduo (2026-11-09, MEMORY §2.31/§2.43/§2.46) | 15 itens de DoD entregues; E2E `08` + migrations resolvidos em 2026-11-14 (A0.13); consentimento de menores (A0.14) segue aberto, bloqueado por A0.8 |
+| `PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md` | Pool de partidas públicas + nickname | Concluído (2026-11-09; item 7 dispensado por ECA Digital em 2026-12-06) | 15 itens de DoD entregues; E2E `08` + migrations resolvidos em 2026-11-14 (A0.13); item 7 de A0.14 encerrado por política ECA Digital |
+| `PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md` | LGPD, proteção de menores e governança | Concluído (auditado em 2026-12-06, TASKS A0.8) | Fases 1–4 entregues em produção e evoluídas em A0.20–A0.22 |
+| `PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md` | Privacidade e visibilidade de menores | Concluído (2026-11-15, TASKS A0.20, MEMORY §2.36) | Círculo restrito, randomização `Atleta #XXXX`, monotutela e fluxos por ator |
+| `PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md` | Espectador, Responsável e indicação de equipe | Concluído (2026-11-18, TASKS A0.21, MEMORY §2.45/2.59/2.60) | Desmembramento no `/signup`, modal 3 etapas, indicação de staff e abas |
+| `PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md` | ECA Digital no Treinador e Gestor | Concluído (2026-11-18, TASKS A0.22, MEMORY §2.61) | Termo ECA, saneamento `/signup`, classificador 4 camadas e conta familiar |
+| `PLANO_GESTOR_SOLICITACOES_E_RESPONSAVEL_ABAS_2026-11-18.md` | Aba Solicitações e 4 abas do Responsável | Concluído (TASKS A0.21 Fase 7, MEMORY §2.60) | Aba Solicitações no Gestor e 4 abas no painel do Responsável |
+| `PLANO_CORRECAO_R03_GESTOR_SCORING_RANKING_2026-11-18.md` | Correção de 13 violações R-03 | Concluído (2026-11-18, MEMORY §2.58) | 13 arquivos de Gestor, Scoring e Ranking reduzidos para $\le 100$ linhas |
+| `PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md` | Integração gateway Asaas | Concluído (2026-11-26, TASKS A0.24, MEMORY §2.48) | Checkout, assinaturas, faturas e webhooks Asaas v3 |
+| `PLANO_CENTRAL_DE_AJUDA_2026-11-26.md` | Central de Ajuda (`/help`) | Concluído (2026-11-26, MEMORY §2.61–§2.62) | Fatias 1–4 entregues (MDX por perfil, busca Fuse.js e botão flutuante) |
+| `PLANO_SEGURANCA.md` | Checklist dos 15 testes de segurança | Concluído (2026-12-02, commit `c1f7fbf8`; auditado em 2026-12-06) | RLS, rate-limit, IDOR, CSRF, concorrência, AuditLog e audit no CI |
+| `PLANO_PERFORMANCE_GESTOR_SCORING_2026-12-05.md` | Performance Gestor & Scoring (Ondas 1–4) | Concluído (2026-12-05, commit `dd2d220c`) | Índices, remoção de history em listagens e otimização de `/point` |
+| `SPIKE_NEXTJS_URL_REWRITE.md` | Spike Next.js 15.3 URL Rewrite | Concluído / Validado (2026-11-01, TASKS A0.9 Fase 0) | Prova de compatibilidade com `usePathname()`, `<Link>` e modais |
 
 ## Estrutura da raiz de `docs/`
 
-A raiz da pasta `docs/` permanece rigorosamente limpa e higienizada, contendo apenas:
+A raiz da pasta `docs/` permanece rigorosamente limpa e higienizada, contendo apenas diretrizes e linha de base:
 
 ### Arquivos Canônicos (Fonte Única de Verdade)
 - `PRD.md` — Product Requirements Document
@@ -59,17 +70,17 @@ A raiz da pasta `docs/` permanece rigorosamente limpa e higienizada, contendo ap
 - `MEMORY.md` — Histórico e Contexto
 
 ### Arquivos de Apoio e Linha de Base
+- `TRD.md` — Documento de Requisitos Técnicos
+- `ESQUEMA_BANCO.md` — Esquema do Banco de Dados e Regras de Leitura
+- `FLUXO_USUARIO.md` — Fluxos de Usuário
 - `glossario.md` — Glossário de termos ubíquos (R-01)
 - `ste-dev.md` — Rastreabilidade da metodologia STE-DEV
-- `BASELINE-2026-10-29.md` — Linha de base estrita de testes atual (397 suítes, 3.910 testes)
-
-### Planos de Execução (`PLANO_*.md`) — apenas os NÃO concluídos
-A raiz mantém somente planos com execução em aberto (status "Pronto para Execução"/"Planejado" **e** item correspondente não concluído em `TASKS.md`). Desde 2026-11-14 há **apenas um**: `PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md` (A0.8, não iniciada).
-
-> Planos **arquivados com resíduos** seguem com seus itens abertos rastreados em `docs/TASKS.md`: resta apenas **A0.14** (consentimento de menores, bloqueado pelo A0.8/LGPD) — o TD-066 (outdoor), o A0.12 (DoD 5 e 6), o TD-067 (onboarding §3.4), o A0.13 (E2E `08` + migrations) e o TD-065 (Fase E) foram resolvidos em 2026-11-14. O arquivo pode ir para `archive/` mesmo com resíduo, contanto que o resíduo tenha ID próprio no backlog — o que preserva o critério de auditoria acima.
+- `BASELINE-2026-10-29.md` — Linha de base estrita de testes (397 suítes, 3.910 testes)
 
 ### Subdiretórios
+- `legal/` — Documentos jurídicos e contratos (`POLITICA_DE_PRIVACIDADE.md`, `POLITICA_DE_PRIVACIDADE_MENORES.md`, `TERMOS_DE_USO.md`, `TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md`, `TERMO_B1_TREINADOR_PARTICULAR.md`, `TERMO_B2_ATLETA_INDEPENDENTE.md`, `TERMO_B3_RESPONSAVEL_MENOR.md`, `TERMO_B4_ANOTADOR.md` e `CONTRATO_A1_CLUBE_ACADEMIA.md`, este último lido em runtime por `src/app/api/gestor/contract/contract-clauses.ts`)
+- `plans/` — Planos de execução ativos / a executar (`PLANO_PIQUE_QUADRA_2026-12-05.md`)
+- `archive/` — Planos e artefatos concluídos e imutáveis (este diretório)
 - `golden/` — Snapshots dourados de regressão
-- `archive/` — Planos e artefatos concluídos (este diretório)
 
 > **Não usar `.gitignore` para planos concluídos:** o histórico versionado é a auditoria do que foi entregue (critério acima). Ignorar arquivos já rastreados exigiria `git rm --cached` e quebraria os links de `MEMORY.md`/`TASKS.md`.

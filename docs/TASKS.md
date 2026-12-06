@@ -29,7 +29,7 @@
 ### A0.25. Exportação de Dados do Clube via Suporte (JSON) 🔴
 - **Prioridade:** Média (funcionalidade derivada do fluxo de encerramento de conta)
 - **Status:** **Não iniciada** — marcada como feature em 2026-12-04 (decisão: **não** implementar junto ao fluxo de encerramento; o export é atendido pelo canal de suporte, manualmente)
-- **Contexto:** A Cláusula 7.1 do Contrato A.1 (texto revisado em 2026-12-04, sincronizado em `docs/CONTRATO_A1_CLUBE_ACADEMIA.md` e `src/core/legal/legal-text-a1.ts`) garante ao Clube exportar seus dados em formato aberto mediante solicitação formal ao canal de suporte oficial — gratuita dentro dos 30 dias da rescisão; após esse prazo, aplica-se a Cl. 7.2 (taxa de R$ 150,00). Sem ferramenta no painel, o suporte atende por extração manual, com registro em AuditLog recomendado.
+- **Contexto:** A Cláusula 7.1 do Contrato A.1 (texto revisado em 2026-12-04, sincronizado em `docs/legal/CONTRATO_A1_CLUBE_ACADEMIA.md` e `src/core/legal/legal-text-a1.ts`) garante ao Clube exportar seus dados em formato aberto mediante solicitação formal ao canal de suporte oficial — gratuita dentro dos 30 dias da rescisão; após esse prazo, aplica-se a Cl. 7.2 (taxa de R$ 150,00). Sem ferramenta no painel, o suporte atende por extração manual, com registro em AuditLog recomendado.
 - **DoD:**
   1. [ ] `GET /api/suporte/clubs/[id]/export` — JSON com cadastro, representante legal, treinadores, atletas e resumo de partidas finalizadas; permissão `platform:memberships:manage` + AuditLog `CLUB_DATA_EXPORTED`.
   2. [ ] Botão "Exportar dados" na linha da academia com `closureStatus = APPROVED` no painel do suporte (destaque para a janela de 30 dias).
@@ -38,7 +38,7 @@
 ### A0.24. Integração com Gateway Asaas para Cobrança Recorrente ✅
 - **Prioridade:** Alta (SaaS, Pagamentos, Webhooks e Automatização)
 - **Status:** **Concluído** (2026-11-26, MEMORY §2.48)
-- **Documento:** [`docs/PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md`](file:///c:/apps/RKT/docs/PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md)
+- **Documento:** [`docs/archive/PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md`](file:///c:/apps/RKT/docs/archive/PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md)
 - **Contexto:** Automação de faturamento recorrente com o gateway Asaas v3 (base de conhecimento `C:\apps\mundoas`). Suporte a Pix e Cartão de Crédito, resolução de pagador menor via Responsável Legal (ECA Digital), webhooks com prevenção contra timing attacks e idempotência, e transição instantânea de degustação para assinatura ativa.
 - **DoD:**
   1. [x] **Infraestrutura e Cliente Asaas (Fatia 1):** Migrations (`subscriptions`, `invoices`, `asaas_webhook_events`), cliente HTTP nativo em `src/lib/asaas/` e deduplicação de customer por CPF/CNPJ.
@@ -62,7 +62,7 @@
 ### A0.22. Proteção de Menores (ECA Digital), Onboarding do Treinador Particular e Detecção de Contas no Gestor ✅
 - **Prioridade:** Alta (Governança, ECA Digital, LGPD Art. 14 e UX)
 - **Status:** **Concluído** (2026-11-18, MEMORY §2.61)
-- **Documento:** [`docs/PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md`](file:///c:/apps/RKT/docs/PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md)
+- **Documento:** [`docs/archive/PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md`](file:///c:/apps/RKT/docs/archive/PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md)
 - **Contexto:** Blindagem jurídica e de UX em 3 frentes: (1) bloqueio reativo de menores e termo de concordância formal no 1º acesso de Treinador Particular; (2) saneamento de autocadastro com exigência de data de nascimento para atletas em `/signup` e habilitação de login pelo responsável; (3) classificador inteligente de CPF no `/gestor` (diferenciando atletas adultos, menores sob tutela, responsáveis legais e dependentes sem login).
 - **DoD:**
   1. [x] **Treinador Particular (Fatia 1):** Termo de concordância do ECA Digital no 1º acesso em `/treinador` com gravação em `AuditLog`; banner fixo no modal de novo atleta e bloqueio instantâneo do botão "Salvar" ao digitar data $< 18$ anos.
@@ -74,7 +74,7 @@
 ### A0.21. Desmembramento de Espectador/Responsável em /signup e Indicação de Equipe Técnica ✅
 - **Prioridade:** Alta (Governança, ECA Digital e UX)
 - **Status:** **Concluído** (2026-11-18, MEMORY §2.45)
-- **Documento:** [`docs/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md`](file:///c:/apps/RKT/docs/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md)
+- **Documento:** [`docs/archive/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md`](file:///c:/apps/RKT/docs/archive/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md)
 - **Contexto:** Desmembrar a opção "Responsável / Espectador" em duas contas independentes: (1) Espectador comum (cria, anota e compartilha partidas sem tutela) e (2) Responsável Legal (tutela de menor, escolha entre Conta Básica e Espectador/Anotador, dados do dependente, consentimentos LGPD e indicação de clube/treinador via pool ou WhatsApp).
 - **DoD:**
   1. [x] **Backend (Fase 1):** `SignupSchema` com suporte a `role: 'RESPONSAVEL'` e payload `guardianProfile` com transação atômica (`User`, `Player`, `GuardianLink`, `ConsentRecord`) e trava de monotutela estrita (`signup-guardian-tutela.logic.ts` → 409 `MONOTUTELA_CONFLICT`).
@@ -88,7 +88,7 @@
 
 ### A0.20. Governança, Tutela e Privacidade de Menores de Idade em Partidas — ECA Digital & LGPD ✅
 - **Status:** **Concluído** (2026-11-15, MEMORY §2.36)
-- **Documento:** [\docs/PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md\](./PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md)
+- **Documento:** [`docs/archive/PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md`](./archive/PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md)
 - **Contexto:** Garantir conformidade rigorosa com ECA Digital e LGPD na exibição de partidas e fluxos de cadastro de menores de 18 anos.
 - **DoD:**
   1. [x] **Círculo Restrito de Visibilidade:** Menores têm nomes reais visíveis apenas aos usuários diretamente envolvidos (gestor do CT, treinador vinculado, atletas em quadra, responsável legal ativo).
@@ -127,8 +127,8 @@
   8. [x] Painel do Gestor agrupado por template + filtro por membro anotador.
   9. [x] E2E `08-public-match-pool.spec.ts` — **RESOLVIDO (2026-11-14, MEMORY §2.46):** spec com 5 testes (criação de cartaz público + listagem no pool com `annotationCount`, paginação `limit=1` → `nextCursor`, `annotate` resolve 201→200 idempotente, `mode: create` → 409 `ALREADY_ANNOTATING` com `details.matchId` e UI autenticada em `/partidas-publicas` → "Anotar esta partida" → `/match/[id]/scoring`), commit `a36fe42`, **31/31 na suíte E2E**. Migrations: `pnpm db:migrate:status`/`db:migrate:deploy` confirmados em 2026-11-14 — 34 migrations, **nenhuma pendente**.
 
-### A0.14. Nickname de Atleta no Pool (S2) ⏳
-- **Status:** **Concluído com resíduos** — fluxo de maiores de idade entregue (2026-11-09, `docs/MEMORY.md` §2.31) e **plano arquivado em 2026-11-14**; resíduo = fluxo de consentimento de menores (item 7), bloqueado por A0.8.
+### A0.14. Nickname de Atleta no Pool (S2) ✅
+- **Status:** **Concluído** — fluxo de maiores de idade entregue (2026-11-09, `docs/MEMORY.md` §2.31), plano arquivado em 2026-11-14; item 7 encerrado em 2026-12-06 por política ECA Digital (menores nunca aparecem com `@nickname` no pool público, conforme `src/core/access/pool.ts:48` e Política de Privacidade de Menores v2.0).
 - **Documento:** [`docs/archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md`](file:///c:/apps/RKT/docs/archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md)
 - **Contexto:** apelido legível e único (`@unique`), escolhido pelo atleta, distinto do `athleteCode`. Visibilidade no pool é opt-in (`poolVisible: false` por padrão).
 - **DoD:**
@@ -138,7 +138,7 @@
   4. [x] Pool de busca expõe nickname apenas com opt-in e nunca para menores.
   5. [x] `createPlayer`/`PATCH` com nickname e `P2002 → 409 NICKNAME_TAKEN`.
   6. [x] Frontend: Perfil Público em `/dados-pessoais`, campo no modal de atleta e `@nickname` no seletor de atletas.
-  7. [ ] Fluxo de consentimento de menores (bloqueado por A0.8).
+  7. [x] Fluxo de consentimento de menores no pool público — **dispensado por política ECA Digital** (menores não são exibidos no pool público de busca; ver `src/core/access/pool.ts:48`).
 
 ### A0.16. Notificações In-App — Pool de Partidas (S3) ✅
 - **Status:** Concluído (2026-11-10)
@@ -243,7 +243,7 @@
 - **Status:** Concluída (2026-11-01)
 - **Documento:** [`docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md`](docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md)
 - **DoD:** Implementação do roteamento por área ativa em 8 fases (Fase 0 a Fase 7):
-  1. *Fase 0 (Spike):* [x] Prova de compatibilidade de reescrita no Next.js 15.3 (`usePathname`, `<Link>`, modal stack) documentada em [`docs/SPIKE_NEXTJS_URL_REWRITE.md`](docs/SPIKE_NEXTJS_URL_REWRITE.md).
+  1. *Fase 0 (Spike):* [x] Prova de compatibilidade de reescrita no Next.js 15.3 (`usePathname`, `<Link>`, modal stack) documentada em [`docs/archive/SPIKE_NEXTJS_URL_REWRITE.md`](docs/archive/SPIKE_NEXTJS_URL_REWRITE.md).
   2. *Fase 1 (Token & Claims):* [x] Correção de `/api/auth/refresh` com preservação integral de claims, novos claims `ax`, `ct`, `ars`, `POST /api/auth/area` e feature flag `AREA_URLS`.
   3. *Fase 2 (Middleware & Helper):* [x] Helper puro `appPath(area, path)`, `middleware-area.logic.ts` com reescrita transparente e redirecionamento temporário 307 para rotas legadas, matcher atualizado com `/login`.
   4. *Fase 3 (Isolamento por Área):* [x] `getActor` com `activeArea` e contexto, filtro estrito por `Match.ctId`, contexto particular avulso e segregação de atletas em `access-actor.logic.ts`.
@@ -253,9 +253,9 @@
   8. *Fase 7 (Rollout & Baseline):* [x] Suíte de testes 100% verde (38 novos testes unitários/integração + 4.200 testes de regressão passando), zero erros no `tsc` e `next lint`.
 - **Regras:** 100% STE-DEV R-03 ($\le 100$ linhas por arquivo), sem migrações de banco e baseline de testes 100% verde.
 
-### A0.8. LGPD, Proteção de Menores e Governança do Sistema 📋
-- **Status:** Planejada / Pronta para Execução (2026-10-31)
-- **Documento:** [`docs/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md`](docs/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md)
+### A0.8. LGPD, Proteção de Menores e Governança do Sistema ✅
+- **Status:** Concluída (auditada em 2026-12-06 — Fases 1–4 entregues em produção e evoluídas em A0.20–A0.22; plano arquivado)
+- **Documento:** [`docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md`](docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md)
 - **DoD:** Implementação completa de governança e proteção de dados em 4 fases:
   1. *Fase 1 (Proteção de Menores & Convite):* Mascaramento de nomes de menores de 18 anos sem consentimento `BROADCAST` no feed e placar ao vivo (`spectator-projection.ts`); correção de retorno para `/` nas páginas de convite.
   2. *Fase 2 (Direitos dos Titulares):* Anonimização em cascata alcançando a tabela `Player` em `/api/users/[id]/anonymize`; exportação completa do histórico esportivo com adversários minimizados em `/api/users/[id]/export`.

@@ -1,6 +1,6 @@
 # Plano de Implementação: LGPD, Proteção de Menores e Governança do Sistema
 
-> **Status:** Aprovado para Execução  
+> **Status:** Concluído (auditado em 2026-12-06 — Fases 1–4 entregues e evoluídas em A0.20–A0.22; arquivado).
 > **Data:** 2026-10-31  
 > **Metodologia:** STE-DEV (Camadas estritas, arquivos $\le 100$ linhas, testes 100% verdes, sem regressão)  
 > **Legislação de Referência:** LGPD (Lei 13.709/2018), ECA Digital (Lei 15.211/2025) e Enunciado ANPD 1/2023.

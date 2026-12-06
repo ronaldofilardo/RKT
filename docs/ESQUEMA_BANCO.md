@@ -1,6 +1,6 @@
 # Esquema do Banco de Dados — RKT
 
-PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **34 models + 26 enums**).
+PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **37 models + 27 enums**).
 
 Regras de leitura por tabela aplicadas em duas camadas:
 
@@ -20,6 +20,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `cpf` | String? @unique | | Apenas o próprio usuário e ADMIN/Suporte (LGPD) |
 | `role` | Role @default(ANNOTATOR) | | Próprio registro; ADMIN lê todos |
 | `isActive` | Boolean @default(true) | | Próprio registro; ADMIN/Suporte/Gestor lêem |
+| `billingExempt` | Boolean @default(false) | | Isenção de cobrança por usuário; ADMIN/Suporte/próprio |
 | `sessionVersion` | Int @default(0) | | Próprio registro (invalidação de sessão) |
 | `createdAt/updatedAt` | DateTime | | Próprio registro; ADMIN lê todos |
 
@@ -52,7 +53,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 
 **Relação 1:N:** `Player` → `matchesAsPlayer1/2`, `playerCts`, `guardianLinks`, `coachAthleteLinks`, `consentRecords`.
 
-**Nota de esquema:** o modelo também possui `athleteCode String? @unique`, `city`/`state`, `gender`, `age`, `ranking`/`rankings` e marcação de merge (`mergedIntoId`/`mergedFrom`). A política RLS do banco para `Player` é `player_read_all ... USING (true)` — a restrição por vínculo/pool descrita acima é aplicada na camada de aplicação.
+**Nota de esquema:** o modelo também possui `athleteCode String? @unique`, `city`/`state`, `gender`, `age`, `ranking`/`rankings`, `retentionExpiresAt DateTime?` e marcação de merge (`mergedIntoId`/`mergedFrom`). A política RLS do banco para `Player` é `player_read_all ... USING (true)` — a restrição por vínculo/pool descrita acima é aplicada na camada de aplicação.
 
 ---
 
@@ -97,6 +98,8 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `sequenceNumber` | Int? | | Mesmo que o match |
 | `clientEventId` | String? | | Idempotência offline (único por match) |
 | `voidedAt` | DateTime? | | Mesmo que o match |
+| `voidedByUserId` | String? | | Autoria da anulação do ponto |
+| `voidReason` | String? | | Motivo da anulação do ponto |
 
 **Quem pode ler:** apenas quem tem acesso ao `Match` pai (mesmas regras de `Match`).  
 **Constraints:** `@@unique([matchId, clientEventId])`, `@@unique([matchId, sequenceNumber])`.
@@ -126,6 +129,8 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `content` | String @db.Text | | Mesmo que o match |
 | `pointId` | String? | | Vinculado a um `PointLog` |
 | `audioNote` | Bytes? | | Mesmo que o match |
+| `deletedAt` | DateTime? | | Soft-delete; não exibido por padrão |
+| `deletedByUserId` | String? | | Autoria da exclusão lógica do comentário |
 
 **Quem pode ler:** quem tem acesso ao `Match` pai; autor do comentário; ADMIN.
 
@@ -171,6 +176,8 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
 | Dados do CT | Gestor do CT, Suporte da plataforma, ADMIN; associados (membros ativos) veem dados básicos |
+
+**Nota de esquema:** inclui fluxo de encerramento de conta/clube (`closureStatus`: `NONE \| PENDING \| APPROVED \| REJECTED`, `closureRequestedAt`, `closureRequestedByUserId`, `closureRequestedByName`, `closureRequestedByEmail`, `closureReason`, `closureDecidedAt`, `closureDecidedByUserId`) e controle de isenção (`billingExempt`, `billingExemptRevokedAt`, `billingExemptNotifiedAt`).
 
 ### Membership (vínculo usuário ↔ CT / plataforma)
 | Regra de leitura | Quem pode ler |
@@ -228,12 +235,25 @@ Regras de leitura por tabela aplicadas em duas camadas:
 ### AuditLog (somente eventos sensíveis, nunca leituras)
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
-| Logs de auditoria | ADMIN (plataforma) e GESTOR (escopo do CT) via ação `audit:read` (`src/core/access/profile-matrix.ts`); a política RLS do banco (`audit_logs_own_or_platform`) permite ainda ao próprio usuário ler seus logs (`actorUserId`). **Suporte não tem `audit:read` na matriz.** Sem FK para contas, sobrevive a exclusões |
+| Logs de auditoria | ADMIN (plataforma), SUPORTE (plataforma) e GESTOR (escopo do CT) via ação `audit:read` (`src/core/access/profile-matrix.ts`); a política RLS do banco (`audit_logs_own_or_platform`) permite ainda ao próprio usuário ler seus logs (`actorUserId`). Sem FK para contas, sobrevive a exclusões |
+
+**Nota de esquema:** possui hash-chain imutável (`chainSeq`, `prevHash`, `hash`) e metadados contextuais (`actorProfile`, `actorCtId`, `userAgent`, `requestId`).
 
 ### LoginAttempt
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
-| Tentativas de login | Uso interno (rate-limit de login) e ADMIN. ⚠️ **`cpf` (identificador informado) e `ip` são gravados em texto puro**, sem hash (`src/app/api/auth/login/login-ratelimit.logic.ts`) — divergência LGPD em relação ao resto do sistema |
+| Tentativas de login | Uso interno (rate-limit de login) e ADMIN. A **gravação** em `src/app/api/auth/login/login-ratelimit.logic.ts` usa exclusivamente `ipHash` e `cpfHash` (HMAC-SHA256); porém, as colunas legadas nullable `ip` e `cpf` ainda existem no schema e `src/app/api/auth/forgot/forgot-ratelimit.logic.ts` ainda consulta a coluna `ip` |
+
+### AccessEvent (`access_events`)
+| Regra de leitura | Quem pode ler |
+|------------------|---------------|
+| Trilha de acessos (login/logout/área) | ADMIN e Suporte (Central de Auditoria); registra `userId`, `identifierHash`, `profile`, `ctId`, `event`, `reason`, `method`, `ipHash`, `userAgent` |
+
+### TermsVersion (`terms_versions`) + TermsAcceptance (`terms_acceptances`)
+| Tabela | Regra de leitura |
+|--------|------------------|
+| `TermsVersion` | Usuários autenticados (catálogo de versões: `kind`, `version`, `contentHash`, `effectiveAt`, `archivedUrl`); ADMIN e Suporte |
+| `TermsAcceptance` | Próprio usuário (`userId`), ADMIN e Suporte (Central de Auditoria); registra `termsVersionId`, `contentHash`, `origin`, `ipHash`, `userAgent`, `acceptedAt` |
 
 ### SupportAccessRequest (acesso de suporte a contas)
 | Regra de leitura | Quem pode ler |
@@ -289,7 +309,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | **Gestor (CT)** | Todos os players, matches e assinaturas do seu CT; usuários vinculados |
 | **Responsável** | Atletas sob sua tutela (`GuardianLink`), consentimentos, convites |
 | **ADMIN** | Todas as tabelas, irrestrito na camada de aplicação (`withRLSFilter` ignora o filtro para ADMIN) |
-| **Suporte** | Contas e dados de sua jurisdição (não possui `audit:read` na matriz de perfis) |
+| **Suporte** | Contas e dados de sua jurisdição, Central de Auditoria (`audit:read` em escopo `P`), encerramentos e financeiro |
 | **Público autenticado** | Templates de match públicos (`isPublicTemplate`), players com `poolVisible = true` |
 
 ---

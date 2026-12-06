@@ -203,7 +203,7 @@ Procedimento operacional para cumprimento do art. 48 da LGPD e Resolução CD/AN
 
 ## Central de Ajuda (`/help`) — 2026-11-26
 
-Decisões registradas no plano aprovado `docs/PLANO_CENTRAL_DE_AJUDA_2026-11-26.md`:
+Decisões registradas no plano aprovado `docs/archive/PLANO_CENTRAL_DE_AJUDA_2026-11-26.md`:
 
 - **Formato do conteúdo:** MDX versionado no repo (`@next/mdx@15.5.19` + peer `@mdx-js/loader@3`), manifesto em `content/help/index.ts` (fora de `src/`, logo fora do guard R-03 que varre apenas `src/`). Estilos dos elementos MDX em `src/mdx-components.tsx` (padrão oficial `providerImportSource`).
 - **Acesso:** `/help` somente logado — `'/help/:path*'` no matcher de `src/middleware.ts`, fora de `PUBLIC_ROUTES`. Perfil resolvido no servidor via header `x-active-area` (sem client-fetch).

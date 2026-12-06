@@ -1,17 +1,17 @@
 # DESIGN — RKT (RKT App)
 
-> Design System extraído de `src/app/globals.css`, `src/app/design-system.css` e `tailwind.config.ts` (RE-DOC).
+> Design System extraído de `src/app/css/tokens/` (`dark-theme.css`, `light-theme-media.css`, `light-theme-class.css`), importados por `src/app/globals.css`, além de `src/app/design-system.css` e `tailwind.config.ts` (RE-DOC).
 > **Este é um dos 6 arquivos-canônicos do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
-> **Data da análise:** 2026-10-01 · **Commit:** `c53ae98`
+> **Data da análise:** 2026-12-06 · **Commit:** `83f276e4`
 > Identidade vigente: **Telemetry Design System (Broadcast-Grade)** com **Dual-Theme** (Light/Dark via `ThemeContext`).
 
 ---
 
 ## 1. Paleta de Cores — Telemetry (Dual Theme)
 
-Tokens CSS em `src/app/globals.css`, consumidos pelo Tailwind como `rgb(var(--telemetry-*) / <alpha-value>)`.
+Tokens CSS modulares em `src/app/css/tokens/` (`dark-theme.css`, `light-theme-media.css`, `light-theme-class.css`), importados por `src/app/globals.css` e consumidos pelo Tailwind como `rgb(var(--telemetry-*) / <alpha-value>)`.
 
-### 1.1 Tema Dark (padrão broadcast)
+### 1.1 Tema Dark (`src/app/css/tokens/dark-theme.css` — padrão broadcast)
 
 | Token | Valor RGB | Hex | Uso |
 |---|---|---|---|
@@ -23,33 +23,45 @@ Tokens CSS em `src/app/globals.css`, consumidos pelo Tailwind como `rgb(var(--te
 | `--telemetry-text-primary` | `248 250 252` | **#F8FAFC** | Texto primário |
 | `--telemetry-text-muted` | `148 163 184` | **#94A3B8** | Texto secundário/metadata |
 | `--telemetry-volt` | `204 255 0` | **#CCFF00** | Neon volt broadcast (destaque) |
-| `--telemetry-blue` | `37 99 235` | **#2563EB** | Azul primário |
-| `--telemetry-blue-light` | `59 130 246` | **#3B82F6** | Azul claro (links/ação secundária) |
+| `--telemetry-blue` | `37 99 235` (`:root`) / `25 55 95` (`.dark, [data-theme="dark"]`) | **#2563EB** / **#19375F** | Azul primário (`:root`) / navy AAA para célula vencedora (`.dark`) |
+| `--telemetry-blue-light` | `147 197 253` | **#93C5FD** | Azul claro para texto em alto contraste |
 | `--telemetry-orange` | `234 88 12` | **#EA580C** | Laranja saibro |
 | `--telemetry-orange-light` | `226 88 34` | **#E25822** | Laranja claro |
 | `--telemetry-error` | `239 68 68` | **#EF4444** | Erro |
 | `--telemetry-alert` | `245 158 11` | **#F59E0B** | Alerta |
 | `--telemetry-alert-light` | `251 191 36` | **#FBBF24** | Alerta claro |
+| `--telemetry-court-clay` | `196 98 58` | **#C4623A** | Piso saibro (Pilar 3: Micro-Toques de Piso) |
+| `--telemetry-court-grass` | `45 138 62` | **#2D8A3E** | Piso grama |
+| `--telemetry-court-hard` | `30 77 123` | **#1E4D7B** | Piso quadra dura |
 
-### 1.2 Tema Light
+Tokens de badge/pill de piso no Dark (`--court-badge-bg-opacity: 0.20`): `--court-pill-clay-text: #D08161`, `--court-pill-grass-text: #62A76E`, `--court-pill-hard-text: #7894B0`.
+
+### 1.2 Tema Light (`src/app/css/tokens/light-theme-class.css` e `light-theme-media.css`)
+
+Paleta recalibrada em OKLCH (warm court ground):
 
 | Token | Valor RGB | Hex | Uso |
 |---|---|---|---|
-| `--telemetry-base` | `241 245 249` | **#F1F5F9** | Canvas neutro |
+| `--telemetry-base` | `242 239 233` | **#F2EFE9** | Warm court ground (fundo principal) |
 | `--telemetry-card` | `255 255 255` | **#FFFFFF** | Card branco |
-| `--telemetry-elevated` | `248 250 252` | **#F8FAFC** | Superfície elevada |
-| `--telemetry-active` | `226 232 240` | **#E2E8F0** | Estado ativo / hover |
-| `--telemetry-border` | `15 23 42` | **#0F172A** | Borda (com opacidade ~8–10%) |
+| `--telemetry-elevated` | `235 231 223` | **#EBE7DF** | Superfície elevada (células de placar / inputs) |
+| `--telemetry-active` | `226 221 212` | **#E2DDD4** | Estado ativo / hover |
+| `--telemetry-border` | `226 221 212` | **#E2DDD4** | Borda de card |
 | `--telemetry-text-primary` | `15 23 42` | **#0F172A** | Texto primário alto contraste |
-| `--telemetry-text-muted` | `100 116 139` | **#64748B** | Texto secundário (WCAG AA) |
-| `--telemetry-volt` | `101 163 13` | **#65A30D** | Verde limão tênis legível no claro |
-| `--telemetry-blue` | `37 99 235` | **#2563EB** | Azul primário |
-| `--telemetry-blue-light` | `59 130 246` | **#3B82F6** | Azul claro |
+| `--telemetry-text-muted` | `51 65 85` | **#334155** | Texto secundário (WCAG AAA sobre elevado) |
+| `--telemetry-volt` | `15 80 3` | **#0F5003** | Verde escuro tênis (WCAG AAA sobre claro) |
+| `--telemetry-blue` | `147 197 253` | **#93C5FD** | Azul claro |
+| `--telemetry-blue-light` | `191 219 254` | **#BFDBFE** | Azul suave |
 | `--telemetry-orange` | `234 88 12` | **#EA580C** | Laranja saibro |
 | `--telemetry-orange-light` | `226 88 34` | **#E25822** | Laranja claro |
 | `--telemetry-error` | `220 38 38` | **#DC2626** | Erro |
 | `--telemetry-alert` | `217 119 6` | **#D97706** | Âmbar de alerta |
 | `--telemetry-alert-light` | `245 158 11` | **#F59E0B** | Alerta claro |
+| `--telemetry-court-clay` | `196 98 58` | **#C4623A** | Piso saibro |
+| `--telemetry-court-grass` | `45 138 62` | **#2D8A3E** | Piso grama |
+| `--telemetry-court-hard` | `30 77 123` | **#1E4D7B** | Piso quadra dura |
+
+Tokens exclusivos do tema Light (`light-theme-class.css` e `light-theme-media.css`) para placar WCAG AAA (`7:1`): `--telemetry-score-main: 15 23 42` (`#0F172A`), `--telemetry-score-secondary: 51 65 85` (`#334155`), `--telemetry-score-accent: 15 80 3` (`#0F5003`). Badge/pill de piso no Light (`--court-badge-bg-opacity: 0.12`): `--court-pill-clay-text: #701100`, `--court-pill-grass-text: #004C00`, `--court-pill-hard-text: #0A3C68`.
 
 Ativação de tema: `darkMode: ['class', '[data-theme="dark"]']` (`tailwind.config.ts`) — alternância binária Light/Dark via `ThemeToggle` + `ThemeContext`.
 
@@ -126,10 +138,11 @@ Sobrescrita local: `.text-4xl { font-size: 1.75rem; }` em `globals.css:283`.
 
 | Componente | Descrição |
 |---|---|
-| `ThemeToggle.tsx` | Alternância binária Light/Dark (Telemetry) |
+| `ThemeToggle.tsx` / `ThemeToggleButton.tsx` | Alternância binária Light/Dark (Telemetry) |
 | `Toast.tsx` | Notificações (`useToast`) |
+| `ConfirmAlertDialog.tsx` | Diálogo acessível de confirmação destrutiva/crítica |
 
-### 5.2 Scoring — `src/components/scoring/` (35 componentes)
+### 5.2 Scoring — `src/components/scoring/` (130 componentes `.tsx` de produção, +65 testes `.tsx`)
 
 **Placar/arena:** `ScoreboardCard`, `LiveCountersBar`, `CourtBackground`, `PlayerCard`, `MatchHeader`, `WinnerInfo`, `ContextBadges`, `pills-component`.
 **Ações:** `ActionBar` (+ `.view`/`.sections`), `SetupModal`, `ServerEffectModal`, `SetSummaryModal`, `UndoConfirmModal`, `ModalActions`.
@@ -138,15 +151,26 @@ Sobrescrita local: `.text-4xl { font-size: 1.75rem; }` em `globals.css:283`.
 **Comentário/áudio:** `CommentModal`, `AudioNotePlayer`.
 **Análise:** `GameErrorsHistogram`, `TacticalInsightBanner`, `AnnotationSessionPanel`.
 
-### 5.3 Dashboard — `src/components/dashboard/`
+### 5.3 Dashboard — `src/components/dashboard/` (29 componentes `.tsx` de produção)
 
-`MatchCard.tsx`, `match-card-components.tsx` (+ helper `match-card-utils.ts`).
+`MatchCard.tsx`, `match-card-components.tsx` (+ helper `match-card-utils.ts`) e subcomponentes de painel/filtros.
 
 > Observação: `DeleteMatchModal` e `FinishMatchModal` **não existem mais** (removidos no saneamento de legado de 2026-10-01); a confirmação de exclusão é renderizada **inline** em `DashboardPage` (`matchToDelete && ...`, `src/app/dashboard/page.tsx:252`).
 
-### 5.4 Report — `src/components/report/`
+### 5.4 Report — `src/components/report/` (31 componentes `.tsx` de produção)
 
-`AdvancedStats`.
+`AdvancedStats` e painéis estatísticos/táticos de relatório.
+
+### 5.5 Demais módulos de componentes (`src/components/`)
+
+| Diretório | Produção (`.tsx`) | Escopo |
+|---|---|---|
+| `athlete/` | 11 | Vinculação a clubes, solicitações e gestão de atletas |
+| `billing/` | 9 | Checkout Asaas, planos, faturas e franquia gratuita |
+| `coach/` | 2 | Fluxos do treinador e solicitações de vínculo |
+| `help/` | 2 | Central de Ajuda (`/help`) e busca |
+| `spectate/` | 6 | Transmissão/acompanhamento ao vivo e cartaz |
+| `ui/` | 8 | Primitivos reutilizáveis de interface |
 
 ### 5.5 Páginas (componentes locais)
 
@@ -162,7 +186,7 @@ Sobrescrita local: `.text-4xl { font-size: 1.75rem; }` em `globals.css:283`.
 ## 6. Guardrails de Design Obrigatórios
 
 ```bash
-pnpm test:design   # design-pattern.characterization + dual-theme.characterization + telemetry-integrity
+pnpm test:design   # design-pattern.characterization + dual-theme.characterization + telemetry-integrity + tailwind-utilities
 ```
 
 Proibições vigentes (`RULES.md` §10):

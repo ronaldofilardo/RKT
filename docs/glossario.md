@@ -8,7 +8,7 @@
 > `src/core/spectate/` (transmissão e projeção de partida), `src/core/billing/` (quotas, planos e cobrança),
 > `src/core/legal/` (instrumentos jurídicos) e `src/app/help/` (Central de Ajuda).
 >
-> **Atualizado em:** 2026-12-02 (implementações desde 2026-11-24).
+> **Atualizado em:** 2026-12-06 (implementações desde 2026-11-24).
 >
 > **Codificação: UTF-8.** Se você editar este arquivo, mantenha UTF-8 sem BOM.
 
@@ -38,7 +38,7 @@
 
 | Termo | Tabela | Definição |
 |---|---|---|
-| **User** | `users` | Conta de acesso com credencial, status ativo, base operacional (`canOperate`) e contador de versão de sessão (`sessionVersion`). |
+| **User** | `users` | Conta de acesso com credencial, status ativo, isenção de cobrança (`billingExempt`), base operacional (`canOperate`) e contador de versão de sessão (`sessionVersion`). |
 | **LoginAttempt** | `login_attempts` | Registro auditável de tentativa de login (IP, CPF, data, sucesso/falha). |
 | **Player** | `Player` | Atleta cadastrado, contendo dados biográficos, rankings, lateralidade, vínculos a CTs e códigos públicos (`athleteCode`, `nickname`). |
 | **Match** | `Match` | Partida disputada entre atletas (simples ou duplas), composta de sets, games, pontos e estado de pontuação serializado (`scoreState`). |
@@ -52,7 +52,7 @@
 | **MatchAssignedCoach** | `MatchAssignedCoach` | Atribuição formal de um treinador para acompanhamento ou anotação de uma partida específica. |
 | **Tournament** | `tournaments` | Torneio ou campeonato oficial promovido por um Centro de Treinamento (`TrainingCenter`). |
 | **Club** | `clubs` | Clube ou agremiação externa. Funciona como referência de local (venue) ou adversário de fora; pode vincular-se a um CT operacional (`ctId`). |
-| **TrainingCenter** | `training_centers` | Centro de Treinamento (CT), titular dos dados operacionais e tenant esportivo principal da plataforma. Inclui flags de isenção de cobrança (`billingExempt`, `billingExemptRevokedAt`). |
+| **TrainingCenter** | `training_centers` | Centro de Treinamento (CT), titular dos dados operacionais e tenant esportivo principal da plataforma. Inclui fluxo de encerramento (`closureStatus`: `NONE \| PENDING \| APPROVED \| REJECTED`) e flags de isenção de cobrança (`billingExempt`, `billingExemptRevokedAt`, `billingExemptNotifiedAt`). |
 | **PlayerCT** | `player_cts` | Vínculo associativo n:m entre um atleta (`Player`) e um Centro de Treinamento (`TrainingCenter`). |
 | **Membership** | `memberships` | Vínculo de papel e permissões de um usuário em um escopo institucional (CT ou Plataforma). |
 | **GuardianLink** | `guardian_links` | Vínculo de tutela legal entre um responsável (`guardianUserId`) e um atleta menor (`playerId`), sob monotutela estrita. |
@@ -66,13 +66,15 @@
 | **LinkInvite** | `link_invites` | Convite de adesão a um CT entregue manualmente (link + código em hash SHA-256, com teto de usos `maxUses`). |
 | **PasswordResetRequest** | `password_reset_requests` | Registro de solicitação e emissão de link de redefinição de senha com token hash e expiração. |
 | **Notification** | `Notification` | Notificação interna do sistema destinada a um usuário com payload estruturado e controle de leitura. |
-| **AuditLog** | `audit_logs` | Registro imutável de ações operacionais e de segurança, sanitizado sem dados pessoais (PII) sensíveis em texto puro (`meta`). |
+| **AuditLog** | `audit_logs` | Registro imutável de ações operacionais e de segurança com hash-chain (`chainSeq`, `prevHash`, `hash`), contexto (`actorProfile`, `actorCtId`, `requestId`, `userAgent`) e `meta` sanitizado sem PII em texto puro. |
 | **Subscription** | `subscriptions` | Assinatura no gateway Asaas por usuário ou CT: tier do plano, ciclo (`BillingCycle`), status, janela do período corrente e marcadores de atraso (`pastDueSince`). |
 | **Invoice** | `invoices` | Fatura de uma assinatura com valor, vencimento, tipo de cobrança (boleto/PIX/cartão), URLs de pagamento, PIX copia-e-cola/QR Code e data de quitação. |
 | **Plan** | `plans` | Item do catálogo de planos: `tierCode` único, preços mensal/anual, quotas (`quotaAthletes`, `quotaCoaches`, `quotaMatches`), preços excedentes, features em JSON e mínimos do pool de estatísticas (`poolMinGames`, `poolMinAthletes`). |
 | **AsaasWebhookEvent** | `asaas_webhook_events` | Evento recebido do webhook do Asaas com idempotência por `asaasEventId`, payload bruto e status de processamento/erro. |
-| **LegalAcceptance** | `legal_acceptances` | Aceite imutável de instrumento legal por usuário/CT: chave + versão do documento (únicos por usuário), `acceptedAt`, `ipHash`, `userAgent` e dados do representante legal. |
-| **LegalAcceptance** | `legal_acceptances` | Registro de aceite qualificado de instrumentos jurídicos (ex.: Contrato A.1). Contém `userId`, `documentKey`, `documentVersion`, `ctId`, `acceptedAt`, `ipHash`, `userAgent`, `legalRepName`, `legalRepCpf`. Chave única composta por `userId_documentKey_documentVersion`. |
+| **LegalAcceptance** | `legal_acceptances` | Registro imutável de aceite qualificado de instrumentos jurídicos (ex.: Contrato A.1) por usuário/CT. Contém `userId`, `documentKey`, `documentVersion`, `ctId`, `acceptedAt`, `ipHash`, `userAgent`, `legalRepName` e `legalRepCpf` (chave única `userId_documentKey_documentVersion`). |
+| **AccessEvent** | `access_events` | Trilha auditável de eventos de acesso (login, falha, logout, troca de área) com `userId`, `identifierHash`, `profile`, `ctId`, `event`, `reason`, `method`, `ipHash` e `userAgent`. |
+| **TermsVersion** | `terms_versions` | Catálogo de versões publicadas dos termos legais (`kind`, `version`, `contentHash`, `effectiveAt`, `archivedUrl`). |
+| **TermsAcceptance** | `terms_acceptances` | Registro de aceite versionado por usuário vinculado a `TermsVersion`, contendo `contentHash`, `origin`, `ipHash`, `userAgent` e `acceptedAt`. |
 
 ### Enums de Partida e Pontuação
 
@@ -99,6 +101,7 @@
 | **ResetStatus** | `PENDING`, `LINK_ISSUED`, `DONE`, `REJECTED` |
 | **InviteKind** | `TREINADOR`, `ATLETA`, `GESTOR` |
 | **CoachAthleteLinkStatus** | `PENDING`, `ACTIVE`, `REJECTED`, `ENDED` |
+| **LinkInitiator** | `COACH`, `ATHLETE`, `GUARDIAN` |
 | **SupportAccessStatus** | `PENDING`, `APPROVED`, `REJECTED` |
 | **NotificationType** | `POOL_MATCH_WITH_MY_ATHLETE`, `POOL_MATCH_AVAILABLE`, `ASSIGNED_TO_ANNOTATE`, `GUARDIAN_MAJORITY_NOTICE_30D` (aviso de maioridade em 30 dias), `BILLING_EXEMPT_REVOKED` (isenção de cobrança revogada) |
 
@@ -108,7 +111,8 @@
 |---|---|
 | **SubscriptionStatus** | `TRIAL` (degustação), `ACTIVE`, `PAST_DUE` (em atraso), `CANCELED` |
 | **BillingCycle** | `MONTHLY`, `YEARLY` |
-| **RankingType** | `ESTADUAL`, `NACIONAL`, `COSAT`, `ITF_Juniors`, `ATP`, `WTA`, `BEACH_TENNIS` — Tipos de ranking disponíveis para atletas. A elegibilidade é filtrada por idade e gênero via `computeAvailableTypes` (`src/app/atletas/ranking-logic-derive.ts`). |
+
+> Nota: **`RankingType`** (`ESTADUAL`, `NACIONAL`, `COSAT`, `ITF_Juniors`, `ATP`, `WTA`, `BEACH_TENNIS`) é um type TypeScript de aplicação (não enum Prisma), filtrado por idade e gênero via `computeAvailableTypes` (`src/app/atletas/ranking-logic-derive.ts`).
 
 ### Enums de Tutela, Consentimento e Conformidade (LGPD & ECA Digital)
 
@@ -159,14 +163,15 @@
 |---|---|
 | **vencedor** | `sacador`, `devolvedor` |
 | **situacao** | `devolucao`, `fundo`, `passada`, `rede`, `saque` |
-| **tipo** | `erro_nao_forcado`, `erro_forcado`, `winner`, `dupla_falta` |
-| **golpe** | `fh` (forehand), `bh` (backhand), `vfh`, `vbh`, `smash`, `saque` |
+| **tipo** | `erro_nao_forcado`, `erro_forcado`, `winner`, `dupla_falta` (rótulo de UI em "Como terminou o ponto": `2º saque`) |
+| **golpe** | `fh` (forehand), `bh` (backhand), `vfh`, `vbh`, `smash`, `sw`, `saque`, `approach_fh`, `approach_bh` |
 | **efeito** | `topspin`, `slice`, `flat` |
 | **direcao** | `cruzada`, `paralela`, `centro`, `inside_out`, `inside_in`, `aberto`, `fechado` |
 | **golpe_esp** | `lob`, `drop_shot`, `bate_pronto`, `swing_volley` |
 | **subtipo1** | `passing_shot`, `devolucao_saque` |
 | **subtipo2** | `out`, `net` |
 | **duracao** | `opcao_1` (1-4 bolas), `opcao_2` (5-8 bolas), `opcao_3` (9+ bolas) |
+| **DoublesFormation** | `1_fundo_1_rede`, `2_fundo`, `2_rede` (formação da dupla em quadra) |
 
 ### Abreviações da Timeline
 
@@ -234,6 +239,10 @@ Conceitos e mecanismos implementados para conformidade rigorosa com a LGPD (Lei 
 | **Conta de Espectador & Anotador** | Perfil pleno do responsável (`canOperate = true`) que autoriza o acompanhamento com transmissão ao vivo ponto a ponto e concede capacidade operacional de criar e anotar partidas próprias. |
 | **Anonimização de Titular (LGPD Art. 18)** | Rotina de direito ao esquecimento (`user-anonymize.logic.ts`) que desassocia e ofusca dados pessoais de `User` e `Player` (`Atleta Anonimizado`), preservando os registros técnicos para os adversários. |
 | **Sanitização de Logs de Auditoria** | Higienização de `AuditLog.meta`, substituindo dados pessoais e CPFs por identificadores opacos (`resourceId`), garantindo prova jurídica sem violar a minimização de dados. |
+| **Central de Auditoria & Hash-Chain Imutável** | Painel unificado para ADMIN e Suporte (`audit:read`) com leitura de `AuditLog` encadeado (`chainSeq`, `prevHash`, `hash`), eventos de acesso (`AccessEvent`) e aceites de termos versionados (`TermsVersion`/`TermsAcceptance`). |
+| **Idade Esportiva vs. Maioridade Civil** | Separação entre categoria competitiva por ano civil (ranking/torneio) e maioridade civil exata aos 18 anos (exige data de nascimento completa para travas LGPD/ECA Digital). |
+| **Corte Temporal por Início do Vínculo** | Regra que limita a visibilidade detalhada de partidas/estatísticas de um atleta a partir da data de início do vínculo ativo, exibindo apenas resumo agregado para o período anterior (`/api/players/[id]/pre-link-summary`). |
+| **Anulação Auditada de Ponto / Exclusão de Comentário** | Registro obrigatório de autoria e motivo em ações corretivas: `PointLog` (`voidedByUserId`, `voidReason`) e `MatchComment` (`deletedByUserId`). |
 
 ---
 
@@ -278,7 +287,9 @@ Conceitos e mecanismos implementados para conformidade rigorosa com a LGPD (Lei 
 | **Degustação (`SubscriptionStatus.TRIAL`)** | Período experimental gratuito com franquia limitada de partidas (ex.: 3) concedida ao cadastro, antes da conversão para plano pago. |
 | **Modo consulta** | Estado de conta em atraso ou pós-degustação sem assinatura ativa: o usuário pode apenas visualizar o histórico de partidas finalizadas — não cria nem anota novas partidas. |
 | **Franquia gratuita** | Contagem de partidas usadas vs. limite do plano exibida pela `trial-counter-bar`; ao esgotar, a conta migra automaticamente para o modo consulta. |
-| **Isenção de cobrança (`TrainingCenter.billingExempt`)** | Flag de CT isento de cobrança, com janela de 30 dias após revogação (`billingExemptRevokedAt`) — regras em `src/domain/billing-exempt-rules.ts`; notificação `BILLING_EXEMPT_REVOKED`. |
+| **Isenção de cobrança (`TrainingCenter.billingExempt` / `User.billingExempt`)** | Flags de CT ou usuário isento de cobrança, com janela de 30 dias após revogação no CT (`billingExemptRevokedAt`) — regras em `src/domain/billing-exempt-rules.ts`; notificação `BILLING_EXEMPT_REVOKED`. |
+| **Encerramento de Conta / Clube** | Fluxo contratual (Cláusula A.1 5.1-b) em que o gestor solicita encerramento (`TrainingCenter.closureStatus`: `NONE \| PENDING \| APPROVED \| REJECTED`) e o Suporte decide e audita. |
+| **Reajuste IPCA e Reativação de Assinatura** | Fluxos de governança financeira: notificação de reajuste anual pelo Suporte (`notify-reajuste`) e reativação administrativa de assinatura cancelada/inadimplente pelo Admin. |
 | **Checkout hospedado Asaas** | Fluxo de assinatura com cartão recorrente redirecionado ao ambiente do Asaas; o app não processa dados de cartão. |
 | **Webhook Asaas** | Endpoint de eventos do gateway (bypass de CSRF/auth por assinatura) que atualiza `Subscription`/`Invoice` com idempotência por `asaasEventId` (`AsaasWebhookEvent`). |
 | **Central de Ajuda** | Seção MDX em `/help` com FAQ, conteúdo por perfil, glosário e busca Fuse.js (ver seção 1). |

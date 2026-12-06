@@ -544,7 +544,7 @@
 
 ## 2.36 Governança, Tutela e Privacidade de Menores de Idade em Partidas — ECA Digital & LGPD — 2026-11-15
 - **Contexto & Demanda:**
-  - Plano: [\docs/PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md\](./PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md).
+  - Plano: [`docs/archive/PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md`](./archive/PLANO_PRIVACIDADE_VISIBILIDADE_MENORES_PARTIDAS_2026-11-15.md).
   - Metodologia: **Elephant-Goldfish Model (EGM)** e STE-DEV (<= 100 linhas por arquivo).
   - Regra central de negócio:
     1. **Círculo Restrito de Visibilidade:** Nomes de atletas menores de 18 anos só são visíveis a usuários diretamente envolvidos na partida (gestor do CT, treinador vinculado, atletas em quadra e o responsável legal ativo).
@@ -1021,7 +1021,7 @@
 ## 2.12 Área Ativa e Roteamento Semântico por URLs (Fases 0 a 7 Concluídas) — 2026-11-01
 - **Origem:** Plano [`docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md`](docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md).
 - **Fase 0 (Spike de Compatibilidade App Router Next.js 15.3):**
-  - Documentado em [`docs/SPIKE_NEXTJS_URL_REWRITE.md`](docs/SPIKE_NEXTJS_URL_REWRITE.md).
+  - Documentado em [`docs/archive/SPIKE_NEXTJS_URL_REWRITE.md`](docs/archive/SPIKE_NEXTJS_URL_REWRITE.md).
   - Comprovada a preservação da URL externa visível via `usePathname()`, integridade da navegação SPA com `<Link>` e funcionamento transparente da pilha de modais (`useRouterModalStack`).
 - **Fase 1 (Claims de Sessão, Token & Refresh):**
   - `src/lib/jwt-client.ts`: Suporte aos novos claims de área `ax` (área ativa), `ct` (clube ativo) e `ars` (áreas disponíveis).
@@ -1100,7 +1100,7 @@
 ---
 
 ## 2.11 Auditoria & Homologação: LGPD, Proteção de Menores e Governança — 2026-11-01
-- **Origem:** Plano [`docs/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md`](docs/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md).
+- **Origem:** Plano [`docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md`](docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md).
 - **Fase 1 (Proteção de Menores na Transmissão):**
   - `src/core/spectate/spectator-projection.ts`: Parâmetro `broadcastConsentPlayerIds` obriga mascaramento para iniciais (`A. S.`) de menores sem autorização ativa.
   - `src/services/spectator-feed.service.ts` e `builder`: Repasse de consentimentos ativos.
@@ -1937,7 +1937,7 @@ Leitura completa: `docs/TASKS.md` — **Anexo A** (dívida técnica, 50 entradas
 ## 2.61 Central de Ajuda (/help) — Fatia 1 + saneamento de débitos — 2026-11-26
 
 - **Contexto & Demanda:**
-  1. **Central de Ajuda** em `/help` (spec Elephant→Goldfish **PASS**, aprovada pelo usuário; plano completo em `docs/PLANO_CENTRAL_DE_AJUDA_2026-11-26.md`): conteúdo MDX versionado por perfil (Atleta, Treinador, Gestor, Responsável, Espectador, Anotador — **ADMIN/SUPORTE ficam de fora**), entrada `AJUDA` no rodapé do drawer condicionada à área, acesso somente logado, busca full-text adiada para a fase 2.
+  1. **Central de Ajuda** em `/help` (spec Elephant→Goldfish **PASS**, aprovada pelo usuário; plano completo em `docs/archive/PLANO_CENTRAL_DE_AJUDA_2026-11-26.md`): conteúdo MDX versionado por perfil (Atleta, Treinador, Gestor, Responsável, Espectador, Anotador — **ADMIN/SUPORTE ficam de fora**), entrada `AJUDA` no rodapé do drawer condicionada à área, acesso somente logado, busca full-text adiada para a fase 2.
   2. **Débitos pré-existentes no HEAD decididos pelo usuário:** corrigir os **17 arquivos >100L** (R-03) e as **11 suítes / 60 testes** em drift código×teste dos commits recentes.
 
 - **Implementações:**
@@ -1957,7 +1957,7 @@ Leitura completa: `docs/TASKS.md` — **Anexo A** (dívida técnica, 50 entradas
 
 ## 2.62 Central de Ajuda (/help) — Fatias 2, 3 e 4 (conteúdo, busca e botão flutuante) — 2026-11-26
 
-- **Contexto & Demanda:** execução das 3 fatias restantes da Central de Ajuda aprovada no §2.61 (plano `docs/PLANO_CENTRAL_DE_AJUDA_2026-11-26.md` §4): **Fatia 2** conteúdo dos 6 perfis + glosário/FAQ, **Fatia 3** busca full-text, **Fatia 4** botão flutuante em `/scoring`.
+- **Contexto & Demanda:** execução das 3 fatias restantes da Central de Ajuda aprovada no §2.61 (plano `docs/archive/PLANO_CENTRAL_DE_AJUDA_2026-11-26.md` §4): **Fatia 2** conteúdo dos 6 perfis + glosário/FAQ, **Fatia 3** busca full-text, **Fatia 4** botão flutuante em `/scoring`.
 
 - **Implementações:**
   - **Fatia 2 — conteúdo:** 18 artigos MDX novos + revisão do esqueleto `por-onde-comecar` do Atleta (removida a imprecisão "tela Ao Vivo" — `atletaItems` não tem Ao Vivo; acompanhamento via link público + Relatórios). Estrutura: `content/help/types.ts` (HelpArticle/HelpPerfilContent/HelpReferencia), manifestos por perfil `content/help/<perfil>/index.ts` (atleta 4, treinador 3, gestor 3, responsável 4, espectador 2, anotador 2), `content/help/referencia/{glosario,faq}.mdx` e `content/help/index.ts` reescrito como agregador (`HELP_PERFIL_CONTENT`, `HELP_REFERENCIA`, `findHelpPerfil`, `findHelpReferencia` — contratos usados pelas rotas preservados). Rotas estáticas `src/app/help/{glosario,faq}/page.tsx` sobre `referencia-page.tsx` (segmento estático vence `/help/[perfil]`); bloco **Referência** na listagem por perfil. Conteúdo ancorado em `docs/glossario.md` e fatos reais de menu/UI (siglas da timeline, tooltip "Finalize a anotação do 2º saque antes de editar o placar", tríade DATA/BROADCAST/STATS, DPO `suporte@omni-sistemas.com`, billing A0.23 no FAQ); **texto legal nunca duplicado** — links para `/termos/responsavel` e `/privacidade`.

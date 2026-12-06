@@ -308,7 +308,7 @@ As decisões arquiteturais estruturantes do projeto foram consolidadas diretamen
   - **Busca autenticada, nunca pública:** `GET /api/entities/search` exige sessão (fora de `PUBLIC_ROUTES`) para impedir enumeração de nomes de menores (LGPD §13.4); `q ≥ 2`, `limit ≤ 10`, cursor estável `(name,id)` base64url.
   - **Indicação sem acesso prematuro:** `POST /api/guardians/me/indicate-staff` (escopo `RESP`, permissão `guardian:link`) emite token opaco (`randomBytes(32)` + hash sha256, TTL 7 dias) em `coach_invitation_tokens`; vínculos de equipe nascem `PENDING` e audit `GUARDIAN_STAFF_INDICATED`. A URL do convite aponta para `/signup?perfil=TREINADOR&convite=<token>`.
 - **Consequência:** migration `20261118000000_add_coach_invitation_tokens`; **follow-up N12** em `TASKS.md` (página de resgate do convite ainda não existe); o onboarding do responsável é modal de 3 etapas desacoplado em `src/app/signup/responsavel-*.tsx`.
-- **Plano:** `docs/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md`.
+- **Plano:** `docs/archive/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md`.
 
 ---
 

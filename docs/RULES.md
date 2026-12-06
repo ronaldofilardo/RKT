@@ -1,7 +1,7 @@
 # RULES — RKT (RKT App)
 
 > Diretrizes de código do sistema. **Este é um dos 6 arquivos-canônico** (ver `AGENTS.md`).
-> **Data da análise:** 2026-10-01 · **Commit:** `c53ae98`
+> **Data da análise:** 2026-12-06 · **Commit:** `83f276e4`
 
 ---
 
@@ -18,9 +18,9 @@
 
 3. **Fail loud com erro tipado** — `ApiError` + `reportApiError` (`src/lib/errors.ts` + `src/lib/api-response.logic.ts`, usados em todas as rotas) centralizam a resposta de erro das APIs.
 
-4. **Idempotência e auditabilidade** — `PointLog.clientEventId` e `sequenceNumber` são únicos por partida; `voidedAt` registra ponto anulado; `MatchScoreEdit` guarda snapshots antes/depois.
+4. **Idempotência e auditabilidade** — `PointLog.clientEventId` e `sequenceNumber` são únicos por partida; `voidedAt`/`voidedByUserId`/`voidReason` registram anulação de ponto; `MatchComment.deletedByUserId` registra autoria de exclusão; `MatchScoreEdit` guarda snapshots antes/depois; `AuditLog` mantém hash-chain imutável (`chainSeq`/`prevHash`/`hash`).
 
-5. **Segurança por padrão** — 99 das 146 rotas passam por `withAccessHandler` (que executa `runWithRLS`) e 3 por `withRLSHandler` direto; autorização efetiva pelas matrizes `can`/`ROLE_PERMISSIONS`; headers de segurança globais; middleware limpa headers forjados.
+5. **Segurança por padrão** — 110 das 161 rotas passam por `withAccessHandler` (que executa `runWithRLS`) e 3 por `withRLSHandler` direto; autorização efetiva pelas matrizes `can`/`ROLE_PERMISSIONS`; headers de segurança globais; middleware limpa headers forjados.
 
 6. **Acessibilidade como requisito** — `jsx-a11y` com regras `error` + testes E2E com `expectNoAxeViolations`.
 
@@ -79,7 +79,7 @@ Comando: `pnpm lint` (`next lint`). O build **não ignora** lint (`eslint.ignore
 |---|---|---|
 | **Jest** (unitário/integração) | `jest.config.js` — env `node`, roots `src/`, setup `tests/setup.ts` | `pnpm test` |
 | **Cobertura mínima** | statements **65%**, branches **80%**, functions **60%**, lines **65%** | `pnpm test:coverage` |
-| **Testes de design** | `design-pattern.characterization`, `dual-theme.characterization`, `telemetry-integrity` | `pnpm test:design` |
+| **Testes de design** | `design-pattern.characterization`, `dual-theme.characterization`, `telemetry-integrity`, `tailwind-utilities` | `pnpm test:design` |
 | **Testes de componente** | `jest.components.config.js` — ambiente **jsdom** | `pnpm test:components` |
 | **E2E** | `playwright.config.ts` — 1 worker, retries 2 em CI, axe-core | `pnpm test:e2e` |
 | **Mutation** | `stryker.config.json` — `engine.ts`, `scoring-logic.ts`, `types.ts`; high 80 / low 60 / break 50 | `pnpm test:mutation` |
@@ -88,7 +88,7 @@ Comando: `pnpm lint` (`next lint`). O build **não ignora** lint (`eslint.ignore
 | **Spec drift** | `scripts/validate-spec-drift.mjs` | `pnpm spec:validate` |
 | **Setup de ambiente de teste** | cria/recria `racket_mvp_test` | `pnpm test:setup` |
 
-**Suíte estrita (validação obrigatória):** `pnpm test:strict` = `typecheck` + no-skip-check + **mock-traps-check** + Jest em modo CI e **serializado** (`--runInBand`).
+**Suíte estrita (validação obrigatória):** `pnpm test:strict` = `typecheck` + no-skip-check + **mock-traps-check** + **`check:r03`** + Jest em modo CI e **serializado** (`--runInBand`).
 
 **Armadilhas de teste (validadas por `pnpm check:mock-traps`):**
 
@@ -105,10 +105,11 @@ Comando: `pnpm lint` (`next lint`). O build **não ignora** lint (`eslint.ignore
 
 ## 6. CI (`.github/workflows/quality.yml`)
 
-Roda em `push` e `pull_request` (Node 22, pnpm 9, PostgreSQL 16 como service):
+Roda em `push` e `pull_request` (Node 22, pnpm 10, PostgreSQL 16 como service):
 
 ```
 pnpm install --frozen-lockfile --ignore-scripts
+→ pnpm audit --prod --audit-level=high
 → prisma generate → prisma db push --skip-generate
 → pnpm typecheck
 → node scripts/check-no-skipped-tests.mjs
@@ -271,15 +272,17 @@ Characterization tests **não testam se o código está certo** — testam **o q
 ## 12. Comandos do Projeto
 
 ```bash
-pnpm dev              # Desenvolvimento (127.0.0.1:3000)
-pnpm build            # Build (prisma generate + next build)
+pnpm dev              # Desenvolvimento (0.0.0.0:3000)
+pnpm build            # Build (prisma generate + help:index + next build)
+pnpm help:index       # Gera índice de busca da Central de Ajuda
 pnpm start            # Produção
 pnpm lint             # ESLint
 pnpm typecheck        # TypeScript (tsc --noEmit)
 pnpm spec:validate    # Validação de spec drift
+pnpm check:r03        # Ratchet de limite de linhas R-03
 pnpm check:mock-traps # Armadilhas de teste (jest.mock/@jest-environment)
 pnpm test             # Jest (CI serializado)
-pnpm test:strict      # typecheck + no-skips + Jest serializado
+pnpm test:strict      # typecheck + no-skips + check:mock-traps + check:r03 + Jest serializado
 pnpm test:watch       # Jest watch
 pnpm test:coverage    # Jest com coverage
 pnpm test:components  # Jest (componentes, jsdom)
@@ -288,7 +291,7 @@ pnpm test:e2e         # Playwright
 pnpm test:mutation    # Stryker
 pnpm test:setup       # Prepara ambiente de teste
 pnpm db:push          # Prisma db push
-pnpm db:migrate       # Prisma migrate dev
+pnpm db:migrate:deploy # Aplica migrations (pnpm db:migrate está desativado)
 pnpm db:seed          # Seed do banco
 pnpm db:test:create   # Recria banco de teste
 pnpm db:test:push     # Schema no banco de teste
@@ -313,6 +316,6 @@ pnpm db:test:seed     # Seed do banco de teste
    - O retorno deve sempre seguir o envelope `{ data: { [items]: [...], nextCursor: string | null } }`.
 
 4. **Isolamento de Segurança e RLS:**
-   - Rotas autenticadas devem utilizar `withRLSHandler` ou `withPermissionHandler`.
+   - Rotas autenticadas devem utilizar `withAccessHandler`, `withRLSHandler` ou `withPermissionHandler`.
    - Operações em services que acessem o banco de dados sob tenant devem utilizar `runWithRLS(user, fn)` ou `withRLSFilter`.
 
