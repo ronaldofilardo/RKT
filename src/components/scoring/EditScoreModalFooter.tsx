@@ -20,7 +20,7 @@ export function EditScoreModalFooter({
   const isConfirmDisabled = !canConfirm || hasErrors || isConfirming;
 
   return (
-    <div className="px-6 py-4 border-t border-white/10 flex gap-3">
+    <div className="px-5 py-3 border-t border-white/10 flex gap-3">
       <button
         type="button"
         onClick={onCancel}

@@ -3,9 +3,18 @@ interface ChangeServerModalFooterProps {
   isSubmitting: boolean;
   onClose: () => void;
   onConfirmSingles?: () => void;
+  canConfirmDoubles?: boolean;
+  onConfirmDoubles?: () => void;
 }
 
-export function ChangeServerModalFooter({ isDoubles, isSubmitting, onClose, onConfirmSingles }: ChangeServerModalFooterProps) {
+export function ChangeServerModalFooter({
+  isDoubles,
+  isSubmitting,
+  onClose,
+  onConfirmSingles,
+  canConfirmDoubles = false,
+  onConfirmDoubles,
+}: ChangeServerModalFooterProps) {
   if (!isDoubles) {
     return (
       <div className="flex gap-2 pt-2">
@@ -13,7 +22,7 @@ export function ChangeServerModalFooter({ isDoubles, isSubmitting, onClose, onCo
           type="button"
           onClick={onClose}
           disabled={isSubmitting}
-          className="flex-1 py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors cursor-pointer"
+          className="flex-1 py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors cursor-pointer disabled:opacity-50"
         >
           Cancelar
         </button>
@@ -21,7 +30,8 @@ export function ChangeServerModalFooter({ isDoubles, isSubmitting, onClose, onCo
           type="button"
           onClick={onConfirmSingles ?? onClose}
           disabled={isSubmitting}
-          className="flex-1 py-2.5 px-4 rounded-xl bg-telemetry-volt text-black text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-telemetry-volt/20 cursor-pointer"
+          aria-busy={isSubmitting}
+          className="flex-1 py-2.5 px-4 rounded-xl bg-telemetry-volt text-black text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-telemetry-volt/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? 'Salvando...' : 'Confirmar troca'}
         </button>
@@ -30,14 +40,23 @@ export function ChangeServerModalFooter({ isDoubles, isSubmitting, onClose, onCo
   }
 
   return (
-    <div className="pt-2">
+    <div className="flex gap-2 pt-2">
       <button
         type="button"
         onClick={onClose}
         disabled={isSubmitting}
-        className="w-full py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors"
+        className="flex-1 py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors cursor-pointer disabled:opacity-50"
       >
         Cancelar
+      </button>
+      <button
+        type="button"
+        onClick={onConfirmDoubles}
+        disabled={isSubmitting || !canConfirmDoubles}
+        aria-busy={isSubmitting}
+        className="flex-1 py-2.5 px-4 rounded-xl bg-telemetry-volt text-black text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-telemetry-volt/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {isSubmitting ? 'Salvando...' : 'Confirmar'}
       </button>
     </div>
   );

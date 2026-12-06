@@ -40,14 +40,14 @@ export function PlayerGamesColumn({
   );
 
   return (
-    <div className="flex flex-col items-center gap-1.5 min-w-0">
+    <div className="flex flex-col items-center gap-1 min-w-0">
       <div className="flex items-center justify-center gap-1.5 w-full text-xs font-semibold text-telemetry-text-primary px-1">
         {serverDotFirst ? dot : label}
         {serverDotFirst ? label : dot}
       </div>
       <input
         type="number"
-        className={`w-20 text-center bg-telemetry-elevated border rounded-lg px-2 py-2 text-telemetry-text-primary text-base font-sans font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-telemetry-volt ${
+        className={`w-16 sm:w-20 text-center bg-telemetry-elevated border rounded-lg px-2 py-1.5 text-telemetry-text-primary text-base font-sans font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-telemetry-volt ${
           isLeading ? 'border-telemetry-volt' : 'border-white/10'
         }`}
         value={value}

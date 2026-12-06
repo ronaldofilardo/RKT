@@ -36,11 +36,11 @@ export function EditScoreGamePoints({
   }, [minP2Progress, p2Points, onP2PointsChange]);
 
   return (
-    <div className="space-y-2 pt-2 border-t border-white/5">
+    <div className="space-y-1.5 pt-2 border-t border-white/10 sm:pt-0 sm:border-t-0 sm:border-l sm:pl-3">
       <p className="text-xs font-semibold text-telemetry-text-muted">
         Pontos no Game Atual
       </p>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-0.5">
         <GamePointsSelect
           playerName={playerNames.p1}
           isServing={currentServer === 'player1'}

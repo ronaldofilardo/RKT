@@ -25,12 +25,67 @@ describe('EditScoreModal Characterization', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renderiza o cabeçalho e os nomes dos jogadores quando aberto', () => {
+  it('renderiza diálogo acessível com formato, sem Motivo da correção e com Set antes do Sacador', () => {
     render(<EditScoreModal {...defaultProps} />);
 
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('heading', { level: 2, name: /Editar Placar/i })).toBeInTheDocument();
+    expect(screen.getByText(/Modo de jogo:/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Roger Federer/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Rafael Nadal/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Motivo da correção/i)).not.toBeInTheDocument();
+
+    const setHeading = screen.getByText('Set 1');
+    const serverHeading = screen.getByText('Sacador do game atual');
+    expect(setHeading.compareDocumentPosition(serverHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('omite a barra de placar agregado em sets durante partida em andamento e exibe selo ao vencer', () => {
+    const ongoing = {
+      ...defaultProps,
+      matchFormat: 'BEST_OF_5' as const,
+      completedSets: [
+        { games: { player1: 6, player2: 2 }, winner: 'player1' as const },
+        { games: { player1: 1, player2: 6 }, winner: 'player2' as const },
+      ],
+    };
+    const { rerender } = render(<EditScoreModal {...ongoing} />);
+    expect(screen.queryByText('1 — 1')).not.toBeInTheDocument();
+    expect(screen.queryByText(/venceu a partida/i)).not.toBeInTheDocument();
+
+    rerender(
+      <EditScoreModal
+        {...defaultProps}
+        completedSets={[
+          { games: { player1: 6, player2: 2 }, winner: 'player1' as const },
+          { games: { player1: 6, player2: 3 }, winner: 'player1' as const },
+        ]}
+      />
+    );
+    expect(screen.getByText(/Roger Federer venceu a partida/i)).toBeInTheDocument();
+  });
+
+  it('exibe até 4 sets completados em grid e o Set 5 em andamento em Melhor de 5', () => {
+    render(
+      <EditScoreModal
+        {...defaultProps}
+        matchFormat="BEST_OF_5"
+        completedSets={[
+          { games: { player1: 6, player2: 2 }, winner: 'player1' },
+          { games: { player1: 4, player2: 6 }, winner: 'player2' },
+          { games: { player1: 6, player2: 3 }, winner: 'player1' },
+          { games: { player1: 3, player2: 6 }, winner: 'player2' },
+        ]}
+      />
+    );
+
+    expect(screen.getByText('Sets Completados')).toBeInTheDocument();
+    expect(screen.getByText('Set 1')).toBeInTheDocument();
+    expect(screen.getByText('Set 2')).toBeInTheDocument();
+    expect(screen.getByText('Set 3')).toBeInTheDocument();
+    expect(screen.getByText('Set 4')).toBeInTheDocument();
+    expect(screen.getByText('Set 5')).toBeInTheDocument();
   });
 
   it('chama onCancel ao clicar no botão Cancelar', () => {

@@ -14,9 +14,10 @@ interface PairButtonProps {
 export function PairButton({ player, isActive, isSubmitting, onSelect, accentColor }: PairButtonProps) {
   if (!player) return null;
 
-  const activeClass = `bg-${accentColor}-600 text-white font-bold ring-2 ring-telemetry-volt`;
+  const activeBg = accentColor === 'sky' ? 'bg-sky-600' : 'bg-emerald-600';
+  const activeClass = `${activeBg} text-white font-bold ring-2 ring-telemetry-volt`;
   const inactiveClass = 'bg-telemetry-card text-telemetry-text-muted hover:text-white hover:bg-telemetry-elevated';
-  const baseClass = 'py-2 px-2.5 text-xs rounded-lg text-left transition-all flex items-center justify-between';
+  const baseClass = 'py-2 px-2.5 text-xs rounded-lg text-left transition-all flex items-center justify-between disabled:opacity-60 disabled:cursor-not-allowed';
 
   return (
     <button

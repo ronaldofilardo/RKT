@@ -1,7 +1,6 @@
 'use client';
 
 import { MatchSummary, SetsSummary } from './edit-score-summary';
-import { EditScoreNoteField } from './edit-score-note-field';
 import { EditScoreSetInputSection } from './edit-score-set-input-section';
 import { EditScoreServerSection } from './EditScoreServerSection';
 import type { EditScoreModalContentProps } from './edit-score-modal.types';
@@ -31,7 +30,7 @@ export function EditScoreModalContent({
   const hasErrors = Boolean(confirmError || floorValidationError);
 
   return (
-    <div className="p-6 overflow-y-auto flex-1 space-y-5">
+    <div className="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-2.5">
       {hasErrors && (
         <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
           {confirmError || floorValidationError}
@@ -48,14 +47,6 @@ export function EditScoreModalContent({
       <MatchSummary p1SetsWon={p1SetsWon} p2SetsWon={p2SetsWon} setsToWin={setsToWin}
         playerNames={effectivePlayerNames} />
 
-      <EditScoreServerSection
-        currentServer={currentServer} selectedServer={state.nextServer}
-        selectedServerId={(state as any).targetServerId} playerNames={playerNames} doubles={doubles}
-        onSelectServer={(server, serverId) => setState((prev) => ({
-          ...prev, nextServer: server, targetServerId: serverId,
-        } as any))}
-      />
-
       <EditScoreSetInputSection
         matchFormat={matchFormat} playerNames={effectivePlayerNames} currentServer={currentServer}
         floorCurrentSets={floorCurrentSets} currentGamePoints={currentGamePoints}
@@ -64,7 +55,13 @@ export function EditScoreModalContent({
         canConfirmSet={canConfirmSet} handlers={handlers}
       />
 
-      <EditScoreNoteField value={state.note ?? ''} onChange={(v) => setState((prev) => ({ ...prev, note: v }))} />
+      <EditScoreServerSection
+        currentServer={currentServer} selectedServer={state.nextServer}
+        selectedServerId={state.targetServerId} playerNames={playerNames} doubles={doubles}
+        onSelectServer={(server, serverId) => setState((prev) => ({
+          ...prev, nextServer: server, targetServerId: serverId,
+        }))}
+      />
     </div>
   );
 }

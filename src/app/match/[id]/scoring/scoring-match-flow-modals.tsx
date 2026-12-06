@@ -36,12 +36,12 @@ export function MatchFlowModals({
   serveMatchPointModal, isShareModalOpen, onCloseShareModal,
 }: MatchFlowModalsProps) {
   const handleSelectServer = async (serverId: string) => {
-    if (handlers.changeGameServer) {
-      await handlers.changeGameServer(serverId);
-      if (match.matchType !== "DOUBLES") {
-        state.setIsSinglesServerLocked(true);
-      }
+    if (!handlers.changeGameServer) return { success: true };
+    const result = await handlers.changeGameServer(serverId);
+    if (result.success && match.matchType !== "DOUBLES") {
+      state.setIsSinglesServerLocked(true);
     }
+    return result;
   };
 
   return (

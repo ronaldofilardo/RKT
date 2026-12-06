@@ -5,8 +5,8 @@ import type { SetInputFormProps } from './edit-score-form';
 import { EditScoreFormHeader } from './edit-score-form-header';
 import { EditScoreFormTrail } from './edit-score-form-trail';
 import { EditScoreTiebreakInputs } from './edit-score-tiebreak-inputs';
-import { EditScoreGamesGrid } from './edit-score-games-grid';
-import { EditScoreFormErrors } from './edit-score-form-feedback';
+import { EditScoreSetColumns } from './edit-score-set-columns';
+import { EditScoreFormErrors, EditScoreFormFeedback } from './edit-score-form-feedback';
 
 interface EditScoreFormBodyProps {
   props: SetInputFormProps;
@@ -14,7 +14,7 @@ interface EditScoreFormBodyProps {
   p1InputRef: RefObject<HTMLInputElement>;
 }
 
-/** Corpo do formulário: rótulo, grade de games, erros e inputs de tiebreak. */
+/** Corpo do formulário: cabeçalho com status inline, colunas de games/pontos, erros e tiebreak. */
 export function EditScoreFormBody({ props, isMatchOver, p1InputRef }: EditScoreFormBodyProps) {
   const {
     matchFormat,
@@ -23,7 +23,6 @@ export function EditScoreFormBody({ props, isMatchOver, p1InputRef }: EditScoreF
     playerNames,
     p1Input,
     p2Input,
-    floorCurrentSets,
     floorTiebreak,
     floorValidationError,
     isMatchTiebreakSet,
@@ -35,8 +34,6 @@ export function EditScoreFormBody({ props, isMatchOver, p1InputRef }: EditScoreF
     tiebreakImpossible,
     p1Val,
     p2Val,
-    onP1InputChange,
-    onP2InputChange,
     onTiebreakInputChange,
     currentScoreBelowOriginal,
   } = props;
@@ -52,27 +49,27 @@ export function EditScoreFormBody({ props, isMatchOver, p1InputRef }: EditScoreF
       (p1Val === tbAt && p2Val === tbAt + 1));
 
   return (
-    <div className="space-y-4 rounded-lg bg-telemetry-card border border-white/10 p-4">
-      <EditScoreFormHeader
-        totalEditedSets={totalEditedSets}
-        isMatchTiebreakSet={isMatchTiebreakSet}
-        isPotentialMTSet={isPotentialMTSet}
-      />
+    <div className="space-y-2.5 rounded-lg bg-telemetry-card border border-white/10 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <EditScoreFormHeader
+          totalEditedSets={totalEditedSets}
+          isMatchTiebreakSet={isMatchTiebreakSet}
+          isPotentialMTSet={isPotentialMTSet}
+        />
+        <EditScoreFormFeedback
+          p1Input={p1Input}
+          p2Input={p2Input}
+          playerNames={playerNames}
+          totalEditedSets={totalEditedSets}
+          isMatchTiebreakSet={isMatchTiebreakSet}
+          isSetTrulyCompleted={props.isSetTrulyCompleted}
+          hasTiebreak={hasTiebreak}
+          tiebreakComplete={tiebreakComplete}
+          validationError={props.validationError}
+        />
+      </div>
 
-      <EditScoreGamesGrid
-        matchFormat={matchFormat}
-        currentServer={currentServer}
-        playerNames={playerNames}
-        p1Input={p1Input}
-        p2Input={p2Input}
-        p1Val={p1Val}
-        p2Val={p2Val}
-        floorCurrentSets={floorCurrentSets}
-        isMatchTiebreakSet={isMatchTiebreakSet}
-        p1InputRef={p1InputRef}
-        onP1InputChange={onP1InputChange}
-        onP2InputChange={onP2InputChange}
-      />
+      <EditScoreSetColumns props={props} p1InputRef={p1InputRef} />
 
       <EditScoreFormErrors
         floorValidationError={floorValidationError}

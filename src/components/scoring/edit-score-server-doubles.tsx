@@ -38,7 +38,7 @@ export function EditScoreServerDoubles({
   const p2PartnerId = doubles?.player2PartnerId || 'p2p';
 
   return (
-    <div className="p-3 rounded-lg bg-telemetry-card border border-white/10 space-y-2.5">
+    <div className="p-2.5 rounded-lg bg-telemetry-card border border-white/10 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-telemetry-text-primary flex items-center gap-1.5">
           <span>🎾</span>
@@ -51,7 +51,7 @@ export function EditScoreServerDoubles({
 
       <div className="grid grid-cols-2 gap-2.5">
         {/* Dupla 1 */}
-        <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-sky-500/20 space-y-1.5">
+        <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-sky-500/20 space-y-1">
           <span className="text-[10px] font-bold text-sky-400 block uppercase tracking-wider">
             Dupla 1
           </span>
@@ -72,7 +72,7 @@ export function EditScoreServerDoubles({
         </div>
 
         {/* Dupla 2 */}
-        <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-emerald-500/20 space-y-1.5">
+        <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-emerald-500/20 space-y-1">
           <span className="text-[10px] font-bold text-emerald-400 block uppercase tracking-wider">
             Dupla 2
           </span>

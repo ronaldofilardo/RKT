@@ -96,7 +96,8 @@ describe("EditScoreModal - bug BO5 0-0 venceu a partida prematuro", () => {
     expect(
       screen.queryByText(/Partida já foi finalizada/i),
     ).not.toBeInTheDocument();
-    expect(screen.getByText(/1 — 0/i)).toBeInTheDocument();
+    expect(screen.getByText("Sets Completados")).toBeInTheDocument();
+    expect(screen.getByText("Set 2")).toBeInTheDocument();
 
     const inputs = screen.getAllByPlaceholderText("0");
     fireEvent.change(inputs[0], { target: { value: "6" } });

@@ -4,12 +4,12 @@ import { PairButton } from './change-server-modal-pair';
 interface ChangeServerModalBodyProps {
   isDoubles: boolean;
   match: MatchData;
-  activeServerId?: string | null;
+  selectedServerId?: string | null;
   isSubmitting: boolean;
   onSelectServer: (serverId: string) => void;
 }
 
-export function ChangeServerModalBody({ isDoubles, match, activeServerId, isSubmitting, onSelectServer }: ChangeServerModalBodyProps) {
+export function ChangeServerModalBody({ isDoubles, match, selectedServerId, isSubmitting, onSelectServer }: ChangeServerModalBodyProps) {
   if (!isDoubles) return null;
 
   const player1 = match.player1;
@@ -27,14 +27,14 @@ export function ChangeServerModalBody({ isDoubles, match, activeServerId, isSubm
         <div className="flex flex-col gap-1.5">
           <PairButton
             player={player1}
-            isActive={activeServerId === player1.id}
+            isActive={selectedServerId === player1.id}
             isSubmitting={isSubmitting}
             onSelect={() => onSelectServer(player1.id)}
             accentColor="sky"
           />
           <PairButton
             player={player1Partner ?? undefined}
-            isActive={activeServerId === player1Partner?.id}
+            isActive={selectedServerId === player1Partner?.id}
             isSubmitting={isSubmitting}
             onSelect={() => onSelectServer(player1Partner!.id)}
             accentColor="sky"
@@ -50,14 +50,14 @@ export function ChangeServerModalBody({ isDoubles, match, activeServerId, isSubm
         <div className="flex flex-col gap-1.5">
           <PairButton
             player={player2}
-            isActive={activeServerId === player2.id}
+            isActive={selectedServerId === player2.id}
             isSubmitting={isSubmitting}
             onSelect={() => onSelectServer(player2.id)}
             accentColor="emerald"
           />
           <PairButton
             player={player2Partner ?? undefined}
-            isActive={activeServerId === player2Partner?.id}
+            isActive={selectedServerId === player2Partner?.id}
             isSubmitting={isSubmitting}
             onSelect={() => onSelectServer(player2Partner!.id)}
             accentColor="emerald"
