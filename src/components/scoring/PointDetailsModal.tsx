@@ -20,6 +20,7 @@ interface PointDetailsModalProps {
   doubles?: PointDetailsDoublesInfo;
   howEnded?: import('@/core/scoring/rally.types').RallyTipo;
   whereWinner?: import('@/core/scoring/rally.types').RallySituacao;
+  disableKeyboard?: boolean;
 }
 
 export function PointDetailsModal(props: PointDetailsModalProps) {

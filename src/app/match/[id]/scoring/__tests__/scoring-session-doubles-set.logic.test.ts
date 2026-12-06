@@ -69,4 +69,43 @@ describe('deriveDoublesSetStartSelection', () => {
     expect(result.showArrangementModal).toBe(true);
     expect(result.currentSetIndex).toBe(1);
   });
+
+  it('deve disparar no início do Match Tie-Break decisivo (3º set 0-0)', () => {
+    const mtbMatch = { ...baseMatch, format: 'BEST_OF_3_MATCH_TB' };
+    const derived = {
+      effectiveScoreState: {
+        sets: [
+          { player1: 6, player2: 4 },
+          { player1: 4, player2: 6 },
+          { player1: 0, player2: 0, isTiebreak: true, tiebreakScore: { player1: 0, player2: 0 } },
+        ],
+        setsWon: { player1: 1, player2: 1 },
+        currentGame: { player1: 0, player2: 0, secondServe: false },
+      },
+      isSuperTiebreak: true,
+      isFinished: false,
+    } as any;
+    const result = deriveDoublesSetStartSelection(mtbMatch, derived, null, false, new Set());
+    expect(result.showArrangementModal).toBe(true);
+    expect(result.currentSetIndex).toBe(2);
+  });
+
+  it('não deve disparar no Match Tie-Break após o primeiro ponto', () => {
+    const mtbMatch = { ...baseMatch, format: 'BEST_OF_3_MATCH_TB' };
+    const derived = {
+      effectiveScoreState: {
+        sets: [
+          { player1: 6, player2: 4 },
+          { player1: 4, player2: 6 },
+          { player1: 0, player2: 0, isTiebreak: true, tiebreakScore: { player1: 1, player2: 0 } },
+        ],
+        setsWon: { player1: 1, player2: 1 },
+        currentGame: { player1: 0, player2: 0, secondServe: false },
+      },
+      isSuperTiebreak: true,
+      isFinished: false,
+    } as any;
+    const result = deriveDoublesSetStartSelection(mtbMatch, derived, null, false, new Set());
+    expect(result.showArrangementModal).toBe(false);
+  });
 });

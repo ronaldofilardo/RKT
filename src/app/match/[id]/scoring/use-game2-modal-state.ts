@@ -34,18 +34,32 @@ export function useGame2ModalState(
   const completedGamesInSet = currentSet
     ? currentSet.player1 + currentSet.player2
     : 0;
+  const prevSetIndexRef = useRef(g2.currentSetIndex);
   const prevCompletedGamesRef = useRef(completedGamesInSet);
 
   useEffect(() => {
-    const prev = prevCompletedGamesRef.current;
-    if (completedGamesInSet < prev) {
-      // Undo detectado: remover dismiss do set atual para que o modal possa reabrir
+    const prevSet = prevSetIndexRef.current;
+    const prevGames = prevCompletedGamesRef.current;
+
+    if (g2.currentSetIndex < prevSet) {
+      // Undo cruzando fronteira de set: limpar dismiss dos sets desfeitos
+      setDismissedGame2Sets((prev) => {
+        const next = new Set<number>();
+        prev.forEach((setIdx) => {
+          if (setIdx <= g2.currentSetIndex) next.add(setIdx);
+        });
+        return next;
+      });
+    } else if (g2.currentSetIndex === prevSet && completedGamesInSet < prevGames) {
+      // Undo dentro do mesmo set: remover dismiss do set atual para que o modal possa reabrir
       setDismissedGame2Sets((prev) => {
         const next = new Set(prev);
         next.delete(g2.currentSetIndex);
         return next;
       });
     }
+
+    prevSetIndexRef.current = g2.currentSetIndex;
     prevCompletedGamesRef.current = completedGamesInSet;
   }, [completedGamesInSet, g2.currentSetIndex]);
 

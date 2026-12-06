@@ -46,6 +46,7 @@ export function useScoringPageLocalState() {
   const [sessionActive, setSessionActive] = useState(false);
   const [decidingPointReceiverOverride, setDecidingPointReceiverOverride] = useState<string | null>(null);
   const [isSinglesServerLocked, setIsSinglesServerLocked] = useState(false);
+  const [doublesEditScoreNonce, setDoublesEditScoreNonce] = useState(0);
 
   return {
     match, setMatch, isLoading, setIsLoading, error, setError,
@@ -61,5 +62,6 @@ export function useScoringPageLocalState() {
     sessionActive, setSessionActive,
     decidingPointReceiverOverride, setDecidingPointReceiverOverride,
     isSinglesServerLocked, setIsSinglesServerLocked,
+    doublesEditScoreNonce, setDoublesEditScoreNonce,
   };
 }

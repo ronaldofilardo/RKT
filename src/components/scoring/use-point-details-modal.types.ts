@@ -24,4 +24,5 @@ export interface UsePointDetailsModalOptions {
   doubles?: PointDetailsDoublesInfo;
   howEnded?: RallyTipo;
   whereWinner?: RallySituacao;
+  disableKeyboard?: boolean;
 }

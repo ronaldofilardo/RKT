@@ -74,6 +74,7 @@ export function PointDetailsModalBlock({
         }
         howEnded={annotation?.tipo}
         whereWinner={annotation?.situacao}
+        disableKeyboard={Boolean(pendingConfirm)}
       />
       {pendingConfirm && (
         <MatchPointConfirmModal

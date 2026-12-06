@@ -58,7 +58,7 @@ describe('deriveGame2Selection', () => {
 });
 
 describe('deriveDoublesSetStartSelection', () => {
-  it('não abre Formação Inicial de Duplas automaticamente entre sets (ocorre somente ao iniciar a partida)', () => {
+  it('abre Formação Inicial de Duplas ao iniciar o 2º set', () => {
     const derivedEndOfSet1 = {
       isFinished: false,
       effectiveScoreState: {
@@ -69,6 +69,7 @@ describe('deriveDoublesSetStartSelection', () => {
     } as any;
 
     const res = deriveDoublesSetStartSelection(baseMatch, derivedEndOfSet1, null, false, new Set());
-    expect(res.showArrangementModal).toBe(false);
+    expect(res.showArrangementModal).toBe(true);
+    expect(res.currentSetIndex).toBe(1);
   });
 });

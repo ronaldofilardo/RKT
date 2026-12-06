@@ -61,6 +61,8 @@ export interface ScoringPageState {
   setDecidingPointReceiverOverride: React.Dispatch<React.SetStateAction<string | null>>;
   isSinglesServerLocked: boolean;
   setIsSinglesServerLocked: React.Dispatch<React.SetStateAction<boolean>>;
+  doublesEditScoreNonce: number;
+  setDoublesEditScoreNonce: React.Dispatch<React.SetStateAction<number>>;
   activeModal: string | null;
   modalParams: Record<string, string>;
   open: (name: string, params?: Record<string, string>) => void;

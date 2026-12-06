@@ -29,6 +29,7 @@ export function usePointDetailsModal({
   doubles,
   howEnded,
   whereWinner,
+  disableKeyboard,
 }: UsePointDetailsModalOptions) {
   const [mounted, setMounted] = useState(false);
   const [showNotesModal, setShowNotesModal] = useState(false);
@@ -58,7 +59,7 @@ export function usePointDetailsModal({
 
   const refs = usePointDetailsSectionRefs(form, vencedor, mounted);
   const cancelCurrentAction = useCallback(() => { onCancel(); }, [onCancel]);
-  usePointDetailsKeyboard(mounted, cancelCurrentAction);
+  usePointDetailsKeyboard(mounted && !disableKeyboard, cancelCurrentAction);
 
   const canConfirm = Boolean(form.situacao && form.tipo && form.golpe);
 

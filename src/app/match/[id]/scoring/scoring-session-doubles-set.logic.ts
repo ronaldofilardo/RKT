@@ -6,15 +6,12 @@ import type { TennisFormat } from '@/core/scoring/types';
 type Match = NonNullable<ScoringPageState['match']>;
 
 /**
- * S5 fix: a função estava como stub (sempre retornava showArrangementModal: false).
- *
- * "Formação Inicial de Duplas" abre ao iniciar cada novo set regular (a partir do 2º),
- * quando o set acabou de ser empilhado no array — ou seja:
- *   - há pelo menos 2 sets no array (o anterior completado + o atual recém-criado)
- *   - o set atual ainda não tem nenhum game jogado (completedGamesInSet === 0)
- *   - não é um Match Tie-Break
+ * "Formação Inicial de Duplas" abre ao iniciar cada novo set (a partir do 2º,
+ * inclusive Match Tie-Break decisivo), quando o set acabou de ser iniciado — ou seja:
+ *   - há pelo menos 2 sets (o anterior completado + o atual recém-criado)
+ *   - o set atual ainda não tem nenhum game nem ponto jogado
  *   - nenhum outro modal está aberto
- *   - este set ainda não foi dismissed pelo usuário
+ *   - este set ainda não foi dispensado pelo usuário
  *
  * O setup inicial (1º set) já é tratado pelo modal de setup da partida — não duplicar aqui.
  */
@@ -48,24 +45,22 @@ export function deriveDoublesSetStartSelection(
     ? currentSet.player1 + currentSet.player2 - 2 * initialGames
     : 0;
 
-  // Set atual recém-iniciado: nenhum game concluído E nenhum ponto no game atual
+  // Set atual recém-iniciado: nenhum game concluído E nenhum ponto no game/tie-break atual
   const currentGame = scoreState.currentGame;
+  const hasTiebreakPoints =
+    (currentSet?.tiebreakScore?.player1 ?? 0) > 0 ||
+    (currentSet?.tiebreakScore?.player2 ?? 0) > 0;
   const hasPointsInCurrentGame =
-    currentGame.player1 > 0 || currentGame.player2 > 0 || currentGame.secondServe;
+    currentGame.player1 > 0 ||
+    currentGame.player2 > 0 ||
+    currentGame.secondServe ||
+    hasTiebreakPoints;
   const isNewSetStart = isLegacyUnpushed
     ? !hasPointsInCurrentGame
     : completedGamesInSet === 0 && !hasPointsInCurrentGame;
 
-  // Não abre durante Modal Tie-Break ou Super Tie-Break
-  const isMtbSet =
-    Boolean(derived.isSuperTiebreak) ||
-    match.format === 'MATCH_TB_10' ||
-    (match.format === 'BEST_OF_3_MATCH_TB' && currentSetIndex === 2) ||
-    (String(match.format) === 'BEST_OF_5_MATCH_TB' && currentSetIndex === 4);
-
   const shouldShow =
     isNewSetStart &&
-    !isMtbSet &&
     activeModal === null &&
     !isSetSummaryOpen &&
     !derived.isFinished;

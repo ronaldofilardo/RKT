@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { SetSummaryModal } from '@/components/scoring/SetSummaryModal';
 import { DoublesArrangementModal } from '@/components/scoring/DoublesArrangementModal';
 import { Game2ServerSelectionModal } from '@/components/scoring/Game2ServerSelectionModal';
@@ -8,7 +7,7 @@ import type { ScoringPageState } from './useScoringPageState';
 import type { ScoringPageHandlers } from './useScoringPageEffects';
 import type { ScoringPageDerived } from './useScoringPageDerived';
 import { SessionActiveModals } from './scoring-session-active-modals';
-import { deriveDoublesSetStartSelection } from './scoring-session-doubles-set.logic';
+import { useDoublesArrangementModalState } from './use-doubles-arrangement-modal-state';
 import { useGame2ModalState } from './use-game2-modal-state';
 
 interface ScoringSessionModalsProps {
@@ -24,26 +23,18 @@ interface ScoringSessionModalsProps {
 export function ScoringSessionModals({
   state, handlers, derived, match, setSummaryModalState, onCloseSetSummary, onNavigateReport,
 }: ScoringSessionModalsProps) {
-  const [isArrangementOpen, setIsArrangementOpen] = useState(false);
-  const [dismissedArrangementSets, setDismissedArrangementSets] = useState<Set<number>>(() => new Set());
-
   const { g2, dismissGame2 } = useGame2ModalState(match, derived, state.activeModal);
-  const { showArrangementModal, currentSetIndex } = deriveDoublesSetStartSelection(
-    match, derived, state.activeModal, setSummaryModalState.isOpen, dismissedArrangementSets,
+  const arrangement = useDoublesArrangementModalState(
+    match, derived, state.activeModal, setSummaryModalState.isOpen, state.doublesEditScoreNonce,
   );
-  const isDoubles = Boolean(match.matchType === 'DOUBLES' && match.player1Partner && match.player2Partner);
-
-  const handleCloseArrangement = () => {
-    setIsArrangementOpen(false);
-    setDismissedArrangementSets((prev) => new Set(prev).add(currentSetIndex));
-  };
+  const { isDoubles } = arrangement;
 
   const handleConfirmArrangement = async (arr: DoublesArrangement, initialServerId?: string) => {
     if (handlers.updateDoublesArrangement) await handlers.updateDoublesArrangement(arr);
     if (initialServerId && initialServerId !== derived.activeServerId && handlers.changeGameServer) {
       await handlers.changeGameServer(initialServerId);
     }
-    handleCloseArrangement();
+    arrangement.closeArrangement();
   };
 
   const handleConfirmGame2 = async (serverId: string, receiverDeuceId: string) => {
@@ -64,7 +55,7 @@ export function ScoringSessionModals({
         player2Name={isDoubles ? abbreviateDoublesName(match.player2.name, match.player2Partner?.name) : match.player2.name}
         initialSetNumber={setSummaryModalState.setNumber} completedSetsCount={derived.editScoreCompletedSets?.length ?? 0}
         completedSetsData={derived.editScoreCompletedSets} format={match.format as any} isMatchFinished={derived.isFinished}
-        onViewReport={onNavigateReport} onOpenDoublesArrangement={isDoubles ? () => setIsArrangementOpen(true) : undefined}
+        onViewReport={onNavigateReport} onOpenDoublesArrangement={isDoubles ? arrangement.openArrangement : undefined}
       />
       {g2.showGame2Modal && (
         <Game2ServerSelectionModal
@@ -75,11 +66,11 @@ export function ScoringSessionModals({
           onConfirm={handleConfirmGame2}
         />
       )}
-      {isDoubles && (
+      {arrangement.isModalOpen && (
         <DoublesArrangementModal
-          isOpen={isArrangementOpen || showArrangementModal} onClose={handleCloseArrangement} onConfirm={handleConfirmArrangement}
+          isOpen={true} onClose={arrangement.closeArrangement} onConfirm={handleConfirmArrangement}
           player1={match.player1} player1Partner={match.player1Partner!} player2={match.player2} player2Partner={match.player2Partner!}
-          currentArrangement={derived.effectiveScoreState?.doubles} currentSetIndex={currentSetIndex}
+          currentArrangement={derived.effectiveScoreState?.doubles} currentSetIndex={arrangement.currentSetIndex}
           defaultServingSide={derived.p2IsServing ? 'player2' : 'player1'}
         />
       )}

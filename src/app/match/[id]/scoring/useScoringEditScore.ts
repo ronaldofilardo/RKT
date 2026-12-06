@@ -15,7 +15,7 @@ export function useScoringEditScore({
   state,
   originalHandleEditScore,
 }: ScoringEditScoreParams) {
-  const { engineRef, match, clearPendingEdit, close, fetchTimelinePoints } =
+  const { engineRef, match, clearPendingEdit, close, fetchTimelinePoints, setDoublesEditScoreNonce } =
     state;
 
   const openEditScoreModal = useCallback(
@@ -23,10 +23,14 @@ export function useScoringEditScore({
       const result = await originalHandleEditScore(setResults, server, undefined, note);
       if (result.ok) {
         void fetchTimelinePoints?.()?.catch(() => {});
+        const isFinished = Boolean(engineRef.current?.getState().isFinished);
+        if (match?.matchType === "DOUBLES" && !isFinished) {
+          setDoublesEditScoreNonce((prev) => prev + 1);
+        }
       }
       return result;
     },
-    [originalHandleEditScore, fetchTimelinePoints],
+    [originalHandleEditScore, fetchTimelinePoints, engineRef, match?.matchType, setDoublesEditScoreNonce],
   );
 
   const cancelEditScore = useCallback(() => {
