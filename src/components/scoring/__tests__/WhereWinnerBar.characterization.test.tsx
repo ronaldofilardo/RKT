@@ -47,10 +47,17 @@ describe('WhereWinnerBar — Opções de onde estava o vencedor', () => {
     expect(screen.getByRole('button', { name: 'Sacando' })).toBeEnabled();
   });
 
-  it('quando doublesFormation é 2_rede: desabilita opção Devolvendo', () => {
+  it('em duplas e ERRO_NAO_FORCADO: mantém opção Devolvendo desabilitada', () => {
     const onSelect = jest.fn();
-    render(<WhereWinnerBar onSelect={onSelect} selected={null} howEnded="WINNER" isDoubles={true} doublesFormation="2_rede" />);
+    render(<WhereWinnerBar onSelect={onSelect} selected={null} howEnded="ERRO_NAO_FORCADO" isDoubles={true} />);
     expect(screen.getByRole('button', { name: 'Devolvendo' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Voleando (na rede)' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Sacando' })).toBeEnabled();
+  });
+
+  it('em duplas e ERRO_FORCADO: mantém opção Devolvendo habilitada', () => {
+    const onSelect = jest.fn();
+    render(<WhereWinnerBar onSelect={onSelect} selected={null} howEnded="ERRO_FORCADO" isDoubles={true} />);
+    expect(screen.getByRole('button', { name: 'Devolvendo' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Sacando' })).toBeEnabled();
   });
 });

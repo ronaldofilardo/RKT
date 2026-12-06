@@ -2,16 +2,12 @@
 
 import { HowPointEndedBar } from './HowPointEndedBar';
 import { WhereWinnerBar } from './WhereWinnerBar';
-import { ServeInlineRow, DoublesFormationRow } from './point-annotation-panels';
+import { ServeInlineRow } from './point-annotation-panels';
 import { PointAnnotationCancelRow } from './point-annotation-cancel-row';
-import type { DoublesFormation } from '@/core/scoring/types';
 import type { HowPointEnded, WhereWinner } from './usePointAnnotationFlow';
 
 export interface PointAnnotationBarsProps {
   isDoubles?: boolean;
-  isDoublesFormation?: boolean;
-  doublesFormation?: DoublesFormation | null;
-  onSelectDoublesFormation?: (formation: DoublesFormation) => void;
   isSelectWinner: boolean;
   howEnded: HowPointEnded | null;
   whereWinner: WhereWinner | null;
@@ -32,13 +28,13 @@ export interface PointAnnotationBarsProps {
 }
 
 export function PointAnnotationBars({
-  isDoubles = false, isDoublesFormation = false, doublesFormation = null, onSelectDoublesFormation,
+  isDoubles = false,
   isSelectWinner, howEnded, whereWinner, hasFirstServeError, disabled = false,
   openServeAction, aceDetailsEnabled, dfDetailsEnabled, onAceDetailsToggle, onDfDetailsToggle,
   onSelectHowEnded, onSelectFault, onConfirmServe, onCancelServe,
   onSelectWhereWinner, onBack, onCancel,
 }: PointAnnotationBarsProps) {
-  const shouldShowWhereWinner = howEnded && howEnded !== 'ACE' && howEnded !== 'SERVE_FAULT' && !isDoublesFormation;
+  const shouldShowWhereWinner = Boolean(howEnded && howEnded !== 'ACE' && howEnded !== 'SERVE_FAULT');
   const whereWinnerDisabled = disabled || !shouldShowWhereWinner;
 
   return (
@@ -66,24 +62,14 @@ export function PointAnnotationBars({
         />
       )}
 
-      {isDoublesFormation && onSelectDoublesFormation && (
-        <DoublesFormationRow
-          doublesFormation={doublesFormation} whereWinner={whereWinner}
-          onSelect={onSelectDoublesFormation} onCancel={onBack ?? onCancel}
-        />
-      )}
-
-      {(!isDoubles || !isDoublesFormation) && (
-        <WhereWinnerBar
-          selected={whereWinner}
-          disabled={whereWinnerDisabled}
-          howEnded={howEnded}
-          isDoubles={isDoubles}
-          doublesFormation={doublesFormation}
-          onSelect={onSelectWhereWinner}
-          onBack={onBack}
-        />
-      )}
+      <WhereWinnerBar
+        selected={whereWinner}
+        disabled={whereWinnerDisabled}
+        howEnded={howEnded}
+        isDoubles={isDoubles}
+        onSelect={onSelectWhereWinner}
+        onBack={onBack}
+      />
 
       {howEnded && !openServeAction && (
         <PointAnnotationCancelRow isSelectWinner={isSelectWinner} onCancel={onCancel} />

@@ -1,7 +1,6 @@
 'use client';
 
 import type { HowPointEnded, WhereWinner } from './usePointAnnotationFlow';
-import type { DoublesFormation } from '@/core/scoring/types';
 
 interface WhereWinnerBarProps {
   onSelect: (option: WhereWinner) => void;
@@ -10,7 +9,6 @@ interface WhereWinnerBarProps {
   disabled?: boolean;
   howEnded?: HowPointEnded | null;
   isDoubles?: boolean;
-  doublesFormation?: DoublesFormation | null;
 }
 
 const DEFAULT_OPTIONS: Array<{ value: WhereWinner; label: string; disabledOption?: boolean }> = [
@@ -28,17 +26,14 @@ const ERROR_OPTIONS: Array<{ value: WhereWinner; label: string; disabledOption?:
   { value: 'passando', label: 'Passando o jogador da rede', disabledOption: false },
 ];
 
-export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded, isDoubles = false, doublesFormation }: WhereWinnerBarProps) {
+export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded, isDoubles = false }: WhereWinnerBarProps) {
   const isError = howEnded === 'ERRO_FORCADO' || howEnded === 'ERRO_NAO_FORCADO';
-  const isTwoAtNet = doublesFormation === '2_rede';
-  const baseOptions = isError
+  const enableDoublesReturn = isDoubles && howEnded === 'ERRO_FORCADO';
+  const options = isError
     ? ERROR_OPTIONS.map((opt) =>
-      isDoubles && opt.value === 'devolvendo' ? { ...opt, disabledOption: false } : opt,
+      enableDoublesReturn && opt.value === 'devolvendo' ? { ...opt, disabledOption: false } : opt,
     )
     : DEFAULT_OPTIONS;
-  const options = baseOptions.map((opt) =>
-    isTwoAtNet && opt.value === 'devolvendo' ? { ...opt, disabledOption: true } : opt,
-  );
 
   return (
     <section

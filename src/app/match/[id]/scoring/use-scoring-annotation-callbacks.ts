@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback } from 'react';
-import type { DoublesFormation } from '@/core/scoring/types';
 import type { usePointAnnotationFlow, WhereWinner } from '@/components/scoring/usePointAnnotationFlow';
 import type { ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
 import { useScoringServeCallbacks } from './use-scoring-serve-callbacks';
@@ -23,7 +22,7 @@ export function useScoringAnnotationCallbacks(
   _matchFormat?: string,
   requestServeConfirm?: (next: ServeMatchPointPending) => boolean,
 ) {
-  const { flow, setStep, setWhereWinner, setDoublesFormation, setWinner, reset } = flowControls;
+  const { flow, setStep, setWhereWinner, setWinner, reset } = flowControls;
   const { matchPointConfirm, closeMatchPointConfirm, confirmMatchPoint } =
     useMatchPointConfirm({ state, setStep, setWinner });
 
@@ -52,11 +51,6 @@ export function useScoringAnnotationCallbacks(
     setStep('select-winner');
   }, [currentServer, setStep, setWinner, state]);
 
-  const selectDoublesFormation = useCallback((formation: DoublesFormation) => {
-    setDoublesFormation(formation);
-    setStep('where-winner');
-  }, [setDoublesFormation, setStep]);
-
   const selectWhereWinner = useCallback((where: WhereWinner) => {
     setWhereWinner(where);
     proceedAfterWhereWinner(where);
@@ -74,7 +68,6 @@ export function useScoringAnnotationCallbacks(
     cancelAnnotation,
     ...serve,
     selectWhereWinner,
-    selectDoublesFormation,
     selectWinnerFromCard,
     matchPointConfirm,
     closeMatchPointConfirm,

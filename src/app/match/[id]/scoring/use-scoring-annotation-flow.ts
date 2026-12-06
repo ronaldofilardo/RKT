@@ -72,7 +72,6 @@ export function useScoringAnnotationFlow(
     isAceDetails: isActive && annotation.isAceDetails,
     isServeFault: isActive && annotation.isServeFault,
     isWhereWinner: isActive && annotation.isWhereWinner,
-    isDoublesFormation: isActive && annotation.isDoublesFormation,
     isSelectWinner: isActive && annotation.isSelectWinner,
     isDetails: isActive && annotation.isDetails,
     backToHowEnded,
