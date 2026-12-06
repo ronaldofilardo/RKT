@@ -56,6 +56,9 @@ Um documento vai para `archive/` quando:
 | `PLANO_SEGURANCA.md` | Checklist dos 15 testes de segurança | Concluído (2026-12-02, commit `c1f7fbf8`; auditado em 2026-12-06) | RLS, rate-limit, IDOR, CSRF, concorrência, AuditLog e audit no CI |
 | `PLANO_PERFORMANCE_GESTOR_SCORING_2026-12-05.md` | Performance Gestor & Scoring (Ondas 1–4) | Concluído (2026-12-05, commit `dd2d220c`) | Índices, remoção de history em listagens e otimização de `/point` |
 | `SPIKE_NEXTJS_URL_REWRITE.md` | Spike Next.js 15.3 URL Rewrite | Concluído / Validado (2026-11-01, TASKS A0.9 Fase 0) | Prova de compatibilidade com `usePathname()`, `<Link>` e modais |
+| `AUDIT_REPORT.md` | Auditoria pontual STE-DEV / EGM (2026-11-30) | Histórico (higienização da raiz em 2026-12-06) | Relatório antigo de lint, typecheck e R-03 substituído pelos checks em CI |
+| `LEIA-ME_FASE_1A.md` | Guia de pacote `.zip` da Fase 1A (2026-10-25) | Histórico (higienização da raiz em 2026-12-06) | Instruções legadas de aplicação manual da Fase 1A (`PLANO_FUNDACAO_PERFIS_v2`) |
+| `PLANO_SOLUCAO_PRINCIPAIS_ACHADOS.md` | Plano de limpeza de código morto (2026-07-31) | Histórico (movido de `reports/` em 2026-12-06) | Referência histórica pós-limpeza de código morto de 2026-09-30 |
 
 ## Estrutura da raiz de `docs/`
 
