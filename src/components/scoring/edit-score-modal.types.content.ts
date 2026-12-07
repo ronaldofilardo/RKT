@@ -7,6 +7,8 @@ export interface EditScoreModalContentProps {
   matchFormat: TennisFormat;
   playerNames: { p1: string; p2: string };
   currentServer: Player;
+  initialServer?: Player;
+  currentSets?: { player1: number; player2: number };
   completedSets: CompletedSet[];
   floorCurrentSets: { player1: number; player2: number } | null;
   currentGamePoints?: { player1: number | string; player2: number | string };
@@ -20,6 +22,8 @@ export interface EditScoreModalContentProps {
     player2Id?: string;
     player1PartnerId?: string;
     player2PartnerId?: string;
+    serveOrder?: Record<Player, [string, string]>;
+    serveIndex?: Record<Player, 0 | 1>;
   };
   state: {
     editableCompletedSets: SetEditData[];
@@ -30,6 +34,7 @@ export interface EditScoreModalContentProps {
     p2Points: string;
     nextServer: Player;
     targetServerId?: string;
+    serverOverridden?: boolean;
     tiebreakP1: string;
     tiebreakP2: string;
     note?: string;

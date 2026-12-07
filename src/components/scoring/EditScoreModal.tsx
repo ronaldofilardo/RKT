@@ -8,7 +8,7 @@ import { EditScoreModalShell } from './edit-score-modal-shell';
 import { EditScoreModalContent } from './edit-score-modal-content';
 
 export function EditScoreModal(props: EditScoreModalProps) {
-  const { isOpen, matchFormat, playerNames, currentServer, completedSets = [], floorCurrentSets = null } = props;
+  const { isOpen, matchFormat, playerNames, currentServer, initialServer, currentSets, completedSets = [], floorCurrentSets = null } = props;
   const {
     effectiveFloorTiebreak,
     state,
@@ -35,6 +35,8 @@ export function EditScoreModal(props: EditScoreModalProps) {
         matchFormat={matchFormat}
         playerNames={playerNames}
         currentServer={currentServer}
+        initialServer={initialServer}
+        currentSets={currentSets}
         completedSets={completedSets as CompletedSet[]}
         floorCurrentSets={floorCurrentSets}
         currentGamePoints={props.currentGamePoints}

@@ -16,14 +16,9 @@ import type { DoublesSetup } from '@/schemas/contracts';
 function renderModal(onConfirmDoublesSetup = jest.fn()) {
   render(
     <DoublesServerSelectionModal
-      isOpen
-      selectedP1={{ id: 'p1', name: 'Rafael Nadal' }}
-      selectedP1Partner={{ id: 'p1p', name: 'Carlos Alcaraz' }}
-      selectedP2={{ id: 'p2', name: 'Roger Federer' }}
-      selectedP2Partner={{ id: 'p2p', name: 'Novak Djokovic' }}
-      startingMatch={false}
-      onConfirmDoublesSetup={onConfirmDoublesSetup}
-      onClose={jest.fn()}
+      isOpen selectedP1={{ id: 'p1', name: 'Rafael Nadal' }} selectedP1Partner={{ id: 'p1p', name: 'Carlos Alcaraz' }}
+      selectedP2={{ id: 'p2', name: 'Roger Federer' }} selectedP2Partner={{ id: 'p2p', name: 'Novak Djokovic' }}
+      startingMatch={false} onConfirmDoublesSetup={onConfirmDoublesSetup} onClose={jest.fn()}
     />
   );
   return { onConfirmDoublesSetup };
@@ -108,5 +103,15 @@ describe('DoublesServerSelectionModal — characterization das seções (pré-ex
     const { setup } = confirmAndGet(onConfirmDoublesSetup);
     expect(setup.receiveDeuce.player1).toBe('p1');
     expect(setup.receiveDeuce.player2).toBe('p2');
+  });
+
+  it('renderiza botão Cancelar que chama onClose e fica desabilitado em startingMatch', () => {
+    const onClose = jest.fn();
+    const props = { isOpen: true, selectedP1: { id: 'p1', name: 'A' }, selectedP1Partner: { id: 'p1p', name: 'B' }, selectedP2: { id: 'p2', name: 'C' }, selectedP2Partner: { id: 'p2p', name: 'D' }, onConfirmDoublesSetup: jest.fn(), onClose };
+    const { rerender } = render(<DoublesServerSelectionModal {...props} startingMatch={false} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    rerender(<DoublesServerSelectionModal {...props} startingMatch={true} />);
+    expect(screen.getByRole('button', { name: /Cancelar/i })).toBeDisabled();
   });
 });

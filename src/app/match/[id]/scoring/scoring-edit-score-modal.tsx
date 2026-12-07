@@ -67,6 +67,8 @@ export function ScoringEditScoreModal({
               player2Id: match.player2.id,
               player1PartnerId: match.player1Partner?.id,
               player2PartnerId: match.player2Partner?.id,
+              serveOrder: effectiveScoreState.doubles?.serveOrder,
+              serveIndex: effectiveScoreState.doubles?.serveIndex,
             }
           : undefined
       }

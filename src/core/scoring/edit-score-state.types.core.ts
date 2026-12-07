@@ -17,6 +17,7 @@ export interface EditScoreState {
   p2Points: string;
   nextServer: Player;
   targetServerId?: string;
+  serverOverridden?: boolean;
   tiebreakP1: string;
   tiebreakP2: string;
   newSets: SetEditData[];

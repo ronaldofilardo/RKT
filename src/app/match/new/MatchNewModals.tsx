@@ -68,7 +68,10 @@ export function MatchNewModals({
           selectedP2={selectedP2}
           startingMatch={startingMatch}
           onSelectServer={selectServingPlayer}
-          onClose={() => setShowServerModal(false)}
+          onClose={() => {
+            setShowServerModal(false);
+            router.push(toAreaPath('/dashboard') as never);
+          }}
         />
       ) : (
         <DoublesServerSelectionModal
@@ -79,7 +82,10 @@ export function MatchNewModals({
           selectedP2Partner={selectedP2Partner}
           startingMatch={startingMatch}
           onConfirmDoublesSetup={selectDoublesServingSetup || (() => {})}
-          onClose={() => setShowServerModal(false)}
+          onClose={() => {
+            setShowServerModal(false);
+            router.push(toAreaPath('/dashboard') as never);
+          }}
         />
       )}
       <DuplicateMatchModal

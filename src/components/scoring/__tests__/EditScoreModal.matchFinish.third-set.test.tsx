@@ -29,8 +29,8 @@ describe('EditScoreModal - Detecção de Partida Encerrada', () => {
         expect(screen.queryByText(/Partida encerrada — confirmar para finalizar/i)).not.toBeInTheDocument();
       });
 
-      // Verifica que mostra mensagem de set em andamento
-      expect(screen.getByText(/Set 3 em andamento — informe os games/i)).toBeInTheDocument();
+      // Verifica que mostra instrução inline de set em andamento
+      expect(screen.getByText(/informe os games/i)).toBeInTheDocument();
     });
 
     it('deve mostrar Partida Encerrada apenas com placar 7-5 no 3º set (sets 1x1)', async () => {
@@ -71,7 +71,7 @@ describe('EditScoreModal - Detecção de Partida Encerrada', () => {
       });
       // O set segue em andamento (para registrar 7-6 completo, o usuário
       // digita 6-6 → informa o placar do tiebreak → o sistema grava 7-6 + TB)
-      expect(screen.getByText(/Set 3 em andamento/i)).toBeInTheDocument();
+      expect(screen.getByText(/informe os games/i)).toBeInTheDocument();
     });
   });
 });

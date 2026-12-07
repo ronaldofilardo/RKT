@@ -44,7 +44,7 @@ export function buildConfirmSubmission(params: {
     completedSets: allCompletedSetsForServer,
   }) || currentServer;
 
-  const nextServer = (state.nextServer && state.nextServer !== currentServer)
+  const nextServer = state.serverOverridden
     ? state.nextServer
     : calculatedNext;
 

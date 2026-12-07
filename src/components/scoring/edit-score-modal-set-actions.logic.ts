@@ -45,6 +45,8 @@ export function performAddSet(params: {
     tiebreakP2: "",
     p1Points: "0",
     p2Points: "0",
+    serverOverridden: false,
+    targetServerId: undefined,
     nextServer: calculateNextServer({
       currentServer: params.currentServer,
       initialServer: params.initialServer,

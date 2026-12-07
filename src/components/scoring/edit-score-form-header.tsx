@@ -4,6 +4,7 @@ interface EditScoreFormHeaderProps {
   totalEditedSets: number;
   isMatchTiebreakSet: boolean;
   isPotentialMTSet: boolean;
+  showGamesHint?: boolean;
 }
 
 /** Rótulo do set em edição (com selo de match tiebreak potencial). */
@@ -11,7 +12,12 @@ export function EditScoreFormHeader({
   totalEditedSets,
   isMatchTiebreakSet,
   isPotentialMTSet,
+  showGamesHint,
 }: EditScoreFormHeaderProps) {
+  const gamesHint = showGamesHint ? (
+    <span className="normal-case font-normal text-telemetry-text-muted/80"> - informe os games</span>
+  ) : null;
+
   return (
     <>
       {isMatchTiebreakSet ? (
@@ -21,7 +27,8 @@ export function EditScoreFormHeader({
       ) : isPotentialMTSet ? (
         <div className="flex items-center gap-2">
           <p className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wide">
-            Set {totalEditedSets + 1}
+            <span>Set {totalEditedSets + 1}</span>
+            {gamesHint}
           </p>
           <span className="text-[10px] text-telemetry-alert bg-telemetry-alert/10 px-1.5 py-0.5 rounded">
             Pode virar MT em 6-6
@@ -29,7 +36,8 @@ export function EditScoreFormHeader({
         </div>
       ) : (
         <p className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wide">
-          Set {totalEditedSets + 1}
+          <span>Set {totalEditedSets + 1}</span>
+          {gamesHint}
         </p>
       )}
     </>

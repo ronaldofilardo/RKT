@@ -4,6 +4,7 @@ import { MatchSummary, SetsSummary } from './edit-score-summary';
 import { EditScoreSetInputSection } from './edit-score-set-input-section';
 import { EditScoreServerSection } from './EditScoreServerSection';
 import type { EditScoreModalContentProps } from './edit-score-modal.types';
+import { computeLiveEditServer } from './edit-score-live-server.logic';
 import {
   getAllCompletedSets,
   computeCompletedSetValidationErrors,
@@ -12,7 +13,7 @@ import {
 
 /** Área rolável do modal: erros, sets completados, resumo, formulário e nota. */
 export function EditScoreModalContent({
-  matchFormat, playerNames, currentServer, completedSets, floorCurrentSets, currentGamePoints,
+  matchFormat, playerNames, currentServer, initialServer, currentSets, completedSets, floorCurrentSets, currentGamePoints,
   effectiveFloorTiebreak, confirmError, floorValidationError, doubles, state, setState,
   calculations, canConfirmSet, handlers,
 }: EditScoreModalContentProps) {
@@ -28,6 +29,22 @@ export function EditScoreModalContent({
   const completedSetValidationErrors = computeCompletedSetValidationErrors(allCompletedSets, matchFormat);
   const editableCompletedSets = buildEditableCompletedSets(allCompletedSets, completedSetValidationErrors);
   const hasErrors = Boolean(confirmError || floorValidationError);
+  const { liveServer, liveServerId } = computeLiveEditServer({
+    currentServer,
+    initialServer,
+    matchFormat,
+    completedSets: allCompletedSets,
+    p1Val: calculations.validation.p1Val,
+    p2Val: calculations.validation.p2Val,
+    tiebreakP1Num: Number(state.tiebreakP1) || 0,
+    tiebreakP2Num: Number(state.tiebreakP2) || 0,
+    tiebreakComplete: calculations.tiebreakValidation.tiebreakComplete,
+    isMatchTiebreakSet: calculations.validation.isMatchTiebreakSet,
+    baselineGames: state.newSets.length === 0 ? currentSets : undefined,
+    doubles,
+  });
+  const effectiveServer = state.serverOverridden ? state.nextServer : liveServer;
+  const effectiveServerId = state.serverOverridden ? state.targetServerId : liveServerId;
 
   return (
     <div className="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-2.5">
@@ -48,7 +65,7 @@ export function EditScoreModalContent({
         playerNames={effectivePlayerNames} />
 
       <EditScoreSetInputSection
-        matchFormat={matchFormat} playerNames={effectivePlayerNames} currentServer={currentServer}
+        matchFormat={matchFormat} playerNames={effectivePlayerNames} currentServer={effectiveServer}
         floorCurrentSets={floorCurrentSets} currentGamePoints={currentGamePoints}
         effectiveFloorTiebreak={effectiveFloorTiebreak} floorValidationError={floorValidationError}
         state={state} setState={setState} calculations={calculations}
@@ -56,10 +73,10 @@ export function EditScoreModalContent({
       />
 
       <EditScoreServerSection
-        currentServer={currentServer} selectedServer={state.nextServer}
-        selectedServerId={state.targetServerId} playerNames={playerNames} doubles={doubles}
+        currentServer={currentServer} selectedServer={effectiveServer}
+        selectedServerId={effectiveServerId} playerNames={playerNames} doubles={doubles}
         onSelectServer={(server, serverId) => setState((prev) => ({
-          ...prev, nextServer: server, targetServerId: serverId,
+          ...prev, nextServer: server, targetServerId: serverId, serverOverridden: true,
         }))}
       />
     </div>

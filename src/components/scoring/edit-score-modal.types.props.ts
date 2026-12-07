@@ -46,5 +46,7 @@ export interface EditScoreModalProps {
     player2Id?: string;
     player1PartnerId?: string;
     player2PartnerId?: string;
+    serveOrder?: Record<Player, [string, string]>;
+    serveIndex?: Record<Player, 0 | 1>;
   };
 }

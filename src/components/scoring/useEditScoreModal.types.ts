@@ -11,6 +11,8 @@ export interface EditScoreModalState {
   p1Points: string;
   p2Points: string;
   nextServer: "player1" | "player2";
+  targetServerId?: string;
+  serverOverridden?: boolean;
   newSets: SetEditData[];
   editableCompletedSets: SetEditData[];
   note?: string;

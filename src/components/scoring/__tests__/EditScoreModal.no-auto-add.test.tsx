@@ -278,7 +278,7 @@ describe("Confirmar Set button on complete score", () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByText(/em andamento/i)).toBeInTheDocument();
+        expect(screen.getByText(/informe os games/i)).toBeInTheDocument();
       });
     });
   });

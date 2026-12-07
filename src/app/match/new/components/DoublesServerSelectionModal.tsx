@@ -42,6 +42,7 @@ export function DoublesServerSelectionModal({
   return (
     <DoublesModalFrame
       onClose={onClose}
+      preventClose={startingMatch}
       title="Formação Inicial de Duplas"
       subtitle="Defina quem saca no primeiro game do início do set."
     >
@@ -59,7 +60,7 @@ export function DoublesServerSelectionModal({
           onSelectReceiverDeuce={isP1Serving ? setReceiveDeuceP2 : setReceiveDeuceP1}
         />
       </div>
-      <DoublesConfirmButton startingMatch={startingMatch} onConfirm={handleConfirm} />
+      <DoublesConfirmButton startingMatch={startingMatch} onConfirm={handleConfirm} onCancel={onClose} />
     </DoublesModalFrame>
   );
 }

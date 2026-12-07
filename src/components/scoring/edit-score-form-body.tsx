@@ -55,6 +55,7 @@ export function EditScoreFormBody({ props, isMatchOver, p1InputRef }: EditScoreF
           totalEditedSets={totalEditedSets}
           isMatchTiebreakSet={isMatchTiebreakSet}
           isPotentialMTSet={isPotentialMTSet}
+          showGamesHint={!isMatchTiebreakSet && !props.isSetTrulyCompleted}
         />
         <EditScoreFormFeedback
           p1Input={p1Input}

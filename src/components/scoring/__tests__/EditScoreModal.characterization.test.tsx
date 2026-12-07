@@ -88,6 +88,22 @@ describe('EditScoreModal Characterization', () => {
     expect(screen.getByText('Set 5')).toBeInTheDocument();
   });
 
+  it('atualiza o sacador ao editar games e volta ao recálculo automático após override manual', () => {
+    render(<EditScoreModal {...defaultProps} initialServer="player1" />);
+    const inputs = screen.getAllByPlaceholderText('0');
+    fireEvent.change(inputs[0], { target: { value: '1' } });
+    fireEvent.change(inputs[1], { target: { value: '0' } });
+    expect(screen.getByRole('button', { name: /R\. Nadal/i })).toHaveClass('bg-telemetry-volt');
+
+    fireEvent.click(screen.getByRole('button', { name: /R\. Federer/i }));
+    expect(screen.getByRole('button', { name: /R\. Federer/i })).toHaveClass('bg-telemetry-volt');
+
+    fireEvent.change(inputs[1], { target: { value: '1' } });
+    expect(screen.getByRole('button', { name: /R\. Federer/i })).toHaveClass('bg-telemetry-volt');
+    fireEvent.change(inputs[0], { target: { value: '2' } });
+    expect(screen.getByRole('button', { name: /R\. Nadal/i })).toHaveClass('bg-telemetry-volt');
+  });
+
   it('chama onCancel ao clicar no botão Cancelar', () => {
     render(<EditScoreModal {...defaultProps} />);
 

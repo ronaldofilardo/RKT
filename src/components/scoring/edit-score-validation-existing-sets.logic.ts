@@ -65,7 +65,7 @@ export function buildExistingSetsPayload(params: {
   }
 
   const calculated = calculateServerForExistingSets(existingSets, currentServer, matchFormat, initialServer);
-  const recalculatedServer = (state.nextServer && state.nextServer !== currentServer)
+  const recalculatedServer = state.serverOverridden
     ? state.nextServer
     : calculated;
   appendPartialGamePointsSet(existingSets, state, scoresAreZero);

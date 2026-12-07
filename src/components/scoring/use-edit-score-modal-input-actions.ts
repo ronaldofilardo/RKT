@@ -58,9 +58,7 @@ export function useEditScoreModalInputActions({
 
     if (result.shouldSet) {
       setter(result.valueToSet);
-      if (result.clearTiebreak) {
-        setState((prev) => ({ ...prev, tiebreakP1: "", tiebreakP2: "" }));
-      }
+      setState((prev) => ({ ...prev, serverOverridden: false, targetServerId: undefined, ...(result.clearTiebreak ? { tiebreakP1: "", tiebreakP2: "" } : {}) }));
     }
   }, [matchFormat, isMatchTiebreakSet, currentSets, floorCurrentSets, state.p1Input, state.p2Input, inputTouchedRef, setState, setConfirmError, setFloorValidationError]);
 
@@ -69,17 +67,14 @@ export function useEditScoreModalInputActions({
     setFloorValidationError(null);
 
     const minPoints = floorTiebreak ? (player === 'p1' ? floorTiebreak.player1 : floorTiebreak.player2) : undefined;
-
     const result = computeTiebreakInputChange({
-      value,
-      player,
-      currentGamePoints: currentGamePoints,
+      value, player, currentGamePoints,
       currentTbInputVal: player === 'p1' ? state.tiebreakP1 : state.tiebreakP2,
       minPoints,
     });
 
     if (result.shouldSet) {
-      setState((prev) => ({ ...prev, [player === 'p1' ? 'tiebreakP1' : 'tiebreakP2']: result.valueToSet }));
+      setState((prev) => ({ ...prev, [player === 'p1' ? 'tiebreakP1' : 'tiebreakP2']: result.valueToSet, serverOverridden: false, targetServerId: undefined }));
     }
   }, [currentGamePoints, floorTiebreak, state.tiebreakP1, state.tiebreakP2, setState, setConfirmError, setFloorValidationError]);
 

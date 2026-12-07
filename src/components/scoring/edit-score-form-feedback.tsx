@@ -38,7 +38,6 @@ function buildStatusMessage({
   p1Input,
   p2Input,
   playerNames,
-  totalEditedSets,
   isMatchTiebreakSet,
   isSetTrulyCompleted,
 }: EditScoreFormFeedbackProps): string | null {
@@ -57,12 +56,13 @@ function buildStatusMessage({
     return `${winner} venceu o set`;
   }
 
-  return `Set ${totalEditedSets + 1} em andamento — informe os games`;
+  return null;
 }
 
 /** Avisos de tiebreak/validation e a mensagem de status do set em edição. */
 export function EditScoreFormFeedback(props: EditScoreFormFeedbackProps) {
   const { p1Input, p2Input, hasTiebreak, isSetTrulyCompleted, tiebreakComplete, validationError } = props;
+  const statusMessage = buildStatusMessage(props);
 
   return (
     <>
@@ -76,7 +76,7 @@ export function EditScoreFormFeedback(props: EditScoreFormFeedbackProps) {
         <p className="text-xs text-red-400 mt-1">{validationError}</p>
       )}
 
-      {p1Input && p2Input && !validationError && (
+      {p1Input && p2Input && !validationError && statusMessage && (
         <div
           className={`text-center text-xs py-1 px-2 rounded-md ${
             isSetTrulyCompleted
@@ -84,7 +84,7 @@ export function EditScoreFormFeedback(props: EditScoreFormFeedbackProps) {
               : 'text-amber-400 bg-amber-500/10'
           }`}
         >
-          {buildStatusMessage(props)}
+          {statusMessage}
         </div>
       )}
     </>
