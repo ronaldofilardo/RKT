@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       }),
       prisma.passwordResetRequest.update({
         where: { id: req.id },
-        data: { status: 'DONE', doneAt: new Date() },
+        data: { status: 'DONE', doneAt: new Date(), tokenHash: null, tokenExpiresAt: null },
       }),
     ]);
 

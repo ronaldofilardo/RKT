@@ -11,6 +11,7 @@ interface LinkCopyModalProps {
   recipientName: string;
   token: string;
   expiresAt?: string;
+  durationLabel?: string;
 }
 
 export function LinkCopyModal({
@@ -20,6 +21,7 @@ export function LinkCopyModal({
   recipientName,
   token,
   expiresAt,
+  durationLabel,
 }: LinkCopyModalProps) {
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -64,7 +66,7 @@ export function LinkCopyModal({
         </div>
 
         <div className="text-xs text-telemetry-alert bg-telemetry-alert/10 p-2.5 rounded-lg mb-6 border border-telemetry-alert/30 space-y-1">
-          <p className="font-medium">{formatLinkExpiry(expiresAt)}</p>
+          <p className="font-medium">{formatLinkExpiry(expiresAt, durationLabel)}</p>
           <p className="text-telemetry-text-muted">Uso único</p>
         </div>
 

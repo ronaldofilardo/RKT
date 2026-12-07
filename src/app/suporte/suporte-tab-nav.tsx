@@ -6,15 +6,17 @@ interface SuporteTabNavProps {
   tab: SuporteTab;
   onTabChange: (tab: SuporteTab) => void;
   clubesBadge?: number;
+  senhasBadge?: number;
 }
 
-export function SuporteTabNav({ tab, onTabChange, clubesBadge = 0 }: SuporteTabNavProps) {
-  const tabs: Array<{ key: SuporteTab; label: string }> = [
-    { key: 'clubes', label: 'Academias' },
-    { key: 'gestores', label: 'Gestores' },
-    { key: 'avulsos', label: 'Contas Avulsas' },
-    { key: 'financeiro', label: 'Financeiro' },
-    { key: 'encerramentos', label: 'Encerramentos' },
+export function SuporteTabNav({ tab, onTabChange, clubesBadge = 0, senhasBadge = 0 }: SuporteTabNavProps) {
+  const tabs: Array<{ key: SuporteTab; label: string; badge: number }> = [
+    { key: 'clubes', label: 'Academias', badge: clubesBadge },
+    { key: 'gestores', label: 'Gestores', badge: 0 },
+    { key: 'avulsos', label: 'Contas Avulsas', badge: 0 },
+    { key: 'financeiro', label: 'Financeiro', badge: 0 },
+    { key: 'encerramentos', label: 'Encerramentos', badge: 0 },
+    { key: 'senhas', label: 'Pedidos de Senha', badge: senhasBadge },
   ];
 
   return (
@@ -30,9 +32,9 @@ export function SuporteTabNav({ tab, onTabChange, clubesBadge = 0 }: SuporteTabN
           }`}
         >
           {t.label}
-          {t.key === 'clubes' && clubesBadge > 0 && (
+          {t.badge > 0 && (
             <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-telemetry-error text-white text-[10px] font-bold tabular-nums">
-              {clubesBadge}
+              {t.badge}
             </span>
           )}
         </button>

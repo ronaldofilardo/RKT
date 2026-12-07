@@ -1,4 +1,17 @@
+import type { TrainingCenter, SuporteData } from './types';
 import { patchUser, patchTrainingCenter } from './suporte-mutations';
+
+export function computeSuporteCounts(data: SuporteData) {
+  const { clubs, users, memberships } = data;
+  const userIdsWithMemberships = new Set(memberships.map((m) => m.userId));
+  return {
+    gestoresCount: memberships.filter((m) => m.kind === 'GESTOR').length,
+    avulsosCount: users.filter((u) => !userIdsWithMemberships.has(u.id)).length,
+    externosCount: data.externos?.totalAthletes ?? 0,
+    pendingClosureCount: clubs.filter((c) => c.closureStatus === 'PENDING').length,
+    pendingResets: data.passwordResets ?? [],
+  };
+}
 
 interface CreateSuporteActionsParams {
   onRetry: () => void;
@@ -6,7 +19,7 @@ interface CreateSuporteActionsParams {
   closeEditClub: () => void;
 }
 
-/** Handlers de mutação do painel de suporte (bloquear/reativar clube, editar usuário/clube). */
+/** Handlers de mutação do painel de suporte (bloquear/reativar/encerrar clube, editar usuário/clube). */
 export function createSuporteActions({ onRetry, setError, closeEditClub }: CreateSuporteActionsParams) {
   const handleSuspend = async (ctId: string) => {
     try { await patchTrainingCenter(ctId, { status: 'SUSPENDED' }); onRetry(); }
@@ -31,5 +44,24 @@ export function createSuporteActions({ onRetry, setError, closeEditClub }: Creat
     } catch (err) { setError(err instanceof Error ? err.message : 'Erro ao editar clube'); }
   };
 
-  return { handleSuspend, handleReactivate, handleEditUser, handleEditClub };
+  const handleClosureDecision = async (ct: TrainingCenter, decision: 'CONFIRM' | 'REJECT') => {
+    const confirmed = decision === 'CONFIRM'
+      ? window.confirm(`Confirmar o encerramento da academia ${ct.name}? Gestor, treinadores e atletas perderão acesso.`)
+      : window.confirm(`Recusar o pedido de encerramento da academia ${ct.name}?`);
+    if (!confirmed) return;
+    try {
+      const res = await fetch(`/api/suporte/clubs/${ct.id}/closure`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.message || 'Falha ao processar encerramento');
+      onRetry();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao processar encerramento');
+    }
+  };
+
+  return { handleSuspend, handleReactivate, handleEditUser, handleEditClub, handleClosureDecision };
 }

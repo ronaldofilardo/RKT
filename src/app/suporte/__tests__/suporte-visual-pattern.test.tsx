@@ -12,6 +12,7 @@ import { ToastProvider } from '@/components/Toast';
 import { ClubesSection } from '../clubes-section';
 import { GestoresSection } from '../gestores-section';
 import { AvulsosSection } from '../avulsos-section';
+import { PasswordResetsSection } from '../password-resets-section';
 import type { TrainingCenter, MembershipItem, UserItem } from '../types';
 
 function makeCt(id: string, name: string, status: string): TrainingCenter {
@@ -102,5 +103,27 @@ describe('Padrão visual do /suporte (regressão do bug de baixo contraste)', ()
       // Ativo usa borda azul; os inativos mantêm a borda translúcida do /gestor.
       expect(card.className).toMatch(/border-telemetry-blue|border-telemetry-border\/20/);
     });
+  });
+
+  it('PasswordResetsSection: sem opacidade global e com card padrão', () => {
+    const { container } = render(
+      <ToastProvider>
+        <PasswordResetsSection
+          items={[{
+            id: 'pr-1',
+            userId: 'u1',
+            contactHint: '41992415220',
+            requestedAt: '2026-12-06T12:00:00.000Z',
+            user: { id: 'u1', name: 'Ronaldo', email: 'ronaldo@rkt.com', role: 'COACH' },
+          }]}
+          onRefresh={jest.fn()}
+        />
+      </ToastProvider>,
+    );
+
+    expectNoGlobalOpacity(container);
+    expectStandardTableCard(container);
+    const classes = classNamesOf(container);
+    expect(classes.some((c) => c.includes('bg-telemetry-blue/20') && c.includes('text-telemetry-blue'))).toBe(true);
   });
 });

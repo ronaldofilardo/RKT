@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { randomBytes, createHash } from 'crypto';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
@@ -8,12 +7,18 @@ import { formatZodMessage } from '@/lib/api-response.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { isProtectedTarget } from '@/app/api/support/access-requests/support-access.logic';
 import { getProfiles } from '@/core/access';
+import {
+  PROACTIVE_RESET_TTL_MS,
+  generateResetTokenPair,
+  purgeExpiredPasswordResetTokens,
+} from './password-resets.logic';
 
 const CreateResetSchema = z.object({ userId: z.string().min(1, 'ID obrigatório') });
 
 export async function GET(request: NextRequest) {
   return withAccessHandler(request, 'support:account:assist', null, async () => {
     try {
+      await purgeExpiredPasswordResetTokens();
       const items = await prisma.passwordResetRequest.findMany({
         where: { status: 'PENDING' },
         orderBy: { requestedAt: 'asc' },
@@ -31,7 +36,9 @@ export async function POST(request: NextRequest) {
   return withAccessHandler(request, 'support:account:assist', null, async ({ user, actor }) => {
     try {
       const parsed = CreateResetSchema.safeParse(await request.json());
-      if (!parsed.success) return NextResponse.json({ error: 'VALIDATION_ERROR', message: formatZodMessage(parsed.error), details: parsed.error.flatten() }, { status: 400 });
+      if (!parsed.success) {
+        return NextResponse.json({ error: 'VALIDATION_ERROR', message: formatZodMessage(parsed.error), details: parsed.error.flatten() }, { status: 400 });
+      }
 
       const { userId } = parsed.data;
       const targetUser = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
@@ -42,18 +49,27 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'TARGET_NOT_ELIGIBLE', message: 'Conta protegida' }, { status: 403 });
       }
 
-      const token = randomBytes(32).toString('hex');
-      const tokenHash = createHash('sha256').update(token).digest('hex');
-      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      const { token, tokenHash } = generateResetTokenPair();
+      const expiresAt = new Date(Date.now() + PROACTIVE_RESET_TTL_MS);
 
-      const existing = await prisma.passwordResetRequest.findFirst({ where: { userId } });
-      if (existing) {
-        await prisma.passwordResetRequest.update({ where: { id: existing.id }, data: { status: 'LINK_ISSUED', tokenHash, tokenExpiresAt: expiresAt, issuedByUserId: user.id } });
-      } else {
-        await prisma.passwordResetRequest.create({ data: { userId, status: 'LINK_ISSUED', tokenHash, tokenExpiresAt: expiresAt, issuedByUserId: user.id, contactHint: targetUser.email ?? null } });
-      }
+      await prisma.$transaction([
+        prisma.passwordResetRequest.updateMany({
+          where: { userId, status: 'LINK_ISSUED' },
+          data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null },
+        }),
+        prisma.passwordResetRequest.create({
+          data: {
+            userId,
+            status: 'LINK_ISSUED',
+            tokenHash,
+            tokenExpiresAt: expiresAt,
+            issuedByUserId: user.id,
+            contactHint: targetUser.email ?? null,
+          },
+        }),
+        prisma.user.update({ where: { id: userId }, data: { mustChangePassword: true, tempPasswordExpiresAt: expiresAt } }),
+      ]);
 
-      await prisma.user.update({ where: { id: userId }, data: { mustChangePassword: true, tempPasswordExpiresAt: expiresAt } });
       await prisma.auditLog.create({ data: { actorUserId: user.id, action: 'PASSWORD_RESET_TOKEN_ISSUED', resourceType: 'User', resourceId: userId } });
 
       return NextResponse.json({ message: 'Link gerado.', token, expiresAt }, { status: 201 });

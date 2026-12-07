@@ -4,10 +4,10 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { RateLimitError } from '@/lib/errors';
-
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
 import { isValidEmail } from '@/lib/validators/email.validator';
-import { isValidPhone } from '@/lib/validators/phone.validator';
-import { checkForgotRateLimit } from './forgot-ratelimit.logic';
+import { isValidPhone, normalizeBrazilianPhoneDigits } from '@/lib/validators/phone.validator';
+import { checkForgotRateLimit, recordForgotAttempt } from './forgot-ratelimit.logic';
 
 const ForgotSchema = z.object({
   identifier: z.string().min(3, 'Identificador é obrigatório').max(120),
@@ -17,10 +17,16 @@ const ForgotSchema = z.object({
   }, 'Contato deve ser um telefone ou e-mail válido'),
 });
 
+function normalizeContactHint(contact?: string): string | null {
+  const trimmed = contact?.trim();
+  if (!trimmed) return null;
+  return isValidPhone(trimmed) ? normalizeBrazilianPhoneDigits(trimmed) : trimmed;
+}
+
 export async function POST(request: NextRequest) {
-  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  const clientIp = extractClientIp(request);
   try {
-    await checkForgotRateLimit(ip);
+    await checkForgotRateLimit(clientIp);
   } catch (error) {
     if (error instanceof RateLimitError) {
       return NextResponse.json(
@@ -30,6 +36,8 @@ export async function POST(request: NextRequest) {
     }
     throw error;
   }
+
+  await recordForgotAttempt(clientIp);
 
   try {
     const body = await request.json();
@@ -55,7 +63,12 @@ export async function POST(request: NextRequest) {
       });
       if (!pending) {
         await prisma.passwordResetRequest.create({
-          data: { userId: user.id, status: 'PENDING', contactHint: contact ?? null },
+          data: {
+            userId: user.id,
+            status: 'PENDING',
+            contactHint: normalizeContactHint(contact),
+            requestIpHash: hashIp(clientIp),
+          },
         });
       }
     }

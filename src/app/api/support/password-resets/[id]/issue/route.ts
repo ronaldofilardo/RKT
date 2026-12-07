@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { randomBytes, createHash } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { isProtectedTarget } from '@/app/api/support/access-requests/support-access.logic';
 import { getProfiles } from '@/core/access';
+import { FORGOT_ISSUE_TTL_MS, generateResetTokenPair } from '../../password-resets.logic';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,14 +27,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         );
       }
 
-      const token = randomBytes(32).toString('hex');
-      const tokenHash = createHash('sha256').update(token).digest('hex');
-      const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+      const { token, tokenHash } = generateResetTokenPair();
+      const expiresAt = new Date(Date.now() + FORGOT_ISSUE_TTL_MS);
 
-      await prisma.passwordResetRequest.update({
-        where: { id },
-        data: { status: 'LINK_ISSUED', tokenHash, tokenExpiresAt: expiresAt },
-      });
+      await prisma.$transaction([
+        prisma.passwordResetRequest.updateMany({
+          where: { userId: resetReq.userId, status: 'LINK_ISSUED', id: { not: id } },
+          data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null },
+        }),
+        prisma.passwordResetRequest.update({
+          where: { id },
+          data: { status: 'LINK_ISSUED', tokenHash, tokenExpiresAt: expiresAt, issuedByUserId: user.id },
+        }),
+      ]);
 
       await prisma.auditLog.create({
         data: {
@@ -52,4 +57,3 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
   });
 }
-

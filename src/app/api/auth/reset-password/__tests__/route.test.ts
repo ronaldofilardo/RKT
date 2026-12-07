@@ -99,7 +99,7 @@ describe('POST /api/auth/reset-password', () => {
 
     expect(mockPrisma.passwordResetRequest.update).toHaveBeenCalledWith({
       where: { id: 'reset-1' },
-      data: { status: 'DONE', doneAt: expect.any(Date) },
+      data: { status: 'DONE', doneAt: expect.any(Date), tokenHash: null, tokenExpiresAt: null },
     });
     expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
   });
@@ -114,8 +114,6 @@ describe('POST /api/auth/reset-password', () => {
     expect(cookies).toEqual(
       expect.arrayContaining(['rkt_access_token', 'access_token', 'user_role']),
     );
-    for (const c of res.headers.getSetCookie()) {
-      expect(c).toContain('Max-Age=0');
-    }
+    expect(res.headers.getSetCookie().every((c) => c.includes('Max-Age=0'))).toBe(true);
   });
 });

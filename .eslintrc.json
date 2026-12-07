@@ -23,5 +23,57 @@
     "jsx-a11y/role-has-required-aria-props": "error",
     "jsx-a11y/role-supports-aria-props": "error",
     "jsx-a11y/tabindex-no-positive": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/lib/validators/phone.validator.ts",
+        "src/app/api/auth/forgot/*.ts",
+        "src/app/api/auth/reset-password/*.ts",
+        "src/app/api/support/password-resets/**/*.ts",
+        "src/app/suporte/page.tsx",
+        "src/app/suporte/suporte-page-content.tsx",
+        "src/app/suporte/suporte-tab-nav.tsx",
+        "src/app/suporte/create-suporte-actions.ts",
+        "src/app/suporte/suporte-mutations.ts",
+        "src/app/suporte/use-emitir-senha.ts",
+        "src/app/suporte/emitir-senha-step-result.tsx",
+        "src/app/suporte/password-resets.types.ts",
+        "src/app/suporte/password-reset-row.tsx",
+        "src/app/suporte/password-resets-section.tsx",
+        "src/app/gestor/link-copy-modal.logic.ts",
+        "src/app/gestor/link-copy-modal.tsx"
+      ],
+      "rules": {
+        "complexity": ["error", { "max": 15 }],
+        "max-lines": ["error", { "max": 100, "skipBlankLines": true, "skipComments": true }],
+        "max-lines-per-function": ["warn", { "max": 100, "skipBlankLines": true, "skipComments": true }]
+      }
+    },
+    {
+      "files": [
+        "src/lib/validators/__tests__/phone-ddi.test.ts",
+        "src/app/api/auth/forgot/__tests__/*.test.ts",
+        "src/app/api/auth/reset-password/__tests__/route.test.ts",
+        "src/app/api/support/__tests__/support-password-resets.test.ts",
+        "src/app/api/support/__tests__/password-resets-issue-reject.test.ts"
+      ],
+      "rules": {
+        "complexity": ["error", { "max": 6 }],
+        "max-lines": ["error", { "max": 120, "skipBlankLines": true, "skipComments": true }],
+        "no-restricted-syntax": [
+          "error",
+          { "selector": "IfStatement", "message": "R-15: teste linear, sem if. Divida em casos atômicos." },
+          { "selector": "SwitchStatement", "message": "R-15: teste linear, sem switch." },
+          { "selector": "ForStatement", "message": "R-15: teste linear, sem for. Use test.each." },
+          { "selector": "ForOfStatement", "message": "R-15: teste linear, sem for...of. Use test.each." },
+          { "selector": "ForInStatement", "message": "R-15: teste linear, sem for...in." },
+          { "selector": "WhileStatement", "message": "R-15: teste linear, sem while." },
+          { "selector": "DoWhileStatement", "message": "R-15: teste linear, sem do/while." },
+          { "selector": "TryStatement", "message": "R-15: teste linear, sem try/catch." },
+          { "selector": "ConditionalExpression", "message": "R-15: teste linear, sem operador ternário." }
+        ]
+      }
+    }
+  ]
 }

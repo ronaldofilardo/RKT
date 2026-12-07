@@ -1,6 +1,7 @@
 'use client';
 
 import type { UserSearchResult } from './types';
+import { buildResetLink } from '@/app/gestor/link-copy-modal.logic';
 
 interface EmitirSenhaConfirmStepProps {
   selected: UserSearchResult;
@@ -51,7 +52,7 @@ export function EmitirSenhaDoneStep({ token, expiresAt, onClose, onCopy }: Emiti
       <div className="bg-telemetry-volt/10 border border-telemetry-volt/30 rounded-xl p-4 space-y-2">
         <p className="text-xs font-semibold text-telemetry-volt uppercase tracking-wide">Link gerado com sucesso</p>
         <p className="text-xs text-telemetry-text-muted break-all font-mono">
-          {`${typeof window !== 'undefined' ? window.location.origin : ''}/redefinir-senha?token=${token}`}
+          {buildResetLink(typeof window !== 'undefined' ? window.location.origin : '', token)}
         </p>
         {expiresAt && (
           <p className="text-xs text-telemetry-text-muted">

@@ -43,3 +43,18 @@ export async function issuePasswordReset(userId: string): Promise<{ token: strin
   if (!res.ok) throw new Error(data.message || data.error || 'Erro ao gerar link de senha');
   return { token: data.token, expiresAt: data.expiresAt };
 }
+
+/** Emite link de 30 minutos para pedido pendente de "Esqueci minha senha". */
+export async function issuePendingPasswordReset(requestId: string): Promise<{ token: string; expiresAt: string }> {
+  const res = await fetch(`/api/support/password-resets/${requestId}/issue`, { method: 'POST' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error || 'Erro ao emitir link de recuperação');
+  return { token: data.token, expiresAt: data.expiresAt };
+}
+
+/** Rejeita pedido pendente de redefinição de senha. */
+export async function rejectPendingPasswordReset(requestId: string): Promise<void> {
+  const res = await fetch(`/api/support/password-resets/${requestId}/reject`, { method: 'POST' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error || 'Erro ao rejeitar pedido');
+}

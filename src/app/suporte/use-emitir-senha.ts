@@ -5,6 +5,7 @@ import type { UserSearchResult } from './types';
 import { searchUserByCpfOrEmail, issuePasswordReset } from './suporte-mutations';
 import { useToast } from '@/components/Toast';
 import { extractErrorMessage } from '@/lib/error-parser';
+import { buildResetLink } from '@/app/gestor/link-copy-modal.logic';
 
 export type EmitirSenhaStep = 'search' | 'confirm' | 'done';
 
@@ -82,7 +83,7 @@ export function useEmitirSenha(open: boolean, onOpenChange: (open: boolean) => v
   };
 
   const handleCopy = () => {
-    const link = `${window.location.origin}/redefinir-senha?token=${token}`;
+    const link = buildResetLink(window.location.origin, token);
     navigator.clipboard.writeText(link);
     toast({ type: 'success', message: 'Link copiado para a área de transferência.' });
   };

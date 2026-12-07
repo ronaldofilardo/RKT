@@ -1,6 +1,4 @@
-/**
- * Tipos para o Painel do Suporte.
- */
+import type { PendingPasswordResetItem } from './password-resets.types';
 
 export interface TrainingCenter {
   id: string;
@@ -35,9 +33,7 @@ export interface UserItem {
   canOperate: boolean;
   isActive: boolean;
   createdAt: string;
-  /** Possui Player vinculado (conta de atleta). */
   hasPlayer?: boolean;
-  /** Player vinculado possui registro em algum clube (PlayerCT). */
   hasPlayerCt?: boolean;
 }
 
@@ -50,16 +46,12 @@ export interface MembershipItem {
   createdAt: string;
 }
 
-export type SuporteTab = 'clubes' | 'gestores' | 'avulsos' | 'financeiro' | 'encerramentos';
+export type SuporteTab = 'clubes' | 'gestores' | 'avulsos' | 'financeiro' | 'encerramentos' | 'senhas';
 export type { FinanceiroSubtab } from './financeiro/financeiro-types';
-
-/** @deprecated Use SuporteTab */
+export type { PendingPasswordResetItem } from './password-resets.types';
 export type SuporteModule = SuporteTab;
-
-/** Filtros de status do CT — apenas estados operacionais (aprovação removida). */
 export type CtStatusFilter = 'ACTIVE' | 'SUSPENDED' | 'PENDING_CLOSURE' | 'ALL';
 
-/** Resultado da busca de usuário para emissão de senha provisória (F4). */
 export interface UserSearchResult {
   id: string;
   name: string;
@@ -104,4 +96,5 @@ export interface SuporteData {
   users: UserItem[];
   memberships: MembershipItem[];
   externos: ExternosData | null;
+  passwordResets?: PendingPasswordResetItem[];
 }

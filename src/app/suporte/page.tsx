@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import type { TrainingCenter, UserItem, MembershipItem, SuporteData, ExternosData } from './types';
+import type { TrainingCenter, UserItem, MembershipItem, SuporteData, ExternosData, PendingPasswordResetItem } from './types';
 import SuportePageContent from './suporte-page-content';
 
 async function apiFetchClubs(): Promise<TrainingCenter[]> {
@@ -31,14 +31,22 @@ async function apiFetchExternos(): Promise<ExternosData | null> {
   return res.json();
 }
 
+async function apiFetchPasswordResets(): Promise<PendingPasswordResetItem[]> {
+  const res = await fetch('/api/support/password-resets');
+  if (!res.ok) return [];
+  const data = await res.json();
+  return data.items || [];
+}
+
 async function loadSuporteData(): Promise<SuporteData> {
-  const [c, u, m, e] = await Promise.all([
+  const [c, u, m, e, pr] = await Promise.all([
     apiFetchClubs(),
     apiFetchUsers(),
     apiFetchMemberships(),
     apiFetchExternos(),
+    apiFetchPasswordResets(),
   ]);
-  return { clubs: c, users: u, memberships: m, externos: e };
+  return { clubs: c, users: u, memberships: m, externos: e, passwordResets: pr };
 }
 
 export default function SuportePage() {

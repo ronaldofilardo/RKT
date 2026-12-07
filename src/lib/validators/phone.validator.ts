@@ -20,11 +20,20 @@ const VALID_DDDS = new Set([
   '91', '92', '93', '94', '95', '96', '97', '98', '99',
 ]);
 
+/** Normaliza dígitos de telefone brasileiro removendo DDI 55 quando presente (12-13 dígitos). */
+export function normalizeBrazilianPhoneDigits(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if ((digits.length === 12 || digits.length === 13) && digits.startsWith('55')) {
+    return digits.slice(2);
+  }
+  return digits;
+}
+
 export function validatePhone(phone: string): PhoneValidationResult {
   if (!phone || !phone.trim()) {
     return { isValid: false, code: 'EMPTY', message: 'Telefone é obrigatório' };
   }
-  const digits = phone.replace(/\D/g, '');
+  const digits = normalizeBrazilianPhoneDigits(phone);
   if (digits.length < 10) {
     return { isValid: false, code: 'INCOMPLETE', message: `Telefone incompleto (faltam ${10 - digits.length} dígitos)` };
   }
@@ -56,7 +65,7 @@ export function isValidPhone(phone: string): boolean {
 }
 
 export function formatPhone(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
+  const digits = normalizeBrazilianPhoneDigits(phone);
   if (digits.length === 11) {
     return digits.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
   }

@@ -52,6 +52,15 @@ const data: SuporteData = {
     { id: 'm1', userId: 'u1', kind: 'GESTOR', ctId: 'ct-a', status: 'ACTIVE', createdAt: '2026-01-01' } as MembershipItem,
   ],
   externos,
+  passwordResets: [
+    {
+      id: 'pr-1',
+      userId: 'u2',
+      contactHint: '41992415220',
+      requestedAt: '2026-12-06T15:00:00.000Z',
+      user: { id: 'u2', name: 'Ana Avulsa', email: 'u2@x.com', role: 'ANNOTATOR' },
+    },
+  ],
 };
 
 function renderPage(overrides: Record<string, unknown> = {}) {
@@ -170,5 +179,16 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
     renderPage({ error: 'Falha ao carregar', data: null });
     expect(screen.getByText('Erro')).toBeInTheDocument();
     expect(screen.getByText('Falha ao carregar')).toBeInTheDocument();
+  });
+
+  it('exibe badge e aba Pedidos de Senha com solicitações pendentes', () => {
+    renderPage();
+    const tabBtn = screen.getByRole('button', { name: /Pedidos de Senha/ });
+    expect(within(tabBtn).getByText('1')).toBeInTheDocument();
+
+    fireEvent.click(tabBtn);
+    expect(screen.getByText('Pedidos de Redefinição de Senha')).toBeInTheDocument();
+    expect(screen.getByText('41992415220')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Emitir link (30 min)' })).toBeInTheDocument();
   });
 });
