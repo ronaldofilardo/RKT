@@ -8,7 +8,14 @@ import type { BillingAccountState } from '@/types/billing';
  * requisição; compartilhar a promise em andamento evita uma ida extra ao banco.
  */
 export interface AuthMePayload {
-  user?: { id?: string; name: string; role: string; cpf?: string | null; mustChangePassword: boolean };
+  user?: {
+    id?: string;
+    name: string;
+    role: string;
+    cpf?: string | null;
+    mustChangePassword: boolean;
+    onboardedAt?: string | null;
+  };
   athlete?: { playerId: string; ctIds: string[]; isMinor: boolean } | null;
   athletePlayerId?: string;
   availableAreas?: Array<{ code: string; label: string; home: string; prefix?: string }>;

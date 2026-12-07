@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 
 const mockPrisma = {
   player: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
-  playerCT: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+  playerCT: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn(), upsert: jest.fn() },
   membership: { findMany: jest.fn() },
   coachAthleteLink: { createMany: jest.fn() },
   auditLog: { create: jest.fn() },
@@ -27,6 +27,7 @@ describe('linkExistingAthleteAccount (vinculação de atleta existente)', () => 
     mockPrisma.playerCT.findFirst.mockResolvedValue(null);
     mockPrisma.playerCT.create.mockResolvedValue({ id: 'pct-new' });
     mockPrisma.playerCT.update.mockResolvedValue({});
+    mockPrisma.playerCT.upsert.mockResolvedValue({ id: 'pct-new' });
     mockPrisma.player.create.mockResolvedValue({ id: 'u-existing-player' });
     mockPrisma.player.update.mockResolvedValue({});
     mockPrisma.membership.findMany.mockResolvedValue([{ userId: 'u-coach-1' }]);
@@ -64,8 +65,10 @@ describe('linkExistingAthleteAccount (vinculação de atleta existente)', () => 
       playerId: 'p-2',
     });
 
-    expect(mockPrisma.playerCT.create).toHaveBeenCalledWith({
-      data: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE' },
+    expect(mockPrisma.playerCT.upsert).toHaveBeenCalledWith({
+      where: { playerId_ctId: { playerId: 'p-2', ctId: 'ct-1' } },
+      create: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE' },
+      update: { status: 'ACTIVE', endedAt: null },
     });
     expect(mockPrisma.coachAthleteLink.createMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -85,10 +88,10 @@ describe('linkExistingAthleteAccount (vinculação de atleta existente)', () => 
     });
 
     expect(result.ok).toBe(true);
-    expect(mockPrisma.playerCT.create).not.toHaveBeenCalled();
-    expect(mockPrisma.playerCT.update).toHaveBeenCalledWith({
-      where: { id: 'pct-old' },
-      data: { status: 'ACTIVE', endedAt: null },
+    expect(mockPrisma.playerCT.upsert).toHaveBeenCalledWith({
+      where: { playerId_ctId: { playerId: 'p-2', ctId: 'ct-1' } },
+      create: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE' },
+      update: { status: 'ACTIVE', endedAt: null },
     });
   });
 
@@ -131,6 +134,6 @@ describe('linkExistingAthleteAccount (vinculação de atleta existente)', () => 
     expect(result.status).toBe(409);
     expect(result.message).toContain('outro atleta');
     expect(mockPrisma.player.update).not.toHaveBeenCalled();
-    expect(mockPrisma.playerCT.create).not.toHaveBeenCalled();
+    expect(mockPrisma.playerCT.upsert).not.toHaveBeenCalled();
   });
 });

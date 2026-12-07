@@ -136,4 +136,41 @@ describe('IndicarAnotadorModal', () => {
       expect(onSuccess).toHaveBeenCalled();
     });
   });
+
+  it('ignora treinador antigo inativo ou removido ao trocar para treinador ativo', async () => {
+    const matchWithInactiveCoach = {
+      ...match,
+      assignedCoachId: 'coach-inativo',
+      assignedCoaches: [{ coach: { id: 'coach-inativo', name: 'Ex Treinador' } }],
+    };
+    const mixedCoaches = [
+      ...coaches,
+      {
+        id: 'c-inativo',
+        status: 'SUSPENDED' as const,
+        user: { id: 'coach-inativo', name: 'Ex Treinador', email: 'ex@x.com', cpf: '999', createdAt: '2026-01-01', mustChangePassword: false },
+        canInsertAthletes: false,
+      },
+    ];
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ matchId: 'm1', assignedCoachId: 'coach-1' }),
+    }) as any;
+
+    render(
+      <IndicarAnotadorModal open={true} onOpenChange={jest.fn()} match={matchWithInactiveCoach} coaches={mixedCoaches} onSuccess={jest.fn()} />
+    );
+
+    expect(screen.queryByText(/Ex Treinador/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Treinador Silva/i));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar Indicação' }));
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith('/api/gestor/matches/m1/assign', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ coachUserId: 'coach-1' }),
+      });
+    });
+  });
 });

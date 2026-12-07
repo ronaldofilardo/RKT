@@ -76,6 +76,7 @@ export async function GET(request: NextRequest) {
     const userSummary = {
       id: dbUser.id, name: dbUser.name, email: dbUser.email,
       role: dbUser.role, cpf: dbUser.cpf, mustChangePassword: dbUser.mustChangePassword,
+      onboardedAt: (dbUser as { onboardedAt?: Date | null }).onboardedAt ?? null,
     };
     return NextResponse.json(
       {

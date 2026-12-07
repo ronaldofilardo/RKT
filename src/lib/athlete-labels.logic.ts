@@ -54,14 +54,16 @@ export function formatBirthDate(value: string | null | undefined): string | null
 }
 
 /**
- * CPF para exibição: 11 dígitos viram `000.000.000-00`; atleta legado que só
- * tem os 2 últimos dígitos fica mascarado; sem nada, hífen.
+ * CPF para exibição em listagens: sempre mascarado (`***.***.750-22` com 11 dígitos,
+ * ou `***.***.***-22` com dígitos parciais/cpfLast2); sem nada, hífen.
  */
 export function formatAthleteCpf(
   cpf?: string | null,
   cpfLast2?: string | null,
 ): string {
-  if (cpf) return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  const digits = (cpf ?? '').replace(/\D/g, '');
+  if (digits.length === 11) return `***.***.${digits.slice(6, 9)}-${digits.slice(9)}`;
+  if (digits.length >= 2) return `***.***.***-${digits.slice(-2)}`;
   if (cpfLast2) return `***.***.***-${cpfLast2}`;
   return '-';
 }

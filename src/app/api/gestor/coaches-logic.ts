@@ -3,12 +3,23 @@ import { createCoach, type CoachInput } from './coaches-create.logic';
 
 export { createCoach, type CoachInput };
 
-export async function listCoaches(ctIds: string[] | string) {
+export type CoachListFilter = 'ACTIVE' | 'INACTIVE' | 'ALL';
+
+function resolveStatusFilter(filter: CoachListFilter): string[] {
+  if (filter === 'INACTIVE') return ['SUSPENDED'];
+  if (filter === 'ALL') return ['ACTIVE', 'SUSPENDED'];
+  return ['ACTIVE'];
+}
+
+export async function listCoaches(ctIds: string[] | string, filter: CoachListFilter = 'ACTIVE') {
   const ids = Array.isArray(ctIds) ? ctIds : [ctIds];
+  const statuses = resolveStatusFilter(filter);
   const rows = await prisma.membership.findMany({
-    where: { ctId: { in: ids }, kind: 'TREINADOR', status: 'ACTIVE' },
+    where: { ctId: { in: ids }, kind: 'TREINADOR', status: { in: statuses as any } },
     select: {
       id: true,
+      status: true,
+      endedAt: true,
       user: {
         select: {
           id: true,
@@ -24,6 +35,8 @@ export async function listCoaches(ctIds: string[] | string) {
   });
   return rows.map((r) => ({
     id: r.id,
+    status: r.status,
+    endedAt: r.endedAt,
     canInsertAthletes: (r as any).canInsertAthletes ?? true,
     user: r.user,
   }));

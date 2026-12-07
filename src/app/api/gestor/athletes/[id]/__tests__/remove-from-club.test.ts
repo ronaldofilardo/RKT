@@ -1,14 +1,13 @@
-import { describe, it, expect, beforeEach } from '@jest/globals';
 import { NextRequest } from 'next/server';
 
 const mockPrisma = {
-  playerCT: { findFirst: jest.fn(), delete: jest.fn() },
+  playerCT: { findFirst: jest.fn(), update: jest.fn() },
   auditLog: { create: jest.fn() },
 };
 
 jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }));
 jest.mock('@/lib/access-handler', () => ({
-  withAccessHandler: (_req: any, _act: any, _res: any, handler: any) =>
+  withAccessHandler: (_req: unknown, _act: unknown, _res: unknown, handler: (ctx: unknown) => Promise<Response>) =>
     handler({ user: { id: 'u-gestor-1' } }),
 }));
 jest.mock('../../../_logic', () => ({
@@ -20,17 +19,17 @@ function deleteReq() {
   return new NextRequest('http://localhost:3000/api/gestor/athletes/p-1', { method: 'DELETE' });
 }
 
-describe('DELETE /api/gestor/athletes/[id] — remover do elenco', () => {
+describe('DELETE /api/gestor/athletes/[id] — remover do elenco (soft delete)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('remove só o vínculo com o clube, preservando cadastro e conta', async () => {
-    (mockPrisma.playerCT.findFirst as any).mockResolvedValue({
+  it('encerra só o vínculo PlayerCT com status ENDED e endedAt, preservando histórico e ECA', async () => {
+    mockPrisma.playerCT.findFirst.mockResolvedValue({
       id: 'pct-1', playerId: 'p-1', player: { id: 'p-1', name: 'Juca Balas' },
     });
-    (mockPrisma.playerCT.delete as any).mockResolvedValue({});
-    (mockPrisma.auditLog.create as any).mockResolvedValue({});
+    mockPrisma.playerCT.update.mockResolvedValue({});
+    mockPrisma.auditLog.create.mockResolvedValue({});
 
     const { DELETE } = await import('../route');
     const res = await DELETE(deleteReq(), { params: Promise.resolve({ id: 'p-1' }) });
@@ -40,7 +39,10 @@ describe('DELETE /api/gestor/athletes/[id] — remover do elenco', () => {
     expect(mockPrisma.playerCT.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ where: expect.objectContaining({ ctId: 'ct-1' }) }),
     );
-    expect(mockPrisma.playerCT.delete).toHaveBeenCalledWith({ where: { id: 'pct-1' } });
+    expect(mockPrisma.playerCT.update).toHaveBeenCalledWith({
+      where: { id: 'pct-1' },
+      data: { status: 'ENDED', endedAt: expect.any(Date) },
+    });
     expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
@@ -53,13 +55,13 @@ describe('DELETE /api/gestor/athletes/[id] — remover do elenco', () => {
   });
 
   it('retorna 404 quando o atleta não pertence ao elenco do clube', async () => {
-    (mockPrisma.playerCT.findFirst as any).mockResolvedValue(null);
+    mockPrisma.playerCT.findFirst.mockResolvedValue(null);
 
     const { DELETE } = await import('../route');
     const res = await DELETE(deleteReq(), { params: Promise.resolve({ id: 'p-x' }) });
 
     expect(res.status).toBe(404);
     expect((await res.json()).error).toBe('NOT_FOUND');
-    expect(mockPrisma.playerCT.delete).not.toHaveBeenCalled();
+    expect(mockPrisma.playerCT.update).not.toHaveBeenCalled();
   });
 });

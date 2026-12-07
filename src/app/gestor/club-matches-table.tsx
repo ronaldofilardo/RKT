@@ -6,6 +6,7 @@ import { ExternalScheduledMatchesSection } from './external-scheduled-matches-se
 import { groupClubMatches } from './group-club-matches.logic';
 import { filterByAnnotator, listAnnotators } from './club-matches-filter.logic';
 import { useFloatingSpectatorOptional } from '@/contexts/FloatingSpectatorContext';
+import { TabErrorBanner } from '@/components/ui/tab-error-banner';
 import { ClubMatchesSubTabs } from './club-matches-sub-tabs';
 import { ClubMatchesMyClubPanel } from './club-matches-my-club-panel';
 
@@ -15,6 +16,8 @@ interface ClubMatchesTableProps {
   matches: ClubMatchItem[];
   externalMatches?: ClubMatchItem[];
   loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
@@ -32,7 +35,7 @@ interface ClubMatchesTableProps {
 const HEAD_CELLS = ['Data', 'Confronto', 'Anotadores / Status', 'Ações'];
 
 export function ClubMatchesTable({
-  matches, externalMatches = [], loading, hasMore, loadingMore, onLoadMore, isReadOnly = false,
+  matches, externalMatches = [], loading, error = null, onRetry, hasMore, loadingMore, onLoadMore, isReadOnly = false,
   currentUserId, currentUserRole, onCreateMatch, onAssignCoach, onDeleteMatch,
   onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: ClubMatchesTableProps) {
@@ -45,6 +48,7 @@ export function ClubMatchesTable({
   const annotators = listAnnotators(matches);
   const groups = groupClubMatches(filterByAnnotator(matches, annotator || null, onlyDesignated, onlyMine, currentUserId));
 
+  if (error && matches.length === 0) return <TabErrorBanner message={error} onRetry={onRetry} />;
   if (loading) {
     return (
       <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 p-8 text-center">

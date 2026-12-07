@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from '@jest/globals';
 import { NextRequest } from 'next/server';
 
 const mockPrisma = {
-  playerCT: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+  playerCT: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn(), upsert: jest.fn() },
   user: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
   player: { findFirst: jest.fn(), findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
   membership: { findMany: jest.fn() },
@@ -157,8 +157,10 @@ describe('POST /api/gestor/athletes/[id]/regenerate-link', () => {
       where: { id: 'p-2' },
       data: { userId: 'u-existente', identityStatus: 'CONFIRMED' },
     });
-    expect(mockPrisma.playerCT.create).toHaveBeenCalledWith({
-      data: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE' },
+    expect(mockPrisma.playerCT.upsert).toHaveBeenCalledWith({
+      where: { playerId_ctId: { playerId: 'p-2', ctId: 'ct-1' } },
+      create: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE' },
+      update: { status: 'ACTIVE', endedAt: null },
     });
     expect(mockPrisma.linkInvite.create).toHaveBeenCalled();
   });

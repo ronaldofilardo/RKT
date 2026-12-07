@@ -8,7 +8,6 @@ interface AthleteTableRowProps {
   athlete: AthleteTableRowData;
   actions: AthleteTableRowActions;
   selectable?: boolean;
-  /** Exibe a coluna Origem (procedência "Clube - UF") quando há dado. */
   showOrigin?: boolean;
   selected?: boolean;
   onSelect?: (checked: boolean) => void;
@@ -20,6 +19,8 @@ export function AthleteTableRow({
   const birthDateLabel = formatBirthDate(a.birthDate);
   const createdDateLabel = formatBirthDate(a.createdAt);
   const age = computeAthleteAge(a.birthDate, a.age);
+  const genderText = genderLabel(a.gender);
+  const profileParts = [genderText !== '-' ? genderText : null, age != null ? `${age} anos` : null].filter(Boolean);
 
   return (
     <tr className="border-b border-telemetry-border/10 hover:bg-telemetry-elevated/30 transition-colors">
@@ -33,45 +34,25 @@ export function AthleteTableRow({
         </td>
       )}
       <td className="px-3 py-3 text-sm font-medium">
-        {actions.onView ? (
-          <button
-            type="button"
-            onClick={actions.onView}
-            className="text-left font-medium text-telemetry-text-primary hover:text-telemetry-volt hover:underline focus:outline-none cursor-pointer transition-colors"
-            title={`Visualizar ficha de ${a.name}`}
-          >
-            {a.name}
-          </button>
-        ) : (
-          <span className="text-telemetry-text-primary">{a.name}</span>
-        )}
-      </td>
-      {showOrigin && <td className="px-3 py-3 text-sm text-telemetry-text-muted">{a.origin ?? '-'}</td>}
-      <td className="px-3 py-3 text-sm font-sans text-xs">
-        {a.nickname ? <span className="text-telemetry-volt font-medium">@{a.nickname}</span> : <span className="text-telemetry-text-muted">-</span>}
-      </td>
-      <td className="px-3 py-3 text-sm text-telemetry-text-primary font-sans tabular-nums text-xs">{formatAthleteCpf(a.cpf, a.cpfLast2)}</td>
-      <td className="px-3 py-3 text-sm text-telemetry-text-primary">{genderLabel(a.gender)}</td>
-      <td className="px-3 py-3 text-xs">
-        <div className="grid grid-cols-[auto_auto] gap-x-2.5 gap-y-1 text-xs items-center whitespace-nowrap">
-          <span className="text-[11px] text-telemetry-text-muted">nascimento</span>
-          {birthDateLabel ? (
-            <span className="text-telemetry-text-primary font-sans tabular-nums">{birthDateLabel}</span>
-          ) : (
-            <span
-              title="Data de nascimento não informada"
-              className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-telemetry-alert/20 text-telemetry-alert border border-telemetry-alert/40"
+        <div className="flex flex-col items-start gap-0.5 min-w-0">
+          {actions.onView ? (
+            <button
+              type="button" onClick={actions.onView} title={`Visualizar ficha de ${a.name}`}
+              className="text-left font-medium text-telemetry-text-primary hover:text-telemetry-volt hover:underline focus:outline-none cursor-pointer transition-colors"
             >
-              Informar data
-            </span>
+              {a.name}
+            </button>
+          ) : (
+            <span className="text-telemetry-text-primary">{a.name}</span>
           )}
-          <span className="text-[11px] text-telemetry-text-muted">cadastro</span>
-          <span className="text-telemetry-text-primary font-sans tabular-nums">{createdDateLabel || '-'}</span>
+          {a.nickname && <span className="text-xs text-telemetry-volt font-medium">@{a.nickname}</span>}
+          {showOrigin && a.origin && <span className="text-[11px] text-telemetry-text-muted">{a.origin}</span>}
         </div>
       </td>
-      <td className="px-3 py-3 text-sm">
-        <div className="flex flex-col items-start gap-0.5">
-          <span className="text-telemetry-text-primary">{age != null ? `${age} anos` : '-'}</span>
+      <td className="px-3 py-3 text-xs text-telemetry-text-primary font-sans tabular-nums">{formatAthleteCpf(a.cpf, a.cpfLast2)}</td>
+      <td className="px-3 py-3 text-xs">
+        <div className="flex flex-col items-start gap-1">
+          <span className="text-telemetry-text-primary">{profileParts.length > 0 ? profileParts.join(' · ') : '-'}</span>
           {a.isMinor && (
             <span title="Atleta menor de 18 anos sob regime de tutela legal" className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap">
               Menor (Tutela)
@@ -79,17 +60,33 @@ export function AthleteTableRow({
           )}
         </div>
       </td>
+      <td className="px-3 py-3 text-xs">
+        <div className="grid grid-cols-[auto_auto] gap-x-2 gap-y-1 text-xs items-center">
+          <span className="text-[11px] text-telemetry-text-muted">Nasc.</span>
+          {birthDateLabel ? (
+            <span className="text-telemetry-text-primary font-sans tabular-nums">{birthDateLabel}</span>
+          ) : (
+            <span title="Data de nascimento não informada" className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-telemetry-alert/20 text-telemetry-alert border border-telemetry-alert/40">
+              Informar data
+            </span>
+          )}
+          <span className="text-[11px] text-telemetry-text-muted">Cad.</span>
+          <span className="text-telemetry-text-primary font-sans tabular-nums">{createdDateLabel || '-'}</span>
+        </div>
+      </td>
       <td className="px-3 py-3 text-sm"><AthleteRankingsCell rankings={a.rankings} /></td>
-      <td className="px-3 py-3 text-sm"><AthleteStatusBadge status={a.status} /></td>
-      <td className="px-3 py-3 text-sm whitespace-nowrap text-right">
+      <td className="px-3 py-3 text-sm"><AthleteStatusBadge status={a.status} clubStatus={a.clubStatus} /></td>
+      <td className="px-3 py-3 text-sm w-[164px] text-right">
         <AthleteRowActions
           athlete={a} canDelete={Boolean(actions.canDelete)} isClubCoach={actions.isClubCoach}
           isUnder18={actions.isUnder18} isMinorConsented={actions.isMinorConsented}
           editLabel={actions.editLabel} editDisabledReason={actions.editDisabledReason}
           hasAccount={actions.hasAccount} onEdit={actions.onEdit} onDelete={actions.onDelete}
+          onToggleActive={actions.onToggleActive} clubStatus={actions.clubStatus ?? a.clubStatus}
+          togglingActive={actions.togglingActive}
           onGenerateLink={actions.onGenerateLink ? () => actions.onGenerateLink?.() : undefined}
           onEcaConsent={actions.onEcaConsent ? () => actions.onEcaConsent?.() : undefined}
-          loadingLink={actions.loadingLink}
+          loadingLink={actions.loadingLink} layout="grid"
         />
       </td>
     </tr>

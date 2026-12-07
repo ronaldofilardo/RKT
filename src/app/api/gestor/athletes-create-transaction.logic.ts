@@ -58,7 +58,7 @@ export async function createGestorAthleteTransaction(data: {
       },
     });
 
-    await tx.playerCT.create({ data: { playerId: player.id, ctId, status: 'ACTIVE' } });
+    await tx.playerCT.upsert({ where: { playerId_ctId: { playerId: player.id, ctId } }, create: { playerId: player.id, ctId, status: 'ACTIVE' }, update: { status: 'ACTIVE', endedAt: null } });
 
     await tx.passwordResetRequest.create({
       data: {

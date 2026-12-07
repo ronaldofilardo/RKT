@@ -9,7 +9,7 @@ import { computeLoginProfile } from './login-profile-logic';
 import { resolveAvailableContexts, resolveClosedContexts } from './login-contexts.logic';
 import { evaluateClosedLoginGuard } from './login-closed-guard.logic';
 import { checkLoginRateLimit, recordLoginAttempt } from './login-ratelimit.logic';
-import { applyLoginCookies, resolveLoginArea } from './login-response.logic';
+import { applyLoginCookies, buildLoginSuccessResponse, resolveLoginArea } from './login-response.logic';
 import type { ActorMembership } from '@/core/access';
 import { computeAvailableAreas } from './login-available-areas.logic';
 import { recordLoginFailedAudit, recordUserLoginAudit } from './login-audit.logic';
@@ -28,7 +28,6 @@ export async function POST(request: NextRequest) {
 
     const isFailure = !authRes || ('success' in authRes && !authRes.success);
     const user = authRes && 'user' in authRes ? authRes.user : (!isFailure ? authRes : null);
-
     await recordLoginAttempt(ip, identifier, !!user);
 
     if (!user) {
@@ -36,7 +35,6 @@ export async function POST(request: NextRequest) {
       const message = authRes && 'message' in authRes ? authRes.message : 'E-mail, CPF ou senha inválidos';
       logger.warn('[LOGIN POST] credenciais inválidas:', reason);
       await recordLoginFailedAudit(identifier, reason, request);
-
       return NextResponse.json({ error: 'UNAUTHORIZED', code: reason, message }, { status: 401 });
     }
 
@@ -48,21 +46,11 @@ export async function POST(request: NextRequest) {
     const closedGuard = evaluateClosedLoginGuard({ availableContexts, closedContexts, chosenContextId });
 
     if (closedGuard.action === 'BLOCK_CLUB_CLOSED') {
-      return NextResponse.json(
-        { error: 'CLUB_CLOSED', code: 'CLUB_CLOSED', message: closedGuard.message, closedContexts },
-        { status: 403 },
-      );
+      return NextResponse.json({ error: 'CLUB_CLOSED', code: 'CLUB_CLOSED', message: closedGuard.message, closedContexts }, { status: 403 });
     }
-
     if ((availableContexts.length > 1 || closedGuard.action === 'REQUIRE_CONTEXT') && !chosenContextId) {
-      return NextResponse.json({
-        requireContext: true,
-        availableContexts,
-        closedContexts,
-        user: { id: user.id, name: user.name, email: user.email },
-      });
+      return NextResponse.json({ requireContext: true, availableContexts, closedContexts, user: { id: user.id, name: user.name, email: user.email } });
     }
-
     if (!chosenContextId) {
       const ctContexts = availableContexts.filter((c) => c.type === 'CT');
       chosenContextId = availableContexts.length === 1 ? availableContexts[0].id : (ctContexts.length === 1 ? ctContexts[0].id : null);
@@ -74,35 +62,19 @@ export async function POST(request: NextRequest) {
     const isAthlete = Boolean(actor?.athletePlayerId);
     const { effectiveRole, effectiveProfile, platformPreset, membershipKind } =
       computeLoginProfile(actor?.memberships as readonly ActorMembership[] | null | undefined, user.role, { isGuardian, isAthlete });
-
     const chosenContext = availableContexts.find((c) => c.id === chosenContextId);
     const areaForContext = resolveLoginArea(chosenContext, { isGuardian, isAthlete, userRole: user.role });
     const availableAreas = computeAvailableAreas(user.role, actor);
-
     const accessToken = await generateLoginToken(
       user.id, effectiveRole, user.sessionVersion, user.mustChangePassword,
       platformPreset, membershipKind, chosenContextId, areaForContext,
       chosenContext?.type === 'CT' ? chosenContextId : undefined,
     );
 
-    const response = NextResponse.json({
-      accessToken,
-      mustChangePassword: user.mustChangePassword,
-      activeContextId: chosenContextId,
-      availableContexts,
-      availableAreas,
-      closedContexts,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        cpf: user.cpf,
-        role: effectiveRole,
-        profile: effectiveProfile,
-        mustChangePassword: user.mustChangePassword,
-      },
+    const response = buildLoginSuccessResponse({
+      accessToken, chosenContextId, availableContexts, availableAreas, closedContexts,
+      effectiveRole, effectiveProfile, user,
     });
-
     applyLoginCookies(response, accessToken, user.mustChangePassword);
     await recordUserLoginAudit(user.id, request, { profile: effectiveProfile, ctId: chosenContext?.type === 'CT' ? chosenContextId : null });
     return response;

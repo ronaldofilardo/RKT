@@ -6,7 +6,7 @@ import { homeForArea, type AreaCode } from '@/core/access/areas';
 import { isAreaUrlsEnabled } from '@/lib/feature-flags';
 import { sanitizeNextRedirect } from '@/core/access/safe-redirect.logic';
 import type { LoginResponse } from '@/lib/auth-client-login';
-import { isOnboarded, onboardingProfileFor, onboardingProfileForArea } from '@/lib/onboarding';
+import { resolveUserOnboarded, onboardingProfileFor, onboardingProfileForArea } from '@/lib/onboarding';
 
 function isBlockedNextForArea(candidate: string, activeArea: AreaCode | null): boolean {
   if (candidate.startsWith('/suporte')) return activeArea !== 'SUPORTE' && activeArea !== 'ADMIN';
@@ -67,7 +67,7 @@ export async function processLoginSuccess(
   const destination = resolveLoginDestination(searchParams.get('next'), defaultHome, activeArea, decoded?.ars ?? []);
 
   const onboardingProfile = onboardingProfileFor(resolvedArea, finalProfile);
-  if (onboardingProfile && !isOnboarded(data.user.id)) {
+  if (onboardingProfile && !resolveUserOnboarded(data.user)) {
     const query = new URLSearchParams({ next: destination, perfil: onboardingProfile });
     pushRoute(`/onboarding?${query.toString()}`);
     return;

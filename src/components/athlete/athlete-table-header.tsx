@@ -7,14 +7,13 @@ import type { AthleteSortField, AthleteSortState } from './athlete-table-sort.lo
 interface AthleteTableHeaderProps {
   selectable?: boolean;
   allSelected: boolean;
-  showOrigin: boolean;
-  sortState: AthleteSortState;
+  sortState: AthleteSortField | AthleteSortState extends never ? never : AthleteSortState;
   onSelectAll?: (checked: boolean) => void;
   onSort: (field: AthleteSortField) => void;
 }
 
 export function AthleteTableHeader({
-  selectable, allSelected, showOrigin, sortState, onSelectAll, onSort,
+  selectable, allSelected, sortState, onSelectAll, onSort,
 }: AthleteTableHeaderProps) {
   const getAriaSort = (field: AthleteSortField) => {
     if (sortState.field !== field) return 'none';
@@ -25,7 +24,7 @@ export function AthleteTableHeader({
     <thead>
       <tr className="border-b border-telemetry-border/40 text-sm font-semibold text-telemetry-text-primary">
         {selectable && (
-          <th className="px-3 pb-4 pt-4 w-10">
+          <th className="px-3 pb-3 pt-3 w-10">
             <input
               id="atletas-select-all"
               type="checkbox"
@@ -36,7 +35,7 @@ export function AthleteTableHeader({
             />
           </th>
         )}
-        <th scope="col" aria-sort={getAriaSort('name')} className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">
+        <th scope="col" aria-sort={getAriaSort('name')} className="px-3 pb-3 pt-3 text-sm font-medium text-telemetry-text-primary">
           <button
             type="button"
             onClick={() => onSort('name')}
@@ -48,11 +47,7 @@ export function AthleteTableHeader({
             <AthleteTableSortIcon active={sortState.field === 'name'} direction={sortState.direction} />
           </button>
         </th>
-        {showOrigin && (
-          <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Origem</th>
-        )}
-        <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Nickname</th>
-        <th scope="col" aria-sort={getAriaSort('cpf')} className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">
+        <th scope="col" aria-sort={getAriaSort('cpf')} className="px-3 pb-3 pt-3 text-sm font-medium text-telemetry-text-primary">
           <button
             type="button"
             onClick={() => onSort('cpf')}
@@ -64,12 +59,11 @@ export function AthleteTableHeader({
             <AthleteTableSortIcon active={sortState.field === 'cpf'} direction={sortState.direction} />
           </button>
         </th>
-        <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Gênero</th>
-        <th className="px-3 pb-4 pt-4 text-sm font-bold text-telemetry-volt">Datas</th>
-        <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Idade</th>
-        <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Rankings</th>
-        <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Status</th>
-        <th className="px-3 pb-4 pt-4 text-sm text-right text-telemetry-text-primary">Ações</th>
+        <th className="px-3 pb-3 pt-3 text-sm font-medium text-telemetry-text-primary">Perfil</th>
+        <th className="px-3 pb-3 pt-3 text-sm font-bold text-telemetry-volt">Datas</th>
+        <th className="px-3 pb-3 pt-3 text-sm font-medium text-telemetry-text-primary">Rankings</th>
+        <th className="px-3 pb-3 pt-3 text-sm font-medium text-telemetry-text-primary">Status</th>
+        <th className="px-3 pb-3 pt-3 w-[164px] text-sm text-right text-telemetry-text-primary">Ações</th>
       </tr>
     </thead>
   );

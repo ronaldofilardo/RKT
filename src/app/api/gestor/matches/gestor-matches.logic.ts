@@ -5,8 +5,8 @@ import { findClubMatchIdsPage } from './gestor-matches-ids.logic';
 import { loadExternalCoachNameMap } from './gestor-matches-coach-links.logic';
 import { mapClubMatchRows } from './gestor-matches-mapper.logic';
 import {
-  buildAthleteCreatorSinceConditions, buildPlayerSinceConditions,
-  type AthleteUserSinceLink, type PlayerSinceLink,
+  buildAthleteCreatorSinceConditions, buildPlayerSinceConditions, buildStaffWindowConditions,
+  type AthleteUserSinceLink, type PlayerSinceLink, type StaffWindowLink,
 } from './gestor-matches-since.logic';
 
 export interface LoadGestorMatchesOptions {
@@ -15,9 +15,10 @@ export interface LoadGestorMatchesOptions {
 }
 
 async function fetchClubMatchRowsPage(
-  ctId: string, staffUserIds: string[], playerLinks: PlayerSinceLink[],
+  ctId: string, staffLinks: StaffWindowLink[], playerLinks: PlayerSinceLink[],
   athleteUserLinks: AthleteUserSinceLink[], limit: number, offset: number,
 ) {
+  const staffUserIds = staffLinks.map((s) => s.userId);
   const ids = await findClubMatchIdsPage(ctId, staffUserIds, limit + 1, offset);
   if (ids !== null) {
     const pageIds = ids.ids.slice(0, limit);
@@ -31,7 +32,7 @@ async function fetchClubMatchRowsPage(
       deletedAt: null,
       OR: [
         { ctId },
-        ...(staffUserIds.length > 0 ? [{ createdByUserId: { in: staffUserIds } }] : []),
+        ...buildStaffWindowConditions(staffLinks),
         { sourceMatch: { ctId, eventScope: 'PRIVATE_CLUB' } },
         ...buildPlayerSinceConditions(playerLinks),
         ...buildAthleteCreatorSinceConditions(athleteUserLinks),
@@ -46,30 +47,41 @@ export async function loadGestorMatchesData(ctId: string, options: LoadGestorMat
   const safeLimit = Math.min(Math.max(options.limit ?? 30, 1), 150);
   const safeOffset = Math.max(options.offset ?? 0, 0);
   const [memberships, playerCts] = await Promise.all([
-    prisma.membership.findMany({ where: { ctId, status: 'ACTIVE' }, select: { userId: true } }),
-    prisma.playerCT.findMany({ where: { ctId, status: 'ACTIVE' }, select: { playerId: true, since: true, player: { select: { userId: true } } } }),
+    prisma.membership.findMany({
+      where: { ctId, status: { in: ['ACTIVE', 'SUSPENDED', 'ENDED'] } },
+      select: { userId: true, status: true, createdAt: true, endedAt: true },
+    }),
+    prisma.playerCT.findMany({
+      where: { ctId, status: { in: ['ACTIVE', 'INACTIVE', 'ENDED'] } },
+      select: { playerId: true, status: true, since: true, endedAt: true, player: { select: { userId: true } } },
+    }),
   ]);
 
-  const staffUserIds = Array.from(new Set(memberships.map((m) => m.userId)));
-  const staffSet = new Set(staffUserIds);
-  const playerLinks: PlayerSinceLink[] = playerCts.map((p) => ({ playerId: p.playerId, since: p.since ?? new Date(0) }));
+  const staffLinks: StaffWindowLink[] = memberships.map((m) => ({
+    userId: m.userId,
+    status: m.status,
+    createdAt: m.createdAt,
+    endedAt: m.status && m.status !== 'ACTIVE' ? (m.endedAt ?? new Date()) : m.endedAt,
+  }));
+  const staffSet = new Set(staffLinks.map((m) => m.userId));
+  const playerLinks: PlayerSinceLink[] = playerCts.map((p) => ({
+    playerId: p.playerId, since: p.since ?? new Date(0), endedAt: p.endedAt ?? null,
+  }));
   const athleteUserLinks: AthleteUserSinceLink[] = playerCts
     .filter((p) => p.player.userId && !staffSet.has(p.player.userId))
-    .map((p) => ({ userId: p.player.userId as string, since: p.since ?? new Date(0) }));
-  const clubUserIds = Array.from(new Set([...staffUserIds, ...athleteUserLinks.map((a) => a.userId)]));
+    .map((p) => ({ userId: p.player.userId as string, since: p.since ?? new Date(0), endedAt: p.endedAt ?? null }));
+  const clubUserIds = Array.from(new Set([...staffSet, ...athleteUserLinks.map((a) => a.userId)]));
   const clubPlayerSet = new Set(playerLinks.map((p) => p.playerId));
 
   const [clubPage, externalItems] = await Promise.all([
-    fetchClubMatchRowsPage(ctId, staffUserIds, playerLinks, athleteUserLinks, safeLimit, safeOffset),
+    fetchClubMatchRowsPage(ctId, staffLinks, playerLinks, athleteUserLinks, safeLimit, safeOffset),
     safeOffset === 0 ? loadGestorExternalScheduledMatches(ctId, clubUserIds, playerLinks) : Promise.resolve([]),
   ]);
   const coachMap = await loadExternalCoachNameMap(clubPage.rows as any[], clubPlayerSet);
 
   return {
     items: mapClubMatchRows(clubPage.rows, clubPlayerSet, coachMap),
-    externalItems,
-    total: clubPage.total,
-    hasMore: clubPage.hasMore,
+    externalItems, total: clubPage.total, hasMore: clubPage.hasMore,
     nextOffset: clubPage.hasMore ? safeOffset + safeLimit : null,
   };
 }

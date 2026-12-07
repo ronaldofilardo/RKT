@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useToast } from '@/components/Toast';
 import { CheckIcon, CopyIcon } from './link-copy-icons';
 import { formatLinkExpiry } from './link-copy-modal.logic';
 
@@ -14,6 +15,7 @@ interface AthletesMinorConsentPendingProps {
 export function AthletesMinorConsentPending({
   guardianName, guardianNoticeToken, expiresAt, onClose,
 }: AthletesMinorConsentPendingProps) {
+  const { toast } = useToast();
   const [copied, setCopied] = useState(false);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -24,7 +26,9 @@ export function AthletesMinorConsentPending({
       await navigator.clipboard.writeText(inviteLink);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    } catch {
+      toast({ type: 'warning', message: 'Não foi possível copiar automaticamente. Selecione o link e copie manualmente.' });
+    }
   };
 
   return (
@@ -43,7 +47,7 @@ export function AthletesMinorConsentPending({
         <p className="text-[11px] text-telemetry-text-muted">Envie para o responsável autorizar o menor:</p>
         <div className="flex gap-2">
           <input readOnly value={inviteLink} className="flex-1 bg-telemetry-elevated/60 border border-telemetry-border/20 rounded p-1.5 text-xs font-mono select-all" />
-          <button onClick={handleCopy} className="bg-telemetry-blue text-white px-3 py-1 rounded text-xs flex items-center gap-1 font-medium">
+          <button type="button" onClick={handleCopy} className="bg-telemetry-blue text-white px-3 py-1 rounded text-xs flex items-center gap-1 font-medium">
             {copied ? <CheckIcon /> : <CopyIcon />} {copied ? 'Copiado' : 'Copiar'}
           </button>
         </div>
@@ -54,7 +58,7 @@ export function AthletesMinorConsentPending({
       </div>
 
       <div className="flex justify-end pt-1">
-        <button onClick={onClose} className="bg-telemetry-elevated text-telemetry-text-primary font-medium py-1.5 px-4 rounded-lg text-xs hover:bg-telemetry-elevated/80">
+        <button type="button" onClick={onClose} className="bg-telemetry-elevated text-telemetry-text-primary font-medium py-1.5 px-4 rounded-lg text-xs hover:bg-telemetry-elevated/80">
           Fechar
         </button>
       </div>

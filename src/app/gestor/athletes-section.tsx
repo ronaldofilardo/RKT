@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { AthleteItem, AthletesSubTab, PendingRequestItem } from './types';
 import type { AffiliateAthleteItem } from './affiliates.types';
+import type { ClubStatusFilter } from './status-filter-tabs';
 import { AthletesSubTabNav } from './athletes-sub-tab-nav';
 import { AthletesTable } from './athletes-table';
 import { AffiliatesTable } from './affiliates-table';
@@ -10,8 +11,15 @@ import { SolicitacoesTable } from './solicitacoes-table';
 
 interface AthletesSectionProps {
   athletes: AthleteItem[];
+  athletesLoading?: boolean;
+  athletesError?: string | null;
+  onRetryAthletes?: () => void;
+  athleteFilter?: ClubStatusFilter;
+  onAthleteFilterChange?: (next: ClubStatusFilter) => void;
   affiliates: AffiliateAthleteItem[];
   affiliatesLoading?: boolean;
+  affiliatesError?: string | null;
+  onRetryAffiliates?: () => void;
   affiliatesHasMore?: boolean;
   loadingMoreAffiliates?: boolean;
   onLoadMoreAffiliates?: () => void;
@@ -28,7 +36,10 @@ interface AthletesSectionProps {
 
 /** Aba Atletas do Gestor com sub-abas 'Meus atletas', 'Geral' e 'Solicitações'. */
 export function AthletesSection({
-  athletes, affiliates, affiliatesLoading, affiliatesHasMore, loadingMoreAffiliates, onLoadMoreAffiliates,
+  athletes, athletesLoading = false, athletesError = null, onRetryAthletes,
+  athleteFilter = 'ACTIVE', onAthleteFilterChange,
+  affiliates, affiliatesLoading, affiliatesError = null, onRetryAffiliates,
+  affiliatesHasMore, loadingMoreAffiliates, onLoadMoreAffiliates,
   requests = [], selectedIds, isReadOnly = false,
   onSelectChange, onSelectAll, onCreateAthlete, onRefresh, onRefreshRequests, onLoadAffiliates,
 }: AthletesSectionProps) {
@@ -57,7 +68,9 @@ export function AthletesSection({
       />
       {activeSubTab === 'meus-atletas' && (
         <AthletesTable
-          athletes={athletes} isReadOnly={isReadOnly} selectedIds={selectedIds}
+          athletes={athletes} loading={athletesLoading} error={athletesError} onRetry={onRetryAthletes}
+          statusFilter={athleteFilter} onStatusFilterChange={onAthleteFilterChange}
+          isReadOnly={isReadOnly} selectedIds={selectedIds}
           onSelectChange={onSelectChange} onSelectAll={onSelectAll}
           onCreateAthlete={onCreateAthlete} onRefresh={onRefresh}
         />
@@ -66,6 +79,8 @@ export function AthletesSection({
         <AffiliatesTable
           athletes={affiliates}
           loading={affiliatesLoading}
+          error={affiliatesError}
+          onRetry={onRetryAffiliates}
           hasMore={affiliatesHasMore}
           loadingMore={loadingMoreAffiliates}
           onLoadMore={onLoadMoreAffiliates}

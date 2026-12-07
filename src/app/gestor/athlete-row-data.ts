@@ -18,6 +18,7 @@ export function toAthleteTableRow(item: AthleteItem): AthleteTableRowData {
     age: p.age,
     rankings: p.rankings,
     status: athleteStatusOf(p.user),
+    clubStatus: (item.clubStatus ?? item.status) === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
     isMinor: isMinor(p.birthDate, new Date()),
     isConsented: Boolean(p.isConsented),
   };

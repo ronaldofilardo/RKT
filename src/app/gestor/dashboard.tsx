@@ -5,32 +5,24 @@ import { useRouter } from 'next/navigation';
 import { useAreaPath } from '@/hooks/use-area-path';
 import type { MeResponse, ClubMatchItem, GestorTab, MemberType } from './types';
 import { TabNav } from './tab-nav';
-import { CoachesTable } from './coaches-table';
-import { AthletesSection } from './athletes-section';
-import { ClubMatchesTable } from './club-matches-table';
-import { ClubInfo } from './club-info';
-import { GestorHelpTab } from './gestor-help-tab';
 import { DashboardHeader } from './dashboard-header';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { BillingOverlayOrchestrator } from '@/components/billing/billing-overlay-orchestrator';
 import { requestAnnotateMatch } from './gestor-match-actions.logic';
 import { useGestorDashboardData } from './use-gestor-dashboard-data';
 import { GestorDashboardModals } from './gestor-dashboard-modals';
+import { GestorTabContent } from './gestor-tab-content';
 import { ClubA1ContractAcceptance } from './club-a1-contract-acceptance';
+import { FirstStepsChecklist } from '@/components/onboarding/first-steps-checklist';
 import { useToast } from '@/components/Toast';
 
-interface GestorDashboardProps {
-  me: MeResponse;
-  tab: GestorTab;
-  setTab: (tab: GestorTab) => void;
-}
-
-export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
+export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: GestorTab; setTab: (tab: GestorTab) => void }) {
   const router = useRouter();
   const toAreaPath = useAreaPath();
   const { toast } = useToast();
   const {
-    coaches, athletes, matches, externalMatches, affiliates, requests, loading, loadingTabs,
+    coaches, athletes, matches, externalMatches, affiliates, requests, loading, loadingTabs, tabErrors,
+    coachFilter, setCoachFilter, athleteFilter, setAthleteFilter,
     matchesHasMore, loadingMoreMatches, loadMoreMatches, affiliatesHasMore, loadingMoreAffiliates, loadMoreAffiliates,
     fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchAffiliatesData, fetchRequestsData, removeMatchOptimistic,
   } = useGestorDashboardData(tab);
@@ -43,7 +35,6 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
   const [matchToAssign, setMatchToAssign] = useState<ClubMatchItem | null>(null);
   const [matchToEdit, setMatchToEdit] = useState<ClubMatchItem | null>(null);
   const [matchToDelete, setMatchToDelete] = useState<ClubMatchItem | null>(null);
-
   const gestorCtId = me.memberships.find((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE')?.ctId
     ?? me.memberships.find((m) => m.kind === 'GESTOR')?.ctId ?? null;
   const isReadOnly = me.billing?.status === 'EXPIRED';
@@ -63,30 +54,34 @@ export function GestorDashboard({ me, tab, setTab }: GestorDashboardProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <DashboardHeader me={me} />
         <TabNav tab={tab === 'solicitacoes' ? 'athletes' : tab} onTabChange={setTab} />
-        <div className="space-y-6">
-          {tab === 'coaches' && <CoachesTable coaches={coaches} isReadOnly={isReadOnly} selectedIds={coachSelected} onSelectChange={(id, chk) => setCoachSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setCoachSelected(chk ? coaches.map((c) => c.user.id) : [])} onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onRefresh={() => fetchCoachesData(true)} />}
-          {(tab === 'athletes' || tab === 'solicitacoes') && <AthletesSection athletes={athletes} affiliates={affiliates} affiliatesLoading={loadingTabs.affiliates} affiliatesHasMore={affiliatesHasMore} loadingMoreAffiliates={loadingMoreAffiliates} onLoadMoreAffiliates={loadMoreAffiliates} requests={requests} isReadOnly={isReadOnly} selectedIds={athleteSelected} onSelectChange={(id, chk) => setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))} onSelectAll={(chk) => setAthleteSelected(chk ? athletes.map((a) => a.player.id) : [])} onCreateAthlete={() => setNewAthleteOpen(true)} onRefresh={async () => { await fetchAthletesData(true); }} onLoadAffiliates={fetchAffiliatesData} onRefreshRequests={() => { fetchRequestsData(true); fetchAthletesData(true); }} />}
-          {tab === 'matches' && (
-            <ClubMatchesTable
-              matches={matches} externalMatches={externalMatches} loading={loadingTabs.matches}
-              hasMore={matchesHasMore} loadingMore={loadingMoreMatches} onLoadMore={loadMoreMatches}
-              currentUserId={me.user.id} currentUserRole="GESTOR" isReadOnly={isReadOnly}
-              onCreateMatch={() => router.push(toAreaPath('/match/new?from=gestor') as any)} onAssignCoach={setMatchToAssign}
-              onDeleteMatch={setMatchToDelete} onRequestDeleteMatch={() => {}}
-              onAnnotateMatch={(m) => requestAnnotateMatch(m, (path) => router.push(toAreaPath(path) as any), (message) => toast({ type: 'error', message }), me.user.id)}
-              onEditMatchInfo={setMatchToEdit}
-            />
-          )}
-          {tab === 'club' && <ClubInfo />}
-          {tab === 'help' && <GestorHelpTab />}
+        <div className="mb-4">
+          <FirstStepsChecklist
+            userId={me.user.id} profileRole="GESTOR"
+            counts={{ coachesCount: coaches.length, athletesCount: athletes.length, matchesCount: matches.length }}
+            onStepAction={(id) => setTab(id === 'coach' ? 'coaches' : id === 'athlete' ? 'athletes' : 'matches')}
+          />
         </div>
+        <GestorTabContent
+          tab={tab} currentUserId={me.user.id} isReadOnly={isReadOnly}
+          coaches={coaches} athletes={athletes} matches={matches} externalMatches={externalMatches}
+          affiliates={affiliates} requests={requests} loadingTabs={loadingTabs} tabErrors={tabErrors}
+          coachFilter={coachFilter} athleteFilter={athleteFilter} onCoachFilterChange={setCoachFilter} onAthleteFilterChange={setAthleteFilter}
+          matchesHasMore={matchesHasMore} loadingMoreMatches={loadingMoreMatches} affiliatesHasMore={affiliatesHasMore} loadingMoreAffiliates={loadingMoreAffiliates}
+          coachSelected={coachSelected} athleteSelected={athleteSelected} setCoachSelected={setCoachSelected} setAthleteSelected={setAthleteSelected}
+          onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onCreateAthlete={() => setNewAthleteOpen(true)}
+          onCreateMatch={() => router.push(toAreaPath('/match/new?from=gestor') as any)}
+          onAssignCoach={setMatchToAssign} onDeleteMatch={setMatchToDelete} onEditMatchInfo={setMatchToEdit}
+          onAnnotateMatch={(m) => requestAnnotateMatch(m, (path) => router.push(toAreaPath(path) as any), (message) => toast({ type: 'error', message }), me.user.id)}
+          onLoadMoreMatches={loadMoreMatches} onLoadMoreAffiliates={loadMoreAffiliates} onLoadAffiliates={fetchAffiliatesData}
+          onRetryAffiliates={() => { void fetchAffiliatesData(true); }} onRefreshCoaches={() => { void fetchCoachesData(true); }}
+          onRefreshAthletes={async () => { await fetchAthletesData(true); }} onRefreshMatches={() => { void fetchMatchesData(true); }}
+          onRefreshRequests={() => { void fetchRequestsData(true); void fetchAthletesData(true); }}
+        />
         <GestorDashboardModals
-          cadastroOpen={cadastroOpen} setCadastroOpen={setCadastroOpen} cadastroType={cadastroType}
-          newAthleteOpen={newAthleteOpen} setNewAthleteOpen={setNewAthleteOpen} gestorCtId={gestorCtId}
-          matchToAssign={matchToAssign} setMatchToAssign={setMatchToAssign}
-          matchToEdit={matchToEdit} setMatchToEdit={setMatchToEdit}
-          matchToDelete={matchToDelete} setMatchToDelete={setMatchToDelete}
-          coaches={coaches} fetchCoachesData={() => fetchCoachesData(true)} fetchAthletesData={() => fetchAthletesData(true)} fetchMatchesData={() => fetchMatchesData(true)}
+          cadastroOpen={cadastroOpen} setCadastroOpen={setCadastroOpen} cadastroType={cadastroType} newAthleteOpen={newAthleteOpen} setNewAthleteOpen={setNewAthleteOpen}
+          gestorCtId={gestorCtId} matchToAssign={matchToAssign} setMatchToAssign={setMatchToAssign} matchToEdit={matchToEdit} setMatchToEdit={setMatchToEdit}
+          matchToDelete={matchToDelete} setMatchToDelete={setMatchToDelete} coaches={coaches}
+          fetchCoachesData={() => fetchCoachesData(true)} fetchAthletesData={() => fetchAthletesData(true)} fetchMatchesData={() => fetchMatchesData(true)}
           onRemoveMatch={removeMatchOptimistic}
         />
       </div>

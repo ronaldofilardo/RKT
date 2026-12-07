@@ -26,6 +26,7 @@ export interface LoginResponse {
     email?: string;
     cpf?: string;
     mustChangePassword?: boolean;
+    onboardedAt?: string | null;
   };
 }
 

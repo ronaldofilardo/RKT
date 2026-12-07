@@ -1,5 +1,6 @@
 import {
   computeAthleteAge,
+  formatAthleteCpf,
   formatBirthDate,
   genderLabel,
   normalizeDominance,
@@ -37,5 +38,12 @@ describe('athlete-labels.logic', () => {
     expect(computeAthleteAge('2001-10-30', null, today)).toBe(25);
     expect(computeAthleteAge(null, 15, today)).toBe(15);
     expect(computeAthleteAge(null, null, today)).toBeNull();
+  });
+
+  it('mascara CPF na listagem preservando últimos 5 dígitos ou cpfLast2', () => {
+    expect(formatAthleteCpf('71198275022', null)).toBe('***.***.750-22');
+    expect(formatAthleteCpf('711.982.750-22', null)).toBe('***.***.750-22');
+    expect(formatAthleteCpf(null, '22')).toBe('***.***.***-22');
+    expect(formatAthleteCpf(null, null)).toBe('-');
   });
 });

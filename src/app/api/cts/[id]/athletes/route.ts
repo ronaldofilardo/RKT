@@ -75,8 +75,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         { status: 400 },
       );
     }
-    const item = await prisma.playerCT.create({
-      data: { ctId: id, playerId: parsed.data.playerId, status: 'ACTIVE' },
+    const item = await prisma.playerCT.upsert({
+      where: { playerId_ctId: { playerId: parsed.data.playerId, ctId: id } },
+      create: { ctId: id, playerId: parsed.data.playerId, status: 'ACTIVE' },
+      update: { status: 'ACTIVE', endedAt: null },
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error) {

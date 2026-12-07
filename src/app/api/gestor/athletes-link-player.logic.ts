@@ -49,12 +49,11 @@ export async function resolveLinkedPlayerId(input: {
     }
 
     const status = input.statusToApply ?? 'ACTIVE';
-    const pct = await tx.playerCT.findFirst({ where: { playerId: pid, ctId }, select: { id: true } });
-    if (pct) {
-      await tx.playerCT.update({ where: { id: pct.id }, data: { status, endedAt: null } });
-    } else {
-      await tx.playerCT.create({ data: { playerId: pid, ctId, status } });
-    }
+    await tx.playerCT.upsert({
+      where: { playerId_ctId: { playerId: pid, ctId } },
+      create: { playerId: pid, ctId, status },
+      update: { status, endedAt: null },
+    });
 
     const coaches = await tx.membership.findMany({
       where: { ctId, kind: 'TREINADOR', status: 'ACTIVE' },

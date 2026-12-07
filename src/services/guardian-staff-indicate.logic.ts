@@ -40,9 +40,16 @@ async function pendingCtLink(tx: Tx, playerId: string, ctId: string): Promise<St
     where: { playerId_ctId: { playerId, ctId } },
     select: { id: true, status: true },
   });
-  if (existing) return { kind: 'CT', id: existing.id, status: existing.status };
-  const created = await tx.playerCT.create({ data: { playerId, ctId, status: 'PENDING' }, select: { id: true } });
-  return { kind: 'CT', id: created.id, status: 'PENDING' };
+  if (existing && !['INACTIVE', 'ENDED'].includes(existing.status)) {
+    return { kind: 'CT', id: existing.id, status: existing.status };
+  }
+  const link = await tx.playerCT.upsert({
+    where: { playerId_ctId: { playerId, ctId } },
+    create: { playerId, ctId, status: 'PENDING' },
+    update: { status: 'PENDING', endedAt: null },
+    select: { id: true },
+  });
+  return { kind: 'CT', id: link.id, status: 'PENDING' };
 }
 
 async function pendingCoachLink(tx: Tx, coachUserId: string, playerId: string): Promise<StaffIndicateResult> {

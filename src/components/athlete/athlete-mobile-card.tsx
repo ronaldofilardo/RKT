@@ -41,7 +41,7 @@ export function AthleteMobileCard({
             </div>
           </div>
         </div>
-        <AthleteStatusBadge status={a.status} />
+        <AthleteStatusBadge status={a.status} clubStatus={a.clubStatus} />
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-xs text-telemetry-text-muted pt-2 border-t border-telemetry-border/10">
@@ -73,6 +73,8 @@ export function AthleteMobileCard({
           isUnder18={actions.isUnder18} isMinorConsented={actions.isMinorConsented}
           editLabel={actions.editLabel} editDisabledReason={actions.editDisabledReason}
           hasAccount={actions.hasAccount} onEdit={actions.onEdit} onDelete={actions.onDelete}
+          onToggleActive={actions.onToggleActive} clubStatus={actions.clubStatus ?? a.clubStatus}
+          togglingActive={actions.togglingActive}
           onGenerateLink={actions.onGenerateLink ? () => actions.onGenerateLink?.() : undefined}
           onEcaConsent={actions.onEcaConsent ? () => actions.onEcaConsent?.() : undefined}
           loadingLink={actions.loadingLink}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { extractErrorMessage } from '@/lib/error-parser';
 import type { ClubMatchItem, CoachItem } from './types';
 
 export function useIndicarAnotador(
@@ -12,18 +13,23 @@ export function useIndicarAnotador(
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (match) {
-      const existing =
-        match.assignedCoaches && match.assignedCoaches.length > 0
-          ? match.assignedCoaches.map((ac) => ac.coach.id).filter(Boolean)
-          : match.assignedCoachId
-          ? [match.assignedCoachId]
-          : coaches[0]?.user.id
-          ? [coaches[0].user.id]
-          : [];
-      setSelectedCoachIds(existing);
-      setError(null);
-    }
+    if (!match) return;
+    const activeIds = new Set(coaches.map((c) => c.user.id));
+    const rawAssigned =
+      match.assignedCoaches && match.assignedCoaches.length > 0
+        ? match.assignedCoaches.map((ac) => ac.coach.id).filter(Boolean)
+        : match.assignedCoachId
+        ? [match.assignedCoachId]
+        : [];
+    const activeAssigned = rawAssigned.filter((id) => activeIds.has(id));
+    const initial =
+      activeAssigned.length > 0
+        ? activeAssigned
+        : rawAssigned.length === 0 && coaches[0]?.user.id
+        ? [coaches[0].user.id]
+        : [];
+    setSelectedCoachIds(initial);
+    setError(null);
   }, [match, coaches]);
 
   function toggleCoach(coachId: string) {
@@ -52,12 +58,12 @@ export function useIndicarAnotador(
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || 'Falha ao indicar anotador');
+        throw new Error(extractErrorMessage(data, 'Não foi possível indicar o anotador. Tente novamente.'));
       }
       onOpenChange(false);
       onSuccess();
-    } catch (err: any) {
-      setError(err.message || 'Erro inesperado');
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, 'Não foi possível indicar o anotador. Tente novamente.'));
     } finally {
       setSubmitting(false);
     }

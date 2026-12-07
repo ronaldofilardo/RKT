@@ -19,6 +19,8 @@ export interface MeResponse {
 
 export interface CoachItem {
   id: string;
+  status?: 'ACTIVE' | 'SUSPENDED' | 'ENDED';
+  endedAt?: string | null;
   user: {
     id: string;
     name: string;
@@ -31,6 +33,9 @@ export interface CoachItem {
 }
 
 export interface AthleteItem {
+  clubStatus?: string;
+  status?: string;
+  endedAt?: string | Date | null;
   player: {
     id: string;
     name: string;

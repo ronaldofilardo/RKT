@@ -34,9 +34,11 @@ export async function createAthleteByGestor(data: {
     }
     if (check.kind === 'DEPENDENT_PLAYER_WITHOUT_USER' && check.existingPlayerId) {
       const pid = check.existingPlayerId;
-      const pct = await prisma.playerCT.findFirst({ where: { playerId: pid, ctId } });
-      if (pct) await prisma.playerCT.update({ where: { id: pct.id }, data: { status: 'PENDING', endedAt: null } });
-      else await prisma.playerCT.create({ data: { playerId: pid, ctId, status: 'PENDING' } });
+      await prisma.playerCT.upsert({
+        where: { playerId_ctId: { playerId: pid, ctId } },
+        create: { playerId: pid, ctId, status: 'PENDING' },
+        update: { status: 'PENDING', endedAt: null },
+      });
       return { conflict: false, isExistingUser: false, playerId: pid, isMinor: true };
     }
     if (check.existingUserId) {

@@ -65,7 +65,8 @@ export async function POST(
       ]);
 
       if (!match || match.deletedAt) throw new NotFoundError('Match', matchId);
-      if (coachMemberships.length !== targetCoachIds.length) {
+      const activeMemberUserIds = new Set(coachMemberships.map((m) => m.userId));
+      if (activeMemberUserIds.size !== targetCoachIds.length) {
         throw new ApiError('FORBIDDEN', { message: 'Treinador não pertence à Academia do gestor' }, 403);
       }
 

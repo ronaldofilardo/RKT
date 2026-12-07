@@ -18,6 +18,7 @@ export interface AthleteTableRowData {
   /** Procedência (A0.12 Fase 7): "Clube - UF" quando informados. */
   origin?: string | null;
   status: AthleteStatus;
+  clubStatus?: 'ACTIVE' | 'INACTIVE';
   isMinor?: boolean;
   isConsented?: boolean;
 }
@@ -29,6 +30,9 @@ export interface AthleteTableRowActions {
   onView?: () => void;
   onGenerateLink?: () => void;
   onEcaConsent?: () => void;
+  onToggleActive?: () => void;
+  clubStatus?: 'ACTIVE' | 'INACTIVE';
+  togglingActive?: boolean;
   loadingLink?: boolean;
   /** Rótulo do botão de edição: "Editar" ou "Ver Ficha" (treinador de clube). */
   editLabel?: string;

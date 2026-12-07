@@ -1,6 +1,18 @@
 import type { MatchAccess } from '@/core/access';
 import { prisma } from '@/lib/prisma';
 
+const HISTORICAL_STATUSES = ['ACTIVE', 'INACTIVE', 'ENDED'];
+
+function isPlayerCtValidForMatch(
+  pct: { ctId: string; status: string; since: Date | null; endedAt: Date | null },
+  matchCreatedAt: Date,
+): boolean {
+  if (pct.status === 'ACTIVE') return true;
+  const since = pct.since ?? new Date(0);
+  if (matchCreatedAt < since) return false;
+  return pct.endedAt === null || matchCreatedAt <= pct.endedAt;
+}
+
 export async function getMatchAccess(
   matchId: string,
   fallbackMatch?: any,
@@ -28,6 +40,7 @@ export async function getMatchAccess(
     const row = await prisma.match.findFirst({
       where: { id: matchId, deletedAt: null },
       select: {
+        createdAt: true,
         createdByUserId: true,
         ctId: true,
         isTemplate: true,
@@ -37,13 +50,20 @@ export async function getMatchAccess(
         player1PartnerId: true,
         player2PartnerId: true,
         annotationSessions: { select: { annotatorUserId: true } },
-        player1: { select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } } } },
-        player2: { select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } } } },
-        player1Partner: { select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } } } },
-        player2Partner: { select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } } } },
+        player1: { select: { playerCts: { where: { status: { in: HISTORICAL_STATUSES } }, select: { ctId: true, status: true, since: true, endedAt: true } } } },
+        player2: { select: { playerCts: { where: { status: { in: HISTORICAL_STATUSES } }, select: { ctId: true, status: true, since: true, endedAt: true } } } },
+        player1Partner: { select: { playerCts: { where: { status: { in: HISTORICAL_STATUSES } }, select: { ctId: true, status: true, since: true, endedAt: true } } } },
+        player2Partner: { select: { playerCts: { where: { status: { in: HISTORICAL_STATUSES } }, select: { ctId: true, status: true, since: true, endedAt: true } } } },
       },
     });
     if (!row) return buildFallback();
+
+    const allPcts = [
+      ...row.player1.playerCts,
+      ...row.player2.playerCts,
+      ...(row.player1Partner?.playerCts ?? []),
+      ...(row.player2Partner?.playerCts ?? []),
+    ];
 
     return {
       createdByUserId: row.createdByUserId,
@@ -54,12 +74,9 @@ export async function getMatchAccess(
       participantPlayerIds: [
         row.player1Id, row.player2Id, row.player1PartnerId, row.player2PartnerId,
       ].filter((playerId): playerId is string => !!playerId),
-      participantCtIds: [
-        ...row.player1.playerCts,
-        ...row.player2.playerCts,
-        ...(row.player1Partner?.playerCts ?? []),
-        ...(row.player2Partner?.playerCts ?? []),
-      ].map(({ ctId }) => ctId),
+      participantCtIds: allPcts
+        .filter((pct) => isPlayerCtValidForMatch(pct, row.createdAt))
+        .map(({ ctId }) => ctId),
     };
   } catch {
     return buildFallback();

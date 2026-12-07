@@ -13,6 +13,7 @@ export const ME_USER_SELECT = {
   cpf: true,
   billingExempt: true,
   createdAt: true,
+  onboardedAt: true,
   mustChangePassword: true,
   canOperate: true,
   memberships: {

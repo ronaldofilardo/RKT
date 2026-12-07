@@ -8,6 +8,8 @@ interface DeleteAthleteModalProps {
   onCancel: () => void;
   onConfirm: () => void;
   title?: string;
+  confirmLabel?: string;
+  loadingLabel?: string;
   /** Parágrafo principal do aviso. */
   description?: ReactNode;
   /** Nota secundária (ex.: bloqueio por partidas). Oculta quando ausente. */
@@ -17,6 +19,8 @@ interface DeleteAthleteModalProps {
 export function DeleteAthleteModal({
   athleteName, deleting, onCancel, onConfirm,
   title = 'Excluir Atleta',
+  confirmLabel = 'Excluir',
+  loadingLabel = 'Excluindo...',
   description,
   note,
 }: DeleteAthleteModalProps) {
@@ -59,9 +63,10 @@ export function DeleteAthleteModal({
             type="button"
             onClick={onConfirm}
             disabled={deleting}
+            aria-busy={deleting}
             className="flex-1 px-4 py-2 bg-telemetry-alert text-white font-medium rounded-lg hover:opacity-90 disabled:opacity-50 transition-colors shadow-sm"
           >
-            {deleting ? 'Excluindo...' : 'Excluir'}
+            {deleting ? loadingLabel : confirmLabel}
           </button>
         </div>
       </div>

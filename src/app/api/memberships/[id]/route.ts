@@ -1,26 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
-
-const BodySchema = z.object({ status: z.enum(['ACTIVE', 'SUSPENDED', 'ENDED']) });
+import { withAccessHandler } from '@/lib/access-handler';
+import {
+  MembershipStatusBodySchema,
+  canPatchMembership,
+  applyMembershipStatusChange,
+} from './memberships-patch.logic';
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  try {
-    const body = await request.json();
-    const parsed = BodySchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
+  return withAccessHandler(request, 'platform:memberships:manage', null, async ({ user, actor }) => {
+    const { id } = await params;
+    try {
+      const body = await request.json();
+      const parsed = MembershipStatusBodySchema.safeParse(body);
+      if (!parsed.success) {
+        return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
+      }
+
+      const existing = await prisma.membership.findUnique({
+        where: { id },
+        select: { id: true, userId: true, kind: true, ctId: true, status: true },
+      });
+      if (!existing) {
+        return NextResponse.json({ error: 'NOT_FOUND', message: 'Vínculo não encontrado' }, { status: 404 });
+      }
+      if (!canPatchMembership(actor, existing)) {
+        return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para alterar este vínculo' }, { status: 403 });
+      }
+
+      const updated = await applyMembershipStatusChange(user.id, existing, parsed.data.status);
+      return NextResponse.json(updated, { status: 200 });
+    } catch (error) {
+      logger.error('[MEMBERSHIP PATCH]', error);
+      return reportApiError(error);
     }
-    const m = await prisma.membership.update({
-      where: { id },
-      data: { status: parsed.data.status, endedAt: parsed.data.status === 'ENDED' ? new Date() : null },
-    });
-    return NextResponse.json(m, { status: 200 });
-  } catch (error) {
-    logger.error('[MEMBERSHIP PATCH]', error);
-    return reportApiError(error);
-  }
+  });
 }

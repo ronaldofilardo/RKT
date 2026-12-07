@@ -107,5 +107,24 @@ describe('POST /api/gestor/matches/[id]/assign', () => {
     const res = await POST(req, { params: Promise.resolve({ id: 'm-1' }) });
     expect(res.status).toBe(403);
   });
+
+  it('aceita quando o mesmo treinador possui mais de um vínculo ativo no CT', async () => {
+    mockPrisma.match.findUnique.mockResolvedValue({
+      id: 'm-1', ctId: 'ct-1', player1: { name: 'P1' }, player2: { name: 'P2' },
+    });
+    mockPrisma.membership.findMany.mockResolvedValue([
+      { userId: 'coach-1' },
+      { userId: 'coach-1' },
+    ]);
+    txMock.match.update.mockResolvedValue({ id: 'm-1', assignedCoachId: 'coach-1' });
+
+    const req = new NextRequest('http://localhost:3000/api/gestor/matches/m-1/assign', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ coachUserId: 'coach-1' }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ id: 'm-1' }) });
+    expect(res.status).toBe(200);
+  });
 });
 

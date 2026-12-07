@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { CoachesTable } from '../coaches-table';
 import { AthletesTable } from '../athletes-table';
 import type { AthleteItem, CoachItem } from '../types';
@@ -112,7 +112,8 @@ describe('toasts de ação na área do gestor', () => {
     (global as { fetch?: unknown }).fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
     renderAthletes();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    const table = within(screen.getByRole('table'));
+    fireEvent.click(table.getByRole('button', { name: 'Editar' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Salvar/i }));
 
@@ -131,7 +132,8 @@ describe('toasts de ação na área do gestor', () => {
     // não fique preso esperando o refresh após a gravação.
     renderAthletes(() => new Promise<void>(() => {}));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    const table = within(screen.getByRole('table'));
+    fireEvent.click(table.getByRole('button', { name: 'Editar' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Salvar/i }));
 

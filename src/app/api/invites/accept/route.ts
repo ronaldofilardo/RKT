@@ -44,8 +44,10 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'PLAYER_NOT_FOUND', message: 'Usuário não possui perfil de atleta' }, { status: 400 });
         }
         await prisma.$transaction([
-          prisma.playerCT.create({
-            data: { playerId: player.id, ctId: invite.ctId, status: 'ACTIVE' },
+          prisma.playerCT.upsert({
+            where: { playerId_ctId: { playerId: player.id, ctId: invite.ctId } },
+            create: { playerId: player.id, ctId: invite.ctId, status: 'ACTIVE' },
+            update: { status: 'ACTIVE', endedAt: null },
           }),
           prisma.linkInvite.update({
             where: { id: invite.id },

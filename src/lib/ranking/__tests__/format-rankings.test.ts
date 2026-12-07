@@ -40,6 +40,19 @@ describe('formatRankings', () => {
     expect(formatted).toEqual(['CBT #5 (17-18)']);
   });
 
+  it('omite #undefined quando position está ausente na entrada', () => {
+    const rankings = {
+      ESTADUAL: {
+        category: '13-14',
+      },
+      CBT: {
+        class: '1ª Classe',
+      },
+    };
+
+    expect(formatRankings(rankings)).toEqual(['Estadual (13-14)', 'CBT (1ª Classe)']);
+  });
+
   it('retorna null para rankings vazios ou nulos', () => {
     expect(formatRankings(null)).toBeNull();
     expect(formatRankings({})).toBeNull();

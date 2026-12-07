@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { AthletesTable } from '../athletes-table';
 import type { AthleteItem } from '../types';
 
@@ -57,7 +57,8 @@ describe('AthletesTable - botão "Link"', () => {
     (global as { fetch?: unknown }).fetch = fetchMock;
 
     renderTable();
-    fireEvent.click(screen.getByRole('button', { name: /Link de acesso de/ }));
+    const table = within(screen.getByRole('table'));
+    fireEvent.click(table.getByRole('button', { name: /Link de acesso de/ }));
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith('/api/gestor/athletes/p-2/regenerate-link', { method: 'POST' }),
@@ -75,7 +76,8 @@ describe('AthletesTable - botão "Link"', () => {
     (global as { fetch?: unknown }).fetch = fetchMock;
 
     renderTable();
-    fireEvent.click(screen.getByRole('button', { name: /Link de acesso de/ }));
+    const table = within(screen.getByRole('table'));
+    fireEvent.click(table.getByRole('button', { name: /Link de acesso de/ }));
 
     await waitFor(() => expect(toastMock).toHaveBeenCalledTimes(1));
     expect(toastMock).toHaveBeenCalledWith(

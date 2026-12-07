@@ -5,7 +5,7 @@ import { formatZodMessage } from '@/lib/api-response.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { CoachCreateSchema } from '@/lib/validators/coach-create.schema';
 import { getGestorCtIds, getGestorCtId, denyGestor } from '../_logic';
-import { listCoaches, createCoach } from '../coaches-logic';
+import { listCoaches, createCoach, type CoachListFilter } from '../coaches-logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
 
 export async function GET(request: NextRequest) {
@@ -14,7 +14,9 @@ export async function GET(request: NextRequest) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId: ctIds[0] }), async () => {
     try {
-      const memberships = await listCoaches(ctIds);
+      const rawStatus = request.nextUrl.searchParams.get('status');
+      const filter: CoachListFilter = rawStatus === 'INACTIVE' || rawStatus === 'ALL' ? rawStatus : 'ACTIVE';
+      const memberships = await listCoaches(ctIds, filter);
       return NextResponse.json(
         { items: memberships },
         { status: 200, headers: { 'Cache-Control': 'no-store' } },

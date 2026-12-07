@@ -6,26 +6,32 @@ import { LinkIcon } from '@/components/athlete/athlete-row-icons';
 interface CoachMobileCardProps {
   coach: CoachItem;
   selected: boolean;
+  toggling?: boolean;
   onSelect: (checked: boolean) => void;
   onEdit: () => void;
   onGenerateLink: () => void;
   onToggleCanInsertAthletes: (checked: boolean) => void;
+  onToggleActive?: () => void;
   onDelete?: () => void;
 }
 
 export function CoachMobileCard({
-  coach: c, selected, onSelect, onEdit, onGenerateLink, onToggleCanInsertAthletes, onDelete,
+  coach: c, selected, toggling = false, onSelect, onEdit, onGenerateLink,
+  onToggleCanInsertAthletes, onToggleActive, onDelete,
 }: CoachMobileCardProps) {
   const formattedCpf = c.user.cpf ? c.user.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : '-';
+  const isSuspended = c.status === 'SUSPENDED';
+  const badgeClass = isSuspended
+    ? 'bg-telemetry-text-muted/20 text-telemetry-text-muted'
+    : c.user.mustChangePassword ? 'bg-telemetry-alert/20 text-telemetry-alert' : 'bg-telemetry-volt/20 text-telemetry-volt';
+  const badgeLabel = isSuspended ? 'Inativo' : c.user.mustChangePassword ? 'Senha pendente' : 'Ativo';
 
   return (
     <div className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5 min-w-0">
           <input
-            type="checkbox"
-            aria-label={`Selecionar ${c.user.name}`}
-            checked={selected}
+            type="checkbox" aria-label={`Selecionar ${c.user.name}`} checked={selected}
             onChange={(e) => onSelect(e.target.checked)}
             className="mt-1 w-4 h-4 text-telemetry-blue border-telemetry-border rounded shrink-0"
           />
@@ -35,17 +41,13 @@ export function CoachMobileCard({
             <p className="text-xs text-telemetry-text-muted truncate">{c.user.email}</p>
           </div>
         </div>
-        <span className={`px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${c.user.mustChangePassword ? 'bg-telemetry-alert/20 text-telemetry-alert' : 'bg-telemetry-volt/20 text-telemetry-volt'}`}>
-          {c.user.mustChangePassword ? 'Senha pendente' : 'Ativo'}
-        </span>
+        <span className={`px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${badgeClass}`}>{badgeLabel}</span>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-telemetry-border/10">
         <label className="flex items-center gap-1.5 cursor-pointer text-xs text-telemetry-text-primary">
           <input
-            type="checkbox"
-            checked={c.canInsertAthletes}
-            onChange={(e) => onToggleCanInsertAthletes(e.target.checked)}
+            type="checkbox" checked={c.canInsertAthletes} onChange={(e) => onToggleCanInsertAthletes(e.target.checked)}
             className="w-4 h-4 text-telemetry-blue border-telemetry-border rounded"
             aria-label={`Permitir cadastro de atletas para ${c.user.name}`}
           />
@@ -58,6 +60,18 @@ export function CoachMobileCard({
           <button type="button" onClick={onEdit} className="px-2.5 py-1.5 bg-telemetry-blue text-white text-xs font-medium rounded-lg hover:opacity-90 cursor-pointer">
             Editar
           </button>
+          {onToggleActive && (
+            <button
+              type="button" onClick={onToggleActive} disabled={toggling} aria-busy={toggling}
+              className={`px-2.5 py-1.5 border text-xs font-medium rounded-lg cursor-pointer disabled:opacity-50 ${
+                isSuspended
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
+                  : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
+              }`}
+            >
+              {toggling ? 'Salvando...' : isSuspended ? 'Reativar' : 'Inativar'}
+            </button>
+          )}
           {onDelete && (
             <button type="button" onClick={onDelete} className="px-2.5 py-1.5 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-xs font-medium rounded-lg hover:bg-telemetry-alert/20 cursor-pointer">
               Excluir

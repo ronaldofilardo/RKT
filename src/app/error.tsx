@@ -16,34 +16,37 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
-      <div className="rounded-full bg-red-100 p-4 dark:bg-red-900/30">
-        <svg className="h-8 w-8 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-telemetry-base p-6 text-center text-telemetry-text-primary">
+      <div className="rounded-full border border-red-500/30 bg-red-500/10 p-4">
+        <svg className="h-8 w-8 text-red-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
         </svg>
       </div>
-      <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-        Algo deu errado
-      </h2>
-      <p className="max-w-md text-sm text-gray-600 dark:text-gray-400">
-        Ocorreu um erro inesperado. Tente novamente ou volte para a página inicial.
-      </p>
-      <div className="flex gap-3">
+      <div className="max-w-md space-y-2">
+        <h2 className="text-xl font-semibold text-telemetry-text-primary">
+          Não foi possível abrir esta tela agora
+        </h2>
+        <p className="text-sm leading-relaxed text-telemetry-text-muted">
+          Isso pode acontecer por uma falha rápida de conexão ou atualização do sistema. Seus dados continuam salvos. Clique em Tentar novamente ou volte ao início.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <button
+          type="button"
           onClick={() => reset()}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+          className="min-h-[44px] rounded-xl bg-telemetry-blue px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-telemetry-blue/90"
         >
           Tentar novamente
         </button>
         <Link
           href="/"
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          className="inline-flex min-h-[44px] items-center rounded-xl border border-telemetry-border/30 bg-telemetry-card px-5 py-2.5 text-sm font-medium text-telemetry-text-primary transition-colors hover:bg-telemetry-elevated"
         >
           Voltar ao início
         </Link>
       </div>
       {process.env.NODE_ENV === 'development' && (
-        <pre className="mt-4 max-w-2xl overflow-auto rounded-lg bg-gray-100 p-4 text-left text-xs text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+        <pre className="mt-4 max-w-2xl overflow-auto rounded-lg border border-telemetry-border/20 bg-telemetry-card p-4 text-left text-xs text-telemetry-text-muted">
           {error.message}
           {'\n'}
           {error.stack}

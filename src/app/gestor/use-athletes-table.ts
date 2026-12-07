@@ -12,6 +12,7 @@ export function useAthletesTableHandlers({ onRefresh }: AthletesTableHandlersPar
   const [editing, setEditing] = useState<AthleteItem | null>(null);
   const [athleteToDelete, setAthleteToDelete] = useState<AthleteItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [linkData, setLinkData] = useState<AthleteLinkModalState>({ open: false, name: '', token: '' });
   const { toast } = useToast();
 
@@ -48,6 +49,27 @@ export function useAthletesTableHandlers({ onRefresh }: AthletesTableHandlersPar
     void Promise.resolve(onRefresh?.()).catch(() => {});
   };
 
+  const handleToggleActive = async (item: AthleteItem) => {
+    const isInactive = (item.clubStatus ?? item.status) === 'INACTIVE';
+    const nextStatus = isInactive ? 'ACTIVE' : 'INACTIVE';
+    setTogglingId(item.player.id);
+    try {
+      const res = await fetch(`/api/gestor/athletes/${item.player.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || result.error || 'Erro ao atualizar status do atleta');
+      await onRefresh?.();
+      toast({ type: 'success', message: nextStatus === 'INACTIVE' ? 'Atleta inativado do elenco.' : 'Atleta reativado no elenco.' });
+    } catch (err) {
+      toast({ type: 'error', message: extractErrorMessage(err, 'Não foi possível alterar o status do atleta.') });
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   const handleDelete = async () => {
     if (!athleteToDelete) return;
     setDeleting(true);
@@ -66,7 +88,7 @@ export function useAthletesTableHandlers({ onRefresh }: AthletesTableHandlersPar
   };
 
   return {
-    editing, setEditing, athleteToDelete, setAthleteToDelete, deleting,
-    linkData, setLinkData, handleGenerateLink, handleSave, handleDelete,
+    editing, setEditing, athleteToDelete, setAthleteToDelete, deleting, togglingId,
+    linkData, setLinkData, handleGenerateLink, handleSave, handleToggleActive, handleDelete,
   };
 }

@@ -17,7 +17,7 @@
  * - formatRankings inline — lógica simples o suficiente para manter no componente
  */
 
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import React from 'react';
 
 // Mock dos componentes filhos - usando factory functions para evitar hoisting issues
@@ -290,14 +290,15 @@ describe('AtletasPage (characterization)', () => {
     beforeEach(async () => {
       render(<AtletasPage />);
       await waitFor(() => {
-        expect(screen.getByText('Eduardo')).toBeInTheDocument();
+        expect(screen.getByRole('table')).toBeInTheDocument();
       });
     });
 
     it('deve renderizar todos os atletas na tabela', async () => {
-      expect(screen.getByText('Eduardo')).toBeInTheDocument();
-      expect(screen.getByText('Maria')).toBeInTheDocument();
-      expect(screen.getByText('João')).toBeInTheDocument();
+      const table = within(screen.getByRole('table'));
+      expect(table.getByText('Eduardo')).toBeInTheDocument();
+      expect(table.getByText('Maria')).toBeInTheDocument();
+      expect(table.getByText('João')).toBeInTheDocument();
     });
 
     it('deve mostrar contador correto no header', async () => {
@@ -307,6 +308,7 @@ describe('AtletasPage (characterization)', () => {
     it('deve mostrar idade quando disponível', async () => {
       // A idade exibida é calculada a partir da data de nascimento completa
       // (mesma regra da tabela do gestor); sem birthDate, usa a idade gravada.
+      const table = within(screen.getByRole('table'));
       const ageLabel = (birthDate: string) => {
         const [y, m, d] = birthDate.split('-').map(Number);
         const today = new Date();
@@ -315,20 +317,21 @@ describe('AtletasPage (characterization)', () => {
         if (beforeBirthday) age -= 1;
         return `${age} anos`;
       };
-      expect(screen.getByText(ageLabel('2010-03-15'))).toBeInTheDocument();
-      expect(screen.getByText(ageLabel('2008-07-22'))).toBeInTheDocument();
-      expect(screen.getByText(ageLabel('2012-01-10'))).toBeInTheDocument();
+      expect(table.getByText(new RegExp(ageLabel('2010-03-15')))).toBeInTheDocument();
+      expect(table.getByText(new RegExp(ageLabel('2008-07-22')))).toBeInTheDocument();
+      expect(table.getByText(new RegExp(ageLabel('2012-01-10')))).toBeInTheDocument();
     });
 
     it('deve formatar rankings com badge sky', async () => {
+      const table = within(screen.getByRole('table'));
       // Eduardo: ESTADUAL #3 (15-16 4ªMA)
-      expect(screen.getByText('Estadual #3 (15-16 4ªMA)')).toBeInTheDocument();
+      expect(table.getByText('Estadual #3 (15-16 4ªMA)')).toBeInTheDocument();
       // Maria: CBT #5 (17-18) e ITF #12 (17-18 A) · JJ #3
-      expect(screen.getByText('CBT #5 (17-18)')).toBeInTheDocument();
-      expect(screen.getByText((content: string) => content.includes('ITF #12') && content.includes('JJ #3'))).toBeInTheDocument();
-      // João: sem rankings (coluna Rankings = 7ª, índice 6)
-      const joaoRow = screen.getByText('João').closest('tr') as HTMLElement;
-      expect(joaoRow.querySelectorAll('td')[6]).toHaveTextContent('-');
+      expect(table.getByText('CBT #5 (17-18)')).toBeInTheDocument();
+      expect(table.getByText((content: string) => content.includes('ITF #12') && content.includes('JJ #3'))).toBeInTheDocument();
+      // João: sem rankings (coluna Rankings = 5ª na tabela de 7 colunas, índice 4)
+      const joaoRow = table.getByText('João').closest('tr') as HTMLElement;
+      expect(joaoRow.querySelectorAll('td')[4]).toHaveTextContent('-');
     });
   });
 
@@ -336,7 +339,7 @@ describe('AtletasPage (characterization)', () => {
     beforeEach(async () => {
       render(<AtletasPage />);
       await waitFor(() => {
-        expect(screen.getByText('Eduardo')).toBeInTheDocument();
+        expect(screen.getByRole('table')).toBeInTheDocument();
       });
     });
 

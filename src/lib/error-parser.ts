@@ -1,48 +1,52 @@
+import { ERROR_CODES_PT, sanitizeTechnicalMessage } from './error-messages.constants';
+
+function extractFieldError(details: unknown): string | null {
+  if (!details || typeof details !== 'object') return null;
+  const fieldErrors = (details as Record<string, unknown>).fieldErrors;
+  if (!fieldErrors || typeof fieldErrors !== 'object') return null;
+  const [field, msgs] = Object.entries(fieldErrors as Record<string, string[]>)[0] ?? [];
+  return field && msgs?.[0] ? `${field}: ${msgs[0]}` : null;
+}
+
+function resolveCodeMessage(code: unknown): string | null {
+  if (typeof code !== 'string') return null;
+  return ERROR_CODES_PT[code] ?? null;
+}
+
 /**
  * Traduz qualquer resposta/exceção de API em texto claro, acionável e acolhedor em português.
  * Puro: sem efeitos colaterais, < 100 linhas (R-03).
  */
-export function extractErrorMessage(error: unknown, fallback = 'Ocorreu um erro inesperado. Tente novamente.'): string {
-  if (typeof error === 'string') return error;
+export function extractErrorMessage(
+  error: unknown,
+  fallback = 'Ocorreu um erro inesperado. Tente novamente.',
+): string {
+  if (typeof error === 'string') return sanitizeTechnicalMessage(error, fallback);
 
   if (error instanceof Error) {
-    if (/failed to fetch/i.test(error.message)) {
-      return 'Não foi possível conectar ao servidor. Verifique sua conexão com a internet.';
-    }
-    return error.message;
+    return sanitizeTechnicalMessage(error.message, fallback);
   }
 
   if (error && typeof error === 'object') {
-    const e = error as Record<string, unknown>;
+    const rec = error as Record<string, unknown>;
+    const nestedData = rec.data && typeof rec.data === 'object' ? (rec.data as Record<string, unknown>) : null;
 
-    if (typeof e.message === 'string' && e.message !== e.code) {
-      return e.message;
+    if (typeof rec.message === 'string' && rec.message !== rec.code && rec.message !== rec.error) {
+      return sanitizeTechnicalMessage(rec.message, fallback);
     }
 
-    const details = e.details as Record<string, unknown> | undefined;
-    if (details && typeof details === 'object') {
-      const fieldErrors = details.fieldErrors as Record<string, string[]> | undefined;
-      if (fieldErrors) {
-        const [field, msgs] = Object.entries(fieldErrors)[0] ?? [];
-        if (field && msgs?.[0]) {
-          return `${field}: ${msgs[0]}`;
-        }
-      }
+    if (nestedData && typeof nestedData.message === 'string') {
+      return sanitizeTechnicalMessage(nestedData.message, fallback);
     }
 
-    if (typeof e.code === 'string') {
-      const dicionario: Record<string, string> = {
-        VALIDATION_ERROR: 'Dados inválidos. Verifique os campos preenchidos.',
-        CONFLICT: 'Este e-mail ou CPF já está cadastrado no sistema.',
-        NOT_FOUND: 'O registro solicitado não foi encontrado.',
-        FORBIDDEN: 'Ação não permitida para o seu perfil de acesso.',
-        UNAUTHORIZED: 'Sessão expirada. Faça login novamente.',
-        INTERNAL_ERROR: 'Não conseguimos processar esta ação no momento. Nossa equipe foi notificada.',
-        INVALID_JSON: 'Dados da requisição incompletos. Atualize a página e tente novamente.',
-        CLUBE_SUSPENSO: 'Este clube encontra-se temporariamente suspenso pelo suporte.',
-      };
-      const traducao = dicionario[e.code];
-      if (traducao) return traducao;
+    const fieldMsg = extractFieldError(rec.details);
+    if (fieldMsg) return fieldMsg;
+
+    const byCode = resolveCodeMessage(rec.code) ?? resolveCodeMessage(rec.error);
+    if (byCode) return byCode;
+
+    if (typeof rec.error === 'string' && !/^[A-Z0-9_]+$/.test(rec.error)) {
+      return sanitizeTechnicalMessage(rec.error, fallback);
     }
   }
 

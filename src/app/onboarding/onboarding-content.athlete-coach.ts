@@ -6,29 +6,29 @@ export const ATLETA_CONTENT: OnboardingProfileContent = {
   steps: [
     {
       title: 'O que é o RKT e a telemetria de tênis',
-      description: 'O RKT registra cada ponto e transforma a partida em dados de desempenho, sem planilhas manuais.',
+      description: 'Aqui você acompanha cada partida de forma simples, sem precisar usar planilhas.',
       highlights: [
-        'Cada ponto alimenta índices de pressão, saque e momentum',
-        'Seu histórico fica disponível em qualquer dispositivo',
-        'Você pode registrar partidas próprias ou vinculadas a um treinador',
+        'Basta marcar quem ganhou cada ponto durante o jogo',
+        'Suas partidas ficam salvas para consultar em qualquer celular ou computador',
+        'Você pode jogar partidas suas ou vinculadas ao seu clube',
       ],
     },
     {
       title: 'Como ler seus gráficos de momentum e saque',
-      description: 'Os gráficos mostram quem controla o jogo e em que momento o rendimento muda.',
+      description: 'Os gráficos mostram de forma visual em quais momentos você jogou melhor.',
       highlights: [
-        'Momentum indica a sequência de pontos dominantes',
-        'Saque mostra eficiência por game e por tipo de quadra',
-        'Compare partidas para encontrar padrões no seu jogo',
+        'Veja quem dominou cada parte da partida',
+        'Confira quantos pontos você ganhou no saque',
+        'Compare seus jogos anteriores para notar sua evolução',
       ],
     },
     {
       title: 'Crie ou busque sua primeira partida',
-      description: 'Comece registrando um jogo novo ou localize uma partida em que você já participou.',
+      description: 'Comece clicando no botão Nova Partida na tela inicial ou abra uma partida salva.',
       highlights: [
-        'Use Nova Partida para iniciar uma anotação',
-        'Partidas vinculadas aparecem automaticamente no histórico',
-        'Cada partida concluída atualiza seus indicadores',
+        'Clique em Nova Partida para escolher os jogadores e começar',
+        'Se o seu treinador criou a partida, ela aparece pronta para você',
+        'Ao terminar, o resumo completo já fica disponível na hora',
       ],
     },
   ],
@@ -40,29 +40,29 @@ export const TREINADOR_CONTENT: OnboardingProfileContent = {
   steps: [
     {
       title: 'Visão geral da gestão da sua equipe',
-      description: 'Acompanhe atletas, partidas e anotações em um único painel de trabalho.',
+      description: 'Reúna seus atletas, partidas e anotações em um só lugar, fácil de encontrar.',
       highlights: [
-        'Veja rapidamente quem está em quadra e quem aguarda anotação',
-        'Organize seus atletas por clube ou como treinador particular',
-        'Consulte o histórico técnico antes de montar o próximo treino',
+        'Veja logo na entrada as partidas marcadas para você anotar',
+        'Separe seus atletas do clube e seus atletas particulares',
+        'Consulte jogos antigos antes do próximo treino',
       ],
     },
     {
       title: 'Como cadastrar atletas e organizar categorias',
-      description: 'Cadastre seus atletas e mantenha a base pronta para receber partidas e relatórios.',
+      description: 'Cadastre seus atletas uma única vez para usá-los em qualquer nova partida.',
       highlights: [
-        'Use Cadastrar Atleta para criar o vínculo com o treinador',
-        'Categorias ajudam a comparar desempenho com critério',
-        'Atletas vinculados aparecem no seu dashboard automaticamente',
+        'Abra a aba Atletas e clique em Cadastrar Atleta',
+        'Informe nome e data de nascimento para organizar a categoria',
+        'Atletas menores de 18 anos precisam de autorização do responsável',
       ],
     },
     {
       title: 'Iniciar uma anotação de treino ou torneio',
-      description: 'Registre o jogo ponto a ponto para gerar telemetria imediata.',
+      description: 'Marque o jogo ponto a ponto na tela de placar, mesmo se a internet falhar.',
       highlights: [
-        'Escolha o formato da partida antes de começar',
-        'A anotação funciona mesmo com conexão instável',
-        'Ao finalizar, os gráficos ficam disponíveis para o atleta',
+        'Clique em Nova Partida e escolha quantos sets serão jogados',
+        'Se a internet cair durante o jogo, os pontos ficam guardados no aparelho',
+        'Ao finalizar, envie o resumo direto para o atleta',
       ],
     },
   ],

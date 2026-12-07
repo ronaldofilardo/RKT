@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useIsMobile } from '@/hooks/use-is-mobile';
 import type { AthleteTableRowActions, AthleteTableRowData } from './athlete-table.types';
 import { AthleteTableRow } from './athlete-table-row';
 import { AthleteMobileCard } from './athlete-mobile-card';
@@ -24,7 +23,6 @@ interface AthleteTableProps {
 export function AthleteTable({
   athletes, actions, selectable, selectedIds = [], onSelectChange, onSelectAll,
 }: AthleteTableProps) {
-  const isMobile = useIsMobile();
   const [sortState, setSortState] = useState<AthleteSortState>({ field: null, direction: 'asc' });
   const sortedAthletes = useMemo(
     () => sortAthleteRows(athletes, sortState.field, sortState.direction),
@@ -34,9 +32,9 @@ export function AthleteTable({
   const allSelected = sortedAthletes.length > 0 && sortedAthletes.every((a) => selectedIds.includes(a.id));
   const showOrigin = sortedAthletes.some((a) => Boolean(a.origin));
 
-  if (isMobile) {
-    return (
-      <div className="space-y-3">
+  return (
+    <div>
+      <div className="lg:hidden space-y-3 p-3">
         {sortedAthletes.map((row) => (
           <AthleteMobileCard
             key={row.id} athlete={row} actions={actions(row)} selectable={selectable} showOrigin={showOrigin}
@@ -44,34 +42,31 @@ export function AthleteTable({
           />
         ))}
       </div>
-    );
-  }
 
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[1000px] text-left border-collapse">
-        <AthleteTableHeader
-          selectable={selectable}
-          allSelected={allSelected}
-          showOrigin={showOrigin}
-          sortState={sortState}
-          onSelectAll={onSelectAll}
-          onSort={(f) => setSortState((prev) => nextSortState(prev, f))}
-        />
-        <tbody className="divide-y divide-telemetry-border/20">
-          {sortedAthletes.map((row) => (
-            <AthleteTableRow
-              key={row.id}
-              athlete={row}
-              actions={actions(row)}
-              selectable={selectable}
-              showOrigin={showOrigin}
-              selected={selectedIds.includes(row.id)}
-              onSelect={(checked) => onSelectChange?.(row.id, checked)}
-            />
-          ))}
-        </tbody>
-      </table>
+      <div className="hidden lg:block">
+        <table className="w-full text-left border-collapse">
+          <AthleteTableHeader
+            selectable={selectable}
+            allSelected={allSelected}
+            sortState={sortState}
+            onSelectAll={onSelectAll}
+            onSort={(f) => setSortState((prev) => nextSortState(prev, f))}
+          />
+          <tbody className="divide-y divide-telemetry-border/20">
+            {sortedAthletes.map((row) => (
+              <AthleteTableRow
+                key={row.id}
+                athlete={row}
+                actions={actions(row)}
+                selectable={selectable}
+                showOrigin={showOrigin}
+                selected={selectedIds.includes(row.id)}
+                onSelect={(checked) => onSelectChange?.(row.id, checked)}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

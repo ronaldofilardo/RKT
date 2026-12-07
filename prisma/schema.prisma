@@ -27,6 +27,7 @@ model User {
   /// Incrementa para encerrar todas as sessões (troca de senha/vínculo/suspensão).
   sessionVersion        Int       @default(0)
   lastLoginAt           DateTime?
+  onboardedAt           DateTime?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 

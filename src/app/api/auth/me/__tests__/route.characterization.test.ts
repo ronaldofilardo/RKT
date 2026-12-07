@@ -76,7 +76,7 @@ describe('GET /api/auth/me — characterization', () => {
       memberships: [],
     });
     const data = await (await callMe()).json();
-    expect(data.user).toEqual(baseUser);
+    expect(data.user).toEqual({ ...baseUser, onboardedAt: null });
     expect(JSON.stringify(data)).not.toContain('segredo');
   });
 

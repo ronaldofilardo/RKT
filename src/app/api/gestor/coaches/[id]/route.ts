@@ -10,6 +10,8 @@ import { flexibleIdValidator } from '@/schemas/common';
 import { isValidCpf } from '@/lib/validators/cpf.validator';
 import { getGestorCtId, denyGestor } from '../../_logic';
 import { updateCoachPermissions } from '../../coaches-logic';
+import { handleCoachStatusPatch } from './coaches-status.logic';
+import { cleanupCoachClubDeactivation } from './coach-deactivation-cleanup.logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
@@ -45,7 +47,7 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
           OR: [{ id }, { userId: id }],
           kind: 'TREINADOR',
           ctId,
-          status: 'ACTIVE',
+          status: { in: ['ACTIVE', 'SUSPENDED'] },
         },
         include: { user: true },
       });
@@ -65,6 +67,8 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
           endedAt: new Date(),
         },
       });
+
+      await cleanupCoachClubDeactivation(membership.userId, ctId, user.id);
 
       await prisma.auditLog.create({
         data: {
@@ -116,6 +120,10 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         }
         await updateCoachPermissions(id, { canInsertAthletes: parsed.data.canInsertAthletes });
         return NextResponse.json({ ok: true }, { status: 200 });
+      }
+
+      if ('status' in body && Object.keys(body).length === 1) {
+        return handleCoachStatusPatch(ctId, user.id, id, body as Record<string, unknown>);
       }
 
       // Edição de cadastro do treinador

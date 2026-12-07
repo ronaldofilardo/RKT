@@ -6,10 +6,18 @@ const STATUS_STYLE: Record<AthleteStatus, { label: string; className: string }> 
   NO_ACCOUNT: { label: 'Sem conta', className: 'bg-telemetry-text-muted/20 text-telemetry-text-muted' },
 };
 
-export function AthleteStatusBadge({ status }: { status: AthleteStatus }) {
-  const style = STATUS_STYLE[status] ?? STATUS_STYLE.NO_ACCOUNT;
+export function AthleteStatusBadge({
+  status,
+  clubStatus,
+}: {
+  status: AthleteStatus;
+  clubStatus?: 'ACTIVE' | 'INACTIVE';
+}) {
+  const style = clubStatus === 'INACTIVE'
+    ? { label: 'Inativo', className: 'bg-telemetry-text-muted/20 text-telemetry-text-muted' }
+    : (STATUS_STYLE[status] ?? STATUS_STYLE.NO_ACCOUNT);
   return (
-    <span className={`px-2 py-0.5 rounded text-xs font-semibold ${style.className}`}>
+    <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-semibold ${style.className}`}>
       {style.label}
     </span>
   );

@@ -5,16 +5,19 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { formatZodMessage } from '@/lib/api-response.logic';
 import { PatchSchema } from './patch-logic';
+import { handleAthleteStatusPatch } from './athletes-status.logic';
 import { getCpfLast2, hashCpf } from '@/core/athlete/cpf';
 import type { RLSUser } from '@/lib/rls-context';
 
-/** Corpo de PATCH /api/gestor/athletes/[id]: valida, grava User/Player e audita. */
 export async function handleAthletePatch(
   request: NextRequest, ctId: string, user: RLSUser, params: Promise<{ id: string }>,
 ) {
   try {
     const { id } = await params;
     const body = await request.json().catch(() => null);
+    if (body && typeof body === 'object' && 'status' in body && Object.keys(body).length === 1) {
+      return handleAthleteStatusPatch(ctId, user, params, body as Record<string, unknown>);
+    }
     const parsed = PatchSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -34,8 +37,6 @@ export async function handleAthletePatch(
       );
     }
 
-    // Atleta pode existir sem conta de acesso (ex.: cadastrado só com ano de nascimento).
-    // Nesse caso edita-se apenas o Player; nome/CPF do User só quando houver conta.
     const userId = playerCT.player.user ? playerCT.player.userId : null;
     const cpfDigits = parsed.data.cpf.replace(/\D/g, '');
     if (userId && cpfDigits.length !== 11) {
@@ -45,15 +46,11 @@ export async function handleAthletePatch(
       );
     }
 
-    // Atleta sem conta: o CPF só existe como hash + 2 últimos dígitos no Player.
-    // CPF vazio mantém o valor atual; informado, substitui. Mesma regra do atleta com conta
-    // (11 dígitos, sem checagem de dígitos verificadores).
     let cpfData: { cpf: string; cpfHash: string; cpfLast2: string } | Record<string, never> = {};
     if (!userId && cpfDigits) {
       cpfData = { cpf: cpfDigits, cpfHash: hashCpf(cpfDigits, process.env.CPF_HASH_PEPPER ?? ''), cpfLast2: getCpfLast2(cpfDigits) };
     }
 
-    // Ano lido da string (evita deslocamento de fuso de new Date('YYYY-MM-DD')).
     const birthYear = Number(/^(\d{4})/.exec(parsed.data.birthDate)?.[1]) || null;
 
     if (userId) {

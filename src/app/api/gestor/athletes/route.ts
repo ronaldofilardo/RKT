@@ -6,7 +6,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { AthleteCreateSchema } from '@/lib/validators/athlete-create.schema';
 import { getGestorCtId, denyGestor } from '../_logic';
 import { createAthleteByGestor } from '../athletes-logic';
-import { getGestorAthletesList } from './athletes-get.logic';
+import { getGestorAthletesList, type AthleteListFilter } from './athletes-get.logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
 
 export async function GET(request: NextRequest) {
@@ -17,7 +17,9 @@ export async function GET(request: NextRequest) {
     try {
       const limit = Number(request.nextUrl.searchParams.get('limit') ?? 50);
       const offset = Number(request.nextUrl.searchParams.get('offset') ?? 0);
-      const page = await getGestorAthletesList(ctId, limit, offset);
+      const rawStatus = request.nextUrl.searchParams.get('status');
+      const filter: AthleteListFilter = rawStatus === 'INACTIVE' || rawStatus === 'ALL' ? rawStatus : 'ACTIVE';
+      const page = await getGestorAthletesList(ctId, limit, offset, filter);
       return NextResponse.json({ items: page.items, hasMore: page.hasMore, nextOffset: page.nextOffset }, { status: 200 });
     } catch (error) {
       logger.error('[GESTOR ATHLETES GET]', error);

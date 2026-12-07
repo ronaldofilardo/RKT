@@ -1,3 +1,4 @@
+import { Tooltip } from '@/components/ui/tooltip';
 import { ActionSecondaryControls } from './action-bar-secondary-controls';
 
 export function ActionFooter({
@@ -42,21 +43,24 @@ export function ActionFooter({
   onDfDetailsToggle?: () => void;
 }) {
   const commentDisabled = Boolean(disabled);
+  const undoTooltip = 'Desfazer último ponto ou ação';
   return (
     <div className="flex items-center justify-between gap-1.5 sm:gap-3 text-telemetry-text-primary">
-      {/* Flanco Esquerdo: Isolamento Ergonômico de Voltar / Desfazer */}
       <div className="flex items-center flex-shrink-0">
-        <button
-          data-testid="undo-button"
-          onClick={() => onVoltar(serveStep)}
-          disabled={!canUndo || disabled}
-          className="text-[11px] sm:text-xs font-semibold bg-telemetry-elevated border border-white/15 px-2 sm:px-2.5 py-0.5 rounded-lg hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 min-h-[25px] sm:min-h-[27px] flex items-center gap-1 transition-all shadow-sm select-none whitespace-nowrap"
-        >
-          {processing ? '⏳' : '↩'} Voltar
-        </button>
+        <Tooltip content={undoTooltip} align="start">
+          <button
+            type="button"
+            data-testid="undo-button"
+            title={undoTooltip}
+            onClick={() => onVoltar(serveStep)}
+            disabled={!canUndo || disabled}
+            className="text-[11px] sm:text-xs font-semibold bg-telemetry-elevated border border-white/15 px-2 sm:px-2.5 py-0.5 rounded-lg hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 min-h-[25px] sm:min-h-[27px] flex items-center gap-1 transition-all shadow-sm select-none whitespace-nowrap"
+          >
+            {processing ? '⏳' : '↩'} Voltar
+          </button>
+        </Tooltip>
       </div>
 
-      {/* Flanco Direito: Controles Secundários Agrupados */}
       <ActionSecondaryControls
         canEdit={canEdit}
         serveStep={serveStep}

@@ -40,19 +40,14 @@ export async function tryResolveExistingPlayer(input: ResolveExistingPlayerInput
     const existingPlayerCT = await prisma.playerCT.findFirst({
       where: { playerId: existing.id, ctId: data.ctId },
     });
-    if (existingPlayerCT) {
-      if (existingPlayerCT.status === 'ACTIVE') {
-        throw new ConflictError('Atleta já está cadastrado no elenco do seu clube', { code: 'NICKNAME_TAKEN' });
-      }
-      await prisma.playerCT.update({
-        where: { id: existingPlayerCT.id },
-        data: { status: 'ACTIVE', endedAt: null },
-      });
-    } else {
-      await prisma.playerCT.create({
-        data: { playerId: existing.id, ctId: data.ctId, status: 'ACTIVE' },
-      });
+    if (existingPlayerCT?.status === 'ACTIVE') {
+      throw new ConflictError('Atleta já está cadastrado no elenco do seu clube', { code: 'NICKNAME_TAKEN' });
     }
+    await prisma.playerCT.upsert({
+      where: { playerId_ctId: { playerId: existing.id, ctId: data.ctId } },
+      create: { playerId: existing.id, ctId: data.ctId, status: 'ACTIVE' },
+      update: { status: 'ACTIVE', endedAt: null },
+    });
 
     const updated = await prisma.player.update({
       where: { id: existing.id },

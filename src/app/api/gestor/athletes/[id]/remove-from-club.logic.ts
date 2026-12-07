@@ -5,8 +5,8 @@ import { reportApiError } from '@/lib/api.logic';
 import type { RLSUser } from '@/lib/rls-context';
 
 /**
- * Remove o atleta do elenco do clube (PlayerCT).
- * Cadastro (Player) e conta de acesso (User) são preservados.
+ * Encerra o vínculo do atleta com o clube (soft delete em PlayerCT, R-33).
+ * Cadastro (Player), conta (User), histórico de partidas e consentimentos ECA são preservados.
  */
 export async function removeAthleteFromClub(
   ctId: string, user: RLSUser, params: Promise<{ id: string }>,
@@ -15,7 +15,11 @@ export async function removeAthleteFromClub(
     const { id } = await params;
 
     const playerCT = await prisma.playerCT.findFirst({
-      where: { ctId, OR: [{ id }, { playerId: id }, { player: { userId: id } }] },
+      where: {
+        ctId,
+        status: { in: ['ACTIVE', 'INACTIVE', 'PENDING'] },
+        OR: [{ id }, { playerId: id }, { player: { userId: id } }],
+      },
       include: { player: { select: { id: true, name: true } } },
     });
     if (!playerCT) {
@@ -25,7 +29,10 @@ export async function removeAthleteFromClub(
       );
     }
 
-    await prisma.playerCT.delete({ where: { id: playerCT.id } });
+    await prisma.playerCT.update({
+      where: { id: playerCT.id },
+      data: { status: 'ENDED', endedAt: new Date() },
+    });
 
     await prisma.auditLog.create({
       data: {

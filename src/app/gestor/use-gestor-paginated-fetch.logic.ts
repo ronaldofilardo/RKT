@@ -1,8 +1,10 @@
+import { extractErrorMessage } from '@/lib/error-parser';
 import type { ClubMatchItem } from './types';
 import type { AffiliateAthleteItem } from './affiliates.types';
 
 export type GestorTabKey = 'coaches' | 'athletes' | 'matches' | 'affiliates' | 'requests';
 export type GestorLoadingTabs = Record<GestorTabKey, boolean>;
+export type GestorErrorTabs = Record<GestorTabKey, string | null>;
 
 export const INITIAL_LOADING_TABS: GestorLoadingTabs = {
   coaches: false,
@@ -12,41 +14,58 @@ export const INITIAL_LOADING_TABS: GestorLoadingTabs = {
   requests: false,
 };
 
+export const INITIAL_ERROR_TABS: GestorErrorTabs = {
+  coaches: null,
+  athletes: null,
+  matches: null,
+  affiliates: null,
+  requests: null,
+};
+
 export function mergeUniqueById<T extends { id: string }>(prev: T[], next: T[]): T[] {
   const seen = new Set(prev.map((item) => item.id));
   return [...prev, ...next.filter((item) => !seen.has(item.id))];
 }
 
-export async function fetchMatchesPage(offset: number, limit = 30): Promise<{
-  items: ClubMatchItem[];
-  externalItems: ClubMatchItem[];
-  total: number;
-  hasMore: boolean;
-  nextOffset: number | null;
-} | null> {
+export async function readResponseError(res: Response, fallback: string): Promise<string> {
+  try {
+    const payload = await res.json();
+    return extractErrorMessage(payload, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
+export type FetchMatchesResult =
+  | { ok: true; items: ClubMatchItem[]; externalItems: ClubMatchItem[]; total: number; hasMore: boolean; nextOffset: number | null }
+  | { ok: false; error: string };
+
+export async function fetchMatchesPage(offset: number, limit = 30): Promise<FetchMatchesResult> {
   const res = await fetch(`/api/gestor/matches?limit=${limit}&offset=${offset}`, { cache: 'no-store' });
-  if (!res.ok) return null;
-  const d = await res.json();
+  if (!res.ok) return { ok: false, error: await readResponseError(res, 'Não foi possível carregar as partidas. Tente novamente.') };
+  const body = await res.json();
   return {
-    items: d.items || [],
-    externalItems: d.externalItems || [],
-    total: typeof d.total === 'number' ? d.total : (d.items || []).length,
-    hasMore: Boolean(d.hasMore),
-    nextOffset: typeof d.nextOffset === 'number' ? d.nextOffset : null,
+    ok: true,
+    items: body.items || [],
+    externalItems: body.externalItems || [],
+    total: typeof body.total === 'number' ? body.total : (body.items || []).length,
+    hasMore: Boolean(body.hasMore),
+    nextOffset: typeof body.nextOffset === 'number' ? body.nextOffset : null,
   };
 }
 
-export async function fetchAffiliatesPage(offset: number, limit = 50): Promise<{
-  items: AffiliateAthleteItem[];
-  hasMore: boolean;
-  nextOffset: number | null;
-} | null> {
+export type FetchAffiliatesResult =
+  | { ok: true; items: AffiliateAthleteItem[]; hasMore: boolean; nextOffset: number | null }
+  | { ok: false; error: string };
+
+export async function fetchAffiliatesPage(offset: number, limit = 50): Promise<FetchAffiliatesResult> {
   const res = await fetch(`/api/gestor/affiliates?limit=${limit}&offset=${offset}`, { cache: 'no-store' });
-  if (!res.ok) return null;
-  const d = await res.json();
+  if (!res.ok) return { ok: false, error: await readResponseError(res, 'Não foi possível carregar os atletas gerais. Tente novamente.') };
+  const body = await res.json();
   return {
-    items: d.items || [],
-    hasMore: Boolean(d.hasMore),
-    nextOffset: typeof d.nextOffset === 'number' ? d.nextOffset : null,
+    ok: true,
+    items: body.items || [],
+    hasMore: Boolean(body.hasMore),
+    nextOffset: typeof body.nextOffset === 'number' ? body.nextOffset : null,
   };
 }

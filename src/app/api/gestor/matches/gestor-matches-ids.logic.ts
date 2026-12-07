@@ -2,11 +2,11 @@ import { prisma } from '@/lib/prisma';
 
 /**
  * Busca paginada de IDs de partidas visíveis ao CT via UNION indexado,
- * preservando `createdAt >= since` por vínculo PlayerCT antes do LIMIT.
+ * preservando janelas `[since, endedAt]` para atletas e treinadores ativos, inativos ou encerrados.
  */
 export async function findClubMatchIdsPage(
   ctId: string,
-  staffUserIds: string[],
+  _staffUserIds: string[],
   limit: number,
   offset: number,
 ): Promise<{ ids: string[]; total: number } | null> {
@@ -18,32 +18,46 @@ export async function findClubMatchIdsPage(
       WHERE m."deletedAt" IS NULL AND m."ctId" = ${ctId}
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
-      WHERE m."deletedAt" IS NULL AND m."createdByUserId" = ANY(${staffUserIds}::text[])
+      JOIN "memberships" mship ON mship."ctId" = ${ctId} AND mship."userId" = m."createdByUserId"
+      WHERE m."deletedAt" IS NULL
+        AND (
+          mship."status" = 'ACTIVE'
+          OR (
+            mship."status" IN ('SUSPENDED', 'ENDED')
+            AND m."createdAt" >= mship."createdAt"
+            AND m."createdAt" <= COALESCE(mship."endedAt", NOW())
+          )
+        )
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "Match" sm ON sm.id = m."sourceMatchId"
       WHERE m."deletedAt" IS NULL AND sm."ctId" = ${ctId} AND sm."eventScope"::text = 'PRIVATE_CLUB'
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
-      JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" = 'ACTIVE' AND m."player1Id" = pct."playerId"
+      JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player1Id" = pct."playerId"
       WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+        AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
-      JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" = 'ACTIVE' AND m."player2Id" = pct."playerId"
+      JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player2Id" = pct."playerId"
       WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+        AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
-      JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" = 'ACTIVE' AND m."player1PartnerId" = pct."playerId"
+      JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player1PartnerId" = pct."playerId"
       WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+        AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
-      JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" = 'ACTIVE' AND m."player2PartnerId" = pct."playerId"
+      JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player2PartnerId" = pct."playerId"
       WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+        AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "Player" p ON p."userId" = m."createdByUserId"
-      JOIN "player_cts" pct ON pct."playerId" = p.id AND pct."ctId" = ${ctId} AND pct."status" = 'ACTIVE'
+      JOIN "player_cts" pct ON pct."playerId" = p.id AND pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED')
       WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+        AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
     ),
     page AS (
       SELECT id, "createdAt"

@@ -2,29 +2,30 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useIsMobile } from '@/hooks/use-is-mobile';
+import { TabErrorBanner } from '@/components/ui/tab-error-banner';
 import type { AffiliateAthleteItem } from './affiliates.types';
 import { AffiliatesRow } from './affiliates-row';
 import { AffiliatesMobileCard } from './affiliates-mobile-card';
 import { AffiliatesFilterBar } from './affiliates-filter-bar';
 import { LoadMoreButton } from './load-more-button';
 import {
-  INITIAL_AFFILIATES_FILTERS,
-  extractUniqueClubs,
-  extractUniqueStates,
-  extractUniqueRankingOrgs,
-  filterAffiliateAthletes,
-  type AffiliatesFilterState,
+  INITIAL_AFFILIATES_FILTERS, extractUniqueClubs, extractUniqueStates,
+  extractUniqueRankingOrgs, filterAffiliateAthletes, type AffiliatesFilterState,
 } from './affiliates-filter.logic';
 
 interface AffiliatesTableProps {
   athletes: AffiliateAthleteItem[];
   loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
 }
 
-export function AffiliatesTable({ athletes, loading, hasMore, loadingMore, onLoadMore }: AffiliatesTableProps) {
+export function AffiliatesTable({
+  athletes, loading, error = null, onRetry, hasMore, loadingMore, onLoadMore,
+}: AffiliatesTableProps) {
   const isMobile = useIsMobile();
   const [filters, setFilters] = useState<AffiliatesFilterState>(INITIAL_AFFILIATES_FILTERS);
 
@@ -51,17 +52,14 @@ export function AffiliatesTable({ athletes, loading, hasMore, loadingMore, onLoa
   return (
     <div className="space-y-4">
       <AffiliatesFilterBar
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        onReset={handleReset}
-        clubs={clubs}
-        states={states}
-        rankingOrgs={rankingOrgs}
-        filteredCount={filtered.length}
-        totalCount={athletes.length}
+        filters={filters} onFilterChange={handleFilterChange} onReset={handleReset}
+        clubs={clubs} states={states} rankingOrgs={rankingOrgs}
+        filteredCount={filtered.length} totalCount={athletes.length}
       />
 
-      {loading ? (
+      {error && athletes.length === 0 ? (
+        <TabErrorBanner message={error} onRetry={onRetry} />
+      ) : loading ? (
         <p className="py-8 text-center text-sm text-telemetry-text-muted">Carregando atletas...</p>
       ) : filtered.length === 0 ? (
         <p className="py-8 text-center text-sm text-telemetry-text-muted">Nenhum atleta encontrado.</p>

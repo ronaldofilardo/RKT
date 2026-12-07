@@ -19,6 +19,7 @@ const mockPrisma = {
     create: jest.fn(),
     findFirst: jest.fn(),
     update: jest.fn(),
+    upsert: jest.fn(),
   },
   auditLog: {
     create: jest.fn(),
@@ -157,6 +158,7 @@ describe('createAthleteByGestor', () => {
     mockPrisma.playerCT.create.mockResolvedValue({});
     mockPrisma.playerCT.findFirst.mockResolvedValue(null);
     mockPrisma.playerCT.update.mockResolvedValue({});
+    mockPrisma.playerCT.upsert.mockResolvedValue({});
     mockPrisma.player.findFirst.mockResolvedValue(null);
     mockPrisma.auditLog.create.mockResolvedValue({});
     mockPrisma.passwordResetRequest.create.mockResolvedValue({});
@@ -196,12 +198,10 @@ describe('createAthleteByGestor', () => {
         }),
       }),
     );
-    expect(mockPrisma.playerCT.create).toHaveBeenCalledWith(
+    expect(mockPrisma.playerCT.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
-          ctId: 'ct-1',
-          status: 'ACTIVE',
-        }),
+        create: expect.objectContaining({ ctId: 'ct-1', status: 'ACTIVE' }),
+        update: { status: 'ACTIVE', endedAt: null },
       }),
     );
     expect(mockPrisma.coachAthleteLink.createMany).toHaveBeenCalledWith(
@@ -270,8 +270,10 @@ describe('createAthleteByGestor', () => {
         }),
       }),
     );
-    expect(mockPrisma.playerCT.create).toHaveBeenCalledWith({
-      data: { playerId: 'u-existing-player', ctId: 'ct-1', status: 'ACTIVE' },
+    expect(mockPrisma.playerCT.upsert).toHaveBeenCalledWith({
+      where: { playerId_ctId: { playerId: 'u-existing-player', ctId: 'ct-1' } },
+      create: { playerId: 'u-existing-player', ctId: 'ct-1', status: 'ACTIVE' },
+      update: { status: 'ACTIVE', endedAt: null },
     });
     expect(mockPrisma.coachAthleteLink.createMany).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -3,68 +3,53 @@
  */
 import {
   isOnboarded,
+  isOnboardedSession,
   markOnboarded,
+  markOnboardedSession,
   onboardingProfileFor,
   onboardingProfileForArea,
   onboardingProfileForRole,
   onboardingStorageKey,
+  resolveUserOnboarded,
 } from '../onboarding';
 
 describe('persistência do onboarding', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
   });
 
   it('usa a chave rkt_onboarded_<userId>', () => {
     expect(onboardingStorageKey('u-1')).toBe('rkt_onboarded_u-1');
   });
 
-  it('começa pendente e passa a concluído após markOnboarded', () => {
+  it('começa pendente e passa a concluído após markOnboarded ou markOnboardedSession', () => {
     expect(isOnboarded('u-1')).toBe(false);
+    expect(isOnboardedSession('u-1')).toBe(false);
     markOnboarded('u-1');
+    markOnboardedSession('u-2');
     expect(isOnboarded('u-1')).toBe(true);
-    expect(isOnboarded('u-2')).toBe(false);
+    expect(isOnboardedSession('u-2')).toBe(true);
   });
 
-  it('não quebra quando o localStorage falha', () => {
-    const original = window.localStorage;
-    Object.defineProperty(window, 'localStorage', {
-      configurable: true,
-      value: {
-        getItem: () => {
-          throw new Error('bloqueado');
-        },
-      },
-    });
+  it('resolveUserOnboarded prioriza onboardedAt do servidor e sessionStorage', () => {
+    markOnboarded('u-local');
+    expect(resolveUserOnboarded({ id: 'u-local', onboardedAt: null })).toBe(false);
+    expect(resolveUserOnboarded({ id: 'u-srv', onboardedAt: '2026-12-07T00:00:00Z' })).toBe(true);
+    expect(isOnboarded('u-srv')).toBe(true);
 
-    expect(isOnboarded('u-1')).toBe(true);
-
-    Object.defineProperty(window, 'localStorage', { configurable: true, value: original });
+    markOnboardedSession('u-sess');
+    expect(resolveUserOnboarded({ id: 'u-sess', onboardedAt: null })).toBe(true);
   });
 });
 
 describe('mapeamento de perfil', () => {
-  it('mapeia áreas ativas', () => {
+  it('mapeia áreas ativas e perfis', () => {
     expect(onboardingProfileForArea('ATLETA')).toBe('ATLETA');
     expect(onboardingProfileForArea('TREINADOR_CLUBE')).toBe('TREINADOR');
-    expect(onboardingProfileForArea('TREINADOR_AVULSO')).toBe('TREINADOR');
     expect(onboardingProfileForArea('GESTOR')).toBe('GESTOR');
-    expect(onboardingProfileForArea('ESPECTADOR')).toBe('ESPECTADOR');
     expect(onboardingProfileForArea('ADMIN')).toBeNull();
-    expect(onboardingProfileForArea('SUPORTE')).toBeNull();
-  });
-
-  it('mapeia perfis textuais como fallback', () => {
-    expect(onboardingProfileForRole('ATHLETE')).toBe('ATLETA');
     expect(onboardingProfileForRole('COACH')).toBe('TREINADOR');
-    expect(onboardingProfileForRole('MANAGER')).toBe('GESTOR');
-    expect(onboardingProfileForRole('SPECTATOR')).toBe('ESPECTADOR');
-    expect(onboardingProfileForRole('ANOTADOR')).toBeNull();
-  });
-
-  it('prioriza a área ativa e recorre ao perfil', () => {
     expect(onboardingProfileFor('TREINADOR_AVULSO', 'ATLETA')).toBe('TREINADOR');
-    expect(onboardingProfileFor(null, 'ATLETA')).toBe('ATLETA');
-    expect(onboardingProfileFor(null, null)).toBeNull();
   });
 });

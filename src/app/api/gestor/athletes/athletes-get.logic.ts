@@ -1,45 +1,36 @@
 import { prisma } from '@/lib/prisma';
 
-export async function getGestorAthletesList(ctId: string, limit = 50, offset = 0) {
+export type AthleteListFilter = 'ACTIVE' | 'INACTIVE' | 'ALL';
+
+function resolveAthleteStatusWhere(filter: AthleteListFilter) {
+  if (filter === 'INACTIVE') return 'INACTIVE';
+  if (filter === 'ALL') return { in: ['ACTIVE', 'INACTIVE'] };
+  return 'ACTIVE';
+}
+
+export async function getGestorAthletesList(
+  ctId: string, limit = 50, offset = 0, filter: AthleteListFilter = 'ACTIVE',
+) {
   const safeLimit = Math.min(Math.max(limit, 1), 100);
   const safeOffset = Math.max(offset, 0);
+  const statusWhere = resolveAthleteStatusWhere(filter);
   const playerCts = await prisma.playerCT.findMany({
-    where: { ctId, status: 'ACTIVE' },
+    where: { ctId, status: statusWhere },
     include: {
       player: {
         select: {
-          id: true,
-          name: true,
-          nickname: true,
-          email: true,
-          birthDate: true,
-          age: true,
-          cpf: true,
-          cpfLast2: true,
-          gender: true,
-          dominance: true,
-          backhand: true,
-          rankings: true,
-          guardianGate: true,
-          createdAt: true,
+          id: true, name: true, nickname: true, email: true, birthDate: true, age: true,
+          cpf: true, cpfLast2: true, gender: true, dominance: true, backhand: true,
+          rankings: true, guardianGate: true, createdAt: true,
           guardianLinks: {
             where: { status: 'ACTIVE', revokedAt: null },
-            select: {
-              id: true,
-              relation: true,
-              confirmedAt: true,
-              guardian: { select: { name: true, cpf: true, email: true } },
-            },
+            select: { id: true, relation: true, confirmedAt: true, guardian: { select: { name: true, cpf: true, email: true } } },
             take: 1,
           },
           guardianInvites: {
             select: {
-              id: true,
-              usedAt: true,
-              preGuardianName: true,
-              preGuardianCpf: true,
-              preGuardianPhone: true,
-              preGuardianContact: true,
+              id: true, usedAt: true, preGuardianName: true, preGuardianCpf: true,
+              preGuardianPhone: true, preGuardianContact: true,
               guardianUser: { select: { name: true, cpf: true, email: true } },
             },
             orderBy: { createdAt: 'desc' },
@@ -72,16 +63,10 @@ export async function getGestorAthletesList(ctId: string, limit = 50, offset = 0
 
     return {
       ...pct,
+      clubStatus: pct.status,
       player: {
-        ...p,
-        isConsented,
-        guardianName,
-        guardianCpf,
-        guardianPhone,
-        guardianRelationship,
-        guardianLinks: undefined,
-        guardianInvites: undefined,
-        consentRecords: undefined,
+        ...p, isConsented, guardianName, guardianCpf, guardianPhone, guardianRelationship,
+        guardianLinks: undefined, guardianInvites: undefined, consentRecords: undefined,
       },
     };
   });

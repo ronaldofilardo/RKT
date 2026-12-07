@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useToast } from '@/components/Toast';
 import { buildResetLink, formatLinkExpiry } from './link-copy-modal.logic';
 import { CheckIcon, CopyIcon } from './link-copy-icons';
 
@@ -16,6 +17,7 @@ interface AthletesMinorLinksActiveProps {
 export function AthletesMinorLinksActive({
   minorName, token, guardianNoticeToken, guardianName, expiresAt, onClose,
 }: AthletesMinorLinksActiveProps) {
+  const { toast } = useToast();
   const [copiedMinor, setCopiedMinor] = useState(false);
   const [copiedGuardian, setCopiedGuardian] = useState(false);
 
@@ -28,7 +30,9 @@ export function AthletesMinorLinksActive({
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    } catch {
+      toast({ type: 'warning', message: 'Não foi possível copiar automaticamente. Selecione o link e copie manualmente.' });
+    }
   };
 
   return (
@@ -41,7 +45,7 @@ export function AthletesMinorLinksActive({
           <p className="text-[11px] text-telemetry-text-muted">Envie para o atleta criar sua senha de acesso:</p>
           <div className="flex gap-2">
             <input readOnly value={minorLink} className="flex-1 bg-telemetry-elevated/60 border border-telemetry-border/20 rounded p-1.5 text-xs font-mono select-all" />
-            <button onClick={() => copyText(minorLink, setCopiedMinor)} className="bg-telemetry-blue text-white px-3 py-1 rounded text-xs flex items-center gap-1 font-medium">
+            <button type="button" onClick={() => copyText(minorLink, setCopiedMinor)} className="bg-telemetry-blue text-white px-3 py-1 rounded text-xs flex items-center gap-1 font-medium">
               {copiedMinor ? <CheckIcon /> : <CopyIcon />} {copiedMinor ? 'Copiado' : 'Copiar'}
             </button>
           </div>
@@ -54,7 +58,7 @@ export function AthletesMinorLinksActive({
           <p className="text-[11px] text-telemetry-text-muted">Comunicação de ciência sobre a ativação da conta:</p>
           <div className="flex gap-2">
             <input readOnly value={guardianLink} className="flex-1 bg-telemetry-elevated/60 border border-telemetry-border/20 rounded p-1.5 text-xs font-mono select-all" />
-            <button onClick={() => copyText(guardianLink, setCopiedGuardian)} className="bg-telemetry-elevated hover:bg-telemetry-elevated/80 text-telemetry-text-primary border border-telemetry-border/30 px-3 py-1 rounded text-xs flex items-center gap-1 font-medium">
+            <button type="button" onClick={() => copyText(guardianLink, setCopiedGuardian)} className="bg-telemetry-elevated hover:bg-telemetry-elevated/80 text-telemetry-text-primary border border-telemetry-border/30 px-3 py-1 rounded text-xs flex items-center gap-1 font-medium">
               {copiedGuardian ? <CheckIcon /> : <CopyIcon />} {copiedGuardian ? 'Copiado' : 'Copiar'}
             </button>
           </div>
@@ -66,7 +70,7 @@ export function AthletesMinorLinksActive({
       </div>
 
       <div className="flex justify-end pt-1">
-        <button onClick={onClose} className="bg-telemetry-elevated text-telemetry-text-primary font-medium py-1.5 px-4 rounded-lg text-xs hover:bg-telemetry-elevated/80">
+        <button type="button" onClick={onClose} className="bg-telemetry-elevated text-telemetry-text-primary font-medium py-1.5 px-4 rounded-lg text-xs hover:bg-telemetry-elevated/80">
           Fechar
         </button>
       </div>

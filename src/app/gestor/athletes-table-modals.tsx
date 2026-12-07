@@ -60,8 +60,10 @@ export function AthletesTableModals({
           onCancel={() => onDeleteChange(null)}
           onConfirm={onConfirmDelete}
           title="Remover do Elenco"
+          confirmLabel="Remover"
+          loadingLabel="Removendo..."
           description={(
-            <>Tem certeza que deseja remover <span className="font-semibold text-telemetry-text-primary">{athleteToDelete.player.name}</span> do elenco do clube? O cadastro e a conta serão preservados.</>
+            <>Tem certeza que deseja remover <span className="font-semibold text-telemetry-text-primary">{athleteToDelete.player.name}</span> do elenco do clube? O cadastro, a conta, as partidas históricas e as autorizações ECA permanecem preservados.</>
           )}
         />
       )}
