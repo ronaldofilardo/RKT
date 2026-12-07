@@ -22,9 +22,16 @@
   --telemetry-error: 239 68 68;         /* #EF4444 */
   --telemetry-alert: 245 158 11;        /* #F59E0B */
   --telemetry-alert-light: 251 191 36;  /* #FBBF24 */
+  --telemetry-purple: 192 132 252;      /* #C084FC - Purple badge on dark */
   --telemetry-court-clay: 196 98 58;    /* #C4623A - Saibro */
   --telemetry-court-grass: 45 138 62;   /* #2D8A3E - Grama */
   --telemetry-court-hard: 30 77 123;    /* #1E4D7B - Dura */
+
+  /* Score-specific tokens (WCAG AAA on dark) */
+  --telemetry-score-main: 248 250 252;      /* #F8FAFC */
+  --telemetry-score-secondary: 203 213 225; /* #CBD5E1 */
+  --telemetry-score-accent: 204 255 0;      /* #CCFF00 */
+  --telemetry-score-winner-bg: 25 55 95;    /* #19375F - Dark navy for winner cell BG */
 
   /* Legacy & utility vars */
   --foreground-rgb: 248, 250, 252;
@@ -63,16 +70,22 @@
   --telemetry-text-primary: 248 250 252;
   --telemetry-text-muted: 148 163 184;
   --telemetry-volt: 204 255 0;
-  --telemetry-blue: 25 55 95;             /* #19375F - Dark navy for winner cell BG (AAA with white text) */
-  --telemetry-blue-light: 147 197 253;    /* #93C5FD - Light blue for other uses */
+  --telemetry-blue: 37 99 235;
+  --telemetry-blue-light: 147 197 253;
   --telemetry-orange: 234 88 12;
   --telemetry-orange-light: 226 88 34;
   --telemetry-error: 239 68 68;
   --telemetry-alert: 245 158 11;
   --telemetry-alert-light: 251 191 36;
+  --telemetry-purple: 192 132 252;
   --telemetry-court-clay: 196 98 58;    /* #C4623A - Saibro */
   --telemetry-court-grass: 45 138 62;   /* #2D8A3E - Grama */
   --telemetry-court-hard: 30 77 123;    /* #1E4D7B - Dura */
+
+  --telemetry-score-main: 248 250 252;
+  --telemetry-score-secondary: 203 213 225;
+  --telemetry-score-accent: 204 255 0;
+  --telemetry-score-winner-bg: 25 55 95;
 
   --foreground-rgb: 248, 250, 252;
   --background-start-rgb: 10, 15, 29;

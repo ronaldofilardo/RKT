@@ -23,13 +23,15 @@ Tokens CSS modulares em `src/app/css/tokens/` (`dark-theme.css`, `light-theme-me
 | `--telemetry-text-primary` | `248 250 252` | **#F8FAFC** | Texto primário |
 | `--telemetry-text-muted` | `148 163 184` | **#94A3B8** | Texto secundário/metadata |
 | `--telemetry-volt` | `204 255 0` | **#CCFF00** | Neon volt broadcast (destaque) |
-| `--telemetry-blue` | `37 99 235` (`:root`) / `25 55 95` (`.dark, [data-theme="dark"]`) | **#2563EB** / **#19375F** | Azul primário (`:root`) / navy AAA para célula vencedora (`.dark`) |
+| `--telemetry-blue` | `37 99 235` | **#2563EB** | Azul primário |
 | `--telemetry-blue-light` | `147 197 253` | **#93C5FD** | Azul claro para texto em alto contraste |
 | `--telemetry-orange` | `234 88 12` | **#EA580C** | Laranja saibro |
 | `--telemetry-orange-light` | `226 88 34` | **#E25822** | Laranja claro |
 | `--telemetry-error` | `239 68 68` | **#EF4444** | Erro |
 | `--telemetry-alert` | `245 158 11` | **#F59E0B** | Alerta |
 | `--telemetry-alert-light` | `251 191 36` | **#FBBF24** | Alerta claro |
+| `--telemetry-purple` | `192 132 252` | **#C084FC** | Roxo para badges de isenção / responsável |
+| `--telemetry-score-winner-bg` | `25 55 95` | **#19375F** | Navy AAA para célula vencedora do placar |
 | `--telemetry-court-clay` | `196 98 58` | **#C4623A** | Piso saibro (Pilar 3: Micro-Toques de Piso) |
 | `--telemetry-court-grass` | `45 138 62` | **#2D8A3E** | Piso grama |
 | `--telemetry-court-hard` | `30 77 123` | **#1E4D7B** | Piso quadra dura |
@@ -46,22 +48,23 @@ Paleta recalibrada em OKLCH (warm court ground):
 | `--telemetry-card` | `255 255 255` | **#FFFFFF** | Card branco |
 | `--telemetry-elevated` | `235 231 223` | **#EBE7DF** | Superfície elevada (células de placar / inputs) |
 | `--telemetry-active` | `226 221 212` | **#E2DDD4** | Estado ativo / hover |
-| `--telemetry-border` | `226 221 212` | **#E2DDD4** | Borda de card |
+| `--telemetry-border` | `203 198 188` | **#CBC6BC** | Borda de card (com overrides escuros translúcidos em `borders.css`) |
 | `--telemetry-text-primary` | `15 23 42` | **#0F172A** | Texto primário alto contraste |
 | `--telemetry-text-muted` | `51 65 85` | **#334155** | Texto secundário (WCAG AAA sobre elevado) |
 | `--telemetry-volt` | `15 80 3` | **#0F5003** | Verde escuro tênis (WCAG AAA sobre claro) |
-| `--telemetry-blue` | `147 197 253` | **#93C5FD** | Azul claro |
-| `--telemetry-blue-light` | `191 219 254` | **#BFDBFE** | Azul suave |
-| `--telemetry-orange` | `234 88 12` | **#EA580C** | Laranja saibro |
-| `--telemetry-orange-light` | `226 88 34` | **#E25822** | Laranja claro |
-| `--telemetry-error` | `220 38 38` | **#DC2626** | Erro |
-| `--telemetry-alert` | `217 119 6` | **#D97706** | Âmbar de alerta |
-| `--telemetry-alert-light` | `245 158 11` | **#F59E0B** | Alerta claro |
+| `--telemetry-blue` | `29 78 216` | **#1D4ED8** | Azul primário (AA+ com texto branco e sobre claro) |
+| `--telemetry-blue-light` | `30 64 175` | **#1E40AF** | Azul alto contraste para textos/bordas/hover (AAA sobre claro) |
+| `--telemetry-orange` | `154 52 18` | **#9A3412** | Laranja saibro escuro (AAA sobre claro) |
+| `--telemetry-orange-light` | `124 45 18` | **#7C2D12** | Laranja profundo (AAA sobre claro) |
+| `--telemetry-error` | `185 28 28` | **#B91C1C** | Erro alto contraste (AA+ sobre claro e `/20`) |
+| `--telemetry-alert` | `146 64 14` | **#92400E** | Âmbar de alerta escuro (AAA sobre claro) |
+| `--telemetry-alert-light` | `120 53 15` | **#78350F** | Âmbar profundo (AAA sobre claro) |
+| `--telemetry-purple` | `126 34 206` | **#7E22CE** | Roxo para badges de isenção / responsável (AA+ sobre claro) |
 | `--telemetry-court-clay` | `196 98 58` | **#C4623A** | Piso saibro |
 | `--telemetry-court-grass` | `45 138 62` | **#2D8A3E** | Piso grama |
 | `--telemetry-court-hard` | `30 77 123` | **#1E4D7B** | Piso quadra dura |
 
-Tokens exclusivos do tema Light (`light-theme-class.css` e `light-theme-media.css`) para placar WCAG AAA (`7:1`): `--telemetry-score-main: 15 23 42` (`#0F172A`), `--telemetry-score-secondary: 51 65 85` (`#334155`), `--telemetry-score-accent: 15 80 3` (`#0F5003`). Badge/pill de piso no Light (`--court-badge-bg-opacity: 0.12`): `--court-pill-clay-text: #701100`, `--court-pill-grass-text: #004C00`, `--court-pill-hard-text: #0A3C68`.
+Tokens exclusivos/dedicados do tema Light (`light-theme-class.css` e `light-theme-media.css`) para placar WCAG AAA (`7:1`): `--telemetry-score-main: 15 23 42` (`#0F172A`), `--telemetry-score-secondary: 51 65 85` (`#334155`), `--telemetry-score-accent: 15 80 3` (`#0F5003`), `--telemetry-score-winner-bg: 147 197 253` (`#93C5FD`). Badge/pill de piso no Light (`--court-badge-bg-opacity: 0.12`): `--court-pill-clay-text: #701100`, `--court-pill-grass-text: #004C00`, `--court-pill-hard-text: #0A3C68`.
 
 Ativação de tema: `darkMode: ['class', '[data-theme="dark"]']` (`tailwind.config.ts`) — alternância binária Light/Dark via `ThemeToggle` + `ThemeContext`.
 

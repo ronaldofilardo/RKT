@@ -3,43 +3,23 @@
 import React from 'react';
 import type { FinancialUserItem } from './financeiro-types';
 import { FinanceiroReajusteBadge } from './financeiro-reajuste-badge';
+import {
+  formatFinancialFee,
+  formatFinancialQuota,
+  getFinancialProfileBadgeClass,
+  getFinancialStatusBadge,
+} from './financeiro-user-formatters';
 
 interface FinanceiroUserRowProps {
   user: FinancialUserItem;
   onReajusteNotified?: (subscriptionId: string, notifiedAt: string) => void;
 }
 
-function getStatusBadge(status: string) {
-  switch (status) {
-    case 'ACTIVE':
-      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-volt/20 text-telemetry-volt border border-telemetry-volt/30">ATIVO</span>;
-    case 'FREE_TRIAL':
-      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue/30">DEGUSTAÇÃO</span>;
-    case 'LAST_FREE':
-      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-alert/20 text-telemetry-alert-light border border-telemetry-alert/30">ÚLTIMA LIVRE</span>;
-    case 'EXPIRED':
-      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-error/20 text-telemetry-error border border-telemetry-error/30">ACESSO RESTRITO</span>;
-    case 'PAST_DUE':
-      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-orange/20 text-telemetry-orange-light border border-telemetry-orange/30">EM ATRASO</span>;
-    case 'EXEMPT':
-      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">ISENTO / Academia</span>;
-    default:
-      return <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-elevated text-telemetry-text-muted border border-telemetry-border/20">{status}</span>;
-  }
-}
-
 export function FinanceiroUserRow({ user, onReajusteNotified }: FinanceiroUserRowProps) {
-  const quotaText = user.matchesLimit != null
-    ? `${user.matchesUsed}/${user.matchesLimit} partidas`
-    : user.daysRemaining != null
-    ? `${user.daysRemaining} dias restantes`
-    : 'Ilimitado';
-
-  const feeText = user.monthlyFee > 0
-    ? `R$ ${user.monthlyFee.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/mês`
-    : 'Gratuito';
-
+  const quotaText = formatFinancialQuota(user);
+  const feeText = formatFinancialFee(user);
   const dueDateText = user.dueDate ? new Date(user.dueDate).toLocaleDateString('pt-BR') : '—';
+  const profileLabels = user.profiles?.length ? user.profiles : [user.role];
 
   return (
     <tr className="border-b border-telemetry-border/10 hover:bg-telemetry-elevated/40 transition-colors">
@@ -51,13 +31,20 @@ export function FinanceiroUserRow({ user, onReajusteNotified }: FinanceiroUserRo
         </div>
       </td>
       <td className="p-3">
-        <span className="px-2 py-0.5 text-[10px] font-medium bg-telemetry-elevated text-telemetry-text-muted rounded">
-          {user.role}
-        </span>
+        <div className="flex flex-wrap gap-1">
+          {profileLabels.map((profile) => (
+            <span
+              key={profile}
+              className={`px-2 py-0.5 text-[10px] font-medium rounded border whitespace-nowrap ${getFinancialProfileBadgeClass(profile)}`}
+            >
+              {profile}
+            </span>
+          ))}
+        </div>
       </td>
       <td className="p-3">
         <div className="flex flex-col gap-1 items-start">
-          {getStatusBadge(user.status)}
+          {getFinancialStatusBadge(user.status)}
           <span className="text-[11px] text-telemetry-text-muted">{quotaText}</span>
         </div>
       </td>

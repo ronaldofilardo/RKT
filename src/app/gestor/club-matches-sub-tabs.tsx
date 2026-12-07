@@ -25,7 +25,7 @@ export function ClubMatchesSubTabs({
           onClick={() => onSubTabChange('my_club')}
           className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
             subTab === 'my_club'
-              ? 'bg-telemetry-card text-white shadow-sm border border-telemetry-blue-light/40'
+              ? 'bg-telemetry-card text-telemetry-text-primary shadow-sm border border-telemetry-blue-light/40'
               : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
           }`}
         >
@@ -40,7 +40,7 @@ export function ClubMatchesSubTabs({
           onClick={() => onSubTabChange('others')}
           className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
             subTab === 'others'
-              ? 'bg-telemetry-card text-white shadow-sm border border-telemetry-blue-light/40'
+              ? 'bg-telemetry-card text-telemetry-text-primary shadow-sm border border-telemetry-blue-light/40'
               : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
           }`}
         >

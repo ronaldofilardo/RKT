@@ -33,7 +33,7 @@ export function AthletesSubTabNav({
             onClick={() => onSubTabChange(t.key)}
             className={`px-4 py-2 text-sm font-medium border-b-2 whitespace-nowrap transition-colors -mb-px flex items-center gap-1.5 ${
               isActive
-                ? 'border-telemetry-blue-light text-white font-semibold'
+                ? 'border-telemetry-blue-light text-telemetry-text-primary font-semibold'
                 : 'border-transparent text-telemetry-text-muted hover:text-telemetry-text-primary'
             }`}
           >

@@ -2,9 +2,6 @@
    BORDER & TRANSLUCENCY ADAPTATIONS (Light Theme)
    ========================================================================== */
 
-/* ==========================================================================
-   ADAPTAÇÃO DE BORDAS E TRANSLUCIDÊNCIA NO TEMA CLARO
-   ========================================================================== */
 @media (prefers-color-scheme: light) {
   :root:not(.dark):not([data-theme="dark"]) .border-white\/10:not(.dark *):not([data-theme="dark"] *),
   :root:not(.dark):not([data-theme="dark"]) .border-white\/15:not(.dark *):not([data-theme="dark"] *),
@@ -13,6 +10,17 @@
   }
   :root:not(.dark):not([data-theme="dark"]) .border-white\/5:not(.dark *):not([data-theme="dark"] *) {
     border-color: rgba(15, 23, 42, 0.05);
+  }
+  :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border\/10:not(.dark *):not([data-theme="dark"] *) {
+    border-color: rgba(15, 23, 42, 0.08);
+  }
+  :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border\/15:not(.dark *):not([data-theme="dark"] *),
+  :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border\/20:not(.dark *):not([data-theme="dark"] *) {
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border\/30:not(.dark *):not([data-theme="dark"] *),
+  :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border\/40:not(.dark *):not([data-theme="dark"] *) {
+    border-color: rgba(15, 23, 42, 0.20);
   }
   :root:not(.dark):not([data-theme="dark"]) .bg-white\/5:not(.dark *):not([data-theme="dark"] *),
   :root:not(.dark):not([data-theme="dark"]) .bg-white\/10:not(.dark *):not([data-theme="dark"] *) {
@@ -59,6 +67,22 @@
 .light .border-white\/5,
 [data-theme="light"] .border-white\/5 {
   border-color: rgba(15, 23, 42, 0.05);
+}
+.light .border-telemetry-border\/10,
+[data-theme="light"] .border-telemetry-border\/10 {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+.light .border-telemetry-border\/15,
+.light .border-telemetry-border\/20,
+[data-theme="light"] .border-telemetry-border\/15,
+[data-theme="light"] .border-telemetry-border\/20 {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.light .border-telemetry-border\/30,
+.light .border-telemetry-border\/40,
+[data-theme="light"] .border-telemetry-border\/30,
+[data-theme="light"] .border-telemetry-border\/40 {
+  border-color: rgba(15, 23, 42, 0.20);
 }
 .light .bg-white\/5,
 .light .bg-white\/10,

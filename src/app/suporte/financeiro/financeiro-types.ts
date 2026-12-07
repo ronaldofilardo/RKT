@@ -7,6 +7,7 @@ export interface FinancialUserItem {
   email: string;
   cpf: string | null;
   role: string;
+  profiles?: string[];
   createdAt: string;
   clubName: string | null;
   status: string;

@@ -10,17 +10,18 @@
   --telemetry-card: 255 255 255;          /* #FFFFFF - Card surface (L:99%) */
   --telemetry-elevated: 235 231 223;      /* #EBE7DF - Elevated surface (L:91%) for score cells/inputs */
   --telemetry-active: 226 221 212;        /* #E2DDD4 - Active/hover state */
-  --telemetry-border: 226 221 212;        /* #E2DDD4 - Card border demarcation (L:88%) */
+  --telemetry-border: 203 198 188;        /* #CBC6BC - Card border demarcation */
   --telemetry-text-primary: 15 23 42;     /* #0F172A - Primary text (Navy Black) */
   --telemetry-text-muted: 51 65 85;       /* #334155 - Muted text (Slate 700) - WCAG AAA on elevated */
   --telemetry-volt: 15 80 3;              /* #0F5003 - Near-black green for WCAG AAA on light */
-  --telemetry-blue: 147 197 253;          /* #93C5FD - Very light blue for WCAG AAA with white text */
-  --telemetry-blue-light: 191 219 254;    /* #BFDBFE */
-  --telemetry-orange: 234 88 12;          /* #EA580C - Clay orange */
-  --telemetry-orange-light: 226 88 34;    /* #E25822 */
-  --telemetry-error: 220 38 38;           /* #DC2626 - Error red */
-  --telemetry-alert: 217 119 6;           /* #D97706 - Alert amber */
-  --telemetry-alert-light: 245 158 11;    /* #F59E0B */
+  --telemetry-blue: 29 78 216;            /* #1D4ED8 - Primary blue (AA+ with white text & on light) */
+  --telemetry-blue-light: 30 64 175;      /* #1E40AF - High-contrast blue text/hover (AAA on light) */
+  --telemetry-orange: 154 52 18;          /* #9A3412 - Deep clay orange (AAA on light) */
+  --telemetry-orange-light: 124 45 18;    /* #7C2D12 - Deepest clay orange (AAA on light) */
+  --telemetry-error: 185 28 28;           /* #B91C1C - Error red (AA+ on light & 20% badge) */
+  --telemetry-alert: 146 64 14;           /* #92400E - Alert amber (AAA on light) */
+  --telemetry-alert-light: 120 53 15;     /* #78350F - Deep alert amber (AAA on light) */
+  --telemetry-purple: 126 34 206;         /* #7E22CE - Exempt/guardian purple (AA+ on light) */
   --telemetry-court-clay: 196 98 58;      /* #C4623A - Clay */
   --telemetry-court-grass: 45 138 62;     /* #2D8A3E - Grass */
   --telemetry-court-hard: 30 77 123;      /* #1E4D7B - Hard */
@@ -29,13 +30,17 @@
   --telemetry-score-main: 15 23 42;       /* #0F172A - Main score digits (AAA on elevated) */
   --telemetry-score-secondary: 51 65 85;  /* #334155 - Past sets (AAA on elevated) */
   --telemetry-score-accent: 15 80 3;      /* #0F5003 - Current game/live accent (AAA on light) */
+  --telemetry-score-winner-bg: 147 197 253; /* #93C5FD - Winner set cell BG (9.90:1 AAA with #0F172A) */
 
   --foreground-rgb: 15, 23, 42;
   --background-start-rgb: 242, 239, 233;
   --background-end-rgb: 226, 221, 212;
   --court-surface: #e2ddd4;
-  --clr-yellow: #d97706;
-  --clr-yellow-glow: rgba(217, 119, 6, 0.15);
+  --clr-yellow: #92400e;
+  --clr-yellow-glow: rgba(146, 64, 14, 0.15);
+
+  --telemetry-glow-volt: 0 0 8px rgba(101, 163, 13, 0.25);
+  --telemetry-glow-blue: 0 0 10px rgba(29, 78, 216, 0.25);
 
   /* Court badge opacity (Pilar 3: Micro-Toques de Piso) */
   --court-badge-bg-opacity: 0.12;   /* Light: 12% background opacity */

@@ -28,7 +28,7 @@ export function getSetCellStyle(
   const playerWon = player === 'player1' ? set.player1 > set.player2 : set.player2 > set.player1;
 
   if (playerWon) {
-    return 'text-telemetry-score-main font-bold bg-telemetry-blue';
+    return 'text-telemetry-score-main font-bold bg-telemetry-score-winner';
   } else {
     return 'text-telemetry-score-secondary bg-telemetry-elevated';
   }

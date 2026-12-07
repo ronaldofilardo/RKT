@@ -33,7 +33,7 @@ describe('TabNav - Painel do Gestor', () => {
     const activeBtn = screen.getByRole('button', { name: 'Treinadores' });
     const inactiveBtn = screen.getByRole('button', { name: 'Atletas' });
 
-    expect(activeBtn.className).toContain('text-white');
+    expect(activeBtn.className).toContain('text-telemetry-text-primary');
     expect(activeBtn.className).toContain('border-telemetry-blue-light');
     expect(activeBtn.className).not.toContain('text-telemetry-blue ');
     expect(activeBtn.querySelector('span')).toBeNull();

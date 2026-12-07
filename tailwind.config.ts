@@ -140,6 +140,7 @@ const config: Config = {
             DEFAULT: 'rgb(var(--telemetry-alert) / <alpha-value>)',
             light: 'rgb(var(--telemetry-alert-light) / <alpha-value>)',
           },
+          purple: 'rgb(var(--telemetry-purple) / <alpha-value>)',
           text: {
             primary: 'rgb(var(--telemetry-text-primary) / <alpha-value>)',
             muted: 'rgb(var(--telemetry-text-muted) / <alpha-value>)',
@@ -153,6 +154,7 @@ const config: Config = {
             main: 'rgb(var(--telemetry-score-main) / <alpha-value>)',
             secondary: 'rgb(var(--telemetry-score-secondary) / <alpha-value>)',
             accent: 'rgb(var(--telemetry-score-accent) / <alpha-value>)',
+            winner: 'rgb(var(--telemetry-score-winner-bg) / <alpha-value>)',
           },
           court: {
             clay: 'rgb(var(--telemetry-court-clay) / <alpha-value>)',

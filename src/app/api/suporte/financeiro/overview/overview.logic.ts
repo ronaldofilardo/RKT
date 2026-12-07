@@ -2,18 +2,54 @@ import { prisma } from '@/lib/prisma';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
 
 export async function getFinancialOverviewLogic() {
-  const [subs, totalUsers, invoices] = await Promise.all([
+  const [subs, usersInTrial, invoices] = await Promise.all([
     prisma.subscription.findMany({ select: { status: true, planTier: true, cycle: true } }),
-    prisma.user.count(),
+    prisma.user.count({
+      where: {
+        isActive: true,
+        billingExempt: false,
+        role: { not: 'ADMIN' },
+        subscriptions: {
+          none: { status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+        },
+        memberships: {
+          none: {
+            status: 'ACTIVE',
+            ct: {
+              status: { not: 'SUSPENDED' },
+              closureStatus: { not: 'APPROVED' },
+              OR: [
+                { billingExempt: true },
+                { subscriptions: { some: { status: { in: ['ACTIVE', 'PAST_DUE'] } } } },
+              ],
+            },
+          },
+        },
+        NOT: {
+          athleteProfile: {
+            playerCts: {
+              some: {
+                status: 'ACTIVE',
+                ct: {
+                  status: { not: 'SUSPENDED' },
+                  closureStatus: { not: 'APPROVED' },
+                  OR: [
+                    { billingExempt: true },
+                    { subscriptions: { some: { status: 'ACTIVE' } } },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
     prisma.invoice.findMany({ select: { status: true, value: true } }),
   ]);
 
   const activeSubs = subs.filter((s) => s.status === 'ACTIVE');
   const pastDueSubs = subs.filter((s) => s.status === 'PAST_DUE');
-  const canceledSubs = subs.filter((s) => s.status === 'CANCELED');
-  const trialSubs = subs.filter((s) => s.status === 'TRIAL');
-
-  const usersInTrial = Math.max(0, totalUsers - activeSubs.length - pastDueSubs.length);
+  const suspendedSubs = subs.filter((s) => s.status === 'CANCELED' || s.status === 'INACTIVE');
 
   const estimatedMrr = activeSubs.reduce((acc, sub) => {
     const p = BILLING_PLANS.find((item) => item.id === sub.planTier);
@@ -25,10 +61,10 @@ export async function getFinancialOverviewLogic() {
   const totalPaidRevenue = paidInvoices.reduce((acc, i) => acc + Number(i.value), 0);
 
   return {
-    inTrial: usersInTrial + trialSubs.length,
+    inTrial: usersInTrial,
     active: activeSubs.length,
     pastDue: pastDueSubs.length,
-    suspended: canceledSubs.length,
+    suspended: suspendedSubs.length,
     estimatedMrr: Number(estimatedMrr.toFixed(2)),
     totalPaidRevenue: Number(totalPaidRevenue.toFixed(2)),
   };

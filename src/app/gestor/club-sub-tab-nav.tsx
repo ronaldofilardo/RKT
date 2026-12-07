@@ -26,7 +26,7 @@ export function ClubSubTabNav({ subTab, onSubTabChange }: ClubSubTabNavProps) {
             onClick={() => onSubTabChange(t.key)}
             className={`px-4 py-2 text-sm font-medium border-b-2 whitespace-nowrap transition-colors -mb-px ${
               isActive
-                ? 'border-telemetry-blue-light text-white font-semibold'
+                ? 'border-telemetry-blue-light text-telemetry-text-primary font-semibold'
                 : 'border-transparent text-telemetry-text-muted hover:text-telemetry-text-primary'
             }`}
           >

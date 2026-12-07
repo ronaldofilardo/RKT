@@ -23,10 +23,11 @@ const CONSUMERS: string[] = [
   'src/components/dashboard/match-card-set-cells.tsx',
   'src/components/dashboard/match-card-score-grid.tsx',
   'src/components/dashboard/match-card-live-points.tsx',
+  'src/app/suporte/financeiro/financeiro-user-formatters.tsx',
 ];
 
 /** Captura variantes (`dark:text-...`) e modificadores de opacidade (`/70`). */
-const CLASS_PATTERN = /(?:[a-z0-9]+:)*text-telemetry-[a-z0-9-]+(?:\/[0-9]+)?/g;
+const CLASS_PATTERN = /(?:[a-z0-9]+:)*(?:text|bg|border)-telemetry-[a-z0-9-]+(?:\/[0-9]+)?/g;
 
 function repoPath(file: string): string {
   return path.resolve(__dirname, '..', '..', file);
@@ -76,5 +77,7 @@ describe('guard: classes text-telemetry-* usadas nos componentes geram CSS', () 
     expect(css).toMatch(/\.text-telemetry-score-main\s*\{[^}]*--telemetry-score-main/);
     expect(css).toMatch(/\.text-telemetry-score-secondary\s*\{[^}]*--telemetry-score-secondary/);
     expect(css).toMatch(/\.text-telemetry-score-accent\s*\{[^}]*--telemetry-score-accent/);
+    expect(css).toMatch(/\.bg-telemetry-score-winner\s*\{[^}]*--telemetry-score-winner-bg/);
+    expect(css).toMatch(/\.text-telemetry-purple\s*\{[^}]*--telemetry-purple/);
   });
 });
