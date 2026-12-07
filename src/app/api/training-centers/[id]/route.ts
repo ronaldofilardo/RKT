@@ -27,10 +27,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       const body = await request.json();
       const statusParsed = StatusSchema.safeParse(body);
       if (statusParsed.success) {
-        const currentCt = await prisma.trainingCenter.findUnique({ where: { id }, select: { id: true, status: true } });
+        const currentCt = await prisma.trainingCenter.findUnique({ where: { id }, select: { id: true, status: true, closureStatus: true } });
         if (!currentCt) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
 
         const newStatus = statusParsed.data.status;
+        if (newStatus === 'ACTIVE' && currentCt.closureStatus === 'APPROVED') {
+          return NextResponse.json({ error: 'CLUB_CLOSED', message: 'Academia encerrada não pode ser reativada.' }, { status: 409 });
+        }
         const ct = await prisma.trainingCenter.update({ where: { id }, data: { status: newStatus } });
 
         const action = newStatus === 'ACTIVE'

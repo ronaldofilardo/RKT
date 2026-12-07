@@ -5,14 +5,13 @@ import { syncUserRoleMemberships } from './admin-service-role-sync.logic';
 
 export async function updateUser(
   id: string,
-  data: { name?: string; email?: string; cpf?: string; role?: string; club?: string | null; isActive?: boolean }
+  data: { name?: string; cpf?: string; role?: string; club?: string | null; isActive?: boolean }
 ) {
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user) return { error: 'USER_NOT_FOUND' };
 
   const updateData: Prisma.UserUpdateInput = {};
   if (data.name !== undefined) updateData.name = data.name;
-  if (data.email !== undefined) updateData.email = data.email.trim().toLowerCase();
   if (data.cpf !== undefined) updateData.cpf = data.cpf.replace(/\D/g, '');
   if (data.role !== undefined) {
     updateData.role = data.role === 'ADMIN' ? 'ADMIN' : 'ANNOTATOR';

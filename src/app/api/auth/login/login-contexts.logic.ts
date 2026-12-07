@@ -63,7 +63,7 @@ export function buildAvailableContexts(row: ContextSourceRow): SessionContextOpt
     if (contexts.some((c) => c.id === ct.id && c.role === 'ATLETA')) continue;
     contexts.push({ id: ct.id, label: `${ct.name} (Atleta)`, role: 'ATLETA', type: 'CT' });
   }
-  if (athleteCts.length > 0 && !contexts.some((c) => c.id === 'PARTICULAR')) {
+  if ((athleteCts.length > 0 || Boolean(row.athleteProfile)) && !contexts.some((c) => c.id === 'PARTICULAR')) {
     contexts.push({ id: 'PARTICULAR', label: 'Conta Pessoal (Atleta)', role: 'ATLETA', type: 'PARTICULAR' });
   }
 
@@ -140,7 +140,7 @@ export async function resolveClosedContexts(
       where: { id: userId },
       select: {
         memberships: {
-          where: { status: 'ACTIVE' },
+          where: { status: { in: ['ACTIVE', 'ENDED'] }, ct: { closureStatus: 'APPROVED' } },
           select: {
             kind: true,
             ctId: true,
@@ -150,7 +150,7 @@ export async function resolveClosedContexts(
         athleteProfile: {
           select: {
             playerCts: {
-              where: { status: 'ACTIVE' },
+              where: { status: { in: ['ACTIVE', 'ENDED'] }, ct: { closureStatus: 'APPROVED' } },
               select: { ctId: true, ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } } },
             },
           },

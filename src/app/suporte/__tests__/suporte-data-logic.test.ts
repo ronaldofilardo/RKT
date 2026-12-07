@@ -60,6 +60,11 @@ describe('suporte-mutations (ações do Painel do Suporte)', () => {
     await expect(patchUser('u1', {})).rejects.toThrow('Falha ao atualizar usuário');
   });
 
+  it('patchUser propaga message da API quando disponível', async () => {
+    mockFetchResponse(false, { message: 'CPF já cadastrado para outro usuário' });
+    await expect(patchUser('u1', {})).rejects.toThrow('CPF já cadastrado para outro usuário');
+  });
+
   it('patchTrainingCenter envia PATCH JSON para /api/training-centers/{id}', async () => {
     mockFetchResponse(true);
     await patchTrainingCenter('ct1', { status: 'ACTIVE' });

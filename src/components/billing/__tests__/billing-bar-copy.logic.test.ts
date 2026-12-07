@@ -24,6 +24,8 @@ describe('resolveBillingBarCopy', () => {
   it('exibe prefixo de clube encerrado ou treinador cancelado na conta pessoal do atleta', () => {
     const clubClosed = resolveBillingBarCopy({ ...base, linkedEntityNotice: 'CLUB_CLOSED', linkedEntityName: 'Clube X' });
     expect(clubClosed.message).toContain('Clube X encerrou a conta');
+    expect(clubClosed.message).toContain('degustação');
+    expect(clubClosed.message).toContain('plano privado');
     const coachCanceled = resolveBillingBarCopy({ ...base, linkedEntityNotice: 'COACH_CANCELED', linkedEntityName: 'Carlos' });
     expect(coachCanceled.message).toContain('Carlos cancelou o plano');
   });

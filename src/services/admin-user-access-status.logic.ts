@@ -58,7 +58,9 @@ export function deriveAdminUserAccessStatus(
     (user.coachAthleteLinks?.length ?? 0) > 0 ||
     athleteCts.some((pc) => pc.ct?.status === 'ACTIVE');
 
-  const closedClubMem = clubMems.find((m) => m.ct?.closureStatus === 'APPROVED');
+  const closedClubMem = (user.memberships ?? []).find(
+    (m) => (m.status === 'ACTIVE' || m.status === 'ENDED') && (m.kind === 'GESTOR' || m.kind === 'TREINADOR') && m.ct?.closureStatus === 'APPROVED',
+  );
   if (closedClubMem && !hasOtherActiveContext) {
     return { accessStatus: 'CLUB_CLOSED_BLOCKED', accessStatusDetail: `Clube ${closedClubMem.ct!.name} encerrado` };
   }
@@ -68,7 +70,9 @@ export function deriveAdminUserAccessStatus(
     return { accessStatus: 'CLUB_SUSPENDED_BLOCKED', accessStatusDetail: `Clube ${suspendedClubMem.ct!.name} bloqueado` };
   }
 
-  const closedAthleteCt = athleteCts.find((pc) => pc.ct?.closureStatus === 'APPROVED');
+  const closedAthleteCt = (user.athleteProfile?.playerCts ?? []).find(
+    (pc) => (pc.status === 'ACTIVE' || pc.status === 'ENDED') && pc.ct?.closureStatus === 'APPROVED',
+  );
   if (closedAthleteCt || closedClubMem) {
     const clubName = closedAthleteCt?.ct?.name ?? closedClubMem?.ct?.name ?? 'vinculado';
     return { accessStatus: 'CLUB_CLOSED_PERSONAL_KEPT', accessStatusDetail: `Clube ${clubName} encerrado · bloqueado no clube (conta pessoal)` };

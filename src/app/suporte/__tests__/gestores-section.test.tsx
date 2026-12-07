@@ -99,6 +99,26 @@ describe('GestoresSection (aba Gestores)', () => {
     expect(global.fetch).not.toHaveBeenCalledWith('/api/users/u1/revoke-sessions', { method: 'POST' });
   });
 
+  it('exibe badge Encerrado e desabilita ações para gestor de clube encerrado', () => {
+    const closedClub: TrainingCenter = { ...club, id: 'ct-closed', name: 'CT Encerrado', status: 'SUSPENDED', closureStatus: 'APPROVED' };
+    render(
+      <ToastProvider>
+        <GestoresSection
+          memberships={[makeMembership({ ctId: 'ct-closed', status: 'ENDED' })]}
+          users={[makeUser({ isActive: false })]}
+          clubs={[closedClub]}
+          onEdit={jest.fn()}
+          onRefresh={jest.fn()}
+        />
+      </ToastProvider>
+    );
+
+    expect(screen.getByText('Encerrado')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Link Senha' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Encerrar Sessões' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeDisabled();
+  });
+
   it('exibe estado vazio quando não há gestores', () => {
     renderSection([], []);
     expect(screen.getByText('Nenhum gestor cadastrado na plataforma.')).toBeInTheDocument();

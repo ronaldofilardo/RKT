@@ -6,6 +6,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { bumpSessionVersion } from '@/services/accessService';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
 import { calculateAnnualRescissionFee, isIpcaDisagreementExempt } from '@/domain/rescission-rules';
+import { executeCloseClubCascade } from './close-club-cascade.logic';
 
 const DecisionSchema = z.object({ decision: z.enum(['CONFIRM', 'REJECT']) });
 
@@ -23,10 +24,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return NextResponse.json({ error: 'NOT_PENDING', message: 'Não há pedido de encerramento pendente.' }, { status: 409 });
       }
 
+      const now = new Date();
       if (body.decision === 'REJECT') {
         await prisma.trainingCenter.update({
           where: { id },
-          data: { closureStatus: 'REJECTED', closureDecidedAt: new Date(), closureDecidedByUserId: user.id },
+          data: { closureStatus: 'REJECTED', closureDecidedAt: now, closureDecidedByUserId: user.id },
         });
         await prisma.auditLog.create({
           data: { actorUserId: user.id, ctId: id, action: 'CLUB_CLOSURE_REJECTED', resourceType: 'TrainingCenter', resourceId: id, meta: {} },
@@ -53,30 +55,27 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         reajusteNotifiedAt: sub?.reajusteNotifiedAt ?? null,
       });
 
-      if (sub) await prisma.subscription.update({ where: { id: sub.id }, data: { status: 'CANCELED', rescissionReason: reason } });
-      await prisma.trainingCenter.update({
-        where: { id },
-        data: { closureStatus: 'APPROVED', closureDecidedAt: new Date(), closureDecidedByUserId: user.id, status: 'SUSPENDED' },
+      const cascade = await prisma.$transaction(async (tx) => {
+        if (sub) await tx.subscription.update({ where: { id: sub.id }, data: { status: 'CANCELED', rescissionReason: reason } });
+        await tx.trainingCenter.update({
+          where: { id },
+          data: { closureStatus: 'APPROVED', closureDecidedAt: now, closureDecidedByUserId: user.id, status: 'SUSPENDED' },
+        });
+        const result = await executeCloseClubCascade(tx, id, now);
+        await tx.auditLog.create({
+          data: {
+            actorUserId: user.id,
+            ctId: id,
+            action: 'CLUB_CLOSURE_CONFIRMED',
+            resourceType: 'TrainingCenter',
+            resourceId: id,
+            meta: { reason, feeAmount: fee.feeAmount, exempt: fee.exempt, deactivatedUsersCount: result.deactivatedUserIds.length },
+          },
+        });
+        return result;
       });
-      const memberships = await prisma.membership.findMany({ where: { ctId: id, status: 'ACTIVE' }, select: { userId: true } });
-      const playerCts = typeof prisma.playerCT?.findMany === 'function'
-        ? await prisma.playerCT.findMany({
-            where: { ctId: id, status: 'ACTIVE', player: { userId: { not: null } } },
-            select: { player: { select: { userId: true } } },
-          })
-        : [];
-      const userIds = Array.from(new Set([
-        ...memberships.map((membership) => membership.userId),
-        ...playerCts.map((pc) => pc.player.userId).filter((uid): uid is string => Boolean(uid)),
-      ]));
-      await Promise.all(userIds.map((uid) => bumpSessionVersion(uid)));
-      await prisma.auditLog.create({
-        data: {
-          actorUserId: user.id, ctId: id, action: 'CLUB_CLOSURE_CONFIRMED',
-          resourceType: 'TrainingCenter', resourceId: id,
-          meta: { reason, feeAmount: fee.feeAmount, exempt: fee.exempt },
-        },
-      });
+
+      await Promise.all(cascade.affectedUserIds.map((uid) => bumpSessionVersion(uid)));
       return NextResponse.json({ ok: true, decision: 'CONFIRM', feeAmount: fee.feeAmount, exempt: fee.exempt });
     } catch (error) {
       return reportApiError(error);

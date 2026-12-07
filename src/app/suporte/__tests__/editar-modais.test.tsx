@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { EditarClubeModal } from '../editar-clube-modal';
 import { EditarGestorModal } from '../editar-gestor-modal';
 import type { TrainingCenter, UserItem } from '../types';
@@ -67,18 +67,25 @@ describe('EditarGestorModal', () => {
   const onOpenChange = jest.fn();
   const onSave = jest.fn();
 
-  it('exibe dados do gestor e estado das permissões', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    onSave.mockResolvedValue(undefined);
+  });
+
+  it('exibe dados do gestor com e-mail somente leitura e permissões', () => {
     render(<EditarGestorModal open onOpenChange={onOpenChange} user={user} onSave={onSave} />);
 
     expect(screen.getByText('Editar Gestor')).toBeInTheDocument();
     expect((screen.getByLabelText('Nome completo') as HTMLInputElement).value).toBe('Eduardo Gestor');
-    expect((screen.getByLabelText('E-mail') as HTMLInputElement).value).toBe('eduardo@x.com');
+    const emailInput = screen.getByLabelText('E-mail') as HTMLInputElement;
+    expect(emailInput.value).toBe('eduardo@x.com');
+    expect(emailInput).toBeDisabled();
     expect((screen.getByLabelText('CPF') as HTMLInputElement).value).toBe('12345678901');
     expect((screen.getByLabelText('Usuário ativo') as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText('Pode operar (anotar partidas)') as HTMLInputElement).checked).toBe(true);
   });
 
-  it('envia os dados editados via onSave e fecha', () => {
+  it('envia os dados editados sem email via onSave e fecha após resolver', async () => {
     const { container } = render(
       <EditarGestorModal open onOpenChange={onOpenChange} user={user} onSave={onSave} />
     );
@@ -87,11 +94,22 @@ describe('EditarGestorModal', () => {
     fireEvent.click(screen.getByLabelText('Usuário ativo'));
     fireEvent.submit(container.querySelector('form')!);
 
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(onSave).toHaveBeenCalledWith({
-      name: 'Eduardo Editado', email: 'eduardo@x.com', cpf: '12345678901',
-      isActive: false, canOperate: true,
+      name: 'Eduardo Editado', cpf: '12345678901', isActive: false, canOperate: true,
     });
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('mantém modal aberto e exibe erro inline quando onSave falha (R-29)', async () => {
+    onSave.mockRejectedValueOnce(new Error('CPF já cadastrado para outro usuário'));
+    const { container } = render(
+      <EditarGestorModal open onOpenChange={onOpenChange} user={user} onSave={onSave} />
+    );
+
+    fireEvent.submit(container.querySelector('form')!);
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('CPF já cadastrado para outro usuário'));
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 
   it('sincroniza o formulário quando o usuário editado muda', () => {

@@ -12,7 +12,7 @@ function resolveNoticePrefix(billing: BillingAccountState): string {
   const name = billing.linkedEntityName ? ` ${billing.linkedEntityName}` : '';
   switch (billing.linkedEntityNotice) {
     case 'CLUB_CLOSED':
-      return `O clube${name} encerrou a conta. Você está na sua conta pessoal. `;
+      return `O clube${name} encerrou a conta. Você está em degustação na sua conta pessoal — assine um plano privado para continuar. `;
     case 'CLUB_SUSPENDED':
       return `O clube${name} está suspenso. Você está na sua conta pessoal. `;
     case 'CLUB_EXPIRED':

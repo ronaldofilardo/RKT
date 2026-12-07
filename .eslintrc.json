@@ -34,6 +34,17 @@
         "src/app/api/auth/refresh/route.ts",
         "src/services/athlete-first-access-link.logic.ts",
         "src/app/api/support/password-resets/**/*.ts",
+        "src/app/api/users/[id]/*.ts",
+        "src/app/api/admin/users/[id]/route.ts",
+        "src/services/admin-service-update-delete.logic.ts",
+        "src/services/athlete-closed-club-notice.logic.ts",
+        "src/app/api/auth/me/me-billing.logic.ts",
+        "src/app/api/suporte/clubs/[id]/closure/*.ts",
+        "src/app/api/suporte/encerramentos/encerramentos.logic.ts",
+        "src/app/api/training-centers/[id]/route.ts",
+        "src/app/suporte/editar-gestor-modal.tsx",
+        "src/app/suporte/gestores-section.tsx",
+        "src/app/suporte/gestor-row.tsx",
         "src/app/suporte/page.tsx",
         "src/app/suporte/suporte-page-content.tsx",
         "src/app/suporte/suporte-tab-nav.tsx",
@@ -61,7 +72,9 @@
         "src/app/api/auth/change-password/__tests__/*.test.ts",
         "src/services/__tests__/athlete-first-access-link.logic.test.ts",
         "src/app/api/support/__tests__/support-password-resets.test.ts",
-        "src/app/api/support/__tests__/password-resets-issue-reject.test.ts"
+        "src/app/api/support/__tests__/password-resets-issue-reject.test.ts",
+        "src/app/api/users/[id]/__tests__/*.test.ts",
+        "src/app/api/suporte/clubs/[id]/closure/__tests__/*.test.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 6 }],

@@ -29,7 +29,7 @@ export async function resolveClubLinkedAthleteBilling(opts: {
 
   const links = await prisma.playerCT.findMany({
     where: {
-      status: 'ACTIVE',
+      OR: [{ status: 'ACTIVE' }, { status: 'ENDED', ct: { closureStatus: 'APPROVED' } }],
       player: { userId: opts.userId },
       ...(opts.activeContextId ? { ctId: opts.activeContextId } : {}),
     },

@@ -143,6 +143,31 @@ describe('Admin User [id] API', () => {
       const res = await PATCH(req, { params: Promise.resolve({ id: 'u1' }) });
       expect(res.status).toBe(500);
     });
+
+    it('deve retornar 403 FORBIDDEN se tentar alterar e-mail mesmo sendo ADMIN', async () => {
+      const { PATCH } = await import('../route');
+      const req = new NextRequest('http://localhost:3000/api/admin/users/u1', {
+        method: 'PATCH',
+        body: JSON.stringify({ email: 'novo@rkt.com' }),
+        headers: { 'Content-Type': 'application/json', ...ADMIN_HEADERS },
+      });
+      const res = await PATCH(req, { params: Promise.resolve({ id: 'u1' }) });
+      expect(res.status).toBe(403);
+      expect(mockUpdateUser).not.toHaveBeenCalled();
+    });
+
+    it('deve retornar 409 CONFLICT quando updateUser retorna DUPLICATE_ENTRY', async () => {
+      mockUpdateUser.mockResolvedValue({ error: 'DUPLICATE_ENTRY' });
+
+      const { PATCH } = await import('../route');
+      const req = new NextRequest('http://localhost:3000/api/admin/users/u1', {
+        method: 'PATCH',
+        body: JSON.stringify({ cpf: '12345678901' }),
+        headers: { 'Content-Type': 'application/json', ...ADMIN_HEADERS },
+      });
+      const res = await PATCH(req, { params: Promise.resolve({ id: 'u1' }) });
+      expect(res.status).toBe(409);
+    });
   });
 
   describe('DELETE /api/admin/users/[id]', () => {

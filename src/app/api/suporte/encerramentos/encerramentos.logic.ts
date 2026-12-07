@@ -20,11 +20,11 @@ export async function listAccountClosuresLogic(now: Date = new Date()): Promise<
           select: { status: true, rescissionReason: true, pastDueSince: true, updatedAt: true },
         },
         memberships: {
-          where: { status: 'ACTIVE', kind: { in: ['GESTOR', 'TREINADOR'] } },
+          where: { status: { in: ['ACTIVE', 'ENDED'] }, kind: { in: ['GESTOR', 'TREINADOR'] } },
           select: { kind: true, user: { select: { id: true, name: true, email: true, cpf: true } } },
         },
         playerCts: {
-          where: { status: 'ACTIVE', player: { userId: { not: null } } },
+          where: { status: { in: ['ACTIVE', 'ENDED'] }, player: { userId: { not: null } } },
           select: { player: { select: { user: { select: { id: true, name: true, email: true, cpf: true } } } } },
         },
       },

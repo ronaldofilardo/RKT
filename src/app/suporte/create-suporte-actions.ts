@@ -4,8 +4,16 @@ import { patchUser, patchTrainingCenter } from './suporte-mutations';
 export function computeSuporteCounts(data: SuporteData) {
   const { clubs, users, memberships } = data;
   const userIdsWithMemberships = new Set(memberships.map((m) => m.userId));
+  const clubById = new Map(clubs.map((c) => [c.id, c]));
+  const userById = new Map(users.map((u) => [u.id, u]));
+  const gestoresCount = memberships.filter((m) =>
+    m.kind === 'GESTOR' &&
+    m.status === 'ACTIVE' &&
+    (!m.ctId || clubById.get(m.ctId)?.closureStatus !== 'APPROVED') &&
+    userById.get(m.userId)?.isActive !== false,
+  ).length;
   return {
-    gestoresCount: memberships.filter((m) => m.kind === 'GESTOR').length,
+    gestoresCount,
     avulsosCount: users.filter((u) => !userIdsWithMemberships.has(u.id)).length,
     externosCount: data.externos?.totalAthletes ?? 0,
     pendingClosureCount: clubs.filter((c) => c.closureStatus === 'PENDING').length,
@@ -32,8 +40,8 @@ export function createSuporteActions({ onRetry, setError, closeEditClub }: Creat
   };
 
   const handleEditUser = async (userId: string, val: any) => {
-    try { await patchUser(userId, val); onRetry(); }
-    catch (err) { setError(err instanceof Error ? err.message : 'Erro ao editar usuário'); }
+    await patchUser(userId, val);
+    onRetry();
   };
 
   const handleEditClub = async (ctId: string, val: any) => {

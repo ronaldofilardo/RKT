@@ -88,7 +88,7 @@ export function GestoresSection({ memberships, users, clubs, onEdit, onRefresh }
         </table>
       </div>
       {editingUser && (
-        <EditarGestorModal open={Boolean(editingUser)} onOpenChange={(op) => !op && setEditingUser(null)} user={editingUser} onSave={async (d) => { await onEdit(editingUser.id, d); setEditingUser(null); onRefresh?.(); }} />
+        <EditarGestorModal open={Boolean(editingUser)} onOpenChange={(op) => !op && setEditingUser(null)} user={editingUser} onSave={async (d) => { await onEdit(editingUser.id, d); }} />
       )}
       <LinkCopyModal open={linkData.open} onOpenChange={(op) => setLinkData((prev) => ({ ...prev, open: op }))} title="Link de Redefinição de Senha" recipientName={linkData.name} token={linkData.token} expiresAt={linkData.expiresAt} />
     </div>

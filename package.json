@@ -23,6 +23,7 @@
     "db:shadow-replay": "tsx scripts/db/preflight.ts --mode=development -- tsx scripts/shadow-replay-validator.ts",
     "db:check:access": "tsx scripts/db/preflight.ts --mode=development -- node scripts/check-access-consistency.mjs",
     "db:link:gestor-players": "tsx scripts/db/preflight.ts --mode=development -- tsx scripts/link-gestor-created-players.ts",
+    "db:backfill:closed-clubs": "tsx scripts/db/preflight.ts --mode=development -- tsx scripts/db/backfill-closed-clubs.ts",
     "db:inject:annotators:prod": "tsx scripts/db/preflight.ts --mode=production -- tsx scripts/inject-annotators-prod.ts",
     "db:check:duplicates:prod": "tsx scripts/db/preflight.ts --mode=production -- tsx scripts/check-ct-duplicate-athletes.ts",
     "db:execute:merges:prod": "tsx scripts/db/preflight.ts --mode=production -- tsx scripts/execute-ct-merges.ts",

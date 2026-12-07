@@ -6,7 +6,10 @@ export async function patchUser(userId: string, data: any): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error('Falha ao atualizar usuário');
+  if (!res.ok) {
+    const payload = await res.json().catch(() => ({}));
+    throw new Error(payload.message || 'Falha ao atualizar usuário');
+  }
 }
 
 export async function patchTrainingCenter(ctId: string, data: any): Promise<void> {
