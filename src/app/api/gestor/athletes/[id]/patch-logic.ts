@@ -16,7 +16,7 @@ export const PatchSchema = z.object({
     .transform((v, ctx) => {
       const g = normalizeGender(v);
       if (!g) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Gênero deve ser 'Masculino' ou 'Feminino'" });
+        ctx.addIssue({ code: 'custom', message: "Gênero deve ser 'Masculino' ou 'Feminino'" });
         return z.NEVER;
       }
       return g;
@@ -26,11 +26,11 @@ export const PatchSchema = z.object({
     .transform((v, ctx) => {
       const d = normalizeDominance(v);
       if (!d) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Lateralidade deve ser 'Destro' ou 'Canhoto'" });
+        ctx.addIssue({ code: 'custom', message: "Lateralidade deve ser 'Destro' ou 'Canhoto'" });
         return z.NEVER;
       }
       return d;
     }),
   backhand: z.string().nullish(),
-  rankings: z.record(z.any()).nullish(),
+  rankings: z.record(z.string(), z.unknown()).nullish(),
 });

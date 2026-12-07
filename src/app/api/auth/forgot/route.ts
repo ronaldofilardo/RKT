@@ -35,9 +35,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const parsed = ForgotSchema.safeParse(body);
     if (!parsed.success) {
-      const firstErr = parsed.error.errors[0]?.message || 'Dados inválidos';
+      const firstErr = parsed.error.issues[0]?.message || 'Dados inválidos';
       const fields: Record<string, string> = {};
-      for (const err of parsed.error.errors) {
+      for (const err of parsed.error.issues) {
         const p = err.path.join('.');
         if (p && !fields[p]) fields[p] = err.message;
       }

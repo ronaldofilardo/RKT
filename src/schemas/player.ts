@@ -26,7 +26,7 @@ export type RankingEntry = z.infer<typeof RankingEntrySchema>;
 export const RankingTypeSchema = z.enum(['ESTADUAL', 'CBT', 'COSAT', 'ITF', 'ITF_Juniors', 'ATP', 'WTA']);
 export type RankingType = z.infer<typeof RankingTypeSchema>;
 
-export const RankingsSchema = z.record(RankingTypeSchema, RankingEntrySchema);
+export const RankingsSchema = z.partialRecord(RankingTypeSchema, RankingEntrySchema);
 export type Rankings = z.infer<typeof RankingsSchema>;
 
 export const PlayerSchema = z.object({
@@ -46,7 +46,7 @@ export const CreatePlayerInputSchema = z.object({
   birthYear: z.number().min(1900).max(2100).optional(),
   dominance: z.enum(['LEFT', 'RIGHT']).optional(),
   backhand: z.enum(['ONE_HANDED', 'TWO_HANDED']).optional(),
-  rankings: z.record(
+  rankings: z.partialRecord(
     z.enum(['ESTADUAL', 'CBT', 'COSAT', 'ITF', 'ITF_Juniors', 'ATP', 'WTA']),
     z.object({
       position: z.number().min(1), category: z.string().optional(), class: z.string().optional(),
@@ -79,7 +79,7 @@ export const UpdatePlayerInputSchema = z.object({
     .refine((v) => v === '' || v.replace(/\D/g, '').length === 11, 'CPF inválido')
     .optional(),
   gender: z.enum(['MALE', 'FEMALE']).nullish(),
-  birthDate: z.coerce.date({ errorMap: () => ({ message: 'Data de nascimento inválida' }) }).nullish(),
+  birthDate: z.coerce.date({ error: 'Data de nascimento inválida' }).nullish(),
   dominance: z.enum(['LEFT', 'RIGHT']).nullish(),
   backhand: z.enum(['ONE_HANDED', 'TWO_HANDED']).nullish(),
   rankings: RankingsSchema.nullish(),

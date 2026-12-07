@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import type { ZodType } from 'zod';
+import { z } from 'zod';
 import { getProfiles } from '@/core/access';
 import { withAccessHandler, type AccessContext } from '@/lib/access-handler';
 import { reportApiError } from '@/lib/api.logic';
@@ -18,10 +18,10 @@ export interface LogAuditViewOptions {
 }
 
 /** Guard das rotas `/api/admin/audit/*`: exige `ADMIN` ou `SUPORTE` (rejeita `GESTOR` na Fase 5). */
-export function withAuditReadGuard<T>(
+export function withAuditReadGuard<T extends z.ZodType>(
   request: NextRequest,
-  schema: ZodType<T, any, any>,
-  handler: (ctx: AuditGuardContext, query: T) => Promise<NextResponse>,
+  schema: T,
+  handler: (ctx: AuditGuardContext, query: z.infer<T>) => Promise<NextResponse>,
 ): Promise<Response> {
   return withAccessHandler(request, 'audit:read', null, async ({ user, actor }) => {
     const profiles = getProfiles(actor);

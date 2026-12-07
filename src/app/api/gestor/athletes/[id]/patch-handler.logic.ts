@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
@@ -72,7 +73,7 @@ export async function handleAthletePatch(
         gender: parsed.data.gender,
         dominance: parsed.data.dominance,
         backhand: parsed.data.backhand ?? null,
-        rankings: parsed.data.rankings ?? undefined,
+        rankings: (parsed.data.rankings ?? undefined) as Prisma.InputJsonValue | undefined,
         birthDate: parsed.data.birthDate ? new Date(parsed.data.birthDate) : null,
         ...(birthYear ? { age: new Date().getFullYear() - birthYear } : {}),
         ...cpfData,

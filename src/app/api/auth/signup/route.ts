@@ -21,9 +21,9 @@ const SignupSchema = z.object({
 function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: false; response: NextResponse } {
   const parsed = SignupSchema.safeParse(body);
   if (!parsed.success) {
-    const firstErr = parsed.error.errors[0]?.message || 'Dados cadastrais inválidos';
+    const firstErr = parsed.error.issues[0]?.message || 'Dados cadastrais inválidos';
     const fieldMap: Record<string, string> = {};
-    for (const err of parsed.error.errors) {
+    for (const err of parsed.error.issues) {
       const p = err.path.join('.');
       if (p && !fieldMap[p]) fieldMap[p] = err.message;
     }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ZodType, ZodError } from 'zod';
+import { z, ZodError } from 'zod';
 import { ApiError } from './errors';
 import { logger } from './logger';
 
@@ -23,7 +23,7 @@ export function jsonResponse<T>(
  * da resposta de erro de validação, traduzindo o erro técnico em texto acionável.
  */
 export function formatZodMessage(error: ZodError): string {
-  const first = error.errors[0];
+  const first = error.issues[0];
   if (!first) return 'Dados inválidos.';
   const campo = first.path.length > 0 ? String(first.path[0]) : '';
   return campo ? `${campo}: ${first.message}` : first.message;
@@ -35,10 +35,10 @@ export function formatZodMessage(error: ZodError): string {
  * @example
  * const body = await validatedRequest(request, CreateMatchSchema);
  */
-export async function validatedRequest<T>(
+export async function validatedRequest<T extends z.ZodType>(
   request: NextRequest,
-  schema: ZodType<T, any, any>
-): Promise<T> {
+  schema: T
+): Promise<z.infer<T>> {
   try {
     const body = await request.json();
     return schema.parse(body);

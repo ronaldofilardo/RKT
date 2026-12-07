@@ -48,7 +48,7 @@ export async function POST(
 
       if (!parsed.success) {
         return NextResponse.json(
-          { error: 'INVALID_INPUT', details: parsed.error.errors },
+          { error: 'INVALID_INPUT', details: parsed.error.issues },
           { status: 400 }
         );
       }
