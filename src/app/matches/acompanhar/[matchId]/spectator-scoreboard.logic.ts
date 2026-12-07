@@ -1,19 +1,29 @@
 import type { SpectatorView } from '@/core/spectate';
 import type { ScoreboardCardProps, ScoreboardSet } from '@/components/scoring/scoreboard-card.types';
 import { abbreviateDoublesName } from '@/components/scoring/doubles-name-abbreviation.logic';
+import { isSetCompleted } from '@/core/scoring/set-completed.logic';
+import { deriveSetWinner } from '@/core/scoring/completed-sets.logic';
+import type { TennisFormat } from '@/lib/matchConfig';
 
-function deriveWinner(sets: ScoreboardSet[]): 'player1' | 'player2' | null {
-  let p1 = 0;
-  let p2 = 0;
-  for (const s of sets) {
-    const isMatchTb = s.tiebreakScore && s.player1 <= 1 && s.player2 <= 1;
-    const a = isMatchTb ? s.tiebreakScore!.player1 : s.player1;
-    const b = isMatchTb ? s.tiebreakScore!.player2 : s.player2;
-    if (a > b) p1++;
-    else if (b > a) p2++;
-  }
-  if (p1 === p2) return null;
-  return p1 > p2 ? 'player1' : 'player2';
+export function countWonSetsForSpectator(
+  sets: ScoreboardSet[],
+  format?: string,
+): { player1: number; player2: number } {
+  const won = { player1: 0, player2: 0 };
+  const tennisFormat = format as TennisFormat | undefined;
+  sets.forEach((s, idx) => {
+    if (!isSetCompleted(s, tennisFormat, idx, won)) return;
+    const w = deriveSetWinner({ player1: s.player1, player2: s.player2, tiebreakScore: s.tiebreakScore ?? null });
+    if (w === 'player1') won.player1++;
+    else if (w === 'player2') won.player2++;
+  });
+  return won;
+}
+
+function deriveWinner(sets: ScoreboardSet[], format?: string): 'player1' | 'player2' | null {
+  const { player1, player2 } = countWonSetsForSpectator(sets, format);
+  if (player1 === player2) return null;
+  return player1 > player2 ? 'player1' : 'player2';
 }
 
 /**
@@ -50,7 +60,7 @@ export function buildSpectatorScoreboardProps(view: SpectatorView): ScoreboardCa
     scoreState: {
       sets,
       isFinished,
-      winner: isFinished ? deriveWinner(sets) : null,
+      winner: isFinished ? deriveWinner(sets, match.format) : null,
       server: score.serverSide === 'side1' ? 'player1' : score.serverSide === 'side2' ? 'player2' : null,
     },
     gamePoints: isFinished

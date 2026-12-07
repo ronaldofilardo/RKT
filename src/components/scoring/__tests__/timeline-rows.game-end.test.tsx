@@ -98,7 +98,7 @@ describe('getGameEndInfo (helper unit tests)', () => {
     expect(result?.isTiebreakEntry).toBe(false);
   });
 
-  it('na entrada do tiebreak mostra o placar real dos games (Set Pro 8: 9x8)', () => {
+  it('na entrada do tiebreak mostra o placar real dos games (Set Pro 8: 9x9)', () => {
     const current = {
       ...basePoint,
       pointNumber: 9,
@@ -112,10 +112,10 @@ describe('getGameEndInfo (helper unit tests)', () => {
       pointNumber: 10,
       isTiebreak: true,
       gameScore: { player1: 0, player2: 0 },
-      gamesScore: { player1: 0, player2: 0 },
+      gamesScore: { player1: 9, player2: 9 },
     };
     const result = getGameEndInfo(current, next, false);
-    expect(result?.gameFinalScore).toEqual({ player1: 9, player2: 8 });
+    expect(result?.gameFinalScore).toEqual({ player1: 9, player2: 9 });
     expect(result?.winner).toBe('PLAYER_2');
     expect(result?.isBreak).toBe(true);
     expect(result?.isTiebreakEntry).toBe(true);
@@ -221,7 +221,7 @@ describe('SetGroup — exibição do placar final após finalizar o game', () =>
     expect(gameEndRow.textContent).toContain('Jannik Sinner');
   });
 
-  it('na entrada do tiebreak separa "Fim do Game" do banner "Tie-break" com o placar 9x8', () => {
+  it('na entrada do tiebreak separa "Fim do Game" do banner "Tie-break" com o placar 9x9', () => {
     const lastGamePoint = makePoint({
       pointNumber: 9,
       server: 'player1',
@@ -234,7 +234,7 @@ describe('SetGroup — exibição do placar final após finalizar o game', () =>
       isTiebreak: true,
       type: 'ACE',
       gameScore: { player1: 0, player2: 0 },
-      gamesScore: { player1: 0, player2: 0 },
+      gamesScore: { player1: 9, player2: 9 },
     });
 
     render(
@@ -260,8 +260,8 @@ describe('SetGroup — exibição do placar final após finalizar o game', () =>
     const gameEndRow = gameEndRows[0];
     expect(gameEndRow.textContent).toContain('Fim do Game');
     expect(gameEndRow.textContent).not.toContain('Início do Tie break');
-    expect(gameEndRow.textContent).toContain('9x8');
-    expect(gameEndRow.textContent).not.toContain('9x9');
+    expect(gameEndRow.textContent).toContain('9x9');
+    expect(gameEndRow.textContent).not.toContain('9x8');
     expect(gameEndRow.textContent).toContain('Jannik Sinner');
     expect(gameEndRow.textContent).toContain('Quebra de saque');
 
@@ -271,6 +271,6 @@ describe('SetGroup — exibição do placar final após finalizar o game', () =>
     expect(bannerRow).not.toBeNull();
     expect(bannerRow).not.toBe(gameEndRow);
     expect(bannerRow?.textContent).toContain('Tie-break');
-    expect(bannerRow?.textContent).toContain('9x8 games');
+    expect(bannerRow?.textContent).toContain('9x9 games');
   });
 });

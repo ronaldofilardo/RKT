@@ -38,7 +38,7 @@ export function computeAdvancedStats(points: TimelinePoint[], format?: TennisFor
       player2: computeShotAnalysis(points, 2),
     },
     momentum: computeMomentum(points),
-    setBreakdown: computeSetBreakdown(points),
+    setBreakdown: computeSetBreakdown(points, format),
     baseline: {
       player1: computeBaselineStats(points, 'PLAYER_1'),
       player2: computeBaselineStats(points, 'PLAYER_2'),

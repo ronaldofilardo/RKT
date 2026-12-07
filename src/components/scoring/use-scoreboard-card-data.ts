@@ -38,14 +38,16 @@ export function useScoreboardCardData({
   );
   const setsWon = normalized?.setsWon;
 
+  const isFinished = Boolean(normalized?.isFinished ?? scoreState?.isFinished);
+
   const displayedSets = useMemo<ScoreboardSet[]>(
-    () => projectDisplayedSets(sets, tennisFormat, Boolean(scoreState?.isFinished)),
-    [sets, tennisFormat, scoreState?.isFinished],
+    () => projectDisplayedSets(sets, tennisFormat, isFinished),
+    [sets, tennisFormat, isFinished],
   );
 
   const currentSetIndex = useMemo(
-    () => findCurrentSetIndex(sets, tennisFormat, setsWon, Boolean(scoreState?.isFinished)),
-    [sets, tennisFormat, setsWon, scoreState?.isFinished],
+    () => findCurrentSetIndex(sets, tennisFormat, setsWon, isFinished),
+    [sets, tennisFormat, setsWon, isFinished],
   );
 
   const maxSetsForFormat = useMemo(() => getMaxSetsForFormat(tennisFormat), [tennisFormat]);
@@ -57,13 +59,14 @@ export function useScoreboardCardData({
 
   const numSets = Math.max(displayedSets.length, columnTitles.length);
 
-  const winner = scoreState?.winner as 'player1' | 'player2' | null | undefined;
+  const winner = (normalized?.winner ?? scoreState?.winner) as 'player1' | 'player2' | null | undefined;
   const currentServer = normalized?.server ?? scoreState?.server;
   const isServingP1 = !winner && (currentServer === 'player1' || currentServer === player1Id);
   const isServingP2 = !winner && (currentServer === 'player2' || currentServer === player2Id);
 
   return {
     tennisFormat,
+    isFinished,
     setsWon,
     displayedSets,
     currentSetIndex,

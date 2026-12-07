@@ -59,7 +59,7 @@ describe('applyMatchTiebreak', () => {
     expect(state.winner).toBe('player2');
   });
 
-  it('handles BEST_OF_3_MATCH_TB - uses existing last set as MT (isTiebreak set on completion)', () => {
+  it('handles BEST_OF_3_MATCH_TB - uses existing last set as MT and sets isTiebreak immediately', () => {
     const configMT = createConfig('BEST_OF_3_MATCH_TB');
     let state = createInitialState(configMT);
     state.sets = [
@@ -70,11 +70,8 @@ describe('applyMatchTiebreak', () => {
     state.server = 'player1';
 
     state = applyMatchTiebreak('player1', state);
-    // applyMatchTiebreak uses last set (index 1) for MT
-    // isTiebreak is only set to true in completeMatchTiebreak (on MT completion)
-    // During MT, tiebreakScore is updated but isTiebreak remains false
     expect(state.sets.length).toBe(2);
     expect(state.sets[1].tiebreakScore).toEqual({ player1: 1, player2: 0 });
-    expect(state.sets[1].isTiebreak).toBe(false); // not set until MT completes
+    expect(state.sets[1].isTiebreak).toBe(true);
   });
 });

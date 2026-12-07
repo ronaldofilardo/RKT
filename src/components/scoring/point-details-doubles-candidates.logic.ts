@@ -60,12 +60,14 @@ export function useDoublesHitterDefault(
   dispatch: DispatchLike,
 ): void {
   useEffect(() => {
-    if (hitterCandidates.length > 0 && !form.hitterId) {
-      if (form.situacao === 'devolucao' && doubles?.activeReceiverId && hitterCandidates.some(c => c.id === doubles.activeReceiverId)) {
-        dispatch({ type: 'SET_HITTER', value: doubles.activeReceiverId });
-      } else if (form.situacao === 'saque' && doubles?.activeServerId && hitterCandidates.some(c => c.id === doubles.activeServerId)) {
-        dispatch({ type: 'SET_HITTER', value: doubles.activeServerId });
+    if (hitterCandidates.length === 0 || form.hitterId) return;
+    if (form.situacao === 'devolucao' && doubles?.activeReceiverId && hitterCandidates.some(c => c.id === doubles.activeReceiverId)) {
+      dispatch({ type: 'SET_HITTER', value: doubles.activeReceiverId });
+    } else if (form.situacao === 'saque') {
+      const candidateId = form.tipo === 'winner' ? doubles?.activeServerId : doubles?.activeReceiverId;
+      if (candidateId && hitterCandidates.some(c => c.id === candidateId)) {
+        dispatch({ type: 'SET_HITTER', value: candidateId });
       }
     }
-  }, [hitterCandidates, form.hitterId, form.situacao, doubles?.activeReceiverId, doubles?.activeServerId, dispatch]);
+  }, [hitterCandidates, form.hitterId, form.situacao, form.tipo, doubles?.activeReceiverId, doubles?.activeServerId, dispatch]);
 }

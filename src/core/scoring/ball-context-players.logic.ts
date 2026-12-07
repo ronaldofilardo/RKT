@@ -24,8 +24,22 @@ function isMatchTiebreakSet(format: TennisFormat | undefined, sets: { isTiebreak
       format === 'BEST_OF_3_NO_AD') &&
     setCount === 3
   ) return true;
-  if (format === 'BEST_OF_5' && setCount === 5) return true;
+  if ((format === 'BEST_OF_5' || format === 'BEST_OF_5_MATCH_TB') && setCount === 5) return true;
   return false;
+}
+
+function isTiebreakGamePoint(
+  set: NonNullable<ScoringState['sets']>[number],
+  player: 'player1' | 'player2',
+  sets: ScoringState['sets'],
+  format?: TennisFormat,
+): boolean {
+  const p1 = set.tiebreakScore?.player1 ?? 0;
+  const p2 = set.tiebreakScore?.player2 ?? 0;
+  const playerPoints = player === 'player1' ? p1 : p2;
+  const oppPoints = player === 'player1' ? p2 : p1;
+  const target = isMatchTiebreakSet(format, sets) ? 10 : 7;
+  return playerPoints >= target - 1 && playerPoints - oppPoints >= 1;
 }
 
 export function isGamePointForPlayer(
@@ -36,16 +50,7 @@ export function isGamePointForPlayer(
   if (!state || state.isFinished) return false;
   const sets = state.sets ?? [];
   const set = sets[sets.length - 1];
-
-  if (set?.isTiebreak) {
-    const p1 = set.tiebreakScore?.player1 ?? 0;
-    const p2 = set.tiebreakScore?.player2 ?? 0;
-    const playerPoints = player === 'player1' ? p1 : p2;
-    const oppPoints = player === 'player1' ? p2 : p1;
-    // Match Tiebreak decisivo de 10 pontos para todos os formatos que o possuem.
-    const target = isMatchTiebreakSet(format, sets) ? 10 : 7;
-    return playerPoints >= target - 1 && playerPoints - oppPoints >= 1;
-  }
+  if (set?.isTiebreak) return isTiebreakGamePoint(set, player, sets, format);
 
   const game = state.currentGame ?? { player1: 0, player2: 0, isDeuce: false, advantage: null };
   if (isPointDecisiveDeuce(game, format)) return true;
@@ -69,7 +74,7 @@ export function isSetPointForPlayer(
 
   const playerGames = player === 'player1' ? set.player1 : set.player2;
   const oppGames = player === 'player1' ? set.player2 : set.player1;
-  const target = format === 'PRO_SET_8' ? 8 : (format === 'SHORT_SET_2V2_NO_AD' ? 4 : 6);
+  const target = format === 'PRO_SET_8' ? 8 : 6;
   const nextGames = playerGames + 1;
 
   return (nextGames >= target && nextGames - oppGames >= 2) || (nextGames === target + 1 && oppGames === target - 1);

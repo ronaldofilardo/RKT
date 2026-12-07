@@ -5,6 +5,13 @@ import { logger } from '@/lib/logger';
 import { emitMatchEvent } from '@/lib/match-events';
 import { AnnotationUpdateSchema, validateAnnotatorIds } from './point-annotations-schema.logic';
 
+const TIPO_TO_POINT_TYPE = {
+  winner: 'WINNER',
+  erro_forcado: 'FORCED_ERROR',
+  erro_nao_forcado: 'UNFORCED_ERROR',
+  dupla_falta: 'DOUBLE_FAULT',
+} as const;
+
 export async function patchPointAnnotations(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; pointId: string }> }
@@ -51,9 +58,16 @@ export async function patchPointAnnotations(
       }
     }
 
+    const nextType = updates.rallyDetails?.tipo
+      ? TIPO_TO_POINT_TYPE[updates.rallyDetails.tipo]
+      : undefined;
+
     const updatedPoint = await prisma.pointLog.update({
       where: { id: pointId },
-      data: { annotations: merged as Prisma.InputJsonValue },
+      data: {
+        annotations: merged as Prisma.InputJsonValue,
+        ...(nextType ? { type: nextType } : {}),
+      },
       select: { id: true, annotations: true },
     });
 

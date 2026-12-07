@@ -45,7 +45,7 @@ function isSetMatchTiebreak(format: string | undefined, setNumber: number): bool
       format === 'BEST_OF_3_NO_AD') &&
     setNumber === 3
   ) return true;
-  if (format === 'BEST_OF_5' && setNumber === 5) return true;
+  if ((format === 'BEST_OF_5' || format === 'BEST_OF_5_MATCH_TB') && setNumber === 5) return true;
   return false;
 }
 
@@ -97,6 +97,7 @@ export function TimelineTable({
                     player2Name={player2Name}
                     doubles={doubles}
                     isMatchTb={groupIsMatchTb}
+                    hideGamesColumn={isFormatOnlyMatchTb}
                     initialGames={initialGames}
                   />
                 );
@@ -108,6 +109,7 @@ export function TimelineTable({
                 player1Name={player1Name}
                 player2Name={player2Name}
                 doubles={doubles}
+                hideGamesColumn={isFormatOnlyMatchTb}
               />
             )}
             </tbody>
@@ -124,12 +126,14 @@ function FinalResultRow({
   player1Name,
   player2Name,
   doubles,
+  hideGamesColumn,
 }: {
   points: TimelinePoint[];
   scoreState?: unknown;
   player1Name: string;
   player2Name: string;
   doubles?: TimelineDoublesConfig;
+  hideGamesColumn?: boolean;
 }) {
   const setResults = getSetResults(points, scoreState);
 
@@ -164,7 +168,7 @@ function FinalResultRow({
         Resultado Final
       </td>
       <td
-        colSpan={2}
+        colSpan={hideGamesColumn ? 1 : 2}
         className="px-1.5 py-2 text-[10px] border-r border-white/10 font-sans tabular-nums"
         aria-label={`Vencedor: ${winnerLabel}. Placar: ${placar}`}
       >

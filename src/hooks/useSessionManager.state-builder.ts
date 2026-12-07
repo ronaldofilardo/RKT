@@ -15,6 +15,34 @@ interface BuildNewStateOptions {
   startedAt?: number | null;
 }
 
+function buildSetScoreItem(
+  set: SetEditData,
+  idx: number,
+  setResults: SetEditData[],
+  format: TennisFormat,
+): ScoringState["sets"][number] {
+  const isMatchTiebreak = isMatchTiebreakSet(idx, setResults, format);
+  if (isMatchTiebreak) {
+    const tb = set.tiebreakScore ?? { player1: set.p1Games, player2: set.p2Games };
+    const p1Won = !set.isPartial && tb.player1 >= 10 && tb.player1 - tb.player2 >= 2;
+    const p2Won = !set.isPartial && tb.player2 >= 10 && tb.player2 - tb.player1 >= 2;
+    const baseGames = format === "BEST_OF_5" ? set.p1Games : 0;
+    return {
+      player1: p1Won ? baseGames + 1 : baseGames,
+      player2: p2Won ? baseGames + 1 : baseGames,
+      isTiebreak: true,
+      tiebreakScore: tb,
+    };
+  }
+
+  return {
+    player1: set.p1Games,
+    player2: set.p2Games,
+    isTiebreak: Boolean(set.isPartial && set.tiebreakScore != null),
+    tiebreakScore: set.tiebreakScore ?? null,
+  };
+}
+
 export function buildNewScoringState(options: BuildNewStateOptions): ScoringState {
   const { setResults, server, format, partialSet } = options;
   
@@ -28,30 +56,9 @@ export function buildNewScoringState(options: BuildNewStateOptions): ScoringStat
         : null;
   const isFinished = winner !== null;
 
-  const builtSets = setResults.map((set, idx) => {
-    const isMatchTiebreak = isMatchTiebreakSet(idx, setResults, format);
-    const isRegularTiebreak = !isMatchTiebreak && set.tiebreakScore != null;
-    
-    if (isMatchTiebreak) {
-      return {
-        player1: 0,
-        player2: 0,
-        isTiebreak: true,
-        tiebreakScore: set.tiebreakScore ?? { player1: set.p1Games, player2: set.p2Games },
-      };
-    }
-    
-    return {
-      player1: set.p1Games,
-      player2: set.p2Games,
-      // Só marcar isTiebreak:true quando:
-      // 1. É um regular tiebreak (tiebreakScore definido) OU
-      // 2. É um MT (isMatchTiebreak) - nestes casos, o set começa 0-0 e os pontos vão para tiebreakScore
-      // NÃO marcar quando 6-6 sem tiebreak disputado ainda
-      isTiebreak: isRegularTiebreak,
-      tiebreakScore: set.tiebreakScore ?? null,
-    };
-  });
+  const builtSets = setResults.map((set, idx) =>
+    buildSetScoreItem(set, idx, setResults, format),
+  );
 
   // Correção bug do "set atual" (2026-08-13): garantia da invariante
   // "último item do array `sets[]` = set em andamento".

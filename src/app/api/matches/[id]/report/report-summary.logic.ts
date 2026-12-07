@@ -1,5 +1,7 @@
-import type { TimelinePoint } from '@/core/scoring/types';
+import type { TimelinePoint, TennisFormat } from '@/core/scoring/types';
 import type { ReportSummary, PlayerPointSummary } from '@/core/report/report-types';
+import { getInitialGames } from '@/core/scoring/format-rules';
+import { isMatchTiebreakSet } from '@/core/scoring/set-completion-rules.logic';
 import {
   isAcePoint,
   isDoubleFaultPoint,
@@ -41,6 +43,7 @@ export function buildPlayerSummary(
 
 export function buildReportSummary(
   timelinePoints: TimelinePoint[],
+  format?: TennisFormat,
 ): ReportSummary {
   const completedPoints = timelinePoints.filter(p => p.type !== 'FAULT_FIRST');
   const completed = computeCompletedGames(completedPoints);
@@ -63,8 +66,9 @@ export function buildReportSummary(
     }
   }
 
+  const initialOffset = format ? getInitialGames(format) : 0;
   const sets: ReportSummary['sets'] = [];
-  for (const [, v] of setGamesMap) {
+  for (const [setNumber, v] of setGamesMap) {
     if (v.isTiebreak && v.p1 === 0 && v.p2 === 0 && (v.p1Points > 0 || v.p2Points > 0)) {
       sets.push({
         player1: v.p1Points > v.p2Points ? 1 : 0,
@@ -72,7 +76,8 @@ export function buildReportSummary(
         isTiebreak: true,
       });
     } else {
-      sets.push({ player1: v.p1, player2: v.p2, isTiebreak: v.isTiebreak });
+      const offset = initialOffset > 0 && format && !isMatchTiebreakSet(format, setNumber) ? initialOffset : 0;
+      sets.push({ player1: v.p1 + offset, player2: v.p2 + offset, isTiebreak: v.isTiebreak });
     }
   }
 

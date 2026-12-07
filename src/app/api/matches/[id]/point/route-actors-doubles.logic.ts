@@ -43,7 +43,12 @@ export function resolveDoublesActors(input: DoublesActorsInput): DoublesActors {
 
   const serverMemberId = getServingMemberId(prePointState, engineConfig.doubles);
   const calculatedCourtSide = courtSide(prePointState);
-  const calculatedReceiverId = getReceiverMemberId(prePointState, engineConfig.doubles, data.receiverId);
+  const isDecidingNoAd = isNoAdDecidingPoint(prePointState, match.format as TennisFormat);
+  const calculatedReceiverId = getReceiverMemberId(
+    prePointState,
+    engineConfig.doubles,
+    isDecidingNoAd ? data.receiverId : undefined,
+  );
   let finalServerId: string = serverMemberId;
   let finalHitterId: string | undefined = data.hitterId;
 
@@ -83,7 +88,7 @@ export function resolveDoublesActors(input: DoublesActorsInput): DoublesActors {
 
   if (data.type === 'ACE' || data.type === 'DOUBLE_FAULT') finalHitterId = finalServerId;
 
-  if (data.receiverId && isNoAdDecidingPoint(prePointState, match.format as TennisFormat)) {
+  if (data.receiverId && isDecidingNoAd) {
     const receivingSide = serverSide === 'player1' ? 'player2' : 'player1';
     const receivingMembers = engineConfig.doubles.members[receivingSide];
     if (!receivingMembers.includes(data.receiverId)) {

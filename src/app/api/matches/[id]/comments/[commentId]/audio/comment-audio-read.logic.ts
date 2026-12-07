@@ -33,7 +33,7 @@ export async function getCommentAudioResponse(
       headers: {
         'Content-Type': mime,
         'Content-Length': String(buffer.length),
-        'Cache-Control': 'public, max-age=86400',
+        'Cache-Control': 'private, no-store',
         'X-Audio-Duration-Ms': String(comment.audioNoteDuration ?? 0),
       },
     });

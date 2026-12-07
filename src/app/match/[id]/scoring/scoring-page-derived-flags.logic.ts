@@ -44,6 +44,7 @@ export function deriveTiebreakState(
         format as TennisFormat | undefined,
         effectiveScoreState.sets.length - 1,
         effectiveScoreState.setsWon,
+        { player1: lastSet.player1, player2: lastSet.player2 },
       )
     : false;
 

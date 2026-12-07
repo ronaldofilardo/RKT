@@ -18,75 +18,47 @@ export interface DoublesPlayerMetrics {
   adSidePointsWon: number;
 }
 
+const NET_STROKES = new Set(['vfh', 'vbh', 'smash', 'approach_fh', 'approach_bh']);
+
+function isNetShot(p: TimelinePoint): boolean {
+  return p.rallyDetails?.situacao === 'rede' || NET_STROKES.has(p.rallyDetails?.golpe ?? '');
+}
+
+function accumulateServiceMetrics(m: DoublesPlayerMetrics, p: TimelinePoint, isTeamWin: boolean): void {
+  m.servicePoints++;
+  if (p.type === 'ACE') m.aces++;
+  if (p.type === 'DOUBLE_FAULT') m.doubleFaults++;
+  if (isFirstServePoint(p)) m.firstServesIn++;
+  if (isTeamWin) m.servicePointsWon++;
+}
+
+function accumulateHitterMetrics(m: DoublesPlayerMetrics, p: TimelinePoint, isTeamWin: boolean): void {
+  const tipo = p.rallyDetails?.tipo;
+  if (isTeamWin && (p.type === 'WINNER' || tipo === 'winner')) m.winners++;
+  if (!isTeamWin && (p.type === 'UNFORCED_ERROR' || tipo === 'erro_nao_forcado')) m.unforcedErrors++;
+  if (!isTeamWin && (p.type === 'FORCED_ERROR' || tipo === 'erro_forcado')) m.forcedErrors++;
+  if (isTeamWin && isNetShot(p)) m.netPointsWon++;
+}
+
 export function computeDoublesPlayerStats(
   points: TimelinePoint[],
   player: { id: string; name: string },
   team: 'PLAYER_1' | 'PLAYER_2',
 ): DoublesPlayerMetrics {
-  let servicePoints = 0;
-  let firstServesIn = 0;
-  let aces = 0;
-  let doubleFaults = 0;
-  let servicePointsWon = 0;
-  let winners = 0;
-  let unforcedErrors = 0;
-  let forcedErrors = 0;
-  let netPointsWon = 0;
-  let deuceSidePointsWon = 0;
-  let adSidePointsWon = 0;
+  const m: DoublesPlayerMetrics = {
+    playerId: player.id, playerName: player.name, team,
+    servicePoints: 0, firstServesIn: 0, aces: 0, doubleFaults: 0, servicePointsWon: 0,
+    winners: 0, unforcedErrors: 0, forcedErrors: 0, netPointsWon: 0, deuceSidePointsWon: 0, adSidePointsWon: 0,
+  };
 
   for (const p of points) {
     const isTeamWin = p.winner === team;
-
-    if (p.serverId === player.id) {
-      servicePoints++;
-      if (p.type === 'ACE') aces++;
-      if (p.type === 'DOUBLE_FAULT') doubleFaults++;
-      if (isFirstServePoint(p)) firstServesIn++;
-      if (isTeamWin) servicePointsWon++;
-    }
-
-    if (p.hitterId === player.id) {
-      if (isTeamWin && (p.type === 'WINNER' || p.rallyDetails?.tipo === 'winner')) {
-        winners++;
-      } else if (!isTeamWin) {
-        if (p.type === 'UNFORCED_ERROR' || p.rallyDetails?.tipo === 'erro_nao_forcado') {
-          unforcedErrors++;
-        } else if (p.type === 'FORCED_ERROR' || p.rallyDetails?.tipo === 'erro_forcado') {
-          forcedErrors++;
-        }
-      }
-
-      const isNet =
-        p.rallyDetails?.situacao === 'rede' ||
-        p.rallyDetails?.golpe === 'vfh' ||
-        p.rallyDetails?.golpe === 'vbh' ||
-        p.rallyDetails?.golpe === 'smash' ||
-        p.rallyDetails?.golpe === 'approach_fh' ||
-        p.rallyDetails?.golpe === 'approach_bh';
-      if (isNet && isTeamWin) netPointsWon++;
-    }
-
-    if (isTeamWin && p.courtSide) {
-      if (p.courtSide === 'deuce') deuceSidePointsWon++;
-      else if (p.courtSide === 'ad') adSidePointsWon++;
+    if (p.serverId === player.id) accumulateServiceMetrics(m, p, isTeamWin);
+    if (p.hitterId === player.id) accumulateHitterMetrics(m, p, isTeamWin);
+    if (isTeamWin && p.courtSide && (p.hitterId === player.id || p.serverId === player.id)) {
+      if (p.courtSide === 'deuce') m.deuceSidePointsWon++;
+      else if (p.courtSide === 'ad') m.adSidePointsWon++;
     }
   }
-
-  return {
-    playerId: player.id,
-    playerName: player.name,
-    team,
-    servicePoints,
-    firstServesIn,
-    aces,
-    doubleFaults,
-    servicePointsWon,
-    winners,
-    unforcedErrors,
-    forcedErrors,
-    netPointsWon,
-    deuceSidePointsWon,
-    adSidePointsWon,
-  };
+  return m;
 }

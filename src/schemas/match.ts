@@ -108,29 +108,7 @@ export const DoublesSetupSchema = z.object({
 });
 export type DoublesSetup = z.infer<typeof DoublesSetupSchema>;
 
-export const ArrangementInputSchema = z.preprocess((val: unknown) => {
-  if (val && typeof val === 'object') {
-    const obj = val as Record<string, unknown>;
-    return {
-      ...obj,
-      afterSet: obj.afterSet ?? obj.setIndex,
-      version: obj.version ?? obj.expectedVersion,
-    };
-  }
-  return val;
-}, z.object({
-  afterSet: z.number().int().min(0),
-  serveOrder: z.object({
-    player1: z.tuple([z.string(), z.string()]),
-    player2: z.tuple([z.string(), z.string()]),
-  }),
-  receiveDeuce: z.object({
-    player1: z.string(),
-    player2: z.string(),
-  }),
-  version: z.number().int(),
-}));
-export type ArrangementInput = z.infer<typeof ArrangementInputSchema>;
+export { ArrangementInputSchema, type ArrangementInput } from './arrangement.schema';
 
 export const MatchScoreStateSchema = z.object({
   sets: z.array(SetScoreSchema),
@@ -146,6 +124,7 @@ export const MatchScoreStateSchema = z.object({
     .optional(),
   startedAt: z.number().nullable().optional(),
   secondServe: z.boolean().optional(),
+  singlesServerLocked: z.boolean().optional(),
   doubles: DoublesArrangementSchema.optional(),
   /**
    * Histórico detalhado de pontos (com rallyDetails, firstFaultDetail,
@@ -278,7 +257,7 @@ export type DeleteMatchInput = z.infer<typeof DeleteMatchInputSchema>;
 export const FinishMatchInputSchema = z.object({
   reason: MatchFinishReasonSchema,
   note: z.string().max(500).optional(),
-  scoreState: MatchScoreStateSchema.optional(),
+  scoreState: z.union([MatchScoreStateEnvelopeSchema, MatchScoreStateSchema]).nullable().optional(),
   version: z.number().int().optional(),
   // Bug (2026-09-06): campo ausente do schema fazia o Zod descartar
   // silenciosamente o `winnerId` enviado pelo cliente ao finalizar uma

@@ -40,13 +40,11 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
    * qual equipe ganhou ou errou o ponto, sem nomear um jogador específico.
    */
   const isDoubles = Boolean(props.doubles);
-  const doublesWinnerName = isDoubles
-    ? `Dupla ${props.winnerPlayerSide === 'player1' ? '1' : '2'} (${abbreviateDoublesName(props.player1Name, props.doubles?.player1Partner?.name)})`
-    : winnerName;
-  const doublesLoserSide = props.winnerPlayerSide === 'player1' ? 'player2' : 'player1';
-  const doublesLoserName = isDoubles
-    ? `Dupla ${doublesLoserSide === 'player1' ? '1' : '2'} (${abbreviateDoublesName(props.player2Name, props.doubles?.player2Partner?.name)})`
-    : (props.winnerPlayerSide === 'player1' ? props.player2Name : props.player1Name);
+  const p1Pair = abbreviateDoublesName(props.player1Name, props.doubles?.player1Partner?.name);
+  const p2Pair = abbreviateDoublesName(props.player2Name, props.doubles?.player2Partner?.name);
+  const isP1Winner = props.winnerPlayerSide === 'player1';
+  const doublesWinnerName = isDoubles ? `Dupla ${isP1Winner ? '1' : '2'} (${isP1Winner ? p1Pair : p2Pair})` : winnerName;
+  const doublesLoserName = isDoubles ? `Dupla ${isP1Winner ? '2' : '1'} (${isP1Winner ? p2Pair : p1Pair})` : (isP1Winner ? props.player2Name : props.player1Name);
 
   return createPortal(
     <div

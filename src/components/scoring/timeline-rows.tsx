@@ -20,6 +20,7 @@ interface SetGroupProps {
   player2Name: string;
   doubles?: TimelineDoublesConfig;
   isMatchTb?: boolean;
+  hideGamesColumn?: boolean;
   /** Bug 7 — games iniciais do set (2 para SHORT_SET_2V2_NO_AD, 0 para os demais). */
   initialGames?: number;
 }
@@ -34,9 +35,10 @@ export function SetGroup({
   player2Name,
   doubles,
   isMatchTb,
+  hideGamesColumn = false,
   initialGames = 0,
 }: SetGroupProps) {
-  const colSpan = isMatchTb ? 24 : 25;
+  const colSpan = hideGamesColumn ? 24 : 25;
 
   return (
     <>
@@ -47,6 +49,7 @@ export function SetGroup({
         points={points}
         hasActiveFilters={hasActiveFilters}
         isMatchTb={isMatchTb}
+        hideGamesColumn={hideGamesColumn}
         isLast={isLast}
         matchId={matchId}
         player1Name={player1Name}

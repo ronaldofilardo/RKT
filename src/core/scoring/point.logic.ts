@@ -11,6 +11,9 @@ export const GAME_POINTS = ["0", "15", "30", "40", "AD"] as const;
  */
 export function parsePointValue(value: number | string): number {
   if (typeof value === "number") {
+    if (value === 40) return 3;
+    if (value === 30) return 2;
+    if (value === 15) return 1;
     return Math.min(value, 4);
   }
   

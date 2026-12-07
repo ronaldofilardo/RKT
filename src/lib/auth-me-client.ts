@@ -34,7 +34,7 @@ export function fetchAuthMe(): Promise<AuthMePayload | null> {
     return Promise.resolve(cached);
   }
   if (inFlight) return inFlight;
-  const request = fetch('/api/auth/me')
+  const request = fetch('/api/auth/me', { cache: 'no-store' })
     .then((res) => {
       lastUnauthorized = res.status === 401;
       return res.ok ? res.json() : null;
@@ -54,12 +54,17 @@ export function fetchAuthMe(): Promise<AuthMePayload | null> {
   return request;
 }
 
-/** Força uma nova leitura (ex.: logo após trocar de contexto). */
-export function refreshAuthMe(): Promise<AuthMePayload | null> {
+/** Limpa o cache em memória de `/api/auth/me` sem disparar uma nova requisição. */
+export function clearAuthMeCache(): void {
   inFlight = null;
   cached = null;
   cachedAt = 0;
   lastUnauthorized = false;
+}
+
+/** Força uma nova leitura (ex.: logo após trocar de contexto). */
+export function refreshAuthMe(): Promise<AuthMePayload | null> {
+  clearAuthMeCache();
   return fetchAuthMe();
 }
 

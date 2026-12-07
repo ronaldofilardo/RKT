@@ -116,18 +116,18 @@ describe('Regression: useEditScoreModal.confirmCurrentAction propagates tiebreak
 describe('Regression: normalizeScoreState sanitizes corrupt MT sets (bug #4 read-path)', () => {
   const { normalizeScoreState } = require('@/core/scoring/score-normalizer');
 
-  it('sanitizes BEST_OF_5 5th-set MT (was missing in dashboard band-aid)', () => {
+  it('sanitizes BEST_OF_5_MATCH_TB 5th-set MT and preserves normal 5th set in BEST_OF_5', () => {
+    const baseSets = [
+      { player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null },
+      { player1: 3, player2: 6, isTiebreak: false, tiebreakScore: null },
+      { player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null },
+      { player1: 3, player2: 6, isTiebreak: false, tiebreakScore: null },
+    ];
     const corrupt = {
-      sets: [
-        { player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null },
-        { player1: 3, player2: 6, isTiebreak: false, tiebreakScore: null },
-        { player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null },
-        { player1: 3, player2: 6, isTiebreak: false, tiebreakScore: null },
-        { player1: 10, player2: 7, isTiebreak: false, tiebreakScore: null }, // MT points as games
-      ],
+      sets: [...baseSets, { player1: 10, player2: 7, isTiebreak: false, tiebreakScore: null }],
     };
 
-    const out = normalizeScoreState(corrupt, 'BEST_OF_5');
+    const out = normalizeScoreState(corrupt, 'BEST_OF_5_MATCH_TB');
     expect(out).not.toBeNull();
     expect(out!.sets[4]).toEqual({
       player1: 0,
@@ -136,6 +136,12 @@ describe('Regression: normalizeScoreState sanitizes corrupt MT sets (bug #4 read
       tiebreakScore: { player1: 10, player2: 7 },
     });
     expect(out!.sets[0]).toEqual({ player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null });
+
+    const bo5Normal = normalizeScoreState(
+      { sets: [...baseSets, { player1: 1, player2: 0, isTiebreak: false, tiebreakScore: null }] },
+      'BEST_OF_5',
+    );
+    expect(bo5Normal!.sets[4]).toEqual({ player1: 1, player2: 0, isTiebreak: false, tiebreakScore: null });
   });
 
   it('sanitizes MATCH_TB_10 (single set MT)', () => {

@@ -3,6 +3,7 @@
 import type { ReportData } from '@/app/match/[id]/report/report.types';
 import type { AdvancedMatchStats } from '@/core/report/compute-stats';
 import { usePlayerColors } from '@/components/ui/player-color.context';
+import { getMatchFormatDisplayLabel } from '@/app/gestor/club-matches.logic';
 
 interface HeaderProps {
   report?: ReportData;
@@ -46,7 +47,7 @@ export function AdvancedStatsHeader({ report, stats, player1Name, player2Name }:
           <span className={`font-bold text-sm ml-2 ${colors.p2}`}>{player2Name}</span>
         </div>
         <div className="text-telemetry-blue font-semibold uppercase tracking-wider text-[11px]">
-          {mode} &bull; {report.format}
+          {mode} &bull; {getMatchFormatDisplayLabel(report.format)}
         </div>
       </div>
 

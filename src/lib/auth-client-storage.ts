@@ -3,6 +3,8 @@
  * Mantém cookie + sessionStorage sincronizados entre middleware e hooks.
  */
 
+import { clearAuthMeCache } from './auth-me-client';
+
 const USER_ROLE_KEY = 'user_role';
 const USER_ID_KEY = 'user_id';
 const USER_NAME_KEY = 'user_name';
@@ -53,6 +55,7 @@ export function readAuthState(): {
 }
 
 export function clearAuthState(): void {
+  clearAuthMeCache();
   if (typeof window === 'undefined') return;
   sessionStorage.removeItem('access_token');
   sessionStorage.removeItem(USER_ID_KEY);

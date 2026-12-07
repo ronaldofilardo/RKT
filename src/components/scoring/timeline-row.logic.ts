@@ -32,6 +32,7 @@ export interface PointRowProps {
   player2Name: string;
   doubles?: TimelineDoublesConfig;
   isMatchTb?: boolean;
+  hideGamesColumn?: boolean;
   /** Bug 7 — games iniciais do set (2 para SHORT_SET_2V2_NO_AD, 0 para os demais). */
   initialGames?: number;
 }

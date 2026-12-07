@@ -1,4 +1,5 @@
 import type { TimelinePoint, TennisFormat } from '@/core/scoring/types';
+import { isMatchTiebreakSet } from '@/core/scoring/set-completion-rules.logic';
 
 export function isNoAdFormat(format?: TennisFormat): boolean {
   return format === 'BEST_OF_3_NO_AD' || format === 'SHORT_SET_2V2_NO_AD';
@@ -41,7 +42,7 @@ export function isTimelineGamePoint(p: TimelinePoint, playerIndex: 1 | 2, format
   const oppPoints = playerIndex === 1 ? p2 : p1;
 
   if (p.isTiebreak) {
-    const isMatchTb = format === 'MATCH_TB_10' || (format === 'BEST_OF_3_MATCH_TB' && p.setNumber === 3);
+    const isMatchTb = Boolean(format && isMatchTiebreakSet(format, p.setNumber));
     const target = isMatchTb ? 10 : 7;
     return playerPoints >= target - 1 && playerPoints - oppPoints >= 1;
   }
@@ -67,7 +68,7 @@ export function isTimelineSetPoint(p: TimelinePoint, playerIndex: 1 | 2, format?
   const playerGames = playerIndex === 1 ? p1Games : p2Games;
   const oppGames = playerIndex === 1 ? p2Games : p1Games;
 
-  const gamesNeeded = format === 'PRO_SET_8' ? 8 : (format === 'SHORT_SET_2V2_NO_AD' ? 4 : 6);
+  const gamesNeeded = format === 'PRO_SET_8' ? 8 : 6;
   const tiebreakAt = gamesNeeded;
   const nextPlayerGames = playerGames + 1;
 

@@ -63,6 +63,7 @@ const EXPECTED_KEYS = [
   'viewMode', 'setViewMode', 'engineTick', 'setEngineTick',
   'isProcessingRef', 'debounceTimerRef', 'tokenRef', 'sessionActive', 'setSessionActive',
   'decidingPointReceiverOverride', 'setDecidingPointReceiverOverride',
+  'doublesEditScoreNonce', 'setDoublesEditScoreNonce',
   'isSinglesServerLocked', 'setIsSinglesServerLocked',
   'activeModal', 'modalParams', 'open', 'close', 'closeAll',
   'session', 'clearPendingEdit', 'updateScore',
@@ -78,7 +79,7 @@ describe('useScoringPageState - characterization pré-extração (B-10)', () => 
     const { result } = renderHook(() => useScoringPageState('match-1'));
 
     expect(Object.keys(result.current).sort()).toEqual([...EXPECTED_KEYS].sort());
-    expect(EXPECTED_KEYS).toHaveLength(75);
+    expect(EXPECTED_KEYS).toHaveLength(77);
   });
 
   it('gamePointToDisplay mapeia 0→"0", 1→"15", 2→"30", 3→"40", 4→"AD" e demais valores como string', () => {

@@ -62,11 +62,6 @@ describe('me-billing isolation (CT vs PARTICULAR)', () => {
 
   it('bloqueia contexto do CT expirado mesmo que treinador tenha assinatura pessoal', async () => {
     mockMatchCount.mockResolvedValueOnce(20);
-    mockCtFindUnique.mockResolvedValueOnce({
-      createdAt: OLD_DATE,
-      billingExempt: false,
-      subscriptions: [],
-    });
 
     const state = await resolveUserBillingState({
       userId: 'coach-1',
@@ -75,6 +70,12 @@ describe('me-billing isolation (CT vs PARTICULAR)', () => {
       activeContextId: 'ct-1',
       activeArea: 'TREINADOR',
       memberships: hybridMemberships,
+      activeCt: {
+        createdAt: OLD_DATE,
+        billingExempt: false,
+        billingExemptRevokedAt: null,
+        subscriptions: [],
+      },
     });
 
     expect(state.status).toBe('EXPIRED');
@@ -87,11 +88,6 @@ describe('me-billing isolation (CT vs PARTICULAR)', () => {
 
   it('libera contexto do CT isento para o treinador logado no clube', async () => {
     mockMatchCount.mockResolvedValueOnce(50);
-    mockCtFindUnique.mockResolvedValueOnce({
-      createdAt: OLD_DATE,
-      billingExempt: true,
-      subscriptions: [],
-    });
 
     const state = await resolveUserBillingState({
       userId: 'coach-1',
@@ -100,6 +96,12 @@ describe('me-billing isolation (CT vs PARTICULAR)', () => {
       activeContextId: 'ct-1',
       activeArea: 'TREINADOR',
       memberships: hybridMemberships,
+      activeCt: {
+        createdAt: OLD_DATE,
+        billingExempt: true,
+        billingExemptRevokedAt: null,
+        subscriptions: [],
+      },
     });
 
     expect(state.status).toBe('EXEMPT');

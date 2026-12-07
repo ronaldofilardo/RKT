@@ -19,6 +19,24 @@ export {
 } from "./match-validator-points.logic";
 export type { MatchData, ValidationResult } from "./match-validator-types";
 
+function validateDoublesStartAndScore(
+  match: MatchData,
+  newState: MatchState,
+  scoreState?: unknown,
+  doublesSetup?: unknown,
+): ValidationResult | null {
+  if (match.matchType === "DOUBLES" && newState === "IN_PROGRESS" && match.state === "SCHEDULED") {
+    if (!(doublesSetup ?? match.doublesSetup)) {
+      return { error: "DOUBLES_SETUP_REQUIRED", valid: false };
+    }
+  }
+  if (scoreState) {
+    const unwrapped = unwrapScoreState(scoreState);
+    if (unwrapped) return validateDoublesState(unwrapped, match);
+  }
+  return null;
+}
+
 export function validateTransitionState(
   match: MatchData,
   newState: MatchState,
@@ -28,29 +46,15 @@ export function validateTransitionState(
   const transitionError = validateAllowedTransition(match.state, newState, options?.isUndo);
   if (transitionError) return transitionError;
 
-  if (match.matchType === "DOUBLES" && newState === "IN_PROGRESS" && match.state === "SCHEDULED") {
-    const setup = options?.doublesSetup ?? match.doublesSetup;
-    if (!setup) {
-      return { error: "DOUBLES_SETUP_REQUIRED", valid: false };
-    }
-  }
-
-  if (scoreState) {
-    const unwrapped = unwrapScoreState(scoreState);
-    if (unwrapped) {
-      const doublesError = validateDoublesState(unwrapped, match);
-      if (doublesError) return doublesError;
-    }
-  }
-
-  if (options?.isUndo) {
-    return { valid: true };
-  }
+  const doublesError = validateDoublesStartAndScore(match, newState, scoreState, options?.doublesSetup);
+  if (doublesError) return doublesError;
 
   if (newState === "FINISHED") {
     const finishError = validateFinishedTransition(match, scoreState);
     if (finishError) return finishError;
   }
+
+  if (options?.isUndo) return { valid: true };
 
   if (scoreState && match.scoreState) {
     const progressionError = validateScoreProgression(

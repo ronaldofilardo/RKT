@@ -1,13 +1,23 @@
 import { validateSetScore, getMatchFormatRules, isMatchTiebreakSetIndex as isMatchTiebreakSetIndexCanonical } from "@/lib/matchConfig";
 import type { TennisFormat } from "@/lib/matchConfig";
 
-export function isMatchTiebreakSetIndex(format: TennisFormat | undefined, setIndex: number, setsWon?: { player1: number; player2: number }): boolean {
+export function isMatchTiebreakSetIndex(
+  format: TennisFormat | undefined,
+  setIndex: number,
+  setsWon?: { player1: number; player2: number },
+  currentSetGames?: { player1: number; player2: number },
+): boolean {
   if (!format || !setsWon) return false;
-  return isMatchTiebreakSetIndexCanonical(setIndex, setsWon, format);
+  return isMatchTiebreakSetIndexCanonical(setIndex, setsWon, format, currentSetGames);
 }
 
-export function getTiebreakMinimumForSet(format: TennisFormat | undefined, setIndex: number, setsWon?: { player1: number; player2: number }): number {
-  return isMatchTiebreakSetIndex(format, setIndex, setsWon) ? 10 : 7;
+export function getTiebreakMinimumForSet(
+  format: TennisFormat | undefined,
+  setIndex: number,
+  setsWon?: { player1: number; player2: number },
+  currentSetGames?: { player1: number; player2: number },
+): number {
+  return isMatchTiebreakSetIndex(format, setIndex, setsWon, currentSetGames) ? 10 : 7;
 }
 
 export function isSetCompleted(
@@ -18,7 +28,11 @@ export function isSetCompleted(
 ): boolean {
   // Check tiebreak score FIRST (standard or match tiebreak)
   if (set.isTiebreak && set.tiebreakScore) {
-    const tbMin = getTiebreakMinimumForSet(format, setIndex ?? 0, setsWon);
+    const gamesForMtCheck =
+      set.player1 === 0 && set.player2 === 0
+        ? { player1: 6, player2: 6 }
+        : { player1: set.player1, player2: set.player2 };
+    const tbMin = getTiebreakMinimumForSet(format, setIndex ?? 0, setsWon, gamesForMtCheck);
     const tb = set.tiebreakScore;
     return (tb.player1 >= tbMin && tb.player1 - tb.player2 >= 2) ||
            (tb.player2 >= tbMin && tb.player2 - tb.player1 >= 2);

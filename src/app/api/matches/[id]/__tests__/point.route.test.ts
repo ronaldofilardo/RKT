@@ -113,14 +113,14 @@ describe('POST /api/matches/[id]/point', () => {
     id: 'match-1',
     state: 'IN_PROGRESS',
     format: 'BEST_OF_3',
-    player1Id: 'p1',
-    player2Id: 'p2',
-    initialServerId: 'p1',
+    player1Id: 'cjs5nqpr7000001l29u6qr9f1',
+    player2Id: 'cjs5nqpr7000001l29u6qr9f2',
+    initialServerId: 'cjs5nqpr7000001l29u6qr9f1',
     createdByUserId: 'user-ath',
     isTemplate: false,
     version: 1,
-    player1: { id: 'p1', name: 'Player 1' },
-    player2: { id: 'p2', name: 'Player 2' },
+    player1: { id: 'cjs5nqpr7000001l29u6qr9f1', name: 'Player 1' },
+    player2: { id: 'cjs5nqpr7000001l29u6qr9f2', name: 'Player 2' },
     ...overrides,
   });
 
@@ -303,7 +303,11 @@ describe('POST /api/matches/[id]/point', () => {
   });
 
   it('deve aceitar winnerId e serverId em formato prefixed UUID', async () => {
-    mockTx.match.findFirst.mockResolvedValue(mockMatch());
+    mockTx.match.findFirst.mockResolvedValue(mockMatch({
+      player1Id: 'pa2da1636-d6c4-4184-8fca-8dd8d5d8f3f9',
+      player2Id: 'pac07fc77-ffd3-466e-af56-0ffc079d158a',
+      initialServerId: 'pa2da1636-d6c4-4184-8fca-8dd8d5d8f3f9',
+    }));
     mockTx.match.update.mockResolvedValue(mockMatch());
     mockTx.pointLog.create.mockResolvedValue({ id: 'point-1' } as any);
 

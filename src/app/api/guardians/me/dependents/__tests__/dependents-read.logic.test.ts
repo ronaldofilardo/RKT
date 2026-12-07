@@ -30,7 +30,7 @@ describe('getGuardianDependents', () => {
           name: 'Eduardo Silva',
           nickname: 'Edu',
           birthDate: new Date('2012-05-10'),
-          playerCts: [{ ct: { id: 'ct1', name: 'CT Tenis Brasil' } }],
+          playerCts: [{ id: 'pct-1', since: new Date('2025-01-01T00:00:00Z'), ct: { id: 'ct1', name: 'CT Tenis Brasil' } }],
         },
       },
     ]);

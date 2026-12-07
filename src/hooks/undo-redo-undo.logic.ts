@@ -65,8 +65,8 @@ export function createUndoLastPoint(deps: UndoRedoDeps) {
         closeAll();
         onUndoComplete?.();
       } else if (result.needsResync) {
-        await persistState(
-          engineRef.current?.getState() as ScoringState,
+        const retryResult = await persistState(
+          newState,
           "undo-retry",
           {
             voidPointLogId: pointLogIdToVoid ?? undefined,
@@ -74,9 +74,12 @@ export function createUndoLastPoint(deps: UndoRedoDeps) {
             isUndo: true,
           },
         );
-        lastPointLogIdRef.current = null;
-        pointSequenceRef.current = Math.max(0, pointSequenceRef.current - 1);
-        closeAll();
+        if (retryResult.success) {
+          lastPointLogIdRef.current = null;
+          pointSequenceRef.current = Math.max(0, pointSequenceRef.current - 1);
+          closeAll();
+          onUndoComplete?.();
+        }
       }
     } finally {
       isProcessingRef.current = false;

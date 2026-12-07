@@ -39,7 +39,7 @@ export function applyMatchTiebreak(
     return completeMatchTiebreak(winner, newTb, newServer, state, config);
   }
 
-  const newSet: SetScore = { ...set, tiebreakScore: newTb };
+  const newSet: SetScore = { ...set, isTiebreak: true, tiebreakScore: newTb };
   const newSets = [...state.sets];
   newSets[currentSetIndex] = newSet;
   state.sets = newSets;

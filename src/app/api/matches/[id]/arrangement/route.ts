@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { flexibleIdValidator } from '@/schemas/common';
 import { prisma } from '@/lib/prisma';
-import { withRLSHandler } from '@/lib/auth';
+import { withAccessHandler } from '@/lib/access-handler';
 import { ArrangementInputSchema } from '@/schemas/contracts';
 import { validateDoublesArrangement } from '@/core/scoring/doubles';
 import type { DoublesConfig, DoublesArrangement } from '@/core/scoring/types';
 import { logger } from '@/lib/logger';
 import { assertCtWritable } from '@/services/ct-billing-guard';
 import { updateArrangementTransaction } from './arrangement-transaction.logic';
+import { resolveArrangementServeIndex, validateArrangementTarget } from './arrangement-guard.logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -22,7 +23,7 @@ export async function POST(
   }
   const { id } = parsedParams.data;
 
-  return withRLSHandler(request, 'ANNOTATOR', async () => {
+  return withAccessHandler(request, 'match:annotate', null, async ({ actor }) => {
     try {
       const body = await request.json();
       const parsed = ArrangementInputSchema.safeParse(body);
@@ -35,13 +36,16 @@ export async function POST(
       }
 
       const match = await prisma.match.findFirst({
-        where: { id },
+        where: { id, deletedAt: null },
         include: { player1: true, player2: true, player1Partner: true, player2Partner: true },
       });
 
       if (!match) {
         return NextResponse.json({ error: 'MATCH_NOT_FOUND', message: 'Partida não encontrada' }, { status: 404 });
       }
+
+      const guardError = await validateArrangementTarget(match, id, actor);
+      if (guardError) return guardError;
 
       const blocked = await assertCtWritable(match.ctId);
       if (blocked) return blocked;
@@ -71,9 +75,10 @@ export async function POST(
         },
       };
 
+      const serveIndex = resolveArrangementServeIndex(parsed.data.serveIndex, match.scoreState);
       const newArrangement: DoublesArrangement = {
         serveOrder: parsed.data.serveOrder,
-        serveIndex: { player1: 0, player2: 0 },
+        serveIndex,
         receiveDeuce: parsed.data.receiveDeuce,
       };
 

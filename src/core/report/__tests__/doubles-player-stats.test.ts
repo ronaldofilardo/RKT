@@ -35,10 +35,12 @@ describe('Fase 5 - Estatísticas Individuais em Duplas', () => {
       createMockPoint({ pointNumber: 3, hitterId: 'p1-a', winner: 'PLAYER_1', type: 'WINNER', rallyDetails: { situacao: 'rede', golpe: 'voleio' } as any }),
       // 1A comete erro não forçado
       createMockPoint({ pointNumber: 4, hitterId: 'p1-a', winner: 'PLAYER_2', type: 'UNFORCED_ERROR', rallyDetails: { tipo: 'erro_nao_forcado' } as any }),
-      // Dupla 1 vence ponto pelo lado deuce
-      createMockPoint({ pointNumber: 5, winner: 'PLAYER_1', courtSide: 'deuce' }),
-      // Dupla 1 vence ponto pelo lado ad
-      createMockPoint({ pointNumber: 6, winner: 'PLAYER_1', courtSide: 'ad' }),
+      // Dupla 1 vence ponto pelo lado deuce em erro forçado atribuído ao 1A
+      createMockPoint({ pointNumber: 5, winner: 'PLAYER_1', hitterId: 'p1-a', type: 'FORCED_ERROR', courtSide: 'deuce' }),
+      // Dupla 1 vence ponto pelo lado ad em erro forçado atribuído ao 1A
+      createMockPoint({ pointNumber: 6, winner: 'PLAYER_1', hitterId: 'p1-a', type: 'FORCED_ERROR', courtSide: 'ad' }),
+      // Dupla 1 vence ponto pelo lado deuce atribuído ao parceiro 1B (não deve contar para 1A)
+      createMockPoint({ pointNumber: 7, winner: 'PLAYER_1', hitterId: 'p1-b', serverId: 'p1-b', courtSide: 'deuce' }),
     ];
 
     const stats = computeDoublesPlayerStats(points, p1A, 'PLAYER_1');

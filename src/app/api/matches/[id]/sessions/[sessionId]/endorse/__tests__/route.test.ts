@@ -1,3 +1,9 @@
+const mockGetMatchAccess = jest.fn();
+
+jest.mock('@/services/match-access-service', () => ({
+  getMatchAccess: (...args: unknown[]) => mockGetMatchAccess(...args),
+}));
+
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     matchAnnotationSession: {
@@ -24,6 +30,15 @@ beforeAll(async () => {
 describe('POST /api/matches/[id]/sessions/[sessionId]/endorse', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockGetMatchAccess.mockResolvedValue({
+      createdByUserId: 'user-1',
+      ctId: null,
+      isTemplate: false,
+      isOfficialClubAnnotation: false,
+      annotatorUserIds: [],
+      participantPlayerIds: [],
+      participantCtIds: [],
+    });
   });
 
   it('deve criar endorsement para sessão inativa', async () => {

@@ -1,5 +1,6 @@
 import type { ScoringEngineConfig, SetScore } from './types';
 import { isTiebreakComplete, getRequiredGamesToWinSet } from './set-completion-rules.logic';
+import { getTiebreakAtForFormat } from './format-rules';
 
 export function isSetComplete(
   set: SetScore,
@@ -15,9 +16,9 @@ export function isSetComplete(
   // Nesse caso, o vencedor tem 1 game de vantagem (ex: 7-6).
   if (!set.isTiebreak && set.tiebreakScore) {
     const diff = Math.abs(set.player1 - set.player2);
-    const needed = getRequiredGamesToWinSet(config);
+    const tiebreakAt = getTiebreakAtForFormat(config.format);
     const maxGames = Math.max(set.player1, set.player2);
-    if (diff === 1 && maxGames === needed + 1) {
+    if (diff === 1 && maxGames === tiebreakAt + 1) {
       return true;
     }
   }

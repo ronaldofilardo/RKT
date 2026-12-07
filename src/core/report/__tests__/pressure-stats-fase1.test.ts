@@ -114,12 +114,17 @@ describe('Fase 1 - Itens 1.3, 1.4 e 1.15 (Pressão: Game Points, Set Points, No-
       expect(isSetPointForPlayer(state, 'player1', 1, 'BEST_OF_3')).toBe(false);
     });
 
-    it('em formato SHORT_SET_2V2_NO_AD (alvo 4), 3-2 com 40-15 é set point', () => {
-      const state = createMockState({
+    it('em formato SHORT_SET_2V2_NO_AD (alvo 6), 5-4 com 40-15 é set point e 3-2 não é', () => {
+      const state32 = createMockState({
         sets: [{ player1: 3, player2: 2, isTiebreak: false }],
         currentGame: { player1: 3, player2: 1, isDeuce: false, advantage: null },
       });
-      expect(isSetPointForPlayer(state, 'player1', 1, 'SHORT_SET_2V2_NO_AD')).toBe(true);
+      const state54 = createMockState({
+        sets: [{ player1: 5, player2: 4, isTiebreak: false }],
+        currentGame: { player1: 3, player2: 1, isDeuce: false, advantage: null },
+      });
+      expect(isSetPointForPlayer(state32, 'player1', 1, 'SHORT_SET_2V2_NO_AD')).toBe(false);
+      expect(isSetPointForPlayer(state54, 'player1', 1, 'SHORT_SET_2V2_NO_AD')).toBe(true);
     });
   });
 

@@ -44,9 +44,9 @@ describe('enrichPointsFromHistory — flags', () => {
     expect(result[0].isGameBall).toBe(true);
   });
 
-  it('sets isSetBall true at 5-4', () => {
+  it('sets isSetBall true at 5-4 with game point (40-0)', () => {
     const history = [createHistoryEntry({
-      stateBefore: createBaseState({ sets: [setScore(5, 4)] }),
+      stateBefore: createBaseState({ sets: [setScore(5, 4)], currentGame: { player1: 3, player2: 0, isDeuce: false, advantage: null } }),
       point: createPointLog(),
     })];
     const result = enrichPointsFromHistory(history, 'p1', 'p2');

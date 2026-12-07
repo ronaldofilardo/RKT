@@ -16,6 +16,10 @@ export interface SinglesActorsInput {
 export function validateSinglesActors(input: SinglesActorsInput): void {
   const { matchId, match, data, engine } = input;
 
+  if (data.serverId !== match.player1Id && data.serverId !== match.player2Id) {
+    throw new TransactionError('Sacador não pertence a esta partida', 400, 'INVALID_SERVER');
+  }
+
   if (data.type === 'DOUBLE_FAULT' && data.winnerId === data.serverId) {
     throw new TransactionError(
       'Em um double fault, o vencedor do ponto deve ser o receptor, não o sacador',

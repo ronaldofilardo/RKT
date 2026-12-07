@@ -4,6 +4,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import DashboardPage from '@/app/dashboard/page';
 import { useRouter, usePathname } from 'next/navigation';
+import { clearAuthMeCache } from '@/lib/auth-me-client';
 
 jest.mock('next/navigation', () => ({
   useRouter: jest.fn(),
@@ -55,6 +56,7 @@ const mockFetchForArea = (activeArea: string | null) => {
 describe('DashboardPage — empty state contextual', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    clearAuthMeCache();
     (useRouter as jest.Mock).mockReturnValue({ push: jest.fn() });
     (usePathname as jest.Mock).mockReturnValue('/historico');
     setupAuth();

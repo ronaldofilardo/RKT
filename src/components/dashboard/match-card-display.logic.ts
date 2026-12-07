@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { GAME_POINTS } from '@/core/scoring/point.logic';
+import { GAME_POINTS, parsePointValue } from '@/core/scoring/point.logic';
 import type { SetCellScore } from './match-card.types';
 
 export function formatSetScore(set: SetCellScore): string {
@@ -32,7 +32,7 @@ export function getSinglePointDisplay(
 ): string {
   const pts = currentGame?.[player] ?? 0;
   if (currentGame?.advantage === player) return 'AD';
-  return GAME_POINTS[Math.min(typeof pts === 'number' ? pts : 0, 3)];
+  return GAME_POINTS[parsePointValue(pts)] ?? String(pts);
 }
 
 export function getLastSetPointDisplay(

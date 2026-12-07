@@ -13,4 +13,6 @@ export interface NormalizedScoreState {
   };
   setsWon?: { player1: number; player2: number };
   server?: 'player1' | 'player2';
+  isFinished?: boolean;
+  winner?: 'player1' | 'player2' | null;
 }

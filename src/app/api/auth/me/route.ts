@@ -9,7 +9,24 @@ import { listAreas } from '@/core/access/areas';
 import { ME_USER_SELECT } from './me-select.logic';
 import { filterFollowedPlayers } from '@/services/access-actor.logic';
 import { resolveUserBillingState } from './me-billing.logic';
+import { resolveActiveCtForMe } from './me-active-ct.logic';
 import { reconcileAthleteEmancipationOnAccess } from '@/core/access/athlete-emancipation.logic';
+
+function mapMembershipForAreas(m: { kind: string; preset: string | null; ctId: string | null; status: string; ct?: { name?: string | null; status?: string | null } | null }) {
+  return {
+    kind: m.kind, preset: m.preset, ctId: m.ctId,
+    ctName: m.ct?.name ?? null, status: m.status, ctStatus: m.ct?.status ?? null,
+  };
+}
+
+function reconcileEmancipation(dbUser: { id: string; athleteProfile?: { id: string; birthDate: Date | null } | null }) {
+  if (!dbUser.athleteProfile?.birthDate) return Promise.resolve(null);
+  return reconcileAthleteEmancipationOnAccess({
+    userId: dbUser.id,
+    playerId: dbUser.athleteProfile.id,
+    birthDate: dbUser.athleteProfile.birthDate,
+  });
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -24,19 +41,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'Usuário não encontrado' }, { status: 404 });
     }
 
-    const memberships = (dbUser.memberships ?? []).map((m) => ({
-      kind: m.kind,
-      ctId: m.ctId ?? null,
-      status: m.status,
-    }));
-
+    const dbMemberships = dbUser.memberships ?? [];
+    const memberships = dbMemberships.map((m) => ({ kind: m.kind, ctId: m.ctId ?? null, status: m.status }));
     const followedPlayerIds = filterFollowedPlayers(dbUser as any, user.contextId, user.activeArea);
     const guardianOfPlayerIds = ((dbUser as any).guardianLinks ?? []).map((l: any) => l.playerId);
-
-    const dbMemberships = dbUser.memberships ?? [];
-    const gestorMembership = dbMemberships.find((m) => m.kind === 'GESTOR' && m.ctId);
-    const activeMembership = dbMemberships.find((m) => m.ctId === user.contextId);
-    const activeCt = gestorMembership?.ct ?? activeMembership?.ct ?? null;
+    const activeCt = resolveActiveCtForMe(dbMemberships, user.contextId, user.activeArea);
     const availableContexts = buildAvailableContexts(dbUser as any);
 
     // Consultas independentes: executar em paralelo reduz as idas sequenciais ao banco.
@@ -51,57 +60,34 @@ export async function GET(request: NextRequest) {
         memberships,
         activeCt,
       }),
-      dbUser.athleteProfile?.birthDate
-        ? reconcileAthleteEmancipationOnAccess({
-            userId: dbUser.id,
-            playerId: dbUser.athleteProfile.id,
-            birthDate: dbUser.athleteProfile.birthDate,
-          })
-        : Promise.resolve(null),
+      reconcileEmancipation(dbUser),
     ]);
-    const ctStatus: 'ACTIVE' | 'SUSPENDED' | null =
-      (activeCt?.status as 'ACTIVE' | 'SUSPENDED') ?? null;
-    const ctClosureStatus = (activeCt as any)?.closureStatus as
-      'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | undefined;
+    const ctStatus: 'ACTIVE' | 'SUSPENDED' | null = (activeCt?.status as 'ACTIVE' | 'SUSPENDED') ?? null;
+    const ctClosureStatus = (activeCt as any)?.closureStatus as 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | undefined;
 
     const availableAreas = listAreas({
       role: dbUser.role,
       canOperate: dbUser.canOperate,
-      memberships: dbMemberships.map((m) => ({
-        kind: m.kind,
-        preset: m.preset,
-        ctId: m.ctId,
-        ctName: m.ct?.name ?? null,
-        status: m.status,
-        ctStatus: m.ct?.status ?? null,
-      })),
+      memberships: dbMemberships.map(mapMembershipForAreas),
       athlete: dbUser.athleteProfile ? { playerId: dbUser.athleteProfile.id } : null,
       isGuardian: guardianOfPlayerIds.length > 0,
     });
 
-    return NextResponse.json({
-      user: {
-        id: dbUser.id,
-        name: dbUser.name,
-        email: dbUser.email,
-        role: dbUser.role,
-        cpf: dbUser.cpf,
-        mustChangePassword: dbUser.mustChangePassword,
+    const userSummary = {
+      id: dbUser.id, name: dbUser.name, email: dbUser.email,
+      role: dbUser.role, cpf: dbUser.cpf, mustChangePassword: dbUser.mustChangePassword,
+    };
+    return NextResponse.json(
+      {
+        user: userSummary,
+        memberships, ctStatus, ctClosureStatus: ctClosureStatus ?? null,
+        activeContextId: user.contextId ?? null, activeArea: user.activeArea ?? null,
+        followedPlayerIds, guardianOfPlayerIds, isGuardian: guardianOfPlayerIds.length > 0,
+        availableContexts, availableAreas, billing, emancipationStatus,
+        ...buildMeAccess(dbUser, new Date(), user.contextId),
       },
-      memberships,
-      ctStatus,
-      ctClosureStatus: ctClosureStatus ?? null,
-      activeContextId: user.contextId ?? null,
-      activeArea: user.activeArea ?? null,
-      followedPlayerIds,
-      guardianOfPlayerIds,
-      isGuardian: guardianOfPlayerIds.length > 0,
-      availableContexts,
-      availableAreas,
-      billing,
-      emancipationStatus,
-      ...buildMeAccess(dbUser, new Date(), user.contextId),
-    });
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
   } catch (error) {
     logger.error('[AUTH ME GET]', error);
     return reportApiError(error);

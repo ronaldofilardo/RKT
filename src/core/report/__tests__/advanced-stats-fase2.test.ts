@@ -39,8 +39,8 @@ describe('Fase 2 - Novas Seções e Métricas da Planilha', () => {
     const p2Return = stats.returnStats.player2;
 
     expect(p2Return.totalReturnPoints).toBe(3); // 4 pontos - 1 DF = 3
-    expect(p2Return.returnPointsWon).toBe(2); // Venceu no pt 2 e no pt 3 (DF)
-    expect(p2Return.returnPointsWonPct).toBeCloseTo((2 / 3) * 100);
+    expect(p2Return.returnPointsWon).toBe(1); // Venceu no pt 2 (DF não conta como devolução)
+    expect(p2Return.returnPointsWonPct).toBeCloseTo((1 / 3) * 100);
     expect(p2Return.firstServeReturnInPct).toBe(50); // 1 ace, 1 devolução que entrou de 2 pts
     expect(p2Return.secondServeReturnInPct).toBe(0); // 1 erro de devolução de 1 pt jogável
   });

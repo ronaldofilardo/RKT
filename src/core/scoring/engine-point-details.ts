@@ -8,6 +8,24 @@ function computeRallyLength(flow: PointFlow): number {
   return 0;
 }
 
+function resolveIsSecondServe(flow: PointFlow, isSecondServeState: boolean): boolean {
+  const fault = flow.firstFaultDetail;
+  const hasFault = Boolean(fault && (fault.errorType || fault.serveEffect || fault.direction || Object.keys(fault).length > 0));
+  return flow.type === 'DOUBLE_FAULT' || hasFault || flow.isSecondServe === true || flow.isFirstServe === false || isSecondServeState;
+}
+
+function resolveDoublesActors(flow: PointFlow, state: ScoringState, doubles: NonNullable<ScoringEngineConfig['doubles']>) {
+  const serverId = flow.serverId || getServingMemberId(state, doubles);
+  const courtSideValue = flow.courtSide || courtSide(state);
+  const receiverId = flow.receiverId || getReceiverMemberId(state, doubles, flow.receiverId);
+  let hitterId = flow.hitterId;
+  if (!hitterId) {
+    if (flow.type === 'ACE' || flow.type === 'DOUBLE_FAULT') hitterId = serverId;
+    else if (flow.type !== 'UNFORCED_ERROR' && flow.type !== 'FORCED_ERROR') hitterId = flow.winnerId;
+  }
+  return { serverId, receiverId, courtSideValue, hitterId };
+}
+
 export function buildPointDetails(
   flow: PointFlow,
   state: ScoringState,
@@ -15,60 +33,24 @@ export function buildPointDetails(
   isSecondServeState = false,
   winnerSide?: 'player1' | 'player2',
 ): PointDetails {
-  const hasFirstFaultDetail = Boolean(
-    flow.firstFaultDetail &&
-      (flow.firstFaultDetail.errorType ||
-        flow.firstFaultDetail.serveEffect ||
-        flow.firstFaultDetail.direction ||
-        Object.keys(flow.firstFaultDetail).length > 0)
-  );
-
-  const isSecondServe =
-    flow.type === 'DOUBLE_FAULT' ||
-    hasFirstFaultDetail ||
-    flow.isSecondServe === true ||
-    flow.isFirstServe === false ||
-    isSecondServeState;
-
-  const isFirstServe = !isSecondServe;
-
-  let serverId = flow.serverId;
-  let receiverId = flow.receiverId;
-  let courtSideValue = flow.courtSide;
-  let hitterId = flow.hitterId;
-
-  if (config.doubles) {
-    if (!serverId) {
-      serverId = getServingMemberId(state, config.doubles);
-    }
-    if (!courtSideValue) {
-      courtSideValue = courtSide(state);
-    }
-    if (!receiverId) {
-      receiverId = getReceiverMemberId(state, config.doubles, flow.receiverId);
-    }
-    if (!hitterId) {
-      if (flow.type === 'ACE' || flow.type === 'DOUBLE_FAULT') {
-        hitterId = serverId;
-      } else {
-        hitterId = flow.winnerId;
-      }
-    }
-  }
+  const isSecondServe = resolveIsSecondServe(flow, isSecondServeState);
+  const actors = config.doubles
+    ? resolveDoublesActors(flow, state, config.doubles)
+    : { serverId: flow.serverId, receiverId: flow.receiverId, courtSideValue: flow.courtSide, hitterId: flow.hitterId };
 
   return {
     winnerId: flow.winnerId,
     ...(winnerSide ? { winnerSide } : {}),
     type: (flow.type as PointDetails['type']) || 'WINNER',
-    isFirstServe,
+    isFirstServe: !isSecondServe,
     isSecondServe,
-    serverId,
+    serverId: actors.serverId,
     timestamp: flow.timestamp ?? Date.now(),
     rallyDetails: flow.rallyDetails ?? null,
     rallyLength: computeRallyLength(flow),
     firstFaultDetail: flow.firstFaultDetail ?? null,
-    ...(receiverId !== undefined ? { receiverId } : {}),
-    ...(courtSideValue !== undefined ? { courtSide: courtSideValue } : {}),
-    ...(hitterId !== undefined ? { hitterId } : {}),
+    ...(actors.receiverId !== undefined ? { receiverId: actors.receiverId } : {}),
+    ...(actors.courtSideValue !== undefined ? { courtSide: actors.courtSideValue } : {}),
+    ...(actors.hitterId !== undefined ? { hitterId: actors.hitterId } : {}),
   };
 }

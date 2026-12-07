@@ -49,8 +49,9 @@ export function computeReturnStats(points: TimelinePoint[], playerIndex: 1 | 2, 
     : 0;
 
   const doubleFaults = returnPoints.filter(p => p.type === 'DOUBLE_FAULT').length;
+  const playableReturnPoints = returnPoints.filter(p => p.type !== 'DOUBLE_FAULT');
   const totalReturnPoints = Math.max(0, totalPoints - doubleFaults);
-  const returnPointsWon = returnPoints.filter(p => isWinner(p, playerIndex)).length;
+  const returnPointsWon = playableReturnPoints.filter(p => isWinner(p, playerIndex)).length;
   const returnPointsWonPct = totalReturnPoints > 0 ? (returnPointsWon / totalReturnPoints) * 100 : 0;
 
   const isReturnErr = (p: TimelinePoint) =>

@@ -19,7 +19,7 @@ export const PointFlowInputSchema = z.object({
     })
     .optional(),
   rallyDetails: RallyDetailsSchema.optional(),
-  rallyLength: z.number().int().optional(),
+  rallyLength: z.number().int().min(0).optional(),
   hitterId: flexibleIdValidator.optional(),
   receiverId: flexibleIdValidator.optional(),
   courtSide: z.enum(["deuce", "ad"]).optional(),
@@ -29,7 +29,7 @@ export const PointFlowInputSchema = z.object({
       stroke: z.string().optional(),
       note: z.string().max(500).optional(),
       rallyDetails: RallyDetailsSchema.optional(),
-      rallyLength: z.number().int().optional(),
+      rallyLength: z.number().int().min(0).optional(),
       isFirstServe: z.boolean().optional(),
       isSecondServe: z.boolean().optional(),
       hitterId: flexibleIdValidator.optional(),

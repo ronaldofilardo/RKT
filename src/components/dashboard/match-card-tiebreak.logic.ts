@@ -7,6 +7,7 @@ export function isMatchTiebreakFormat(format: string): boolean {
   return (
     format === 'MATCH_TB_10' ||
     format === 'BEST_OF_3_MATCH_TB' ||
+    format === 'BEST_OF_5_MATCH_TB' ||
     format === 'BEST_OF_5' ||
     format === 'BEST_OF_3_NO_AD' ||
     format === 'SHORT_SET_2V2_NO_AD'
@@ -37,7 +38,15 @@ export function isSetIndexMatchTiebreak(
       else if (s.player2 > s.player1) p2Won++;
     }
   }
-  return isMatchTiebreakSetIndex(index, sets.length, format, { p1Won, p2Won });
+  const currentSet = sets[index];
+  const isLegacyZeroMt =
+    currentSet.player1 === 0 &&
+    currentSet.player2 === 0 &&
+    Boolean(currentSet.isTiebreak && currentSet.tiebreakScore);
+  const currentSetGames = isLegacyZeroMt
+    ? { player1: 6, player2: 6 }
+    : { player1: currentSet.player1, player2: currentSet.player2 };
+  return isMatchTiebreakSetIndex(index, sets.length, format, { p1Won, p2Won }, currentSetGames);
 }
 
 export function isCurrentSetMatchTiebreak(sets: SetsLike, format: TennisFormat): boolean {

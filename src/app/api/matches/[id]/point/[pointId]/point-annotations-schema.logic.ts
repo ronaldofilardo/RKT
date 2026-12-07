@@ -6,7 +6,7 @@ import { RallyDetailsSchema } from '@/schemas/contracts';
 export const AnnotationUpdateSchema = z.object({
   annotations: z.object({
     rallyDetails: RallyDetailsSchema.partial().optional(),
-    rallyLength: z.number().int().optional(),
+    rallyLength: z.number().int().min(0).optional(),
     isFirstServe: z.boolean().optional(),
     isSecondServe: z.boolean().optional(),
     firstFaultDetail: z

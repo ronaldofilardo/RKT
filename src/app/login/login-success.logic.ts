@@ -1,4 +1,5 @@
 import { writeToSessionOnly } from '@/lib/auth-client';
+import { clearAuthMeCache } from '@/lib/auth-me-client';
 import { decodeJwtPayload } from '@/lib/jwt-client';
 import { homeForProfileString } from '@/core/access/home';
 import { homeForArea, type AreaCode } from '@/core/access/areas';
@@ -7,23 +8,41 @@ import { sanitizeNextRedirect } from '@/core/access/safe-redirect.logic';
 import type { LoginResponse } from '@/lib/auth-client-login';
 import { isOnboarded, onboardingProfileFor, onboardingProfileForArea } from '@/lib/onboarding';
 
+function isBlockedNextForArea(candidate: string, activeArea: AreaCode | null): boolean {
+  if (candidate.startsWith('/suporte')) return activeArea !== 'SUPORTE' && activeArea !== 'ADMIN';
+  if (candidate.startsWith('/admin')) return activeArea !== 'ADMIN';
+  if (candidate.startsWith('/gestor')) {
+    return activeArea !== 'GESTOR' && activeArea !== 'SUPORTE' && activeArea !== 'ADMIN';
+  }
+  return false;
+}
+
+function resolveLoginDestination(
+  rawNext: string | null,
+  defaultHome: string,
+  activeArea: AreaCode | null,
+  availableAreas: string[],
+): string {
+  if (rawNext) {
+    const candidate = sanitizeNextRedirect(rawNext, defaultHome);
+    return isBlockedNextForArea(candidate, activeArea) ? defaultHome : candidate;
+  }
+  if (isAreaUrlsEnabled() && availableAreas.length > 1) {
+    return '/escolher-area';
+  }
+  return defaultHome;
+}
+
 export async function processLoginSuccess(
   data: LoginResponse,
   searchParams: URLSearchParams,
   pushRoute: (url: string) => void,
 ): Promise<void> {
+  clearAuthMeCache();
   const effectiveProfile = (data.user as any).profile ?? data.user.role;
-  let jwtPlatformPreset: string | null = null;
-  let activeArea: AreaCode | null = null;
-  let availableAreas: string[] = [];
-
-  if (data.accessToken) {
-    const decoded = await decodeJwtPayload(data.accessToken);
-    jwtPlatformPreset = decoded?.pp ?? null;
-    activeArea = (decoded?.ax as AreaCode) ?? null;
-    availableAreas = decoded?.ars ?? [];
-  }
-  const finalProfile = jwtPlatformPreset ?? effectiveProfile;
+  const decoded = data.accessToken ? await decodeJwtPayload(data.accessToken) : null;
+  const activeArea = (decoded?.ax as AreaCode) ?? null;
+  const finalProfile = decoded?.pp ?? effectiveProfile;
 
   writeToSessionOnly({
     userId: data.user.id,
@@ -32,9 +51,9 @@ export async function processLoginSuccess(
     accessToken: data.accessToken,
   });
 
-  const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
   if (typeof document !== 'undefined') {
-    document.cookie = `user_role=${finalProfile}; path=/; max-age=${2 * 60 * 60}; SameSite=Lax${isSecure ? '; Secure' : ''}`;
+    const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `user_role=${finalProfile}; path=/; max-age=${2 * 60 * 60}; SameSite=Lax${secureFlag}`;
   }
 
   if (data.user.mustChangePassword) {
@@ -42,24 +61,10 @@ export async function processLoginSuccess(
     return;
   }
 
-  const rawNext = searchParams.get('next');
   const inferredArea = data.availableAreas?.find((area) => onboardingProfileForArea(area.code))?.code as AreaCode | undefined;
   const resolvedArea = activeArea ?? inferredArea ?? null;
-  const defaultHome = isAreaUrlsEnabled() && resolvedArea
-    ? homeForArea(resolvedArea)
-    : homeForProfileString(finalProfile);
-
-  let destination = defaultHome;
-  if (rawNext) {
-    const candidate = sanitizeNextRedirect(rawNext, defaultHome);
-    const blocked =
-      (candidate.startsWith('/suporte') && activeArea !== 'SUPORTE' && activeArea !== 'ADMIN') ||
-      (candidate.startsWith('/admin') && activeArea !== 'ADMIN') ||
-      (candidate.startsWith('/gestor') && activeArea !== 'GESTOR' && activeArea !== 'SUPORTE' && activeArea !== 'ADMIN');
-    destination = blocked ? defaultHome : candidate;
-  } else if (isAreaUrlsEnabled() && availableAreas.length > 1) {
-    destination = '/escolher-area';
-  }
+  const defaultHome = isAreaUrlsEnabled() && resolvedArea ? homeForArea(resolvedArea) : homeForProfileString(finalProfile);
+  const destination = resolveLoginDestination(searchParams.get('next'), defaultHome, activeArea, decoded?.ars ?? []);
 
   const onboardingProfile = onboardingProfileFor(resolvedArea, finalProfile);
   if (onboardingProfile && !isOnboarded(data.user.id)) {

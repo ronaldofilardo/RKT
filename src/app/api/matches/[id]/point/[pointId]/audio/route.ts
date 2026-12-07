@@ -4,6 +4,7 @@ import { reportApiError } from '@/lib/api.logic';
 import { logger } from '@/lib/logger';
 import { deleteAudioResponse, getAudioResponse, postAudioResponse } from './audio-handlers';
 import { withMatchCommentAccess } from '@/lib/match-comment-access';
+import { withPointOwnerAccess } from '../point-ownership.logic';
 import { flexibleIdValidator } from '@/schemas/common';
 
 const ParamsSchema = z.object({
@@ -43,7 +44,7 @@ export async function POST(
   const parsedParams = ParamsSchema.safeParse(await params);
   if (!parsedParams.success) return NextResponse.json({ error: 'INVALID_PARAMS' }, { status: 400 });
   const { id, pointId } = parsedParams.data;
-  return withMatchCommentAccess(request, id, 'match:annotate', async () => {
+  return withPointOwnerAccess(request, id, async () => {
     try {
       return await postAudioResponse(id, pointId, request);
     } catch (error) {
@@ -64,7 +65,7 @@ export async function DELETE(
   const parsedParams = ParamsSchema.safeParse(await params);
   if (!parsedParams.success) return NextResponse.json({ error: 'INVALID_PARAMS' }, { status: 400 });
   const { id, pointId } = parsedParams.data;
-  return withMatchCommentAccess(request, id, 'match:annotate', async () => {
+  return withPointOwnerAccess(request, id, async () => {
     try {
       return await deleteAudioResponse(id, pointId);
     } catch (error) {

@@ -45,7 +45,7 @@ describe('ClubInfo — sub-abas do Gestor', () => {
     render(<ClubInfo />);
     expect(await screen.findByText('Clube Alpha')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Baixar Contrato' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Baixar Contrato (A.1)' }));
     expect(window.open).toHaveBeenCalledWith('/api/gestor/contract', '_blank');
   });
 

@@ -68,6 +68,7 @@ export function useScoringPageDerived(
     scoreState: effectiveScoreState,
     pointsHistoryCount: (timelinePoints?.length ?? 0) || (state.pointsHistory?.length ?? 0),
     isSinglesServerLocked: state.isSinglesServerLocked,
+    format: match?.format as TennisFormat | undefined,
   });
 
   return {

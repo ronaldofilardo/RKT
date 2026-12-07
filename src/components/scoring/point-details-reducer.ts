@@ -28,9 +28,10 @@ export function formReducer(state: PointDetailsForm, action: Action): PointDetai
         duracao: null,
         direcao: null,
         golpeEsp: null,
+        hitterId: null,
       };
     case 'SET_TIPO':
-      return { ...state, tipo: action.value, golpe: null, subtipo1: null, subtipo2: null, efeito: null, duracao: null, direcao: null, golpeEsp: null };
+      return { ...state, tipo: action.value, golpe: null, subtipo1: null, subtipo2: null, efeito: null, duracao: null, direcao: null, golpeEsp: null, hitterId: null };
     case 'SET_GOLPE':
       return { ...state, golpe: action.value, subtipo1: null, subtipo2: null, efeito: null, duracao: null, direcao: null, golpeEsp: null };
     case 'SET_DURACAO':

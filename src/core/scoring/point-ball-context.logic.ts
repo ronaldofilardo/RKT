@@ -1,5 +1,6 @@
 import type { ScoringState, TennisFormat } from './types';
-import { isPointDecisiveDeuce } from './ball-context-players.logic';
+import { isPointDecisiveDeuce, isSetPointForPlayer } from './ball-context-players.logic';
+import { isMatchTiebreakSet } from './set-completion-rules.logic';
 
 // Predicados por jogador (game ball/set ball por jogador) moram em ./ball-context-players.logic
 // e são re-exportados aqui para preservar a API pública deste módulo.
@@ -25,7 +26,8 @@ export function isGameBall(state: ScoringState, format?: TennisFormat): boolean 
   if (set?.isTiebreak && set.tiebreakScore) {
     const p1 = set.tiebreakScore.player1;
     const p2 = set.tiebreakScore.player2;
-    return (p1 >= 6 && p1 - p2 >= 1) || (p2 >= 6 && p2 - p1 >= 1);
+    const target = format && isMatchTiebreakSet(format, state.sets.length) ? 10 : 7;
+    return (p1 >= target - 1 && p1 - p2 >= 1) || (p2 >= target - 1 && p2 - p1 >= 1);
   }
   if (isPointDecisiveDeuce(game, format)) return true;
   if (game.isDeuce) return Boolean(game.advantage);
@@ -39,11 +41,8 @@ export function isGameBall(state: ScoringState, format?: TennisFormat): boolean 
  */
 export function isSetBall(state: ScoringState, setNumber: number, format?: TennisFormat): boolean {
   if (!state) return false;
-  const set = state.sets?.[setNumber - 1];
-  if (!set) return false;
-  const target = format === 'PRO_SET_8' ? 8 : 6;
-  const threshold = target - 1; // 7 para PRO_SET_8, 5 para os demais
-  const margin = target - 2;    // 6 para PRO_SET_8, 4 para os demais
-  return (set.player1 >= threshold && set.player2 <= margin) ||
-         (set.player2 >= threshold && set.player1 <= margin);
+  return (
+    isSetPointForPlayer(state, 'player1', setNumber, format) ||
+    isSetPointForPlayer(state, 'player2', setNumber, format)
+  );
 }

@@ -10,12 +10,13 @@ import { TD, MUTED } from './timeline-row-serve-cells';
 export { ServeOutcomeCells } from './timeline-row-serve-cells';
 
 /** 5 células (ou 4 em MT): no., SAC, Venc, GAMES (opcional em MT) e PONTOS. */
-export function IdentityCells({ p, serverInitials, winnerInitials, isFirstPointOfGame, isMatchTb, serverNumber, winnerNumber, initialGames = 0 }: {
+export function IdentityCells({ p, serverInitials, winnerInitials, isFirstPointOfGame, isMatchTb, hideGamesColumn, serverNumber, winnerNumber, initialGames = 0 }: {
   p: TimelinePoint;
   serverInitials: string;
   winnerInitials: string;
   isFirstPointOfGame: boolean;
   isMatchTb?: boolean;
+  hideGamesColumn?: boolean;
   /** 1 | 2 — define a cor da célula SAC (cor do atleta, como no card). */
   serverNumber: number;
   /** 1 | 2 — define a cor da célula Venc (cor do atleta, como no card). */
@@ -40,17 +41,19 @@ export function IdentityCells({ p, serverInitials, winnerInitials, isFirstPointO
       <td className={`${TD} text-center font-bold ${winnerNumber === 1 ? colors.p1 : colors.p2}`}>
         {winnerInitials}
       </td>
-      {!isMatchTb && (
+      {!hideGamesColumn && (
         <td className={`${TD} text-telemetry-text-primary font-semibold text-center`}>
-          {p.isTiebreak
-            // Durante tiebreak: gamesScore contém os games reais (ex: 6x6 ou 9x9).
-            ? `${p.gamesScore.player1}x${p.gamesScore.player2}`
-            // Jogo regular: exibe o número ordinal do game.
-            // Bug 7: subtrai os games iniciais do set para que SHORT_SET_2V2_NO_AD
-            // (que começa em 2x2) exiba "1", "2", "3"... em vez de "5", "6", "7"...
-            : isFirstPointOfGame
-              ? p.gamesScore.player1 + p.gamesScore.player2 + 1 - 2 * initialGames
-              : '–'}
+          {isMatchTb
+            ? '–'
+            : p.isTiebreak
+              // Durante tiebreak: gamesScore contém os games reais (ex: 6x6 ou 9x9).
+              ? `${p.gamesScore.player1}x${p.gamesScore.player2}`
+              // Jogo regular: exibe o número ordinal do game.
+              // Bug 7: subtrai os games iniciais do set para que SHORT_SET_2V2_NO_AD
+              // (que começa em 2x2) exiba "1", "2", "3"... em vez de "5", "6", "7"...
+              : isFirstPointOfGame
+                ? p.gamesScore.player1 + p.gamesScore.player2 + 1 - 2 * initialGames
+                : '–'}
         </td>
       )}
       <td className={`${TD} font-bold text-telemetry-text-primary text-center`}>{getGameScoreLabelForPoint(p)}</td>

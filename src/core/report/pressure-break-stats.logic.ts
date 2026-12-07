@@ -1,4 +1,5 @@
 import type { TimelinePoint, TennisFormat } from '@/core/scoring/types';
+import { isMatchTiebreakSet } from '@/core/scoring/set-completion-rules.logic';
 import type { PressureStats } from './types';
 import {
   isTimelineBreakPoint,
@@ -6,8 +7,8 @@ import {
   isTimelineSetPoint,
 } from './pressure-point-eval.logic';
 
-function countTiebreaks(points: TimelinePoint[], winner: 'PLAYER_1' | 'PLAYER_2'): { played: number; won: number } {
-  const tiebreaks = points.filter(p => p.isTiebreak);
+function countTiebreaks(points: TimelinePoint[], winner: 'PLAYER_1' | 'PLAYER_2', format?: TennisFormat): { played: number; won: number } {
+  const tiebreaks = points.filter(p => p.isTiebreak && !(format && isMatchTiebreakSet(format, p.setNumber)));
   const tiebreakSets = new Set(tiebreaks.map(p => p.setNumber));
   const played = tiebreakSets.size;
   let won = 0;
@@ -73,7 +74,7 @@ export function computePressureStats(
   const setPointsTotal = points.filter(p => isTimelineSetPoint(p, playerIndex, format)).length;
   const setPointsWonPct = calcPercentage(setPointsWon, setPointsTotal);
 
-  const { played: tiebreaksPlayed, won: tiebreaksWon } = countTiebreaks(points, winner);
+  const { played: tiebreaksPlayed, won: tiebreaksWon } = countTiebreaks(points, winner, format);
   const totalPointsWon = points.filter(p => p.type !== 'FAULT_FIRST' && p.winner === winner).length;
 
   return {

@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, jest } from '@jest/globals';
+import { describe, it, expect, beforeEach } from '@jest/globals';
 
-const mockFindMany = jest.fn<any>();
+const mockFindMany = jest.fn();
 jest.mock('@/lib/prisma', () => ({
   prisma: { coachAthleteLink: { findMany: mockFindMany } },
 }));

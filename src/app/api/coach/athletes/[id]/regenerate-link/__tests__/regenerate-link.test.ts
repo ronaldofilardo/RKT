@@ -5,7 +5,7 @@ const mockPrisma = {
   player: { findUnique: jest.fn(), update: jest.fn() },
   membership: { findMany: jest.fn() },
   user: { findFirst: jest.fn(), findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
-  passwordResetRequest: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+  passwordResetRequest: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
   linkInvite: { create: jest.fn() },
   auditLog: { create: jest.fn() },
   $transaction: jest.fn(),
@@ -24,6 +24,7 @@ describe('POST /api/coach/athletes/[id]/regenerate-link', () => {
     mockGetAccessUser.mockResolvedValue({ id: 'u-coach-1', role: 'ANNOTATOR' });
     (mockPrisma.membership.findMany as any).mockResolvedValue([{ ctId: 'ct-1', status: 'ACTIVE' }]);
     (mockPrisma.passwordResetRequest.findFirst as any).mockResolvedValue(null);
+    (mockPrisma.passwordResetRequest.updateMany as any).mockResolvedValue({ count: 0 });
     (mockPrisma.passwordResetRequest.create as any).mockResolvedValue({});
     (mockPrisma.linkInvite.create as any).mockResolvedValue({});
     (mockPrisma.user.update as any).mockResolvedValue({});

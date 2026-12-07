@@ -11,6 +11,10 @@ jest.mock('@/lib/match-comment-access', () => ({
   withMatchCommentAccess: jest.fn((_request, _matchId, _action, handler) => handler()),
 }));
 
+jest.mock('../../point-ownership.logic', () => ({
+  withPointOwnerAccess: jest.fn((_request, _matchId, handler) => handler({ userId: 'user-1' })),
+}));
+
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     pointLog: {

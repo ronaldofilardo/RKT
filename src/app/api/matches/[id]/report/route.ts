@@ -51,7 +51,7 @@ export async function GET(
         }
       }
 
-      const summary = buildReportSummary(timelinePoints);
+      const summary = buildReportSummary(timelinePoints, match.format as any);
       const integrity = buildReportIntegrity(pointLogs, timelinePoints);
       const advancedStats = computeAdvancedStats(timelinePoints, match.format as any);
 

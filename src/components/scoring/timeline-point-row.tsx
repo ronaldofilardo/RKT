@@ -10,33 +10,32 @@ import { GapCell, PointRowWithInsert, SegmentBreakCell } from './timeline-row-in
 // Re-export de compatibilidade (interface movida para ./timeline-row.logic).
 export type { PointRowProps } from './timeline-row.logic';
 
-export function PointRow({ point: p, hasGap, isLast: _isLast, matchId, isFirstPointOfGame, player1Name, player2Name, doubles, isMatchTb, initialGames = 0 }: PointRowProps) {
-  const colors = usePlayerColors();
+function resolveServeFields(p: PointRowProps['point']) {
   const rd = p.rallyDetails;
+  const firstOutcome = p.firstServeOutcome;
+  const secondOutcome = p.secondServeOutcome;
+  const firstEffect = firstOutcome === 'ace' ? efeitoLabel(rd?.efeito) : firstOutcome ? efeitoLabel(p.firstFault?.serveEffect) : '–';
+  const firstDir = firstOutcome === 'ace' ? direcaoLabel(rd?.direcao) : firstOutcome ? direcaoLabel(p.firstFault?.direction) : '–';
+  const secondEffect = secondOutcome ? efeitoLabel(rd?.efeito) : '–';
+  const secondDir = secondOutcome ? direcaoLabel(rd?.direcao) : '–';
+  return { firstOutcome, secondOutcome, firstEffect, firstDir, secondEffect, secondDir };
+}
+
+export function PointRow({ point: p, hasGap, isLast: _isLast, matchId, isFirstPointOfGame, player1Name, player2Name, doubles, isMatchTb, hideGamesColumn, initialGames = 0 }: PointRowProps) {
+  const colors = usePlayerColors();
   const isServeDecidedPoint = p.type === 'ACE' || p.type === 'DOUBLE_FAULT' || p.type === 'FAULT_FIRST';
   const serverNumber = p.server === 'player1' ? 1 : 2;
   const winnerNumber = p.winner === 'PLAYER_1' ? 1 : 2;
-  // Borda esquerda acompanha a cor do atleta vencedor do ponto (como no card).
   const winnerBorder = winnerNumber === 1 ? colors.p1Border : colors.p2Border;
   const rowClass = [
     'border-b border-white/5 hover:bg-white/5 transition-colors',
     `border-l-[3px] ${winnerBorder}`,
     p.isBreakPoint ? 'bg-telemetry-alert/10' : '',
   ].join(' ');
-
   const ariaLabel = `Ponto: ${p.winner === 'PLAYER_1' ? 'P1' : 'P2'} venceu`;
-
-  const serverInitials = resolveServerInitials({
-    serverNumber,
-    pointServerId: p.serverId ?? p.pointDetails?.serverId,
-    player1Name,
-    player2Name,
-    doubles,
-  });
+  const serverInitials = resolveServerInitials({ serverNumber, pointServerId: p.serverId ?? p.pointDetails?.serverId, player1Name, player2Name, doubles });
   const winnerInitials = resolveWinnerInitials({ winnerNumber, player1Name, player2Name, doubles });
-
-  const firstOutcome = p.firstServeOutcome;
-  const secondOutcome = p.secondServeOutcome;
+  const s = resolveServeFields(p);
 
   const cells = (
     <>
@@ -46,20 +45,13 @@ export function PointRow({ point: p, hasGap, isLast: _isLast, matchId, isFirstPo
         winnerInitials={winnerInitials}
         isFirstPointOfGame={isFirstPointOfGame}
         isMatchTb={isMatchTb}
+        hideGamesColumn={hideGamesColumn}
         serverNumber={serverNumber}
         winnerNumber={winnerNumber}
         initialGames={initialGames}
       />
-      <ServeOutcomeCells
-        outcome={firstOutcome}
-        effect={firstOutcome === 'ace' ? efeitoLabel(rd?.efeito) : firstOutcome ? efeitoLabel(p.firstFault?.serveEffect) : '–'}
-        direction={firstOutcome === 'ace' ? direcaoLabel(rd?.direcao) : firstOutcome ? direcaoLabel(p.firstFault?.direction) : '–'}
-      />
-      <ServeOutcomeCells
-        outcome={secondOutcome}
-        effect={secondOutcome ? efeitoLabel(rd?.efeito) : '–'}
-        direction={secondOutcome ? direcaoLabel(rd?.direcao) : '–'}
-      />
+      <ServeOutcomeCells outcome={s.firstOutcome} effect={s.firstEffect} direction={s.firstDir} />
+      <ServeOutcomeCells outcome={s.secondOutcome} effect={s.secondEffect} direction={s.secondDir} />
       <RallyDetailCells p={p} isServeDecidedPoint={isServeDecidedPoint} />
       <NoteCell p={p} matchId={matchId} />
     </>

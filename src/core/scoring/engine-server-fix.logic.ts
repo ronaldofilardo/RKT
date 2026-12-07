@@ -1,4 +1,5 @@
 import type { ScoringEngineConfig, ScoringState, HistoryEntry } from './types';
+import { getInitialGames } from './format-rules';
 import { sideOfPlayer } from './doubles-members';
 import { applyGameServerChange } from './game-server-change.logic';
 
@@ -24,8 +25,9 @@ export function isInitialServerCorrectionWindow(
   state: ScoringState,
   config: ScoringEngineConfig,
 ): boolean {
+  const initGames = getInitialGames(config.format);
   const totalCompletedGames = (state.sets ?? []).reduce(
-    (acc, s) => acc + (s.player1 || 0) + (s.player2 || 0),
+    (acc, s) => acc + Math.max(0, (s.player1 || 0) - initGames) + Math.max(0, (s.player2 || 0) - initGames),
     0,
   );
   const hasTiebreakPoints = (state.sets ?? []).some(
@@ -58,21 +60,18 @@ export function normalizeServer(state: ScoringState, config: ScoringEngineConfig
   }
 }
 
+function hasCurrentGamePoints(game?: ScoringState['currentGame']): boolean {
+  if (!game) return false;
+  return game.player1 > 0 || game.player2 > 0 || Boolean(game.advantage) || Boolean(game.secondServe);
+}
+
 /**
  * Corrige o saque inicial para estados "virgens" ou do game 1 quando o
  * canônico diverge (ex.: reconstrução de sessão suspensa).
  */
 export function correctInitialServer(state: ScoringState, config: ScoringEngineConfig, history: HistoryEntry[]): void {
-  const hasCurrentGamePoints = Boolean(
-    state.currentGame && (
-      state.currentGame.player1 > 0 ||
-      state.currentGame.player2 > 0 ||
-      Boolean(state.currentGame.advantage) ||
-      state.currentGame.secondServe
-    )
-  );
   const isGame1 = isInitialServerCorrectionWindow(state, config);
-  const isZeroScore = isGame1 && !hasCurrentGamePoints && history.length === 0;
+  const isZeroScore = isGame1 && !hasCurrentGamePoints(state.currentGame) && history.length === 0;
 
   if (isZeroScore && config.initialServerId) {
     state.server = initialServerSide(config);

@@ -7,9 +7,10 @@ import type { DoublesArrangement, DoublesConfig } from './types';
 export function deriveArrangementFromGames(
   totalGames: number,
   initial: DoublesConfig['initial'],
+  initialServer: 'player1' | 'player2' = 'player1',
 ): DoublesArrangement {
-  const gamesP1 = Math.ceil(totalGames / 2);
-  const gamesP2 = Math.floor(totalGames / 2);
+  const gamesP1 = initialServer === 'player1' ? Math.ceil(totalGames / 2) : Math.floor(totalGames / 2);
+  const gamesP2 = initialServer === 'player1' ? Math.floor(totalGames / 2) : Math.ceil(totalGames / 2);
 
   return {
     serveOrder: {

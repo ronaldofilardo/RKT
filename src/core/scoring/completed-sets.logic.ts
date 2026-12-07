@@ -48,7 +48,7 @@ export function deriveMatchCompletedSets(
       games: { player1: s.player1 ?? 0, player2: s.player2 ?? 0 },
       winner: isCompleted ? deriveSetWinner(s) : null,
       isCompleted,
-      ...(s.isTiebreak && s.tiebreakScore ? { tiebreakScore: s.tiebreakScore } : {}),
+      ...(s.tiebreakScore ? { tiebreakScore: s.tiebreakScore } : {}),
     };
   });
   const completedCount = setsData.filter((s) => s.isCompleted).length;

@@ -36,6 +36,20 @@ function resolveTransitionWinner(current: TimelinePoint, next: TimelinePoint): '
   return current.winner;
 }
 
+function resolveTiebreakEntryScore(
+  current: TimelinePoint,
+  next: TimelinePoint,
+  winner: 'PLAYER_1' | 'PLAYER_2',
+): { player1: number; player2: number } {
+  if (next.gamesScore.player1 > 0 || next.gamesScore.player2 > 0) {
+    return { player1: next.gamesScore.player1, player2: next.gamesScore.player2 };
+  }
+  return {
+    player1: current.gamesScore.player1 + (winner === 'PLAYER_1' ? 1 : 0),
+    player2: current.gamesScore.player2 + (winner === 'PLAYER_2' ? 1 : 0),
+  };
+}
+
 function onTransitionGameEnd(current: TimelinePoint, next: TimelinePoint): GameEndInfo | null {
   if (!isTransitionToNewGame(current, next)) return null;
 
@@ -45,7 +59,7 @@ function onTransitionGameEnd(current: TimelinePoint, next: TimelinePoint): GameE
   return {
     isGameEnd: true,
     gameFinalScore: isTiebreakEntry
-      ? { player1: current.gamesScore.player1, player2: current.gamesScore.player2 }
+      ? resolveTiebreakEntryScore(current, next, winner)
       : { player1: next.gamesScore.player1, player2: next.gamesScore.player2 },
     winner,
     isBreak: checkIsBreak(current.server, winner),
@@ -58,7 +72,8 @@ export function isSetDecidingPoint(point: TimelinePoint): boolean {
   const myScore = isP1 ? point.gameScore.player1 : point.gameScore.player2;
   const opponentScore = isP1 ? point.gameScore.player2 : point.gameScore.player1;
 
-  return myScore >= 3 && myScore > opponentScore;
+  if (myScore >= 3 && myScore > opponentScore) return true;
+  return myScore === 3 && opponentScore === 3 && Boolean(point.isGameBall || point.isSetBall);
 }
 
 function onLastPointOfSetGameEnd(currentPoint: TimelinePoint): GameEndInfo | null {
@@ -87,6 +102,8 @@ export function getGameEndInfo(
   nextPoint: TimelinePoint | null | undefined,
   isLastPointOfSet: boolean,
 ): GameEndInfo | null {
+  if (nextPoint?.segmentBreak) return null;
+
   if (isLastPointOfSet && !currentPoint.isTiebreak) {
     return onLastPointOfSetGameEnd(currentPoint);
   }
@@ -97,10 +114,7 @@ export function getGameEndInfo(
       const winner = resolveTransitionWinner(currentPoint, nextPoint);
       return {
         isGameEnd: true,
-        gameFinalScore: {
-          player1: currentPoint.gamesScore.player1,
-          player2: currentPoint.gamesScore.player2,
-        },
+        gameFinalScore: resolveTiebreakEntryScore(currentPoint, nextPoint, winner),
         winner,
         isBreak: checkIsBreak(currentPoint.server, winner),
         isTiebreakEntry: true,

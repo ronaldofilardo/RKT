@@ -46,7 +46,7 @@ describe('GET /api/auth/me — contexto de acesso (Fase 1)', () => {
       ...row,
       canOperate: true,
       memberships: [
-        { kind: 'GESTOR', preset: null, ctId: 'ct-1', status: 'ACTIVE' },
+        { kind: 'GESTOR', preset: null, ctId: 'ct-1', status: 'ACTIVE', ct: { status: 'ACTIVE' } },
         { kind: 'TREINADOR', preset: null, ctId: null, status: 'ACTIVE' },
       ],
       athleteProfile: {
@@ -55,7 +55,6 @@ describe('GET /api/auth/me — contexto de acesso (Fase 1)', () => {
         playerCts: [{ ctId: 'ct-1' }],
       },
     });
-    prisma.trainingCenter.findUnique.mockResolvedValueOnce({ status: 'ACTIVE' });
 
     const data = await (await callMe()).json();
 

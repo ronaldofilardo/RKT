@@ -10,8 +10,13 @@ describe('isMatchTiebreakSetIndex', () => {
     expect(isMatchTiebreakSetIndex(1, 2, 'MATCH_TB_10')).toBe(false);
   });
 
-  it('deve retornar true para 5º set em BEST_OF_5 quando 2-2', () => {
-    expect(isMatchTiebreakSetIndex(4, 5, 'BEST_OF_5', { p1Won: 2, p2Won: 2 })).toBe(true);
+  it('deve retornar false para 5º set em BEST_OF_5 quando 2-2 sem games em 6-6', () => {
+    expect(isMatchTiebreakSetIndex(4, 5, 'BEST_OF_5', { p1Won: 2, p2Won: 2 })).toBe(false);
+    expect(isMatchTiebreakSetIndex(4, 5, 'BEST_OF_5', { p1Won: 2, p2Won: 2 }, { player1: 6, player2: 6 })).toBe(true);
+  });
+
+  it('deve retornar true para 5º set em BEST_OF_5_MATCH_TB quando 2-2', () => {
+    expect(isMatchTiebreakSetIndex(4, 5, 'BEST_OF_5_MATCH_TB', { p1Won: 2, p2Won: 2 })).toBe(true);
   });
 
   it('deve retornar false para 5º set em BEST_OF_5 quando não 2-2', () => {
@@ -169,7 +174,25 @@ describe('normalizeScoreState', () => {
       expect(result!.sets[1].player2).toBe(6);
     });
 
-    it('deve corromper 5º set de BEST_OF_5 quando 2-2', () => {
+    it('NÃO deve converter 5º set 1-0 ou 8-6 de BEST_OF_5 em MT quando 2-2', () => {
+      const input = {
+        sets: [
+          { player1: 6, player2: 4 },
+          { player1: 4, player2: 6 },
+          { player1: 6, player2: 4 },
+          { player1: 4, player2: 6 },
+          { player1: 1, player2: 0 },
+        ],
+        currentGame: { player1: 0, player2: 0 },
+      };
+
+      const result = normalizeScoreState(input, 'BEST_OF_5');
+      expect(result).not.toBeNull();
+      expect(result!.sets[4].isTiebreak).toBeFalsy();
+      expect(result!.sets[4].player1).toBe(1);
+    });
+
+    it('deve converter 5º set de BEST_OF_5_MATCH_TB quando 2-2', () => {
       const input = {
         sets: [
           { player1: 6, player2: 4 },
@@ -181,7 +204,7 @@ describe('normalizeScoreState', () => {
         currentGame: { player1: 0, player2: 0 },
       };
 
-      const result = normalizeScoreState(input, 'BEST_OF_5');
+      const result = normalizeScoreState(input, 'BEST_OF_5_MATCH_TB');
       expect(result).not.toBeNull();
       expect(result!.sets[4].isTiebreak).toBe(true);
       expect(result!.sets[4].tiebreakScore).toEqual({ player1: 8, player2: 6 });

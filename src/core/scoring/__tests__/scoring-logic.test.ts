@@ -150,16 +150,18 @@ describe('scoring-logic', () => {
       expect(isSetBall(state, 1)).toBe(false);
     });
 
-    it('deve detectar set ball para player1 em 5-4', () => {
+    it('deve detectar set ball para player1 em 5-4 com game point', () => {
       const state = createBaseState({
         sets: [{ player1: 5, player2: 4, isTiebreak: false, tiebreakScore: null }],
+        currentGame: { player1: 3, player2: 0, isDeuce: false, advantage: null },
       });
       expect(isSetBall(state, 1)).toBe(true);
     });
 
-    it('deve detectar set ball para player2 em 4-5', () => {
+    it('deve detectar set ball para player2 em 4-5 com game point', () => {
       const state = createBaseState({
         sets: [{ player1: 4, player2: 5, isTiebreak: false, tiebreakScore: null }],
+        currentGame: { player1: 0, player2: 3, isDeuce: false, advantage: null },
       });
       expect(isSetBall(state, 1)).toBe(true);
     });
@@ -167,13 +169,15 @@ describe('scoring-logic', () => {
     it('deve retornar false em 5-5 (não é set ball)', () => {
       const state = createBaseState({
         sets: [{ player1: 5, player2: 5, isTiebreak: false, tiebreakScore: null }],
+        currentGame: { player1: 3, player2: 0, isDeuce: false, advantage: null },
       });
       expect(isSetBall(state, 1)).toBe(false);
     });
 
-    it('deve detectar set ball em 6-4 para player1', () => {
+    it('deve detectar set ball em 6-4 para player1 com game point', () => {
       const state = createBaseState({
         sets: [{ player1: 6, player2: 4, isTiebreak: false, tiebreakScore: null }],
+        currentGame: { player1: 3, player2: 0, isDeuce: false, advantage: null },
       });
       expect(isSetBall(state, 1)).toBe(true);
     });

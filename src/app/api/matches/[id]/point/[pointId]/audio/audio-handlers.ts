@@ -22,7 +22,7 @@ export async function getAudioResponse(matchId: string, pointId: string) {
     headers: {
       'Content-Type': mime,
       'Content-Length': String(buffer.length),
-      'Cache-Control': 'public, max-age=86400',
+      'Cache-Control': 'private, no-store',
       'X-Audio-Duration-Ms': String(pointLog.audioNoteDuration ?? 0),
     },
   });

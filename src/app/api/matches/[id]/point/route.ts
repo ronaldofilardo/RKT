@@ -52,12 +52,9 @@ export async function POST(
         });
       } catch (error) {
         return reportPointRouteFailure(error, requestId, requestClientEventId);
-      } finally {
-        releaseConcurrencySlot(concurrencyKey, endpoint);
       }
     });
-  } catch (error) {
+  } finally {
     releaseConcurrencySlot(concurrencyKey, endpoint);
-    throw error;
   }
 }

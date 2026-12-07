@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { NotFoundError } from '@/lib/errors';
 import { reportApiError } from '@/lib/api.logic';
-import { withPermissionHandler } from '@/lib/auth';
+import { withAccessHandler } from '@/lib/access-handler';
 import { SessionPathParamsSchema } from '@/schemas/comment';
 import { ZodError } from 'zod';
 
@@ -10,16 +10,30 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string; sessionId: string }> }
 ) {
-  return withPermissionHandler(request, 'annotate:session', async () => {
+  return withAccessHandler(request, 'match:annotate', null, async ({ user }) => {
     try {
-      const { sessionId } = SessionPathParamsSchema.parse(await context.params);
+      const { id: matchId, sessionId } = SessionPathParamsSchema.parse(await context.params);
 
       const session = await prisma.matchAnnotationSession.findUnique({
         where: { id: sessionId },
       });
 
-      if (!session) {
+      if (!session || session.matchId !== matchId) {
         throw new NotFoundError('Sessão', sessionId);
+      }
+
+      if (session.annotatorUserId !== user.id) {
+        return NextResponse.json(
+          { error: 'FORBIDDEN', message: 'Apenas o dono da sessão pode renová-la' },
+          { status: 403 }
+        );
+      }
+
+      if (!session.isActive) {
+        return NextResponse.json(
+          { error: 'SESSION_INACTIVE', message: 'Sessão inativa não pode ser renovada' },
+          { status: 409 }
+        );
       }
 
       await prisma.matchAnnotationSession.update({

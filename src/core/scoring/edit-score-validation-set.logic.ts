@@ -5,6 +5,7 @@ import type { SetEditData } from '@/core/scoring/edit-score-state.types';
 
 export function isFormatMatchTiebreakDecider(format: TennisFormat, totalEditedSets: number): boolean {
   if (format === 'MATCH_TB_10') return true;
+  if (totalEditedSets === 4 && format === 'BEST_OF_5_MATCH_TB') return true;
   if (totalEditedSets === 2) {
     return (
       format === 'BEST_OF_3_MATCH_TB' ||

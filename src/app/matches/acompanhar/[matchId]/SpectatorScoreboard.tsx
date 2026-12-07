@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import type { SpectatorView } from '@/core/spectate';
 import type { ScoreboardScoreState } from '@/components/scoring/scoreboard-card.types';
-import { buildSpectatorScoreboardProps } from './spectator-scoreboard.logic';
+import { buildSpectatorScoreboardProps, countWonSetsForSpectator } from './spectator-scoreboard.logic';
 
 export function SpectatorScoreboard({
   view,
@@ -17,16 +17,7 @@ export function SpectatorScoreboard({
   const { sets, isFinished, winner, server } = scoreState as ScoreboardScoreState;
   const serverSide = server;
 
-  const p1Sets = (sets ?? []).filter((s) => {
-    const a = s.isTiebreak && s.tiebreakScore ? s.tiebreakScore.player1 : s.player1;
-    const b = s.isTiebreak && s.tiebreakScore ? s.tiebreakScore.player2 : s.player2;
-    return a > b;
-  }).length;
-  const p2Sets = (sets ?? []).filter((s) => {
-    const a = s.isTiebreak && s.tiebreakScore ? s.tiebreakScore.player1 : s.player1;
-    const b = s.isTiebreak && s.tiebreakScore ? s.tiebreakScore.player2 : s.player2;
-    return b > a;
-  }).length;
+  const { player1: p1Sets, player2: p2Sets } = countWonSetsForSpectator(sets ?? [], props.format);
 
   const currentSet = (sets ?? [])[(sets ?? []).length - 1];
   const p1Current = currentSet?.isTiebreak && currentSet.tiebreakScore ? currentSet.tiebreakScore.player1 : currentSet?.player1 ?? 0;
@@ -58,14 +49,14 @@ export function SpectatorScoreboard({
 
           <div className="text-center">
             <p className="font-sans tabular-nums text-sm text-telemetry-text-muted">
-              {isFinished ? 'Final' : 'Atualizado há poucos segundos'}
+              {isFinished ? 'Final' : isDimmed ? 'Sem conexão — último recebido' : 'Atualizado há poucos segundos'}
             </p>
             <p className="font-sans tabular-nums text-lg text-telemetry-text-muted">–</p>
           </div>
 
           <div className="text-right">
-            <p className="font-sans tabular-nums text-sm text-telemetry-volt">{p2DisplayName}</p>
-            <p className="font-sans tabular-nums text-2xl font-bold tabular-nums text-telemetry-volt">
+            <p className="font-sans tabular-nums text-sm text-telemetry-text-muted">{p2DisplayName}</p>
+            <p className={`font-sans tabular-nums text-2xl font-bold tabular-nums ${isFinished && winner === 'player2' ? 'text-telemetry-volt' : 'text-telemetry-text-primary'}`}>
               {p2Score}
             </p>
           </div>
