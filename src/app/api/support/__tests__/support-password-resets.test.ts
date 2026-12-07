@@ -45,7 +45,17 @@ describe('/api/support/password-resets', () => {
       data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null },
     });
     expect(mockPrisma.passwordResetRequest.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { status: 'PENDING' } }),
+      expect.objectContaining({
+        where: { status: 'PENDING' },
+        select: {
+          id: true,
+          userId: true,
+          status: true,
+          contactHint: true,
+          requestedAt: true,
+          user: { select: { id: true, name: true, email: true, role: true } },
+        },
+      }),
     );
   });
 

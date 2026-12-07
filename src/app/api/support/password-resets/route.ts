@@ -22,7 +22,14 @@ export async function GET(request: NextRequest) {
       const items = await prisma.passwordResetRequest.findMany({
         where: { status: 'PENDING' },
         orderBy: { requestedAt: 'asc' },
-        include: { user: { select: { id: true, name: true, email: true, role: true } } },
+        select: {
+          id: true,
+          userId: true,
+          status: true,
+          contactHint: true,
+          requestedAt: true,
+          user: { select: { id: true, name: true, email: true, role: true } },
+        },
       });
       return NextResponse.json({ items }, { status: 200 });
     } catch (error) {

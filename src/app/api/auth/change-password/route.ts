@@ -5,7 +5,8 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
-import { bumpSessionVersion } from '@/services/accessService';
+import { invalidateActor } from '@/services/accessService';
+import { invalidateSessionCache } from '@/lib/session-version.logic';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
 import { recordAccessEvent } from '@/services/access-event.service';
 import { writeAuditLog } from '@/services/audit-log.service';
@@ -55,14 +56,24 @@ export async function POST(request: NextRequest) {
 
     const passwordHash = await bcrypt.hash(newPassword, 10);
     await prisma.$transaction([
-      prisma.user.update({ where: { id: user.id }, data: { passwordHash, mustChangePassword: false, tempPasswordExpiresAt: null } }),
+      prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash, mustChangePassword: false, tempPasswordExpiresAt: null, sessionVersion: { increment: 1 } },
+      }),
+      prisma.passwordResetRequest.updateMany({
+        where: { userId: user.id, status: { in: ['PENDING', 'LINK_ISSUED'] } },
+        data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null },
+      }),
     ]);
 
+    invalidateActor(user.id);
+    invalidateSessionCache(user.id);
     const ipHash = hashIp(extractClientIp(request));
     const userAgent = request.headers.get('user-agent') ?? null;
-    await bumpSessionVersion(user.id, { reason: 'PASSWORD_CHANGED', actorUserId: user.id, ipHash, userAgent });
     await recordAccessEvent({ userId: user.id, event: 'PASSWORD_CHANGED', method: 'SELF_CHANGE', ipHash, userAgent });
+    await recordAccessEvent({ userId: user.id, event: 'SESSION_REVOKED', reason: 'PASSWORD_CHANGED', ipHash, userAgent });
     await writeAuditLog({ actorUserId: user.id, action: 'PASSWORD_CHANGED', resourceType: 'User', resourceId: user.id, ipHash, userAgent }).catch(() => null);
+    await writeAuditLog({ actorUserId: user.id, action: 'SESSION_REVOKED', resourceType: 'User', resourceId: user.id, ipHash, userAgent, meta: { reason: 'PASSWORD_CHANGED' } }).catch(() => null);
 
     return clearAuthCookies(NextResponse.json({ message: 'Senha alterada com sucesso.' }, { status: 200 }));
   } catch (error) {

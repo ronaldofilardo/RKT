@@ -34,33 +34,21 @@ export async function issueAthleteFirstAccessLink(input: IssueAthleteLinkInput):
     });
   }
 
-  const existingReset = await prisma.passwordResetRequest.findFirst({
-    where: { userId },
+  await prisma.passwordResetRequest.updateMany({
+    where: { userId, status: 'LINK_ISSUED' },
+    data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null },
   });
 
-  if (existingReset) {
-    await prisma.passwordResetRequest.update({
-      where: { id: existingReset.id },
-      data: {
-        status: 'LINK_ISSUED',
-        tokenHash,
-        tokenExpiresAt: expiresAt,
-        issuedByUserId: issuedByUserId || userId,
-        contactHint: userEmail,
-      },
-    });
-  } else {
-    await prisma.passwordResetRequest.create({
-      data: {
-        userId,
-        status: 'LINK_ISSUED',
-        tokenHash,
-        contactHint: userEmail,
-        tokenExpiresAt: expiresAt,
-        issuedByUserId: issuedByUserId || userId,
-      },
-    });
-  }
+  await prisma.passwordResetRequest.create({
+    data: {
+      userId,
+      status: 'LINK_ISSUED',
+      tokenHash,
+      contactHint: userEmail,
+      tokenExpiresAt: expiresAt,
+      issuedByUserId: issuedByUserId || userId,
+    },
+  });
 
   await prisma.user.update({
     where: { id: userId },

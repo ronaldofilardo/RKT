@@ -26,10 +26,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         );
       }
 
-      await prisma.passwordResetRequest.update({
-        where: { id },
+      const updated = await prisma.passwordResetRequest.updateMany({
+        where: { id, status: 'PENDING' },
         data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null, issuedByUserId: user.id },
       });
+      if (updated.count !== 1) {
+        return NextResponse.json({ error: 'REQUEST_NOT_FOUND' }, { status: 404 });
+      }
 
       await prisma.auditLog.create({
         data: {

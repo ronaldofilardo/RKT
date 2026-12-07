@@ -30,6 +30,9 @@
         "src/lib/validators/phone.validator.ts",
         "src/app/api/auth/forgot/*.ts",
         "src/app/api/auth/reset-password/*.ts",
+        "src/app/api/auth/change-password/*.ts",
+        "src/app/api/auth/refresh/route.ts",
+        "src/services/athlete-first-access-link.logic.ts",
         "src/app/api/support/password-resets/**/*.ts",
         "src/app/suporte/page.tsx",
         "src/app/suporte/suporte-page-content.tsx",
@@ -55,6 +58,8 @@
         "src/lib/validators/__tests__/phone-ddi.test.ts",
         "src/app/api/auth/forgot/__tests__/*.test.ts",
         "src/app/api/auth/reset-password/__tests__/route.test.ts",
+        "src/app/api/auth/change-password/__tests__/*.test.ts",
+        "src/services/__tests__/athlete-first-access-link.logic.test.ts",
         "src/app/api/support/__tests__/support-password-resets.test.ts",
         "src/app/api/support/__tests__/password-resets-issue-reject.test.ts"
       ],

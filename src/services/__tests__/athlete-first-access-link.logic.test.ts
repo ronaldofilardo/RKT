@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from '@jest/globals';
 
 const mockPrisma = {
   linkInvite: { create: jest.fn() },
-  passwordResetRequest: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+  passwordResetRequest: { updateMany: jest.fn(), create: jest.fn() },
   user: { update: jest.fn() },
 };
 
@@ -11,13 +11,13 @@ jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }));
 describe('issueAthleteFirstAccessLink', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (mockPrisma.passwordResetRequest.findFirst as any).mockResolvedValue(null);
-    (mockPrisma.passwordResetRequest.create as any).mockResolvedValue({});
-    (mockPrisma.linkInvite.create as any).mockResolvedValue({});
-    (mockPrisma.user.update as any).mockResolvedValue({});
+    mockPrisma.passwordResetRequest.updateMany.mockResolvedValue({ count: 0 });
+    mockPrisma.passwordResetRequest.create.mockResolvedValue({});
+    mockPrisma.linkInvite.create.mockResolvedValue({});
+    mockPrisma.user.update.mockResolvedValue({});
   });
 
-  it('gera link e atualiza PasswordResetRequest para atleta particular (sem ctId)', async () => {
+  it('gera link e cria PasswordResetRequest para atleta particular (sem ctId)', async () => {
     const { issueAthleteFirstAccessLink } = await import('../athlete-first-access-link.logic');
     const res = await issueAthleteFirstAccessLink({
       userId: 'u-atleta-1',
@@ -65,10 +65,8 @@ describe('issueAthleteFirstAccessLink', () => {
     );
   });
 
-  it('atualiza PasswordResetRequest existente se já houver um registro', async () => {
+  it('revoga LINK_ISSUED anteriores e cria novo registro preservando histórico', async () => {
     const { issueAthleteFirstAccessLink } = await import('../athlete-first-access-link.logic');
-    (mockPrisma.passwordResetRequest.findFirst as any).mockResolvedValue({ id: 'prr-existente' });
-    (mockPrisma.passwordResetRequest.update as any).mockResolvedValue({});
 
     await issueAthleteFirstAccessLink({
       userId: 'u-atleta-1',
@@ -76,10 +74,13 @@ describe('issueAthleteFirstAccessLink', () => {
       ctId: null,
     });
 
-    expect(mockPrisma.passwordResetRequest.update).toHaveBeenCalledWith(
+    expect(mockPrisma.passwordResetRequest.updateMany).toHaveBeenCalledWith({
+      where: { userId: 'u-atleta-1', status: 'LINK_ISSUED' },
+      data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null },
+    });
+    expect(mockPrisma.passwordResetRequest.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: 'prr-existente' },
-        data: expect.objectContaining({ status: 'LINK_ISSUED' }),
+        data: expect.objectContaining({ userId: 'u-atleta-1', status: 'LINK_ISSUED' }),
       }),
     );
   });

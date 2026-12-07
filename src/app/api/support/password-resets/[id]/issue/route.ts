@@ -30,16 +30,21 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       const { token, tokenHash } = generateResetTokenPair();
       const expiresAt = new Date(Date.now() + FORGOT_ISSUE_TTL_MS);
 
-      await prisma.$transaction([
-        prisma.passwordResetRequest.updateMany({
+      const issued = await prisma.$transaction(async (tx) => {
+        const claimed = await tx.passwordResetRequest.updateMany({
+          where: { id, status: 'PENDING' },
+          data: { status: 'LINK_ISSUED', tokenHash, tokenExpiresAt: expiresAt, issuedByUserId: user.id },
+        });
+        if (claimed.count !== 1) return false;
+        await tx.passwordResetRequest.updateMany({
           where: { userId: resetReq.userId, status: 'LINK_ISSUED', id: { not: id } },
           data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null },
-        }),
-        prisma.passwordResetRequest.update({
-          where: { id },
-          data: { status: 'LINK_ISSUED', tokenHash, tokenExpiresAt: expiresAt, issuedByUserId: user.id },
-        }),
-      ]);
+        });
+        return true;
+      });
+      if (!issued) {
+        return NextResponse.json({ error: 'REQUEST_NOT_FOUND' }, { status: 404 });
+      }
 
       await prisma.auditLog.create({
         data: {
