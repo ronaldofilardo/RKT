@@ -26,24 +26,20 @@ function TrocarSenhaContent() {
     try {
       const endpoint = token ? '/api/auth/reset-password' : '/api/auth/change-password';
       const payload = token ? { token, password: newPassword } : { currentPassword, newPassword, confirmPassword };
-      const authToken = typeof window !== 'undefined' ? sessionStorage.getItem('access_token') : null;
-      if (!token && !authToken) {
-        setError('Sessão expirada. Faça login novamente para trocar a senha.');
-        setLoading(false);
-        return;
-      }
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-      };
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers,
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({})) as { error?: string; message?: string };
       if (!res.ok) {
-        setError(data.message || data.error || 'Erro ao alterar senha');
+        const isExpiredSession = res.status === 401 && !token && data.error === 'UNAUTHORIZED';
+        setError(
+          isExpiredSession
+            ? 'Sessão expirada. Faça login novamente para trocar a senha.'
+            : data.message || data.error || 'Erro ao alterar senha',
+        );
       } else {
         clearAuthState();
         if (typeof window !== 'undefined') window.location.href = '/login?exit=1';

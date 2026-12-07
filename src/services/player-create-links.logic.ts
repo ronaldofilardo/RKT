@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { randomBytes, createHash } from 'crypto';
 import { isMinor } from '@/core/access/age';
+import { logger } from '@/lib/logger';
 import { ensureAthleteUserAccount } from './athlete-provision.logic';
 
 export interface HandlePlayerPostCreateInput {
@@ -35,7 +36,9 @@ export async function handlePlayerPostCreate(input: HandlePlayerPostCreateInput)
         playerId: player.id, name: player.name, birthDate: player.birthDate,
         cpf: player.cpf, email: player.email, athleteCode: player.athleteCode, ctId,
       });
-    } catch {}
+    } catch (err) {
+      logger.warn('[PLAYER POST CREATE] Falha ao provisionar conta de acesso:', err);
+    }
   }
 
   if (ctId && isMinor(player.birthDate, new Date()) && (input.guardianName || input.guardianCpf)) {

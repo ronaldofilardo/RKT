@@ -26,18 +26,18 @@ function createAdminClient(config: AdminClientConfig) {
 
   return {
     listUsers: (token: string | null): Promise<AdminUserListResponse> =>
-      requestJson(baseUrl, "/admin/users?limit=200", { headers: { authorization: `Bearer ${token}` } }, "Erro ao carregar usuários"),
+      requestJson(baseUrl, "/admin/users?limit=200", { headers: authHeaders(token) }, "Erro ao carregar usuários"),
 
     updateUserRole: (userId: string, role: string, token: string | null): Promise<unknown> =>
       requestJson(
         baseUrl,
         `/admin/users/${userId}`,
-        { method: "PATCH", headers: { "Content-Type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ role }) },
+        { method: "PATCH", headers: authHeaders(token, true), body: JSON.stringify({ role }) },
         "Erro ao atualizar role",
       ),
 
     deleteUser: (userId: string, token: string | null): Promise<unknown> =>
-      requestJson(baseUrl, `/admin/users/${userId}`, { method: "DELETE", headers: { authorization: `Bearer ${token}` } }, "Erro ao excluir usuário"),
+      requestJson(baseUrl, `/admin/users/${userId}`, { method: "DELETE", headers: authHeaders(token) }, "Erro ao excluir usuário"),
 
     listClubs: (token: string | null): Promise<{ items?: AdminClub[] }> =>
       requestJson(baseUrl, "/admin/clubs", { headers: authHeaders(token) }, "Erro ao carregar clubes e academias"),

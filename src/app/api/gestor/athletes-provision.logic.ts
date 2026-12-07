@@ -47,7 +47,7 @@ export async function provisionAthleteAccount(input: {
     return { ok: false, error: 'VALIDATION_ERROR', status: 400, message: 'Informe a data de nascimento do atleta em "Editar" antes de gerar o link de senha.' };
   }
 
-  const email = (player.email || `${cpf}@local`).toLowerCase();
+  const email = (player.email?.trim() || `${cpf}@local`).toLowerCase();
   const existingUser = await prisma.user.findFirst({
     where: { OR: [{ cpf }, { email }] },
     select: { id: true, name: true, email: true, cpf: true },

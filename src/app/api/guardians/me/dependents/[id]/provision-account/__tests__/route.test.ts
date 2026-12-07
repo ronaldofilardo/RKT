@@ -74,4 +74,35 @@ describe('POST /api/guardians/me/dependents/[id]/provision-account', () => {
     expect(json.identifier).toBe('junior@rkt.local');
     expect(json.tempPassword).toBeDefined();
   });
+
+  it('normaliza CPF formatado ao criar usuário do dependente', async () => {
+    (authCredentials.getUserFromRequest as jest.Mock).mockResolvedValue({ id: 'g1' });
+    (prisma.guardianLink.findFirst as jest.Mock).mockResolvedValue({
+      id: 'gl-1',
+      player: { id: 'p1', name: 'Junior Silva', cpf: '123.456.789-00', userId: null },
+    });
+
+    const userCreateMock = jest.fn().mockResolvedValue({ id: 'u-new', email: '12345678900@rkt.local' });
+    (prisma.$transaction as jest.Mock).mockImplementation(async (callback) => {
+      const mockTx = {
+        user: { create: userCreateMock },
+        player: { update: jest.fn().mockResolvedValue({}) },
+        auditLog: { create: jest.fn().mockResolvedValue({}) },
+        accessEvent: { create: jest.fn().mockResolvedValue({}) },
+      };
+      return callback(mockTx);
+    });
+
+    const req = new NextRequest('http://localhost:3000/api/guardians/me/dependents/p1/provision-account', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+    const res = await POST(req, { params: Promise.resolve({ id: 'p1' }) });
+    expect(res.status).toBe(200);
+    expect(userCreateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ cpf: '12345678900', email: '12345678900@rkt.local' }),
+      }),
+    );
+  });
 });

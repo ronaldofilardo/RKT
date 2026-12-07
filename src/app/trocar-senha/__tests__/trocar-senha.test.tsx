@@ -55,41 +55,57 @@ describe('TrocarSenhaForm - Escape Hatch', () => {
   });
 });
 
-describe('TrocarSenhaPage - submissão com token e sem token', () => {
+describe('TrocarSenhaPage - submissão sem sessionStorage (cookie HttpOnly)', () => {
   beforeEach(() => {
     sessionStorage.clear();
     jest.clearAllMocks();
   });
 
-  it('envia Authorization Bearer quando autenticado via sessionStorage', async () => {
-    sessionStorage.setItem('access_token', 'jwt-token-xyz');
-    global.fetch = jest.fn().mockResolvedValue({
+  it('envia POST com credentials same-origin e sem Authorization mesmo sem access_token no sessionStorage', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
       ok: true,
+      status: 200,
       json: async () => ({ message: 'Senha alterada com sucesso.' }),
+    } as any);
+    global.fetch = fetchMock;
+
+    const { default: TrocarSenhaPage } = await import('../page');
+    render(<TrocarSenhaPage />);
+
+    fireEvent.change(screen.getByPlaceholderText('Senha atual'), { target: { value: '01012001' } });
+    fireEvent.change(screen.getByPlaceholderText('Nova senha (mínimo 8 caracteres)'), { target: { value: '02022002' } });
+    fireEvent.change(screen.getByPlaceholderText('Confirmar nova senha'), { target: { value: '02022002' } });
+    fireEvent.click(screen.getByRole('button', { name: /^trocar senha$/i }));
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/change-password',
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    const [, reqInit] = fetchMock.mock.calls[0];
+    expect(reqInit.headers).not.toHaveProperty('Authorization');
+  });
+
+  it('exibe mensagem de sessão expirada quando a API retorna 401 UNAUTHORIZED', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ error: 'UNAUTHORIZED', message: 'Token de acesso requerido' }),
     } as any);
 
     const { default: TrocarSenhaPage } = await import('../page');
     render(<TrocarSenhaPage />);
 
-    const currentInput = screen.getByPlaceholderText('Senha atual');
-    const newInput = screen.getByPlaceholderText('Nova senha (mínimo 8 caracteres)');
-    const confirmInput = screen.getByPlaceholderText('Confirmar nova senha');
-    const submitBtn = screen.getByRole('button', { name: /^trocar senha$/i });
+    fireEvent.change(screen.getByPlaceholderText('Senha atual'), { target: { value: '01012001' } });
+    fireEvent.change(screen.getByPlaceholderText('Nova senha (mínimo 8 caracteres)'), { target: { value: '02022002' } });
+    fireEvent.change(screen.getByPlaceholderText('Confirmar nova senha'), { target: { value: '02022002' } });
+    fireEvent.click(screen.getByRole('button', { name: /^trocar senha$/i }));
 
-    fireEvent.change(currentInput, { target: { value: '01012001' } });
-    fireEvent.change(newInput, { target: { value: '02022002' } });
-    fireEvent.change(confirmInput, { target: { value: '02022002' } });
-    fireEvent.click(submitBtn);
-
-    expect(global.fetch).toHaveBeenCalledWith(
-      '/api/auth/change-password',
-      expect.objectContaining({
-        method: 'POST',
-        headers: expect.objectContaining({
-          Authorization: 'Bearer jwt-token-xyz',
-          'Content-Type': 'application/json',
-        }),
-      }),
-    );
+    expect(
+      await screen.findByText('Sessão expirada. Faça login novamente para trocar a senha.'),
+    ).toBeInTheDocument();
   });
 });

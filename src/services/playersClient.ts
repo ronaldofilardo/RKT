@@ -37,13 +37,17 @@ export type CreatedPlayerResponse = CreatedPlayer & { data?: CreatedPlayer };
 
 function createPlayersClient(config: PlayersClientConfig) {
   const { baseUrl } = config;
+  const authHeaders = (token: string | null, json = false): Record<string, string> => ({
+    ...(json ? { "Content-Type": "application/json" } : {}),
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  });
 
   return {
     list: (userId: string, token: string | null): Promise<PlayerListResponse> =>
       requestJson(
         baseUrl,
         `/players?userId=${encodeURIComponent(userId)}`,
-        { headers: { authorization: `Bearer ${token}` } },
+        { headers: authHeaders(token) },
         "Erro ao carregar atletas",
       ),
 
@@ -55,14 +59,7 @@ function createPlayersClient(config: PlayersClientConfig) {
       requestJson(
         baseUrl,
         `/players/${playerId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(payload),
-        },
+        { method: "PUT", headers: authHeaders(token, true), body: JSON.stringify(payload) },
         "Erro ao salvar",
       ),
 
@@ -70,7 +67,7 @@ function createPlayersClient(config: PlayersClientConfig) {
       requestJson(
         baseUrl,
         `/players/${playerId}`,
-        { method: "DELETE", headers: { authorization: `Bearer ${token}` } },
+        { method: "DELETE", headers: authHeaders(token) },
         "Erro ao excluir atleta",
       ),
 
@@ -81,14 +78,7 @@ function createPlayersClient(config: PlayersClientConfig) {
       requestJson(
         baseUrl,
         "/players",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(payload),
-        },
+        { method: "POST", headers: authHeaders(token, true), body: JSON.stringify(payload) },
         "Erro ao criar atleta",
       ),
   };

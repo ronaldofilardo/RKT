@@ -87,10 +87,11 @@ describe('/api/auth/refresh', () => {
     expect(data).toHaveProperty('accessToken');
     expect(typeof data.accessToken).toBe('string');
 
-    // Verify cookie is set
+    // Verify cookie is set exclusively as HttpOnly rkt_access_token
     const cookies = res.headers.get('set-cookie');
     expect(cookies).toContain('rkt_access_token=');
     expect(cookies).toContain('HttpOnly');
+    expect(res.cookies.get('access_token')).toBeUndefined();
   });
 
   it('retorna 200 com novo accessToken e define cookie via Authorization header', async () => {
@@ -105,10 +106,11 @@ describe('/api/auth/refresh', () => {
     expect(data).toHaveProperty('accessToken');
     expect(typeof data.accessToken).toBe('string');
 
-    // Verify cookie is set
+    // Verify cookie is set exclusively as HttpOnly rkt_access_token
     const cookies = res.headers.get('set-cookie');
     expect(cookies).toContain('rkt_access_token=');
     expect(cookies).toContain('HttpOnly');
+    expect(res.cookies.get('access_token')).toBeUndefined();
   });
 
   it('novo token tem payload correto (sub e role preservados)', async () => {

@@ -23,7 +23,7 @@ export function useDeleteMatch(options: DeleteMatchOptions) {
         `/api/matches/${matchToDelete.id}?${params}`,
         {
           method: "DELETE",
-          headers: { authorization: `Bearer ${accessToken}` },
+          ...(accessToken ? { headers: { authorization: `Bearer ${accessToken}` } } : {}),
         }
       );
 

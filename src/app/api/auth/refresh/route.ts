@@ -38,7 +38,6 @@ export async function POST(request: NextRequest) {
       path: '/',
     };
     response.cookies.set('rkt_access_token', accessToken, { ...cookieOpts, httpOnly: true });
-    response.cookies.set('access_token', accessToken, { ...cookieOpts, httpOnly: false });
 
     return response;
   } catch (error) {

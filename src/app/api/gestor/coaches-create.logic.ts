@@ -16,7 +16,7 @@ export async function createCoach(ctId: string, issuedByUserId: string, input: C
   const normalizedCpf = cpf.replace(/\D/g, '');
 
   const existingUser = await prisma.user.findFirst({
-    where: { OR: [{ cpf: normalizedCpf }, { email: email.toLowerCase() }] },
+    where: { OR: [{ cpf: normalizedCpf }, { email: email.trim().toLowerCase() }] },
   });
 
   if (existingUser) {
@@ -43,7 +43,7 @@ export async function createCoach(ctId: string, issuedByUserId: string, input: C
     const createdUser = await tx.user.create({
       data: {
         name,
-        email: email.toLowerCase(),
+        email: email.trim().toLowerCase(),
         cpf: normalizedCpf,
         passwordHash,
         role: 'ANNOTATOR',

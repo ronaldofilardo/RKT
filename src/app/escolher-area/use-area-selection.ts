@@ -42,8 +42,7 @@ export function useAreaSelection() {
         body: JSON.stringify({ area, ctId }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.accessToken) {
-        sessionStorage.setItem('access_token', data.accessToken);
+      if (res.ok) {
         window.location.href = data.home || home || '/dashboard';
       } else if (data.home) {
         window.location.href = data.home;

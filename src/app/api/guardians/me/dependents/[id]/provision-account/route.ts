@@ -37,7 +37,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         data: {
           name: link.player.name,
           email,
-          cpf: link.player.cpf ?? `DEP_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          cpf: clean || `DEP_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           passwordHash,
           mustChangePassword: true,
           role: 'ANNOTATOR',

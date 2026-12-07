@@ -70,6 +70,7 @@ describe('POST /api/auth/area', () => {
     expect(json.accessToken).toBe('jwt-area-token');
     expect(json.prefix).toBe('/treinador');
     expect(res.cookies.get('rkt_access_token')?.value).toBe('jwt-area-token');
+    expect(res.cookies.get('access_token')).toBeUndefined();
   });
 });
 

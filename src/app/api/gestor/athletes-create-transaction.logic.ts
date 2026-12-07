@@ -32,7 +32,7 @@ export async function createGestorAthleteTransaction(data: {
     const user = await tx.user.create({
       data: {
         name,
-        email: email?.toLowerCase() || `${normalizedCpf}@local`,
+        email: email?.trim().toLowerCase() || `${normalizedCpf}@local`,
         cpf: normalizedCpf,
         passwordHash,
         role: 'ANNOTATOR',
@@ -48,7 +48,7 @@ export async function createGestorAthleteTransaction(data: {
     const player = await tx.player.create({
       data: {
         name,
-        email: email?.toLowerCase() || null,
+        email: email?.trim().toLowerCase() || null,
         birthDate: bDate,
         gender,
         dominance: laterality,
