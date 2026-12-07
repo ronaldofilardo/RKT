@@ -54,7 +54,7 @@ async function setupTestEnvironment() {
     console.log('\n2. Sincronizando schema com banco de teste...');
     execSync('prisma db push --skip-generate', {
       stdio: 'inherit',
-      env: { ...process.env, DATABASE_URL: target.raw },
+      env: { ...process.env, DATABASE_URL: target.raw, DIRECT_URL: target.raw },
     });
 
     console.log('\n✅ Ambiente de teste preparado com sucesso!');
