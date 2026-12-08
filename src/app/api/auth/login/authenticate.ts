@@ -1,9 +1,9 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
-import type { User } from '@prisma/client';
+import { AUTH_USER_SELECT, type AuthUser } from './authenticate-select.logic';
 
 export type AuthResult =
-  | { success: true; user: User }
+  | { success: true; user: AuthUser }
   | {
       success: false;
       reason: 'USER_NOT_FOUND' | 'INVALID_PASSWORD' | 'USER_INACTIVE';
@@ -27,9 +27,13 @@ export async function authenticateUserDetailed(
   const cleanedCpf = trimmed.replace(/\D/g, '');
   let user = await prisma.user.findUnique({
     where: isEmail ? { email: trimmed.toLowerCase() } : { cpf: cleanedCpf },
+    select: AUTH_USER_SELECT,
   });
   if (!user && !isEmail && cleanedCpf !== trimmed) {
-    user = await prisma.user.findUnique({ where: { cpf: trimmed } });
+    user = await prisma.user.findUnique({
+      where: { cpf: trimmed },
+      select: AUTH_USER_SELECT,
+    });
   }
 
   if (!user) {
@@ -65,7 +69,7 @@ export async function authenticateUserDetailed(
 export async function authenticateUser(
   identifier: string,
   password: string,
-): Promise<User | null> {
+): Promise<AuthUser | null> {
   const result = await authenticateUserDetailed(identifier, password);
   return result.success ? result.user : null;
 }

@@ -2,14 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
 import { ApiError } from './errors';
 import { logger } from './logger';
+import { logPrismaSchemaDrift } from './prisma-error.logic';
 
-/**
- * Resposta JSON padronizada para APIs
- * 
- * @example
- * return jsonResponse({ users: [...] }, { status: 200 });
- * return jsonResponse({ data: match }, { status: 201 });
- */
+/** Resposta JSON padronizada para APIs. */
 export function jsonResponse<T>(
   data: T,
   options?: { status?: number; headers?: Record<string, string> }
@@ -55,13 +50,9 @@ export async function validatedRequest<T extends z.ZodType>(
   }
 }
 
-/**
- * Handler centralizado de erros de API
- * 
- * @example
- * try { ... } catch (error) { return reportApiError(error); }
- */
+/** Handler centralizado de erros de API. */
 export function reportApiError(error: unknown): NextResponse {
+  logPrismaSchemaDrift(error);
   logger.error('[API_ERROR]', error);
 
   if (error instanceof ApiError) {

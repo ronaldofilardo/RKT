@@ -130,7 +130,15 @@
         "src/app/api/auth/me/route.ts",
         "src/lib/auth-me-client.ts",
         "src/lib/auth-client-storage.ts",
-        "src/app/login/login-success.logic.ts"
+        "src/app/login/login-success.logic.ts",
+        "src/lib/db/db-direct-url.logic.ts",
+        "src/app/api/auth/login/authenticate-select.logic.ts",
+        "src/app/api/auth/login/authenticate.ts",
+        "src/lib/prisma-error.logic.ts",
+        "src/lib/api-response.logic.ts",
+        "src/middleware-public-routes.data.ts",
+        "src/middleware.ts",
+        "src/app/api/health/route.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 15 }],
@@ -164,7 +172,11 @@
         "src/core/report/__tests__/onda3-report-stats.test.ts",
         "src/components/scoring/__tests__/onda3-scoreboard-spectator.test.ts",
         "src/app/api/auth/me/__tests__/me-active-ct.logic.test.ts",
-        "src/lib/__tests__/auth-me-client.cache.test.ts"
+        "src/lib/__tests__/auth-me-client.cache.test.ts",
+        "src/lib/db/__tests__/db-direct-url.logic.test.ts",
+        "src/lib/__tests__/prisma-error.logic.test.ts",
+        "src/app/api/auth/login/__tests__/authenticate.select.test.ts",
+        "src/app/api/health/__tests__/route.test.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 6 }],

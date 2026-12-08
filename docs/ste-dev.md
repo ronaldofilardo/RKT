@@ -103,7 +103,11 @@ Migradas de `withRLSHandler` para `withAccessHandler`:
 
 - **Configuração de Conexão no Neon (Serverless Postgres):**
   - `DATABASE_URL`: Utiliza o host do Pooler do Neon (PgBouncer em modo transaction, porta 5432) com parâmetro explícito `connection_limit=1` para funções serverless (Vercel Lambdas), prevenindo esgotamento de conexões sob concorrência.
-  - `DIRECT_URL`: Conexão direta com o nó computacional primário do Neon (`directUrl` no `schema.prisma`), necessária para operações que exigem prepared statements de sessão, comandos DDL e migrações estruturais via `prisma migrate deploy` ou `prisma db push`.
+  - `DIRECT_URL`: Conexão direta com o nó computacional primário do Neon (`directUrl` no `schema.prisma`), necessária para operações que exigem prepared statements de sessão, comandos DDL e migrações estruturais via `prisma migrate deploy` ou `prisma db push`. Validada por `src/lib/db/db-direct-url.logic.ts` (exigindo host `*.neon.tech` sem `-pooler`, com fallback `POSTGRES_URL_NON_POOLING`).
+- **Gate de Deploy & Drift (Prevenção de `P2022`):**
+  - **Produção (`scripts/db/deploy-migrate.ts`):** Executado no `pnpm build` exclusivamente quando `VERCEL_ENV=production` (ou `APP_ENV=production` sem `VERCEL_ENV`). Roda `prisma migrate deploy` e `prisma migrate status`, abortando o build em qualquer erro/pendência antes de subir o novo `PrismaClient`.
+  - **CI (`.github/workflows/quality.yml`):** `pnpm db:check:hygiene` exige nova migration em alterações estruturais de `prisma/schema.prisma`, e `pnpm db:check:drift` valida incrementalmente em banco shadow (`racket_mvp_shadow`) via `prisma migrate diff --exit-code`.
+  - **Observabilidade (`GET /api/health` & `src/lib/prisma-error.logic.ts`):** Erros `P2021`/`P2022` geram log estruturado `[DB_SCHEMA_DRIFT]` sem expor metadados ao cliente, e `/api/health` verifica `SELECT 1` + pendências em `_prisma_migrations`.
 - **Dimensionamento:**
   - Em ambiente serverless Vercel, cada execução de rota instância uma conexão sob demanda limitada a 1 conexão ativa por contêiner. O PgBouncer no Neon faz a multiplexação transparente para as instâncias de Postgres subjacentes.
   - Em desenvolvimento local, `DIRECT_URL` e `DATABASE_URL` apontam diretamente para a instância local do Postgres (`racket_mvp`), com injeção automática e validação no pré-voo (`scripts/db/preflight.ts`).

@@ -2,28 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { enforceOriginCheck } from './middleware-csrf.logic';
 import { handleAuthenticated } from './middleware-auth.logic';
-
-const PUBLIC_ROUTES = [
-  '/api/auth/login',
-  '/api/auth/logout',
-  '/api/auth/signup',
-  '/api/auth/signup-gestor',
-  '/api/auth/forgot',
-  '/api/auth/reset-password',
-  '/api/guardians/invites',
-  '/api/webhooks',
-  '/login',
-  '/signup',
-  '/forgot',
-  '/matches/locate',
-  '/matches/convite',
-  '/matches/acompanhar',
-  '/responsavel/convite',
-  '/responsavel/aviso-ativacao',
-  '/ativar-conta',
-  '/termos',
-  '/privacidade',
-];
+import { PUBLIC_ROUTES } from './middleware-public-routes.data';
 
 const BYPASS_ROUTES = ['/_next/', '/favicon'];
 

@@ -226,8 +226,9 @@ Characterization tests **não testam se o código está certo** — testam **o q
 - **Segregação de Variáveis:** Não existe variável genérica `DATABASE_URL` em ambiente local. Cada ambiente possui sua variável dedicada (`DATABASE_URL_DEV` e `DATABASE_URL_TEST`), eliminando compartilhamento acidental de credenciais.
 - **Tripla Barreira de Runtime:**
   1. **Pré-voo (`scripts/db/preflight.ts`):** Todos os comandos do `package.json` (`dev`, `build`, `start`, `test*`, `db:*`) executam o pré-voo antes do processo-alvo, validando host e nome de banco.
-  2. **Next.js Boot (`src/instrumentation.ts`):** Hook nativo do Next.js valida o alvo no boot do servidor Node.js antes de qualquer requisição.
-  3. **Prisma Client Guard (`src/lib/prisma.ts`):** O cliente Prisma obtém a URL validada via `assertDbTarget()` e injeta `datasourceUrl: dbTarget.url`.
+  2. **Gate de Deploy (`scripts/db/deploy-migrate.ts` + `src/lib/db/db-direct-url.logic.ts`):** No `build` de produção (`VERCEL_ENV=production` ou `APP_ENV=production` sem `VERCEL_ENV`), valida `DIRECT_URL` direta (sem `-pooler`) e executa `prisma migrate deploy` + `prisma migrate status`, abortando o deploy se houver pendência ou falha (prevenindo `P2022`). Em local/preview não toca o banco de produção.
+  3. **Next.js Boot (`src/instrumentation.ts`):** Hook nativo do Next.js valida o alvo no boot do servidor Node.js antes de qualquer requisição.
+  4. **Prisma Client Guard (`src/lib/prisma.ts`) & Readiness (`GET /api/health`):** O cliente Prisma obtém a URL validada via `assertDbTarget()` e injeta `datasourceUrl: dbTarget.url`; `/api/health` verifica `SELECT 1` e pendências em `_prisma_migrations`.
 - **Proibições Estritas:**
   - **PROIBIDO:** Usar credenciais de produção do Neon em máquinas locais de desenvolvimento ou criar `.env.production` localmente.
   - **PROIBIDO:** Apontar scripts de desenvolvimento para `racket_mvp_test`.
@@ -237,6 +238,8 @@ Characterization tests **não testam se o código está certo** — testam **o q
 
 **Scripts de Banco:**
 - `pnpm db:where` — inspeciona e valida o alvo atual do banco.
+- `pnpm db:check:status` — verifica migrations pendentes no banco local (`pnpm dev` exibe aviso não-bloqueante via `scripts/db/check-local-migrations.ts`).
+- `pnpm db:check:hygiene` / `pnpm db:check:drift` — gates de CI para exigir migration ao alterar `prisma/schema.prisma` e validar drift incremental em banco shadow.
 - `pnpm db:push` / `pnpm db:migrate` / `pnpm db:seed` — executam contra `racket_mvp` local com pré-voo.
 - `pnpm test:setup` / `pnpm db:test:create` / `pnpm db:test:push` / `pnpm db:test:seed` — executam contra `racket_mvp_test` local com pré-voo.
 
@@ -292,6 +295,9 @@ pnpm test:mutation    # Stryker
 pnpm test:setup       # Prepara ambiente de teste
 pnpm db:push          # Prisma db push
 pnpm db:migrate:deploy # Aplica migrations (pnpm db:migrate está desativado)
+pnpm db:check:status   # Verifica pendências de migrations no banco local
+pnpm db:check:hygiene  # Exige migration ao alterar prisma/schema.prisma
+pnpm db:check:drift    # Valida drift incremental em banco shadow (CI)
 pnpm db:seed          # Seed do banco
 pnpm db:test:create   # Recria banco de teste
 pnpm db:test:push     # Schema no banco de teste

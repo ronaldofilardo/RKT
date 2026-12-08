@@ -8,6 +8,7 @@
  */
 
 import { describe, it, expect, beforeEach } from '@jest/globals';
+import { AUTH_USER_SELECT } from '@/app/api/auth/login/authenticate-select.logic';
 
 const mockPrisma = {
   match: {
@@ -114,6 +115,7 @@ describe('Isolamento de Partidas e Perfis (Admin vs Anotador)', () => {
 
       expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
         where: { email: 'anotador@rkt.com' },
+        select: AUTH_USER_SELECT,
       });
       expect(user?.role).toBe('ANNOTATOR');
     });
@@ -137,6 +139,7 @@ describe('Isolamento de Partidas e Perfis (Admin vs Anotador)', () => {
 
       expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
         where: { cpf: '00000000000' },
+        select: AUTH_USER_SELECT,
       });
       expect(user?.role).toBe('ADMIN');
     });
