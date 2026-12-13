@@ -1,5 +1,6 @@
 'use client';
 
+import { evaluateClutchFactor } from '@/core/report/clutch-factor.logic';
 import {
   PlayerColumnHeader,
   Section,
@@ -44,15 +45,23 @@ export function ReturnSection({ stats, player1Name, player2Name }: AdvancedStats
 
 export function PressureSection({ stats, player1Name, player2Name }: AdvancedStatsSectionProps) {
   const { pressure } = stats;
+  const p1 = pressure.player1;
+  const p2 = pressure.player2;
+  const totalMatchPoints = p1.totalPointsWon + p2.totalPointsWon;
+  const clutch1 = evaluateClutchFactor(p1.gamePointsWonPct, p1.gamePointsTotal, p1.totalPointsWon, totalMatchPoints);
+  const clutch2 = evaluateClutchFactor(p2.gamePointsWonPct, p2.gamePointsTotal, p2.totalPointsWon, totalMatchPoints);
+
   return (
     <Section title="6. Pontos de Pressão">
       <PlayerColumnHeader player1Name={player1Name} player2Name={player2Name} />
-      <StatRow label="Games Points Won" p1={`${pressure.player1.gamePointsWon}/${pressure.player1.gamePointsTotal}`} p2={`${pressure.player2.gamePointsWon}/${pressure.player2.gamePointsTotal}`} />
-      <StatRow label="% Games Points Won" p1={pressure.player1.gamePointsWonPct} p2={pressure.player2.gamePointsWonPct} format="pct" />
-      <StatRow label="Set Points Won" p1={`${pressure.player1.setPointsWon}/${pressure.player1.setPointsTotal}`} p2={`${pressure.player2.setPointsWon}/${pressure.player2.setPointsTotal}`} />
-      <StatRow label="% Set Points Won" p1={pressure.player1.setPointsWonPct} p2={pressure.player2.setPointsWonPct} format="pct" />
-      <StatRow label="Tiebreaks Won" p1={`${pressure.player1.tiebreaksWon}/${pressure.player1.tiebreaksPlayed}`} p2={`${pressure.player2.tiebreaksWon}/${pressure.player2.tiebreaksPlayed}`} />
-      <StatRow label="Total de Pontos Ganhos" p1={pressure.player1.totalPointsWon} p2={pressure.player2.totalPointsWon} />
+      <StatRow label="Games Points Won" p1={`${p1.gamePointsWon}/${p1.gamePointsTotal}`} p2={`${p2.gamePointsWon}/${p2.gamePointsTotal}`} />
+      <StatRow label="% Games Points Won" p1={p1.gamePointsWonPct} p2={p2.gamePointsWonPct} format="pct" />
+      <StatRow label="Break Points Defendidos" p1={`${p1.breakPointsSaved}/${p1.breakPointsFaced}`} p2={`${p2.breakPointsSaved}/${p2.breakPointsFaced}`} />
+      <StatRow label="Break Points Convertidos" p1={`${p1.breakPointsConverted}/${p1.breakPointOpportunities}`} p2={`${p2.breakPointsConverted}/${p2.breakPointOpportunities}`} />
+      <StatRow label="Set Points Won" p1={`${p1.setPointsWon}/${p1.setPointsTotal}`} p2={`${p2.setPointsWon}/${p2.setPointsTotal}`} />
+      <StatRow label="% Set Points Won" p1={p1.setPointsWonPct} p2={p2.setPointsWonPct} format="pct" />
+      <StatRow label="Tiebreaks Won" p1={`${p1.tiebreaksWon}/${p1.tiebreaksPlayed}`} p2={`${p2.tiebreaksWon}/${p2.tiebreaksPlayed}`} />
+      <StatRow label="Clutch Factor" p1={clutch1.label} p2={clutch2.label} />
     </Section>
   );
 }

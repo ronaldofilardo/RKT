@@ -87,7 +87,7 @@ describe('SetLensSection & FioDoJogoSection', () => {
       expect(screen.getByRole('tab', { name: /Set 2/i })).toBeInTheDocument();
     });
 
-    it('exibe destaque animado para o vencedor do set', () => {
+    it('exibe placar do set no estilo compacto sem 1x1', () => {
       render(
         <SetLensSection
           stats={stats}
@@ -97,11 +97,11 @@ describe('SetLensSection & FioDoJogoSection', () => {
         />
       );
 
-      // No Set 1, P1 marcou mais pontos
       const highlight = screen.getByTestId('set-winner-highlight');
       expect(highlight).toBeInTheDocument();
-      expect(highlight).toHaveTextContent(/VITORIOSO/i);
       expect(highlight).toHaveTextContent(/Carlos/i);
+      expect(highlight).toHaveTextContent(/Rafael/i);
+      expect(highlight).not.toHaveTextContent(/1x1/i);
     });
 
     it('renderiza o mini-radar SVG com eixos de desempenho', () => {
@@ -117,10 +117,10 @@ describe('SetLensSection & FioDoJogoSection', () => {
       const svg = screen.getByRole('img', { name: /Mini-radar de desempenho do set/i });
       expect(svg).toBeInTheDocument();
       expect(screen.getAllByText(/1º Saque/i).length).toBeGreaterThanOrEqual(1);
-      expect(screen.getByText(/Efic. Saque/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/Efic. 1º Saque/i).length).toBeGreaterThanOrEqual(1);
     });
 
-    it('renderiza barras comparativas do set selecionado', () => {
+    it('renderiza barras comparativas com ENF e EF separados', () => {
       render(
         <SetLensSection
           stats={stats}
@@ -132,10 +132,12 @@ describe('SetLensSection & FioDoJogoSection', () => {
 
       expect(screen.getByText(/Games Ganhos/i)).toBeInTheDocument();
       expect(screen.getByText(/Pontos Totais/i)).toBeInTheDocument();
-      expect(screen.getByText(/Erros \(ENF \+ EF\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Erros Não Forçados \(ENF\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Erros Forçados \(EF\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Total de Erros \(ENF \+ EF\)/i)).toBeInTheDocument();
     });
 
-    it('alterna o set ativo ao clicar na tab do Set 2', () => {
+    it('alterna o set ativo ao clicar na tab do Set 2 sem placar no seletor', () => {
       render(
         <SetLensSection
           stats={stats}
@@ -145,11 +147,10 @@ describe('SetLensSection & FioDoJogoSection', () => {
         />
       );
 
-      const tabSet2 = screen.getByRole('tab', { name: /Set 2/i });
+      const tabSet2 = screen.getByRole('tab', { name: /^Set 2$/i });
       fireEvent.click(tabSet2);
 
-      // No Set 2, Rafael venceu
-      expect(screen.getByText(/Vencedor do Set 2/i)).toBeInTheDocument();
+      expect(screen.getByText(/Radar de Desempenho \(Set 2\)/i)).toBeInTheDocument();
       expect(screen.getByTestId('set-winner-highlight')).toHaveTextContent(/Rafael/i);
     });
 

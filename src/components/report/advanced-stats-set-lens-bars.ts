@@ -1,8 +1,5 @@
 import type { AdvancedMatchStats, SetBreakdown } from '@/core/report/compute-stats';
-
-// ===========================================================================
-// SET LENS — dados das barras comparativas (head-to-head do set ativo)
-// ===========================================================================
+import { buildComparativeAxisBars } from './set-lens-bars-axes.logic';
 
 export interface ComparativeBarData {
   label: string;
@@ -17,81 +14,25 @@ export function buildComparativeBars(
   sb: SetBreakdown,
   fs: AdvancedMatchStats | null,
 ): ComparativeBarData[] {
+  const p1Unf = sb.p1UnforcedErrors ?? 0;
+  const p2Unf = sb.p2UnforcedErrors ?? 0;
+  const p1Forc = sb.p1ForcedErrors ?? 0;
+  const p2Forc = sb.p2ForcedErrors ?? 0;
+  const p1TotalErr = p1Unf + p1Forc;
+  const p2TotalErr = p2Unf + p2Forc;
+
   const rows: ComparativeBarData[] = [
-    {
-      label: 'Games Ganhos',
-      p1Val: String(sb.p1Games),
-      p2Val: String(sb.p2Games),
-      p1Num: sb.p1Games,
-      p2Num: sb.p2Games,
-    },
-    {
-      label: 'Pontos Totais',
-      p1Val: String(sb.p1Points),
-      p2Val: String(sb.p2Points),
-      p1Num: sb.p1Points,
-      p2Num: sb.p2Points,
-    },
-    {
-      label: 'Winners',
-      p1Val: String(sb.p1Winners),
-      p2Val: String(sb.p2Winners),
-      p1Num: sb.p1Winners,
-      p2Num: sb.p2Winners,
-    },
-    {
-      label: 'Erros (ENF + EF)',
-      p1Val: String(sb.p1Errors),
-      p2Val: String(sb.p2Errors),
-      p1Num: sb.p1Errors,
-      p2Num: sb.p2Errors,
-      tone: 'error',
-    },
-    {
-      label: 'Aces',
-      p1Val: String(sb.p1Aces),
-      p2Val: String(sb.p2Aces),
-      p1Num: sb.p1Aces,
-      p2Num: sb.p2Aces,
-    },
+    { label: 'Games Ganhos', p1Val: String(sb.p1Games), p2Val: String(sb.p2Games), p1Num: sb.p1Games, p2Num: sb.p2Games },
+    { label: 'Pontos Totais', p1Val: String(sb.p1Points), p2Val: String(sb.p2Points), p1Num: sb.p1Points, p2Num: sb.p2Points },
+    { label: 'Winners', p1Val: String(sb.p1Winners), p2Val: String(sb.p2Winners), p1Num: sb.p1Winners, p2Num: sb.p2Winners },
+    { label: 'Erros Não Forçados (ENF)', p1Val: String(p1Unf), p2Val: String(p2Unf), p1Num: p1Unf, p2Num: p2Unf, tone: 'error' },
+    { label: 'Erros Forçados (EF)', p1Val: String(p1Forc), p2Val: String(p2Forc), p1Num: p1Forc, p2Num: p2Forc },
+    { label: 'Total de Erros (ENF + EF)', p1Val: String(p1TotalErr), p2Val: String(p2TotalErr), p1Num: p1TotalErr, p2Num: p2TotalErr, tone: 'error' },
+    { label: 'Aces', p1Val: String(sb.p1Aces), p2Val: String(sb.p2Aces), p1Num: sb.p1Aces, p2Num: sb.p2Aces },
   ];
 
   if (fs) {
-    const s1 = fs.serve.player1;
-    const s2 = fs.serve.player2;
-    const r1 = fs.returnStats.player1;
-    const r2 = fs.returnStats.player2;
-
-    rows.push(
-      {
-        label: '1º Saque em Quadra',
-        p1Val: `${s1.firstServePct.toFixed(1)}%`,
-        p2Val: `${s2.firstServePct.toFixed(1)}%`,
-        p1Num: s1.firstServePct,
-        p2Num: s2.firstServePct,
-      },
-      {
-        label: 'Pontos no 1º Saque',
-        p1Val: `${s1.firstServePointsWonPct.toFixed(1)}%`,
-        p2Val: `${s2.firstServePointsWonPct.toFixed(1)}%`,
-        p1Num: s1.firstServePointsWonPct,
-        p2Num: s2.firstServePointsWonPct,
-      },
-      {
-        label: 'Pontos na Devolução',
-        p1Val: `${r1.firstServeReturnPointsWonPct.toFixed(1)}%`,
-        p2Val: `${r2.firstServeReturnPointsWonPct.toFixed(1)}%`,
-        p1Num: r1.firstServeReturnPointsWonPct,
-        p2Num: r2.firstServeReturnPointsWonPct,
-      },
-      {
-        label: 'Break Points Salvos',
-        p1Val: `${s1.breakPointsSavedPct.toFixed(1)}%`,
-        p2Val: `${s2.breakPointsSavedPct.toFixed(1)}%`,
-        p1Num: s1.breakPointsSavedPct,
-        p2Num: s2.breakPointsSavedPct,
-      }
-    );
+    rows.push(...buildComparativeAxisBars(fs));
   }
 
   return rows;

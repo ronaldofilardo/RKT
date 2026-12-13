@@ -22,12 +22,17 @@ export function useSetLensModel({ stats, player1Name, player2Name, report }: Pre
         p1Games: 0,
         p2Games: 0,
         isTiebreak: false,
+        isMatchTiebreak: false,
         p1Aces: 0,
         p2Aces: 0,
         p1Winners: 0,
         p2Winners: 0,
         p1Errors: 0,
         p2Errors: 0,
+        p1ForcedErrors: 0,
+        p2ForcedErrors: 0,
+        p1UnforcedErrors: 0,
+        p2UnforcedErrors: 0,
       },
     ];
   }, [stats.setBreakdown]);

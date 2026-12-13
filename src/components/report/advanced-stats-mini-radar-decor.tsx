@@ -75,7 +75,7 @@ export function MiniRadarDecor({ axes, numAxes, cx, cy, r }: MiniRadarDecorProps
               y={y}
               textAnchor={textAnchor}
               dominantBaseline="middle"
-              fontSize={8.5}
+              fontSize={7.5}
               fontWeight="bold"
               fill="rgba(255,255,255,0.85)"
             >

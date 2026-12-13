@@ -14,7 +14,9 @@ import {
 function initSetBreakdown(setNumber: number): SetBreakdown {
   return {
     setNumber, totalPoints: 0, p1Points: 0, p2Points: 0, p1Games: 0, p2Games: 0,
-    isTiebreak: false, p1Aces: 0, p2Aces: 0, p1Winners: 0, p2Winners: 0, p1Errors: 0, p2Errors: 0,
+    isTiebreak: false, isMatchTiebreak: false, p1Aces: 0, p2Aces: 0,
+    p1Winners: 0, p2Winners: 0, p1Errors: 0, p2Errors: 0,
+    p1ForcedErrors: 0, p2ForcedErrors: 0, p1UnforcedErrors: 0, p2UnforcedErrors: 0,
   };
 }
 
@@ -29,9 +31,14 @@ function updateWinnerAndErrorStats(entry: SetBreakdown, p: TimelinePoint): void 
     else if (p.server === 'player2') entry.p2Errors++;
     return;
   }
-  if (isForcedErrorPoint(p) || isUnforcedErrorPoint(p)) {
-    if (p.winner === 'PLAYER_2') entry.p1Errors++;
-    else entry.p2Errors++;
+  if (isForcedErrorPoint(p)) {
+    if (p.winner === 'PLAYER_2') { entry.p1Errors++; entry.p1ForcedErrors = (entry.p1ForcedErrors ?? 0) + 1; }
+    else { entry.p2Errors++; entry.p2ForcedErrors = (entry.p2ForcedErrors ?? 0) + 1; }
+    return;
+  }
+  if (isUnforcedErrorPoint(p)) {
+    if (p.winner === 'PLAYER_2') { entry.p1Errors++; entry.p1UnforcedErrors = (entry.p1UnforcedErrors ?? 0) + 1; }
+    else { entry.p2Errors++; entry.p2UnforcedErrors = (entry.p2UnforcedErrors ?? 0) + 1; }
   }
 }
 
@@ -68,7 +75,9 @@ export function computeSetBreakdown(points: TimelinePoint[], format?: TennisForm
   const sets = Array.from(setMap.values());
   const durations = computeMatchDurations(points);
   for (const set of sets) {
-    if (initialOffset > 0 && format && !isMatchTiebreakSet(format, set.setNumber)) {
+    const isMtb = Boolean(format && isMatchTiebreakSet(format, set.setNumber));
+    set.isMatchTiebreak = isMtb;
+    if (initialOffset > 0 && format && !isMtb) {
       set.p1Games += initialOffset;
       set.p2Games += initialOffset;
     }

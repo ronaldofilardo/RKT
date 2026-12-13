@@ -58,7 +58,7 @@ export function RadarAxisLabels({ axes }: RadarAxisLabelsProps) {
   const n = axes.length;
   const labels = axes.map((axis, i) => {
     const angle = (360 / n) * i;
-    const { x, y } = polarToXY(angle, R + 22);
+    const { x, y } = polarToXY(angle, R + 24);
     let anchor: 'middle' | 'start' | 'end';
     if (angle < 20 || angle > 340) anchor = 'middle';
     else if (angle <= 180) anchor = 'start';
@@ -70,11 +70,11 @@ export function RadarAxisLabels({ axes }: RadarAxisLabelsProps) {
     <>
       {labels.map((l, i) => (
         <g key={i}>
-          <text x={l.x} y={l.y - 4} textAnchor={l.anchor} fontSize={9} fontWeight="bold" fill="rgba(255,255,255,0.85)">
+          <text x={l.x} y={l.y - 4} textAnchor={l.anchor} fontSize={8} fontWeight="bold" fill="rgba(255,255,255,0.85)">
             {l.label}
           </text>
           {l.sublabel && (
-            <text x={l.x} y={l.y + 7} textAnchor={l.anchor} fontSize={7.5} fill="rgba(255,255,255,0.4)">
+            <text x={l.x} y={l.y + 6} textAnchor={l.anchor} fontSize={6.5} fill="rgba(255,255,255,0.4)">
               {l.sublabel}
             </text>
           )}

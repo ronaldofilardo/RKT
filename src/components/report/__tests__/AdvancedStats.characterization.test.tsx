@@ -53,26 +53,26 @@ describe('AdvancedStats - Regras 1 a 7', () => {
     expect(screen.queryByText(/10\./i)).toBeNull();
   });
 
-  it('exibe tópicos de Momentum com rótulos de sequências ganhas e sem sequência atual/rodapé (Item 4)', () => {
+  it('incorpora tabela de sequências em Fio do Jogo e remove seção separada 9. Momentum', () => {
     render(<AdvancedStats stats={stats} player1Name="Carlos" player2Name="Rafael" />);
-    // Cards existem
-    expect(screen.getByText('9. Momentum')).toBeInTheDocument();
-    // Sequência atual e rodapé foram removidos
-    expect(screen.queryByText(/Sequência atual:/i)).toBeNull();
-    expect(screen.queryByText(/Sequências de 2\+ Pontos/i)).toBeNull();
-    // Tabela exibe novas descrições
+    expect(screen.queryByText('9. Momentum')).toBeNull();
+    expect(screen.getByText('Sequências por jogador')).toBeInTheDocument();
     expect(screen.getByText('2 pontos ganhos seguidos')).toBeInTheDocument();
     expect(screen.getByText('3 pontos ganhos seguidos')).toBeInTheDocument();
     expect(screen.getByText('4+ pontos ganhos seguidos')).toBeInTheDocument();
   });
 
-  it('exibe termos "Won" no tópico 6. Pontos de Pressão (Item 5)', () => {
+  it('exibe Break Points e Clutch Factor em 6. Pontos de Pressão sem Total de Pontos Ganhos', () => {
     render(<AdvancedStats stats={stats} player1Name="Carlos" player2Name="Rafael" />);
     expect(screen.getByText('Games Points Won')).toBeInTheDocument();
     expect(screen.getByText('% Games Points Won')).toBeInTheDocument();
+    expect(screen.getAllByText('Break Points Defendidos').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Break Points Convertidos')).toBeInTheDocument();
     expect(screen.getByText('Set Points Won')).toBeInTheDocument();
     expect(screen.getByText('% Set Points Won')).toBeInTheDocument();
     expect(screen.getByText('Tiebreaks Won')).toBeInTheDocument();
+    expect(screen.getByText('Clutch Factor')).toBeInTheDocument();
+    expect(screen.queryByText('Total de Pontos Ganhos')).toBeNull();
   });
 
   it('exibe o tópico 2. Devolução na ordem solicitada e sem Total Break points / Break points Won (Item 6)', () => {

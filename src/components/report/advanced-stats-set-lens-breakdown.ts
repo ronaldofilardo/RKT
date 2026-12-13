@@ -1,57 +1,42 @@
 import type { SetBreakdown } from '@/core/report/compute-stats';
 import type { RadarAxisData } from './advanced-stats-set-lens-axes';
 
-// ===========================================================================
-// SET LENS — eixos do mini-radar via fallback (SetBreakdown) e vencedor do set
-// ===========================================================================
-
 export function computeSetRadarAxesFromBreakdown(sb: SetBreakdown): RadarAxisData[] {
   const maxW = Math.max(sb.p1Winners, sb.p2Winners, 1);
-  const prec1 = Math.max(0, Math.min(100, 100 - (sb.p1Errors / Math.max(sb.p1Points, 1)) * 100));
-  const prec2 = Math.max(0, Math.min(100, 100 - (sb.p2Errors / Math.max(sb.p2Points, 1)) * 100));
+  const p1Unf = sb.p1UnforcedErrors ?? sb.p1Errors;
+  const p2Unf = sb.p2UnforcedErrors ?? sb.p2Errors;
+  const prec1 = Math.max(0, Math.min(100, 100 - (p1Unf / Math.max(sb.p1Points, 1)) * 100));
+  const prec2 = Math.max(0, Math.min(100, 100 - (p2Unf / Math.max(sb.p2Points, 1)) * 100));
   const totalPts = sb.p1Points + sb.p2Points || 1;
+  const totalGames = Math.max(sb.p1Games + sb.p2Games, 1);
+  const maxAces = Math.max(sb.p1Aces, sb.p2Aces, 1);
 
   return [
-    {
-      label: 'Games',
-      sublabel: 'eficiência',
-      p1: (sb.p1Games / Math.max(sb.p1Games + sb.p2Games, 1)) * 100,
-      p2: (sb.p2Games / Math.max(sb.p1Games + sb.p2Games, 1)) * 100,
-    },
-    {
-      label: 'Pontos',
-      sublabel: '% do set',
-      p1: (sb.p1Points / totalPts) * 100,
-      p2: (sb.p2Points / totalPts) * 100,
-    },
-    {
-      label: 'Winners',
-      sublabel: 'relativo',
-      p1: (sb.p1Winners / maxW) * 100,
-      p2: (sb.p2Winners / maxW) * 100,
-    },
-    {
-      label: 'Precisão',
-      sublabel: '% sem erros',
-      p1: prec1,
-      p2: prec2,
-    },
-    {
-      label: 'Aces',
-      sublabel: 'volume',
-      p1: (sb.p1Aces / Math.max(sb.p1Aces, sb.p2Aces, 1)) * 100,
-      p2: (sb.p2Aces / Math.max(sb.p1Aces, sb.p2Aces, 1)) * 100,
-    },
-    {
-      label: 'Domínio',
-      sublabel: 'ritmo geral',
-      p1: sb.p1Games > sb.p2Games ? 85 : 45,
-      p2: sb.p2Games > sb.p1Games ? 85 : 45,
-    },
+    { label: 'Games', sublabel: 'eficiência', p1: (sb.p1Games / totalGames) * 100, p2: (sb.p2Games / totalGames) * 100 },
+    { label: 'Pontos', sublabel: '% do set', p1: (sb.p1Points / totalPts) * 100, p2: (sb.p2Points / totalPts) * 100 },
+    { label: 'Agressividade', sublabel: 'relativo', p1: (sb.p1Winners / maxW) * 100, p2: (sb.p2Winners / maxW) * 100 },
+    { label: 'Consistência', sublabel: '% sem ENF', p1: prec1, p2: prec2 },
+    { label: 'Aces', sublabel: 'volume', p1: (sb.p1Aces / maxAces) * 100, p2: (sb.p2Aces / maxAces) * 100 },
+    { label: 'Domínio', sublabel: 'ritmo geral', p1: sb.p1Points > sb.p2Points ? 85 : 45, p2: sb.p2Points > sb.p1Points ? 85 : 45 },
   ];
 }
 
-/** Identificação do vencedor do set (placar de games + tiebreak + fallback em pontos). */
+function compareScores(a: number, b: number): 'p1' | 'p2' | null {
+  if (a > b) return 'p1';
+  if (b > a) return 'p2';
+  return null;
+}
+
+function resolveRegularWinner(sb: SetBreakdown): 'p1' | 'p2' | null {
+  const byGames = compareScores(sb.p1Games, sb.p2Games);
+  if (byGames) return byGames;
+  if (sb.isTiebreak) {
+    const byTb = compareScores(sb.tiebreakP1 ?? 0, sb.tiebreakP2 ?? 0);
+    if (byTb) return byTb;
+  }
+  return compareScores(sb.p1Points, sb.p2Points);
+}
+
 export function computeSetWinnerInfo(
   sb: SetBreakdown,
   player1Name: string,
@@ -59,28 +44,16 @@ export function computeSetWinnerInfo(
   p1Hex: string,
   p2Hex: string,
 ) {
-  const p1Score = sb.p1Games;
-  const p2Score = sb.p2Games;
-  let winner: 'p1' | 'p2' | null = null;
+  const tb1 = sb.tiebreakP1 ?? sb.p1Points;
+  const tb2 = sb.tiebreakP2 ?? sb.p2Points;
+  const winner = sb.isMatchTiebreak ? compareScores(tb1, tb2) : resolveRegularWinner(sb);
+  const hasTb = sb.isTiebreak && sb.tiebreakP1 != null && sb.tiebreakP2 != null;
+  const regularText = hasTb ? `${sb.p1Games}-${sb.p2Games} (${sb.tiebreakP1}-${sb.tiebreakP2})` : `${sb.p1Games}-${sb.p2Games}`;
 
-  if (p1Score > p2Score) {
-    winner = 'p1';
-  } else if (p2Score > p1Score) {
-    winner = 'p2';
-  } else if (sb.isTiebreak) {
-    if ((sb.tiebreakP1 ?? 0) > (sb.tiebreakP2 ?? 0)) winner = 'p1';
-    else if ((sb.tiebreakP2 ?? 0) > (sb.tiebreakP1 ?? 0)) winner = 'p2';
-  } else if (sb.p1Points > sb.p2Points) {
-    winner = 'p1';
-  } else if (sb.p2Points > sb.p1Points) {
-    winner = 'p2';
-  }
-
-  const winnerName = winner === 'p1' ? player1Name : winner === 'p2' ? player2Name : null;
-  const winnerColorHex = winner === 'p1' ? p1Hex : p2Hex;
-  const scoreText = sb.isTiebreak && sb.tiebreakP1 != null && sb.tiebreakP2 != null
-    ? `${p1Score}x${p2Score} (${sb.tiebreakP1}-${sb.tiebreakP2})`
-    : `${p1Score}x${p2Score}`;
-
-  return { winner, winnerName, winnerColorHex, scoreText };
+  return {
+    winner,
+    winnerName: winner === 'p1' ? player1Name : winner === 'p2' ? player2Name : null,
+    winnerColorHex: winner === 'p1' ? p1Hex : p2Hex,
+    scoreText: sb.isMatchTiebreak ? `${tb1}-${tb2}` : regularText,
+  };
 }

@@ -7,6 +7,15 @@ export interface StrokeSideStats {
   total: number;
 }
 
+export interface RallyWonByCategory {
+  shortWon: number;
+  shortTotal: number;
+  mediumWon: number;
+  mediumTotal: number;
+  longWon: number;
+  longTotal: number;
+}
+
 export interface ShotAnalysis {
   winners: number;
   winnersByStroke: Record<string, number>;
@@ -21,6 +30,7 @@ export interface ShotAnalysis {
   netApproachPct: number;
   rallyLengthDistribution: { short: number; medium: number; long: number };
   rallyAvgLength: number;
+  rallyWonByCategory?: RallyWonByCategory;
   lobCount: number;
   dropShotCount: number;
   smashCount: number;
@@ -37,25 +47,8 @@ export interface MomentumStats {
   streakCountP2: { len2: number; len3: number; len4Plus: number };
 }
 
-export interface SetBreakdown {
-  setNumber: number;
-  totalPoints: number;
-  p1Points: number;
-  p2Points: number;
-  p1Games: number;
-  p2Games: number;
-  isTiebreak: boolean;
-  tiebreakP1?: number;
-  tiebreakP2?: number;
-  duration?: number;
-  effectiveDuration?: number;
-  p1Aces: number;
-  p2Aces: number;
-  p1Winners: number;
-  p2Winners: number;
-  p1Errors: number;
-  p2Errors: number;
-}
+export type { SetBreakdown } from './set-breakdown.types';
+import type { SetBreakdown } from './set-breakdown.types';
 
 import type {
   BaselineStats,

@@ -14,6 +14,12 @@ export interface ServeStats {
   breakPointsFaced: number;
   breakPointsSaved: number;
   breakPointsSavedPct: number;
+  secondServeIn?: number;
+  secondServeTotal?: number;
+  secondServePct?: number;
+  gameBallsTotal?: number;
+  gameBallsWon?: number;
+  resiliencePct?: number | null;
   maxServeSpeed?: number;
 }
 

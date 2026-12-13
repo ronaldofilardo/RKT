@@ -8,6 +8,7 @@ import { FioDoJogoFilters } from './advanced-stats-fio-do-jogo-filters';
 import { FioDoJogoCards } from './advanced-stats-fio-do-jogo-cards';
 import { FioDoJogoFlow } from './advanced-stats-fio-do-jogo-flow';
 import { FioDoJogoRibbon } from './advanced-stats-fio-do-jogo-ribbon';
+import { FioDoJogoStreaksTable } from './advanced-stats-fio-do-jogo-streaks';
 
 // Fio do Jogo — momentum & scoring runs (filtros + cards + fluxo + fita)
 export function FioDoJogoSection({ stats, player1Name, player2Name, report }: PremiumVisualProps) {
@@ -56,6 +57,13 @@ export function FioDoJogoSection({ stats, player1Name, player2Name, report }: Pr
         ribbonPoints={ribbonPoints}
         inspectedPoint={inspectedPoint}
         onInspect={setInspectedPoint}
+        player1Name={player1Name}
+        player2Name={player2Name}
+      />
+
+      {/* QUADRO DE FREQUÊNCIA DE SEQUÊNCIAS */}
+      <FioDoJogoStreaksTable
+        momentum={stats.momentum}
         player1Name={player1Name}
         player2Name={player2Name}
       />

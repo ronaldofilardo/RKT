@@ -10,15 +10,20 @@ export function ScoreBar({
   format = 'pct',
 }: {
   label: string;
-  p1Value: number;
-  p2Value: number;
+  p1Value: number | null;
+  p2Value: number | null;
   p1Hex: string;
   p2Hex: string;
   format?: 'pct' | 'number';
 }) {
-  const total = p1Value + p2Value || 1;
-  const p1Pct = (p1Value / total) * 100;
-  const fmt = (v: number) => (format === 'pct' ? `${v.toFixed(0)}%` : String(Math.round(v)));
+  const p1Num = p1Value ?? 0;
+  const p2Num = p2Value ?? 0;
+  const total = p1Num + p2Num || 1;
+  const p1Pct = p1Value === null && p2Value === null ? 50 : (p1Num / total) * 100;
+  const fmt = (v: number | null) => {
+    if (v === null) return '—';
+    return format === 'pct' ? `${v.toFixed(0)}%` : String(Math.round(v));
+  };
   return (
     <div className="mb-2">
       <div className="flex justify-between text-[10px] mb-0.5">

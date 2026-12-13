@@ -9,7 +9,6 @@ import { RallySection } from './advanced-stats-rally-section';
 import { NetPassSection } from './advanced-stats-net-pass-section';
 import { PointDefinitionSection } from './advanced-stats-point-def-section';
 import { StrokeMatrixSection } from './advanced-stats-stroke-matrix-section';
-import { MomentumSection } from './advanced-stats-momentum';
 import { DoublesPlayerBreakdownSection } from './advanced-stats-doubles-players';
 import { PerformanceRadarSection } from './advanced-stats-radar';
 import { SetLensSection, FioDoJogoSection } from './advanced-stats-premium-visuals';
@@ -40,7 +39,6 @@ export function AdvancedStats({ stats, player1Name, player2Name, report }: Props
       <PressureSection stats={stats} player1Name={player1Name} player2Name={player2Name} />
       <PointDefinitionSection stats={stats} player1Name={player1Name} player2Name={player2Name} />
       <StrokeMatrixSection stats={stats} player1Name={player1Name} player2Name={player2Name} />
-      <MomentumSection stats={stats} player1Name={player1Name} player2Name={player2Name} />
       {report?.matchType === 'DOUBLES' && <DoublesPlayerBreakdownSection report={report} />}
     </div>
   );

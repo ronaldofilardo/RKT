@@ -36,13 +36,26 @@ function createMockPoint(overrides: Partial<TimelinePoint> = {}): TimelinePoint 
 }
 
 describe('PerformanceRadarSection', () => {
-  const points: TimelinePoint[] = [
-    createMockPoint({ pointNumber: 1, server: 'player1', winner: 'PLAYER_1', type: 'ACE', firstServeIn: true }),
-    createMockPoint({ pointNumber: 2, server: 'player1', winner: 'PLAYER_2', type: 'DOUBLE_FAULT', firstServeIn: false, isSecondServe: true }),
-    createMockPoint({ pointNumber: 3, server: 'player2', winner: 'PLAYER_1', type: 'WINNER', firstServeIn: true }),
-  ];
+  const p1Points = Array.from({ length: 10 }, (_, idx) =>
+    createMockPoint({
+      pointNumber: idx + 1,
+      server: 'player1',
+      winner: 'PLAYER_1',
+      type: idx === 0 ? 'ACE' : 'WINNER',
+      gameScore: idx === 9 ? { player1: 3, player2: 0 } : { player1: 0, player2: 0 },
+    }),
+  );
+  const p2Points = Array.from({ length: 10 }, (_, idx) =>
+    createMockPoint({
+      pointNumber: idx + 11,
+      server: 'player2',
+      winner: 'PLAYER_2',
+      type: idx === 0 ? 'FORCED_ERROR' : 'WINNER',
+      gameScore: idx === 9 ? { player1: 0, player2: 3 } : { player1: 0, player2: 0 },
+    }),
+  );
 
-  const stats = computeAdvancedStats(points);
+  const stats = computeAdvancedStats([...p1Points, ...p2Points]);
 
   it('renderiza título do radar e nomes dos jogadores', () => {
     render(<PerformanceRadarSection stats={stats} player1Name="Carlos" player2Name="Rafael" />);
@@ -51,21 +64,23 @@ describe('PerformanceRadarSection', () => {
     expect(screen.getAllByText('Rafael').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renderiza o SVG do radar com seus eixos', () => {
+  it('renderiza o SVG do radar com os 9 eixos atualizados', () => {
     render(<PerformanceRadarSection stats={stats} player1Name="Carlos" player2Name="Rafael" />);
-    const svg = screen.getByRole('img', { name: /Radar de desempenho/i });
-    expect(svg).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Radar de desempenho/i })).toBeInTheDocument();
     expect(screen.getAllByText('1º Saque').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Efic. Saque').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Winners').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Precisão').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Devolução').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Def. Break').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Efic. 1º Saque').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('2º Saque').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Efic. 2º Saque').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Agressividade').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Consistência').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Dev. 1º Saque').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Dev. 2º Saque').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Resiliência').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renderiza as barras de score comparativas', () => {
+  it('remove Pontos Totais e exibe Pts por EF do Adversário separadamente', () => {
     render(<PerformanceRadarSection stats={stats} player1Name="Carlos" player2Name="Rafael" />);
-    expect(screen.getByText('Pontos Totais')).toBeInTheDocument();
+    expect(screen.queryByText('Pontos Totais')).not.toBeInTheDocument();
+    expect(screen.getByText('Pts por EF do Adversário')).toBeInTheDocument();
   });
 });
-
