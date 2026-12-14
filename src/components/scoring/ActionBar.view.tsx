@@ -1,5 +1,5 @@
 import { ActionFooter } from './ActionBar.sections';
-type Props={aceDetailsEnabled:boolean;onAceDetailsToggle:()=>void;dfDetailsEnabled:boolean;onDfDetailsToggle:()=>void;secondServe:boolean;serveStep:'none'|'second';canUndo:boolean;canEdit:boolean;fontScale:number;isFinished:boolean;isProcessing?:boolean;onVoltar:(serveStep:'none'|'second')=>void;onFontSmaller:()=>void;onFontBigger:()=>void;onEditScore:()=>void;onComment?:()=>void;onStats?:()=>void;onShare?:()=>void;onClose?:()=>void;canShare?:boolean;};
+type Props={aceDetailsEnabled:boolean;onAceDetailsToggle:()=>void;dfDetailsEnabled:boolean;onDfDetailsToggle:()=>void;piqueEnabled?:boolean;onPiqueToggle?:()=>void;secondServe:boolean;serveStep:'none'|'second';canUndo:boolean;canEdit:boolean;fontScale:number;isFinished:boolean;isProcessing?:boolean;onVoltar:(serveStep:'none'|'second')=>void;onFontSmaller:()=>void;onFontBigger:()=>void;onEditScore:()=>void;onComment?:()=>void;onStats?:()=>void;onShare?:()=>void;onClose?:()=>void;canShare?:boolean;};
 export function ActionBarView(p:Props){
   const disabled=Boolean(p.isProcessing);
   return (
@@ -25,6 +25,8 @@ export function ActionBarView(p:Props){
           onAceDetailsToggle={p.onAceDetailsToggle}
           dfDetailsEnabled={p.dfDetailsEnabled}
           onDfDetailsToggle={p.onDfDetailsToggle}
+          piqueEnabled={p.piqueEnabled}
+          onPiqueToggle={p.onPiqueToggle}
         />
       </div>
     </div>

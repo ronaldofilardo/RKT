@@ -1,7 +1,10 @@
+import type { CourtZone } from '@/core/scoring/rally.types';
+
 interface FirstServeErrorDetail {
   errorType?: 'out' | 'net';
   serveEffect?: string;
   direction?: string;
+  courtZone?: CourtZone;
 }
 
 interface PendingServeError {
@@ -21,7 +24,7 @@ export interface ScoreboardUIState {
 export type ScoreboardAction =
   | { type: 'SERVE_ERROR_OPEN'; error: { errorType: 'out' | 'net'; serveStep: 'first' | 'second' } }
   | { type: 'SERVE_ERROR_CLOSE' }
-  | { type: 'FIRST_SERVE_ERROR_SET'; err: { errorType: 'out' | 'net'; serveEffect?: string; direction?: string } }
+  | { type: 'FIRST_SERVE_ERROR_SET'; err: { errorType: 'out' | 'net'; serveEffect?: string; direction?: string; courtZone?: CourtZone } }
   | { type: 'FIRST_SERVE_ERROR_CLEAR' }
   | { type: 'SET_SERVE_STEP'; step: 'none' | 'second' };
 
@@ -53,6 +56,7 @@ export function scoreboardReducer(state: ScoreboardUIState, action: ScoreboardAc
           errorType: action.err.errorType,
           serveEffect: action.err.serveEffect,
           direction: action.err.direction,
+          courtZone: action.err.courtZone,
         },
         serveStep: 'second',
         pendingServeError: null,

@@ -11,4 +11,4 @@ Esta pasta reúne planos de implementação aprovados ou em aberto (ainda não e
 
 | Arquivo | Status | Escopo |
 |---|---|---|
-| `PLANO_PIQUE_QUADRA_2026-12-05.md` | Aprovado para implementação (feature futura, não iniciada) | Marcação de pique na quadra (`CourtZone`) em `/match/[id]/scoring` |
+| `PLANO_PIQUE_QUADRA_2026-12-05.md` | **Implementado 2026-12-13** (QA manual pendente; aguarda conclusão para mover p/ `archive/`) | Marcação de pique na quadra (`CourtZone`) em `/match/[id]/scoring` + heatmap no relatório |

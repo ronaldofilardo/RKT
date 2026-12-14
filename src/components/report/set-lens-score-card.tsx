@@ -27,8 +27,8 @@ export function SetLensScoreCard({ setBreakdown, player1Name, player2Name, winne
   const colLabel = setBreakdown.isMatchTiebreak ? 'MTB' : `Set ${setBreakdown.setNumber}`;
 
   return (
-    <div data-testid="set-winner-highlight" className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <div className="rounded-xl border border-telemetry-border/10 shadow-md bg-telemetry-card overflow-hidden w-full max-w-sm">
+    <div data-testid="set-winner-highlight" className="flex flex-col gap-1.5 w-full">
+      <div className="rounded-xl border border-telemetry-border/10 shadow-md bg-telemetry-card overflow-hidden w-full">
         <table className="w-full table-fixed border-collapse">
           <thead>
             <tr className="text-[10px] font-sans font-medium uppercase tracking-wider text-telemetry-text-muted">
@@ -66,7 +66,7 @@ export function SetLensScoreCard({ setBreakdown, player1Name, player2Name, winne
         </table>
       </div>
       {setBreakdown.duration != null && (
-        <div className="text-xs text-telemetry-text-muted font-sans tabular-nums">
+        <div className="text-[11px] text-telemetry-text-muted font-sans tabular-nums text-right">
           ⏱️ {setBreakdown.duration} min
         </div>
       )}

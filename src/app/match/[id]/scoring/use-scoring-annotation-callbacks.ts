@@ -15,7 +15,7 @@ export function useScoringAnnotationCallbacks(
   flowControls: FlowControls,
   disabled: boolean,
   serveStep: 'first' | 'second',
-  onServeAction?: (action: 'ace' | 'out' | 'net') => void,
+  onServeAction?: (action: 'ace' | 'out' | 'net', courtZone?: import('@/core/scoring/rally.types').CourtZone) => void,
   currentServer: 'player1' | 'player2' = 'player1',
   _isMatchPoint: boolean = false,
   _effectiveScoreState: ScoringPageState['scoreState'] | null = null,

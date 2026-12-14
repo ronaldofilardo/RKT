@@ -11,13 +11,14 @@ interface ScoringPageControlsProps {
   derived: ScoringPageDerived;
   matchId: string;
   serveOptions: ServeInlineControlsState['options'];
+  piqueOptions?: { piqueEnabled: boolean; onPiqueToggle: () => void };
   onShare?: () => void;
   onClose?: () => void;
   canShare?: boolean;
 }
 
 export function ScoringPageControls({
-  state, handlers, derived, matchId, serveOptions, onShare, onClose, canShare,
+  state, handlers, derived, matchId, serveOptions, piqueOptions, onShare, onClose, canShare,
 }: ScoringPageControlsProps) {
   const { fontScale, serveErrorState, sessionIdRef, sessionActive, setFontScale } = state;
   const { returnToPreviousScreen, abandonCurrentSession } = handlers;
@@ -34,6 +35,8 @@ export function ScoringPageControls({
         isFinished={isFinished}
         isProcessing={isProcessingPoint}
         {...serveOptions}
+        piqueEnabled={piqueOptions?.piqueEnabled}
+        onPiqueToggle={piqueOptions?.onPiqueToggle}
         onVoltar={returnToPreviousScreen}
         onShare={onShare}
         onClose={onClose}

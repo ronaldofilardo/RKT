@@ -1,7 +1,7 @@
 # PLANO — Marcação de Pique na Quadra (CourtZone)
 
 > **Destinatário:** agente executor (IA ou dev). Este documento é auto-suficiente — não requer a conversa que o originou.
-> **Data:** 2026-12-05 · **Status:** aprovado para implementação · **Sem alterações feitas até o momento.**
+> **Data:** 2026-12-05 · **Status:** **Implementado em 2026-12-13** (Fases 1–6 + Apêndice A/heatmap) · QA manual (§9) pendente.
 
 ---
 
@@ -264,10 +264,10 @@ Opcional seletivo: `node scripts/run-tests.js --ci "pique" "courtZone" "rally-de
 
 ## 8. Verificações de segurança (executar durante a implementação)
 
-- [ ] Buscar usos client-side de `RallyDetailsSchema.parse` / `PointFlowInputSchema.parse` antes do POST (`grep -r "PointFlowInputSchema" src`) — se o cliente parsea, `courtZone` precisa estar no schema **antes** (estará, F1).
-- [ ] Confirmar que `applyPoint` → persist não faz cópia seletiva de campos de `rallyDetails` (`useScoringHandlers.persist.ts`, `useScoringHandlers.persistence.ts`).
-- [ ] Confirmar que undo/redo e replay (`match-fetch-replay.logic.ts`, `timeline-rebuild`, `point-log-merge`) tratam `rallyDetails` como opaco (sim — só leem campos conhecidos).
-- [ ] `grep -rn "courtZone" src` ao final: todo acesso tipado, sem `as any`.
+- [x] Buscar usos client-side de `RallyDetailsSchema.parse` / `PointFlowInputSchema.parse` antes de POST (`grep -r "PointFlowInputSchema" src`) — só a rota `route-parse.logic.ts` e testes; cliente não parseia.
+- [x] Confirmar que `applyPoint` → persist não faz cópia seletiva de campos de `rallyDetails` (`buildAnnotationsPayload` grava `rallyDetails` wholesale).
+- [x] Confirmar que undo/redo e replay (`match-fetch-replay.logic.ts`, `timeline-rebuild`, `point-log-merge`) tratam `rallyDetails` como opaco (sim — só leem campos conhecidos).
+- [x] `grep -rn "courtZone" src` ao final: todo acesso tipado (casts só em `heatmap-stats.logic.ts` sobre `rawAnnotations`, que é `Record<string, unknown>`).
 - [ ] Teste manual de round-trip: anotar ponto com pique → abrir timeline/detalhes do ponto → campo presente; anotar sem pique → sem erro.
 
 ## 9. Critérios de aceite (QA manual em `/match/[id]/scoring`)
@@ -301,6 +301,12 @@ Opcional seletivo: `node scripts/run-tests.js --ci "pique" "courtZone" "rally-de
 | Props novas quebram characterizations | Props opcionais + atualizar testes afetados (F6.6) |
 | Match-point confirm é assíncrono (pending) | `courtZone` vai **dentro** do payload pending (F5.1) — capturado no momento do request |
 
-## Apêndice A — Heatmap de piques (FASE FUTURA, fora deste plano)
+## Apêndice A — Heatmap de piques (EXECUTADO em 2026-12-13)
 
-Quando o volume de dados existir: `computeHeatmapData()` em novo `src/core/report/heatmap-stats.logic.ts` lendo `timelinePoints[n].annotations.rallyDetails.courtZone` → `AdvancedMatchStats.heatmap` → seção `<HeatmapSection>` em `AdvancedStats.tsx` com toggle Todos/P1/P2 e `<CourtHeatmap>` (canvas + blur KDE, cor por `courtType`). Exige antes: garantir que o report mapeia `annotations` para `timelinePoints` (verificar em `src/services/matchesClient.ts` / rota do report). **Não fazer neste plano.**
+Implementado conforme descrito, com ajustes: **sem toggle Todos/P1/P2** — a seção mostra o quadro agregado e a **legenda com contagem por atleta** (`player1`/`player2` vindos do split por `winner` do ponto).
+
+- `src/core/report/heatmap-stats.logic.ts` (novo): `computeHeatmapData(points)` → `{ total, points, player1, player2, visible }`; lê `timelinePoints[n].rallyDetails.courtZone` com fallback `rawAnnotations.rallyDetails.courtZone`; `visible` exige `HEATMAP_MIN_POINTS = 3`.
+- `AdvancedMatchStats.heatmap?` (opcional) preenchido em `compute-stats.ts`.
+- `src/components/report/CourtHeatmap.tsx` (novo): canvas 200×400, sem libs — cada pique vira gradiente radial acumulado em `globalCompositeOperation='lighter'` (efeito KDE/blur), linhas da quadra por cima, marcador branco com anel volt; cor de fundo = `courtType` (tokens CLAY/HARD/GRASS).
+- `src/components/report/advanced-stats-heatmap-section.tsx` (novo): `<HeatmapSection>` — `null` quando `!heatmap.visible`; posicionada em `AdvancedStats.tsx` **entre `FioDoJogoSection` e `ServeSection`**.
+- Testes: `heatmap-stats.logic.test.ts` (5) e `advanced-stats-heatmap-section.test.tsx` (2).

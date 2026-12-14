@@ -7,7 +7,11 @@ export interface ServeInlineControlsProps {
   disabled: boolean;
   processing: boolean;
   openAction: ServeAction | null;
-  onAction: (action: ServeAction) => void;
-  onConfirm: (effect?: string, direction?: string) => void;
+  onAction: (action: ServeAction, courtZone?: import('@/core/scoring/rally.types').CourtZone) => void;
+  onConfirm: (
+    effect?: string,
+    direction?: string,
+    courtZone?: import('@/core/scoring/rally.types').CourtZone
+  ) => void;
   onCancel: () => void;
 }

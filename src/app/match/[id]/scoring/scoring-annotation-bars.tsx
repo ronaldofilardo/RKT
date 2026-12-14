@@ -1,31 +1,44 @@
 'use client';
 
 import { PointAnnotationBars } from '@/components/scoring/PointAnnotationBars';
+import { PiqueCourtModal } from '@/components/scoring/pique-court-modal';
 import type { ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
-import type { HowPointEnded } from '@/components/scoring/usePointAnnotationFlow';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
-
 import type { ServeInlineControlsState } from './use-serve-inline-controls';
+import { usePiquePopupFlow } from './use-pique-popup-flow';
 
 interface ScoringAnnotationBarsBlockProps {
   annotation: ScoringAnnotationFlow;
   serveControls?: ServeInlineControlsProps;
   serveOptions?: ServeInlineControlsState['options'];
+  piqueOptions?: { piqueEnabled: boolean; onPiqueToggle: () => void };
+  currentServer?: 'player1' | 'player2';
+  courtType?: string | null;
 }
 
 export function ScoringAnnotationBarsBlock({
   annotation,
   serveControls,
   serveOptions,
+  piqueOptions,
+  currentServer = 'player1',
+  courtType,
 }: ScoringAnnotationBarsBlockProps) {
+  const piqueFlow = usePiquePopupFlow({
+    piqueEnabled: Boolean(piqueOptions?.piqueEnabled),
+    annotation,
+    serveControls,
+    aceDetailsEnabled: serveOptions?.aceDetailsEnabled,
+    dfDetailsEnabled: serveOptions?.dfDetailsEnabled,
+    currentServer,
+  });
+
   if (!annotation.isActive || annotation.isDetails) return null;
 
-  const handleSelectFault = (type: 'out' | 'net') => {
-    serveControls?.onAction(type);
-  };
+  const courtZone = annotation.flow.courtZone ?? undefined;
 
   const handleConfirmServe = (effect?: string, direction?: string) => {
-    serveControls?.onConfirm(effect, direction);
+    serveControls?.onConfirm(effect, direction, courtZone);
   };
 
   const handleCancelServe = () => {
@@ -33,34 +46,39 @@ export function ScoringAnnotationBarsBlock({
     annotation.cancelServe();
   };
 
-  const handleSelectHowEnded = (option: HowPointEnded) => {
-    if (serveControls?.openAction) serveControls.onCancel();
-    annotation.selectHowEnded(option);
-  };
-
   return (
-    <PointAnnotationBars
-      isDoubles={annotation.isDoubles}
-      isSelectWinner={annotation.isSelectWinner}
-      howEnded={annotation.flow.howEnded}
-      whereWinner={annotation.flow.whereWinner}
-      hasFirstServeError={annotation.hasFirstServeError}
-      disabled={annotation.disabled}
-      openServeAction={serveControls?.openAction}
-      aceDetailsEnabled={serveOptions?.aceDetailsEnabled}
-      dfDetailsEnabled={serveOptions?.dfDetailsEnabled}
-      onAceDetailsToggle={serveOptions?.onAceDetailsToggle}
-      onDfDetailsToggle={serveOptions?.onDfDetailsToggle}
-      onSelectHowEnded={handleSelectHowEnded}
-      onSelectFault={handleSelectFault}
-      onConfirmServe={handleConfirmServe}
-      onCancelServe={handleCancelServe}
-      onSelectWhereWinner={annotation.selectWhereWinner}
-      onBack={annotation.backToHowEnded}
-      onCancel={() => {
-        serveControls?.onCancel();
-        annotation.cancelAnnotation();
-      }}
-    />
+    <>
+      <PointAnnotationBars
+        isDoubles={annotation.isDoubles}
+        isSelectWinner={annotation.isSelectWinner}
+        howEnded={annotation.flow.howEnded}
+        whereWinner={annotation.flow.whereWinner}
+        hasFirstServeError={annotation.hasFirstServeError}
+        disabled={annotation.disabled}
+        openServeAction={serveControls?.openAction}
+        aceDetailsEnabled={serveOptions?.aceDetailsEnabled}
+        dfDetailsEnabled={serveOptions?.dfDetailsEnabled}
+        onAceDetailsToggle={serveOptions?.onAceDetailsToggle}
+        onDfDetailsToggle={serveOptions?.onDfDetailsToggle}
+        onSelectHowEnded={piqueFlow.onSelectHowEnded}
+        onSelectFault={piqueFlow.onSelectFault}
+        onConfirmServe={handleConfirmServe}
+        onCancelServe={handleCancelServe}
+        onSelectWhereWinner={annotation.selectWhereWinner}
+        onBack={annotation.backToHowEnded}
+        onCancel={() => {
+          serveControls?.onCancel();
+          annotation.cancelAnnotation();
+        }}
+      />
+      <PiqueCourtModal
+        isOpen={piqueFlow.isOpen}
+        courtType={courtType ?? null}
+        initialSide={piqueFlow.initialSide}
+        disabled={annotation.disabled}
+        onRegister={piqueFlow.onRegister}
+        onCancel={piqueFlow.onCancel}
+      />
+    </>
   );
 }

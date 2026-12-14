@@ -14,7 +14,7 @@ interface ServeCallbacksParams {
   flowControls: FlowControls;
   disabled: boolean;
   serveStep: 'first' | 'second';
-  onServeAction?: (action: 'ace' | 'out' | 'net') => void;
+  onServeAction?: (action: 'ace' | 'out' | 'net', courtZone?: import('@/core/scoring/rally.types').CourtZone) => void;
   requestServeConfirm?: (next: ServeMatchPointPending) => boolean;
 }
 
@@ -28,43 +28,46 @@ export function useScoringServeCallbacks({
   onServeAction,
   requestServeConfirm,
 }: ServeCallbacksParams) {
-  const { setStep, setHowEnded, reset } = flowControls;
+  const { setStep, setHowEnded, setCourtZone, reset, flow } = flowControls;
+  const courtZone = flow.courtZone ?? undefined;
 
   const cancelServe = useCallback(() => {
     setHowEnded(null);
-  }, [setHowEnded]);
+    setCourtZone(null);
+  }, [setHowEnded, setCourtZone]);
 
   const selectHowEnded = useCallback(
-    (option: HowPointEnded) => {
+    (option: HowPointEnded, overrideCourtZone?: import('@/core/scoring/rally.types').CourtZone | null) => {
       if (!state.match?.initialServerId || state.match?.state === 'SCHEDULED') {
         state.open('setup');
         return;
       }
       if (disabled) return;
+      const effectiveZone = overrideCourtZone !== undefined ? (overrideCourtZone ?? undefined) : courtZone;
       if (option === 'ACE') {
         setHowEnded('ACE');
-        if (onServeAction) onServeAction('ace');
-        else handlers.recordAceDirectly();
+        if (onServeAction) onServeAction('ace', effectiveZone);
+        else handlers.recordAceDirectly(effectiveZone);
         return;
       }
       if (option === 'SERVE_FAULT') {
         const isFirst = serveStep === 'first';
         setHowEnded(isFirst ? null : 'SERVE_FAULT');
-        if (onServeAction) onServeAction('out');
-        else handlers.recordDirectServeError('out', isFirst ? 'first' : 'second');
+        if (onServeAction) onServeAction('out', effectiveZone);
+        else handlers.recordDirectServeError('out', isFirst ? 'first' : 'second', effectiveZone);
         return;
       }
       setHowEnded(option);
       setStep('where-winner');
     },
-    [disabled, setHowEnded, setStep, onServeAction, handlers, serveStep, state],
+    [disabled, setHowEnded, setStep, onServeAction, handlers, serveStep, state, courtZone],
   );
 
   const confirmAce = useCallback((effect?: string, direction?: string) => {
     reset('player1');
-    if (requestServeConfirm?.({ kind: 'ace', mode: 'details', effect, direction })) return;
-    handlers.confirmServerEffect(effect, direction);
-  }, [handlers, requestServeConfirm, reset]);
+    if (requestServeConfirm?.({ kind: 'ace', mode: 'details', effect, direction, courtZone })) return;
+    handlers.confirmServerEffect(effect, direction, courtZone);
+  }, [handlers, requestServeConfirm, reset, courtZone]);
 
   const startServeFault = useCallback((errorType: 'out' | 'net') => {
     if (!state.match?.initialServerId || state.match?.state === 'SCHEDULED') {
@@ -76,9 +79,9 @@ export function useScoringServeCallbacks({
 
   const confirmServeFault = useCallback((effect?: string, direction?: string) => {
     reset('player1');
-    if (requestServeConfirm?.({ kind: 'double-fault', mode: 'details', effect, direction })) return;
-    handlers.confirmServeError(effect, direction);
-  }, [handlers, requestServeConfirm, reset]);
+    if (requestServeConfirm?.({ kind: 'double-fault', mode: 'details', effect, direction, courtZone })) return;
+    handlers.confirmServeError(effect, direction, courtZone);
+  }, [handlers, requestServeConfirm, reset, courtZone]);
 
   return { selectHowEnded, cancelServe, confirmAce, startServeFault, confirmServeFault };
 }

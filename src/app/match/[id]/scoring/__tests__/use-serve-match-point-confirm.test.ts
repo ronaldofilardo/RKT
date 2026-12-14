@@ -44,7 +44,17 @@ describe('useServeMatchPointConfirm', () => {
       result.current.requestConfirm({ kind: 'ace', mode: 'details', effect: 'SLICE', direction: 'T' });
     });
     act(() => result.current.serveMatchPointModal.onConfirm());
-    expect(handlers.confirmServerEffect).toHaveBeenCalledWith('SLICE', 'T');
+    expect(handlers.confirmServerEffect).toHaveBeenCalledWith('SLICE', 'T', undefined);
+  });
+
+  it('preserva o courtZone (pique da bola) até a confirmação do Match Point', () => {
+    const { result, handlers } = makeSetup('first', 'player1');
+    const zone = { x: 30, y: 60, side: 'receiver' as const };
+    act(() => {
+      expect(result.current.requestConfirm({ kind: 'ace', mode: 'details', effect: 'SLICE', direction: 'T', courtZone: zone })).toBe(true);
+    });
+    act(() => result.current.serveMatchPointModal.onConfirm());
+    expect(handlers.confirmServerEffect).toHaveBeenCalledWith('SLICE', 'T', zone);
   });
 
   it('intercepta Dupla Falta no 2º saque em Match Point e preserva detalhes', () => {
@@ -54,7 +64,7 @@ describe('useServeMatchPointConfirm', () => {
     });
     expect(result.current.serveMatchPointModal).toMatchObject({ isOpen: true, winnerName: 'Ana' });
     act(() => result.current.serveMatchPointModal.onConfirm());
-    expect(handlers.confirmServeError).toHaveBeenCalledWith('FLAT', 'WIDE');
+    expect(handlers.confirmServeError).toHaveBeenCalledWith('FLAT', 'WIDE', undefined);
   });
 
   it('não intercepta falta de 1º saque', () => {

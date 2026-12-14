@@ -13,6 +13,17 @@ import {
   DoublesFormationSchema,
 } from "./rally-enums";
 
+/**
+ * Pique da bola na meia quadra. `side` (relativo ao sacador DO PONTO) torna a
+ * coordenada inequívoca no relatório: `receiver` ⇒ metade do oponente de serverId.
+ */
+export const CourtZoneSchema = z.object({
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  side: z.enum(["server", "receiver"]),
+});
+export type CourtZone = z.infer<typeof CourtZoneSchema>;
+
 export const RallyDetailsSchema = z.object({
   vencedor: VencedorSchema,
   situacao: RallySituacaoSchema,
@@ -28,6 +39,8 @@ export const RallyDetailsSchema = z.object({
   previewBalls: z.number().int().min(0),
   rallyLength: z.number().int().min(0).optional(),
   note: z.string().max(500).optional(),
+  /** Último pique marcado no ponto (toggle "Pique" no footer) — opcional. */
+  courtZone: CourtZoneSchema.optional(),
 });
 export type RallyDetails = z.infer<typeof RallyDetailsSchema>;
 

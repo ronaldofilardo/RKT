@@ -59,7 +59,7 @@ describe('useServeInlineControls — Ace', () => {
 
     act(() => r.result.current.controls.onConfirm('flat', 'centro'));
 
-    expect(r.handlers.confirmServerEffect).toHaveBeenCalledWith('flat', 'centro');
+    expect(r.handlers.confirmServerEffect).toHaveBeenCalledWith('flat', 'centro', undefined);
     expect(r.result.current.controls.openAction).toBeNull();
   });
 
@@ -80,7 +80,7 @@ describe('useServeInlineControls — Out / Net (Detalhes da DF)', () => {
     const r = setup();
     act(() => r.result.current.controls.onAction(action));
 
-    expect(r.handlers.recordDirectServeError).toHaveBeenCalledWith(action, 'first');
+    expect(r.handlers.recordDirectServeError).toHaveBeenCalledWith(action, 'first', undefined);
     expect(r.handlers.startServeErrorDetails).not.toHaveBeenCalled();
     expect(r.result.current.controls.openAction).toBeNull();
   });
@@ -101,7 +101,7 @@ describe('useServeInlineControls — Out / Net (Detalhes da DF)', () => {
 
     act(() => r.result.current.controls.onConfirm('slice', 'aberto'));
 
-    expect(r.handlers.confirmServeError).toHaveBeenCalledWith('slice', 'aberto');
+    expect(r.handlers.confirmServeError).toHaveBeenCalledWith('slice', 'aberto', undefined);
     expect(r.handlers.confirmServerEffect).not.toHaveBeenCalled();
     expect(r.result.current.controls.openAction).toBeNull();
   });
@@ -200,5 +200,27 @@ describe('useServeInlineControls — bloqueios e fechamento automático', () => 
     r.rerender({ points: 2 });
 
     expect(r.result.current.controls.openAction).toBe('ace');
+  });
+});
+
+describe('useServeInlineControls — pique da bola (courtZone)', () => {
+  const zone = { x: 40, y: 70, side: 'receiver' as const };
+
+  it('onAction encaminha courtZone para registro direto de ACE e de falta', () => {
+    const r = setup();
+    act(() => r.result.current.controls.onAction('ace', zone));
+    act(() => r.result.current.controls.onAction('out', zone));
+
+    expect(r.handlers.recordAceDirectly).toHaveBeenCalledWith(zone);
+    expect(r.handlers.recordDirectServeError).toHaveBeenCalledWith('out', 'first', zone);
+  });
+
+  it('onConfirm encaminha courtZone nos detalhes de saque', () => {
+    const r = setup();
+    toggleOn(r, 'options.onAceDetailsToggle');
+    act(() => r.result.current.controls.onAction('ace'));
+    act(() => r.result.current.controls.onConfirm('flat', 'centro', zone));
+
+    expect(r.handlers.confirmServerEffect).toHaveBeenCalledWith('flat', 'centro', zone);
   });
 });

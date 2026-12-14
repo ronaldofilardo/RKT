@@ -37,6 +37,7 @@ export interface ScoringHandlersContext {
     errorType: "out" | "net";
     serveEffect?: string;
     direction?: string;
+    courtZone?: import("@/core/scoring/rally.types").CourtZone;
   }) => void;
   clearFirstServeError: () => void;
   setServeStep: (step: "none" | "second") => void;

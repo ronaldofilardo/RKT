@@ -1,5 +1,6 @@
 import type {
   RallyDetails as ContractRallyDetails,
+  CourtZone as ContractCourtZone,
   RallySituacao as ContractRallySituacao,
   RallyTipo as ContractRallyTipo,
   RallyGolpe as ContractRallyGolpe,
@@ -24,6 +25,7 @@ export type RallyDuration = ContractRallyDuration;
 export type DoublesFormation = ContractDoublesFormation;
 
 export type RallyDetails = ContractRallyDetails;
+export type CourtZone = ContractCourtZone;
 
 /**
  * RallyDetails acrescido da atribuição de golpe/recepção escolhida no

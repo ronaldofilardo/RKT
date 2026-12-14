@@ -30,16 +30,18 @@ export function PointDetailsModalBlock({
   const [pendingConfirm, setPendingConfirm] = useState<{
     details: RallyDetailsWithAttribution;
     audio?: { blob: Blob; durationMs: number };
+    courtZone?: import('@/core/scoring/rally.types').CourtZone;
   } | null>(null);
 
   const handleConfirm = (details: RallyDetailsWithAttribution, audio?: { blob: Blob; durationMs: number }) => {
+    const courtZone = annotation?.flow?.courtZone ?? undefined;
     const isEnding = derived.effectiveScoreState
       ? isMatchEndingPoint(derived.effectiveScoreState, winner, match.format)
       : false;
     if (isEnding) {
-      setPendingConfirm({ details, audio });
+      setPendingConfirm({ details, audio, courtZone });
     } else {
-      handlers.confirmPointDetails(details, audio);
+      handlers.confirmPointDetails(details, audio, courtZone);
     }
   };
 
@@ -81,9 +83,9 @@ export function PointDetailsModalBlock({
           winnerName={winner === 'player1' ? match.player1.name : match.player2.name}
           onCancel={() => setPendingConfirm(null)}
           onConfirm={() => {
-            const { details, audio } = pendingConfirm;
+            const { details, audio, courtZone } = pendingConfirm;
             setPendingConfirm(null);
-            handlers.confirmPointDetails(details, audio);
+            handlers.confirmPointDetails(details, audio, courtZone);
           }}
         />
       )}

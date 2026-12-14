@@ -36,7 +36,7 @@ export function useServeInlineControls(
     setOpenAction(null);
   }, [dismissServeErrorDetails]);
 
-  const onAction = (action: ServeAction) => {
+  const onAction = (action: ServeAction, courtZone?: import('@/core/scoring/rally.types').CourtZone) => {
     if (!state.match?.initialServerId || state.match?.state === 'SCHEDULED') {
       state.open('setup');
       return;
@@ -53,30 +53,30 @@ export function useServeInlineControls(
         return;
       }
       close();
-      if (requestConfirm({ kind: 'ace', mode: 'direct' })) return;
-      return handlers.recordAceDirectly();
+      if (requestConfirm({ kind: 'ace', mode: 'direct', courtZone })) return;
+      return handlers.recordAceDirectly(courtZone);
     }
 
     if (!dfDetails) {
       close();
-      if (requestConfirm({ kind: 'double-fault', mode: 'direct', errorType: action })) return;
-      handlers.recordDirectServeError(action, step);
+      if (requestConfirm({ kind: 'double-fault', mode: 'direct', errorType: action, courtZone })) return;
+      handlers.recordDirectServeError(action, step, courtZone);
     } else {
       setOpenAction(action);
       startServeErrorDetails(action, step);
     }
   };
 
-  const onConfirm = (effect?: string, direction?: string) => {
+  const onConfirm = (effect?: string, direction?: string, courtZone?: import('@/core/scoring/rally.types').CourtZone) => {
     const currentAction = openAction;
     setOpenAction(null);
     if (currentAction === 'ace') {
-      if (requestConfirm({ kind: 'ace', mode: 'details', effect, direction })) return;
-      handlers.confirmServerEffect(effect, direction);
+      if (requestConfirm({ kind: 'ace', mode: 'details', effect, direction, courtZone })) return;
+      handlers.confirmServerEffect(effect, direction, courtZone);
       return;
     }
-    if (requestConfirm({ kind: 'double-fault', mode: 'details', effect, direction })) return;
-    handlers.confirmServeError(effect, direction);
+    if (requestConfirm({ kind: 'double-fault', mode: 'details', effect, direction, courtZone })) return;
+    handlers.confirmServeError(effect, direction, courtZone);
   };
 
   // Fecha o painel quando o contexto muda por outro caminho (ponto, undo, modal, troca de sacador).

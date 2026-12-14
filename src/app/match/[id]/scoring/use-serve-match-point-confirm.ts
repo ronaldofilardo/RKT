@@ -2,13 +2,14 @@
 
 import { useCallback, useState } from 'react';
 import { isMatchEndingPoint } from './scoring-point-checks.logic';
+import type { CourtZone } from '@/core/scoring/rally.types';
 import type { ScoringPageDerived, ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
 
 export type ServeMatchPointPending =
-  | { kind: 'ace'; mode: 'direct' }
-  | { kind: 'ace'; mode: 'details'; effect?: string; direction?: string }
-  | { kind: 'double-fault'; mode: 'direct'; errorType: 'out' | 'net' }
-  | { kind: 'double-fault'; mode: 'details'; effect?: string; direction?: string };
+  | { kind: 'ace'; mode: 'direct'; courtZone?: CourtZone }
+  | { kind: 'ace'; mode: 'details'; effect?: string; direction?: string; courtZone?: CourtZone }
+  | { kind: 'double-fault'; mode: 'direct'; errorType: 'out' | 'net'; courtZone?: CourtZone }
+  | { kind: 'double-fault'; mode: 'details'; effect?: string; direction?: string; courtZone?: CourtZone };
 
 interface UseServeMatchPointConfirmParams {
   match: ScoringPageState['match'];
@@ -65,12 +66,12 @@ export function useServeMatchPointConfirm({
     const current = pending;
     setPending(null);
     if (current.kind === 'ace') {
-      if (current.mode === 'direct') handlers.recordAceDirectly();
-      else handlers.confirmServerEffect(current.effect, current.direction);
+      if (current.mode === 'direct') handlers.recordAceDirectly(current.courtZone);
+      else handlers.confirmServerEffect(current.effect, current.direction, current.courtZone);
       return;
     }
-    if (current.mode === 'direct') handlers.recordDirectServeError(current.errorType, 'second');
-    else handlers.confirmServeError(current.effect, current.direction);
+    if (current.mode === 'direct') handlers.recordDirectServeError(current.errorType, 'second', current.courtZone);
+    else handlers.confirmServeError(current.effect, current.direction, current.courtZone);
   }, [handlers, pending]);
 
   const winnerSide =

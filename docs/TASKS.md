@@ -1,6 +1,6 @@
 # 📋 Tarefas do Projeto RKT
 
-> **Última atualização:** 2026-12-04
+> **Última atualização:** 2026-12-13
 > **Fonte única de verdade para o backlog do projeto.**
 
 ---
@@ -25,6 +25,18 @@
 ---
 
 ## 2. Funcionalidades Ausentes (MVP Incompleto)
+
+### A0.26. Pique na Quadra (CourtZone) + Heatmap no Relatório 🎾📍
+- **Prioridade:** Média (anotação visual + relatório)
+- **Status:** **Concluído** (2026-12-13, MEMORY §2.63) — QA manual pendente
+- **Documento:** [`docs/plans/PLANO_PIQUE_QUADRA_2026-12-05.md`](plans/PLANO_PIQUE_QUADRA_2026-12-05.md) (Plano B — decisão do usuário; Apêndice A executado junto)
+- **Contexto:** o anotador marca **onde a bola pousou** durante a anotação: toggle `📍 Pique` no footer da ActionBar → botão abaixo de "Como terminou o ponto?" → expansão inline com `CourtClickPicker` (meia quadra clicável, lado derivado + "Inverter lado"). Salvo em `PointLog.annotations.rallyDetails.courtZone` (`{x,y,side}` em %, **sem migration Prisma**). O relatório avançado ganha a seção **"Pique da Quadra — Heatmap"** (canvas KDE sem libs, oculta com <3 marcas, contagem por atleta). **Sem gating** — liberado a todos os planos (D8 fica em `// TODO(premium)`).
+- **DoD:**
+  1. [x] Contrato: `CourtZoneSchema` em `rally-details.ts` + encadeamento até `applyPoint`/`confirmPointDetails` (ACE/falta/DF/rally/match-point).
+  2. [x] UI: toggle no footer + `PiqueAnnotationRow` + `CourtClickPicker` com cores CLAY/HARD/GRASS.
+  3. [x] Heatmap: `computeHeatmapData` → `AdvancedMatchStats.heatmap` → `HeatmapSection` entre FioDoJogo e Serve.
+  4. [x] Testes: 7 suítes novas + 3 characterizations atualizadas; `pnpm typecheck` e ESLint verdes; R-03 sem violações novas.
+  5. [ ] QA manual (§9 do plano) + round-trip de persistência (§8.5).
 
 ### A0.25. Exportação de Dados do Clube via Suporte (JSON) 🔴
 - **Prioridade:** Média (funcionalidade derivada do fluxo de encerramento de conta)

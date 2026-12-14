@@ -21,6 +21,7 @@ export interface ServeActionsDeps {
     errorType: "out" | "net";
     serveEffect?: string;
     direction?: string;
+    courtZone?: import("@/core/scoring/rally.types").CourtZone;
   }) => void;
   clearFirstServeError: () => void;
   openServeErrorModal: (

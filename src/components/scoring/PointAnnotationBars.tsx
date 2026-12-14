@@ -30,7 +30,8 @@ export interface PointAnnotationBarsProps {
 export function PointAnnotationBars({
   isDoubles = false,
   isSelectWinner, howEnded, whereWinner, hasFirstServeError, disabled = false,
-  openServeAction, aceDetailsEnabled, dfDetailsEnabled, onAceDetailsToggle, onDfDetailsToggle,
+  openServeAction, aceDetailsEnabled, dfDetailsEnabled,
+  onAceDetailsToggle, onDfDetailsToggle,
   onSelectHowEnded, onSelectFault, onConfirmServe, onCancelServe,
   onSelectWhereWinner, onBack, onCancel,
 }: PointAnnotationBarsProps) {

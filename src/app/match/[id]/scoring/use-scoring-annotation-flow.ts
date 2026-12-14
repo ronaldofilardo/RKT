@@ -10,7 +10,10 @@ import { isMatchEndingPoint } from './scoring-point-checks.logic';
 import type { ServeMatchPointPending } from './use-serve-match-point-confirm';
 
 export interface ScoringAnnotationFlowOptions {
-  onServeAction?: (action: 'ace' | 'out' | 'net') => void;
+  onServeAction?: (
+    action: 'ace' | 'out' | 'net',
+    courtZone?: import('@/core/scoring/rally.types').CourtZone
+  ) => void;
   dfDetailsEnabled?: boolean;
   requestServeConfirm?: (next: ServeMatchPointPending) => boolean;
 }
@@ -22,7 +25,7 @@ export function useScoringAnnotationFlow(
   options?: ScoringAnnotationFlowOptions,
 ) {
   const annotation = usePointAnnotationFlow('player1');
-  const { flow, backToHowEnded, reset } = annotation;
+  const { flow, backToHowEnded, reset, setCourtZone } = annotation;
 
   const isServerMissing = !state.match?.initialServerId || state.match?.state === 'SCHEDULED';
   const isDoubles = state.match?.matchType === 'DOUBLES';
@@ -30,6 +33,14 @@ export function useScoringAnnotationFlow(
   const isActive = !derived.isFinished;
   const serveStep = state.serveErrorState?.serveStep === 'second' ? 'second' : 'first';
   const hasFirstServeError = Boolean(state.serveErrorState?.firstServeError);
+
+  const lastFirstFaultRef = useRef(hasFirstServeError);
+  useEffect(() => {
+    if (hasFirstServeError !== lastFirstFaultRef.current) {
+      lastFirstFaultRef.current = hasFirstServeError;
+      setCourtZone(null);
+    }
+  }, [hasFirstServeError, setCourtZone]);
 
   const pointCount = state.pointsHistory?.length ?? 0;
   const lastPointCountRef = useRef(pointCount);
@@ -61,6 +72,7 @@ export function useScoringAnnotationFlow(
 
   return {
     flow,
+    pointCount,
     isDoubles,
     isActive,
     hasFirstServeError,
@@ -74,6 +86,7 @@ export function useScoringAnnotationFlow(
     isWhereWinner: isActive && annotation.isWhereWinner,
     isSelectWinner: isActive && annotation.isSelectWinner,
     isDetails: isActive && annotation.isDetails,
+    setCourtZone: annotation.setCourtZone,
     backToHowEnded,
     ...callbacks,
   };

@@ -12,6 +12,7 @@ import { StrokeMatrixSection } from './advanced-stats-stroke-matrix-section';
 import { DoublesPlayerBreakdownSection } from './advanced-stats-doubles-players';
 import { PerformanceRadarSection } from './advanced-stats-radar';
 import { SetLensSection, FioDoJogoSection } from './advanced-stats-premium-visuals';
+import { HeatmapSection } from './advanced-stats-heatmap-section';
 
 interface Props extends AdvancedStatsSectionProps {
   report?: ReportData;
@@ -31,6 +32,7 @@ export function AdvancedStats({ stats, player1Name, player2Name, report }: Props
       <PerformanceRadarSection stats={stats} player1Name={player1Name} player2Name={player2Name} />
       <SetLensSection stats={stats} player1Name={player1Name} player2Name={player2Name} report={report} />
       <FioDoJogoSection stats={stats} player1Name={player1Name} player2Name={player2Name} report={report} />
+      <HeatmapSection stats={stats} player1Name={player1Name} player2Name={player2Name} report={report} />
       <ServeSection stats={stats} player1Name={player1Name} player2Name={player2Name} />
       <ReturnSection stats={stats} player1Name={player1Name} player2Name={player2Name} />
       <BaselineSection stats={stats} player1Name={player1Name} player2Name={player2Name} />

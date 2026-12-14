@@ -21,27 +21,29 @@ export function SetLensSection({ stats, player1Name, player2Name, report }: Prem
 
   return (
     <Section title="Set Lens — Análise Detalhada por Set">
-      <SetLensTabs sets={sets} selectedSet={selectedSet} onSelect={setSelectedSet} />
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-5 items-start">
+        <div className="flex flex-col gap-3">
+          <SetLensTabs sets={sets} selectedSet={selectedSet} onSelect={setSelectedSet} />
 
-      <SetLensScoreCard
-        setBreakdown={currentSetBreakdown}
-        player1Name={player1Name}
-        player2Name={player2Name}
-        winner={setWinnerInfo.winner}
-      />
-
-      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6 items-center">
-        <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-black/25 border border-white/5">
-          <div className="text-[11px] font-bold text-telemetry-text-muted uppercase tracking-wider mb-2 text-center">
-            Radar de Desempenho ({setLabel})
-          </div>
-          <MiniRadarSvg
-            axes={radarAxes}
-            p1ColorHex={p1Hex}
-            p2ColorHex={p2Hex}
+          <SetLensScoreCard
+            setBreakdown={currentSetBreakdown}
             player1Name={player1Name}
             player2Name={player2Name}
+            winner={setWinnerInfo.winner}
           />
+
+          <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-black/25 border border-white/5">
+            <div className="text-[11px] font-bold text-telemetry-text-muted uppercase tracking-wider mb-2 text-center">
+              Radar de Desempenho ({setLabel})
+            </div>
+            <MiniRadarSvg
+              axes={radarAxes}
+              p1ColorHex={p1Hex}
+              p2ColorHex={p2Hex}
+              player1Name={player1Name}
+              player2Name={player2Name}
+            />
+          </div>
         </div>
 
         <div className="rounded-xl bg-black/20 border border-white/5 p-4 space-y-1">

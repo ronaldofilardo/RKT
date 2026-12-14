@@ -1,5 +1,7 @@
 import { buildFirstFaultDetail } from "./useScoringHandlers.serve-actions.logic";
+import { withCourtZone } from "./court-zone.logic";
 import type { ServeActionsDeps } from "./useScoringHandlers.serve-actions.types";
+import type { CourtZone } from "@/core/scoring/rally.types";
 
 type ServeFaultDirectDeps = ServeActionsDeps & {
   cancelPendingDebounce: () => void;
@@ -25,6 +27,7 @@ export function createServeFaultDirectActions({
   const recordDirectServeError = (
     errorType: "out" | "net",
     step: "first" | "second",
+    courtZone?: CourtZone,
   ) => {
     if (!match || isProcessingRef.current) return;
     cancelPendingDebounce();
@@ -36,6 +39,7 @@ export function createServeFaultDirectActions({
         errorType: serveErrorState.pendingServeError?.errorType ?? errorType,
         serveEffect: undefined,
         direction: undefined,
+        courtZone,
       });
       closeServeErrorModal();
       setServeStep("second");
@@ -43,10 +47,9 @@ export function createServeFaultDirectActions({
       return;
     }
 
-    const rallyDetails = modalService.createDoubleFaultRallyDetails(
-      errorType,
-      undefined,
-      undefined,
+    const rallyDetails = withCourtZone(
+      modalService.createDoubleFaultRallyDetails(errorType, undefined, undefined),
+      courtZone ?? serveErrorState.firstServeError?.courtZone,
     );
     const firstFaultDetail = buildFirstFaultDetail(serveErrorState.firstServeError);
     closeAll();

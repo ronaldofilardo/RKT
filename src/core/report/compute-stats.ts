@@ -8,6 +8,7 @@ import { computeNetPassStats } from './net-pass-stats.logic';
 import { computePointDefinitionStats } from './point-definition-stats.logic';
 import { computeStrokeMatrixStats } from './stroke-matrix-stats.logic';
 import { computeMatchDurations } from './report-duration.logic';
+import { computeHeatmapData } from './heatmap-stats.logic';
 
 export * from './types';
 export { computeServeStats, computeReturnStats } from './serve-return-stats';
@@ -18,6 +19,7 @@ export { computeNetPassStats } from './net-pass-stats.logic';
 export { computePointDefinitionStats } from './point-definition-stats.logic';
 export { computeStrokeMatrixStats } from './stroke-matrix-stats.logic';
 export { computeMatchDurations } from './report-duration.logic';
+export { computeHeatmapData } from './heatmap-stats.logic';
 
 export function computeAdvancedStats(points: TimelinePoint[], format?: TennisFormat): AdvancedMatchStats {
   return {
@@ -56,5 +58,6 @@ export function computeAdvancedStats(points: TimelinePoint[], format?: TennisFor
       player2: computeStrokeMatrixStats(points, 'PLAYER_2'),
     },
     durations: computeMatchDurations(points),
+    heatmap: computeHeatmapData(points),
   };
 }

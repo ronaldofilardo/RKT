@@ -1,5 +1,6 @@
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionSecondaryControls } from './action-bar-secondary-controls';
+import { PiqueToggleButton } from './pique-toggle-button';
 
 export function ActionFooter({
   canUndo,
@@ -21,6 +22,8 @@ export function ActionFooter({
   onShare,
   onClose,
   canShare,
+  piqueEnabled,
+  onPiqueToggle,
 }: {
   canUndo: boolean;
   canEdit: boolean;
@@ -41,6 +44,8 @@ export function ActionFooter({
   onAceDetailsToggle?: () => void;
   dfDetailsEnabled?: boolean;
   onDfDetailsToggle?: () => void;
+  piqueEnabled?: boolean;
+  onPiqueToggle?: () => void;
 }) {
   const commentDisabled = Boolean(disabled);
   const undoTooltip = 'Desfazer último ponto ou ação';
@@ -61,17 +66,20 @@ export function ActionFooter({
         </Tooltip>
       </div>
 
-      <ActionSecondaryControls
-        canEdit={canEdit}
-        serveStep={serveStep}
-        commentDisabled={commentDisabled}
-        onComment={onComment}
-        onEditScore={onEditScore}
-        onStats={onStats}
-        onShare={onShare}
-        onClose={onClose}
-        canShare={canShare}
-      />
+      <div className="flex items-center gap-1.5">
+        <PiqueToggleButton piqueEnabled={piqueEnabled} onPiqueToggle={onPiqueToggle} disabled={disabled} />
+        <ActionSecondaryControls
+          canEdit={canEdit}
+          serveStep={serveStep}
+          commentDisabled={commentDisabled}
+          onComment={onComment}
+          onEditScore={onEditScore}
+          onStats={onStats}
+          onShare={onShare}
+          onClose={onClose}
+          canShare={canShare}
+        />
+      </div>
     </div>
   );
 }

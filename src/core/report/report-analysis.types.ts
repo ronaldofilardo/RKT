@@ -78,4 +78,5 @@ export interface AdvancedMatchStats {
   pointDefinition?: { player1: PointDefinitionStats; player2: PointDefinitionStats };
   strokeMatrix?: { player1: StrokeMatrixRow[]; player2: StrokeMatrixRow[] };
   durations?: MatchDurationStats;
+  heatmap?: import('./heatmap-stats.logic').HeatmapData;
 }

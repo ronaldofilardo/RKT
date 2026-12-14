@@ -56,8 +56,8 @@ export function useScoringHandlers(
     confirmServeError: serveActionsService.confirmServeError,
     recordDirectServeError: serveActionsService.recordDirectServeError,
     cancelServeError: serveActionsService.cancelServeError,
-    confirmPointDetails: (details, audio) => {
-      pointProcessorService.confirmPointDetails(details, audio);
+    confirmPointDetails: (details, audio, courtZone) => {
+      pointProcessorService.confirmPointDetails(details, audio, courtZone);
     },
     updateDoublesArrangement: arrangementService.updateDoublesArrangement,
     changeGameServer: serverChangeService.changeGameServer,

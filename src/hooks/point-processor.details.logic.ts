@@ -20,6 +20,7 @@ export function createConfirmPointDetails({
   return (
     details: RallyDetailsWithAttribution,
     audio?: { blob: Blob; durationMs: number },
+    courtZone?: import("@/core/scoring/rally.types").CourtZone,
   ) => {
     const winnerSide = modalParamsRef.current.winner as "player1" | "player2";
     const rallyLengthFromModal = modalParamsRef.current.rallyLength;
@@ -58,6 +59,7 @@ export function createConfirmPointDetails({
 
     closeAll();
 
+    const zone = courtZone ?? serveErrorState.firstServeError?.courtZone;
     applyPoint({
       winnerId: id,
       type: flowType,
@@ -65,7 +67,7 @@ export function createConfirmPointDetails({
       isFirstServe: serveErrorState.serveStep !== "second" && !serveErrorState.firstServeError,
       isSecondServe: serveErrorState.serveStep === "second" || serveErrorState.firstServeError !== null,
       timestamp: Date.now(),
-      rallyDetails: details,
+      rallyDetails: zone ? { ...details, courtZone: zone } : details,
       rallyLength: rallyLengthToUse,
       firstFaultDetail,
       hitterId: details.hitterId,

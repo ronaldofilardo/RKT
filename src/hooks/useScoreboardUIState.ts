@@ -17,7 +17,7 @@ export function useScoreboardUIState() {
     dispatch({ type: 'SERVE_ERROR_CLOSE' });
   }, []);
 
-  const setFirstServeError = useCallback((err: { errorType: 'out' | 'net'; serveEffect?: string; direction?: string }) => {
+  const setFirstServeError = useCallback((err: { errorType: 'out' | 'net'; serveEffect?: string; direction?: string; courtZone?: import('@/core/scoring/rally.types').CourtZone }) => {
     dispatch({ type: 'FIRST_SERVE_ERROR_SET', err });
   }, []);
 

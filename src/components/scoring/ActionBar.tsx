@@ -12,8 +12,10 @@ interface ActionBarProps {
   isProcessing?: boolean;
   aceDetailsEnabled: boolean;
   dfDetailsEnabled: boolean;
+  piqueEnabled?: boolean;
   onAceDetailsToggle: () => void;
   onDfDetailsToggle: () => void;
+  onPiqueToggle?: () => void;
   onVoltar: (serveStep: 'none' | 'second') => void;
   onFontSmaller: () => void;
   onFontBigger: () => void;

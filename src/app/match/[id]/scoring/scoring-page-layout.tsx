@@ -4,6 +4,7 @@ import type { useRouter } from 'next/navigation';
 import { ScoringModals } from './ScoringModals';
 import { ScoringPageControls } from './scoring-page-controls';
 import { useServeInlineControls } from './use-serve-inline-controls';
+import { usePiqueToggle } from './use-pique-toggle';
 import { useScoringAnnotationFlow } from './use-scoring-annotation-flow';
 import { ScoringPagePlayArea } from './scoring-page-play-area';
 import { SyncStatusBanner, TimelineLoadingOverlay } from './scoring-page-screens';
@@ -36,6 +37,7 @@ export function ScoringPageLayout({
   const { abandonCurrentSession } = handlers;
 
   const serve = useServeInlineControls(state, handlers, derived);
+  const pique = usePiqueToggle();
   const annotation = useScoringAnnotationFlow(state, handlers, derived, {
     onServeAction: serve.controls.onAction,
     dfDetailsEnabled: serve.options.dfDetailsEnabled,
@@ -62,13 +64,13 @@ export function ScoringPageLayout({
         <ScoringPagePlayArea
           state={state} handlers={handlers} derived={derived} chrome={chrome}
           match={match} matchId={matchId} serveControls={serve.controls}
-          serveOptions={serve.options} annotation={annotation}
+          serveOptions={serve.options} piqueOptions={pique} annotation={annotation}
           onNavigateReport={navigateReport} onNavigateDashboard={navigateDashboard}
         />
 
         <ScoringPageControls
           state={state} handlers={handlers} derived={derived} matchId={matchId}
-          serveOptions={serve.options} onShare={handleShare} onClose={handleClose}
+          serveOptions={serve.options} piqueOptions={pique} onShare={handleShare} onClose={handleClose}
           canShare={canShare}
         />
 

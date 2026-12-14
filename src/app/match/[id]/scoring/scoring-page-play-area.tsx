@@ -21,6 +21,7 @@ interface ScoringPagePlayAreaProps {
   matchId: string;
   serveControls: ServeInlineControlsProps;
   serveOptions?: ServeInlineControlsState['options'];
+  piqueOptions?: { piqueEnabled: boolean; onPiqueToggle: () => void };
   annotation: ScoringAnnotationFlow;
   onNavigateReport: () => void;
   onNavigateDashboard: () => void;
@@ -28,7 +29,7 @@ interface ScoringPagePlayAreaProps {
 
 export function ScoringPagePlayArea({
   state, handlers, derived, chrome, match, matchId,
-  serveControls, serveOptions, annotation, onNavigateReport, onNavigateDashboard,
+  serveControls, serveOptions, piqueOptions, annotation, onNavigateReport, onNavigateDashboard,
 }: ScoringPagePlayAreaProps) {
   const {
     effectiveScoreState, p1IsServing, p2IsServing, activeServerId,
@@ -64,7 +65,16 @@ export function ScoringPagePlayArea({
       matchId={matchId}
       serverControls={null}
       isServePanelOpen={serveControls.openAction !== null}
-      annotationBars={<ScoringAnnotationBarsBlock annotation={annotation} serveControls={serveControls} serveOptions={serveOptions} />}
+      annotationBars={
+        <ScoringAnnotationBarsBlock
+          annotation={annotation}
+          serveControls={serveControls}
+          serveOptions={serveOptions}
+          piqueOptions={piqueOptions}
+          currentServer={effectiveScoreState?.server ?? 'player1'}
+          courtType={match.courtType ?? null}
+        />
+      }
       awaitingWinnerSelection={annotation.isSelectWinner}
       onChangeServer={() => state.open('change-server')}
       onSelectReceiverOverride={state.setDecidingPointReceiverOverride}

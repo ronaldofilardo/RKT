@@ -1,7 +1,9 @@
 import { logger } from "@/lib/logger";
 import { TIMEOUTS } from "@/lib/constants";
 import { isSecondServePhase, buildFirstFaultDetail } from "./useScoringHandlers.serve-actions.logic";
+import { withCourtZone } from "./court-zone.logic";
 import type { ServeActionsDeps } from "./useScoringHandlers.serve-actions.types";
+import type { CourtZone } from "@/core/scoring/rally.types";
 
 type ServeAceActionsDeps = ServeActionsDeps & {
   cancelPendingDebounce: () => void;
@@ -20,12 +22,15 @@ export function createServeAceActions({
   setServeStep,
   cancelPendingDebounce,
 }: ServeAceActionsDeps) {
-  const recordAceDirectly = () => {
+  const recordAceDirectly = (courtZone?: CourtZone) => {
     if (!match || isProcessingRef.current) return;
     cancelPendingDebounce();
     const isSecond = isSecondServePhase(serveErrorState);
     closeAll();
-    const rallyDetails = modalService.createAceRallyDetails();
+    const rallyDetails = withCourtZone(
+      modalService.createAceRallyDetails(),
+      courtZone ?? serveErrorState.firstServeError?.courtZone,
+    );
     const firstFaultDetail = buildFirstFaultDetail(serveErrorState.firstServeError);
 
     debounceTimerRef.current = setTimeout(() => {
@@ -51,13 +56,16 @@ export function createServeAceActions({
     }, TIMEOUTS.DEBOUNCE_MS);
   };
 
-  const confirmServerEffect = (effect?: string, direction?: string) => {
+  const confirmServerEffect = (effect?: string, direction?: string, courtZone?: CourtZone) => {
     if (!match || isProcessingRef.current) return;
     cancelPendingDebounce();
     closeAll();
 
     const isSecond = isSecondServePhase(serveErrorState);
-    const rallyDetails = modalService.createAceRallyDetails(effect, direction);
+    const rallyDetails = withCourtZone(
+      modalService.createAceRallyDetails(effect, direction),
+      courtZone ?? serveErrorState.firstServeError?.courtZone,
+    );
     const firstFaultDetail = buildFirstFaultDetail(serveErrorState.firstServeError);
 
     debounceTimerRef.current = setTimeout(() => {
