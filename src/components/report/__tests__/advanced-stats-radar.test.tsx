@@ -64,23 +64,27 @@ describe('PerformanceRadarSection', () => {
     expect(screen.getAllByText('Rafael').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renderiza o SVG do radar com os 9 eixos atualizados', () => {
+  it('renderiza o SVG do radar com rótulos curtos e barras com nomes completos', () => {
     render(<PerformanceRadarSection stats={stats} player1Name="Carlos" player2Name="Rafael" />);
     expect(screen.getByRole('img', { name: /Radar de desempenho/i })).toBeInTheDocument();
     expect(screen.getAllByText('1º Saque').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Efic. 1º Saque').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('% pts 1º S')).toBeInTheDocument();
+    expect(screen.getByText('% pontos ganhos com 1º saque')).toBeInTheDocument();
     expect(screen.getAllByText('2º Saque').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Efic. 2º Saque').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('% pts 2º S')).toBeInTheDocument();
+    expect(screen.getByText('% pontos ganhos com 2º saque')).toBeInTheDocument();
     expect(screen.getAllByText('Agressividade').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Consistência').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Dev. 1º Saque').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Dev. 2º Saque').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('% dev 1º S')).toBeInTheDocument();
+    expect(screen.getByText('% pontos ganhos dev. 1º saque')).toBeInTheDocument();
+    expect(screen.getByText('% dev 2º S')).toBeInTheDocument();
+    expect(screen.getByText('% pontos ganhos dev. 2º saque')).toBeInTheDocument();
     expect(screen.getAllByText('Resiliência').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('remove Pontos Totais e exibe Pts por EF do Adversário separadamente', () => {
+  it('remove Pontos Totais e Pts por EF do Adversário das barras do radar', () => {
     render(<PerformanceRadarSection stats={stats} player1Name="Carlos" player2Name="Rafael" />);
     expect(screen.queryByText('Pontos Totais')).not.toBeInTheDocument();
-    expect(screen.getByText('Pts por EF do Adversário')).toBeInTheDocument();
+    expect(screen.queryByText('Pts por EF do Adversário')).not.toBeInTheDocument();
   });
 });

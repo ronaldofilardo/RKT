@@ -21,31 +21,19 @@ export function buildComparativeAxisBars(fs: AdvancedMatchStats): ComparativeBar
   const sh2 = fs.shots.player2;
   const aggr = computeAggressivenessValues(fs);
 
-  const rows: ComparativeBarData[] = [
-    { label: '1º Saque em Quadra', p1Val: `${s1.firstServePct.toFixed(1)}%`, p2Val: `${s2.firstServePct.toFixed(1)}%`, p1Num: s1.firstServePct, p2Num: s2.firstServePct },
-    { label: 'Efic. 1º Saque', p1Val: `${s1.firstServePointsWonPct.toFixed(1)}%`, p2Val: `${s2.firstServePointsWonPct.toFixed(1)}%`, p1Num: s1.firstServePointsWonPct, p2Num: s2.firstServePointsWonPct },
-    { label: '2º Saque em Quadra', p1Val: `${(s1.secondServePct ?? 0).toFixed(1)}%`, p2Val: `${(s2.secondServePct ?? 0).toFixed(1)}%`, p1Num: s1.secondServePct ?? 0, p2Num: s2.secondServePct ?? 0 },
-    { label: 'Efic. 2º Saque', p1Val: `${s1.secondServePointsWonPct.toFixed(1)}%`, p2Val: `${s2.secondServePointsWonPct.toFixed(1)}%`, p1Num: s1.secondServePointsWonPct, p2Num: s2.secondServePointsWonPct },
-  ];
-
-  if (aggr.p1Pct !== null || aggr.p2Pct !== null) {
-    rows.push({
-      label: 'Agressividade',
-      p1Val: fmtPctOrDash(aggr.p1Pct),
-      p2Val: fmtPctOrDash(aggr.p2Pct),
-      p1Num: aggr.p1Pct ?? 0,
-      p2Num: aggr.p2Pct ?? 0,
-    });
-  }
-
   const c1 = calcConsistency(sh1.unforcedErrors, sh1.winners, sh1.forcedErrors);
   const c2 = calcConsistency(sh2.unforcedErrors, sh2.winners, sh2.forcedErrors);
 
-  rows.push(
+  const rows: ComparativeBarData[] = [
+    { label: '1º Saque em Quadra', p1Val: `${s1.firstServePct.toFixed(1)}%`, p2Val: `${s2.firstServePct.toFixed(1)}%`, p1Num: s1.firstServePct, p2Num: s2.firstServePct },
+    { label: '% pontos ganhos com 1º saque', p1Val: `${s1.firstServePointsWonPct.toFixed(1)}%`, p2Val: `${s2.firstServePointsWonPct.toFixed(1)}%`, p1Num: s1.firstServePointsWonPct, p2Num: s2.firstServePointsWonPct },
+    { label: '2º Saque em Quadra', p1Val: `${(s1.secondServePct ?? 0).toFixed(1)}%`, p2Val: `${(s2.secondServePct ?? 0).toFixed(1)}%`, p1Num: s1.secondServePct ?? 0, p2Num: s2.secondServePct ?? 0 },
+    { label: '% pontos ganhos com 2º saque', p1Val: `${s1.secondServePointsWonPct.toFixed(1)}%`, p2Val: `${s2.secondServePointsWonPct.toFixed(1)}%`, p1Num: s1.secondServePointsWonPct, p2Num: s2.secondServePointsWonPct },
+    { label: 'Agressividade', p1Val: `${aggr.p1Pct.toFixed(1)}%`, p2Val: `${aggr.p2Pct.toFixed(1)}%`, p1Num: aggr.p1Pct, p2Num: aggr.p2Pct },
     { label: 'Consistência', p1Val: `${c1.toFixed(1)}%`, p2Val: `${c2.toFixed(1)}%`, p1Num: c1, p2Num: c2 },
-    { label: 'Dev. 1º Saque', p1Val: `${r1.firstServeReturnPointsWonPct.toFixed(1)}%`, p2Val: `${r2.firstServeReturnPointsWonPct.toFixed(1)}%`, p1Num: r1.firstServeReturnPointsWonPct, p2Num: r2.firstServeReturnPointsWonPct },
-    { label: 'Dev. 2º Saque', p1Val: `${r1.secondServeReturnPointsWonPct.toFixed(1)}%`, p2Val: `${r2.secondServeReturnPointsWonPct.toFixed(1)}%`, p1Num: r1.secondServeReturnPointsWonPct, p2Num: r2.secondServeReturnPointsWonPct },
-  );
+    { label: '% pontos ganhos dev. 1º saque', p1Val: `${r1.firstServeReturnPointsWonPct.toFixed(1)}%`, p2Val: `${r2.firstServeReturnPointsWonPct.toFixed(1)}%`, p1Num: r1.firstServeReturnPointsWonPct, p2Num: r2.firstServeReturnPointsWonPct },
+    { label: '% pontos ganhos dev. 2º saque', p1Val: `${r1.secondServeReturnPointsWonPct.toFixed(1)}%`, p2Val: `${r2.secondServeReturnPointsWonPct.toFixed(1)}%`, p1Num: r1.secondServeReturnPointsWonPct, p2Num: r2.secondServeReturnPointsWonPct },
+  ];
 
   if (s1.resiliencePct != null || s2.resiliencePct != null) {
     rows.push({
@@ -56,14 +44,6 @@ export function buildComparativeAxisBars(fs: AdvancedMatchStats): ComparativeBar
       p2Num: s2.resiliencePct ?? 0,
     });
   }
-
-  rows.push({
-    label: 'Pts por EF do Adversário',
-    p1Val: String(sh2.forcedErrors),
-    p2Val: String(sh1.forcedErrors),
-    p1Num: sh2.forcedErrors,
-    p2Num: sh1.forcedErrors,
-  });
 
   return rows;
 }

@@ -151,6 +151,7 @@
         "src/components/report/advanced-stats-radar-decor.tsx",
         "src/components/report/advanced-stats-mini-radar-decor.tsx",
         "src/components/report/report-scoreboard.logic.ts",
+        "src/components/report/set-lens-score-sync.logic.ts",
         "src/components/report/advanced-stats-set-lens-tabs.tsx",
         "src/components/report/set-lens-score-card.tsx",
         "src/components/report/advanced-stats-set-lens-breakdown.ts",
@@ -230,6 +231,8 @@
         "src/components/report/__tests__/radar-9-axes.test.tsx",
         "src/components/report/__tests__/set-lens-mtb-score.test.tsx",
         "src/components/report/__tests__/advanced-stats-heatmap-section.test.tsx",
+        "src/components/report/__tests__/set-lens-score-sync.test.tsx",
+        "src/components/report/__tests__/advanced-stats-header.test.tsx",
         "src/core/report/__tests__/heatmap-filter.logic.test.ts"
       ],
       "rules": {

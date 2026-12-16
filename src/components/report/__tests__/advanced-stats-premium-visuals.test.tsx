@@ -117,7 +117,7 @@ describe('SetLensSection & FioDoJogoSection', () => {
       const svg = screen.getByRole('img', { name: /Mini-radar de desempenho do set/i });
       expect(svg).toBeInTheDocument();
       expect(screen.getAllByText(/1º Saque/i).length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText(/Efic. 1º Saque/i).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(/% pontos ganhos com 1º saque/i).length).toBeGreaterThanOrEqual(1);
     });
 
     it('renderiza barras comparativas com ENF e EF separados', () => {
