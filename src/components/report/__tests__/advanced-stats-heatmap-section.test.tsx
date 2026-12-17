@@ -39,11 +39,17 @@ function makePoint(
 
 const zone = { x: 50, y: 60, side: 'receiver' as const };
 
+let ctxMock: Record<string, jest.Mock>;
+
 // jsdom não implementa canvas 2D — devolve um stub com os métodos usados.
-beforeAll(() => {
+beforeEach(() => {
   const gradient = { addColorStop: jest.fn() };
-  const ctx = {
+  ctxMock = {
     clearRect: jest.fn(),
+    save: jest.fn(),
+    translate: jest.fn(),
+    rotate: jest.fn(),
+    restore: jest.fn(),
     fillRect: jest.fn(),
     beginPath: jest.fn(),
     arc: jest.fn(),
@@ -54,7 +60,7 @@ beforeAll(() => {
     strokeRect: jest.fn(),
     createRadialGradient: jest.fn(() => gradient),
   };
-  jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never);
+  jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctxMock as never);
 });
 
 afterAll(() => {
@@ -74,10 +80,10 @@ describe('HeatmapSection — duas quadras por jogador com filtros', () => {
       makePoint(1, 'PLAYER_1', 'WINNER', { courtZone: zone }),
       makePoint(2, 'PLAYER_2', 'WINNER', { courtZone: zone }),
     ]);
-    expect(screen.queryByText(/Pique da Quadra/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Quique da Bola/)).not.toBeInTheDocument();
   });
 
-  it('renderiza duas quadras separadas e filtra cada jogador independentemente', () => {
+  it('renderiza duas quadras rotacionadas em 180° e filtra cada jogador independentemente', () => {
     renderSection([
       makePoint(1, 'PLAYER_1', 'WINNER', { courtZone: zone, golpe: 'fh' }),
       makePoint(2, 'PLAYER_1', 'ACE', { courtZone: { ...zone, x: 20 } }),
@@ -85,17 +91,19 @@ describe('HeatmapSection — duas quadras por jogador com filtros', () => {
       makePoint(4, 'PLAYER_2', 'UNFORCED_ERROR', { courtZone: { ...zone, y: 90 }, golpe: 'bh' }),
     ]);
 
-    expect(screen.getByText(/Pique da Quadra — Heatmap/)).toBeInTheDocument();
-    expect(screen.getByText(/4 piques marcados/)).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Heatmap de piques — Ana (3 marcações)' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Heatmap de piques — Bia (1 marcações)' })).toBeInTheDocument();
+    expect(screen.getByText(/Quique da Bola — Heatmap/)).toBeInTheDocument();
+    expect(screen.getByText(/4 quiques marcados/)).toBeInTheDocument();
+    expect(ctxMock.translate).toHaveBeenCalledWith(260, 440);
+    expect(ctxMock.rotate).toHaveBeenCalledWith(Math.PI);
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (3 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcações)' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ace (1)' }));
-    expect(screen.getByRole('img', { name: 'Heatmap de piques — Ana (1 marcações)' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Heatmap de piques — Bia (1 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (1 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcações)' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpar' }));
-    expect(screen.getByRole('img', { name: 'Heatmap de piques — Ana (3 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (3 marcações)' })).toBeInTheDocument();
   });
 
   it('filtra por detalhe do ponto via select do atleta', () => {
@@ -106,7 +114,7 @@ describe('HeatmapSection — duas quadras por jogador com filtros', () => {
     ]);
 
     fireEvent.change(screen.getByLabelText('Filtrar Direção de Ana'), { target: { value: 'cruzada' } });
-    expect(screen.getByRole('img', { name: 'Heatmap de piques — Ana (1 marcações)' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Heatmap de piques — Bia (1 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (1 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcações)' })).toBeInTheDocument();
   });
 });

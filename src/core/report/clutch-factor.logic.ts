@@ -3,34 +3,45 @@ export type ClutchStatus = 'CLUTCH' | 'NEUTRAL' | 'DROP' | 'INSUFFICIENT_SAMPLE'
 export interface ClutchFactorResult {
   status: ClutchStatus;
   label: string;
+  display: string;
+  index: number | null;
   deltaPp: number | null;
 }
 
-const MIN_GAME_POINTS = 5;
-const MARGIN_PP = 5;
+const MIN_PRESSURE_POINTS = 5;
+const CLUTCH_RATIO_HIGH = 1.1;
+const CLUTCH_RATIO_LOW = 0.9;
 
 /**
- * Compara % de game points ganhos com % de pontos gerais na partida.
- * Margem de ±5 pp e amostra mínima de 5 game points por jogador.
+ * Índice de desempenho sob pressão: razão entre % de pontos ganhos em
+ * situações decisivas e % geral de pontos ganhos na partida (base 1.00).
  */
 export function evaluateClutchFactor(
-  gamePointsWonPct: number,
-  gamePointsTotal: number,
+  pressurePointsWonPct: number,
+  pressurePointsTotal: number,
   totalPointsWon: number,
   totalMatchPoints: number,
 ): ClutchFactorResult {
-  if (gamePointsTotal < MIN_GAME_POINTS || totalMatchPoints <= 0) {
-    return { status: 'INSUFFICIENT_SAMPLE', label: 'Amostra insuficiente', deltaPp: null };
+  if (pressurePointsTotal < MIN_PRESSURE_POINTS || totalMatchPoints <= 0 || totalPointsWon <= 0) {
+    return {
+      status: 'INSUFFICIENT_SAMPLE',
+      label: 'Amostra insuficiente',
+      display: 'Amostra insuficiente',
+      index: null,
+      deltaPp: null,
+    };
   }
 
   const generalPct = (totalPointsWon / totalMatchPoints) * 100;
-  const deltaPp = gamePointsWonPct - generalPct;
+  const index = pressurePointsWonPct / generalPct;
+  const deltaPp = pressurePointsWonPct - generalPct;
+  const formatted = index.toFixed(2);
 
-  if (deltaPp >= MARGIN_PP) {
-    return { status: 'CLUTCH', label: 'Joga bem nos decisivos', deltaPp };
+  if (index >= CLUTCH_RATIO_HIGH) {
+    return { status: 'CLUTCH', label: 'Joga bem nos decisivos', display: formatted, index, deltaPp };
   }
-  if (deltaPp <= -MARGIN_PP) {
-    return { status: 'DROP', label: 'Cai nos decisivos', deltaPp };
+  if (index <= CLUTCH_RATIO_LOW) {
+    return { status: 'DROP', label: 'Cai nos decisivos', display: `${formatted} (Queda)`, index, deltaPp };
   }
-  return { status: 'NEUTRAL', label: 'Neutro', deltaPp };
+  return { status: 'NEUTRAL', label: 'Neutro', display: `${formatted} (Neutro)`, index, deltaPp };
 }

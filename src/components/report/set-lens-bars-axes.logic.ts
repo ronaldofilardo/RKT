@@ -29,8 +29,6 @@ export function buildComparativeAxisBars(fs: AdvancedMatchStats): ComparativeBar
     { label: '% pontos ganhos com 1º saque', p1Val: `${s1.firstServePointsWonPct.toFixed(1)}%`, p2Val: `${s2.firstServePointsWonPct.toFixed(1)}%`, p1Num: s1.firstServePointsWonPct, p2Num: s2.firstServePointsWonPct },
     { label: '2º Saque em Quadra', p1Val: `${(s1.secondServePct ?? 0).toFixed(1)}%`, p2Val: `${(s2.secondServePct ?? 0).toFixed(1)}%`, p1Num: s1.secondServePct ?? 0, p2Num: s2.secondServePct ?? 0 },
     { label: '% pontos ganhos com 2º saque', p1Val: `${s1.secondServePointsWonPct.toFixed(1)}%`, p2Val: `${s2.secondServePointsWonPct.toFixed(1)}%`, p1Num: s1.secondServePointsWonPct, p2Num: s2.secondServePointsWonPct },
-    { label: 'Agressividade', p1Val: `${aggr.p1Pct.toFixed(1)}%`, p2Val: `${aggr.p2Pct.toFixed(1)}%`, p1Num: aggr.p1Pct, p2Num: aggr.p2Pct },
-    { label: 'Consistência', p1Val: `${c1.toFixed(1)}%`, p2Val: `${c2.toFixed(1)}%`, p1Num: c1, p2Num: c2 },
     { label: '% pontos ganhos dev. 1º saque', p1Val: `${r1.firstServeReturnPointsWonPct.toFixed(1)}%`, p2Val: `${r2.firstServeReturnPointsWonPct.toFixed(1)}%`, p1Num: r1.firstServeReturnPointsWonPct, p2Num: r2.firstServeReturnPointsWonPct },
     { label: '% pontos ganhos dev. 2º saque', p1Val: `${r1.secondServeReturnPointsWonPct.toFixed(1)}%`, p2Val: `${r2.secondServeReturnPointsWonPct.toFixed(1)}%`, p1Num: r1.secondServeReturnPointsWonPct, p2Num: r2.secondServeReturnPointsWonPct },
   ];
@@ -44,6 +42,11 @@ export function buildComparativeAxisBars(fs: AdvancedMatchStats): ComparativeBar
       p2Num: s2.resiliencePct ?? 0,
     });
   }
+
+  rows.push(
+    { label: 'Agressividade', p1Val: `${aggr.p1Pct.toFixed(1)}%`, p2Val: `${aggr.p2Pct.toFixed(1)}%`, p1Num: aggr.p1Pct, p2Num: aggr.p2Pct },
+    { label: 'Consistência', p1Val: `${c1.toFixed(1)}%`, p2Val: `${c2.toFixed(1)}%`, p1Num: c1, p2Num: c2 },
+  );
 
   return rows;
 }

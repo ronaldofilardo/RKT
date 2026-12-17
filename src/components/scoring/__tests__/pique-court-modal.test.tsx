@@ -32,12 +32,12 @@ function tapCourt(x = 100, y = 200) {
 describe('PiqueCourtModal — popup da quadra após escolha do ponto', () => {
   it('não renderiza o dialog quando isOpen=false', () => {
     renderModal({ isOpen: false });
-    expect(screen.queryByRole('dialog', { name: 'Marcar pique da bola' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Marcar quique da bola' })).not.toBeInTheDocument();
   });
 
   it('abre com quadra e botões Registrar (desabilitado), Inverter lado e Limpar (desabilitado)', () => {
     renderModal();
-    expect(screen.getByRole('dialog', { name: 'Marcar pique da bola' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Marcar quique da bola' })).toBeInTheDocument();
     expect(screen.getByText('Lado: recebedor')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Quadra — toque onde a bola pousou' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Registrar' })).toBeDisabled();
@@ -100,7 +100,7 @@ describe('PiqueCourtModal — popup da quadra após escolha do ponto', () => {
     const { onCancel, onRegister } = renderModal();
     fireEvent.keyDown(document, { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar popup de pique' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar popup de quique' }));
 
     expect(onCancel).toHaveBeenCalledTimes(3);
     expect(onRegister).not.toHaveBeenCalled();

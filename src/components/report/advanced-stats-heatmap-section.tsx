@@ -16,9 +16,9 @@ export function HeatmapSection({ stats, player1Name, player2Name, report }: Heat
   if (!hm?.visible) return null;
 
   return (
-    <Section title="Pique da Quadra — Heatmap">
+    <Section title="Quique da Bola — Heatmap">
       <p className="text-xs text-telemetry-text-muted mb-3">
-        Onde a bola pousou nos pontos anotados — {hm.total} pique{hm.total > 1 ? 's' : ''} marcado
+        Onde a bola pousou nos pontos anotados — {hm.total} quique{hm.total > 1 ? 's' : ''} marcado
         {hm.total > 1 ? 's' : ''} (por autor do golpe ou erro).
       </p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -36,7 +36,7 @@ export function HeatmapSection({ stats, player1Name, player2Name, report }: Heat
         />
       </div>
       <p className="mt-3 text-[10px] text-telemetry-text-muted">
-        Ponto branco = marcação · fundo colorido = concentração de piques.
+        Ponto branco = marcação · fundo colorido = concentração de quiques.
       </p>
     </Section>
   );

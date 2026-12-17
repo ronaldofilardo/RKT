@@ -6,6 +6,7 @@ import {
   isTimelineGamePoint,
   isTimelineSetPoint,
 } from './pressure-point-eval.logic';
+import { computeDecisivePressurePoints } from './pressure-clutch-points.logic';
 
 function countTiebreaks(points: TimelinePoint[], winner: 'PLAYER_1' | 'PLAYER_2', format?: TennisFormat): { played: number; won: number } {
   const tiebreaks = points.filter(p => p.isTiebreak && !(format && isMatchTiebreakSet(format, p.setNumber)));
@@ -76,6 +77,7 @@ export function computePressureStats(
 
   const { played: tiebreaksPlayed, won: tiebreaksWon } = countTiebreaks(points, winner, format);
   const totalPointsWon = points.filter(p => p.type !== 'FAULT_FIRST' && p.winner === winner).length;
+  const decisive = computeDecisivePressurePoints(points, playerIndex, format);
 
   return {
     breakPointsSaved: bp.saved,
@@ -91,5 +93,8 @@ export function computePressureStats(
     tiebreaksPlayed,
     tiebreaksWon,
     totalPointsWon,
+    pressurePointsWon: decisive.won,
+    pressurePointsTotal: decisive.total,
+    pressurePointsWonPct: decisive.wonPct,
   };
 }

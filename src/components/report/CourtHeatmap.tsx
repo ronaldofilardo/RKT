@@ -5,10 +5,7 @@ import type { HeatmapSpot } from '@/core/report/heatmap-stats.logic';
 import { courtBg, courtFallbackColor, resolveCanvasColor } from '@/components/scoring/court-colors';
 import { COURT_GEOMETRY } from '@/components/scoring/court-geometry';
 
-const {
-  viewW, viewH, courtX, courtW, courtRight, netY, baselineY,
-  singlesL, singlesR, serviceY, centerX, centerMarkLen,
-} = COURT_GEOMETRY;
+const { viewW, viewH, courtX, courtW, courtRight, netY, baselineY, singlesL, singlesR, serviceY, centerX, centerMarkLen } = COURT_GEOMETRY;
 
 interface CourtHeatmapProps {
   spots: HeatmapSpot[];
@@ -31,6 +28,9 @@ export function CourtHeatmap({ spots, courtType, label }: CourtHeatmapProps) {
     const bg = resolveCanvasColor(canvas, courtBg(courtType), courtFallbackColor(courtType));
     const volt = resolveCanvasColor(canvas, 'rgb(var(--telemetry-volt))', 'rgb(204, 255, 0)');
     ctx.clearRect(0, 0, viewW, viewH);
+    ctx.save();
+    ctx.translate(viewW, viewH);
+    ctx.rotate(Math.PI);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, viewW, viewH);
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
@@ -84,16 +84,14 @@ export function CourtHeatmap({ spots, courtType, label }: CourtHeatmapProps) {
       ctx.strokeStyle = volt;
       ctx.stroke();
     }
+    ctx.restore();
   }, [spots, courtType]);
 
   const subject = label ? ` — ${label}` : '';
   return (
     <canvas
-      ref={canvasRef}
-      width={viewW}
-      height={viewH}
-      role="img"
-      aria-label={`Heatmap de piques${subject} (${spots.length} marcações)`}
+      ref={canvasRef} width={viewW} height={viewH} role="img"
+      aria-label={`Heatmap de quiques${subject} (${spots.length} marcações)`}
       className="block w-full max-w-[220px] h-auto rounded-lg border border-white/25"
     />
   );

@@ -48,8 +48,18 @@ export function PressureSection({ stats, player1Name, player2Name }: AdvancedSta
   const p1 = pressure.player1;
   const p2 = pressure.player2;
   const totalMatchPoints = p1.totalPointsWon + p2.totalPointsWon;
-  const clutch1 = evaluateClutchFactor(p1.gamePointsWonPct, p1.gamePointsTotal, p1.totalPointsWon, totalMatchPoints);
-  const clutch2 = evaluateClutchFactor(p2.gamePointsWonPct, p2.gamePointsTotal, p2.totalPointsWon, totalMatchPoints);
+  const clutch1 = evaluateClutchFactor(
+    p1.pressurePointsWonPct ?? p1.gamePointsWonPct,
+    p1.pressurePointsTotal ?? p1.gamePointsTotal,
+    p1.totalPointsWon,
+    totalMatchPoints,
+  );
+  const clutch2 = evaluateClutchFactor(
+    p2.pressurePointsWonPct ?? p2.gamePointsWonPct,
+    p2.pressurePointsTotal ?? p2.gamePointsTotal,
+    p2.totalPointsWon,
+    totalMatchPoints,
+  );
 
   return (
     <Section title="6. Pontos de Pressão">
@@ -61,7 +71,7 @@ export function PressureSection({ stats, player1Name, player2Name }: AdvancedSta
       <StatRow label="Set Points Won" p1={`${p1.setPointsWon}/${p1.setPointsTotal}`} p2={`${p2.setPointsWon}/${p2.setPointsTotal}`} />
       <StatRow label="% Set Points Won" p1={p1.setPointsWonPct} p2={p2.setPointsWonPct} format="pct" />
       <StatRow label="Tiebreaks Won" p1={`${p1.tiebreaksWon}/${p1.tiebreaksPlayed}`} p2={`${p2.tiebreaksWon}/${p2.tiebreaksPlayed}`} />
-      <StatRow label="Clutch Factor" p1={clutch1.label} p2={clutch2.label} />
+      <StatRow label="Clutch Factor" p1={clutch1.display} p2={clutch2.display} />
     </Section>
   );
 }

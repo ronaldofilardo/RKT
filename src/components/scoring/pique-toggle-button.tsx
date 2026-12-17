@@ -18,15 +18,15 @@ export function PiqueToggleButton({ piqueEnabled = false, onPiqueToggle, disable
     <button
       type="button"
       aria-pressed={piqueEnabled}
-      aria-label="Marcar pique na quadra"
-      title="Marcar pique na quadra"
+      aria-label="Marcar quique na quadra"
+      title="Marcar quique na quadra"
       onClick={onPiqueToggle}
       disabled={disabled}
       className={`border px-2 rounded-lg font-bold text-[11px] sm:text-xs min-h-[25px] sm:min-h-[27px] flex items-center gap-1 transition-all active:scale-[0.97] disabled:opacity-40 select-none ${
         piqueEnabled ? active : idle
       }`}
     >
-      📍 Pique
+      📍 Quique
     </button>
   );
 }

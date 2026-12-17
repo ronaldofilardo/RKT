@@ -19,10 +19,10 @@ const baseProps = {
   onCancel: jest.fn(),
 };
 
-describe('PointAnnotationBars — sem Pique inline abaixo de "Como terminou o ponto?"', () => {
-  it('não renderiza botão ou quadra de Pique inline dentro das barras de anotação', () => {
+describe('PointAnnotationBars — sem Quique inline abaixo de "Como terminou o ponto?"', () => {
+  it('não renderiza botão ou quadra de Quique inline dentro das barras de anotação', () => {
     render(<PointAnnotationBars {...baseProps} />);
-    expect(screen.queryByRole('button', { name: 'Marcar pique da bola' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Marcar quique da bola' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Quadra — toque onde a bola pousou' })).not.toBeInTheDocument();
   });
 });

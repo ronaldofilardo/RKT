@@ -169,7 +169,7 @@ describe('SetLensSection & FioDoJogoSection', () => {
   });
 
   describe('FioDoJogoSection', () => {
-    it('renderiza cabeçalho, resumo de domínio e cards do flow chart', () => {
+    it('renderiza cabeçalho Momentum & Score Runs e resumo de domínio sem fluxo consecutivo', () => {
       render(
         <FioDoJogoSection
           stats={stats}
@@ -179,13 +179,13 @@ describe('SetLensSection & FioDoJogoSection', () => {
         />
       );
 
-      expect(screen.getByText(/Fio do Jogo/i)).toBeInTheDocument();
+      expect(screen.getByText(/Momentum & Score Runs/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Fio do Jogo/i)).toBeNull();
+      expect(screen.queryByText(/Fluxo de Sequências Consecutivas/i)).toBeNull();
+      expect(screen.queryByTestId('flow-run-node')).toBeNull();
       expect(screen.getByText(/Domínio em Sequências/i)).toBeInTheDocument();
       expect(screen.getByText(/Maior Sequência/i)).toBeInTheDocument();
       expect(screen.getByText(/Super Runs \(4\+ Pts\)/i)).toBeInTheDocument();
-
-      const runNodes = screen.getAllByTestId('flow-run-node');
-      expect(runNodes.length).toBeGreaterThanOrEqual(2);
     });
 
     it('renderiza a fita ponto-a-ponto com contas interativas', () => {
@@ -208,7 +208,7 @@ describe('SetLensSection & FioDoJogoSection', () => {
       expect(screen.getByText(/Ponto #1/i)).toBeInTheDocument();
     });
 
-    it('permite filtrar sequências por set', () => {
+    it('permite filtrar os pontos da fita por set', () => {
       render(
         <FioDoJogoSection
           stats={stats}
@@ -218,14 +218,12 @@ describe('SetLensSection & FioDoJogoSection', () => {
         />
       );
 
+      expect(screen.getAllByTestId('point-bead')).toHaveLength(13);
+
       const set1Filter = screen.getByRole('button', { name: /^Set 1$/i });
       fireEvent.click(set1Filter);
 
-      // Deve manter apenas runs do Set 1
-      const runNodes = screen.getAllByTestId('flow-run-node');
-      runNodes.forEach((node) => {
-        expect(node).toHaveTextContent(/Set 1/i);
-      });
+      expect(screen.getAllByTestId('point-bead')).toHaveLength(9);
     });
 
     it('funciona perfeitamente sem timelinePoints (fallback)', () => {
@@ -237,7 +235,7 @@ describe('SetLensSection & FioDoJogoSection', () => {
         />
       );
 
-      expect(screen.getByText(/Fio do Jogo/i)).toBeInTheDocument();
+      expect(screen.getByText(/Momentum & Score Runs/i)).toBeInTheDocument();
       expect(screen.getByText(/Domínio em Sequências/i)).toBeInTheDocument();
     });
   });

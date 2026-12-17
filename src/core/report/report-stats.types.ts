@@ -56,4 +56,7 @@ export interface PressureStats {
   tiebreaksPlayed: number;
   tiebreaksWon: number;
   totalPointsWon: number;
+  pressurePointsWon?: number;
+  pressurePointsTotal?: number;
+  pressurePointsWonPct?: number;
 }

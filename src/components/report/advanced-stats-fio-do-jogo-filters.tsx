@@ -1,15 +1,11 @@
-// Cabeçalho + filtros do Fio do Jogo (seletor de set e comprimento mínimo)
+// Cabeçalho + filtros do Momentum & Score Runs (seletor de set)
 export function FioDoJogoFilters({
   selectedSetFilter,
   onSelectSet,
-  minRunLength,
-  onToggleMinRunLength,
   availableSets,
 }: {
   selectedSetFilter: number | 'ALL';
   onSelectSet: (set: number | 'ALL') => void;
-  minRunLength: number;
-  onToggleMinRunLength: () => void;
   availableSets: number[];
 }) {
   return (
@@ -20,7 +16,7 @@ export function FioDoJogoFilters({
         </div>
       </div>
 
-      {/* Filtros por set e comprimento mínimo */}
+      {/* Filtro por set */}
       <div className="flex flex-wrap items-center gap-2">
         {/* Seletor de Sets */}
         <div className="flex items-center gap-1 bg-black/30 p-1 rounded-lg border border-white/10 text-xs">
@@ -50,15 +46,6 @@ export function FioDoJogoFilters({
             </button>
           ))}
         </div>
-
-        {/* Toggle de Runs Mínimos */}
-        <button
-          type="button"
-          onClick={onToggleMinRunLength}
-          className="text-xs px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-telemetry-text-muted font-medium transition-colors"
-        >
-          {minRunLength === 2 ? 'Exibindo: 2+ pts' : 'Exibindo: 3+ pts (Grandes Runs)'}
-        </button>
       </div>
     </div>
   );

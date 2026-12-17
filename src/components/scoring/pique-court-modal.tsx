@@ -55,12 +55,12 @@ export function PiqueCourtModal({
     <div className="fixed inset-0 z-[2100] flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-        role="button" tabIndex={-1} aria-label="Fechar popup de pique"
+        role="button" tabIndex={-1} aria-label="Fechar popup de quique"
         onClick={onCancel}
         onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'Enter') onCancel(); }}
       />
       <div
-        role="dialog" aria-modal="true" aria-label="Marcar pique da bola"
+        role="dialog" aria-modal="true" aria-label="Marcar quique da bola"
         className="relative bg-telemetry-card border border-white/15 rounded-2xl shadow-2xl max-w-xs w-full p-4 flex flex-col gap-3 items-center animate-[fadeInSlideUp_0.2s_ease-out]"
       >
         <button
@@ -70,7 +70,7 @@ export function PiqueCourtModal({
           ✕
         </button>
         <div className="text-center">
-          <h2 className="text-sm font-bold text-telemetry-text-primary">📍 Pique</h2>
+          <h2 className="text-sm font-bold text-telemetry-text-primary">📍 Quique</h2>
           <p className="text-[11px] text-telemetry-text-muted">
             Lado: {side === 'receiver' ? 'recebedor' : 'sacador'}
           </p>

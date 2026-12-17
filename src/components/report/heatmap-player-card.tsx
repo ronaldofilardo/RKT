@@ -30,7 +30,7 @@ export function HeatmapPlayerCard({ playerName, colorClass, spots, courtType }: 
       <div className="w-full flex items-center justify-between gap-2 border-b border-white/5 pb-1.5">
         <span className={`text-xs font-bold ${colorClass}`}>{playerName}</span>
         <span className="text-xs tabular-nums text-telemetry-text-muted">
-          {countLabel} pique{spots.length === 1 ? '' : 's'}
+          {countLabel} quique{spots.length === 1 ? '' : 's'}
         </span>
       </div>
       <HeatmapPlayerFilters
