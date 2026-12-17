@@ -5,6 +5,7 @@ import { computeSetRadarAxesFromBreakdown, computeSetWinnerInfo } from './advanc
 import { buildComparativeBars } from './advanced-stats-set-lens-bars';
 import { parseReportScoreState } from './report-scoreboard.logic';
 import { reconcileSetBreakdownWithScoreState } from './set-lens-score-sync.logic';
+import { aggregateMatchBreakdown, type SetLensSelection } from './set-lens-all-match.logic';
 import type { PremiumVisualProps } from './advanced-stats-premium-shared';
 
 // Estado + memos do Set Lens (separado do JSX para respeitar o limite R-03)
@@ -20,28 +21,39 @@ export function useSetLensModel({ stats, player1Name, player2Name, report }: Pre
     [stats.setBreakdown, parsedScoreState, report?.format],
   );
 
-  const [selectedSet, setSelectedSet] = useState<number>(() => sets[0]?.setNumber ?? 1);
+  const showAllTab = sets.length > 1;
+  const [selectedSet, setSelectedSet] = useState<SetLensSelection>(() =>
+    sets.length > 1 ? 'ALL' : (sets[0]?.setNumber ?? 1),
+  );
+  const isAllMatch = showAllTab && selectedSet === 'ALL';
 
-  // Set Breakdown do set selecionado (com fallback determinístico caso sets mude)
-  const currentSetBreakdown = useMemo(() => {
-    return sets.find((s) => s.setNumber === selectedSet) || sets[0];
-  }, [sets, selectedSet]);
+  const activeSingleSet = useMemo(
+    () => sets.find((s) => s.setNumber === selectedSet) || sets[0],
+    [sets, selectedSet],
+  );
 
-  const effectiveSelectedSet = currentSetBreakdown.setNumber;
+  const currentSetBreakdown = useMemo(
+    () => (isAllMatch ? aggregateMatchBreakdown(sets, stats) : activeSingleSet),
+    [isAllMatch, sets, stats, activeSingleSet],
+  );
 
-  // Se houver timelinePoints no report, calcular stats ricas específicas deste set
+  const effectiveSelectedSet: SetLensSelection = isAllMatch ? 'ALL' : activeSingleSet.setNumber;
+
+  // No modo "Jogo Todo" usa stats consolidado; por set usa timelinePoints filtrado (ou stats em set único sem timeline)
   const currentSetFullStats = useMemo(() => {
-    if (!report?.timelinePoints || report.timelinePoints.length === 0) return null;
-    const setPoints = report.timelinePoints.filter((p) => p.setNumber === effectiveSelectedSet);
+    if (isAllMatch) return stats;
+    if (!report?.timelinePoints || report.timelinePoints.length === 0) {
+      return sets.length === 1 ? stats : null;
+    }
+    const setPoints = report.timelinePoints.filter((p) => p.setNumber === activeSingleSet.setNumber);
     if (setPoints.length === 0) return null;
     try {
       return computeAdvancedStats(setPoints, report.format);
     } catch {
       return null;
     }
-  }, [report, effectiveSelectedSet]);
+  }, [isAllMatch, stats, report, sets.length, activeSingleSet.setNumber]);
 
-  // Eixos do radar para o set ativo
   const radarAxes = useMemo(() => {
     if (currentSetFullStats) {
       return computeSetRadarAxes(currentSetFullStats);
@@ -49,13 +61,11 @@ export function useSetLensModel({ stats, player1Name, player2Name, report }: Pre
     return computeSetRadarAxesFromBreakdown(currentSetBreakdown);
   }, [currentSetFullStats, currentSetBreakdown]);
 
-  // Identificação do vencedor do set
   const setWinnerInfo = useMemo(
     () => computeSetWinnerInfo(currentSetBreakdown, player1Name, player2Name, p1Hex, p2Hex),
     [currentSetBreakdown, player1Name, player2Name, p1Hex, p2Hex],
   );
 
-  // Dados para as barras comparativas
   const compBars = useMemo(
     () => buildComparativeBars(currentSetBreakdown, currentSetFullStats),
     [currentSetBreakdown, currentSetFullStats],
@@ -63,6 +73,8 @@ export function useSetLensModel({ stats, player1Name, player2Name, report }: Pre
 
   return {
     sets,
+    showAllTab,
+    isAllMatch,
     selectedSet: effectiveSelectedSet,
     setSelectedSet,
     currentSetBreakdown,

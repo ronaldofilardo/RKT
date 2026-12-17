@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { HeatmapSpot } from '@/core/report/heatmap-stats.logic';
 import { courtBg, courtFallbackColor, resolveCanvasColor } from '@/components/scoring/court-colors';
 import { COURT_GEOMETRY } from '@/components/scoring/court-geometry';
+import { CourtNetBand } from '@/components/scoring/CourtNetBand';
 
 const { viewW, viewH, courtX, courtW, courtRight, netY, baselineY, singlesL, singlesR, serviceY, centerX, centerMarkLen } = COURT_GEOMETRY;
 
@@ -89,10 +90,13 @@ export function CourtHeatmap({ spots, courtType, label }: CourtHeatmapProps) {
 
   const subject = label ? ` — ${label}` : '';
   return (
-    <canvas
-      ref={canvasRef} width={viewW} height={viewH} role="img"
-      aria-label={`Heatmap de quiques${subject} (${spots.length} marcações)`}
-      className="block w-full max-w-[220px] h-auto rounded-lg border border-white/25"
-    />
+    <div className="w-full max-w-[220px] rounded-lg border border-white/25 overflow-hidden">
+      <canvas
+        ref={canvasRef} width={viewW} height={viewH} role="img"
+        aria-label={`Heatmap de quiques${subject} (${spots.length} marcações)`}
+        className="block w-full h-auto"
+      />
+      <CourtNetBand bg={courtBg(courtType)} />
+    </div>
   );
 }

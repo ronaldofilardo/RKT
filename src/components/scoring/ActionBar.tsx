@@ -24,6 +24,9 @@ interface ActionBarProps {
   onStats?: () => void;
   onShare?: () => void;
   onClose?: () => void;
+  onTimeline?: () => void;
+  canOpenTimeline?: boolean;
+  timelineTooltip?: string;
   canShare?: boolean;
 }
 

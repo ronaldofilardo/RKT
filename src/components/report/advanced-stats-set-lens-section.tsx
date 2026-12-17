@@ -14,27 +14,33 @@ export function SetLensSection({ stats, player1Name, player2Name, report }: Prem
   const p1Hex = tailwindClassToHex(colors.p1, '#CCFF00');
   const p2Hex = tailwindClassToHex(colors.p2, '#F8FAFC');
 
-  const { sets, selectedSet, setSelectedSet, currentSetBreakdown, radarAxes, setWinnerInfo, compBars } =
+  const { sets, showAllTab, isAllMatch, selectedSet, setSelectedSet, currentSetBreakdown, radarAxes, setWinnerInfo, compBars } =
     useSetLensModel({ stats, player1Name, player2Name, report }, p1Hex, p2Hex);
 
-  const setLabel = currentSetBreakdown.isMatchTiebreak ? 'MTB' : `Set ${selectedSet}`;
+  const scopeLabel = isAllMatch
+    ? 'Jogo Todo'
+    : currentSetBreakdown.isMatchTiebreak
+      ? 'MTB'
+      : `Set ${selectedSet}`;
 
   return (
-    <Section title="Set Lens — Análise Detalhada por Set">
+    <Section title="Set Lens — Análise de Desempenho">
       <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-5 items-start">
         <div className="flex flex-col gap-3">
-          <SetLensTabs sets={sets} selectedSet={selectedSet} onSelect={setSelectedSet} />
+          <SetLensTabs sets={sets} selectedSet={selectedSet} showAllTab={showAllTab} onSelect={setSelectedSet} />
 
-          <SetLensScoreCard
-            setBreakdown={currentSetBreakdown}
-            player1Name={player1Name}
-            player2Name={player2Name}
-            winner={setWinnerInfo.winner}
-          />
+          {!isAllMatch && (
+            <SetLensScoreCard
+              setBreakdown={currentSetBreakdown}
+              player1Name={player1Name}
+              player2Name={player2Name}
+              winner={setWinnerInfo.winner}
+            />
+          )}
 
           <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-black/25 border border-white/5">
             <div className="text-[11px] font-bold text-telemetry-text-muted uppercase tracking-wider mb-2 text-center">
-              Radar de Desempenho ({setLabel})
+              Radar de Desempenho ({scopeLabel})
             </div>
             <MiniRadarSvg
               axes={radarAxes}
@@ -49,7 +55,7 @@ export function SetLensSection({ stats, player1Name, player2Name, report }: Prem
         <div className="rounded-xl bg-black/20 border border-white/5 p-4 space-y-1">
           <div className="text-[11px] font-bold text-telemetry-text-muted uppercase tracking-wider mb-2 flex justify-between">
             <span style={{ color: p1Hex }}>{player1Name}</span>
-            <span>Estatísticas Comparativas ({setLabel})</span>
+            <span>Estatísticas Comparativas ({scopeLabel})</span>
             <span style={{ color: p2Hex }}>{player2Name}</span>
           </div>
 

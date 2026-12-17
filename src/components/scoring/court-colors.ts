@@ -3,7 +3,7 @@ export const COURT_COLORS: Record<string, { bg: string }> = {
   CLAY: { bg: 'rgb(var(--telemetry-court-clay))' },
   GRASS: { bg: 'rgb(var(--telemetry-court-grass))' },
   HARD: { bg: 'rgb(var(--telemetry-court-hard))' },
-  default: { bg: 'rgb(var(--telemetry-court-hard))' },
+  default: { bg: 'rgb(var(--telemetry-court-clay))' },
 };
 
 const COURT_FALLBACKS: Record<string, string> = {
@@ -13,11 +13,13 @@ const COURT_FALLBACKS: Record<string, string> = {
 };
 
 export function courtBg(courtType?: string | null): string {
-  return COURT_COLORS[courtType ?? '']?.bg ?? COURT_COLORS.default.bg;
+  const key = courtType?.toUpperCase() ?? '';
+  return COURT_COLORS[key]?.bg ?? COURT_COLORS.default.bg;
 }
 
 export function courtFallbackColor(courtType?: string | null): string {
-  return COURT_FALLBACKS[courtType ?? ''] ?? COURT_FALLBACKS.HARD;
+  const key = courtType?.toUpperCase() ?? '';
+  return COURT_FALLBACKS[key] ?? COURT_FALLBACKS.CLAY;
 }
 
 /** Resolve CSS custom properties (`rgb(var(--...))`) para uso direto no Canvas 2D. */

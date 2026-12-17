@@ -1,4 +1,34 @@
 import type { SetBreakdown } from '@/core/report/compute-stats';
+import type { SetLensSelection } from './set-lens-all-match.logic';
+
+function TabButton({
+  label,
+  isActive,
+  onClick,
+}: {
+  label: string;
+  isActive: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={isActive}
+      onClick={onClick}
+      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap lg:w-full ${
+        isActive
+          ? 'bg-telemetry-active border-2 border-telemetry-volt text-telemetry-text-primary shadow-[0_0_12px_rgba(204,255,0,0.2)]'
+          : 'bg-white/5 border border-white/10 text-telemetry-text-muted hover:bg-white/10'
+      }`}
+    >
+      <span>{label}</span>
+      {isActive && (
+        <span aria-hidden="true" className="hidden lg:inline-block h-1.5 w-1.5 rounded-full bg-telemetry-volt" />
+      )}
+    </button>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Tabs de navegação por set (Set Lens) — sem exibir placar no seletor
@@ -6,11 +36,13 @@ import type { SetBreakdown } from '@/core/report/compute-stats';
 export function SetLensTabs({
   sets,
   selectedSet,
+  showAllTab,
   onSelect,
 }: {
   sets: SetBreakdown[];
-  selectedSet: number;
-  onSelect: (setNumber: number) => void;
+  selectedSet: SetLensSelection;
+  showAllTab: boolean;
+  onSelect: (selection: SetLensSelection) => void;
 }) {
   return (
     <div
@@ -18,29 +50,21 @@ export function SetLensTabs({
       role="tablist"
       aria-label="Navegação de sets"
     >
-      {sets.map((s) => {
-        const isActive = s.setNumber === selectedSet;
-        const tabLabel = s.isMatchTiebreak ? 'MTB' : `Set ${s.setNumber}`;
-        return (
-          <button
-            key={s.setNumber}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onSelect(s.setNumber)}
-            className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap lg:w-full ${
-              isActive
-                ? 'bg-telemetry-active border-2 border-telemetry-volt text-telemetry-text-primary shadow-[0_0_12px_rgba(204,255,0,0.2)]'
-                : 'bg-white/5 border border-white/10 text-telemetry-text-muted hover:bg-white/10'
-            }`}
-          >
-            <span>{tabLabel}</span>
-            {isActive && (
-              <span aria-hidden="true" className="hidden lg:inline-block h-1.5 w-1.5 rounded-full bg-telemetry-volt" />
-            )}
-          </button>
-        );
-      })}
+      {showAllTab && (
+        <TabButton
+          label="Jogo Todo"
+          isActive={selectedSet === 'ALL'}
+          onClick={() => onSelect('ALL')}
+        />
+      )}
+      {sets.map((s) => (
+        <TabButton
+          key={s.setNumber}
+          label={s.isMatchTiebreak ? 'MTB' : `Set ${s.setNumber}`}
+          isActive={selectedSet === s.setNumber}
+          onClick={() => onSelect(s.setNumber)}
+        />
+      ))}
     </div>
   );
 }

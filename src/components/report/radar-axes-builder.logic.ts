@@ -7,14 +7,7 @@ export interface CanonicalRadarAxis {
   p2Value: number;
 }
 
-export interface RadarBarItem {
-  label: string;
-  p1Value: number | null;
-  p2Value: number | null;
-  format: 'pct' | 'number';
-}
-
-function calcConsistency(unforced: number, winners: number, forced: number): number {
+export function calcConsistency(unforced: number, winners: number, forced: number): number {
   const total = winners + forced + unforced || 1;
   return Math.max(0, Math.min(100, 100 - (unforced / total) * 100));
 }
@@ -51,25 +44,4 @@ export function computeCanonicalRadarAxes(stats: AdvancedMatchStats): CanonicalR
     axes.push({ label: 'Resiliência', sublabel: 'BP + Game Balls', p1Value: Math.min(100, s1.resiliencePct), p2Value: Math.min(100, s2.resiliencePct) });
   }
   return axes;
-}
-
-export function buildRadarScoreBarRows(stats: AdvancedMatchStats): RadarBarItem[] {
-  const { serve, returnStats, shots } = stats;
-  const s1 = serve.player1;
-  const s2 = serve.player2;
-  const aggr = computeAggressivenessValues(stats);
-  const rows: RadarBarItem[] = [
-    { label: '1º Saque', p1Value: Math.min(100, s1.firstServePct), p2Value: Math.min(100, s2.firstServePct), format: 'pct' },
-    { label: '% pontos ganhos com 1º saque', p1Value: Math.min(100, s1.firstServePointsWonPct), p2Value: Math.min(100, s2.firstServePointsWonPct), format: 'pct' },
-    { label: '2º Saque', p1Value: Math.min(100, s1.secondServePct ?? 0), p2Value: Math.min(100, s2.secondServePct ?? 0), format: 'pct' },
-    { label: '% pontos ganhos com 2º saque', p1Value: Math.min(100, s1.secondServePointsWonPct), p2Value: Math.min(100, s2.secondServePointsWonPct), format: 'pct' },
-    { label: 'Agressividade', p1Value: aggr.p1Pct, p2Value: aggr.p2Pct, format: 'pct' },
-    { label: 'Consistência', p1Value: calcConsistency(shots.player1.unforcedErrors, shots.player1.winners, shots.player1.forcedErrors), p2Value: calcConsistency(shots.player2.unforcedErrors, shots.player2.winners, shots.player2.forcedErrors), format: 'pct' },
-    { label: '% pontos ganhos dev. 1º saque', p1Value: Math.min(100, returnStats.player1.firstServeReturnPointsWonPct), p2Value: Math.min(100, returnStats.player2.firstServeReturnPointsWonPct), format: 'pct' },
-    { label: '% pontos ganhos dev. 2º saque', p1Value: Math.min(100, returnStats.player1.secondServeReturnPointsWonPct), p2Value: Math.min(100, returnStats.player2.secondServeReturnPointsWonPct), format: 'pct' },
-  ];
-  if (s1.resiliencePct != null || s2.resiliencePct != null) {
-    rows.push({ label: 'Resiliência', p1Value: s1.resiliencePct ?? null, p2Value: s2.resiliencePct ?? null, format: 'pct' });
-  }
-  return rows;
 }

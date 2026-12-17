@@ -64,7 +64,7 @@ describe('PiqueCourtModal — popup da quadra após escolha do ponto', () => {
     expect(screen.getByText('Lado: sacador')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
-    expect(onRegister).toHaveBeenCalledWith({ x: 30, y: 60, side: 'server' });
+    expect(onRegister).toHaveBeenCalledWith({ x: 70, y: 40, side: 'server' });
   });
 
   it('Limpar remove a marcação e volta a desabilitar Registrar e Limpar', () => {
@@ -84,12 +84,12 @@ describe('PiqueCourtModal — popup da quadra após escolha do ponto', () => {
 
     expect(screen.getByRole('button', { name: 'Registrar' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
-    expect(onRegister).toHaveBeenCalledWith({ x: 5, y: 50, side: 'receiver' });
+    expect(onRegister).toHaveBeenCalledWith({ x: 95, y: 50, side: 'receiver' });
   });
 
-  it('permite registrar bola fora atrás da linha de fundo', () => {
+  it('permite registrar bola fora atrás da linha de fundo (no topo após rotação 180°)', () => {
     const { onRegister } = renderModal();
-    tapCourt(100, 380);
+    tapCourt(100, 20);
 
     expect(screen.getByRole('button', { name: 'Registrar' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));

@@ -10,7 +10,6 @@ import { NetPassSection } from './advanced-stats-net-pass-section';
 import { PointDefinitionSection } from './advanced-stats-point-def-section';
 import { StrokeMatrixSection } from './advanced-stats-stroke-matrix-section';
 import { DoublesPlayerBreakdownSection } from './advanced-stats-doubles-players';
-import { PerformanceRadarSection } from './advanced-stats-radar';
 import { SetLensSection, FioDoJogoSection } from './advanced-stats-premium-visuals';
 import { HeatmapSection } from './advanced-stats-heatmap-section';
 
@@ -29,7 +28,6 @@ export function AdvancedStats({ stats, player1Name, player2Name, report }: Props
           player2Name={player2Name}
         />
       )}
-      <PerformanceRadarSection stats={stats} player1Name={player1Name} player2Name={player2Name} />
       <SetLensSection stats={stats} player1Name={player1Name} player2Name={player2Name} report={report} />
       <FioDoJogoSection stats={stats} player1Name={player1Name} player2Name={player2Name} report={report} />
       <HeatmapSection stats={stats} player1Name={player1Name} player2Name={player2Name} report={report} />

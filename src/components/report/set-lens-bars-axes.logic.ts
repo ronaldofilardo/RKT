@@ -1,11 +1,6 @@
 import type { AdvancedMatchStats } from '@/core/report/compute-stats';
 import type { ComparativeBarData } from './advanced-stats-set-lens-bars';
-import { computeAggressivenessValues } from './radar-axes-builder.logic';
-
-function calcConsistency(unforced: number, winners: number, forced: number): number {
-  const total = winners + forced + unforced || 1;
-  return Math.max(0, Math.min(100, 100 - (unforced / total) * 100));
-}
+import { calcConsistency, computeAggressivenessValues } from './radar-axes-builder.logic';
 
 function fmtPctOrDash(v: number | null | undefined): string {
   if (v == null) return '—';

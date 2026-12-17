@@ -80,6 +80,7 @@ function ScoringPageInner() {
       matchId={matchId}
       cameFromDashboard={cameFromDashboardRef.current}
       router={router}
+      onNavigateTimeline={() => router.push(toAreaPath(`/match/${matchId}/report?tab=timeline`) as any)}
     />
   );
 }

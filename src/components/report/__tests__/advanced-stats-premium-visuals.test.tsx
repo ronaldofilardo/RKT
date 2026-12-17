@@ -97,6 +97,7 @@ describe('SetLensSection & FioDoJogoSection', () => {
         />
       );
 
+      fireEvent.click(screen.getByRole('tab', { name: /Set 1/i }));
       const highlight = screen.getByTestId('set-winner-highlight');
       expect(highlight).toBeInTheDocument();
       expect(highlight).toHaveTextContent(/Carlos/i);

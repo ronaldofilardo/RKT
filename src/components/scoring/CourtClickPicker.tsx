@@ -4,6 +4,7 @@ import { useCallback, useRef } from 'react';
 import type { CourtZone } from '@/core/scoring/rally.types';
 import { courtBg } from './court-colors';
 import { COURT_GEOMETRY } from './court-geometry';
+import { CourtNetBand } from './CourtNetBand';
 
 const {
   viewW, viewH, courtX, courtW, courtRight, netY, baselineY,
@@ -28,9 +29,11 @@ export function CourtClickPicker({ courtType, side, selected, onChange }: CourtC
     (e: React.MouseEvent<SVGSVGElement>) => {
       const r = svgRef.current?.getBoundingClientRect();
       if (!r || r.width === 0 || r.height === 0) return;
+      const rawX = ((e.clientX - r.left) / r.width) * 100;
+      const rawY = ((e.clientY - r.top) / r.height) * 100;
       onChange({
-        x: pct(((e.clientX - r.left) / r.width) * 100),
-        y: pct(((e.clientY - r.top) / r.height) * 100),
+        x: pct(100 - rawX),
+        y: pct(100 - rawY),
         side,
       });
     },
@@ -43,30 +46,35 @@ export function CourtClickPicker({ courtType, side, selected, onChange }: CourtC
   const bg = courtBg(courtType);
 
   return (
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${viewW} ${viewH}`}
-      onClick={handleClick}
-      role="button"
-      tabIndex={0}
-      aria-label="Quadra — toque onde a bola pousou"
-      className="block w-full max-w-[220px] h-auto rounded-lg border border-white/25 cursor-crosshair touch-manipulation select-none"
-    >
-      <rect x={0} y={0} width={viewW} height={viewH} fill={bg} />
-      <rect x={0} y={0} width={viewW} height={viewH} fill="rgba(0,0,0,0.28)" />
-      <rect x={courtX} y={netY} width={courtW} height={baselineY - netY} fill={bg} />
-      <g stroke="rgba(255,255,255,0.9)" strokeWidth={3} fill="none">
-        <rect x={courtX} y={netY} width={courtW} height={baselineY - netY} />
-        <line x1={courtX} y1={netY} x2={courtRight} y2={netY} strokeWidth={5} />
-        <line x1={singlesL} y1={serviceY} x2={singlesR} y2={serviceY} />
-        <line x1={centerX} y1={netY} x2={centerX} y2={serviceY} />
-        <line x1={singlesL} y1={netY} x2={singlesL} y2={baselineY} />
-        <line x1={singlesR} y1={netY} x2={singlesR} y2={baselineY} />
-        <line x1={centerX} y1={baselineY - centerMarkLen} x2={centerX} y2={baselineY} />
-      </g>
-      {marker && (
-        <circle cx={cx} cy={cy} r={9} fill="#fff" stroke="rgb(var(--telemetry-volt))" strokeWidth={3} />
-      )}
-    </svg>
+    <div className="w-full max-w-[220px] rounded-lg border border-white/25 overflow-hidden select-none">
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${viewW} ${viewH}`}
+        onClick={handleClick}
+        role="button"
+        tabIndex={0}
+        aria-label="Quadra — toque onde a bola pousou"
+        className="block w-full h-auto cursor-crosshair touch-manipulation"
+      >
+        <g transform={`rotate(180 ${viewW / 2} ${viewH / 2})`}>
+          <rect x={0} y={0} width={viewW} height={viewH} fill={bg} />
+          <rect x={0} y={0} width={viewW} height={viewH} fill="rgba(0,0,0,0.28)" />
+          <rect x={courtX} y={netY} width={courtW} height={baselineY - netY} fill={bg} />
+          <g stroke="rgba(255,255,255,0.9)" strokeWidth={3} fill="none">
+            <rect x={courtX} y={netY} width={courtW} height={baselineY - netY} />
+            <line x1={courtX} y1={netY} x2={courtRight} y2={netY} strokeWidth={5} />
+            <line x1={singlesL} y1={serviceY} x2={singlesR} y2={serviceY} />
+            <line x1={centerX} y1={netY} x2={centerX} y2={serviceY} />
+            <line x1={singlesL} y1={netY} x2={singlesL} y2={baselineY} />
+            <line x1={singlesR} y1={netY} x2={singlesR} y2={baselineY} />
+            <line x1={centerX} y1={baselineY - centerMarkLen} x2={centerX} y2={baselineY} />
+          </g>
+          {marker && (
+            <circle cx={cx} cy={cy} r={9} fill="#fff" stroke="rgb(var(--telemetry-volt))" strokeWidth={3} />
+          )}
+        </g>
+      </svg>
+      <CourtNetBand bg={bg} />
+    </div>
   );
 }

@@ -28,10 +28,11 @@ interface ScoringPageLayoutProps {
   matchId: string;
   cameFromDashboard: boolean;
   router: AppRouter;
+  onNavigateTimeline?: () => void;
 }
 
 export function ScoringPageLayout({
-  state, handlers, derived, chrome, match, matchId, cameFromDashboard, router,
+  state, handlers, derived, chrome, match, matchId, cameFromDashboard, router, onNavigateTimeline,
 }: ScoringPageLayoutProps) {
   const { fontScale } = state;
   const { abandonCurrentSession } = handlers;
@@ -71,7 +72,7 @@ export function ScoringPageLayout({
         <ScoringPageControls
           state={state} handlers={handlers} derived={derived} matchId={matchId}
           serveOptions={serve.options} piqueOptions={pique} onShare={handleShare} onClose={handleClose}
-          canShare={canShare}
+          canShare={canShare} onTimeline={onNavigateTimeline}
         />
 
         <ScoringModals

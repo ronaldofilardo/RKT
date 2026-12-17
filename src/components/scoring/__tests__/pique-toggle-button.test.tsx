@@ -5,19 +5,24 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { PiqueToggleButton } from '@/components/scoring/pique-toggle-button';
 
-describe('PiqueToggleButton — toggle "📍 Quique" no footer', () => {
+describe('PiqueToggleButton — toggle "📍" (Quique) no footer', () => {
   it('não renderiza sem handler (fora do fluxo de anotação)', () => {
     render(<PiqueToggleButton piqueEnabled />);
     expect(screen.queryByRole('button', { name: 'Marcar quique na quadra' })).not.toBeInTheDocument();
   });
 
-  it('alterna aria-pressed ao clicar (ligou/desligou)', () => {
+  it('exibe apenas ícone sem texto, sem atributo title nativo e mostra tooltip acima no hover', () => {
     const onToggle = jest.fn();
     render(<PiqueToggleButton piqueEnabled={false} onPiqueToggle={onToggle} />);
 
     const btn = screen.getByRole('button', { name: 'Marcar quique na quadra' });
     expect(btn).toHaveAttribute('aria-pressed', 'false');
-    expect(btn).toHaveTextContent('📍 Quique');
+    expect(btn).toHaveTextContent('📍');
+    expect(btn).not.toHaveTextContent(/Quique/i);
+    expect(btn).not.toHaveAttribute('title');
+
+    fireEvent.mouseEnter(btn);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Marcar quique na quadra');
 
     fireEvent.click(btn);
     expect(onToggle).toHaveBeenCalledTimes(1);

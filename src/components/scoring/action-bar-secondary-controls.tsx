@@ -13,13 +13,16 @@ interface ActionSecondaryControlsProps {
   onStats?: () => void;
   onShare?: () => void;
   onClose?: () => void;
+  onTimeline?: () => void;
+  canOpenTimeline?: boolean;
+  timelineTooltip?: string;
   canShare?: boolean;
 }
 
 const BTN_CLASS = 'min-h-[25px] min-w-[25px] sm:min-h-[27px] sm:min-w-[27px] flex items-center justify-center bg-telemetry-elevated border border-white/10 p-0.5 rounded-md hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 transition-all text-[11px] sm:text-xs';
 
 export function ActionSecondaryControls({
-  canEdit, serveStep, commentDisabled, onComment, onEditScore, onStats, onShare, onClose, canShare,
+  canEdit, serveStep, commentDisabled, onComment, onEditScore, onStats, onShare, onClose, onTimeline, canOpenTimeline, timelineTooltip, canShare,
 }: ActionSecondaryControlsProps) {
   const editTooltip = serveStep === 'second'
     ? 'Finalize a anotação do 2º saque antes de editar o placar'
@@ -50,6 +53,17 @@ export function ActionSecondaryControls({
       {onStats && (
         <ActionBarIconButton label="Ver estatísticas" onClick={onStats} className={BTN_CLASS}>
           📊
+        </ActionBarIconButton>
+      )}
+      {onTimeline && (
+        <ActionBarIconButton
+          testId="timeline-button" label="Ver timeline da partida" tooltip={timelineTooltip ?? 'Ver timeline da partida'}
+          onClick={canOpenTimeline !== false ? onTimeline : undefined} disabled={canOpenTimeline === false}
+          className={`${BTN_CLASS} ${canOpenTimeline === false ? '!opacity-30 cursor-not-allowed hover:!bg-telemetry-elevated' : ''}`}
+        >
+          <svg className="w-3.5 h-3.5 text-telemetry-text-muted hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
         </ActionBarIconButton>
       )}
       {onShare && (

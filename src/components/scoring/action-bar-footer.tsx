@@ -21,6 +21,9 @@ export function ActionFooter({
   onDfDetailsToggle: _onDfDetailsToggle,
   onShare,
   onClose,
+  onTimeline,
+  canOpenTimeline,
+  timelineTooltip,
   canShare,
   piqueEnabled,
   onPiqueToggle,
@@ -36,6 +39,9 @@ export function ActionFooter({
   onStats?: () => void;
   onShare?: () => void;
   onClose?: () => void;
+  onTimeline?: () => void;
+  canOpenTimeline?: boolean;
+  timelineTooltip?: string;
   canShare?: boolean;
   fontScale?: number;
   disabled: boolean;
@@ -77,6 +83,9 @@ export function ActionFooter({
           onStats={onStats}
           onShare={onShare}
           onClose={onClose}
+          onTimeline={onTimeline}
+          canOpenTimeline={canOpenTimeline}
+          timelineTooltip={timelineTooltip}
           canShare={canShare}
         />
       </div>

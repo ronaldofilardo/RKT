@@ -4,7 +4,7 @@
 import React from 'react';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
-import { PerformanceRadarSection } from '../advanced-stats-radar';
+import { SetLensSection } from '../advanced-stats-set-lens-section';
 import { computeAggressivenessValues } from '../radar-axes-builder.logic';
 import { computeAdvancedStats } from '@/core/report/compute-stats';
 import type { TimelinePoint } from '@/core/scoring/types';
@@ -42,11 +42,10 @@ describe('Radar de eixos — Agressividade relativa e omissões', () => {
       makePoint({ pointNumber: 2, server: 'player2', winner: 'PLAYER_2', type: 'FORCED_ERROR' }),
     ];
     const stats = computeAdvancedStats(pts);
-    render(<PerformanceRadarSection stats={stats} player1Name="Ana" player2Name="Bia" />);
+    render(<SetLensSection stats={stats} player1Name="Ana" player2Name="Bia" />);
 
     expect(screen.getAllByText('Agressividade').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText('Resiliência')).not.toBeInTheDocument();
-    expect(screen.queryByText('Pontos Totais')).not.toBeInTheDocument();
     expect(screen.queryByText('Pts por EF do Adversário')).not.toBeInTheDocument();
     expect(screen.getAllByText('Consistência').length).toBeGreaterThanOrEqual(1);
   });

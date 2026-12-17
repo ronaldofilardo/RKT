@@ -60,8 +60,13 @@ describe('SetLensSection — reconciliação com scoreState', () => {
 
     render(<SetLensSection stats={stats} player1Name="Juca Balas" player2Name="SonMy" report={report} />);
 
+    const tabAll = screen.getByRole('tab', { name: 'Jogo Todo' });
     const tab1 = screen.getByRole('tab', { name: 'Set 1' });
     const tab2 = screen.getByRole('tab', { name: 'Set 2' });
+    expect(tabAll).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByTestId('set-winner-highlight')).not.toBeInTheDocument();
+
+    fireEvent.click(tab1);
     expect(tab1).toHaveAttribute('aria-selected', 'true');
     expect(within(screen.getByTestId('set-winner-highlight')).getByText('6')).toBeInTheDocument();
     expect(within(screen.getByTestId('set-winner-highlight')).getByText('4')).toBeInTheDocument();
@@ -81,6 +86,7 @@ describe('SetLensSection — reconciliação com scoreState', () => {
 
     render(<SetLensSection stats={stats} player1Name="Juca Balas" player2Name="SonMy" report={report} />);
 
+    expect(screen.queryByRole('tab', { name: 'Jogo Todo' })).not.toBeInTheDocument();
     const card = screen.getByTestId('set-winner-highlight');
     expect(within(card).getAllByText('7')).toHaveLength(2);
     expect(within(card).getByText('6')).toBeInTheDocument();
