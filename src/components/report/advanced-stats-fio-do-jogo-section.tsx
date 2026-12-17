@@ -1,9 +1,11 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Section } from './advanced-stats-primitives';
 import { usePlayerColors } from '@/components/ui/player-color.context';
 import { tailwindClassToHex, type PremiumVisualProps } from './advanced-stats-premium-shared';
 import { useFioDoJogoModel } from './advanced-stats-fio-do-jogo-model';
+import { buildPlayerNameMap } from './fio-do-jogo-ribbon-inspect.logic';
 import { FioDoJogoFilters } from './advanced-stats-fio-do-jogo-filters';
 import { FioDoJogoCards } from './advanced-stats-fio-do-jogo-cards';
 import { FioDoJogoFlow } from './advanced-stats-fio-do-jogo-flow';
@@ -15,6 +17,7 @@ export function FioDoJogoSection({ stats, player1Name, player2Name, report }: Pr
   const colors = usePlayerColors();
   const p1Hex = tailwindClassToHex(colors.p1, '#CCFF00');
   const p2Hex = tailwindClassToHex(colors.p2, '#F8FAFC');
+  const playerNameById = useMemo(() => buildPlayerNameMap(report), [report]);
 
   const {
     selectedSetFilter,
@@ -59,6 +62,7 @@ export function FioDoJogoSection({ stats, player1Name, player2Name, report }: Pr
         onInspect={setInspectedPoint}
         player1Name={player1Name}
         player2Name={player2Name}
+        playerNameById={playerNameById}
       />
 
       {/* QUADRO DE FREQUÊNCIA DE SEQUÊNCIAS */}

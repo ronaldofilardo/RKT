@@ -163,6 +163,12 @@
         "src/components/report/advanced-stats-rally-section.tsx",
         "src/components/report/advanced-stats-fio-do-jogo-streaks.tsx",
         "src/components/report/advanced-stats-fio-do-jogo-section.tsx",
+        "src/components/report/fio-do-jogo-ribbon.logic.ts",
+        "src/components/report/fio-do-jogo-ribbon-chips.logic.ts",
+        "src/components/report/fio-do-jogo-ribbon-inspect.logic.ts",
+        "src/components/report/advanced-stats-fio-do-jogo-ribbon-bead.tsx",
+        "src/components/report/advanced-stats-fio-do-jogo-ribbon-inspect.tsx",
+        "src/components/report/advanced-stats-fio-do-jogo-ribbon.tsx",
         "src/components/report/AdvancedStats.tsx",
         "src/components/scoring/scoreboard-card-logic.ts",
         "src/core/scoring/score-normalizer.types.ts",
@@ -233,7 +239,10 @@
         "src/components/report/__tests__/advanced-stats-heatmap-section.test.tsx",
         "src/components/report/__tests__/set-lens-score-sync.test.tsx",
         "src/components/report/__tests__/advanced-stats-header.test.tsx",
-        "src/core/report/__tests__/heatmap-filter.logic.test.ts"
+        "src/core/report/__tests__/heatmap-filter.logic.test.ts",
+        "src/components/report/__tests__/fio-do-jogo-ribbon.logic.test.ts",
+        "src/components/report/__tests__/fio-do-jogo-ribbon-inspect.logic.test.ts",
+        "src/components/report/__tests__/advanced-stats-fio-do-jogo-ribbon.test.tsx"
       ],
       "rules": {
         "complexity": ["error", { "max": 6 }],
