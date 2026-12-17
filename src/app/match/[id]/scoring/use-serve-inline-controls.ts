@@ -19,7 +19,7 @@ export function useServeInlineControls(
   const [dfDetails, setDfDetails] = useState(false);
   const [openAction, setOpenAction] = useState<ServeAction | null>(null);
   const step = state.serveErrorState?.serveStep === 'second' ? 'second' : 'first';
-  const disabled = Boolean(derived.isFinished || derived.isProcessingPoint || !state.match?.initialServerId || state.match?.state === 'SCHEDULED');
+  const disabled = Boolean(derived.isFinished || derived.isProcessingPoint || derived.isSetupNeeded);
   const { dismissServeErrorDetails, startServeErrorDetails } = handlers;
   const { serveMatchPointModal, requestConfirm } = useServeMatchPointConfirm({
     match: state.match,
@@ -37,6 +37,7 @@ export function useServeInlineControls(
   }, [dismissServeErrorDetails]);
 
   const onAction = (action: ServeAction, courtZone?: import('@/core/scoring/rally.types').CourtZone) => {
+    if (state.setupLoading) return;
     if (!state.match?.initialServerId || state.match?.state === 'SCHEDULED') {
       state.open('setup');
       return;

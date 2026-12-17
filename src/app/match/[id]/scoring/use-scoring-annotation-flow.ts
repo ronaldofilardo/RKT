@@ -18,6 +18,28 @@ export interface ScoringAnnotationFlowOptions {
   requestServeConfirm?: (next: ServeMatchPointPending) => boolean;
 }
 
+function isMatchPointActive(derived: ScoringPageDerived, format?: string | null): boolean {
+  if (!derived.isMatchPoint || !derived.effectiveScoreState || !format) return false;
+  return (
+    isMatchEndingPoint(derived.effectiveScoreState, 'player1', format) ||
+    isMatchEndingPoint(derived.effectiveScoreState, 'player2', format)
+  );
+}
+
+function deriveAnnotationStepFlags(
+  isActive: boolean,
+  annotation: ReturnType<typeof usePointAnnotationFlow>,
+) {
+  return {
+    isHowEnded: isActive && annotation.isHowEnded,
+    isAceDetails: isActive && annotation.isAceDetails,
+    isServeFault: isActive && annotation.isServeFault,
+    isWhereWinner: isActive && annotation.isWhereWinner,
+    isSelectWinner: isActive && annotation.isSelectWinner,
+    isDetails: isActive && annotation.isDetails,
+  };
+}
+
 export function useScoringAnnotationFlow(
   state: ScoringPageState,
   handlers: ScoringPageEffects,
@@ -27,9 +49,8 @@ export function useScoringAnnotationFlow(
   const annotation = usePointAnnotationFlow('player1');
   const { flow, backToHowEnded, reset, setCourtZone } = annotation;
 
-  const isServerMissing = !state.match?.initialServerId || state.match?.state === 'SCHEDULED';
   const isDoubles = state.match?.matchType === 'DOUBLES';
-  const disabled = Boolean(derived.isFinished || derived.isProcessingPoint || isServerMissing);
+  const disabled = Boolean(derived.isFinished || derived.isProcessingPoint || derived.isSetupNeeded);
   const isActive = !derived.isFinished;
   const serveStep = state.serveErrorState?.serveStep === 'second' ? 'second' : 'first';
   const hasFirstServeError = Boolean(state.serveErrorState?.firstServeError);
@@ -51,10 +72,7 @@ export function useScoringAnnotationFlow(
     }
   }, [pointCount, reset]);
 
-  const isMatchPointNow = derived.isMatchPoint && derived.effectiveScoreState && state.match?.format
-    ? isMatchEndingPoint(derived.effectiveScoreState, 'player1', state.match.format) ||
-      isMatchEndingPoint(derived.effectiveScoreState, 'player2', state.match.format)
-    : false;
+  const isMatchPointNow = isMatchPointActive(derived, state.match?.format);
 
   const callbacks = useScoringAnnotationCallbacks(
     state,
@@ -80,12 +98,7 @@ export function useScoringAnnotationFlow(
     disabled,
     tipo: resolveRallyTipo(flow.howEnded),
     situacao: resolveRallySituacao(flow.whereWinner),
-    isHowEnded: isActive && annotation.isHowEnded,
-    isAceDetails: isActive && annotation.isAceDetails,
-    isServeFault: isActive && annotation.isServeFault,
-    isWhereWinner: isActive && annotation.isWhereWinner,
-    isSelectWinner: isActive && annotation.isSelectWinner,
-    isDetails: isActive && annotation.isDetails,
+    ...deriveAnnotationStepFlags(isActive, annotation),
     setCourtZone: annotation.setCourtZone,
     backToHowEnded,
     ...callbacks,

@@ -19,6 +19,16 @@ import type { ScoringPageDerived } from "./useScoringPageDerived.types";
 
 export type { ScoringPageDerived } from "./useScoringPageDerived.types";
 
+function resolveIsSetupNeeded(
+  state: ScoringPageState,
+  effectiveScoreState: ScoringPageDerived["effectiveScoreState"],
+): boolean {
+  const { match, activeModal, setupLoading, engineRef } = state;
+  if (activeModal === "setup" || setupLoading) return true;
+  if (!match?.initialServerId || match?.state === "SCHEDULED") return true;
+  return !engineRef?.current && !effectiveScoreState;
+}
+
 export function useScoringPageDerived(
   state: ScoringPageState,
   handlers: ScoringPageHandlers,
@@ -44,9 +54,7 @@ export function useScoringPageDerived(
   const canUndo =
     (state.engineRef.current ? state.engineRef.current.getHistoryLength() > 0 : false) ||
     state.serveErrorState?.serveStep === 'second';
-  const isSetupNeeded = Boolean(
-    activeModal === "setup" || !match?.initialServerId || match?.state === "SCHEDULED"
-  );
+  const isSetupNeeded = resolveIsSetupNeeded(state, effectiveScoreState);
   const isProcessingPoint = handlers.isProcessing === true;
 
   const editScoreCurrentSets = deriveEditScoreCurrentSets(effectiveScoreState, match?.format);

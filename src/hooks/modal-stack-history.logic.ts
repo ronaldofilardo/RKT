@@ -24,8 +24,11 @@ export function writeModalToUrl(
   modal: string | null,
   params: ModalParams,
   method: 'push' | 'replace' = 'replace',
+  keysToDelete: string[] = [],
 ): void {
-  const sp = new URLSearchParams(ctx.searchParams.toString());
+  const rawSearch = typeof window !== 'undefined' ? window.location.search : ctx.searchParams.toString();
+  const sp = new URLSearchParams(rawSearch);
+  keysToDelete.forEach((k) => sp.delete(k));
   if (modal) {
     sp.set('modal', modal);
     Object.entries(params).forEach(([k, v]) => sp.set(k, v));

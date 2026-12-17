@@ -11,22 +11,12 @@ export function createSetupConfirmService({
   ctx,
   fetchMatch,
 }: SetupConfirmServiceDeps) {
-  const { matchId, match, tokenRef, close, setSetupLoading, setError, setMatch } = ctx;
+  const { matchId, match, engineRef, tokenRef, close, setSetupLoading, setError } = ctx;
   const confirmMatchSetup = async (serverId: string, doublesSetup?: DoublesSetup): Promise<void> => {
     if (!match) return;
     setSetupLoading(true);
     try {
       const effectiveDoublesSetup = doublesSetup ?? (match.doublesSetup as DoublesSetup | undefined);
-      setMatch((prev) =>
-        prev
-          ? {
-              ...prev,
-              state: "IN_PROGRESS",
-              initialServerId: serverId,
-              doublesSetup: effectiveDoublesSetup ?? prev.doublesSetup,
-            }
-          : prev,
-      );
 
       const res = await fetch(`/api/matches/${matchId}/state`, {
         method: "PATCH",
@@ -41,8 +31,10 @@ export function createSetupConfirmService({
         }),
       });
       if (!res.ok) throw new Error();
-      close();
       await fetchMatch(true);
+      if (engineRef.current) {
+        close();
+      }
     } catch (err) {
       logger.error("[confirmMatchSetup]", err);
       setError("Erro ao iniciar partida");

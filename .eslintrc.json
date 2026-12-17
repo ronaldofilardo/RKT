@@ -250,7 +250,12 @@
         "src/app/responsavel/guardian-tab-avisos.tsx",
         "src/app/responsavel/guardian-link-request-section.tsx",
         "src/app/responsavel/use-guardian-indications.ts",
-        "src/app/responsavel/page.tsx"
+        "src/app/responsavel/page.tsx",
+        "src/hooks/useScoringHandlers.setup.service.ts",
+        "src/app/match/[id]/scoring/use-serve-inline-controls.ts",
+        "src/hooks/use-modal-stack-internal-state.ts",
+        "src/hooks/use-modal-stack-internal-actions.ts",
+        "src/hooks/modal-stack-history.logic.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 15 }],
@@ -314,7 +319,9 @@
         "src/app/api/gestor/athletes/[id]/__tests__/guardian-invite.test.ts",
         "src/app/api/guardians/me/dependents/__tests__/dependents-create.test.ts",
         "src/app/api/guardians/me/club-requests/__tests__/route.test.ts",
-        "src/app/api/gestor/requests/__tests__/route.test.ts"
+        "src/app/api/gestor/requests/__tests__/route.test.ts",
+        "src/hooks/__tests__/useScoringHandlers.setup.regression.test.ts",
+        "src/hooks/__tests__/useModalStack.internal.regression.test.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 6 }],
