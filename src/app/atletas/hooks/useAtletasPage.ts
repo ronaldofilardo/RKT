@@ -10,7 +10,7 @@ import type { Athlete } from '../atletas.types';
 
 export function useAtletasPage() {
   const router = useRouter();
-  logger.info('[AtletasPage] mount');
+  logger.debug('[AtletasPage] mount');
   const [loading, setLoading] = useState(true);
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [error, setError] = useState<string | null>(null);

@@ -37,7 +37,6 @@ export async function parsePointRequestBody(request: NextRequest): Promise<Point
 
   if (!parsed.success) {
     logger.point.validationError({
-      body,
       issues: parsed.error.issues,
       flattened: parsed.error.flatten(),
     });

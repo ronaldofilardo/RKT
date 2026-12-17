@@ -19,7 +19,7 @@ export default function AguardandoAnotadorPage() {
     setIsClient(true);
     const params = new URLSearchParams(window.location.search);
     const id = params.get('matchId');
-    logger.info('[AguardandoAnotadorPage] mount matchId=', id);
+    logger.debug('[AguardandoAnotadorPage] mount matchId=', id);
     setMatchId(id);
   }, []);
 

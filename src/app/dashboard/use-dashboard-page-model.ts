@@ -27,10 +27,10 @@ export function useDashboardPageModel() {
   const { toast } = useToast();
   const { setSession, setPendingEdit } = useSession();
 
-  logger.info('[DashboardPage] mount pathname=', pathname, 'menuOpen=', false);
+  logger.debug('[DashboardPage] mount pathname=', pathname, 'menuOpen=', false);
 
   useEffect(() => {
-    logger.info('[DashboardPage] pathname changed to', pathname);
+    logger.debug('[DashboardPage] pathname changed to', pathname);
     clearRedirectingFlag();
     ensureAuthCookie();
   }, [pathname]);

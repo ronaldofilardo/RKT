@@ -57,6 +57,16 @@ export async function withAccessHandler<T extends Response = NextResponse>(
   return runWithRLS(legacyRlsUser(user), () => handler({ user, actor }));
 }
 
+/** Variante leve para rotas que validam permissão sobre a entidade sem precisar de `Actor`. */
+export async function withUserHandler<T extends Response = NextResponse>(
+  request: NextRequest,
+  handler: (ctx: { user: RLSUser }) => Promise<T>,
+): Promise<Response | T> {
+  const user = await getAccessUserFromRequest(request);
+  if (!user) return deny(401, 'Token de acesso requerido');
+  return runWithRLS(legacyRlsUser(user), () => handler({ user }));
+}
+
 /** O contexto RLS legado só aceita ADMIN|ANNOTATOR; contas sem claim legado usam ANNOTATOR sem privilégio extra (RLS é reforço, §3.6). */
 function legacyRlsUser(user: RLSUser): RLSUser {
   return user.role === 'ADMIN' ? user : { id: user.id, role: 'ANNOTATOR' };

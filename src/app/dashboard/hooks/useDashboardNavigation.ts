@@ -8,7 +8,7 @@ export function useDashboardNavigation(router: RouterLike) {
 
   const navigateToTarget = useCallback(
     (view: DashboardView) => {
-      logger.info("[DashboardNavigation] navigating to", view);
+      logger.debug("[DashboardNavigation] navigating to", view);
       switch (view) {
         case "history":
           router.push(toAreaPath("/historico") as any);

@@ -36,7 +36,7 @@ export function useDashboardSetSummary() {
   }, []);
 
   const openMatchSetSummary = useCallback(async (match: DashboardMatchPayload) => {
-    logger.info('[DashboardPage] open set summary', match.id);
+    logger.debug('[DashboardPage] open set summary', match.id);
     currentMatchIdRef.current = match.id;
     setSetSummaryMatch(match);
     setSetSummaryTimelinePoints([]);

@@ -53,32 +53,30 @@ export async function loadMatchForPoint(
 
   await validateMatchAnnotatorPermission(match, id, userId, userRole, tx, actorPlayerId);
 
-  if (match.ctId) {
-    const accessLevel = await resolveCtAccessLevel(match.ctId, tx);
-    if (accessLevel === 'READ_ONLY') {
-      throw new TransactionError(
-        'Clube em modo consulta. Assine para continuar anotando.',
-        403,
-        'READ_ONLY_MODE',
-      );
-    }
+  const [accessLevel, existingPoint] = await Promise.all([
+    match.ctId ? resolveCtAccessLevel(match.ctId, tx) : Promise.resolve(null),
+    clientEventId
+      ? tx.pointLog.findFirst({ where: { matchId: id, clientEventId }, select: { id: true } })
+      : Promise.resolve(null),
+  ]);
+
+  if (accessLevel === 'READ_ONLY') {
+    throw new TransactionError(
+      'Clube em modo consulta. Assine para continuar anotando.',
+      403,
+      'READ_ONLY_MODE',
+    );
   }
 
-  if (clientEventId) {
-    const existingPoint = await tx.pointLog.findFirst({
-      where: { matchId: id, clientEventId },
-      select: { id: true },
-    });
-    if (existingPoint) {
-      return {
-        kind: 'existing',
-        result: {
-          scoreState: match.scoreState as unknown as ScoringState,
-          version: match.version,
-          pointLogId: existingPoint.id,
-        },
-      };
-    }
+  if (existingPoint) {
+    return {
+      kind: 'existing',
+      result: {
+        scoreState: match.scoreState as unknown as ScoringState,
+        version: match.version,
+        pointLogId: existingPoint.id,
+      },
+    };
   }
 
   if (match.state !== 'IN_PROGRESS') {

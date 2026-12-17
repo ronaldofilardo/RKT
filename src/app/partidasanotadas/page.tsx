@@ -4,6 +4,6 @@ import { logger } from '@/lib/logger';
 import DashboardPage from '@/app/dashboard/page';
 
 export default function PartidasAnotadasPage() {
-  logger.info("[PartidasAnotadasPage] mount");
+  logger.debug("[PartidasAnotadasPage] mount");
   return <DashboardPage />;
 }

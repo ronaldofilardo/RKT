@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { withAccessHandler } from '@/lib/access-handler';
+import { withUserHandler } from '@/lib/access-handler';
 import { emitMatchEvent } from '@/lib/match-events';
 import { reportPointRouteFailure } from './route.logic';
 import { parsePointRequestBody } from './route-parse.logic';
@@ -25,7 +25,7 @@ export async function POST(
   }
 
   try {
-    return await withAccessHandler(request, null, null, async ({ user }) => {
+    return await withUserHandler(request, async ({ user }) => {
       let requestId = '';
       let requestClientEventId: string | undefined;
       try {

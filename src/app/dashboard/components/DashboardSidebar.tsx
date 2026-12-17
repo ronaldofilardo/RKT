@@ -39,7 +39,7 @@ export function DashboardSidebar({
 
   const handleItemClick = (item: SidebarItem) => {
     if (item.disabled) return;
-    logger.info("[DashboardPage] menu item click", item.label);
+    logger.debug("[DashboardPage] menu item click", item.label);
     setMenuOpen(false);
     item.action();
   };

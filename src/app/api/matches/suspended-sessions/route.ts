@@ -10,11 +10,11 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ matches: [] });
       }
 
-      logger.info("[suspended-sessions] listing start", user.id);
+      logger.debug("[suspended-sessions] listing start", user.id);
       const suspended = await listSuspendedSessions(user.id);
-      logger.info("[suspended-sessions] listing done", suspended.length);
+      logger.debug("[suspended-sessions] listing done", suspended.length);
 
-      logger.info("[suspended-sessions] mapping sessions", suspended.length);
+      logger.debug("[suspended-sessions] mapping sessions", suspended.length);
       const matchesFromSessions = suspended
         .map((session) => {
           const m = session.match;
@@ -50,10 +50,10 @@ export async function GET(request: NextRequest) {
           };
         })
         .filter(Boolean);
-      logger.info("[suspended-sessions] sessions mapped", matchesFromSessions.length);
+      logger.debug("[suspended-sessions] sessions mapped", matchesFromSessions.length);
 
       const matches = matchesFromSessions;
-      logger.info("[suspended-sessions] returning", matches.length);
+      logger.debug("[suspended-sessions] returning", matches.length);
 
       return NextResponse.json({ matches });
     } catch (error) {

@@ -65,7 +65,7 @@ export function DashboardTopBar({
           {showMenuButton && (
             <button
               type="button" data-testid="hamburger-menu-button"
-              onClick={() => { const next = !menuOpen; logger.info("[DashboardPage] hamburger click menuOpen=", next); setMenuOpen(next); }}
+              onClick={() => { const next = !menuOpen; logger.debug("[DashboardPage] hamburger click menuOpen=", next); setMenuOpen(next); }}
               aria-label="Abrir menu" aria-expanded={menuOpen}
               className="p-2 rounded-lg text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/10 transition-colors cursor-pointer"
             >

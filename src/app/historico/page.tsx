@@ -4,6 +4,6 @@ import { logger } from '@/lib/logger';
 import DashboardPage from '@/app/dashboard/page';
 
 export default function HistoricoPage() {
-  logger.info("[HistoricoPage] mount");
+  logger.debug("[HistoricoPage] mount");
   return <DashboardPage />;
 }

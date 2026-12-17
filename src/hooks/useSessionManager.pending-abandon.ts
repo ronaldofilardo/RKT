@@ -76,7 +76,7 @@ export async function flushPendingAbandons(): Promise<void> {
       if (!response.ok) {
         remaining.push(entry);
       } else {
-        logger.info(
+        logger.debug(
           `[flushPendingAbandons] sessão ${entry.sessionId} da partida ${entry.matchId} finalmente marcada como abandonada`
         );
       }

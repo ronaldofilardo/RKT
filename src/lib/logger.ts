@@ -16,7 +16,7 @@
  * - logger.persist - State persistence (undo/redo)
  */
 
-import { devLog, devDebug } from "./logger-dev-env";
+import { devLog, devDebug, shouldLog } from "./logger-dev-env";
 import { pointLogger } from "./logger-point";
 import { matchLogger, sessionLogger, syncLogger, persistLogger } from "./logger-domain";
 
@@ -24,11 +24,11 @@ export const logger = {
   log: (...args: unknown[]) => devLog(...args),
 
   info: (...args: unknown[]) => {
-    console.info(...args);
+    if (shouldLog('info')) console.info(...args);
   },
 
   warn: (...args: unknown[]) => {
-    console.warn(...args);
+    if (shouldLog('warn')) console.warn(...args);
   },
 
   error: (...args: unknown[]) => {
