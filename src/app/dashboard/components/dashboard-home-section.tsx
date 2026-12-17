@@ -11,6 +11,7 @@ import type { DashboardView } from '../dashboard.types';
 export interface DashboardHomeSectionProps {
   userName?: string | null;
   activeArea?: string | null;
+  isClubAthlete?: boolean;
   navigateToTarget: (view: DashboardView) => void;
   visibleMatches?: unknown;
   suspendedFromApi?: unknown;
@@ -30,9 +31,9 @@ export interface DashboardHomeSectionProps {
 }
 
 export function DashboardHomeSection({
-  userName, activeArea, navigateToTarget, visibleMatches, userId,
+  userName, activeArea, isClubAthlete, navigateToTarget, visibleMatches, userId,
 }: DashboardHomeSectionProps) {
-  const shortcuts = getShortcuts(activeArea);
+  const shortcuts = getShortcuts(activeArea, { isClubAthlete });
   const greeting = getGreeting(userName, activeArea);
   const { poolWithAthlete, poolAvailable } = useNotificationCount();
   const isCoach = activeArea === 'TREINADOR_CLUBE' || activeArea === 'TREINADOR_AVULSO';
@@ -59,7 +60,7 @@ export function DashboardHomeSection({
         <FirstStepsChecklist
           userId={typeof userId === 'string' ? userId : null}
           profileRole={checklistRole}
-          counts={{ matchesCount }}
+          counts={{ matchesCount, isClubAthlete }}
           onStepAction={(stepId) => {
             if (stepId === 'athlete') navigateToTarget('atletas');
             else if (stepId === 'history') navigateToTarget('history');

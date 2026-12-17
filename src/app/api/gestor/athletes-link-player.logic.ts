@@ -51,8 +51,8 @@ export async function resolveLinkedPlayerId(input: {
     const status = input.statusToApply ?? 'ACTIVE';
     await tx.playerCT.upsert({
       where: { playerId_ctId: { playerId: pid, ctId } },
-      create: { playerId: pid, ctId, status },
-      update: { status, endedAt: null },
+      create: { playerId: pid, ctId, status, initiatedBy: 'GESTOR' },
+      update: { status, initiatedBy: 'GESTOR', endedAt: null },
     });
 
     const coaches = await tx.membership.findMany({

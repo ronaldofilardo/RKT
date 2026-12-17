@@ -12,6 +12,7 @@ jest.mock('bcryptjs', () => ({
 
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { PLACEHOLDER_GUARDIAN_PASSWORD_HASH } from '../activate-validation.logic';
 import { POST } from '../route';
 
 describe('POST /api/guardians/invites/[token]/activate', () => {
@@ -23,7 +24,13 @@ describe('POST /api/guardians/invites/[token]/activate', () => {
     id: 'inv-1',
     expiresAt: new Date(Date.now() + 100000),
     revokedAt: null,
-    guardianUser: { id: 'user-guardian-1', name: 'Pai do Atleta', cpf: '52998224725' },
+    usedAt: new Date(),
+    guardianUser: {
+      id: 'user-guardian-1',
+      name: 'Pai do Atleta',
+      cpf: '52998224725',
+      passwordHash: PLACEHOLDER_GUARDIAN_PASSWORD_HASH,
+    },
   };
 
   it('retorna 404 se convite não existir ou estiver revogado', async () => {
@@ -70,5 +77,34 @@ describe('POST /api/guardians/invites/[token]/activate', () => {
     expect((prisma as any).user.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ canOperate: true }) })
     );
+  });
+
+  it('retorna 409 se o convite ainda não foi aceito (usedAt nulo)', async () => {
+    ((prisma as any).guardianInvite.findUnique as jest.Mock).mockResolvedValue({
+      ...validInvite,
+      usedAt: null,
+    });
+    const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/activate', {
+      method: 'POST',
+      body: JSON.stringify({ password: 'SecretPassword123', accessMode: 'BASIC' }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('INVITE_NOT_ACCEPTED');
+  });
+
+  it('retorna 409 se o responsável já possui conta ativa (evita sobrescrita de senha)', async () => {
+    ((prisma as any).guardianInvite.findUnique as jest.Mock).mockResolvedValue({
+      ...validInvite,
+      guardianUser: { ...validInvite.guardianUser, passwordHash: '$2a$10$realActiveHash' },
+    });
+    const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/activate', {
+      method: 'POST',
+      body: JSON.stringify({ password: 'HijackedPassword', accessMode: 'BASIC' }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('ACCOUNT_ALREADY_ACTIVE');
+    expect((prisma as any).user.update).not.toHaveBeenCalled();
   });
 });

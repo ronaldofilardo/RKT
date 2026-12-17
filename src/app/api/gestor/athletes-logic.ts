@@ -36,8 +36,8 @@ export async function createAthleteByGestor(data: {
       const pid = check.existingPlayerId;
       await prisma.playerCT.upsert({
         where: { playerId_ctId: { playerId: pid, ctId } },
-        create: { playerId: pid, ctId, status: 'PENDING' },
-        update: { status: 'PENDING', endedAt: null },
+        create: { playerId: pid, ctId, status: 'PENDING', initiatedBy: 'GESTOR' },
+        update: { status: 'PENDING', initiatedBy: 'GESTOR', endedAt: null },
       });
       return { conflict: false, isExistingUser: false, playerId: pid, isMinor: true };
     }

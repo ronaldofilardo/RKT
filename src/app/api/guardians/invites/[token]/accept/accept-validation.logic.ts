@@ -1,5 +1,6 @@
 import { validateCpf } from '@/lib/validators/cpf.validator';
 import { prisma } from '@/lib/prisma';
+import { PLACEHOLDER_GUARDIAN_PASSWORD_HASH } from '../activate/activate-validation.logic';
 
 export interface CrossCheckResult {
   ok: boolean;
@@ -57,7 +58,7 @@ export async function resolveGuardianUser(
             name: (guardianName || 'Responsável Legal').trim(),
             cpf: targetCpf,
             email,
-            passwordHash: '$2a$10$placeholderGuardianPasswordHashAwaitingSetup',
+            passwordHash: PLACEHOLDER_GUARDIAN_PASSWORD_HASH,
           },
         });
       }
@@ -67,4 +68,13 @@ export async function resolveGuardianUser(
 
   if (sessionUser) return sessionUser;
   return null;
+}
+
+export async function checkGuardianActiveAccount(userId: string): Promise<boolean> {
+  if (!prisma.user?.findUnique) return false;
+  const record = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { passwordHash: true },
+  });
+  return Boolean(record?.passwordHash && record.passwordHash !== PLACEHOLDER_GUARDIAN_PASSWORD_HASH);
 }

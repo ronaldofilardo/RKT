@@ -42,6 +42,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
         ctId: pct.ctId,
         name: pct.ct?.name ?? 'Academia',
         status: pct.status,
+        initiatedBy: pct.initiatedBy,
         since: pct.since.toISOString(),
         endedAt: pct.endedAt?.toISOString() ?? null,
       })),

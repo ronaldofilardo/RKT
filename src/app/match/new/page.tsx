@@ -5,18 +5,26 @@ import { useNewMatchController } from './useNewMatchController';
 import { MatchNewErrorBanner } from './MatchNewErrorBanner';
 import { MatchNewFormSections } from './MatchNewFormSections';
 import { MatchNewModals } from './MatchNewModals';
+import { useClubAthleteMatchBlock } from './use-club-athlete-match-block';
+import { ClubAthleteBlockedView } from './club-athlete-blocked-view';
 
 export default function NewMatchPage() {
   const c = useNewMatchController();
+  const isBlockedClubAthlete = useClubAthleteMatchBlock();
 
   return (
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary safe-top safe-bottom">
       <MatchNewHeader />
 
       <main className="max-w-4xl mx-auto px-4 py-6">
-        <MatchNewErrorBanner error={c.error} missingFields={c.missingFields} />
-
-        <MatchNewFormSections c={c} />
+        {isBlockedClubAthlete ? (
+          <ClubAthleteBlockedView />
+        ) : (
+          <>
+            <MatchNewErrorBanner error={c.error} missingFields={c.missingFields} />
+            <MatchNewFormSections c={c} />
+          </>
+        )}
       </main>
 
       <MatchNewModals

@@ -272,8 +272,8 @@ describe('createAthleteByGestor', () => {
     );
     expect(mockPrisma.playerCT.upsert).toHaveBeenCalledWith({
       where: { playerId_ctId: { playerId: 'u-existing-player', ctId: 'ct-1' } },
-      create: { playerId: 'u-existing-player', ctId: 'ct-1', status: 'ACTIVE' },
-      update: { status: 'ACTIVE', endedAt: null },
+      create: { playerId: 'u-existing-player', ctId: 'ct-1', status: 'ACTIVE', initiatedBy: 'GESTOR' },
+      update: { status: 'ACTIVE', initiatedBy: 'GESTOR', endedAt: null },
     });
     expect(mockPrisma.coachAthleteLink.createMany).toHaveBeenCalledWith(
       expect.objectContaining({

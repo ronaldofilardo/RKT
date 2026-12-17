@@ -5,7 +5,7 @@ import type { DashboardViewRouterProps } from "./dashboard-view-router.types";
 
 export function DashboardViewRouter(props: DashboardViewRouterProps) {
   const {
-    view, loading, ctId, ctName, userId, userName, followedPlayerIds, activeArea,
+    view, loading, ctId, ctName, userId, userName, followedPlayerIds, activeArea, isClubAthlete,
     finishedMatches, liveMatches, pendingMatches,
     visibleMatches, suspendedFromApi, navigateToTarget, openMatchDetails,
     openMatchReport, finishMatch, deleteMatch, openMatchEditScore,
@@ -73,7 +73,7 @@ export function DashboardViewRouter(props: DashboardViewRouterProps) {
       <DashboardMatchListSection
         headingId="history-heading" title="Minhas Partidas"
         emptyMessage="Nenhuma partida encontrada." matches={allMatches}
-        activeArea={activeArea} showEmptyState={true} {...listExtras}
+        activeArea={activeArea} isClubAthlete={isClubAthlete} showEmptyState={true} {...listExtras}
         onBack={() => navigateToTarget("dashboard")}
         renderCard={(m) => <MatchCard key={m.id ?? m.suspendedSessionId} match={m} {...allCardActions} onClick={nav(m, openMatchDetails)} />}
       />
@@ -87,7 +87,7 @@ export function DashboardViewRouter(props: DashboardViewRouterProps) {
       />
     ),
     dashboard: () => (
-      <DashboardHomeSection userName={userName} activeArea={activeArea} navigateToTarget={navigateToTarget} />
+      <DashboardHomeSection userName={userName} activeArea={activeArea} isClubAthlete={isClubAthlete} userId={userId} navigateToTarget={navigateToTarget} />
     ),
   };
 

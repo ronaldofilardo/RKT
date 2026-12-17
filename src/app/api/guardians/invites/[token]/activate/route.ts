@@ -4,6 +4,7 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { validateInviteActivation } from './activate-validation.logic';
 
 const ActivateSchema = z.object({
   password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres.'),
@@ -20,31 +21,24 @@ export async function POST(
   const invite = await prisma.guardianInvite.findUnique({
     where: { tokenHash },
     include: {
-      guardianUser: { select: { id: true, name: true, cpf: true } },
+      guardianUser: { select: { id: true, name: true, cpf: true, passwordHash: true } },
     },
   });
 
-  if (!invite || invite.revokedAt) {
-    return NextResponse.json({ error: 'INVALID_INVITE', message: 'Link inválido ou revogado.' }, { status: 404 });
-  }
-  if (new Date() > invite.expiresAt) {
-    return NextResponse.json({ error: 'EXPIRED_INVITE', message: 'Este link expirou.' }, { status: 410 });
-  }
-
-  let guardianUser = invite.guardianUser;
-  if (!guardianUser && invite.preGuardianCpf) {
+  let guardianUser = invite?.guardianUser ?? null;
+  if (invite && !guardianUser && invite.preGuardianCpf) {
     guardianUser = await prisma.user.findUnique({
       where: { cpf: invite.preGuardianCpf.replace(/\D/g, '') },
-      select: { id: true, name: true, cpf: true },
+      select: { id: true, name: true, cpf: true, passwordHash: true },
     });
   }
 
-  if (!guardianUser) {
-    return NextResponse.json(
-      { error: 'GUARDIAN_NOT_FOUND', message: 'A conta do responsável não foi localizada para ativação.' },
-      { status: 404 },
-    );
+  const check = validateInviteActivation(invite, guardianUser);
+  if (!check.ok) {
+    return NextResponse.json({ error: check.error, message: check.message }, { status: check.status });
   }
+  const activeInvite = invite!;
+  const targetUser = guardianUser!;
 
   const body = await request.json().catch(() => ({}));
   const parsed = ActivateSchema.safeParse(body);
@@ -57,18 +51,18 @@ export async function POST(
   const canOperate = accessMode === 'SPECTATOR';
 
   await prisma.user.update({
-    where: { id: guardianUser.id },
+    where: { id: targetUser.id },
     data: { passwordHash, canOperate, mustChangePassword: false },
   });
 
   const ipHash = hashIp(extractClientIp(request));
   await prisma.auditLog.create({
     data: {
-      actorUserId: guardianUser.id,
+      actorUserId: targetUser.id,
       action: 'GUARDIAN_ACCOUNT_ACTIVATED',
       resourceType: 'User',
-      resourceId: guardianUser.id,
-      meta: { accessMode, canOperate, inviteId: invite.id },
+      resourceId: targetUser.id,
+      meta: { accessMode, canOperate, inviteId: activeInvite.id },
       ipHash,
     },
   });

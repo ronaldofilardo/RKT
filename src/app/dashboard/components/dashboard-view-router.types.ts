@@ -13,6 +13,7 @@ export interface DashboardViewRouterProps {
   userName?: string | null;
   followedPlayerIds?: readonly string[] | string[] | null;
   activeArea?: string | null;
+  isClubAthlete?: boolean;
   finishedMatches: DashboardMatchPayload[];
   liveMatches: DashboardMatchPayload[];
   pendingMatches: DashboardMatchPayload[];

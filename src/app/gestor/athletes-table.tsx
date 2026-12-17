@@ -39,7 +39,7 @@ export function AthletesTable({
       onToggleActive: item ? () => { void handleToggleActive(item); } : undefined,
       clubStatus: row.clubStatus, togglingActive: togglingId === row.id,
       onGenerateLink: () => { void handleGenerateLink(row.id, row.name, 'LINK'); },
-      onEcaConsent: isUnder18 ? () => { void handleGenerateLink(row.id, row.name, 'ECA'); } : undefined,
+      onEcaConsent: isUnder18 ? () => { void handleGenerateLink(row.id, row.name, 'ECA', Boolean(row.isConsented)); } : undefined,
       canDelete: true, hasAccount: Boolean(item?.player.user), isUnder18, isMinorConsented: Boolean(row.isConsented),
     };
   };

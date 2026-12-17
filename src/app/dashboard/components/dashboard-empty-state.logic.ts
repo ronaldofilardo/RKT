@@ -63,9 +63,22 @@ export function resolveDashboardEmptyProfile(activeArea?: string | null): Dashbo
   return AREA_TO_PROFILE[activeArea] ?? null;
 }
 
-export function getDashboardEmptyState(activeArea?: string | null): DashboardEmptyStateContent | null {
+const CLUB_ATHLETE_EMPTY_STATE: DashboardEmptyStateContent = {
+  icon: '🎾',
+  title: 'Bem-vindo à sua central de telemetria',
+  description: 'As partidas do clube são criadas pelo seu treinador ou gestor. Você também pode acompanhar partidas públicas.',
+  primaryCta: { label: 'Ver Partidas Públicas', href: '/partidas-publicas' },
+  tip: 'Assim que seus jogos forem registrados, o RKT calcula automaticamente seu índice de pressão, saque e momentum.',
+};
+
+export function getDashboardEmptyState(
+  activeArea?: string | null,
+  options?: { isClubAthlete?: boolean },
+): DashboardEmptyStateContent | null {
   const profile = resolveDashboardEmptyProfile(activeArea);
-  return profile ? DASHBOARD_EMPTY_STATES[profile] : null;
+  if (!profile) return null;
+  if (profile === 'ATHLETE' && options?.isClubAthlete) return CLUB_ATHLETE_EMPTY_STATE;
+  return DASHBOARD_EMPTY_STATES[profile];
 }
 
 /** Converte o href do CTA para a rota da área ativa (ex.: /atleta/match/new). */

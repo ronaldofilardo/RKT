@@ -67,8 +67,8 @@ describe('linkExistingAthleteAccount (vinculação de atleta existente)', () => 
 
     expect(mockPrisma.playerCT.upsert).toHaveBeenCalledWith({
       where: { playerId_ctId: { playerId: 'p-2', ctId: 'ct-1' } },
-      create: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE' },
-      update: { status: 'ACTIVE', endedAt: null },
+      create: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE', initiatedBy: 'GESTOR' },
+      update: { status: 'ACTIVE', initiatedBy: 'GESTOR', endedAt: null },
     });
     expect(mockPrisma.coachAthleteLink.createMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -90,8 +90,8 @@ describe('linkExistingAthleteAccount (vinculação de atleta existente)', () => 
     expect(result.ok).toBe(true);
     expect(mockPrisma.playerCT.upsert).toHaveBeenCalledWith({
       where: { playerId_ctId: { playerId: 'p-2', ctId: 'ct-1' } },
-      create: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE' },
-      update: { status: 'ACTIVE', endedAt: null },
+      create: { playerId: 'p-2', ctId: 'ct-1', status: 'ACTIVE', initiatedBy: 'GESTOR' },
+      update: { status: 'ACTIVE', initiatedBy: 'GESTOR', endedAt: null },
     });
   });
 

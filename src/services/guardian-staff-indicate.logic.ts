@@ -7,7 +7,7 @@ type Tx = Prisma.TransactionClient;
 const INVITE_TTL_DAYS = 7;
 
 export type StaffIndicateResult =
-  | { kind: 'CT' | 'COACH'; id: string; status: string }
+  | { kind: 'CT' | 'COACH'; id: string; status: string; alreadyExists?: boolean }
   | { kind: 'EXTERNAL_COACH'; inviteId: string; inviteUrl: string };
 
 export interface StaffIndicateInput {
@@ -40,13 +40,13 @@ async function pendingCtLink(tx: Tx, playerId: string, ctId: string): Promise<St
     where: { playerId_ctId: { playerId, ctId } },
     select: { id: true, status: true },
   });
-  if (existing && !['INACTIVE', 'ENDED'].includes(existing.status)) {
-    return { kind: 'CT', id: existing.id, status: existing.status };
+  if (existing && (existing.status === 'ACTIVE' || existing.status === 'PENDING')) {
+    return { kind: 'CT', id: existing.id, status: existing.status, alreadyExists: true };
   }
   const link = await tx.playerCT.upsert({
     where: { playerId_ctId: { playerId, ctId } },
-    create: { playerId, ctId, status: 'PENDING' },
-    update: { status: 'PENDING', endedAt: null },
+    create: { playerId, ctId, status: 'PENDING', initiatedBy: 'GUARDIAN' },
+    update: { status: 'PENDING', initiatedBy: 'GUARDIAN', endedAt: null },
     select: { id: true },
   });
   return { kind: 'CT', id: link.id, status: 'PENDING' };

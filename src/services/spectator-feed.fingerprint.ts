@@ -18,8 +18,8 @@ export interface FeedAggregation {
  * Protege contra estouro da cota de 5 GB de egress do Neon.
  */
 export async function getFeedAggregation(matchId: string): Promise<FeedAggregation | null> {
-  const match = await prisma.match.findUnique({
-    where: { id: matchId },
+  const match = await prisma.match.findFirst({
+    where: { id: matchId, deletedAt: null },
     select: { id: true, state: true, version: true, updatedAt: true },
   });
   if (!match) return null;

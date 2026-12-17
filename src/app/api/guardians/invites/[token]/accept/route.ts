@@ -4,13 +4,16 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
-import { validateGuardianCrossCheck, resolveGuardianUser } from './accept-validation.logic';
+import { validateGuardianCrossCheck, resolveGuardianUser, checkGuardianActiveAccount } from './accept-validation.logic';
 
 const AcceptSchema = z.object({
   guardianName: z.string().min(2).max(100).optional(),
   guardianCpf: z.string().optional(),
   relationship: z.string().min(2).max(50),
-  purposes: z.array(z.enum(['DATA', 'BROADCAST', 'STATS'])).min(1),
+  purposes: z
+    .array(z.enum(['DATA', 'BROADCAST', 'STATS']))
+    .min(1)
+    .refine((arr) => arr.includes('DATA'), 'O consentimento DATA é obrigatório'),
   termsVersion: z.string().default('2.0'),
   contentHash: z.string().optional(),
 });
@@ -82,5 +85,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
   });
 
-  return NextResponse.json({ ok: true, message: 'Vínculo de tutela e autorizações confirmadas com sucesso.' });
+  const alreadyHasActiveAccount = await checkGuardianActiveAccount(user.id);
+  return NextResponse.json({
+    ok: true,
+    alreadyHasActiveAccount,
+    message: 'Vínculo de tutela e autorizações confirmadas com sucesso.',
+  });
 }

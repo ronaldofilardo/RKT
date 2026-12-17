@@ -54,6 +54,7 @@ export async function getGuardianDependents(userId: string): Promise<DependentSu
   }
   return links.map((l) => {
     const playerConsents = consentsByPlayer.get(l.playerId) ?? new Set<string>();
+    const trainingCenterNames = l.player.playerCts.map((p) => p.ct.name).filter(Boolean);
     const ct = l.player.playerCts[0]?.ct;
     const lifecycle = evaluateMinorLifecycle(l.player.birthDate);
     const acceptedLinks: AcceptedLinkSummary[] = [
@@ -64,7 +65,7 @@ export async function getGuardianDependents(userId: string): Promise<DependentSu
       playerId: l.playerId, name: l.player.name, nickname: l.player.nickname ?? null, relation: l.relation || 'Responsável',
       birthDate: l.player.birthDate ? l.player.birthDate.toISOString() : null,
       daysUntilMajority: lifecycle.status === 'NOTICE_30D' ? lifecycle.daysUntilMajority : null,
-      trainingCenterName: ct?.name || 'Sem Academia vinculada', trainingCenterId: ct?.id || null,
+      trainingCenterName: trainingCenterNames.join(' · ') || 'Sem Academia vinculada', trainingCenterId: ct?.id || null,
       consents: { DATA: playerConsents.has('DATA'), BROADCAST: playerConsents.has('BROADCAST'), STATS: playerConsents.has('STATS') },
       acceptedLinks,
     };

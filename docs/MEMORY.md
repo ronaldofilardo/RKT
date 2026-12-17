@@ -3,8 +3,26 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-12-13
+**Última Atualização:** 2026-12-16
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+## 2.64 Multi-filhos ECA + Restrição de Criação por Atleta de Clube + Soft Delete de Partidas Encerradas — 2026-12-16
+- **Contexto & Decisões (Elephant-Goldfish Model / STE-DEV):**
+  1. **Responsável com 2+ filhos (ECA separado por filho) + A.4 + A.5:**
+     - **Segurança `/activate` (S1):** `validateInviteActivation` (`src/app/api/guardians/invites/[token]/activate/activate-validation.logic.ts`) exige `invite.usedAt !== null` e `passwordHash === PLACEHOLDER_GUARDIAN_PASSWORD_HASH`, impedindo sobrescrita de senha/`canOperate` de contas já ativas (`409 ACCOUNT_ALREADY_ACTIVE`); `aviso-ativacao/[token]/page.tsx` bloqueia formulário e direciona para `/login`.
+     - **Aceite de convite:** `AcceptSchema` exige `'DATA'` obrigatório em `purposes` e devolve `alreadyHasActiveAccount` (`accept/route.ts`), adaptando `ConviteSuccessCard` para quem já tem conta.
+     - **Reemissão de convite ECA (A.4):** `POST /api/gestor/athletes/[id]/guardian-invite` (`guardian-invite-reissue.logic.ts`) revoga convites anteriores não usados, emite novo token e sinaliza `guardianAlreadyHasAccount`; integrado ao botão ECA do painel do gestor (`use-athletes-table.logic.ts`).
+     - **Cadastro direto de dependente:** `POST /api/guardians/me/dependents` (`AddDependentSchema` + `dependents-create.logic.ts`) reutiliza `createGuardianTutelaBundle` com tríade ECA própria por menor e monotutela estrita (`409`); `AddDependentModal` no `/responsavel` (disponível inclusive quando `accountClosedByMajority === true`).
+     - **Fluxo bilateral `PlayerCT.initiatedBy` (A.5) & Multi-filho:** adicionada coluna `initiated_by` em `player_cts` (migration `20261217000000_add_player_ct_initiated_by`). `GET/PUT /api/gestor/requests` filtram `initiatedBy: { not: 'GESTOR' }`; novo `PUT /api/guardians/me/club-requests/[linkId]` (`club-request-decision.logic.ts`) permite ao responsável aceitar/recusar pedidos vindos de clubes (exigindo `DATA` individual do filho); `GuardianTabAvisos` + `GuardianAvisosCtCard` exibem os botões na aba Avisos; `DependentSelector` habilitado para Avisos e Acessos; `GuardianLinkRequestSection` liberado para múltiplos filhos e múltiplos clubes; `matches-read.logic.ts` passa a cobrir duplas (`player1PartnerId`/`player2PartnerId`).
+  2. **Atleta de clube não cria partidas novas (1.A + 2.B):**
+     - `assertCanCreateMatch` (`src/app/api/matches/match-create-guard.logic.ts`) bloqueia com `403 CLUB_ATHLETE_CANNOT_CREATE_MATCH` quando `activeArea === 'ATLETA'` e `athleteCtIds.length > 0` sem `sourceMatchId` (mantém permissão para anotar cartazes do pool e para criar ao alternar para área de Treinador/Gestor); `assertCtMembership` exige staff do CT fora de anotações do pool.
+     - UI: omitido "Nova Partida" para atleta de clube em `menu-items.ts`, `dashboard-shortcuts.logic.ts`, `dashboard-empty-state.logic.ts` e `first-steps.logic.ts`; `/match/new` exibe `ClubAthleteBlockedView`.
+  3. **Gestor faz soft delete de partidas encerradas (`FINISHED`):**
+     - `isGestorOfMatch` extraído para `match-delete-access.logic.ts` (resolvendo R-03 de `route-delete.logic.ts` 118L→<100L), filtro `deletedAt: null` adicionado e AuditLog duplicado removido.
+     - `deleteMatch` (`match-service-delete.service.ts`) aceita `allowFinishedSoftDelete` apenas para `type: 'soft'` do gestor, preservando `state: 'FINISHED'` (sem converter para `CANCELLED`); `hard` delete continua proibido em `FINISHED`.
+     - **Vazamento Spectator corrigido:** adicionado `deletedAt: null` em `spectator-feed.builder.ts`, `spectator-visibility.logic.ts`, `spectator-feed.fingerprint.ts` e `spectator-share.service.ts`.
+     - **R-29 no modal:** `use-gestor-delete-match.ts` + `ConfirmDeleteMatchDialog` mantêm loading/erro abertos até resposta da API, com copy de arquivamento para partidas `FINISHED`.
+- **Qualidade:** `pnpm typecheck` 0 erros · `pnpm lint` 0 erros/avisos · 0 bypasses de lint · 0 arquivos de produção ou novos testes acima dos limites R-03 · suítes focadas (`guardians/invites`, `dependents`, `club-requests`, `gestor`, `matches`, `services`, `dashboard`, `access`) aprovadas após as correções finais (2 falhas pré-existentes de `HEAD` isoladas em `dashboard-home-section.characterization` e `use-dashboard-set-summary`).
 
 ## 2.63 Pique na Quadra (CourtZone) + Heatmap no Relatório - 2026-12-13
 - **Contexto:** dois planos conflitantes para a mesma feature (spec anterior exportada em `piqueeheatmap.txt` vs `docs/plans/PLANO_PIQUE_QUADRA_2026-12-05.md`); **decisão do usuário: Plano B (plano do repo)** — entrada única (D1), 3ª linha do `ServeInlinePanel` e botão no `ModalActions` **cancelados** e revertidos. O heatmap, marcado como fase futura no plano, foi executado agora por instrução do usuário.

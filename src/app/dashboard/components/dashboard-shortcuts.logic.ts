@@ -9,11 +9,16 @@ export interface Shortcut {
   soon?: boolean;
 }
 
-export function getShortcuts(activeArea?: string | null): Shortcut[] {
+export function getShortcuts(
+  activeArea?: string | null,
+  options?: { isClubAthlete?: boolean },
+): Shortcut[] {
   switch (activeArea) {
     case 'ATLETA':
       return [
-        { key: 'nova', icon: '🎾', label: 'Nova Partida', sublabel: 'Registre um jogo agora', href: '/match/new', highlight: true },
+        ...(!options?.isClubAthlete
+          ? [{ key: 'nova', icon: '🎾', label: 'Nova Partida', sublabel: 'Registre um jogo agora', href: '/match/new', highlight: true }]
+          : []),
         { key: 'minhas', icon: '📋', label: 'Minhas Partidas', sublabel: 'Histórico completo', view: 'history' },
         { key: 'relatorios', icon: '📊', label: 'Relatórios', sublabel: 'Timelines finalizadas', view: 'reports' },
         { key: 'treinador', icon: '🧑‍🏫', label: 'Meu Treinador', sublabel: 'Vínculo ativo', href: '/atleta/treinador', soon: true },

@@ -3,6 +3,7 @@ import type { AthleteItem } from './types';
 import type { AthleteLinkModalState } from './athletes-link-modal.types';
 import { useToast } from '@/components/Toast';
 import { extractErrorMessage } from '@/lib/error-parser';
+import { fetchAthleteLinkModalData } from './use-athletes-table.logic';
 
 interface AthletesTableHandlersParams {
   onRefresh?: () => void | Promise<void>;
@@ -16,16 +17,15 @@ export function useAthletesTableHandlers({ onRefresh }: AthletesTableHandlersPar
   const [linkData, setLinkData] = useState<AthleteLinkModalState>({ open: false, name: '', token: '' });
   const { toast } = useToast();
 
-  const handleGenerateLink = async (playerId: string, name: string, mode: 'LINK' | 'ECA' = 'LINK') => {
+  const handleGenerateLink = async (
+    playerId: string,
+    name: string,
+    mode: 'LINK' | 'ECA' = 'LINK',
+    isConsented?: boolean,
+  ) => {
     try {
-      const res = await fetch(`/api/gestor/athletes/${playerId}/regenerate-link`, { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Erro ao gerar link');
-      setLinkData({
-        open: true, name, token: data.token, playerId, expiresAt: data.expiresAt,
-        isMinor: data.isMinor, isConsented: data.isConsented, mode,
-        guardianNoticeToken: data.guardianNoticeToken, guardianName: data.guardianName,
-      });
+      const next = await fetchAthleteLinkModalData(playerId, name, mode, isConsented);
+      setLinkData(next);
       await onRefresh?.();
     } catch (err) {
       toast({ type: 'error', message: extractErrorMessage(err, 'Erro ao gerar link') });

@@ -8,6 +8,7 @@ export interface IndicationsData {
     ctId: string;
     name: string;
     status: string;
+    initiatedBy?: string;
     since: string;
     endedAt: string | null;
   }>;

@@ -33,6 +33,8 @@ export async function getGuardianMatches(guardianUserId: string): Promise<Guardi
       OR: [
         { player1Id: { in: playerIds } },
         { player2Id: { in: playerIds } },
+        { player1PartnerId: { in: playerIds } },
+        { player2PartnerId: { in: playerIds } },
       ],
     },
     select: {
@@ -45,8 +47,12 @@ export async function getGuardianMatches(guardianUserId: string): Promise<Guardi
       createdAt: true,
       player1Id: true,
       player2Id: true,
+      player1PartnerId: true,
+      player2PartnerId: true,
       player1: { select: { id: true, name: true } },
       player2: { select: { id: true, name: true } },
+      player1Partner: { select: { id: true, name: true } },
+      player2Partner: { select: { id: true, name: true } },
       createdByUser: { select: { id: true, name: true } },
       assignedCoach: { select: { id: true, name: true } },
       ct: { select: { id: true, name: true } },
@@ -59,10 +65,13 @@ export async function getGuardianMatches(guardianUserId: string): Promise<Guardi
   });
 
   return matches.map((m) => {
-    const isP1 = dependentMap.has(m.player1Id);
-    const dependentName = isP1 ? m.player1.name : m.player2.name;
-    const dependentPlayerId = isP1 ? m.player1Id : m.player2Id;
-    const opponentName = isP1 ? m.player2.name : m.player1.name;
+    const isSide1 = dependentMap.has(m.player1Id) || Boolean(m.player1PartnerId && dependentMap.has(m.player1PartnerId));
+    const matchedId = [m.player1Id, m.player1PartnerId, m.player2Id, m.player2PartnerId].find(
+      (id): id is string => Boolean(id && dependentMap.has(id)),
+    ) ?? m.player1Id;
+    const dependentName = dependentMap.get(matchedId) ?? (isSide1 ? m.player1.name : m.player2.name);
+    const dependentPlayerId = matchedId;
+    const opponentName = isSide1 ? m.player2.name : m.player1.name;
 
     return {
       id: m.id,

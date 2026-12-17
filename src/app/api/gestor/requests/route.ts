@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async () => {
     try {
       const items = await prisma.playerCT.findMany({
-        where: { ctId, status: 'PENDING' },
+        where: { ctId, status: 'PENDING', initiatedBy: { not: 'GESTOR' } },
         include: {
           player: {
             select: {

@@ -1,5 +1,7 @@
 import { createHash } from 'crypto';
+import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
+import { validateInviteActivation } from '@/app/api/guardians/invites/[token]/activate/activate-validation.logic';
 import { AvisoAtivacaoForm } from './aviso-ativacao-form';
 
 export default async function AvisoAtivacaoPage({
@@ -15,28 +17,46 @@ export default async function AvisoAtivacaoPage({
     include: {
       player: { select: { id: true, name: true } },
       ct: { select: { id: true, name: true } },
+      guardianUser: { select: { id: true, passwordHash: true } },
     },
   });
 
-  const isExpired = !invite || new Date() > invite.expiresAt;
+  let guardianUser = invite?.guardianUser ?? null;
+  if (invite && !guardianUser && invite.preGuardianCpf) {
+    guardianUser = await prisma.user.findUnique({
+      where: { cpf: invite.preGuardianCpf.replace(/\D/g, '') },
+      select: { id: true, passwordHash: true },
+    });
+  }
 
-  if (isExpired) {
+  const check = validateInviteActivation(invite, guardianUser);
+  if (!check.ok) {
+    const isAlreadyActive = check.error === 'ACCOUNT_ALREADY_ACTIVE';
     return (
       <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
         <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl max-w-md w-full p-6 text-center space-y-4">
-          <div className="text-3xl">⚠️</div>
-          <h1 className="text-lg font-bold">Link Expirado ou Inválido</h1>
-          <p className="text-sm text-telemetry-text-muted">
-            Este comunicado de ativação não está mais disponível ou expirou. Em caso de dúvidas, consulte a administração do seu clube.
-          </p>
+          <div className="text-3xl">{isAlreadyActive ? '🔐' : '⚠️'}</div>
+          <h1 className="text-lg font-bold">
+            {isAlreadyActive ? 'Conta Já Ativa' : 'Link Expirado ou Inválido'}
+          </h1>
+          <p className="text-sm text-telemetry-text-muted">{check.message}</p>
+          {isAlreadyActive && (
+            <Link
+              href="/login"
+              className="inline-block bg-telemetry-blue hover:bg-telemetry-blue/90 text-white font-semibold py-2 px-5 rounded-lg text-sm"
+            >
+              Fazer Login
+            </Link>
+          )}
         </div>
       </main>
     );
   }
 
-  const minorName = invite.player?.name ?? 'Atleta';
-  const guardianName = invite.preGuardianName ?? 'Responsável Legal';
-  const ctName = invite.ct?.name ?? 'Clube de Treinamento';
+  const activeInvite = invite!;
+  const minorName = activeInvite.player?.name ?? 'Atleta';
+  const guardianName = activeInvite.preGuardianName ?? 'Responsável Legal';
+  const ctName = activeInvite.ct?.name ?? 'Clube de Treinamento';
 
   return (
     <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4 sm:p-6">

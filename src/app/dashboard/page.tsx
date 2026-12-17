@@ -52,7 +52,7 @@ export default function DashboardPage() {
         <DashboardViewRouter
           view={model.view} loading={model.loading}
           ctId={auth.ctId} ctName={auth.ctName} userId={auth.userId} userName={auth.userName}
-          followedPlayerIds={auth.followedPlayerIds} activeArea={auth.activeArea}
+          followedPlayerIds={auth.followedPlayerIds} activeArea={auth.activeArea} isClubAthlete={auth.isClubAthlete}
           {...model.filters}
           suspendedFromApi={model.suspendedFromApi}
           errorMessage={model.errorMessage}

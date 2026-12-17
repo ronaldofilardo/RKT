@@ -1,12 +1,16 @@
 import { prisma } from "@/lib/prisma";
 import { recordMatchAudit } from "./match-audit.service";
 
-export async function deleteMatch(
-  id: string,
-  options: { type: 'soft' | 'hard'; reason?: string; deletedBy?: string },
-) {
+export interface DeleteMatchOptions {
+  type: 'soft' | 'hard';
+  reason?: string;
+  deletedBy?: string;
+  allowFinishedSoftDelete?: boolean;
+}
+
+export async function deleteMatch(id: string, options: DeleteMatchOptions) {
   const match = await prisma.match.findFirst({
-    where: { id },
+    where: { id, deletedAt: null },
     include: {
       pointLog: { select: { id: true } },
       annotationSessions: { select: { id: true } },
@@ -15,7 +19,7 @@ export async function deleteMatch(
 
   if (!match) return { error: 'MATCH_NOT_FOUND' } as const;
 
-  if (match.state === 'FINISHED') {
+  if (match.state === 'FINISHED' && (options.type === 'hard' || !options.allowFinishedSoftDelete)) {
     return {
       error: 'CANNOT_DELETE_FINISHED: Partidas finalizadas não podem ser excluídas permanentemente',
     } as const;
@@ -38,7 +42,8 @@ export async function deleteMatch(
     } as const;
   }
 
-  const updateData: Record<string, unknown> = { state: 'CANCELLED', deletedAt: new Date() };
+  const updateData: Record<string, unknown> = { deletedAt: new Date() };
+  if (match.state !== 'FINISHED') updateData.state = 'CANCELLED';
   if (options.deletedBy) updateData.deletedBy = options.deletedBy;
   if (options.reason) updateData.finishNote = options.reason;
 

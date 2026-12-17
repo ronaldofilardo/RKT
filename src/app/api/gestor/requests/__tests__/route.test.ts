@@ -58,6 +58,11 @@ describe('GET /api/gestor/requests & PUT /api/gestor/requests/[id]', () => {
     expect(res.status).toBe(200);
 
     const json = await res.json();
+    expect(prisma.playerCT.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { ctId: 'ct-1', status: 'PENDING', initiatedBy: { not: 'GESTOR' } },
+      }),
+    );
     expect(json.count).toBe(1);
     expect(json.items[0].playerName).toBe('Menor Atleta');
     expect(json.items[0].guardianName).toBe('Pai Legal');

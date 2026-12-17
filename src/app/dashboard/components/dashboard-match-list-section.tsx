@@ -10,6 +10,7 @@ interface DashboardMatchListSectionProps {
   onBack: () => void;
   renderCard: (m: DashboardMatchPayload) => ReactNode;
   activeArea?: string | null;
+  isClubAthlete?: boolean;
   showEmptyState?: boolean;
   errorMessage?: string | null;
   onRetry?: () => void;
@@ -65,7 +66,7 @@ function SectionHeader({ headingId, title, onBack }: { headingId: string; title:
 
 export function DashboardMatchListSection({
   headingId, title, emptyMessage, matches, onBack, renderCard,
-  activeArea, showEmptyState, errorMessage, onRetry, hasMore, onLoadMore, loadingMore,
+  activeArea, isClubAthlete, showEmptyState, errorMessage, onRetry, hasMore, onLoadMore, loadingMore,
 }: DashboardMatchListSectionProps) {
   // Só o `ok === true && matches.length === 0` autoriza o estado vazio.
   if (matches.length === 0) {
@@ -73,7 +74,7 @@ export function DashboardMatchListSection({
       <section aria-labelledby={headingId}>
         <SectionHeader headingId={headingId} title={title} onBack={onBack} />
         {errorMessage ? <ErrorBox message={errorMessage} onRetry={onRetry} />
-          : showEmptyState && activeArea ? <DashboardEmptyState activeArea={activeArea} />
+          : showEmptyState && activeArea ? <DashboardEmptyState activeArea={activeArea} isClubAthlete={isClubAthlete} />
           : <p className="text-telemetry-text-muted text-center py-8">{emptyMessage}</p>}
       </section>
     );

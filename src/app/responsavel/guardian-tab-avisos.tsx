@@ -1,9 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import { useGuardianIndications } from './use-guardian-indications';
+import { GuardianAvisosCtCard } from './guardian-avisos-ct-card';
 
-export function GuardianTabAvisos({ playerId }: { playerId?: string }) {
-  const { data, loading } = useGuardianIndications(playerId);
+export function GuardianTabAvisos({ playerId, onClubLinked }: { playerId?: string; onClubLinked?: () => void }) {
+  const { data, loading, refetch } = useGuardianIndications(playerId);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
   if (loading) return <div className="py-8 text-center text-xs text-telemetry-text-muted">Carregando avisos...</div>;
 
   const hasItems = (data?.trainingCenters.length ?? 0) > 0 || (data?.coaches.length ?? 0) > 0 || (data?.invites.length ?? 0) > 0;
@@ -20,32 +25,40 @@ export function GuardianTabAvisos({ playerId }: { playerId?: string }) {
     ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
     : st === 'PENDING' ? 'bg-amber-500/15 text-amber-500 border-amber-500/30' : 'bg-telemetry-error/15 text-telemetry-error border-telemetry-error/30';
 
+  const handleClubDecision = async (linkId: string, decision: 'ACCEPT' | 'REJECT') => {
+    setBusyId(linkId);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/guardians/me/club-requests/${linkId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setActionError(json.message || 'Não foi possível processar sua resposta.');
+        return;
+      }
+      await refetch();
+      onClubLinked?.();
+    } catch {
+      setActionError('Erro ao enviar resposta para o clube.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="space-y-1">
         <h2 className="text-base font-bold text-telemetry-text-primary">Avisos de Aceite & Solicitações</h2>
-        <p className="text-xs text-telemetry-text-muted">Acompanhe se os centros de treinamento ou treinadores aceitaram vincular o menor.</p>
+        <p className="text-xs text-telemetry-text-muted">Acompanhe solicitações entre responsáveis, clubes e treinadores.</p>
       </div>
+      {actionError && <p role="alert" className="text-xs text-telemetry-error bg-telemetry-error/10 border border-telemetry-error/30 rounded-lg p-3">{actionError}</p>}
 
       <div className="grid gap-3">
         {data?.trainingCenters.map((ct) => (
-          <div key={ct.id} className="bg-telemetry-card border border-telemetry-border/30 rounded-xl p-4 flex justify-between items-center gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-telemetry-text-primary">🏢 {ct.name}</span>
-                <span className="text-[10px] text-telemetry-text-muted uppercase">Academia</span>
-              </div>
-              <p className="text-xs text-telemetry-text-muted mt-1">
-                {ct.status === 'ACTIVE' && `Aceito pelo clube em ${new Date(ct.since).toLocaleDateString('pt-BR')} — Atleta no elenco.`}
-                {ct.status === 'PENDING' && `Solicitação enviada em ${new Date(ct.since).toLocaleDateString('pt-BR')} — Aguardando aceite do gestor.`}
-                {ct.status === 'REJECTED' && `Indicação não aceita pelo clube.`}
-                {ct.status === 'ENDED' && `Vínculo com o clube encerrado.`}
-              </p>
-            </div>
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${badgeClass(ct.status)}`}>
-              {ct.status === 'ACTIVE' ? 'Aceito' : ct.status === 'PENDING' ? 'Pendente' : 'Recusado'}
-            </span>
-          </div>
+          <GuardianAvisosCtCard key={ct.id} ct={ct} badgeClass={badgeClass(ct.status)} busyId={busyId} onRespond={handleClubDecision} />
         ))}
 
         {data?.coaches.map((c) => (
@@ -75,9 +88,7 @@ export function GuardianTabAvisos({ playerId }: { playerId?: string }) {
                 {inv.usedAt ? `Convite resgatado em ${new Date(inv.usedAt).toLocaleDateString('pt-BR')}.` : `Convite enviado via WhatsApp/Link (válido até ${new Date(inv.expiresAt).toLocaleDateString('pt-BR')}).`}
               </p>
             </div>
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-              inv.usedAt ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-telemetry-blue/15 text-telemetry-blue border-telemetry-blue/30'
-            }`}>
+            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${inv.usedAt ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-telemetry-blue/15 text-telemetry-blue border-telemetry-blue/30'}`}>
               {inv.usedAt ? 'Resgatado' : 'Link Enviado'}
             </span>
           </div>

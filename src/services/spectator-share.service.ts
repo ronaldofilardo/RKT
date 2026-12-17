@@ -7,11 +7,9 @@ import { canCreateShareLinkForVisibility } from './spectator-visibility.logic';
 export const MAX_SPECTATORS_PER_MATCH = 5;
 
 export async function isCreatorOrActiveAnnotator(matchId: string, userId: string): Promise<boolean> {
-  const match = await prisma.match.findUnique({
-    where: { id: matchId },
-    select: { createdByUserId: true, ctId: true },
-  });
-  if (match?.createdByUserId === userId) return true;
+  const match = await prisma.match.findFirst({ where: { id: matchId, deletedAt: null }, select: { createdByUserId: true, ctId: true } });
+  if (!match) return false;
+  if (match.createdByUserId === userId) return true;
 
   if (prisma.user?.findUnique) {
     const u = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });

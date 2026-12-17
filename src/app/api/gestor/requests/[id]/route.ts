@@ -39,7 +39,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       const { decision } = parsedBody.data;
 
       const existing = await prisma.playerCT.findFirst({
-        where: { id, ctId, status: 'PENDING' },
+        where: { id, ctId, status: 'PENDING', initiatedBy: { not: 'GESTOR' } },
         select: { id: true, playerId: true, player: { select: { userId: true, birthDate: true } } },
       });
       if (!existing) return NextResponse.json({ error: 'NOT_FOUND', message: 'Solicitação não encontrada.' }, { status: 404 });

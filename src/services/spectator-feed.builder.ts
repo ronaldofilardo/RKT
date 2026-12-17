@@ -14,8 +14,8 @@ export async function buildFullSpectatorView(params: {
   isViewerDirectlyInvolved?: boolean;
 }): Promise<SpectatorView | null> {
   const { matchId, annotatorName, broadcastConsentPlayerIds, isViewerDirectlyInvolved } = params;
-  const match = await prisma.match.findUnique({
-    where: { id: matchId },
+  const match = await prisma.match.findFirst({
+    where: { id: matchId, deletedAt: null },
     include: {
       player1: { select: { id: true, name: true, birthDate: true } },
       player2: { select: { id: true, name: true, birthDate: true } },

@@ -8,11 +8,12 @@ const SECONDARY_CTA_CLASS =
 
 interface DashboardEmptyStateProps {
   activeArea?: string | null;
+  isClubAthlete?: boolean;
 }
 
 /** Estado vazio do dashboard com mensagem, CTAs e dica específicos do perfil ativo. */
-export function DashboardEmptyState({ activeArea }: DashboardEmptyStateProps) {
-  const content = getDashboardEmptyState(activeArea);
+export function DashboardEmptyState({ activeArea, isClubAthlete }: DashboardEmptyStateProps) {
+  const content = getDashboardEmptyState(activeArea, { isClubAthlete });
 
   if (!content) {
     return (

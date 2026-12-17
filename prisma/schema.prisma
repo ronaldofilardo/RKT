@@ -561,12 +561,13 @@ model Membership {
 
 /// Atleta ↔ CT (um atleta pode estar em vários CTs).
 model PlayerCT {
-  id       String         @id @default(cuid())
-  playerId String
-  ctId     String
-  status   String         @default("ACTIVE")
-  since    DateTime       @default(now())
-  endedAt  DateTime?
+  id          String         @id @default(cuid())
+  playerId    String
+  ctId        String
+  status      String         @default("ACTIVE")
+  initiatedBy String         @default("GUARDIAN") @map("initiated_by")
+  since       DateTime       @default(now())
+  endedAt     DateTime?
   player   Player         @relation(fields: [playerId], references: [id], onDelete: Cascade)
   ct       TrainingCenter @relation(fields: [ctId], references: [id], onDelete: Cascade)
 

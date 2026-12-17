@@ -3,7 +3,8 @@ import { CadastrarMembroModal } from './cadastrar-membro-modal';
 import { EditAthleteModal } from '@/app/atletas/EditAthleteModal';
 import { IndicarAnotadorModal } from './indicar-anotador-modal';
 import { EditMatchInfoModal } from '@/components/dashboard/EditMatchInfoModal';
-import { clubMatchToDashboardPayload, executeDeleteMatch } from './gestor-match-actions.logic';
+import { clubMatchToDashboardPayload } from './gestor-match-actions.logic';
+import { useGestorDeleteMatch } from './use-gestor-delete-match';
 import { ConfirmDeleteMatchDialog } from '@/app/dashboard/components/ConfirmDeleteMatchDialog';
 import { playersClient } from '@/services/playersClient';
 import { useToast } from '@/components/Toast';
@@ -37,6 +38,8 @@ export function GestorDashboardModals({
   onRemoveMatch,
 }: GestorDashboardModalsProps) {
   const { toast } = useToast();
+  const del = useGestorDeleteMatch({ matchToDelete, setMatchToDelete, fetchMatchesData, onRemoveMatch, toast });
+
   return (
     <>
       <CadastrarMembroModal open={cadastroOpen} onOpenChange={setCadastroOpen} initialType={cadastroType} fixedType={cadastroType} onSave={() => { fetchCoachesData(); fetchAthletesData(); }} />
@@ -59,19 +62,13 @@ export function GestorDashboardModals({
       )}
       {matchToDelete && (
         <ConfirmDeleteMatchDialog
-          onCancel={() => setMatchToDelete(null)}
-          onConfirm={async () => {
-            const target = matchToDelete;
-            setMatchToDelete(null);
-            const result = await executeDeleteMatch(target);
-            if (result.ok) {
-              onRemoveMatch?.(target.id);
-              toast({ type: 'success', message: 'Partida excluída com sucesso.' });
-              await fetchMatchesData();
-            } else {
-              toast({ type: 'error', message: result.error || 'Erro ao excluir partida.' });
-            }
-          }}
+          title={del.isFinished ? 'Arquivar partida encerrada?' : undefined}
+          description={del.isFinished ? 'A partida será removida das listagens e relatórios do clube (exclusão lógica auditável).' : undefined}
+          confirmLabel={del.isFinished ? 'Arquivar partida' : undefined}
+          loading={del.deleting}
+          error={del.deleteError}
+          onCancel={del.cancelDelete}
+          onConfirm={del.confirmDelete}
         />
       )}
     </>

@@ -16,8 +16,8 @@ export function canCreateShareLinkForVisibility(visibility?: string | null): boo
 }
 
 export async function canUserAccessCircleMatch(matchId: string, userId: string): Promise<boolean> {
-  const match = await prisma.match.findUnique({
-    where: { id: matchId },
+  const match = await prisma.match.findFirst({
+    where: { id: matchId, deletedAt: null },
     select: {
       createdByUserId: true,
       ctId: true,

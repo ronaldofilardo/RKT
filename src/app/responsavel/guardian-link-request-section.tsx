@@ -1,13 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
 
-interface EntityHit {
-  id: string;
-  kind: 'CT' | 'COACH';
-  name: string;
-  city?: string | null;
+interface EntityHit { id: string; kind: 'CT' | 'COACH'; name: string; city?: string | null; }
+
+function formatIndicateFeedback(resOk: boolean, json: Record<string, unknown>, dependentName: string, targetName: string): string {
+  if (!resOk) return (typeof json.message === 'string' && json.message) || 'Erro ao solicitar vínculo.';
+  const data = json.data as { alreadyExists?: boolean; status?: string } | undefined;
+  if (data?.alreadyExists && data.status === 'ACTIVE') return `${dependentName} já possui vínculo ativo com ${targetName}.`;
+  if (data?.alreadyExists && data.status === 'PENDING') return `Já existe solicitação pendente de ${dependentName} para ${targetName}.`;
+  return `Solicitação enviada para ${targetName} (${dependentName}). Acompanhe na aba Avisos.`;
 }
 
 export function GuardianLinkRequestSection({ dependents }: { dependents: DependentSummary[] }) {
@@ -18,9 +21,14 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (dependents.length > 0 && !dependents.some((d) => d.playerId === playerId)) {
+      setPlayerId(dependents[0].playerId);
+    }
+  }, [dependents, playerId]);
+
   const selected = dependents.find((d) => d.playerId === playerId) ?? dependents[0];
   if (!selected) return null;
-  if (selected.acceptedLinks && selected.acceptedLinks.length > 0) return null;
 
   const handleSearch = async () => {
     if (query.trim().length < 2) return setFeedback('Digite ao menos 2 letras para buscar.');
@@ -40,22 +48,19 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
     setFeedback(null);
     try {
       const res = await fetch('/api/guardians/me/indicate-staff', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ playerId: selected.playerId, indication: { kind: hit.kind, targetId: hit.id } }),
       });
       const json = await res.json();
-      setFeedback(res.ok ? `Solicitação enviada para ${hit.name}. Acompanhe na aba Avisos.` : json.message ?? 'Erro ao solicitar vínculo.');
-    } finally {
-      setSubmittingId(null);
-    }
+      setFeedback(formatIndicateFeedback(res.ok, json, selected.name, hit.name));
+    } finally { setSubmittingId(null); }
   };
 
   return (
     <section className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-5 space-y-3 shadow-sm">
       <div>
         <h3 className="text-sm font-bold text-telemetry-text-primary">Solicitar Vínculo a Clube ou Treinador</h3>
-        <p className="text-xs text-telemetry-text-muted">Somente o responsável pode solicitar vínculo de menores de 18 anos.</p>
+        <p className="text-xs text-telemetry-text-muted">Solicite o ingresso de qualquer dependente em um ou mais clubes/treinadores.</p>
       </div>
       {!selected.consents.DATA && (
         <p className="text-xs text-amber-400">O consentimento DATA precisa estar ativo para que o clube ou treinador aceite a solicitação.</p>

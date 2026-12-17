@@ -60,10 +60,11 @@ export const AJUDA: MenuItem = link('ajuda', 'Ajuda', '/help', '❓');
 export const SAIR: MenuItem = { key: 'sair', label: 'Sair', icon: '🚪', action: 'logout' };
 
 export function atletaItems(athlete: AthleteContext): MenuItem[] {
+  const isClubAthlete = athlete.ctIds.length > 0;
   const items: MenuItem[] = [
     link('atleta-inicio', 'Início', '/dashboard', '🏠'),
     link('atleta-partidas', 'Minhas Partidas', '/historico', '📜'),
-    link('atleta-nova-partida', 'Nova Partida', '/match/new', '➕'),
+    ...(!isClubAthlete ? [link('atleta-nova-partida', 'Nova Partida', '/match/new', '➕')] : []),
     link('atleta-publicas', 'Partidas Públicas', '/partidas-publicas', '📡'),
     link('atleta-relatorios', 'Relatórios', '/relatorios', '📊'),
     link('atleta-estatisticas', 'Minhas Estatísticas', '/atleta/estatisticas', '📈', true, 'Em breve'),

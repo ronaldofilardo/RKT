@@ -12,6 +12,7 @@ export interface FirstStepsCounts {
   coachesCount?: number;
   athletesCount?: number;
   matchesCount?: number;
+  isClubAthlete?: boolean;
 }
 
 export function firstStepsDismissKey(userId: string, role: FirstStepsRole): string {
@@ -48,6 +49,11 @@ export function buildFirstSteps(role: FirstStepsRole, counts: FirstStepsCounts):
     return [
       { id: 'athlete', label: 'Conferir ou cadastrar atletas', hint: 'Deixe os atletas prontos antes da partida.', done: (counts.athletesCount ?? 0) > 0, actionLabel: 'Abrir Atletas' },
       { id: 'match', label: 'Criar primeira partida', hint: 'Abra a tela de placar e marque ponto a ponto.', done: matchesCount > 0, actionLabel: 'Nova Partida' },
+    ];
+  }
+  if (counts.isClubAthlete) {
+    return [
+      { id: 'history', label: 'Consultar suas partidas', hint: 'Veja seu histórico de jogos e relatórios salvos.', done: matchesCount > 0, actionLabel: 'Ver Partidas' },
     ];
   }
   return [
