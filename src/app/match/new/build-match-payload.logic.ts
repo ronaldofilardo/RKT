@@ -32,7 +32,7 @@ export function buildMatchPayload(fields: MatchPayloadFields, overrides?: Record
     player2PartnerId: fields.matchType === 'DOUBLES' ? fields.player2PartnerId : null,
     doublesSetup: fields.matchType === 'DOUBLES' ? fields.doublesSetup : null,
     nickname: optionalText(fields.nickname),
-    visibility: fields.visibility === 'CIRCLE' ? 'PLAYERS_ONLY' : (fields.visibility || 'PLAYERS_ONLY'),
+    visibility: fields.visibility || 'PRIVATE',
     isPublicTemplate: Boolean(fields.isPublicTemplate ?? scope === 'PUBLIC'),
     isTemplate,
     eventScope: scope,

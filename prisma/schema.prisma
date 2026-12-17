@@ -158,7 +158,7 @@ model Match {
   sportType                String                   @default("TENNIS")
   courtType                String?
   nickname                 String?
-  visibility               String                   @default("PUBLIC")
+  visibility               String                   @default("PRIVATE")
   /// true = este registro é um template de partida pública (pool).
   /// Nunca tem PointLog próprio. Apenas metadados.
   isPublicTemplate         Boolean                  @default(false)

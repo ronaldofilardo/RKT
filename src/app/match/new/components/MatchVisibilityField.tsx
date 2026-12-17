@@ -28,7 +28,7 @@ export function MatchVisibilityField({
 
   const options = [
     {
-      key: 'PLAYERS_ONLY',
+      key: 'PRIVATE',
       scope: 'PRIVATE_PERSONAL' as ScopeValue,
       isPublic: false,
       label: 'Privada',
@@ -62,7 +62,7 @@ export function MatchVisibilityField({
             ? visibility === 'CIRCLE' || isCircle
             : option.key === 'PUBLIC'
               ? visibility === 'PUBLIC' || eventScope === 'PUBLIC'
-              : visibility === 'PLAYERS_ONLY' && !isCircle && eventScope !== 'PUBLIC';
+              : visibility === 'PRIVATE' && !isCircle && eventScope !== 'PUBLIC';
 
         return (
           <div

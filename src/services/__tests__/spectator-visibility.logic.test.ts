@@ -9,9 +9,10 @@ import {
 
 describe('spectator-visibility.logic', () => {
   test.each([
-    [undefined, 'PUBLIC'],
-    [null, 'PUBLIC'],
-    ['UNKNOWN', 'PUBLIC'],
+    [undefined, 'PRIVATE'],
+    [null, 'PRIVATE'],
+    ['UNKNOWN', 'PRIVATE'],
+    ['PLAYERS_ONLY', 'PRIVATE'],
     ['PRIVATE', 'PRIVATE'],
     ['CIRCLE', 'CIRCLE'],
     ['PUBLIC', 'PUBLIC'],
@@ -21,9 +22,10 @@ describe('spectator-visibility.logic', () => {
 
   test.each([
     ['PRIVATE', false],
+    ['PLAYERS_ONLY', false],
     ['CIRCLE', true],
     ['PUBLIC', true],
-    [null, true],
+    [null, false],
   ])('canCreateShareLinkForVisibility(%p) -> %s', (input, expected) => {
     expect(canCreateShareLinkForVisibility(input)).toBe(expected);
   });

@@ -57,7 +57,7 @@ export const baseCreatedMatch = {
   sportType: 'TENNIS',
   courtType: null,
   nickname: null,
-  visibility: 'PUBLIC',
+  visibility: 'PRIVATE',
   openForAnnotation: false,
   tournamentName: null,
   category: null,

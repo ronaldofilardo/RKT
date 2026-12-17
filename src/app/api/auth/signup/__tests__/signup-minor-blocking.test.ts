@@ -6,9 +6,11 @@ describe('validateAthleteSignupAge (ECA Digital / Lei 15.211/2025)', () => {
     expect(res).toBeNull();
   });
 
-  it('permite atleta sem data de nascimento para compatibilidade legada', () => {
+  it('bloqueia atleta sem data de nascimento com 400 VALIDATION_ERROR', async () => {
     const res = validateAthleteSignupAge('ATLETA', undefined);
-    expect(res).toBeNull();
+    expect(res?.status).toBe(400);
+    const json = await res?.json();
+    expect(json.error).toBe('VALIDATION_ERROR');
   });
 
   it('bloqueia atleta com data inválida com 400', async () => {

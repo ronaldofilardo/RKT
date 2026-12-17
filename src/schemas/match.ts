@@ -195,7 +195,7 @@ export const CreateMatchInputSchema = z
     sportType: z.string().nullish(),
     courtType: z.string().nullish(),
     nickname: z.string().nullish(),
-    visibility: z.string().nullish(),
+    visibility: z.enum(["PRIVATE", "CIRCLE", "PUBLIC"]).nullish(),
     openForAnnotation: z.boolean().nullish(),
     ctId: z.string().min(1).nullish(),
     scheduledAt: z.coerce.date().nullish(),

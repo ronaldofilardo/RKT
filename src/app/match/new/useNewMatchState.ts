@@ -26,7 +26,7 @@ export function useNewMatchState() {
   const [sportType, setSportType] = useState('TENNIS');
   const [date, setDate] = useState(''); const [time, setTime] = useState('');
   const [nickname] = useState('');
-  const [visibility, setVisibility] = useState('PLAYERS_ONLY');
+  const [visibility, setVisibility] = useState('PRIVATE');
   const [isPublicTemplate, setIsPublicTemplate] = useState(false);
   const [eventScope, setEventScope] = useState<'PUBLIC' | 'PRIVATE_CLUB' | 'PRIVATE_COACH' | 'PRIVATE_PLAYERS' | 'PRIVATE_PERSONAL'>('PRIVATE_PERSONAL');
   const [anotadorEmail, setAnotadorEmail] = useState('');

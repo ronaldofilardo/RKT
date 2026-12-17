@@ -32,7 +32,7 @@ describe('matchService (characterization)', () => {
       expect(match.player1Id).toBe(PLAYER_1.id);
       expect(match.player2Id).toBe(PLAYER_2.id);
       expect(match.sportType).toBe('TENNIS');
-      expect(match.visibility).toBe('PUBLIC');
+      expect(match.visibility).toBe('PRIVATE');
       expect(match.openForAnnotation).toBe(false);
     });
 

@@ -40,7 +40,7 @@ describe('POST /api/players - Fase 4 (cpf, myClub, ctId, athleteCode) - myClub',
     mockCreatePlayer.mockResolvedValue(createdPlayer());
     mockGetActor.mockResolvedValue(gestorActor);
 
-    const res = await postPlayers({ name: 'Test', myClub: true, ctId: 'ct-1' });
+    const res = await postPlayers({ name: 'Test', myClub: true, ctId: 'ct-1', birthDate: '1995-05-10' });
 
     expect(res.status).toBe(201);
     expect(mockCreatePlayer).toHaveBeenCalledWith(
@@ -64,7 +64,7 @@ describe('POST /api/players - Fase 4 (cpf, myClub, ctId, athleteCode) - myClub',
     mockCreatePlayer.mockResolvedValue(createdPlayer());
     mockGetActor.mockResolvedValue(atletaActor);
 
-    const res = await postPlayers({ name: 'Test', myClub: true, ctId: 'ct-1' });
+    const res = await postPlayers({ name: 'Test', myClub: true, ctId: 'ct-1', birthDate: '1995-05-10' });
 
     expect(res.status).toBe(201);
     expect(mockCreatePlayer).toHaveBeenCalledWith(

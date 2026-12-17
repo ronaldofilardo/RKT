@@ -185,7 +185,7 @@ describe('createAnnotationFromTemplate', () => {
     expect(createArg.data).toMatchObject({
       sourceMatchId: 'tpl-1',
       createdByUserId: 'user-9',
-      visibility: 'PLAYERS_ONLY',
+      visibility: 'PRIVATE',
       state: 'SCHEDULED',
       ctId: 'ct-1',
       tournamentName: 'Copa RKT',

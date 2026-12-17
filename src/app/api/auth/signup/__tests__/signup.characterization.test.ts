@@ -45,6 +45,7 @@ describe('Characterization & Security: POST /api/auth/signup', () => {
         identifier: 'atleta@example.com',
         password: 'password123',
         role: 'ATLETA',
+        birthDate: '1995-05-10',
       }),
     });
 
@@ -60,6 +61,7 @@ describe('Characterization & Security: POST /api/auth/signup', () => {
         identifier: '11111111111',
         password: 'password123',
         role: 'ATLETA',
+        birthDate: '1995-05-10',
       }),
     });
 
@@ -80,6 +82,7 @@ describe('Characterization & Security: POST /api/auth/signup', () => {
         identifier: '52998224725',
         password: 'password123',
         role: 'ATLETA',
+        birthDate: '1995-05-10',
       }),
     });
 

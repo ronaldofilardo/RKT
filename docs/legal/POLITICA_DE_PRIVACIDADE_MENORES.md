@@ -1,6 +1,6 @@
 # Política de Privacidade para Menores — RKT
 
-Versão 2.0 · Vigência a partir de [Data de Publicação] · Atualizada em 17/11/2026
+Versão 2.0 · Vigência a partir de 17/12/2026 · Atualizada em 17/12/2026
 
 ## Para quem é este texto
 
@@ -64,7 +64,7 @@ No dia do seu aniversário de 18 anos, você é automaticamente emancipado na pl
 
 2.1. **Canais de Inclusão do Menor:** O cadastro do atleta menor de 18 anos ocorre exclusivamente por duas vias legítimas:
 - **Pelo Gestor do Centro de Treinamento (CT):** O gestor insere dados civis do menor mediante atestação de conferência de documento oficial presencial, informando obrigatoriamente nome, CPF e telefone/WhatsApp do responsável legal para emissão do convite de tutela (`GuardianInvite`).
-- **Por Autocadastro Familiar:** O jovem preenche o cadastro preliminar no aplicativo, sendo imediatamente bloqueado por gate parental (`AGUARDANDO_RESPONSAVEL`) até que o pai/mãe conclua o fluxo de autorização.
+- **Pelo Próprio Responsável Legal:** O pai, mãe ou tutor legal realiza o cadastro diretamente na plataforma, assumindo a tutela e outorgando os consentimentos obrigatórios em fluxo auditável.
 
 2.2. **Bloqueio por Design para Treinadores Autônomos:** Treinadores particulares sem estrutura institucional de CT não possuem prerrogativa para assumir custódia de dados de menores. O sistema bloqueia compulsoriamente a criação de contas de menores por profissionais autônomos.
 

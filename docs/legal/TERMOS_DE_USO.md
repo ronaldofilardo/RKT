@@ -1,13 +1,13 @@
 # Termo de Uso da Plataforma — RKT
 
-Versão 2.0 · Vigência a partir de [Data de Publicação] · Atualizada em 17/11/2026
+Versão 2.0 · Vigência a partir de 17/12/2026 · Atualizada em 17/12/2026
 
 ## Resumo em um minuto
 
 - O RKT é uma plataforma para anotação em tempo real, acompanhamento e análise estatística de partidas de tênis. Ao utilizar a plataforma, você declara ter lido e aceito este Termo.
 - Cada usuário atua com perfis específicos: Gestor de Clube/CT, Treinador de CT, Treinador Particular/Autônomo, Atleta, Anotador, Responsável Legal ou Espectador.
 - **Centros de Treinamento (CTs):** São os Controladores dos dados dos atletas e partidas que cadastram institucionalmente. O RKT atua como Operador para viabilizar as ferramentas de anotação desportiva e como Controlador para as contas de acesso, segurança e geração de estatísticas agregadas e anonimizadas.
-- **Treinadores Particulares / Autônomos:** Não realizam cadastro de atletas menores de 18 anos na plataforma (bloqueio por design). Menores de idade participam via CT ou por autocadastro familiar prévio.
+- **Treinadores Particulares / Autônomos:** Não realizam cadastro de atletas menores de 18 anos na plataforma (bloqueio por design). Menores de idade participam exclusivamente via CT ou mediante cadastro direto pelo próprio responsável legal.
 - **Proteção Rigorosa de Menores:** Atletas menores de 18 anos operam sob **monotutela estrita** (1 único responsável legal ativo). Em qualquer compartilhamento externo ou feed ao vivo para espectadores, o nome de menores é **obrigatoriamente randomizado (ex.: *"Atleta #8F2A7B"* / *"Atleta #XXXXXX"*)**, impedindo reidentificação.
 - Dúvidas, solicitações e atendimento de direitos: Encarregado pelo Tratamento de Dados Pessoais (DPO), pelo e-mail: **suporte@omni-sistemas.com**.
 

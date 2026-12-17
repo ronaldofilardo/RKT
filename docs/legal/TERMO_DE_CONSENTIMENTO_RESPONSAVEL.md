@@ -1,6 +1,6 @@
 # Termo de Consentimento do Responsável Legal — RKT
 
-Versão 2.0 · Vigência a partir de [Data de Publicação] · Atualizada em 17/11/2026
+Versão 2.0 · Vigência a partir de 17/12/2026 · Atualizada em 17/12/2026
 
 Este Termo formaliza o consentimento específico, destacado e informado emitido pelo pai, pela mãe ou pelo tutor legal para o tratamento de dados pessoais de atleta menor de 18 anos na plataforma RKT, em estrito cumprimento ao **Art. 14, § 1º, da Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD)**, ao **ECA Digital (Lei nº 15.211/2025)** e às diretrizes do **Enunciado CD/ANPD nº 1/2023**.
 

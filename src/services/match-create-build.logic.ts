@@ -9,7 +9,7 @@ function buildCreateFormatFields(data: CreateMatchInput) {
     sportType: data.sportType || 'TENNIS',
     courtType: data.courtType || null,
     nickname: data.nickname || null,
-    visibility: data.visibility || 'PUBLIC',
+    visibility: data.visibility || 'PRIVATE',
     openForAnnotation: data.openForAnnotation || false,
     isPublicTemplate: data.isPublicTemplate ?? false,
     isTemplate: data.isTemplate ?? false,

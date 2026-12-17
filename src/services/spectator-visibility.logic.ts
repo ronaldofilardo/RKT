@@ -8,7 +8,7 @@ export function normalizeMatchVisibility(visibility?: string | null): MatchVisib
   if (visibility === 'PRIVATE' || visibility === 'CIRCLE' || visibility === 'PUBLIC') {
     return visibility;
   }
-  return 'PUBLIC';
+  return 'PRIVATE';
 }
 
 export function canCreateShareLinkForVisibility(visibility?: string | null): boolean {

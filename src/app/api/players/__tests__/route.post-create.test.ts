@@ -55,7 +55,7 @@ describe('POST /api/players - criação', () => {
       club: null,
     });
 
-    const res = await postPlayers({ name: 'Teste' }, 'ADMIN');
+    const res = await postPlayers({ name: 'Teste', birthDate: '1995-05-10' }, 'ADMIN');
 
     expect(res.status).toBe(201);
   });
@@ -63,7 +63,7 @@ describe('POST /api/players - criação', () => {
   it('deve retornar 500 se ocorrer erro interno', async () => {
     mockCreatePlayer.mockRejectedValue(new Error('DB Error'));
 
-    const res = await postPlayers({ name: 'Jogador' });
+    const res = await postPlayers({ name: 'Jogador', birthDate: '1995-05-10' });
 
     expect(res.status).toBe(500);
   });

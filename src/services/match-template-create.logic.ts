@@ -43,7 +43,7 @@ export async function createEventTemplate(
           isPublicTemplate: isPublic,
           eventScope: scope,
           sourceMatchId: undefined,
-          visibility: isPublic ? 'PUBLIC' : 'PLAYERS_ONLY',
+          visibility: isPublic ? 'PUBLIC' : (scope === 'PRIVATE_PERSONAL' ? 'PRIVATE' : 'CIRCLE'),
         },
         createdByUserId,
       ),

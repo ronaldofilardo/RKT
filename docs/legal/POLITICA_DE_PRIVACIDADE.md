@@ -1,6 +1,6 @@
 # Política de Privacidade Geral — RKT
 
-Versão 2.0 · Vigência a partir de [Data de Publicação] · Atualizada em 17/11/2026
+Versão 2.0 · Vigência a partir de 17/12/2026 · Atualizada em 17/12/2026
 
 ## Resumo em um minuto
 

@@ -4,7 +4,7 @@ jest.mock('@/services/accessService', () => require('./playersRouteTestKit').acc
 
 import { createPlayer } from '@/services/playerService';
 import { getActor } from '@/services/accessService';
-import { createdPlayerWithBirth, defaultActor, postPlayers } from './playersRouteTestKit';
+import { createdPlayerWithBirth, defaultActor, gestorActor, postPlayers } from './playersRouteTestKit';
 
 const mockCreatePlayer = createPlayer as jest.MockedFunction<typeof createPlayer>;
 const mockGetActor = getActor as jest.MockedFunction<typeof getActor>;
@@ -49,6 +49,7 @@ describe('POST /api/players - birthDate validation - dados', () => {
   });
 
   it('deve passar birthYear para createPlayer e aceitar somente ano de nascimento', async () => {
+    mockGetActor.mockResolvedValue(gestorActor);
     mockCreatePlayer.mockResolvedValue({
       id: 'p1',
       name: 'Test',

@@ -21,7 +21,7 @@ export function clubMatchToDashboardPayload(m: ClubMatchItem): DashboardMatchPay
     bracketType: m.bracketType ?? null,
     temperature: m.temperature ?? null,
     humidity: m.humidity ?? null,
-    visibility: m.visibility ?? 'PUBLIC',
+    visibility: m.visibility ?? 'PRIVATE',
     details: m.details ?? null,
     clubName: m.clubName ?? null,
     version: m.version ?? 0,

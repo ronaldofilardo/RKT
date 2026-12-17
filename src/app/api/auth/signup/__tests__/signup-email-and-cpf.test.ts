@@ -39,6 +39,7 @@ describe('POST /api/auth/signup com e-mail e CPF juntos', () => {
         cpf: '529.982.247-25',
         password: 'password123',
         role: 'ATLETA',
+        birthDate: '1995-05-10',
       }),
     });
 
@@ -63,6 +64,7 @@ describe('POST /api/auth/signup com e-mail e CPF juntos', () => {
         email: 'Atleta@Rkt.com',
         password: 'password123',
         role: 'ATLETA',
+        birthDate: '1995-05-10',
       }),
     });
 

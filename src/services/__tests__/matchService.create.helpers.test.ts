@@ -135,7 +135,7 @@ describe('matchService.create.helpers', () => {
           state: 'SCHEDULED',
           courtType: null,
           nickname: null,
-          visibility: 'PUBLIC',
+          visibility: 'PRIVATE',
           openForAnnotation: false,
           tournamentName: null,
           category: null,

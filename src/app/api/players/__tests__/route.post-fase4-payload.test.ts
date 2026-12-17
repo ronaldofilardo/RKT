@@ -17,7 +17,7 @@ describe('POST /api/players - Fase 4 (cpf, myClub, ctId, athleteCode) - payload'
   it('deve passar cpf, myClub false e ctId null para createPlayer', async () => {
     mockCreatePlayer.mockResolvedValue(createdPlayer({ cpfHash: 'hash', cpfLast2: '25' }));
 
-    const res = await postPlayers({ name: 'Test', cpf: '529.982.247-25', myClub: false });
+    const res = await postPlayers({ name: 'Test', cpf: '529.982.247-25', myClub: false, birthDate: '1995-05-10' });
 
     expect(res.status).toBe(201);
     expect(mockCreatePlayer).toHaveBeenCalledWith(
@@ -34,7 +34,7 @@ describe('POST /api/players - Fase 4 (cpf, myClub, ctId, athleteCode) - payload'
   it('aceita ctId explicitamente nulo no payload sem erro de validação (treinador avulso)', async () => {
     mockCreatePlayer.mockResolvedValue(createdPlayer());
 
-    const res = await postPlayers({ name: 'Test', ctId: null, myClub: false });
+    const res = await postPlayers({ name: 'Test', ctId: null, myClub: false, birthDate: '1995-05-10' });
 
     expect(res.status).toBe(201);
     expect(mockCreatePlayer).toHaveBeenCalledWith(
@@ -45,7 +45,7 @@ describe('POST /api/players - Fase 4 (cpf, myClub, ctId, athleteCode) - payload'
   it('deve gerar athleteCode e identityStatus PROVISIONAL quando sem createdByUserId', async () => {
     mockCreatePlayer.mockResolvedValue(createdPlayer());
 
-    const res = await postPlayers({ name: 'Test' });
+    const res = await postPlayers({ name: 'Test', birthDate: '1995-05-10' });
 
     expect(res.status).toBe(201);
     const callArgs = mockCreatePlayer.mock.calls[0][0];
@@ -56,7 +56,7 @@ describe('POST /api/players - Fase 4 (cpf, myClub, ctId, athleteCode) - payload'
   it('conta inativa deve retornar 403', async () => {
     mockGetActor.mockResolvedValue(inactiveActor);
 
-    const res = await postPlayers({ name: 'Test' });
+    const res = await postPlayers({ name: 'Test', birthDate: '1995-05-10' });
 
     expect(res.status).toBe(403);
     expect(mockCreatePlayer).not.toHaveBeenCalled();

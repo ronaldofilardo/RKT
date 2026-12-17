@@ -6,7 +6,7 @@ describe('Doubles Match Creation Unit Tests', () => {
     format: 'BEST_OF_3',
     courtType: 'CLAY',
     nickname: '',
-    visibility: 'PLAYERS_ONLY',
+    visibility: 'PRIVATE',
     openForAnnotation: false,
     anotadorEmail: '',
     date: '2026-10-22',

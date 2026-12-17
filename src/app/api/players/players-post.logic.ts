@@ -5,9 +5,13 @@ import { CreatePlayerInputSchema } from '@/schemas/player';
 import { createPlayer } from '@/services/playerService';
 import { getActor } from '@/services/accessService';
 import { actorCtIds } from '@/core/access/pool';
-import { isMinor } from '@/core/access/age';
 import { assertCtWritable } from '@/services/ct-billing-guard';
-import { actorCreatingProfile, fetchClubNameForCt } from './players-post-preflight.logic';
+import {
+  actorCreatingProfile,
+  fetchClubNameForCt,
+  isMinorPlayerInput,
+  minorCreationForbiddenMessage,
+} from './players-post-preflight.logic';
 
 export async function createPlayerFromPost(
   body: unknown,
@@ -39,9 +43,9 @@ export async function createPlayerFromPost(
     }
 
     const creatingProfile = actorCreatingProfile(actor);
-    if (!isAvulso && creatingProfile === 'TREINADOR' && isMinor(playerData.birthDate, new Date())) {
+    if (creatingProfile !== 'GESTOR' && isMinorPlayerInput({ ...playerData, isAvulso })) {
       return NextResponse.json(
-        { error: 'FORBIDDEN', message: 'Treinadores não podem cadastrar atletas menores de 18 anos. O cadastro deve ser feito pelo jovem ou pelo gestor.' },
+        { error: 'FORBIDDEN', message: minorCreationForbiddenMessage(creatingProfile) },
         { status: 403 },
       );
     }

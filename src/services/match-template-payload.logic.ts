@@ -39,7 +39,7 @@ export function buildAnnotationInput(template: TemplateLike): CreateMatchInput {
     sportType: template.sportType,
     courtType: template.courtType,
     nickname: template.nickname,
-    visibility: 'PLAYERS_ONLY',
+    visibility: 'PRIVATE',
     openForAnnotation: false,
     scheduledAt: template.scheduledAt,
     tournamentName: template.tournamentName,

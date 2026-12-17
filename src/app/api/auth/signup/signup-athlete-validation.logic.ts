@@ -3,7 +3,12 @@ import { isMinor } from '@/core/access/age';
 
 export function validateAthleteSignupAge(role: string, birthDateRaw?: string | null): NextResponse | null {
   if (!role.startsWith('ATLETA')) return null;
-  if (!birthDateRaw) return null; // Permite autocadastro sem birthDate se não fornecido
+  if (!birthDateRaw) {
+    return NextResponse.json(
+      { error: 'VALIDATION_ERROR', message: 'Data de nascimento obrigatória para cadastro de atleta.' },
+      { status: 400 },
+    );
+  }
 
   const birthDate = new Date(birthDateRaw);
   if (Number.isNaN(birthDate.getTime())) {

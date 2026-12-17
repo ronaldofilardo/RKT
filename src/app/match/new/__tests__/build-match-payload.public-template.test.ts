@@ -8,7 +8,7 @@ const base = {
   player2Id: 'p2',
   matchType: 'SINGLES' as const,
   nickname: '',
-  visibility: 'PLAYERS_ONLY',
+  visibility: 'PRIVATE',
   openForAnnotation: false,
   anotadorEmail: '',
   date: '',

@@ -10,8 +10,9 @@ export function CourtSection({ values, onChange }: SectionProps) {
     <div>
       <FormField htmlFor="edit-visibility" label="Visibilidade">
         <SelectField id="edit-visibility" value={values.visibility} onChange={(v) => onChange('visibility', v)}>
-          <option value="PUBLIC">Pública</option>
           <option value="PRIVATE">Privada</option>
+          <option value="CIRCLE">Círculo</option>
+          <option value="PUBLIC">Pública</option>
         </SelectField>
       </FormField>
     </div>
