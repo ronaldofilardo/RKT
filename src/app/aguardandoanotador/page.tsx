@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import DashboardPage from '@/app/dashboard/page';
 import type { AppRouteInput } from '@/lib/app-router';
-import { matchesClient } from '@/services/matchesClient';
 import { logger } from '@/lib/logger';
 import { homeForProfileString } from '@/core/access/home';
 import { AnnotatorB4Acceptance } from './annotator-b4-acceptance';
@@ -33,10 +32,13 @@ export default function AguardandoAnotadorPage() {
       inFlight = true;
       try {
         const token = sessionStorage.getItem('access_token');
-        const match = await matchesClient.getMatch(matchId, token) as {
-          openForAnnotation?: boolean;
-          state?: string;
-        };
+        const res = await fetch(`/api/matches/${matchId}/status`, {
+          credentials: 'include',
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        });
+        if (!res.ok) throw new Error('Falha ao verificar status');
+        const json = await res.json();
+        const match = (json?.data ?? json) as { openForAnnotation?: boolean; state?: string };
         if (match.openForAnnotation || match.state === 'IN_PROGRESS') {
           const userRole = sessionStorage.getItem('user_role');
           const isScorerOrStaff = userRole === 'ADMIN';
@@ -49,7 +51,10 @@ export default function AguardandoAnotadorPage() {
       }
     }, 3000);
 
-    const timer = setInterval(() => setElapsed((e) => e + 1), 1000);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      setElapsed((e) => e + 1);
+    }, 1000);
     return () => {
       clearInterval(poll);
       clearInterval(timer);

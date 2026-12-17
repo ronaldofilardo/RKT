@@ -54,31 +54,31 @@ describe('ReportPageView - Timeline Functionality', () => {
     jest.clearAllMocks();
   });
 
-  it('renders empty timeline state when there are no points', () => {
+  it('renders empty timeline state when there are no points', async () => {
     render(<ReportPageView report={defaultReport} {...defaultProps} />);
     
     // Switch to Timeline tab
     fireEvent.click(screen.getByRole('button', { name: /Timeline/i }));
 
-    expect(screen.getByText('Nenhum ponto registrado nesta partida.')).toBeInTheDocument();
+    expect(await screen.findByText('Nenhum ponto registrado nesta partida.')).toBeInTheDocument();
     // Because state is FINISHED, "Iniciar anotação" should NOT be present
     expect(screen.queryByText('Iniciar anotação')).not.toBeInTheDocument();
   });
 
-  it('renders empty timeline state with "Iniciar anotação" button if match is not finished', () => {
+  it('renders empty timeline state with "Iniciar anotação" button if match is not finished', async () => {
     const report: ReportData = { ...defaultReport, state: 'IN_PROGRESS' };
     render(<ReportPageView report={report} {...defaultProps} />);
     
     fireEvent.click(screen.getByRole('button', { name: /Timeline/i }));
 
-    const btn = screen.getByText('Iniciar anotação');
+    const btn = await screen.findByText('Iniciar anotação');
     expect(btn).toBeInTheDocument();
     
     fireEvent.click(btn);
     expect(defaultProps.onContinue).toHaveBeenCalledTimes(1);
   });
 
-  it('renders MatchTimelineView when there are timeline points', () => {
+  it('renders MatchTimelineView when there are timeline points', async () => {
     const report: ReportData = {
       ...defaultReport,
       timelinePoints: [
@@ -90,7 +90,7 @@ describe('ReportPageView - Timeline Functionality', () => {
     
     fireEvent.click(screen.getByRole('button', { name: /Timeline/i }));
 
-    expect(screen.getByTestId('match-timeline-view')).toBeInTheDocument();
+    expect(await screen.findByTestId('match-timeline-view')).toBeInTheDocument();
     expect(screen.getByText('Timeline View Mock - Player 1 vs Player 2 (1 points)')).toBeInTheDocument();
   });
 });

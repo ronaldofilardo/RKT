@@ -36,4 +36,12 @@ describe('use-area-path.ts', () => {
     const { result: pathResult } = renderHook(() => useAreaPath());
     expect(pathResult.current('/dashboard')).toBe('/dashboard');
   });
+
+  it('mantém referência estável da função entre rerenders com o mesmo pathname', () => {
+    (navigation.usePathname as jest.Mock).mockReturnValue('/treinador');
+    const { result, rerender } = renderHook(() => useAreaPath());
+    const first = result.current;
+    rerender();
+    expect(result.current).toBe(first);
+  });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { appPath } from '@/core/access/app-path.logic';
 import { AREA_PREFIXES, type AreaCode } from '@/core/access/areas';
 
@@ -20,6 +20,6 @@ export function useActiveArea(): AreaCode | null {
 
 export function useAreaPath(): (path: string) => string {
   const activeArea = useActiveArea();
-  return (path: string) => appPath(activeArea, path);
+  return useCallback((path: string) => appPath(activeArea, path), [activeArea]);
 }
 

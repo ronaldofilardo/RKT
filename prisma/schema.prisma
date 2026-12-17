@@ -137,6 +137,7 @@ model Player {
   matchesAsPlayer2Partner Match[] @relation("Player2Partner")
 
   @@index([name])
+  @@index([createdByUserId])
   @@index([poolVisible], name: "Player_poolVisible_idx")
   @@map("Player")
 }
@@ -229,10 +230,13 @@ model Match {
   @@index([ctId, deletedAt])
   @@index([createdByUserId, deletedAt, state])
   @@index([ctId, deletedAt, createdAt(sort: Desc)])
+  @@index([createdByUserId, ctId, deletedAt])
+  @@index([isPublicTemplate, deletedAt, scheduledAt(sort: Desc), createdAt(sort: Desc)])
+  @@index([sourceMatchId, createdByUserId, deletedAt])
   @@index([player1Id, createdAt(sort: Desc)])
   @@index([player2Id, createdAt(sort: Desc)])
-  @@index([player1PartnerId])
-  @@index([player2PartnerId])
+  @@index([player1PartnerId, createdAt(sort: Desc)])
+  @@index([player2PartnerId, createdAt(sort: Desc)])
 }
 
 model PointLog {
@@ -260,6 +264,7 @@ model PointLog {
   @@unique([matchId, sequenceNumber])
   @@index([matchId])
   @@index([matchId, voidedAt])
+  @@index([matchId, voidedAt, sequenceNumber])
 }
 
 /// Registra cada correção manual de placar ("Editar Placar"), usada
@@ -567,7 +572,8 @@ model PlayerCT {
 
   @@unique([playerId, ctId])
   @@index([ctId])
-  @@index([ctId, status])
+  @@index([playerId, status])
+  @@index([ctId, status, since(sort: Desc)])
   @@map("player_cts")
 }
 
@@ -636,6 +642,7 @@ model GuardianInvite {
   consentEvents ConsentEvent[]
 
   @@index([playerId])
+  @@index([playerId, createdAt(sort: Desc)])
   @@index([ctId])
   @@index([preGuardianCpfHash])
   @@map("guardian_invites")
@@ -694,6 +701,7 @@ model CoachAthleteLink {
 
   @@unique([coachUserId, playerId])
   @@index([playerId, status])
+  @@index([coachUserId, status])
   @@map("coach_athlete_links")
 }
 
@@ -975,8 +983,8 @@ model Subscription {
   invoices Invoice[]
 
   @@index([userId, status])
-  @@index([ctId, status])
-  @@index([userId, ctId, status])
+  @@index([ctId, status, updatedAt(sort: Desc)])
+  @@index([userId, ctId, status, updatedAt(sort: Desc)])
   @@map("subscriptions")
 }
 
@@ -998,6 +1006,7 @@ model Invoice {
   subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
   @@index([subscriptionId, status])
+  @@index([subscriptionId, createdAt(sort: Desc)])
   @@map("invoices")
 }
 

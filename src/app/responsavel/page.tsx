@@ -1,17 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useGuardianDependents } from './use-guardian-dependents';
 import { useGuardianMatches } from './use-guardian-matches';
 import { GuardianTopBar } from './guardian-topbar';
 import { GuardianTabsNav, type GuardianTab } from './guardian-tabs-nav';
 import { GuardianTabAutorizacoes } from './guardian-tab-autorizacoes';
-import { GuardianTabPartidas } from './guardian-tab-partidas';
-import { GuardianTabAvisos } from './guardian-tab-avisos';
-import { GuardianTabAcessos } from './guardian-tab-acessos';
-import { GuardianTabAjuda } from './guardian-tab-ajuda';
 import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
+
+const GuardianTabPartidas = dynamic(() => import('./guardian-tab-partidas').then((m) => m.GuardianTabPartidas));
+const GuardianTabAvisos = dynamic(() => import('./guardian-tab-avisos').then((m) => m.GuardianTabAvisos));
+const GuardianTabAcessos = dynamic(() => import('./guardian-tab-acessos').then((m) => m.GuardianTabAcessos));
+const GuardianTabAjuda = dynamic(() => import('./guardian-tab-ajuda').then((m) => m.GuardianTabAjuda));
 
 export default function ResponsavelPage() {
   const [tab, setTab] = useState<GuardianTab>('autorizacoes');

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import type { ScoringPageState } from "./useScoringPageState";
 import type { ScoringPageHandlers } from "./useScoringPageEffects";
 import { useInitialScoringFetch, useViewModeFetch } from "./scoring-lifecycle-fetch.logic";
-import { useSyncStatusEffects, useElapsedTimer } from "./scoring-lifecycle-sync.logic";
+import { useSyncStatusEffects } from "./scoring-lifecycle-sync.logic";
 import { useInitialStateRouteEffect } from "./scoring-lifecycle-route.logic";
 import { useAnnotatorHeartbeat } from "@/hooks/useAnnotatorHeartbeat";
 
@@ -20,8 +20,6 @@ export function useScoringLifecycleEffects({
   const {
     matchId,
     isOnline,
-    scoreState,
-    setElapsed,
     session,
     setFloorCurrentSets,
     open,
@@ -41,8 +39,6 @@ export function useScoringLifecycleEffects({
   useViewModeFetch({ matchId, viewMode, fetchTimelinePoints, fetchPointLogAudioMeta, fetchComments });
 
   useSyncStatusEffects(isOnline, setSyncStatus, syncPendingMatches, toast);
-
-  useElapsedTimer(scoreState?.startedAt, setElapsed);
 
   useAnnotatorHeartbeat({
     matchId: state.match?.id ?? "",

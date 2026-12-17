@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { CoachItem, AthleteItem, ClubMatchItem, PendingRequestItem, GestorTab } from './types';
 import type { AffiliateAthleteItem } from './affiliates.types';
 import type { ClubStatusFilter } from './status-filter-tabs';
@@ -7,8 +8,9 @@ import type { GestorLoadingTabs, GestorErrorTabs } from './use-gestor-paginated-
 import { CoachesTable } from './coaches-table';
 import { AthletesSection } from './athletes-section';
 import { ClubMatchesTable } from './club-matches-table';
-import { ClubInfo } from './club-info';
-import { GestorHelpTab } from './gestor-help-tab';
+
+const ClubInfo = dynamic(() => import('./club-info').then((m) => m.ClubInfo));
+const GestorHelpTab = dynamic(() => import('./gestor-help-tab').then((m) => m.GestorHelpTab));
 
 interface GestorTabContentProps {
   tab: GestorTab; currentUserId: string; isReadOnly: boolean;

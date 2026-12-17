@@ -8,7 +8,12 @@ import { EMPTY_MATCH_PAGE, buildMatchesUrl, reducePage, type MatchPage } from '.
 type MatchPages = Record<string, MatchPage>;
 
 /** Cache paginado de `/api/matches` por aba (`stateKey`), com refresh e "Carregar mais". */
-export function useMatchPages(stateKey: string, router?: AppRouterInstance | null) {
+export function useMatchPages(
+  stateKey: string,
+  router?: AppRouterInstance | null,
+  options?: { skipMatches?: boolean },
+) {
+  const skipMatches = Boolean(options?.skipMatches);
   const [pages, setPages] = useState<MatchPages>({});
   const [suspendedFromApi, setSuspendedFromApi] = useState<DashboardMatchPayload[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -36,20 +41,21 @@ export function useMatchPages(stateKey: string, router?: AppRouterInstance | nul
 
   useEffect(() => {
     const loadedKeys = loadedKeysRef.current;
-    if (loadedKeys.has(stateKey)) return;
-    loadedKeys.add(stateKey);
+    if (skipMatches && authDoneRef.current) return;
+    if (!skipMatches && loadedKeys.has(stateKey)) return;
+    if (!skipMatches) loadedKeys.add(stateKey);
     const controller = new AbortController();
     abortRef.current = controller;
     void loadInitialDashboardMatches({
-      stateKey, controller, getRouter: () => routerRef.current, authDoneRef, suspendedDoneRef, loadPage,
+      stateKey, skipMatches, controller, getRouter: () => routerRef.current, authDoneRef, suspendedDoneRef, loadPage,
       onPageMissing: (key) => setPages((prev) => ({ ...prev, [key]: { ...EMPTY_MATCH_PAGE, loaded: true } })),
       onSuspendedLoaded: setSuspendedFromApi,
     });
     return () => {
       controller.abort();
-      if (!pagesRef.current[stateKey]?.loaded) loadedKeys.delete(stateKey);
+      if (!skipMatches && !pagesRef.current[stateKey]?.loaded) loadedKeys.delete(stateKey);
     };
-  }, [stateKey, refreshTick, loadPage]);
+  }, [stateKey, refreshTick, loadPage, skipMatches]);
 
   const refresh = useCallback(() => {
     abortRef.current?.abort();
@@ -75,8 +81,9 @@ export function useMatchPages(stateKey: string, router?: AppRouterInstance | nul
     setSuspendedFromApi((prev) => prev.filter((m) => m.id !== id));
   }, []);
 
+  const currentPage = pages[stateKey] ?? EMPTY_MATCH_PAGE;
   return {
-    page: pages[stateKey] ?? EMPTY_MATCH_PAGE,
+    page: skipMatches ? { ...currentPage, loaded: true } : currentPage,
     suspendedFromApi,
     loadingMore,
     refresh,

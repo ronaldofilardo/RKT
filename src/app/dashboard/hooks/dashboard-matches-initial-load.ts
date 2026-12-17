@@ -6,6 +6,7 @@ import { checkAuthAndGetToken, fetchMatchesEndpoint } from './use-dashboard-matc
 
 interface InitialLoadDeps {
   stateKey: string;
+  skipMatches?: boolean;
   controller: AbortController;
   getRouter: () => AppRouterInstance | null;
   authDoneRef: { current: boolean };
@@ -15,9 +16,9 @@ interface InitialLoadDeps {
   onSuspendedLoaded: (matches: DashboardMatchPayload[]) => void;
 }
 
-/** Guarda de sessão, primeira página da aba e lista de sessões suspensas. */
+/** Guarda de sessão, primeira página da aba e lista de sessões suspensas em paralelo. */
 export async function loadInitialDashboardMatches({
-  stateKey, controller, getRouter, authDoneRef, suspendedDoneRef, loadPage, onPageMissing, onSuspendedLoaded,
+  stateKey, skipMatches, controller, getRouter, authDoneRef, suspendedDoneRef, loadPage, onPageMissing, onSuspendedLoaded,
 }: InitialLoadDeps): Promise<void> {
   // Guarda de sessão uma única vez, antes de qualquer busca.
   const isAuthOk = await checkAuthAndGetToken(getRouter());
@@ -29,11 +30,18 @@ export async function loadInitialDashboardMatches({
     authDoneRef.current = true;
     flushPendingAbandons().catch((e) => logger.warn('[fetchDashboardData] flushPendingAbandons falhou:', e));
   }
-  await loadPage(stateKey, { controller });
-  if (controller.signal.aborted || suspendedDoneRef.current) return;
-  // Falha em suspended-sessions nunca apaga a lista principal.
-  suspendedDoneRef.current = true;
-  const suspended = await fetchMatchesEndpoint('/api/matches/suspended-sessions', getRouter(), controller);
+  if (skipMatches) return;
+
+  const shouldLoadSuspended = !controller.signal.aborted && !suspendedDoneRef.current;
+  if (shouldLoadSuspended) suspendedDoneRef.current = true;
+
+  const [, suspended] = await Promise.all([
+    loadPage(stateKey, { controller }),
+    shouldLoadSuspended
+      ? fetchMatchesEndpoint('/api/matches/suspended-sessions', getRouter(), controller)
+      : Promise.resolve(null),
+  ]);
+  if (!suspended) return;
   if (suspended.ok) onSuspendedLoaded(suspended.matches);
   else if (!controller.signal.aborted) logger.warn('[fetchDashboardData] suspended-sessions falhou:', suspended.errorMessage);
 }

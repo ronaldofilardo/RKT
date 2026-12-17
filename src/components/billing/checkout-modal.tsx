@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { PlanTier, BillingCycle } from '@/types/billing';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
 import { CheckoutPixView } from './checkout-pix-view';
 import { CheckoutCardHostedView } from './checkout-card-hosted-view';
+import { useCheckoutPolling } from './use-checkout-polling';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -25,20 +26,7 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
   const value = plan ? (cycle === 'MONTHLY' ? plan.monthlyPrice : plan.yearlyPrice) : 0;
   const activeSubId = pixData?.subId || cardData?.subId;
 
-  useEffect(() => {
-    if (!activeSubId || paid) return;
-    const interval = setInterval(async () => {
-      try {
-        const res = await fetch(`/api/checkout/pix-status?subscriptionId=${activeSubId}`);
-        if (res.ok && (await res.json()).isPaid) {
-          setPaid(true);
-          clearInterval(interval);
-          setTimeout(() => onSuccess(), 2000);
-        }
-      } catch {}
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [activeSubId, paid, onSuccess]);
+  useCheckoutPolling(activeSubId, paid, () => setPaid(true), onSuccess);
 
   const handleCreateSession = async (billingType: 'PIX' | 'CREDIT_CARD') => {
     setLoading(true);

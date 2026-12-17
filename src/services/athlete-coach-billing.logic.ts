@@ -1,15 +1,21 @@
-import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { hasPersonalActiveSubscription } from './ct-billing-guard';
+import {
+  countCoachPersonalMatchesMap,
+  findActiveCoachLinksForUser,
+  getLatestPersonalSubscription,
+} from './athlete-coach-billing-queries.logic';
 import type { BillingAccountState } from '@/types/billing';
 
-export async function getLatestPersonalSubscription(userId: string) {
-  if (typeof prisma.subscription?.findFirst !== 'function') return null;
-  return prisma.subscription.findFirst({
-    where: { userId, ctId: null, status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
-    orderBy: { updatedAt: 'desc' },
-    select: { status: true, pastDueSince: true },
-  });
+export { getLatestPersonalSubscription };
+
+function buildCoachActiveState(coachName: string): BillingAccountState {
+  return {
+    status: 'ACTIVE', target: 'ATLETA_INDEPENDENTE', planId: null, matchesUsed: 0,
+    matchesLimit: null, daysRemaining: null, daysLimit: null, canCreateMatch: true,
+    canAddAthletes: true, linkedEntityNotice: 'COACH_ACTIVE', linkedEntityName: coachName,
+    message: `Acesso liberado pelo vínculo com seu treinador particular (${coachName}).`,
+  };
 }
 
 /**
@@ -32,29 +38,8 @@ export async function resolveCoachLinkedAthleteBilling(opts: {
       message: 'Conta isenta de cobrança.',
     };
   }
-  if (typeof prisma.coachAthleteLink?.findMany !== 'function') return null;
-
-  const links = await prisma.coachAthleteLink.findMany({
-    where: { status: 'ACTIVE', player: { userId: opts.userId } },
-    select: {
-      coach: {
-        select: {
-          id: true,
-          name: true,
-          billingExempt: true,
-          createdAt: true,
-          subscriptions: {
-            where: { ctId: null, status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
-            orderBy: { updatedAt: 'desc' },
-            select: { status: true, pastDueSince: true },
-            take: 1,
-          },
-        },
-      },
-    },
-  });
-
-  if (links.length === 0) return null;
+  const links = await findActiveCoachLinksForUser(opts.userId);
+  if (!links || links.length === 0) return null;
 
   if (await hasPersonalActiveSubscription(opts.userId)) {
     return {
@@ -64,45 +49,35 @@ export async function resolveCoachLinkedAthleteBilling(opts: {
     };
   }
 
+  // Short-circuit sem query de partidas quando algum treinador já é isento ou assinante ativo.
+  const directlyActive = links.find(
+    ({ coach }) => Boolean(coach.billingExempt) || coach.subscriptions[0]?.status === 'ACTIVE',
+  );
+  if (directlyActive) return buildCoachActiveState(directlyActive.coach.name);
+
+  const coachCounts = await countCoachPersonalMatchesMap(links.map(({ coach }) => coach.id));
   for (const { coach } of links) {
     const latestSub = coach.subscriptions[0];
-    const coachMatches = typeof prisma.match?.count === 'function'
-      ? await prisma.match.count({ where: { createdByUserId: coach.id, ctId: null, deletedAt: null } })
-      : 0;
     const coachBilling = calculateBillingState({
       activeArea: 'TREINADOR_AVULSO',
       activeContextId: 'PARTICULAR',
-      isBillingExempt: Boolean(coach.billingExempt),
-      hasActivePaidPlan: latestSub?.status === 'ACTIVE',
+      isBillingExempt: false,
+      hasActivePaidPlan: false,
       subscriptionStatus: latestSub?.status ?? null,
       pastDueSince: latestSub?.pastDueSince ?? null,
-      matchesCount: coachMatches,
+      matchesCount: coachCounts.get(coach.id) ?? 0,
       accountCreatedAt: coach.createdAt,
     });
-    if (coachBilling.canCreateMatch) {
-      return {
-        status: 'ACTIVE', target: 'ATLETA_INDEPENDENTE', planId: null, matchesUsed: 0,
-        matchesLimit: null, daysRemaining: null, daysLimit: null, canCreateMatch: true,
-        canAddAthletes: true, linkedEntityNotice: 'COACH_ACTIVE', linkedEntityName: coach.name,
-        message: `Acesso liberado pelo vínculo com seu treinador particular (${coach.name}).`,
-      };
-    }
+    if (coachBilling.canCreateMatch) return buildCoachActiveState(coach.name);
   }
 
   const firstCoach = links[0].coach;
   const firstSubStatus = firstCoach.subscriptions[0]?.status;
   const notice = firstSubStatus === 'CANCELED' || firstSubStatus === 'INACTIVE' ? 'COACH_CANCELED' : 'COACH_EXPIRED';
   const personalState = calculateBillingState({
-    activeArea: 'ATLETA',
-    activeContextId: null,
-    hasActivePaidPlan: false,
-    matchesCount: opts.personalMatchesCount,
-    accountCreatedAt: opts.userCreatedAt,
+    activeArea: 'ATLETA', activeContextId: null, hasActivePaidPlan: false,
+    matchesCount: opts.personalMatchesCount, accountCreatedAt: opts.userCreatedAt,
   });
 
-  return {
-    ...personalState,
-    linkedEntityNotice: notice,
-    linkedEntityName: firstCoach.name,
-  };
+  return { ...personalState, linkedEntityNotice: notice, linkedEntityName: firstCoach.name };
 }

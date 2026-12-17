@@ -1,0 +1,67 @@
+import { prisma } from '@/lib/prisma';
+
+export async function findActiveCoachLinksForUser(userId: string) {
+  if (typeof prisma.coachAthleteLink?.findMany !== 'function') return null;
+  return prisma.coachAthleteLink.findMany({
+    where: { status: 'ACTIVE', player: { userId } },
+    select: {
+      coach: {
+        select: {
+          id: true,
+          name: true,
+          billingExempt: true,
+          createdAt: true,
+          subscriptions: {
+            where: { ctId: null, status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+            orderBy: { updatedAt: 'desc' },
+            select: { status: true, pastDueSince: true },
+            take: 1,
+          },
+        },
+      },
+    },
+  });
+}
+
+export async function getLatestPersonalSubscription(userId: string) {
+  if (typeof prisma.subscription?.findFirst !== 'function') return null;
+  return prisma.subscription.findFirst({
+    where: { userId, ctId: null, status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+    orderBy: { updatedAt: 'desc' },
+    select: { status: true, pastDueSince: true },
+  });
+}
+
+/**
+ * Conta partidas avulsas por treinador em lote usando `groupBy`,
+ * com fallback para `count` quando o mock de teste não implementa `groupBy`.
+ */
+export async function countCoachPersonalMatchesMap(coachIds: string[]): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (coachIds.length === 0) return counts;
+
+  if (typeof prisma.match?.groupBy === 'function') {
+    const grouped = await prisma.match.groupBy({
+      by: ['createdByUserId'],
+      where: { createdByUserId: { in: coachIds }, ctId: null, deletedAt: null },
+      _count: { _all: true },
+    });
+    for (const row of grouped) {
+      if (row.createdByUserId) counts.set(row.createdByUserId, row._count._all);
+    }
+    return counts;
+  }
+
+  if (typeof prisma.match?.count !== 'function') return counts;
+
+  const entries = await Promise.all(
+    coachIds.map(async (coachId) => {
+      const total = await prisma.match.count({
+        where: { createdByUserId: coachId, ctId: null, deletedAt: null },
+      });
+      return [coachId, total] as const;
+    }),
+  );
+  for (const [coachId, total] of entries) counts.set(coachId, total);
+  return counts;
+}

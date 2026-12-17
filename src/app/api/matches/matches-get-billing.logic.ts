@@ -21,26 +21,31 @@ export async function isMatchReadOnlyExpired(
   }
 
   if (typeof prisma.user?.findUnique !== 'function') return false;
+  const hasActorMemberships = Boolean(actor?.memberships);
   const dbUser = await prisma.user.findUnique({
     where: { id: user.id },
-    select: {
-      createdAt: true,
-      memberships: { where: { status: 'ACTIVE' }, select: { kind: true, ctId: true, status: true } },
-    },
+    select: hasActorMemberships
+      ? { createdAt: true, billingExempt: true }
+      : {
+          createdAt: true,
+          billingExempt: true,
+          memberships: { where: { status: 'ACTIVE' }, select: { kind: true, ctId: true, status: true } },
+        },
   });
-  if (!dbUser) return false;
+  if (!dbUser || dbUser.billingExempt) return false;
 
   const billing = await resolveUserBillingState({
     userId: user.id,
     role: user.role ?? 'ANNOTATOR',
     createdAt: dbUser.createdAt,
+    userBillingExempt: Boolean(dbUser.billingExempt),
     activeContextId: user.contextId ?? null,
     activeArea: user.activeArea ?? null,
     memberships: actor?.memberships?.map((m) => ({
       kind: m.kind,
       ctId: m.ctId ?? null,
       status: m.status,
-    })) ?? dbUser.memberships,
+    })) ?? (dbUser as { memberships?: Array<{ kind: string; ctId: string | null; status: string }> }).memberships ?? [],
   });
 
   return billing.status === 'EXPIRED';

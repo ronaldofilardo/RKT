@@ -50,28 +50,29 @@ export async function loadReportTimeline(
   id: string,
   engineConfig: EngineConfig,
 ): Promise<ReportTimelineData> {
-  const pointLogs = await prisma.pointLog.findMany({
-    where: { matchId: id, voidedAt: null },
-    orderBy: [
-      { sequenceNumber: 'asc' },
-      { timestamp: 'asc' },
-      { id: 'asc' },
-    ],
-    select: {
-      id: true,
-      winnerId: true,
-      type: true,
-      serverId: true,
-      timestamp: true,
-      sequenceNumber: true,
-      clientEventId: true,
-      annotations: true,
-      audioNoteDuration: true,
-      audioNoteMime: true,
-    },
-  }) as PointLogRow[];
-
-  const scoreEdits = await getMatchScoreEdits(id);
+  const [pointLogs, scoreEdits] = await Promise.all([
+    prisma.pointLog.findMany({
+      where: { matchId: id, voidedAt: null },
+      orderBy: [
+        { sequenceNumber: 'asc' },
+        { timestamp: 'asc' },
+        { id: 'asc' },
+      ],
+      select: {
+        id: true,
+        winnerId: true,
+        type: true,
+        serverId: true,
+        timestamp: true,
+        sequenceNumber: true,
+        clientEventId: true,
+        annotations: true,
+        audioNoteDuration: true,
+        audioNoteMime: true,
+      },
+    }) as Promise<PointLogRow[]>,
+    getMatchScoreEdits(id),
+  ]);
 
   let timelinePoints = rebuildTimelineFromPointLogs(
     [],

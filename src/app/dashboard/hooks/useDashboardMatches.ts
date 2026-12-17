@@ -16,6 +16,7 @@ export function useDashboardData(router?: AppRouterInstance, view?: DashboardPag
   const { page, suspendedFromApi, loadingMore, refresh, loadMore, removeMatch } = useMatchPages(
     stateKeyForView(view),
     router,
+    { skipMatches: view === 'dashboard' },
   );
 
   return {
