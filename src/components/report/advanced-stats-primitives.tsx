@@ -31,10 +31,13 @@ export function StatRow({ label, p1, p2, format = 'number', tone = 'default' }: 
   );
 }
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, headerRight, children }: { title: string; headerRight?: ReactNode; children: ReactNode }) {
   return (
     <div className="bg-telemetry-elevated rounded-xl border border-white/10 p-4 mb-4">
-      <h3 className="text-sm font-bold text-telemetry-text-primary uppercase tracking-wide mb-3">{title}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <h3 className="text-sm font-bold text-telemetry-text-primary uppercase tracking-wide">{title}</h3>
+        {headerRight}
+      </div>
       {children}
     </div>
   );

@@ -87,4 +87,10 @@ describe('PerformanceRadarSection', () => {
     expect(screen.queryByText('Pontos Totais')).not.toBeInTheDocument();
     expect(screen.queryByText('Pts por EF do Adversário')).not.toBeInTheDocument();
   });
+
+  it('organiza radar e barras lado a lado no desktop via grid responsivo', () => {
+    render(<PerformanceRadarSection stats={stats} player1Name="Carlos" player2Name="Rafael" />);
+    const grid = screen.getByTestId('radar-layout-grid');
+    expect(grid).toHaveClass('grid-cols-1', 'lg:grid-cols-[minmax(320px,380px)_1fr]');
+  });
 });
