@@ -4,12 +4,20 @@ export interface MeMembershipWithCt<C = unknown> {
   ct?: C | null;
 }
 
-const NON_CT_AREAS = new Set(['TREINADOR_AVULSO', 'ATLETA']);
+const NON_CT_AREAS = new Set([
+  'TREINADOR_AVULSO',
+  'ATLETA',
+  'RESPONSAVEL',
+  'ESPECTADOR',
+  'ANOTADOR',
+  'SUPORTE',
+  'ADMIN',
+]);
 
 /**
  * Resolve o CT ativo de `/api/auth/me` respeitando `activeContextId` (normalizando
  * prefixo `ct_`) antes de recorrer ao vínculo `GESTOR`, e retornando `null` em
- * contextos explicitamente particulares ou de atleta.
+ * contextos explicitamente particulares ou pessoais.
  */
 export function resolveActiveCtForMe<C>(
   memberships: MeMembershipWithCt<C>[],

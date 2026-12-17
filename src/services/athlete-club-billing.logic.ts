@@ -1,8 +1,23 @@
-import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 import { hasPersonalActiveSubscription } from './ct-billing-guard';
+import { findClubLinksForAthleteUser } from './athlete-club-billing-queries.logic';
 import type { BillingAccountState } from '@/types/billing';
+
+function buildPersonalFallbackState(
+  opts: { personalMatchesCount?: number; userCreatedAt?: Date },
+  notice: 'CLUB_CLOSED' | 'CLUB_SUSPENDED' | 'CLUB_EXPIRED',
+  clubName: string | null,
+): BillingAccountState {
+  const personalState = calculateBillingState({
+    activeArea: 'ATLETA',
+    activeContextId: null,
+    hasActivePaidPlan: false,
+    matchesCount: opts.personalMatchesCount ?? 0,
+    accountCreatedAt: opts.userCreatedAt ?? new Date(),
+  });
+  return { ...personalState, linkedEntityNotice: notice, linkedEntityName: clubName };
+}
 
 /**
  * Resolve o estado de billing para atleta vinculado a clube(s) via PlayerCT.
@@ -15,6 +30,7 @@ export async function resolveClubLinkedAthleteBilling(opts: {
   personalMatchesCount?: number;
   userCreatedAt?: Date;
   userBillingExempt?: boolean;
+  playerId?: string | null;
 }): Promise<BillingAccountState | null> {
   if (opts.userBillingExempt && opts.activeArea === 'ATLETA') {
     return {
@@ -23,86 +39,51 @@ export async function resolveClubLinkedAthleteBilling(opts: {
       canCreateMatch: true, canAddAthletes: true, message: 'Conta isenta de cobrança.',
     };
   }
-  if (opts.activeContextId === 'PARTICULAR') return null;
-  if (opts.activeArea !== 'ATLETA') return null;
-  if (typeof prisma.playerCT?.findMany !== 'function') return null;
+  if (opts.activeContextId === 'PARTICULAR' || opts.activeArea !== 'ATLETA') return null;
 
-  const links = await prisma.playerCT.findMany({
-    where: {
-      OR: [{ status: 'ACTIVE' }, { status: 'ENDED', ct: { closureStatus: 'APPROVED' } }],
-      player: { userId: opts.userId },
-      ...(opts.activeContextId ? { ctId: opts.activeContextId } : {}),
-    },
-    select: {
-      ct: {
-        select: {
-          id: true,
-          name: true,
-          createdAt: true,
-          status: true,
-          closureStatus: true,
-          billingExempt: true,
-          billingExemptRevokedAt: true,
-          subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
-        },
-      },
-    },
-  });
+  const normalizedCtId = opts.activeContextId?.startsWith('ct_')
+    ? opts.activeContextId.slice(3)
+    : opts.activeContextId;
 
-  if (links.length === 0) return null;
+  const links = await findClubLinksForAthleteUser(opts.userId, normalizedCtId);
+  if (!links || links.length === 0) return null;
 
-  const hasPersonal = await hasPersonalActiveSubscription(opts.userId);
-  if (hasPersonal) {
+  if (await hasPersonalActiveSubscription(opts.userId, 'ATLETA_INDEPENDENTE', opts.playerId)) {
     return {
-      status: 'ACTIVE',
-      target: null,
-      planId: null,
-      matchesUsed: 0,
-      matchesLimit: null,
-      daysRemaining: null,
-      daysLimit: null,
-      canCreateMatch: true,
-      canAddAthletes: true,
+      status: 'ACTIVE', target: null, planId: null, matchesUsed: 0, matchesLimit: null,
+      daysRemaining: null, daysLimit: null, canCreateMatch: true, canAddAthletes: true,
       message: 'Assinatura pessoal ativa.',
     };
   }
 
   const states = links.map(({ ct }) => {
     if (ct.status === 'SUSPENDED') {
-      const personalState = calculateBillingState({
-        activeArea: 'ATLETA',
-        activeContextId: null,
-        hasActivePaidPlan: false,
-        matchesCount: opts.personalMatchesCount ?? 0,
-        accountCreatedAt: opts.userCreatedAt ?? new Date(),
-      });
-      return {
-        ...personalState,
-        linkedEntityNotice: (ct as { closureStatus?: string }).closureStatus === 'APPROVED'
-          ? ('CLUB_CLOSED' as const)
-          : ('CLUB_SUSPENDED' as const),
-        linkedEntityName: ct.name ?? null,
-      };
+      const notice = (ct as { closureStatus?: string }).closureStatus === 'APPROVED'
+        ? 'CLUB_CLOSED'
+        : 'CLUB_SUSPENDED';
+      return buildPersonalFallbackState(opts, notice, ct.name ?? null);
     }
+
+    const latestSub = ct.subscriptions?.[0];
     const clubState = calculateBillingState({
       activeArea: 'GESTOR',
       activeContextId: ct.id,
       isBillingExempt: isCtBillingExemptActive(ct),
-      hasActivePaidPlan: ct.subscriptions.length > 0,
+      hasActivePaidPlan: latestSub?.status === 'ACTIVE',
+      subscriptionStatus: latestSub?.status ?? null,
+      pastDueSince: latestSub?.pastDueSince ?? null,
       matchesCount: 0,
       accountCreatedAt: ct.createdAt,
     });
+
     if (!clubState.canCreateMatch) {
-      return {
-        ...clubState,
-        target: 'ATLETA_INDEPENDENTE' as const,
-        linkedEntityNotice: 'CLUB_EXPIRED' as const,
-        linkedEntityName: ct.name ?? null,
-      };
+      return buildPersonalFallbackState(opts, 'CLUB_EXPIRED', ct.name ?? null);
+    }
+    if (clubState.status === 'FREE_TRIAL' || clubState.status === 'LAST_FREE') {
+      return { ...clubState, target: 'ATLETA_INDEPENDENTE' as const };
     }
     return clubState;
   });
 
-  const writable = states.find((s) => s.canCreateMatch);
-  return writable ?? states[0];
+  return states.find((s) => s.canCreateMatch) ?? states[0];
 }

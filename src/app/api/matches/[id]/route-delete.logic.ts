@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { deleteMatch } from '@/services/matchService';
 import { DeleteMatchInputSchema } from '@/schemas/contracts';
 import { assertCtWritable } from '@/services/ct-billing-guard';
+import { assertNotTrialOnDelete } from './match-delete-trial-guard.logic';
 import { isGestorOfMatch } from './match-delete-access.logic';
 import type { Actor } from '@/core/access';
 
@@ -49,8 +50,12 @@ export async function handleMatchDelete(
       );
     }
 
-    const blocked = await assertCtWritable(match.ctId ?? match.sourceMatch?.ctId);
+    const effectiveCtId = match.ctId ?? match.sourceMatch?.ctId;
+    const blocked = await assertCtWritable(effectiveCtId);
     if (blocked) return blocked;
+
+    const trialBlocked = await assertNotTrialOnDelete(currentUserId, effectiveCtId, actor);
+    if (trialBlocked) return trialBlocked;
 
     const result = await deleteMatch(id, {
       type: parsed.data.type,

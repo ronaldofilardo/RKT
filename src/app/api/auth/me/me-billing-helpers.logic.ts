@@ -8,6 +8,7 @@ export interface ResolveBillingOptions {
   role: string;
   createdAt: Date;
   userBillingExempt?: boolean;
+  playerId?: string | null;
   activeContextId: string | null;
   activeArea: string | null;
   memberships: Array<{ kind: string; ctId: string | null; status: string }>;
@@ -28,14 +29,10 @@ export function shouldSkipMatchCount(opts: ResolveBillingOptions, ctId: string |
 export async function countBillingMatches(
   userId: string,
   ctId: string | null,
-  isParticular: boolean,
 ): Promise<number> {
   if (!prisma.match?.count) return 0;
   if (ctId) return prisma.match.count({ where: { ctId, deletedAt: null } });
-  const where = isParticular
-    ? { createdByUserId: userId, ctId: null, deletedAt: null }
-    : { createdByUserId: userId, deletedAt: null };
-  return prisma.match.count({ where });
+  return prisma.match.count({ where: { createdByUserId: userId, ctId: null, deletedAt: null } });
 }
 
 export function buildCtBillingState(opts: ResolveBillingOptions, matchesCount: number): BillingAccountState {

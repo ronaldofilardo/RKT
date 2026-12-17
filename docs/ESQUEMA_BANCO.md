@@ -1,6 +1,8 @@
 # Esquema do Banco de Dados — RKT
 
-PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **37 models + 27 enums**).
+> **Atualizado em:** 2026-12-17
+
+PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **37 models + 27 enums**, **58 migrations**).
 
 Regras de leitura por tabela aplicadas em duas camadas:
 
@@ -20,12 +22,15 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `cpf` | String? @unique | | Apenas o próprio usuário e ADMIN/Suporte (LGPD) |
 | `role` | Role @default(ANNOTATOR) | | Próprio registro; ADMIN lê todos |
 | `isActive` | Boolean @default(true) | | Próprio registro; ADMIN/Suporte/Gestor lêem |
+| `canOperate` | Boolean @default(true) | | Base operacional (anotador/criação); `false` para conta básica de Responsável |
 | `billingExempt` | Boolean @default(false) | | Isenção de cobrança por usuário; ADMIN/Suporte/próprio |
+| `onboardedAt` | DateTime? | | Data de conclusão do onboarding inicial |
 | `sessionVersion` | Int @default(0) | | Próprio registro (invalidação de sessão) |
 | `createdAt/updatedAt` | DateTime | | Próprio registro; ADMIN lê todos |
 
 **Quem pode ler:** dono do usuário, ADMIN (todos), Suporte (escopo de suporte).  
-**Relação 1:N:** `users` → `memberships`, `players` (via `userId`), `matches` (criados), `annotationSessions`, `scoreEdits`, `comments`, `notifications`.
+**Relação 1:N:** `users` → `memberships`, `players` (via `userId`/`createdPlayers`), `matches` (criados), `annotationSessions`, `scoreEdits`, `comments`, `notifications`, `subscriptions`, `legalAcceptances`, `guardianLinks`, `coachAthleteLinks`, `consentRecords`, `spectatingMatches`, `matchDesignations`.  
+**Nota de esquema:** também possui `passwordHash`, `club`, `mustChangePassword`, `tempPasswordExpiresAt` e `lastLoginAt`.
 
 ---
 
@@ -51,9 +56,9 @@ Regras de leitura por tabela aplicadas em duas camadas:
 - ADMIN / Suporte (todos)  
 - Público autenticado apenas se `poolVisible = true` (nome + nickname mascarado para menores)
 
-**Relação 1:N:** `Player` → `matchesAsPlayer1/2`, `playerCts`, `guardianLinks`, `coachAthleteLinks`, `consentRecords`.
+**Relação 1:N:** `Player` → `matchesAsPlayer1/2`, `matchesAsPlayer1Partner/2Partner`, `playerCts`, `guardianLinks`, `coachAthleteLinks`, `consentRecords`, `subscriptions`.
 
-**Nota de esquema:** o modelo também possui `athleteCode String? @unique`, `city`/`state`, `gender`, `age`, `ranking`/`rankings`, `retentionExpiresAt DateTime?` e marcação de merge (`mergedIntoId`/`mergedFrom`). A política RLS do banco para `Player` é `player_read_all ... USING (true)` — a restrição por vínculo/pool descrita acima é aplicada na camada de aplicação.
+**Nota de esquema:** o modelo também possui `athleteCode String? @unique`, `email`, `club`, `clubId`, `city`/`state`, `gender`, `age`, `birthDate`, `dominance`, `backhand`, `poolVisibleSince`, `guardianGate` (`GuardianGateStatus`), `ranking`/`rankings`, `retentionExpiresAt DateTime?` e marcação de merge (`mergedIntoId`/`mergedFrom`). A política RLS do banco para `Player` é `player_read_all ... USING (true)` — a restrição por vínculo/pool descrita acima é aplicada na camada de aplicação.
 
 ---
 
@@ -82,7 +87,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 
 **Relação 1:N:** `Match` → `pointLog`, `annotationSessions`, `scoreEdits`, `comments`, `shareLinks`, `spectators`.
 
-**Nota de esquema:** suporte a duplas (`matchType`, `player1PartnerId`, `player2PartnerId`, `doublesSetup`), cartazes/derivações (`isTemplate`, `sourceMatchId`, `isOfficialClubAnnotation`) e campos não detalhados acima (`visibility` legado, `openForAnnotation`, `tournamentId`, `venueClubId`, `winnerId`, `finishReason`). O soft-delete `deletedAt`/`deletedBy` vale para qualquer `Match`, não apenas templates.
+**Nota de esquema:** suporte a duplas (`matchType`, `player1PartnerId`, `player2PartnerId`, `doublesSetup`), cartazes/derivações (`isTemplate`, `sourceMatchId`, `isOfficialClubAnnotation`), `visibility` (default `"PRIVATE"`), `openForAnnotation`, `tournamentId`, `venueClubId`, `winnerId`, `finishReason` e metadados (`initialServerId`, `scheduledAt`, `startedAt`, `finishedAt`, `sportType`, `courtType`, `nickname`, `tournamentName`, `round`, `bracketType`, `temperature`, `humidity`, `version`, `category`, `details`, `clubName`, `finishNote`, `isResuming`). O soft-delete `deletedAt`/`deletedBy` é bloqueado durante degustação e permitido para `FINISHED` pelo Gestor.
 
 ---
 
@@ -94,7 +99,8 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `winnerId` | String | | Mesmo que o match |
 | `type` | PointType | | Mesmo que o match |
 | `serverId` | String | | Mesmo que o match |
-| `audioNote` | Bytes? | | Mesmo que o match (áudio da anotação) |
+| `annotations` | Json? | | Anotações táticas do rally (inclui `rallyDetails.courtZone` do Pique na Quadra) |
+| `audioNote` | Bytes? | | Mesmo que o match (áudio da anotação; acompanha `audioNoteMime` e `audioNoteDuration`) |
 | `sequenceNumber` | Int? | | Mesmo que o match |
 | `clientEventId` | String? | | Idempotência offline (único por match) |
 | `voidedAt` | DateTime? | | Mesmo que o match |
@@ -102,7 +108,8 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `voidReason` | String? | | Motivo da anulação do ponto |
 
 **Quem pode ler:** apenas quem tem acesso ao `Match` pai (mesmas regras de `Match`).  
-**Constraints:** `@@unique([matchId, clientEventId])`, `@@unique([matchId, sequenceNumber])`.
+**Constraints:** `@@unique([matchId, clientEventId])`, `@@unique([matchId, sequenceNumber])`.  
+**Nota de esquema:** também possui `timestamp`, `receivedAt` e `updatedAt`.
 
 ---
 
@@ -114,6 +121,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `editedByUserId` | String? | | Quem editou; ADMIN |
 | `previousScoreState` | Json | | Mesmo que o match (snapshot antes) |
 | `newScoreState` | Json | | Mesmo que o match (snapshot depois) |
+| `note` | String? | | Justificativa opcional da edição |
 | `editedAt` | DateTime | | Mesmo que o match |
 
 **Quem pode ler:** quem tem acesso ao `Match` pai; anotador que fez a edição; ADMIN.
@@ -132,7 +140,8 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `deletedAt` | DateTime? | | Soft-delete; não exibido por padrão |
 | `deletedByUserId` | String? | | Autoria da exclusão lógica do comentário |
 
-**Quem pode ler:** quem tem acesso ao `Match` pai; autor do comentário; ADMIN.
+**Quem pode ler:** quem tem acesso ao `Match` pai; autor do comentário; ADMIN.  
+**Nota de esquema:** também possui `category`, `audioNoteMime`, `audioNoteDuration`, `createdAt` e `updatedAt`.
 
 ---
 
@@ -189,6 +198,8 @@ Regras de leitura por tabela aplicadas em duas camadas:
 |------------------|---------------|
 | Vínculos atleta-CT | Gestor do CT, atleta próprio, treinador vinculado, ADMIN |
 
+**Nota de esquema:** campos `status`, `since`, `endedAt` e **`initiatedBy`** (default `'GUARDIAN'`, pode ser `'GESTOR'` no fluxo bilateral de vinculação).
+
 ### Club (clube referência/venue)
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
@@ -208,7 +219,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 |------------------|---------------|
 | Vínculo de tutela | O próprio responsável, o atleta (se maior/confirmado), ADMIN, Suporte |
 
-### ConsentRecord (tríade DATA/BROADCAST/STATS)
+### ConsentRecord (`DATA` / `BROADCAST` / `POOL_VISIBILITY` / `STATS`)
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
 | Consentimentos | O responsável, o atleta dono, ADMIN (auditoria LGPD) |
@@ -242,7 +253,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 ### LoginAttempt
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
-| Tentativas de login | Uso interno (rate-limit de login) e ADMIN. A **gravação** em `src/app/api/auth/login/login-ratelimit.logic.ts` usa exclusivamente `ipHash` e `cpfHash` (HMAC-SHA256); porém, as colunas legadas nullable `ip` e `cpf` ainda existem no schema e `src/app/api/auth/forgot/forgot-ratelimit.logic.ts` ainda consulta a coluna `ip` |
+| Tentativas de login | Uso interno (rate-limit de login) e ADMIN. Tanto `login-ratelimit.logic.ts` quanto `forgot-ratelimit.logic.ts` já consultam e gravam via `ipHash` / `cpfHash` (HMAC-SHA256); as colunas legadas nullable `ip` e `cpf` permanecem no schema apenas para compatibilidade |
 
 ### AccessEvent (`access_events`)
 | Regra de leitura | Quem pode ler |
@@ -267,7 +278,9 @@ Regras de leitura por tabela aplicadas em duas camadas:
 ### Subscription
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
-| Assinatura do usuário/CT | Próprio usuário/CT, gestor do CT, ADMIN |
+| Assinatura do usuário/CT/dependente | Próprio usuário (`userId`), gestor do CT (`ctId`), responsável pelo menor (`playerId`), ADMIN |
+
+**Nota de esquema:** possui `userId?`, `ctId?`, `playerId?` (adicionado na migration `20261217160000_add_subscription_player_id` para assinaturas de dependentes menores), `planTier`, `cycle` (`BillingCycle`), `status` (`SubscriptionStatus` incluindo `INACTIVE`), `asaasCustomerId`, `asaasSubscriptionId`, `currentPeriodStart`, `currentPeriodEnd`, `pastDueSince`, `rescissionReason`, `reajusteNotifiedAt` e `inactivatedAt`.
 
 ### Invoice
 | Regra de leitura | Quem pode ler |
@@ -295,7 +308,29 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `PasswordResetRequest` | Pedidos de redefinição de senha |
 | `Notification` | Notificações por usuário (atribuídas/agendadas) |
 | `MatchAssignedCoach` | Treinadores designados por partida (M:N) |
-| `LegalAcceptance` | Aceites legais (documento + versão) por usuário/CT |
+| `LegalAcceptance` | Aceites legais qualificados (`documentKey`, `documentVersion`, `ipAddress`, `ipHash`, `userAgent`, `legalRepName`, `legalRepCpf`) por usuário/CT |
+
+---
+
+## Enums do Prisma (27 enums)
+
+| Categoria | Enums e Valores |
+|---|---|
+| **Partida & Pontuação (7)** | `Role` (`ADMIN`, `ANNOTATOR`); `MatchState` (`SCHEDULED`, `IN_PROGRESS`, `FINISHED`, `CANCELLED`); `MatchFinishReason` (`COMPLETED`, `ABANDONED`, `WALKOVER`, `INJURY`, `OUTRO`); `MatchFormat` (8 formatos); `MatchType` (`SINGLES`, `DOUBLES`); `PointType` (`ACE`, `WINNER`, `FORCED_ERROR`, `UNFORCED_ERROR`, `DOUBLE_FAULT`, `FAULT_FIRST`, `FAULT_SECOND`); `AnnotationSessionStatus` (`IN_PROGRESS`, `COMPLETED`, `ABANDONED`); `MatchEventScope` (`PUBLIC`, `PRIVATE_CLUB`, `PRIVATE_COACH`, `PRIVATE_PLAYERS`, `PRIVATE_PERSONAL`) *(8 enums nesta faixa)* |
+| **Gestão & Vínculos (9)** | `PlatformPreset` (`ADMIN`, `SUPORTE`); `MembershipKind` (`PLATAFORMA`, `GESTOR`, `TREINADOR`); `MembershipStatus` (`ACTIVE`, `SUSPENDED`, `ENDED`); `IdentityStatus` (`CONFIRMED`, `PROVISIONAL`); `ClaimStatus` (`PENDING`, `APPROVED`, `REJECTED`); `ResetStatus` (`PENDING`, `LINK_ISSUED`, `DONE`, `REJECTED`); `InviteKind` (`TREINADOR`, `ATLETA`, `GESTOR`); `CoachAthleteLinkStatus` (`PENDING`, `ACTIVE`, `REJECTED`, `ENDED`); `LinkInitiator` (`COACH`, `ATHLETE`, `GUARDIAN`); `SupportAccessStatus` (`PENDING`, `APPROVED`, `REJECTED`); `NotificationType` (`POOL_MATCH_WITH_MY_ATHLETE`, `POOL_MATCH_AVAILABLE`, `ASSIGNED_TO_ANNOTATE`, `GUARDIAN_MAJORITY_NOTICE_30D`, `BILLING_EXEMPT_REVOKED`) *(11 enums nesta faixa)* |
+| **LGPD & ECA Digital (6)** | `ConsentPurpose` (`DATA`, `BROADCAST`, `POOL_VISIBILITY`, `STATS`); `InviteCreatorKind` (`GESTOR`, `MENOR`); `GuardianInviteStatus` (`PENDING`, `USED`, `EXPIRED`, `REVOKED`, `SUPERSEDED`); `GuardianLinkStatus` (`INVITED`, `ACTIVE`, `REVOKED`, `EMANCIPATED`, `DORMANT`); `ConsentAction` (`GRANT`, `REVOKE`); `GuardianGateStatus` (`AGUARDANDO_RESPONSAVEL`, `LIBERADO`, `RESTRITO`, `LIBERADO_MAIOR`) |
+| **Cobrança (2)** | `SubscriptionStatus` (`TRIAL`, `ACTIVE`, `PAST_DUE`, `CANCELED`, `INACTIVE`); `BillingCycle` (`MONTHLY`, `YEARLY`) |
+
+---
+
+## Índices Compostos de Performance Relevantes
+
+- **`Match` (20 índices):** `[ctId, deletedAt, createdAt(Desc)]`, `[isPublicTemplate, deletedAt, scheduledAt(Desc), createdAt(Desc)]`, `[createdByUserId, deletedAt, createdAt(Desc)]`, índices compostos por `player1Id`, `player2Id`, `player1PartnerId`, `player2PartnerId` com `deletedAt`.
+- **`Membership`:** `[ctId, kind, status, createdAt(Desc)]`, `[userId, status]`.
+- **`PlayerCT`:** `[ctId, status, since(Desc)]`, `[playerId, status]`.
+- **`GuardianInvite`:** `[playerId, createdAt(Desc)]`, `[preGuardianCpfHash]`.
+- **`Subscription` & `Invoice`:** `Subscription` com `[ctId, status, updatedAt(Desc)]`, `[userId, ctId, status, updatedAt(Desc)]`, `[playerId, status, updatedAt(Desc)]`; `Invoice` com `[subscriptionId, createdAt(Desc)]`.
+- **`AccessEvent`:** 5 índices por `userId`, `ctId`, `event`, `identifierHash` e `createdAt`.
 
 ---
 

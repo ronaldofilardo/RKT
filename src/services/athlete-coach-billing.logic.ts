@@ -1,7 +1,7 @@
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import { evaluateDelinquencyStage } from '@/domain/delinquency-rules';
 import { hasPersonalActiveSubscription } from './ct-billing-guard';
 import {
-  countCoachPersonalMatchesMap,
   findActiveCoachLinksForUser,
   getLatestPersonalSubscription,
 } from './athlete-coach-billing-queries.logic';
@@ -18,10 +18,23 @@ function buildCoachActiveState(coachName: string): BillingAccountState {
   };
 }
 
+function isCoachSubscriptionWritable(coach: {
+  billingExempt?: boolean;
+  subscriptions: Array<{ status: string; pastDueSince: Date | null }>;
+}): boolean {
+  if (coach.billingExempt) return true;
+  const sub = coach.subscriptions[0];
+  if (!sub) return false;
+  if (sub.status === 'ACTIVE') return true;
+  if (sub.status === 'PAST_DUE') {
+    return evaluateDelinquencyStage(sub.pastDueSince).stage === 'GRACE_D0_D5';
+  }
+  return false;
+}
+
 /**
- * Resolve o estado de billing para atleta vinculado a Treinador Particular (CoachAthleteLink).
- * Enquanto o treinador estiver ativo/em trial, o atleta herda acesso.
- * Se o treinador cancelar/expirar, o atleta mantém sua conta pessoal (gratuita/paga) com aviso.
+ * Resolve o estado de billing para atleta vinculado a Treinador Particular.
+ * Apenas treinador isento, pagante ativo ou em carência D0-D5 concede acesso ao atleta.
  */
 export async function resolveCoachLinkedAthleteBilling(opts: {
   userId: string;
@@ -29,6 +42,7 @@ export async function resolveCoachLinkedAthleteBilling(opts: {
   personalMatchesCount: number;
   userCreatedAt: Date;
   userBillingExempt?: boolean;
+  playerId?: string | null;
 }): Promise<BillingAccountState | null> {
   if (opts.activeArea !== 'ATLETA') return null;
   if (opts.userBillingExempt) {
@@ -41,7 +55,7 @@ export async function resolveCoachLinkedAthleteBilling(opts: {
   const links = await findActiveCoachLinksForUser(opts.userId);
   if (!links || links.length === 0) return null;
 
-  if (await hasPersonalActiveSubscription(opts.userId)) {
+  if (await hasPersonalActiveSubscription(opts.userId, 'ATLETA_INDEPENDENTE', opts.playerId)) {
     return {
       status: 'ACTIVE', target: null, planId: null, matchesUsed: 0, matchesLimit: null,
       daysRemaining: null, daysLimit: null, canCreateMatch: true, canAddAthletes: true,
@@ -49,35 +63,18 @@ export async function resolveCoachLinkedAthleteBilling(opts: {
     };
   }
 
-  // Short-circuit sem query de partidas quando algum treinador já é isento ou assinante ativo.
-  const directlyActive = links.find(
-    ({ coach }) => Boolean(coach.billingExempt) || coach.subscriptions[0]?.status === 'ACTIVE',
-  );
-  if (directlyActive) return buildCoachActiveState(directlyActive.coach.name);
+  const activeCoach = links.find(({ coach }) => isCoachSubscriptionWritable(coach));
+  if (activeCoach) return buildCoachActiveState(activeCoach.coach.name);
 
-  const coachCounts = await countCoachPersonalMatchesMap(links.map(({ coach }) => coach.id));
-  for (const { coach } of links) {
-    const latestSub = coach.subscriptions[0];
-    const coachBilling = calculateBillingState({
-      activeArea: 'TREINADOR_AVULSO',
-      activeContextId: 'PARTICULAR',
-      isBillingExempt: false,
-      hasActivePaidPlan: false,
-      subscriptionStatus: latestSub?.status ?? null,
-      pastDueSince: latestSub?.pastDueSince ?? null,
-      matchesCount: coachCounts.get(coach.id) ?? 0,
-      accountCreatedAt: coach.createdAt,
-    });
-    if (coachBilling.canCreateMatch) return buildCoachActiveState(coach.name);
-  }
+  const coachWithEndedSub = links.find(({ coach }) => coach.subscriptions.length > 0);
+  if (!coachWithEndedSub) return null;
 
-  const firstCoach = links[0].coach;
-  const firstSubStatus = firstCoach.subscriptions[0]?.status;
+  const firstSubStatus = coachWithEndedSub.coach.subscriptions[0]?.status;
   const notice = firstSubStatus === 'CANCELED' || firstSubStatus === 'INACTIVE' ? 'COACH_CANCELED' : 'COACH_EXPIRED';
   const personalState = calculateBillingState({
     activeArea: 'ATLETA', activeContextId: null, hasActivePaidPlan: false,
     matchesCount: opts.personalMatchesCount, accountCreatedAt: opts.userCreatedAt,
   });
 
-  return { ...personalState, linkedEntityNotice: notice, linkedEntityName: firstCoach.name };
+  return { ...personalState, linkedEntityNotice: notice, linkedEntityName: coachWithEndedSub.coach.name };
 }

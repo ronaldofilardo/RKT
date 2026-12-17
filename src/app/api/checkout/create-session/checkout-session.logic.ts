@@ -1,27 +1,45 @@
 import { prisma } from '@/lib/prisma';
-import { BILLING_PLANS } from '@/core/billing/billing-plans';
+import { fetchAllPlans } from '@/core/billing/plans-repository';
 import { buscarOuCriarCustomer } from '@/lib/asaas/asaas-customer.service';
 import {
   criarAssinaturaAsaas,
   obterPrimeiraCobrancaAssinatura,
   obterQrCodePixAsaas,
 } from '@/lib/asaas/asaas-subscription.service';
-import { resolveCheckoutPayer } from './checkout-payer.logic';
+import { resolveCheckoutPayer, type PayerInfo } from './checkout-payer.logic';
 import type { CheckoutSessionInput } from '@/schemas/checkout';
 
-export async function processCheckoutSession(userId: string, input: CheckoutSessionInput) {
-  const plan = BILLING_PLANS.find((p) => p.id === input.planTier);
+async function cancelStaleTrialSubscriptions(userId: string, payer: PayerInfo) {
+  if (typeof prisma.subscription?.updateMany !== 'function') return;
+  const scope = payer.isCt
+    ? { ctId: payer.ctId }
+    : payer.playerId
+      ? { playerId: payer.playerId }
+      : { userId, ctId: null, playerId: null };
+  await prisma.subscription.updateMany({
+    where: { ...scope, status: 'TRIAL' },
+    data: { status: 'CANCELED', rescissionReason: 'REPLACED_BY_NEW_CHECKOUT' },
+  });
+}
+
+export async function processCheckoutSession(
+  userId: string,
+  input: CheckoutSessionInput,
+  context?: { activeContextId?: string | null; activeArea?: string | null },
+) {
+  const plans = await fetchAllPlans();
+  const plan = plans.find((p) => p.id === input.planTier && p.isActive !== false);
   if (!plan) throw new Error('Plano selecionado inválido.');
 
   const value = input.cycle === 'MONTHLY' ? plan.monthlyPrice : plan.yearlyPrice;
-  const payer = await resolveCheckoutPayer(userId, input.dependentPlayerId);
+  const payer = await resolveCheckoutPayer(userId, input.dependentPlayerId, {
+    planTarget: plan.target,
+    activeContextId: context?.activeContextId,
+  });
 
   const customer = await buscarOuCriarCustomer({
-    name: payer.name,
-    cpfCnpj: payer.cpfCnpj,
-    email: payer.email,
-    phone: payer.phone,
-    externalReference: payer.externalReference,
+    name: payer.name, cpfCnpj: payer.cpfCnpj, email: payer.email,
+    phone: payer.phone, externalReference: payer.externalReference,
   });
 
   const nextDueDate = new Date().toISOString().slice(0, 10);
@@ -38,35 +56,33 @@ export async function processCheckoutSession(userId: string, input: CheckoutSess
   const cobranca = await obterPrimeiraCobrancaAssinatura(asaasSub.id);
   let pixData: { encodedImage: string; payload: string } | null = null;
   if (input.billingType === 'PIX' && cobranca?.id) {
-    try {
-      pixData = await obterQrCodePixAsaas(cobranca.id);
-    } catch {}
+    try { pixData = await obterQrCodePixAsaas(cobranca.id); } catch {}
   }
+
+  await cancelStaleTrialSubscriptions(userId, payer);
+
+  const invoiceCreate = cobranca
+    ? {
+        create: {
+          asaasPaymentId: cobranca.id, value, dueDate: new Date(), status: 'PENDING',
+          billingType: input.billingType, invoiceUrl: cobranca.invoiceUrl,
+          bankSlipUrl: cobranca.bankSlipUrl, pixCopiaECola: pixData?.payload,
+          pixQrCodeBase64: pixData?.encodedImage,
+        },
+      }
+    : undefined;
 
   const subscription = await prisma.subscription.create({
     data: {
       userId: payer.isCt ? null : userId,
       ctId: payer.isCt ? payer.ctId : null,
+      playerId: payer.playerId ?? null,
       planTier: plan.id,
       cycle: input.cycle,
       status: 'TRIAL',
       asaasCustomerId: customer.id,
       asaasSubscriptionId: asaasSub.id,
-      invoices: cobranca
-        ? {
-            create: {
-              asaasPaymentId: cobranca.id,
-              value,
-              dueDate: new Date(),
-              status: 'PENDING',
-              billingType: input.billingType,
-              invoiceUrl: cobranca.invoiceUrl,
-              bankSlipUrl: cobranca.bankSlipUrl,
-              pixCopiaECola: pixData?.payload,
-              pixQrCodeBase64: pixData?.encodedImage,
-            },
-          }
-        : undefined,
+      invoices: invoiceCreate,
     },
     include: { invoices: true },
   });

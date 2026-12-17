@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAsaasWebhookToken } from '@/lib/asaas/asaas-config';
 import { safeCompareTokens } from '@/lib/asaas/asaas-webhook-auth';
-import { checkAndRecordWebhookEvent } from './webhook-dedup.logic';
+import {
+  acquireWebhookEvent,
+  markWebhookEventProcessed,
+  recordWebhookEventError,
+  type AsaasWebhookPayload,
+} from './webhook-dedup.logic';
 import { processWebhookPaymentEvent } from './webhook-payment.logic';
 import { processWebhookSubscriptionEvent } from './webhook-subscription.logic';
-import type { AsaasWebhookPayload } from './webhook-dedup.logic';
 
 export async function POST(req: NextRequest) {
+  let eventId: string | null = null;
   try {
     const tokenEsperado = getAsaasWebhookToken();
     const tokenRecebido = (req.headers.get('asaas-access-token') ?? '').trim();
@@ -28,8 +33,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    const { alreadyProcessed } = await checkAndRecordWebhookEvent(body);
-    if (alreadyProcessed) {
+    const acquired = await acquireWebhookEvent(body);
+    eventId = acquired.eventId;
+    if (acquired.alreadyProcessed) {
       return NextResponse.json({ ok: true, repetido: true });
     }
 
@@ -39,8 +45,10 @@ export async function POST(req: NextRequest) {
       await processWebhookSubscriptionEvent(body.subscription, body.event);
     }
 
+    await markWebhookEventProcessed(eventId);
     return NextResponse.json({ ok: true });
   } catch (err: any) {
+    await recordWebhookEventError(eventId, err?.message || 'Erro interno no webhook');
     console.error('[Asaas Webhook Error]:', err);
     return NextResponse.json(
       { error: 'INTERNAL_ERROR', message: err?.message || 'Erro interno no webhook' },

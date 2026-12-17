@@ -4,8 +4,20 @@ import type { RLSUser } from '@/lib/rls-context';
 import { resolveCtAccessLevel } from '@/services/ct-billing-guard';
 import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
 
+const READ_ONLY_STATUSES = new Set(['EXPIRED', 'PAST_DUE', 'INACTIVE']);
+
+function resolveMemberships(
+  actor: Actor | null | undefined,
+  dbUser: { memberships?: Array<{ kind: string; ctId: string | null; status: string }> },
+) {
+  if (actor?.memberships) {
+    return actor.memberships.map((m) => ({ kind: m.kind, ctId: m.ctId ?? null, status: m.status }));
+  }
+  return dbUser.memberships ?? [];
+}
+
 /**
- * Retorna true quando a conta/contexto está com degustação encerrada (EXPIRED)
+ * Retorna true quando a conta/contexto está em modo consulta (EXPIRED/PAST_DUE/INACTIVE)
  * e deve consultar apenas partidas finalizadas (FINISHED).
  */
 export async function isMatchReadOnlyExpired(
@@ -41,12 +53,8 @@ export async function isMatchReadOnlyExpired(
     userBillingExempt: Boolean(dbUser.billingExempt),
     activeContextId: user.contextId ?? null,
     activeArea: user.activeArea ?? null,
-    memberships: actor?.memberships?.map((m) => ({
-      kind: m.kind,
-      ctId: m.ctId ?? null,
-      status: m.status,
-    })) ?? (dbUser as { memberships?: Array<{ kind: string; ctId: string | null; status: string }> }).memberships ?? [],
+    memberships: resolveMemberships(actor, dbUser as { memberships?: Array<{ kind: string; ctId: string | null; status: string }> }),
   });
 
-  return billing.status === 'EXPIRED';
+  return READ_ONLY_STATUSES.has(billing.status);
 }

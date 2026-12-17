@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { PlanDefinition, BillingTarget, PlanTier, BillingCycle } from '@/types/billing';
-import { BILLING_PLANS, getPlansForTarget } from '@/core/billing/billing-plans';
+import { BILLING_PLANS } from '@/core/billing/billing-plans';
 import { PlanCardItem } from './plan-card-item';
 
 interface PlansSelectionViewProps {
@@ -20,7 +20,25 @@ export function PlansSelectionView({
   cycle,
   onCycleChange,
 }: PlansSelectionViewProps) {
-  const plans: PlanDefinition[] = target ? getPlansForTarget(target) : BILLING_PLANS;
+  const [catalog, setCatalog] = useState<PlanDefinition[]>(BILLING_PLANS);
+
+  useEffect(() => {
+    if (typeof fetch !== 'function') return;
+    let active = true;
+    fetch('/api/billing/plans')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (active && Array.isArray(json?.items) && json.items.length > 0) {
+          setCatalog(json.items);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const plans = target ? catalog.filter((p) => p.target === target) : catalog;
 
   return (
     <div className="space-y-4">

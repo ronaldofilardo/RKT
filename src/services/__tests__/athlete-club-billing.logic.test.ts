@@ -27,11 +27,12 @@ describe('resolveClubLinkedAthleteBilling', () => {
     expect(mockFindLinks).not.toHaveBeenCalled();
   });
 
-  it('isenta atleta vinculado a clube em degustação do limite de 3 partidas', async () => {
+  it('isenta atleta vinculado a clube em degustação do limite de 3 partidas com target pessoal', async () => {
     mockFindLinks.mockResolvedValueOnce([
       {
         ct: {
           id: 'ct-1',
+          name: 'Clube Top',
           createdAt: new Date(),
           status: 'ACTIVE',
           billingExempt: false,
@@ -44,19 +45,24 @@ describe('resolveClubLinkedAthleteBilling', () => {
 
     const res = await resolveClubLinkedAthleteBilling({
       userId: 'u-1',
-      activeContextId: null,
+      activeContextId: 'ct_ct-1',
       activeArea: 'ATLETA',
     });
 
     expect(res?.canCreateMatch).toBe(true);
     expect(res?.matchesLimit).toBeNull();
+    expect(res?.target).toBe('ATLETA_INDEPENDENTE');
+    expect(mockFindLinks).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ ctId: 'ct-1' }),
+    }));
   });
 
-  it('bloqueia atleta de clube expirado sem assinatura pessoal', async () => {
+  it('faz fallback para franquia pessoal de 3 partidas com aviso CLUB_EXPIRED quando clube expira', async () => {
     mockFindLinks.mockResolvedValueOnce([
       {
         ct: {
           id: 'ct-1',
+          name: 'Clube Expirado',
           createdAt: new Date('2024-01-01T00:00:00Z'),
           status: 'ACTIVE',
           billingExempt: false,
@@ -71,10 +77,13 @@ describe('resolveClubLinkedAthleteBilling', () => {
       userId: 'u-1',
       activeContextId: null,
       activeArea: 'ATLETA',
+      personalMatchesCount: 1,
     });
 
-    expect(res?.status).toBe('EXPIRED');
-    expect(res?.canCreateMatch).toBe(false);
-    expect(res?.matchesLimit).toBeNull();
+    expect(res?.status).toBe('FREE_TRIAL');
+    expect(res?.canCreateMatch).toBe(true);
+    expect(res?.matchesLimit).toBe(3);
+    expect(res?.linkedEntityNotice).toBe('CLUB_EXPIRED');
+    expect(res?.linkedEntityName).toBe('Clube Expirado');
   });
 });

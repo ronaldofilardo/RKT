@@ -28,10 +28,24 @@ export function buildDelinquencyBillingState(opts: {
     };
   }
 
+  if (evalResult.stage === 'GRACE_D0_D5' && opts.subscriptionStatus !== 'CANCELED') {
+    return {
+      status: 'ACTIVE',
+      target: opts.target,
+      planId: null,
+      matchesUsed: opts.matchesUsed,
+      matchesLimit: null,
+      daysRemaining: null,
+      daysLimit: null,
+      daysOverdue: evalResult.daysOverdue,
+      lateFeeRate: 0,
+      canCreateMatch: true,
+      canAddAthletes: true,
+      message: 'Pagamento pendente em período de carência (até 5 dias). Regularize para evitar suspensão.',
+    };
+  }
+
   if (evalResult.isReadOnly || opts.subscriptionStatus === 'PAST_DUE' || opts.subscriptionStatus === 'CANCELED') {
-    if (evalResult.stage === 'GRACE_D0_D5' && opts.subscriptionStatus !== 'CANCELED') {
-      return null;
-    }
     return {
       status: 'PAST_DUE',
       target: opts.target,

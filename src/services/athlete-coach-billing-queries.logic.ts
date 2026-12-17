@@ -12,7 +12,7 @@ export async function findActiveCoachLinksForUser(userId: string) {
           billingExempt: true,
           createdAt: true,
           subscriptions: {
-            where: { ctId: null, status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+            where: { ctId: null, playerId: null, status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
             orderBy: { updatedAt: 'desc' },
             select: { status: true, pastDueSince: true },
             take: 1,
@@ -23,19 +23,16 @@ export async function findActiveCoachLinksForUser(userId: string) {
   });
 }
 
-export async function getLatestPersonalSubscription(userId: string) {
+export async function getLatestPersonalSubscription(userId: string, playerId?: string | null) {
   if (typeof prisma.subscription?.findFirst !== 'function') return null;
+  const scope = playerId ? { OR: [{ userId, playerId: null }, { playerId }] } : { userId, playerId: null };
   return prisma.subscription.findFirst({
-    where: { userId, ctId: null, status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+    where: { ...scope, ctId: null, status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
     orderBy: { updatedAt: 'desc' },
-    select: { status: true, pastDueSince: true },
+    select: { status: true, pastDueSince: true, planTier: true },
   });
 }
 
-/**
- * Conta partidas avulsas por treinador em lote usando `groupBy`,
- * com fallback para `count` quando o mock de teste não implementa `groupBy`.
- */
 export async function countCoachPersonalMatchesMap(coachIds: string[]): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
   if (coachIds.length === 0) return counts;

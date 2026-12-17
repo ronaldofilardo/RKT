@@ -1,4 +1,5 @@
-import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import { calculateBillingState, resolveBillingTarget } from '@/core/billing/quota-engine.logic';
+import { doesPlanCoverTarget } from '@/core/billing/plan-target-rules';
 import { hasActiveLinkedCtAccess, hasPersonalActiveSubscription, resolveActiveCtId } from '@/services/ct-billing-guard';
 import { resolveClubLinkedAthleteBilling } from '@/services/athlete-club-billing.logic';
 import { findClosedAthleteClubNotice } from '@/services/athlete-closed-club-notice.logic';
@@ -23,26 +24,29 @@ async function resolvePersonalFallback(
   matchesCount: number,
   isParticular: boolean,
 ): Promise<BillingAccountState> {
-  const isAutonomous = opts.activeArea === 'ATLETA' || opts.activeArea === 'ESPECTADOR' || opts.activeArea === 'ANOTADOR';
+  const target = resolveBillingTarget({ role: opts.role, activeContextId: opts.activeContextId, activeArea: opts.activeArea });
+  const isAutonomous = opts.activeArea === 'ATLETA' || opts.activeArea === 'ESPECTADOR' || opts.activeArea === 'ANOTADOR' || opts.activeArea === 'RESPONSAVEL';
   const [isLinkedToPayingEntity, hasActivePaidPlan] = await Promise.all([
     isParticular || isAutonomous ? Promise.resolve(false) : hasActiveLinkedCtAccess(opts.memberships),
-    hasPersonalActiveSubscription(opts.userId),
+    hasPersonalActiveSubscription(opts.userId, target, opts.playerId),
   ]);
   const [latestSub, closedNotice] = await Promise.all([
-    hasActivePaidPlan ? Promise.resolve(null) : getLatestPersonalSubscription(opts.userId),
+    hasActivePaidPlan ? Promise.resolve(null) : getLatestPersonalSubscription(opts.userId, opts.playerId),
     resolveClosedNoticeIfApplicable(opts, hasActivePaidPlan),
   ]);
+  const subCoversTarget = latestSub && target && latestSub.planTier ? doesPlanCoverTarget(latestSub.planTier, target) : true;
   const personalBilling = calculateBillingState({
     role: opts.role, activeContextId: opts.activeContextId, activeArea: opts.activeArea,
     isLinkedToPayingEntity, isBillingExempt: Boolean(opts.userBillingExempt), hasActivePaidPlan,
-    subscriptionStatus: latestSub?.status ?? null, pastDueSince: latestSub?.pastDueSince ?? null,
+    subscriptionStatus: subCoversTarget ? (latestSub?.status ?? null) : null,
+    pastDueSince: subCoversTarget ? (latestSub?.pastDueSince ?? null) : null,
     matchesCount, accountCreatedAt: opts.createdAt,
   });
   return { ...personalBilling, ...closedNotice };
 }
 
 export async function resolveUserBillingState(opts: ResolveBillingOptions): Promise<BillingAccountState> {
-  if (opts.role === 'ADMIN') {
+  if (opts.role === 'ADMIN' || opts.role === 'SUPORTE') {
     return calculateBillingState({
       role: opts.role, activeContextId: opts.activeContextId, activeArea: opts.activeArea,
       matchesCount: 0, accountCreatedAt: opts.createdAt,
@@ -51,18 +55,19 @@ export async function resolveUserBillingState(opts: ResolveBillingOptions): Prom
 
   const isParticular = opts.activeContextId === 'PARTICULAR' || opts.activeArea === 'TREINADOR_AVULSO';
   const ctId = resolveActiveCtId(opts.activeContextId, opts.activeArea, opts.memberships);
-  const matchesCount = shouldSkipMatchCount(opts, ctId) ? 0 : await countBillingMatches(opts.userId, ctId, isParticular);
+  const matchesCount = shouldSkipMatchCount(opts, ctId) ? 0 : await countBillingMatches(opts.userId, ctId);
   if (ctId) return buildCtBillingState(opts, matchesCount);
 
   const clubBilling = await resolveClubLinkedAthleteBilling({
     userId: opts.userId, activeContextId: opts.activeContextId, activeArea: opts.activeArea,
-    personalMatchesCount: matchesCount, userCreatedAt: opts.createdAt, userBillingExempt: opts.userBillingExempt,
+    personalMatchesCount: matchesCount, userCreatedAt: opts.createdAt,
+    userBillingExempt: opts.userBillingExempt, playerId: opts.playerId,
   });
   if (clubBilling) return clubBilling;
 
   const coachBilling = await resolveCoachLinkedAthleteBilling({
     userId: opts.userId, activeArea: opts.activeArea, personalMatchesCount: matchesCount,
-    userCreatedAt: opts.createdAt, userBillingExempt: opts.userBillingExempt,
+    userCreatedAt: opts.createdAt, userBillingExempt: opts.userBillingExempt, playerId: opts.playerId,
   });
   if (coachBilling) return coachBilling;
 

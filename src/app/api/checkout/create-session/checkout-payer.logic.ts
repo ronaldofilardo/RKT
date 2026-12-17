@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import type { BillingTarget } from '@/types/billing';
 
 export interface PayerInfo {
   name: string;
@@ -8,58 +9,90 @@ export interface PayerInfo {
   externalReference: string;
   isCt: boolean;
   ctId?: string | null;
+  playerId?: string | null;
+}
+
+export interface ResolvePayerOptions {
+  planTarget?: BillingTarget;
+  activeContextId?: string | null;
+}
+
+function normalizeCtId(contextId?: string | null): string | null {
+  if (!contextId || contextId === 'PARTICULAR') return null;
+  return contextId.startsWith('ct_') ? contextId.slice(3) : contextId;
+}
+
+function resolveDependentPayer(
+  user: { name: string; cpf: string | null; email: string; guardianLinks: Array<{ playerId: string }> },
+  dependentPlayerId: string,
+  planTarget?: BillingTarget,
+): PayerInfo {
+  if (planTarget && planTarget !== 'ATLETA_INDEPENDENTE') {
+    throw new Error('Plano selecionado não é válido para atleta dependente.');
+  }
+  const isGuardian = user.guardianLinks.some((l) => l.playerId === dependentPlayerId);
+  if (!isGuardian) throw new Error('Você não possui tutela autorizada sobre este dependente.');
+  if (!user.cpf) throw new Error('CPF obrigatório para emissão de cobrança bancária no Asaas.');
+  return {
+    name: user.name,
+    cpfCnpj: user.cpf,
+    email: user.email,
+    externalReference: `PLAYER:${dependentPlayerId}`,
+    isCt: false,
+    playerId: dependentPlayerId,
+  };
+}
+
+function resolveCtPayer(
+  user: { cpf: string | null; email: string; memberships: Array<{ kind: string; ctId: string | null; ct: any }> },
+  options?: ResolvePayerOptions,
+): PayerInfo | null {
+  if (options?.planTarget && options.planTarget !== 'GESTOR_CT') return null;
+  const gestorMemberships = user.memberships.filter((m) => m.kind === 'GESTOR' && m.ctId && m.ct);
+  const requestedCtId = normalizeCtId(options?.activeContextId);
+  const gestorMem = requestedCtId
+    ? gestorMemberships.find((m) => m.ctId === requestedCtId)
+    : gestorMemberships[0];
+
+  if (options?.planTarget === 'GESTOR_CT' && !gestorMem?.ct) {
+    throw new Error('Apenas gestores ativos podem contratar planos de Academia/Clube.');
+  }
+  if (!gestorMem?.ct) return null;
+
+  return {
+    name: gestorMem.ct.legalName || gestorMem.ct.name,
+    cpfCnpj: gestorMem.ct.cnpj || user.cpf || '',
+    email: gestorMem.ct.email || user.email,
+    phone: gestorMem.ct.phone,
+    externalReference: `CT:${gestorMem.ct.id}`,
+    isCt: true,
+    ctId: gestorMem.ct.id,
+  };
 }
 
 export async function resolveCheckoutPayer(
   userId: string,
   dependentPlayerId?: string,
+  options?: ResolvePayerOptions,
 ): Promise<PayerInfo> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
-      id: true,
-      name: true,
-      cpf: true,
-      email: true,
+      id: true, name: true, cpf: true, email: true,
       memberships: { where: { status: 'ACTIVE' }, select: { kind: true, ctId: true, ct: true } },
       guardianLinks: { where: { status: 'ACTIVE' }, select: { playerId: true } },
     },
   });
-
   if (!user) throw new Error('Usuário autenticado não encontrado no banco.');
 
-  // Caso 1: CT / Gestor
-  const gestorMem = user.memberships.find((m) => m.kind === 'GESTOR' && m.ctId);
-  if (gestorMem?.ct) {
-    return {
-      name: gestorMem.ct.legalName || gestorMem.ct.name,
-      cpfCnpj: gestorMem.ct.cnpj || user.cpf || '',
-      email: gestorMem.ct.email || user.email,
-      phone: gestorMem.ct.phone,
-      externalReference: `CT:${gestorMem.ct.id}`,
-      isCt: true,
-      ctId: gestorMem.ct.id,
-    };
-  }
+  if (dependentPlayerId) return resolveDependentPayer(user, dependentPlayerId, options?.planTarget);
 
-  // Caso 2: Responsável pagando por atleta menor dependente (ECA Digital)
-  if (dependentPlayerId) {
-    const isGuardian = user.guardianLinks.some((l) => l.playerId === dependentPlayerId);
-    if (!isGuardian) {
-      throw new Error('Você não possui tutela autorizada sobre este dependente.');
-    }
-  }
+  const ctPayer = resolveCtPayer(user, options);
+  if (ctPayer) return ctPayer;
 
-  // Caso 3: Pessoa Física (Atleta maior, Treinador particular ou Responsável)
-  if (!user.cpf) {
-    throw new Error('CPF obrigatório para emissão de cobrança bancária no Asaas.');
-  }
-
+  if (!user.cpf) throw new Error('CPF obrigatório para emissão de cobrança bancária no Asaas.');
   return {
-    name: user.name,
-    cpfCnpj: user.cpf,
-    email: user.email,
-    externalReference: `USER:${user.id}`,
-    isCt: false,
+    name: user.name, cpfCnpj: user.cpf, email: user.email,
+    externalReference: `USER:${user.id}`, isCt: false,
   };
 }

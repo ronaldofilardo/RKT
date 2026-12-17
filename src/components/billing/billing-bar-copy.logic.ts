@@ -1,4 +1,5 @@
 import type { BillingAccountState } from '@/types/billing';
+import { resolveBillingNoticePrefix } from './billing-notice-prefix.logic';
 
 export interface BillingBarCopy {
   badgeText: string;
@@ -8,29 +9,11 @@ export interface BillingBarCopy {
   tone: 'red' | 'amber' | 'neutral';
 }
 
-function resolveNoticePrefix(billing: BillingAccountState): string {
-  const name = billing.linkedEntityName ? ` ${billing.linkedEntityName}` : '';
-  switch (billing.linkedEntityNotice) {
-    case 'CLUB_CLOSED':
-      return `O clube${name} encerrou a conta. Você está em degustação na sua conta pessoal — assine um plano privado para continuar. `;
-    case 'CLUB_SUSPENDED':
-      return `O clube${name} está suspenso. Você está na sua conta pessoal. `;
-    case 'CLUB_EXPIRED':
-      return `O plano do clube${name} expirou. `;
-    case 'COACH_CANCELED':
-      return `O treinador particular${name} cancelou o plano. Você está na sua conta pessoal. `;
-    case 'COACH_EXPIRED':
-      return `O plano do treinador particular${name} expirou. Você está na sua conta pessoal. `;
-    default:
-      return '';
-  }
-}
-
 export function resolveBillingBarCopy(
   billing: BillingAccountState,
   activeArea?: string | null,
 ): BillingBarCopy {
-  const prefix = resolveNoticePrefix(billing);
+  const prefix = resolveBillingNoticePrefix(billing);
   const isClubCoach = activeArea === 'TREINADOR_CLUBE';
 
   if (billing.status === 'INACTIVE') {
@@ -70,11 +53,15 @@ export function resolveBillingBarCopy(
   }
 
   if (billing.status === 'LAST_FREE') {
-    return {
-      badgeText: 'Último Acesso Livre',
-      message: billing.target === 'TREINADOR_PARTICULAR'
+    const isCtDays = billing.daysRemaining !== null;
+    const message = isCtDays
+      ? `${prefix}Último dia de degustação gratuita. Ao encerrar, a conta migra para modo consulta.`
+      : billing.target === 'TREINADOR_PARTICULAR'
         ? `${prefix}Você está na última partida gratuita como treinador particular. Ao concluir, a conta migra para modo consulta.`
-        : `${prefix}Você está na última partida livre. Ao concluir, novas criações serão restritas a assinantes.`,
+        : `${prefix}Você está na última partida livre. Ao concluir, novas criações serão restritas a assinantes.`;
+    return {
+      badgeText: isCtDays ? 'Último Dia de Teste' : 'Último Acesso Livre',
+      message,
       ctaLabel: 'Ver Planos',
       showCta: !isClubCoach,
       tone: 'amber',

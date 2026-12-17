@@ -1,13 +1,12 @@
+import { SubscriptionStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { calculateBillingState } from '@/core/billing/quota-engine.logic';
-import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
-import {
-  hasActiveLinkedCtAccess,
-  hasPersonalActiveSubscription,
-  resolveActiveCtId,
-} from '@/services/ct-billing-guard';
-import { resolveClubLinkedAthleteBilling } from '@/services/athlete-club-billing.logic';
+import { logger } from '@/lib/logger';
 import type { RLSUser } from '@/lib/rls-context';
+import { resolveActiveCtForMe } from '@/app/api/auth/me/me-active-ct.logic';
+import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
+import { resolveActiveCtId } from '@/services/ct-billing-guard';
+
+const SUB_STATUSES: SubscriptionStatus[] = ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'];
 
 export async function checkMatchCreationQuota(
   userId: string,
@@ -21,76 +20,77 @@ export async function checkMatchCreationQuota(
       where: { id: userId },
       select: {
         createdAt: true,
+        role: true,
         billingExempt: true,
-        memberships: { where: { status: 'ACTIVE' }, select: { kind: true, ctId: true, status: true } },
+        athleteProfile: { select: { id: true } },
+        memberships: {
+          where: { status: 'ACTIVE' },
+          select: {
+            kind: true,
+            ctId: true,
+            status: true,
+            ct: {
+              select: {
+                createdAt: true,
+                billingExempt: true,
+                billingExemptRevokedAt: true,
+                subscriptions: {
+                  where: { status: { in: SUB_STATUSES } },
+                  orderBy: { updatedAt: 'desc' },
+                  select: { id: true, status: true, pastDueSince: true },
+                  take: 1,
+                },
+              },
+            },
+          },
+        },
       },
     });
 
-    if (!dbUser) return { allowed: true };
+    if (!dbUser) return { allowed: false, message: 'Usuário não encontrado.' };
 
     const activeContextId = user?.contextId ?? null;
     const activeArea = user?.activeArea ?? null;
-    const isParticular = activeContextId === 'PARTICULAR' || activeArea === 'TREINADOR_AVULSO';
-    const ctId = resolveActiveCtId(activeContextId, activeArea, dbUser.memberships ?? []);
+    const memberships = (dbUser.memberships ?? []).map((m) => ({
+      kind: m.kind,
+      ctId: m.ctId ?? null,
+      status: m.status,
+    }));
 
-    let matchesCount = 0;
-    if (prisma.match?.count) {
-      const where = ctId
-        ? { ctId, deletedAt: null }
-        : isParticular
-          ? { createdByUserId: userId, ctId: null, deletedAt: null }
-          : { createdByUserId: userId, deletedAt: null };
-      matchesCount = await prisma.match.count({ where });
-    }
-
-    if (ctId) {
-      const ct = prisma.trainingCenter?.findUnique
-        ? await prisma.trainingCenter.findUnique({
-            where: { id: ctId },
-            select: {
-              createdAt: true,
-              billingExempt: true,
-              billingExemptRevokedAt: true,
-              subscriptions: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
-            },
-          })
-        : null;
-
-      const billing = calculateBillingState({
-        role: user?.role,
-        activeContextId,
-        activeArea,
-        isLinkedToPayingEntity: false,
-        isBillingExempt: isCtBillingExemptActive(ct),
-        hasActivePaidPlan: Boolean(ct?.subscriptions?.length),
-        matchesCount,
-        accountCreatedAt: ct?.createdAt ?? dbUser.createdAt,
+    let activeCt = resolveActiveCtForMe(dbUser.memberships ?? [], activeContextId, activeArea);
+    const ctId = resolveActiveCtId(activeContextId, activeArea, memberships);
+    if (ctId && !activeCt && typeof prisma.trainingCenter?.findUnique === 'function') {
+      activeCt = await prisma.trainingCenter.findUnique({
+        where: { id: ctId },
+        select: {
+          createdAt: true,
+          billingExempt: true,
+          billingExemptRevokedAt: true,
+          subscriptions: {
+            where: { status: { in: SUB_STATUSES } },
+            orderBy: { updatedAt: 'desc' },
+            select: { id: true, status: true, pastDueSince: true },
+            take: 1,
+          },
+        },
       });
-      return { allowed: billing.canCreateMatch, message: billing.message };
     }
 
-    const userExempt = Boolean((dbUser as { billingExempt?: boolean }).billingExempt);
-    if (!ctId && userExempt) return { allowed: true };
-
-    const clubAthleteBilling = await resolveClubLinkedAthleteBilling({
+    const billing = await resolveUserBillingState({
       userId,
+      role: user?.role ?? dbUser.role ?? 'ANNOTATOR',
+      createdAt: dbUser.createdAt,
+      userBillingExempt: Boolean((dbUser as { billingExempt?: boolean }).billingExempt),
+      playerId: (dbUser as { athleteProfile?: { id: string } | null }).athleteProfile?.id ?? null,
       activeContextId,
       activeArea,
-      userBillingExempt: userExempt,
-    });
-    if (clubAthleteBilling) return { allowed: clubAthleteBilling.canCreateMatch, message: clubAthleteBilling.message };
-
-    const isAutonomousArea = activeArea === 'ATLETA' || activeArea === 'ESPECTADOR' || activeArea === 'ANOTADOR';
-    const isLinkedToPayingEntity = isParticular || isAutonomousArea ? false : await hasActiveLinkedCtAccess(dbUser.memberships ?? []);
-    const hasActivePaidPlan = await hasPersonalActiveSubscription(userId);
-
-    const billing = calculateBillingState({
-      role: user?.role, activeContextId, activeArea, isLinkedToPayingEntity,
-      isBillingExempt: userExempt, hasActivePaidPlan, matchesCount, accountCreatedAt: dbUser.createdAt,
+      memberships,
+      activeCt,
     });
 
     return { allowed: billing.canCreateMatch, message: billing.message };
-  } catch {
-    return { allowed: true };
+  } catch (error) {
+    logger.error('[MATCH_BILLING_QUOTA] Erro ao avaliar franquia:', error);
+    return { allowed: false, message: 'Não foi possível validar a franquia da conta. Tente novamente.' };
   }
 }

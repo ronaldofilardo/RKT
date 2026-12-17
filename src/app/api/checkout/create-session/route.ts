@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserFromRequestScoped } from '@/lib/auth';
-import { validatedRequest } from '@/lib/api.logic';
-import { reportApiError } from '@/lib/api.logic';
+import { validatedRequest, reportApiError } from '@/lib/api.logic';
 import { CheckoutSessionSchema } from '@/schemas/checkout';
 import { processCheckoutSession } from './checkout-session.logic';
 
@@ -16,7 +15,10 @@ export async function POST(request: NextRequest) {
     }
 
     const input = await validatedRequest(request, CheckoutSessionSchema);
-    const result = await processCheckoutSession(user.id, input);
+    const result = await processCheckoutSession(user.id, input, {
+      activeContextId: user.contextId ?? null,
+      activeArea: user.activeArea ?? null,
+    });
 
     return NextResponse.json({ ok: true, data: result }, { status: 201 });
   } catch (error) {

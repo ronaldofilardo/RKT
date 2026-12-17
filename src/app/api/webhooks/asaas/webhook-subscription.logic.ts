@@ -18,7 +18,13 @@ export async function processWebhookSubscriptionEvent(
       data: { status: 'CANCELED' },
     });
     if (subscription.ctId) invalidateCtAccessCache(subscription.ctId);
-  } else if (event === 'SUBSCRIPTION_UPDATED' && subscriptionData.status === 'ACTIVE') {
+    return;
+  }
+
+  const canActivate =
+    subscription.status !== 'PAST_DUE' && subscription.status !== 'INACTIVE';
+
+  if (event === 'SUBSCRIPTION_UPDATED' && subscriptionData.status === 'ACTIVE' && canActivate) {
     await prisma.subscription.update({
       where: { id: subscription.id },
       data: { status: 'ACTIVE', pastDueSince: null },

@@ -130,6 +130,7 @@ model Player {
   coachAthleteLinks  CoachAthleteLink[]
   coachInvitations   CoachInvitationToken[]
   retentionExpiresAt DateTime?              @map("retention_expires_at")
+  subscriptions      Subscription[]
 
   matchesAsPlayer1        Match[] @relation("Player1")
   matchesAsPlayer2        Match[] @relation("Player2")
@@ -965,6 +966,7 @@ model Subscription {
   id                  String             @id @default(cuid())
   userId              String?            @map("user_id")
   ctId                String?            @map("ct_id")
+  playerId            String?            @map("player_id")
   planTier            String             @map("plan_tier")
   cycle               BillingCycle       @default(MONTHLY)
   status              SubscriptionStatus @default(TRIAL)
@@ -981,11 +983,13 @@ model Subscription {
 
   user     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
   ct       TrainingCenter? @relation(fields: [ctId], references: [id], onDelete: Cascade)
+  player   Player?         @relation(fields: [playerId], references: [id], onDelete: Cascade)
   invoices Invoice[]
 
   @@index([userId, status])
   @@index([ctId, status, updatedAt(sort: Desc)])
   @@index([userId, ctId, status, updatedAt(sort: Desc)])
+  @@index([playerId, status, updatedAt(sort: Desc)])
   @@map("subscriptions")
 }
 

@@ -21,12 +21,26 @@ describe('resolveBillingBarCopy', () => {
     expect(res.message).toContain('gestor');
   });
 
-  it('exibe prefixo de clube encerrado ou treinador cancelado na conta pessoal do atleta', () => {
+  it('exibe prefixo de clube encerrado, expirado ou treinador cancelado na conta pessoal do atleta', () => {
     const clubClosed = resolveBillingBarCopy({ ...base, linkedEntityNotice: 'CLUB_CLOSED', linkedEntityName: 'Clube X' });
     expect(clubClosed.message).toContain('Clube X encerrou a conta');
-    expect(clubClosed.message).toContain('degustação');
-    expect(clubClosed.message).toContain('plano privado');
+    const clubExpired = resolveBillingBarCopy({ ...base, linkedEntityNotice: 'CLUB_EXPIRED', linkedEntityName: 'Clube Y' });
+    expect(clubExpired.message).toContain('Clube Y expirou');
     const coachCanceled = resolveBillingBarCopy({ ...base, linkedEntityNotice: 'COACH_CANCELED', linkedEntityName: 'Carlos' });
     expect(coachCanceled.message).toContain('Carlos cancelou o plano');
+  });
+
+  it('exibe copy de Último Dia de Teste no 30o dia de CT em vez de última partida livre', () => {
+    const ctLastDay = resolveBillingBarCopy({
+      ...base,
+      status: 'LAST_FREE',
+      target: 'GESTOR_CT',
+      daysRemaining: 1,
+      daysLimit: 30,
+      matchesLimit: null,
+    });
+    expect(ctLastDay.badgeText).toBe('Último Dia de Teste');
+    expect(ctLastDay.message).toContain('Último dia de degustação gratuita');
+    expect(ctLastDay.message).not.toContain('última partida livre');
   });
 });

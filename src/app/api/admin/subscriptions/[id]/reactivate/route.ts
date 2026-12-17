@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError, validatedRequest } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,8 @@ export async function POST(
         data: { status: 'ACTIVE', pastDueSince: null, inactivatedAt: null, rescissionReason: null },
         select: { id: true, status: true, ctId: true, userId: true },
       });
+
+      if (existing.ctId) invalidateCtAccessCache(existing.ctId);
 
       await prisma.auditLog.create({
         data: {

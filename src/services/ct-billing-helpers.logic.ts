@@ -1,12 +1,24 @@
 import { prisma } from '@/lib/prisma';
+import { doesPlanCoverTarget } from '@/core/billing/plan-target-rules';
+import type { BillingTarget } from '@/types/billing';
 
-/** Resolve o ctId ativo apenas quando o contexto não é PARTICULAR nem ATLETA. */
+const NON_CT_AREAS = new Set([
+  'TREINADOR_AVULSO',
+  'ATLETA',
+  'RESPONSAVEL',
+  'ESPECTADOR',
+  'ANOTADOR',
+  'SUPORTE',
+  'ADMIN',
+]);
+
+/** Resolve o ctId ativo apenas quando o contexto não é PARTICULAR nem área pessoal. */
 export function resolveActiveCtId(
   activeContextId: string | null | undefined,
   activeArea: string | null | undefined,
   memberships: Array<{ kind: string; ctId: string | null; status: string }>,
 ): string | null {
-  if (activeContextId === 'PARTICULAR' || activeArea === 'TREINADOR_AVULSO' || activeArea === 'ATLETA') {
+  if (activeContextId === 'PARTICULAR' || (activeArea && NON_CT_AREAS.has(activeArea))) {
     return null;
   }
   if (activeContextId) {
@@ -18,12 +30,36 @@ export function resolveActiveCtId(
   return null;
 }
 
-/** Verifica se o usuário possui assinatura particular ativa (ctId nulo). */
-export async function hasPersonalActiveSubscription(userId: string): Promise<boolean> {
-  if (typeof prisma.subscription?.findFirst !== 'function') return false;
-  const sub = await prisma.subscription.findFirst({
-    where: { userId, ctId: null, status: 'ACTIVE' },
-    select: { id: true },
-  });
-  return Boolean(sub);
+/** Verifica se o usuário (ou dependente) possui assinatura pessoal ativa compatível com o perfil. */
+export async function hasPersonalActiveSubscription(
+  userId: string,
+  requiredTarget?: BillingTarget | null,
+  playerId?: string | null,
+): Promise<boolean> {
+  const canFindMany = typeof prisma.subscription?.findMany === 'function';
+  const canFindFirst = typeof prisma.subscription?.findFirst === 'function';
+  if (!canFindMany && !canFindFirst) return false;
+
+  const orScope: Array<Record<string, unknown>> = [
+    { userId, ctId: null, playerId: null, status: 'ACTIVE' },
+  ];
+  if (playerId) {
+    orScope.push({ playerId, ctId: null, status: 'ACTIVE' });
+  }
+
+  const subs = canFindMany
+    ? await prisma.subscription.findMany({
+        where: { OR: orScope },
+        select: { id: true, planTier: true },
+      })
+    : [
+        await prisma.subscription.findFirst({
+          where: { userId, ctId: null, status: 'ACTIVE' },
+          select: { id: true, planTier: true },
+        }),
+      ].filter((s): s is { id: string; planTier: string } => Boolean(s));
+
+  if (subs.length === 0) return false;
+  if (!requiredTarget) return true;
+  return subs.some((s) => (!s.planTier ? true : doesPlanCoverTarget(s.planTier, requiredTarget)));
 }

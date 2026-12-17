@@ -1,0 +1,37 @@
+import type { BillingTarget } from '@/types/billing';
+
+export interface QuotaEvaluationInput {
+  role?: string;
+  activeContextId?: string | null;
+  activeArea?: string | null;
+  isLinkedToPayingEntity?: boolean;
+  isBillingExempt?: boolean;
+  hasActivePaidPlan?: boolean;
+  subscriptionStatus?: string | null;
+  pastDueSince?: Date | string | null;
+  matchesCount: number;
+  accountCreatedAt: Date | string;
+  now?: Date;
+}
+
+const FREE_OR_INTERNAL_AREAS = new Set(['ADMIN', 'SUPORTE', 'RESPONSAVEL', 'ESPECTADOR']);
+
+export function resolveBillingTarget(
+  input: Pick<QuotaEvaluationInput, 'role' | 'activeContextId' | 'activeArea'>,
+): BillingTarget | null {
+  if (input.activeArea && FREE_OR_INTERNAL_AREAS.has(input.activeArea)) return null;
+  if (input.role === 'ADMIN' || input.role === 'SUPORTE') return null;
+
+  if (input.activeArea === 'ANOTADOR' || input.activeArea === 'ATLETA') {
+    return 'ATLETA_INDEPENDENTE';
+  }
+  if (input.activeArea === 'TREINADOR_AVULSO' || input.activeArea === 'TREINADOR') {
+    return 'TREINADOR_PARTICULAR';
+  }
+  if (input.activeArea === 'GESTOR' || input.activeArea === 'TREINADOR_CLUBE') {
+    return 'GESTOR_CT';
+  }
+  if (input.activeContextId === 'PARTICULAR') return 'TREINADOR_PARTICULAR';
+  if (input.activeContextId) return 'GESTOR_CT';
+  return 'ATLETA_INDEPENDENTE';
+}
