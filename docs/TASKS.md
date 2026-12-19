@@ -26,6 +26,22 @@
 
 ## 2. Funcionalidades Ausentes (MVP Incompleto)
 
+### A0.27. Governança LGPD/ECA — DPO Dedicado e Conformidade P0 de Código 🔴
+- **Prioridade:** Crítica (conformidade regulatória LGPD / ECA Digital / CDC / Res. CD/ANPD nº 15 e 18/2024)
+- **Status:** **Não iniciada** — registrada como feature em 2026-12-19 após auditoria EGM dos 9 documentos em `docs/legal/` (v2.1) cruzada com o código real em `src/` e `prisma/`
+- **Contexto:** Os 9 documentos em `docs/legal/` foram consolidados para a **Versão 2.1 (19/12/2026)** com regra de não-promessa técnica. Esta tarefa reúne o item de governança do DPO dedicado (decisão do usuário: marcar como feature) e as correções P0 de código necessárias para alinhar 100% o sistema às normas e à documentação.
+- **DoD:**
+  1. [ ] **DPO dedicado (Res. CD/ANPD nº 18/2024):** designar e publicar o nome completo da pessoa natural responsável pelo Encarregado (DPO) e criar alias/caixa `dpo@omni-sistemas.com` redirecionando para `suporte@omni-sistemas.com` (atualizando os 9 docs e páginas web).
+  2. [ ] **SSOT legal + `contentHash` real:** unificar fonte única de `docs/legal/*.md` para renderizar `/termos`, `/privacidade`, `/privacidade/menores` (nova rota) e `/termos/responsavel`, corrigindo `src/core/legal/terms-catalog.ts` (hoje calcula hash de `TERMOS` e `PRIVACIDADE` sobre `B2_ATLETA_v1.body`), alinhando datas (`17/11/2026` → `19/12/2026`), removendo aceite tácito de `src/app/termos/page.tsx:66` e limpando/decidindo schema morto `LegalAcceptance`.
+  3. [ ] **Anonimização completa (`src/core/access/user-anonymize.logic.ts`):** apagar `PointLog.audioNote`, `MatchComment.audioNote`, `Player.cpfHash`, `Player.cpfLast2`, `nickname`, `club`, `city`, `state`, `User.club`, `LoginAttempt` e `GuardianLink.preGuardianCpfHash`; incrementar `User.sessionVersion`; não sobrescrever `birthDate` de menor com `1900-01-01` (quebra `isMinor`).
+  4. [ ] **Filtro `STATS` em `computePoolStats` (`src/core/stats/pool-stats.logic.ts`):** excluir partidas de menores sem consentimento `STATS` ativo antes da agregação ($N \ge 10$).
+  5. [ ] **Multa moratória B2C de 2% (`src/domain/delinquency-rules.ts`):** diferenciar B2B (`A.1`: 10% reativação) de B2C (`B.1`, `B.2`, `B.4`: teto legal de 2% — art. 52, § 1º CDC) e validar que rotas de placar de partidas `IN_PROGRESS` não são bloqueadas em D+5.
+  6. [ ] **Feed de espectador (`src/app/api/spectate/[matchId]/feed/route.ts`):** trocar `Cache-Control: public` por `private, no-store` em feeds com menores e revisar comportamento pós-revogação de `BROADCAST` conforme regra v2.1 (corte após término da partida `IN_PROGRESS`).
+  7. [ ] **Hash-chain uniforme no `AuditLog`:** substituir chamadas diretas `prisma.auditLog.create` (ex.: `consent-post.logic.ts`, `anonymize/route.ts`, `closure/route.ts`) pelo serviço `writeAuditLog` (`src/services/audit-log.service.ts`).
+  8. [ ] **Visibilidade do Anotador independente:** alinhar `src/core/access/match-involvement.ts` e rotas `src/app/api/matches/**` para aplicar `resolvePlayerDisplayName` (nome completo somente se integrar o grupo diretamente envolvido na partida; `Atleta #XXXXXX` fora dele).
+  9. [ ] **Re-aceite bloqueante e expurgo de `retentionExpiresAt`:** implementar gate automático de re-aceite no login em alterações substanciais (`origin: 'REACCEPT'`) e job/rotina de expurgo após `retentionExpiresAt` (sem apagar conta emancipada ativa).
+  10. [ ] **Testes e validação:** cobrir cada item com testes unitários/integração e validar `pnpm typecheck` e ESLint verdes.
+
 ### A0.26. Pique na Quadra (CourtZone) + Heatmap no Relatório 🎾📍
 - **Prioridade:** Média (anotação visual + relatório)
 - **Status:** **Concluído** (2026-12-13, MEMORY §2.63) — QA manual pendente

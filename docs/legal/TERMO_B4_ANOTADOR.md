@@ -1,64 +1,62 @@
 # B.4 — Termo de Adesão — Anotador
 
-**Plataforma RKT | Versão 1.0 | Curitiba/PR**
+**Plataforma RKT | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
 O presente Termo de Adesão ("Termo") é celebrado entre:
 
-**CONTRATADA:** [RAZÃO SOCIAL DA PLATAFORMA RKT], pessoa jurídica de direito privado, inscrita no CNPJ sob o nº [CNPJ], com sede na cidade de Curitiba, Estado do Paraná, doravante denominada simplesmente "Plataforma" ou "RKT";
+**CONTRATADA:** **BE SMART LTDA** (nome fantasia **Omni Sistemas**), pessoa jurídica de direito privado, inscrita no CNPJ sob o nº **55.405.487/0001-84**, com sede na **Av. República Argentina, 2773 – Portão, Curitiba/PR, CEP 80610-265**, doravante denominada simplesmente "Plataforma" ou "RKT";
 
 e
 
-**ANOTADOR:** pessoa física identificada no momento do aceite digital, que se cadastra na Plataforma com a finalidade de anotar partidas, doravante denominada simplesmente "Anotador".
+**ANOTADOR:** pessoa física maior de 18 (dezoito) anos identificada no momento do aceite digital, que contrata plano próprio na Plataforma com a finalidade de anotar partidas, doravante denominada simplesmente "Anotador".
 
-Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Anotador declara ter lido, compreendido e concordado integralmente com as disposições deste Termo, que passa a ter força de contrato entre as partes a partir desse momento.
+Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Anotador declara ter lido, compreendido e concordado integralmente com as disposições deste Termo, que passa a ter força de contrato entre as partes nos termos da **MP nº 2.200-2/2001 (art. 10, § 2º)**, da **Lei nº 14.063/2020** e do **art. 107 do Código Civil**.
 
 ---
 
 ## Cláusula 1 — Objeto
 
-1.1 O presente Termo regula o acesso do Anotador à Plataforma RKT para a realização de anotações de partidas e o acesso ao histórico e às estatísticas das partidas nas quais atuou como anotador.
+1.1 O presente Termo regula o acesso do Anotador à Plataforma RKT para realização de anotações de partidas (incluindo notas de áudio táticas) e acesso ao histórico e às estatísticas das partidas nas quais atuou como anotador.
 
-1.2 O Anotador se cadastra por iniciativa própria na Plataforma, independentemente de vínculo com clube, academia ou treinador.
+1.2 O Anotador cadastra-se por iniciativa própria e **contrata plano pago próprio**, independentemente de vínculo empregatício com clube, academia ou treinador.
 
 1.3 O acesso às partidas para fins de anotação depende de habilitação prévia pelo gestor do clube, pelo treinador particular ou pelo atleta independente responsável pela criação da partida.
 
 ## Cláusula 2 — Plano e Billing
 
-2.1 O acesso à Plataforma pelo Anotador está condicionado à contratação de um dos planos disponíveis para o perfil de Anotador, conforme tabela vigente na Plataforma no momento do cadastro.
+2.1 O acesso à Plataforma pelo Anotador está condicionado à contratação de um dos planos disponíveis para o perfil de Anotador, conforme tabela vigente na Plataforma no momento do cadastro (processamento financeiro via **Asaas**).
 
-2.2 Os planos disponíveis ao Anotador seguem a mesma estrutura de planos do perfil Atleta Independente, com as funcionalidades descritas na Plataforma.
+2.2 O valor do plano, a periodicidade de cobrança (mensal ou anual) e os recursos incluídos são informados no momento da contratação, podendo ser reajustados anualmente com base na variação do IPCA, mediante aviso na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de 30 (trinta) dias. Caso não concorde com o reajuste, o Anotador poderá rescindir o plano **sem multa** antes da vigência do novo valor.
 
-2.3 O valor do plano, a periodicidade de cobrança (mensal ou anual) e os recursos incluídos são os informados no momento da contratação, podendo ser reajustados anualmente com base na variação do IPCA, mediante notificação prévia de 30 (trinta) dias.
-
-2.4 O Anotador declara ciência de que a contratação de plano anual implica comprometimento pelo período integral, sujeito à multa rescisória prevista na Cláusula 3.
+2.3 O Anotador declara ciência de que a contratação de plano anual observa as regras de cancelamento e multa proporcional da Cláusula 3.
 
 ## Cláusula 3 — Inadimplência, Suspensão e Rescisão
 
 3.1 Em caso de não pagamento na data de vencimento, a Plataforma adotará as seguintes medidas, em ordem:
-- a) D+0 (vencimento): notificação automática por e-mail e alerta na Plataforma;
-- b) D+5: suspensão do acesso — o Anotador passa ao modo consulta, podendo apenas visualizar o histórico das partidas já finalizadas nas quais atuou;
-- c) D+30: rescisão automática de pleno direito, independentemente de notificação judicial ou extrajudicial.
+- a) **D+0 (vencimento):** alerta na Plataforma (e/ou por e-mail quando habilitado);
+- b) **D+5:** entrada em modo consulta — o Anotador fica impedido de iniciar novas anotações de partidas, podendo consultar o histórico das partidas já finalizadas nas quais atuou. **Partidas já em andamento (`IN_PROGRESS`) não são congeladas**, permitindo sua conclusão técnica normal;
+- c) **D+30:** rescisão automática de pleno direito, independentemente de notificação judicial ou extrajudicial.
 
-3.2 O Anotador poderá reativar seu acesso a qualquer momento entre D+30 e D+60, mediante pagamento integral do débito em aberto acrescido de multa de 10% (dez por cento) sobre o valor inadimplido.
+3.2 O Anotador poderá reativar seu acesso entre D+30 e D+60, mediante pagamento integral do débito em aberto acrescido de **multa moratória de 2% (dois por cento)** sobre o valor inadimplido (art. 52, § 1º, do CDC).
 
-3.3 Após D+60 sem regularização, a conta torna-se inativa e os dados do Anotador entram no período de retenção previsto na Cláusula 9. Enquanto não houver exclusão definitiva ao término do prazo de retenção, o Anotador poderá solicitar a reativação da conta a qualquer momento junto ao canal de suporte oficial, mediante regularização financeira ou contratação de novo plano vigente.
+3.3 Após D+60 sem regularização, a conta torna-se inativa e aplicam-se os prazos da Cláusula 9. Enquanto não houver anonimização/exclusão definitiva, o Anotador poderá solicitar reativação junto ao suporte (`suporte@omni-sistemas.com`), mediante regularização financeira ou contratação de novo plano vigente.
 
-3.4 Em caso de cancelamento antecipado de plano anual por iniciativa do Anotador, será devida multa rescisória de 20% (vinte por cento) sobre o valor das mensalidades restantes até o término do período contratado.
+3.4 Em caso de cancelamento antecipado de plano anual por iniciativa imotivada do Anotador, será devida **multa rescisória de 10% (dez por cento)** sobre o valor das parcelas vincendas até o término do período contratado. **A multa não se aplica** em caso de falha comprovada do serviço imputável à Plataforma, reajuste (Cláusula 2.2), discordância de alteração unilateral substancial (Cláusula 11.3) ou mútuo acordo.
 
-3.5 A Plataforma reserva-se o direito de rescindir este Termo imediatamente, sem direito a reembolso, em caso de descumprimento das obrigações previstas nas Cláusulas 5 e 6, especialmente nas hipóteses de violação de sigilo ou acesso indevido a dados de terceiros.
+3.5 A Plataforma reserva-se o direito de rescindir este Termo imediatamente, sem direito a reembolso do saldo vincendo (ressalvado o eventual acerto proporcional de serviços não prestados fora de culpa do Anotador), em caso de descumprimento grave das obrigações previstas nas **Cláusulas 5, 6 e 7**, especialmente nas hipóteses de violação de sigilo, proteção de menores ou acesso indevido a dados de terceiros.
 
-## Cláusula 4 — Acesso e Escopo da Anotação
+## Cláusula 4 — Acesso, Escopo da Anotação e Notas de Áudio
 
-4.1 O Anotador tem acesso exclusivamente às partidas para as quais foi previamente habilitado pelo responsável pela criação da partida.
+4.1 O Anotador tem acesso exclusivamente às partidas para as quais foi previamente habilitado pelo responsável pela criação da partida, podendo gravar notas de áudio táticas de curta duração vinculadas aos lances.
 
-4.2 O acesso do Anotador não inclui o histórico geral do clube, da academia ou de outros usuários da Plataforma, sendo restrito às partidas específicas nas quais foi habilitado e ao histórico das partidas que ele mesmo anotou.
+4.2 **Regras de Notas de Áudio:** As notas de áudio são armazenadas em área restrita no banco PostgreSQL/Neon, sem processamento biométrico, e **nunca são transmitidas a espectadores**. É proibido gravar conversas de terceiros, ofensas, discriminações ou dados médicos/de saúde. O titular ou responsável pode solicitar a **exclusão pontual de qualquer nota de áudio (`clearAudioNote`)** a qualquer tempo.
 
-4.3 O Anotador pode visualizar estatísticas das partidas nas quais atuou como anotador.
+4.3 O acesso do Anotador não inclui o histórico geral do clube, da academia ou de outros usuários da Plataforma.
 
 4.4 É expressamente vedado ao Anotador:
-- a) criar, editar ou encerrar partidas;
+- a) criar, editar administrativamente ou encerrar partidas fora das permissões concedidas;
 - b) cadastrar atletas, treinadores ou outros usuários;
 - c) acessar dados de usuários ou partidas fora do escopo previsto nesta cláusula;
 - d) exercer qualquer função administrativa na Plataforma.
@@ -66,88 +64,97 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Anotador 
 ## Cláusula 5 — Obrigações Gerais do Anotador
 
 5.1 O Anotador compromete-se a:
-- a) manter seus dados cadastrais atualizados na Plataforma, incluindo nome completo, CPF, endereço de e-mail e telefone;
+- a) manter seus dados cadastrais atualizados (nome completo, CPF de forma minimizada, e-mail e telefone);
 - b) utilizar a Plataforma exclusivamente para as finalidades previstas neste Termo;
 - c) não compartilhar suas credenciais de acesso com terceiros;
 - d) não delegar a terceiros a realização das anotações para as quais foi habilitado;
-- e) realizar as anotações de forma fiel aos eventos ocorridos na partida, abstendo-se de registros inverídicos, manipulados ou intencionalmente incorretos.
+- e) realizar as anotações de forma fiel aos eventos ocorridos na partida, abstendo-se de registros inverídicos ou manipulados.
 
 5.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar o bloqueio ou encerramento imediato da conta, sem prejuízo da responsabilidade civil e criminal cabível.
 
-## Cláusula 6 — Acesso a Dados de Atletas Menores
+## Cláusula 6 — Acesso e Visibilidade de Atletas Menores (ECA Digital)
 
-6.1 Em razão da natureza da atividade de anotação, o Anotador poderá ter acesso a dados de atletas menores de 18 (dezoito) anos no contexto das partidas para as quais for habilitado.
+6.1 Em razão da natureza da atividade de anotação, o Anotador poderá atuar em partidas que envolvam atletas menores de 18 (dezoito) anos.
 
-6.2 O Anotador declara, neste ato, ciência e aceite integral das regras de proteção de dados de menores adotadas pela Plataforma, conforme estabelecido na Política de Privacidade para Menores (documento 4.2), comprometendo-se a:
-- a) visualizar apenas as iniciais dos atletas menores durante a anotação — o nome completo não é exibido ao Anotador;
-- b) não registrar, armazenar, divulgar ou compartilhar, por qualquer meio, dados de atletas menores acessados no contexto das partidas;
+6.2 O Anotador declara ciência e aceite integral das regras de proteção de dados de menores da [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md) (ECA Digital — Lei nº 15.211/2025), comprometendo-se a:
+- a) **Regra de Visibilidade:** visualizar o **nome civil completo do menor somente quando integrar o grupo diretamente envolvido na partida**; fora desse grupo (listagens externas, visualizações públicas ou sem vínculo direto com a partida), visualizar **exclusivamente o pseudônimo aleatório estável por partida `Atleta #XXXXXX`** (6 dígitos hexadecimais — nunca iniciais);
+- b) não registrar, armazenar, divulgar ou compartilhar, por qualquer meio, dados ou nomes de atletas menores acessados no contexto das partidas;
 - c) não utilizar quaisquer dados de atletas menores para finalidade diversa da anotação da partida específica para a qual foi habilitado.
 
-6.3 O descumprimento desta cláusula configura violação grave, sujeitando o Anotador ao encerramento imediato da conta e à responsabilização civil, administrativa e criminal nos termos da Lei nº 13.709/2018 (LGPD) e do Estatuto da Criança e do Adolescente (Lei nº 8.069/1990).
+6.3 O descumprimento desta cláusula configura violação grave, sujeitando o Anotador ao encerramento imediato da conta e à responsabilização civil, administrativa e criminal nos termos da LGPD (Lei nº 13.709/2018), do ECA (Lei nº 8.069/1990) e do ECA Digital (Lei nº 15.211/2025).
 
 ## Cláusula 7 — Sigilo e Uso Restrito dos Dados
 
-7.1 O Anotador obriga-se a manter absoluto sigilo sobre todos os dados de partidas, atletas e demais informações acessadas na Plataforma no exercício de sua função.
+7.1 O Anotador obriga-se a manter absoluto sigilo sobre todos os dados de partidas, atletas, comentários e notas de áudio acessados na Plataforma no exercício de sua função.
 
-7.2 É expressamente vedado ao Anotador utilizar dados acessados na Plataforma para qualquer finalidade além da anotação das partidas para as quais foi habilitado, incluindo, mas não se limitando a:
+7.2 É expressamente vedado ao Anotador utilizar dados acessados na Plataforma para qualquer finalidade além da anotação das partidas autorizadas, incluindo:
 - a) compartilhamento com terceiros, a qualquer título;
-- b) uso para fins comerciais, publicitários ou de qualquer outra natureza;
-- c) divulgação em redes sociais, aplicativos de mensagens ou qualquer outro meio de comunicação.
+- b) uso para fins comerciais, publicitários ou de apostas;
+- c) divulgação em redes sociais, aplicativos de mensagens ou qualquer outro meio.
 
 7.3 A obrigação de sigilo prevista nesta cláusula subsiste após o encerramento deste Termo, por prazo indeterminado.
 
 ## Cláusula 8 — Responsabilidade por Anotações
 
-8.1 O Anotador é o único e exclusivo responsável pela veracidade e fidelidade das anotações realizadas nas partidas para as quais foi habilitado.
+8.1 O Anotador responde pela veracidade e fidelidade das anotações e áudios que registrar nas partidas para as quais foi habilitado.
 
 8.2 Anotações indevidas, manipuladas ou intencionalmente incorretas sujeitam o Anotador a:
-- a) encerramento imediato da conta, sem direito a reembolso;
+- a) encerramento imediato da conta;
 - b) responsabilização civil pelos danos causados aos atletas, treinadores, gestores e à Plataforma;
-- c) responsabilização criminal, quando os atos configurarem ilícito penal.
+- c) responsabilização criminal, quando configurarem ilícito penal.
 
-8.3 A Plataforma não se responsabiliza por erros de anotação praticados pelo Anotador, cabendo aos prejudicados acionar o Anotador diretamente.
+8.3 A Plataforma não responde pela veracidade esportiva dos pontos inseridos pelo Anotador no exercício de sua função. **Esta cláusula não exclui nem limita a responsabilidade legal cogente da BE SMART LTDA perante titulares ou consumidores por falhas de segurança ou vícios imputáveis ao próprio sistema** (LGPD e CDC).
 
-## Cláusula 9 — Dados após Encerramento
+## Cláusula 9 — Dados após Encerramento e Retenção Harmonizada
 
-9.1 Em caso de encerramento da conta, por qualquer motivo, o Anotador poderá exportar seus dados dentro de uma janela de 30 (trinta) dias contados da data do encerramento, em formato aberto disponibilizado pela Plataforma.
+9.1 Em caso de encerramento da conta, o Anotador poderá exportar seus dados em formato aberto dentro de 30 (trinta) dias diretamente na Plataforma ou pelo suporte (`suporte@omni-sistemas.com`).
 
-9.2 Após o prazo previsto no item 9.1, a exportação somente será possível mediante solicitação formal ao canal de suporte oficial, sujeita a análise e eventual cobrança de taxa de recuperação de dados.
+9.2 **Gratuidade dos Direitos LGPD:** Não há cobrança de taxa indefinida de recuperação de dados para pedidos de titulares. O exercício dos direitos do **Art. 18 da LGPD** é **inteiramente gratuito** a qualquer tempo.
 
-9.3 Os dados do Anotador serão mantidos pela Plataforma pelo prazo de 5 (cinco) anos contados da data do encerramento, findo o qual serão excluídos de forma definitiva e irreversível.
+9.3 **Retenção Harmonizada:**
+- a) **Dados civis após encerramento:** anonimizados irreversivelmente em até **30 (trinta) dias** (com descarte das notas de áudio vinculadas à sua conta que não devam permanecer sob base legal específica);
+- b) **Histórico técnico de partidas:** mantido de forma **permanente e anonimizada** (sem dados civis nem voz);
+- c) **Registros probatórios de aceite, `AuditLog` e faturamento:** mantidos por **5 (cinco) anos** (arts. 27 CDC, 206, § 5º, I CC e legislação fiscal/CTN);
+- d) **Logs de acesso:** mínimo de **6 (seis) meses** (art. 15 MCI).
 
-9.4 Dados anonimizados e estatísticas agregadas, sem qualquer identificação pessoal, poderão ser mantidos por prazo indeterminado para fins de melhoria do produto.
+9.4 Estatísticas agregadas e irreversivelmente anonimizadas ($N \ge 10$) poderão ser mantidas por prazo indeterminado.
 
-## Cláusula 10 — Privacidade e LGPD
+## Cláusula 10 — Privacidade e Documentos Vinculados
 
-10.1 O presente Termo é complementado pelos seguintes documentos, incorporados por referência como se aqui transcritos:
-- a) Política de Privacidade Geral (documento 4.1);
-- b) Política de Privacidade para Menores (documento 4.2);
-- c) Termo de Uso da Plataforma (documento 4.3).
+10.1 O presente Termo é complementado pelos seguintes documentos, incorporados por referência:
+- a) [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md);
+- b) [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md);
+- c) [Termo de Uso da Plataforma](TERMOS_DE_USO.md).
 
-10.2 Em caso de conflito entre este Termo e os documentos incorporados por referência, prevalece o documento mais específico para a situação em análise.
+10.2 Em caso de conflito, prevalece o documento mais específico para a situação em análise.
 
 ## Cláusula 11 — Alterações deste Termo
 
-11.1 A Plataforma reserva-se o direito de alterar este Termo a qualquer tempo, mediante notificação ao Anotador por e-mail cadastrado com antecedência mínima de 15 (quinze) dias antes da entrada em vigor das alterações.
+11.1 A Plataforma poderá alterar este Termo mediante aviso em destaque na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de **15 (quinze) dias** antes da entrada em vigor.
 
-11.2 O uso continuado da Plataforma após o prazo de notificação previsto no item 11.1 implica aceite tácito das alterações.
+11.2 **Re-aceite Expresso:** Alterações substanciais que afetem bases legais, preços ou direitos do Anotador **exigirão novo aceite expresso** antes da continuidade do uso — vedado aceite tácito.
 
-11.3 Caso o Anotador não concorde com as alterações, deverá solicitar o encerramento de sua conta antes do término do prazo de notificação, aplicando-se o disposto na Cláusula 3.
+11.3 Caso o Anotador não concorde com as alterações substanciais, poderá encerrar sua conta e rescindir o plano **sem multa rescisória**.
 
 ## Cláusula 12 — Foro
 
-12.1 Para dirimir quaisquer litígios decorrentes deste Termo, fica eleito o foro do domicílio do Anotador, nos termos do art. 101, inciso I, do Código de Defesa do Consumidor (Lei nº 8.078/1990).
+12.1 Para dirimir litígios decorrentes deste Termo, fica eleito o foro da **Comarca de Curitiba, Estado do Paraná**, ressalvado o foro do domicílio do usuário quando caracterizada relação de consumo nos termos do **art. 101, I, do Código de Defesa do Consumidor (Lei nº 8.078/1990)**.
 
 ## Aceite Digital
 
 Ao clicar em "Li e aceito os termos", o Anotador declara:
-- ter lido e compreendido integralmente este Termo;
-- ter lido e compreendido os documentos incorporados por referência (4.1, 4.2 e 4.3);
+- ter lido e compreendido integralmente este Termo e os documentos vinculados ([Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md), [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md) e [Termo de Uso](TERMOS_DE_USO.md));
 - ser maior de 18 (dezoito) anos e possuir plena capacidade civil;
-- estar ciente de que terá acesso a dados de atletas menores e que se compromete integralmente com as regras da Cláusula 6;
+- estar ciente das regras de visibilidade e proteção de atletas menores (Cláusula 6), do sigilo (Cláusula 7) e das regras para notas de áudio (Cláusula 4.2);
 - que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com data, hora e endereço IP pelo sistema da Plataforma RKT para fins de auditoria.
+Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
 
 ---
-*Versão 1.0 — [data de publicação] · Plataforma RKT — Curitiba/PR*
+
+## Histórico de Alterações
+
+- **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); manutenção do plano pago próprio; substituição de "iniciais" pela regra real de visibilidade (nome completo no grupo diretamente envolvido na partida; **`Atleta #XXXXXX`** fora dele); inclusão de notas de áudio e `clearAudioNote`; correção da remissão em 3.5 para incluir a **Cláusula 7** (sigilo); ajuste da cláusula 8.3 para não afastar responsabilidade legal cogente (LGPD/CDC); redução da multa moratória para **2%** (art. 52, § 1º CDC) e da multa rescisória anual para **10%** com isenção por falha/alteração unilateral; remoção da taxa indefinida de recuperação de dados (gratuidade art. 18 LGPD); D+5 sem congelar partidas `IN_PROGRESS`; retenção harmonizada; re-aceite expresso (sem aceite tácito); remoção de promessa de e-mail automático em D+0; substituição de referências `4.1–4.3` por links `.md`; evidência de aceite com SHA-256 e IP ofuscado.
+- **Versão 1.0:** Versão inicial.
+
+*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*

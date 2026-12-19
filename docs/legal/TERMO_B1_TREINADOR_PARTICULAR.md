@@ -1,155 +1,165 @@
 # B.1 — Termo de Adesão — Treinador Particular
 
-**Plataforma RKT | Versão 1.0 | Curitiba/PR**
+**Plataforma RKT | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
 O presente Termo de Adesão ("Termo") é celebrado entre:
 
-**CONTRATADA:** [RAZÃO SOCIAL DA PLATAFORMA RKT], pessoa jurídica de direito privado, inscrita no CNPJ sob o nº [CNPJ], com sede na cidade de Curitiba, Estado do Paraná, doravante denominada simplesmente "Plataforma" ou "RKT";
+**CONTRATADA:** **BE SMART LTDA** (nome fantasia **Omni Sistemas**), pessoa jurídica de direito privado, inscrita no CNPJ sob o nº **55.405.487/0001-84**, com sede na **Av. República Argentina, 2773 – Portão, Curitiba/PR, CEP 80610-265**, doravante denominada simplesmente "Plataforma" ou "RKT";
 
 e
 
-**TREINADOR:** pessoa física identificada no momento do aceite digital, que exerce atividade de treinamento de forma autônoma e independente, sem vínculo empregatício ou de subordinação com clube ou academia, doravante denominada simplesmente "Treinador".
+**TREINADOR:** pessoa física identificada no momento do aceite digital, que exerce atividade de treinamento de forma autônoma e independente, sem vínculo institucional com clube ou academia, doravante denominada simplesmente "Treinador".
 
-Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Treinador declara ter lido, compreendido e concordado integralmente com as disposições deste Termo, que passa a ter força de contrato entre as partes a partir desse momento.
+Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Treinador declara ter lido, compreendido e concordado integralmente com as disposições deste Termo, que passa a ter força de contrato entre as partes nos termos da **MP nº 2.200-2/2001 (art. 10, § 2º)**, da **Lei nº 14.063/2020** e do **art. 107 do Código Civil**.
 
 ---
 
 ## Cláusula 1 — Objeto
 
-1.1 O presente Termo regula o acesso do Treinador à Plataforma RKT para criação e registro de partidas, gestão dos atletas a ele vinculados, acesso ao histórico e às estatísticas das partidas realizadas, de forma autônoma e independente.
+1.1 O presente Termo regula o acesso do Treinador à Plataforma RKT para criação e registro de partidas, gestão dos **atletas adultos** que cadastrar e acompanhamento de **atletas menores exclusivamente quando vinculados pelo respectivo responsável legal**, além de acesso ao histórico e estatísticas das partidas realizadas.
 
-1.2 O Treinador que vier a se vincular a um clube ou academia durante a vigência deste Termo deverá aceitar os termos específicos daquele vínculo. Durante o período de uso independente, aplicam-se exclusivamente as disposições deste instrumento.
+1.2 O Treinador que vier a se vincular a um clube ou academia durante a vigência deste Termo deverá aceitar as condições específicas daquele vínculo. Durante o uso independente, aplicam-se as disposições deste instrumento.
 
 ## Cláusula 2 — Plano e Billing
 
-2.1 O acesso à Plataforma pelo Treinador está condicionado à contratação de um dos planos disponíveis para o perfil de Treinador Particular — Coach Start ou Coach Pro — conforme condições e valor vigentes na Plataforma no momento do cadastro.
+2.1 O acesso à Plataforma pelo Treinador está condicionado à contratação de um dos planos disponíveis para o perfil de Treinador Particular — *Coach Start* ou *Coach Pro* — conforme condições e valores vigentes na Plataforma no momento do cadastro (processamento financeiro via **Asaas**).
 
 2.2 Cada plano inclui uma quota de atletas ativos. A inclusão de atletas além da quota contratada está sujeita ao pagamento de valor adicional por atleta, conforme tabela vigente na Plataforma.
 
-2.3 O valor do plano, a periodicidade de cobrança (mensal ou anual), os recursos incluídos e os valores de atletas adicionais são os informados no momento da contratação, podendo ser reajustados anualmente com base na variação do IPCA, mediante notificação prévia de 30 (trinta) dias.
+2.3 O valor do plano, a periodicidade de cobrança (mensal ou anual) e os recursos incluídos são informados no momento da contratação, podendo ser reajustados anualmente com base na variação do IPCA, mediante aviso na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de 30 (trinta) dias. Caso não concorde com o reajuste, o Treinador poderá rescindir o plano **sem multa** antes da vigência do novo valor.
 
-2.4 O Treinador declara ciência de que a contratação de plano anual implica comprometimento pelo período integral, sujeito à multa rescisória prevista na Cláusula 3.
+2.4 O Treinador declara ciência de que a contratação de plano anual observa as regras de cancelamento e multa proporcional da Cláusula 3.
 
 ## Cláusula 3 — Inadimplência, Suspensão e Rescisão
 
 3.1 Em caso de não pagamento na data de vencimento, a Plataforma adotará as seguintes medidas, em ordem:
-- a) D+0 (vencimento): notificação automática por e-mail e alerta na Plataforma;
-- b) D+5: suspensão do acesso — o Treinador e os atletas a ele vinculados passam ao modo consulta, podendo apenas visualizar o histórico das partidas já finalizadas;
-- c) D+30: rescisão automática de pleno direito, independentemente de notificação judicial ou extrajudicial.
+- a) **D+0 (vencimento):** alerta na Plataforma (e/ou por e-mail quando habilitado);
+- b) **D+5:** entrada em modo consulta — o Treinador fica impedido de criar novas partidas ou realizar novos cadastros, podendo visualizar o histórico de partidas finalizadas. **Partidas já em andamento (`IN_PROGRESS`) não são congeladas**, permitindo sua conclusão técnica normal;
+- c) **D+30:** rescisão automática de pleno direito, independentemente de notificação judicial ou extrajudicial.
 
-3.2 O Treinador poderá reativar seu acesso a qualquer momento entre D+30 e D+60, mediante pagamento integral do débito em aberto acrescido de multa de 10% (dez por cento) sobre o valor inadimplido.
+3.2 O Treinador poderá reativar seu acesso entre D+30 e D+60, mediante pagamento integral do débito em aberto acrescido de **multa moratória de 2% (dois por cento)** sobre o valor inadimplido (art. 52, § 1º, do CDC).
 
-3.3 Após D+60 sem regularização, a conta torna-se inativa e os dados do Treinador e dos atletas vinculados entram no período de retenção previsto na Cláusula 7. Enquanto não houver exclusão definitiva ao término do prazo de retenção, o Treinador poderá solicitar a reativação da conta a qualquer momento junto ao canal de suporte oficial, mediante regularização financeira ou contratação de novo plano vigente.
+3.3 Após D+60 sem regularização, a conta torna-se inativa e aplicam-se os prazos da Cláusula 7. Enquanto não houver anonimização/exclusão definitiva, o Treinador poderá solicitar reativação junto ao suporte (`suporte@omni-sistemas.com`), mediante regularização financeira ou contratação de novo plano vigente.
 
-3.4 Em caso de cancelamento antecipado de plano anual por iniciativa do Treinador, será devida multa rescisória de 20% (vinte por cento) sobre o valor das mensalidades restantes até o término do período contratado.
+3.4 Em caso de cancelamento antecipado de plano anual por iniciativa imotivada do Treinador, será devida **multa rescisória de 10% (dez por cento)** sobre o valor das parcelas vincendas até o término do período contratado. **A multa não se aplica** em caso de falha comprovada do serviço imputável à Plataforma, reajuste (Cláusula 2.3), discordância de alteração unilateral substancial (Cláusula 12.3) ou mútuo acordo.
 
-3.5 A suspensão e a rescisão por inadimplência afetam igualmente o acesso dos atletas vinculados ao Treinador. O Treinador declara ciência dessa consequência e assume a responsabilidade de informar seus atletas.
+3.5 A suspensão e a rescisão por inadimplência limitam o acesso às funcionalidades vinculadas ao plano do Treinador, **ressalvadas falhas de faturamento imputáveis à própria Plataforma**.
 
 ## Cláusula 4 — Acesso e Funcionalidades
 
 4.1 O plano contratado confere ao Treinador as seguintes funcionalidades:
 - a) criação de partidas e convite de atletas, adversários e anotadores;
-- b) gestão dos atletas vinculados, dentro da quota do plano;
-- c) acesso ao histórico completo das partidas realizadas com atletas vinculados;
-- d) acesso às estatísticas individuais e comparativas dos atletas vinculados;
-- e) exportação de relatórios em PDF, conforme o plano contratado;
-- f) gravação de notas de áudio vinculadas às partidas.
+- b) gestão de **atletas adultos** cadastrados e acompanhamento de atletas menores vinculados por seus responsáveis legais;
+- c) acesso ao histórico completo e estatísticas das partidas com atletas vinculados;
+- d) exportação de relatórios em PDF, conforme o plano contratado;
+- e) gravação de notas de áudio táticas vinculadas às partidas (armazenadas no banco PostgreSQL/Neon, sem biometria e sujeitas à exclusão pontual `clearAudioNote`).
 
 4.2 É expressamente vedado ao Treinador:
-- a) acessar dados de atletas, treinadores ou partidas fora do escopo do seu plano e dos atletas a ele vinculados;
-- b) exercer qualquer função administrativa de clube ou academia na Plataforma;
-- c) utilizar as funcionalidades da Plataforma para fins diversos do treinamento esportivo.
+- a) **cadastrar ou coletar diretamente dados de atletas menores de 18 anos (bloqueio por design)**;
+- b) acessar dados de atletas, treinadores ou partidas fora do escopo do seu plano e de seus vínculos ativos;
+- c) exercer qualquer função administrativa de clube ou academia na Plataforma;
+- d) utilizar as funcionalidades da Plataforma para fins diversos do treinamento esportivo.
 
 ## Cláusula 5 — Obrigações Gerais do Treinador
 
 5.1 O Treinador compromete-se a:
-- a) manter seus dados cadastrais atualizados na Plataforma, incluindo nome completo, CPF, endereço de e-mail e telefone;
+- a) manter seus dados cadastrais atualizados (nome completo, CPF de forma minimizada, e-mail e telefone);
 - b) utilizar a Plataforma exclusivamente para as finalidades previstas neste Termo;
 - c) não compartilhar suas credenciais de acesso com terceiros;
 - d) não utilizar a Plataforma para fins ilícitos, fraudulentos ou que violem direitos de terceiros;
-- e) obter as autorizações necessárias dos responsáveis legais para o cadastro e uso de atletas menores de 18 (dezoito) anos, nos termos exigidos pela Plataforma.
+- e) **quando desejar acompanhar um atleta menor de 18 anos, orientar o respectivo responsável legal a realizar o cadastro direto na Plataforma e enviar solicitação de vínculo ao Treinador, cabendo ao Treinador apenas aceitar o convite.**
 
 5.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar o bloqueio ou encerramento da conta, sem prejuízo da responsabilidade civil e criminal cabível.
 
-## Cláusula 6 — Responsabilidade pelos Atletas Vinculados
+## Cláusula 6 — Papéis LGPD e Cláusula-Resumo de DPA (Atletas Adultos)
 
-6.1 O Treinador é o controlador dos dados dos atletas que cadastrar na Plataforma, nos termos da Lei nº 13.709/2018 (LGPD), sendo responsável por:
-- a) obter o consentimento dos atletas adultos para o tratamento de seus dados na Plataforma;
-- b) obter a autorização dos responsáveis legais para o cadastro e uso de atletas menores de 18 (dezoito) anos, cumprindo integralmente o fluxo de validação exigido pela Plataforma;
-- c) manter os dados dos atletas vinculados atualizados;
-- d) comunicar à Plataforma qualquer alteração relevante na situação dos atletas, incluindo desvinculação.
+6.1 **Atletas Adultos Cadastrados pelo Treinador:** O Treinador é o **Controlador** dos dados pessoais dos atletas adultos que cadastrar em sua carteira, nos termos da Lei nº 13.709/2018 (LGPD), cabendo-lhe:
+- a) sustentar base legal legítima (execução de contrato, legítimo interesse ou consentimento, conforme aplicável) e informar os atletas sobre o uso do RKT;
+- b) manter os dados atualizados e abster-se de inserir dados sensíveis de saúde em campos abertos ou áudios;
+- c) repassar prontamente à Plataforma eventuais solicitações de titulares (Art. 18 da LGPD).
 
-6.2 A Plataforma atua como operadora dos dados tratados pelo Treinador, nos termos da LGPD, não sendo responsável por dados incorretos ou incompletos fornecidos pelo Treinador ou pelos atletas.
+6.2 **Cláusula-Resumo de DPA (RKT Operadora):** Em relação aos atletas adultos cadastrados pelo Treinador, a **BE SMART LTDA (RKT)** atua como **Operadora**, tratando os dados exclusivamente conforme instruções deste Termo e do [Termo de Uso](TERMOS_DE_USO.md), mantendo medidas técnicas de segurança (identificadores opacos `cuid()`, hash de CPF/senha, isolamento lógico, RBAC, TLS, `AuditLog`), utilizando apenas os subprocessadores autorizados (**Vercel Inc.**, **Neon Inc.** e **Asaas**), auxiliando em requisições do Art. 18 da LGPD e notificando incidentes de segurança relevantes conforme a **Resolução CD/ANPD nº 15/2024**. Para conta própria, faturamento e segurança, a BE SMART LTDA atua como **Controladora**.
 
-6.3 Em caso de desvinculação de atleta, o histórico de partidas daquele atleta permanece sob custódia da Plataforma. O atleta pode solicitar exportação do próprio histórico a qualquer tempo, conforme a Política de Privacidade Geral (documento 4.1).
+6.3 **Atletas Menores de 18 Anos (Bloqueio por Design):** O Treinador **não é Controlador do cadastro inicial de menores**, pois é tecnicamente impedido de cadastrá-los. Todo tratamento de dados de menores depende do cadastro e das autorizações diretas do responsável legal no [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md) e na [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md), observando-se o ECA Digital (Lei nº 15.211/2025).
 
-6.4 O Treinador responde civil e administrativamente por danos causados a atletas vinculados decorrentes do uso indevido da Plataforma ou do descumprimento das obrigações previstas neste Termo.
+6.4 Em caso de desvinculação de atleta, o histórico técnico das partidas permanece custodiado na Plataforma, e o atleta pode exercer portabilidade ou eliminação/anonimização nos termos da [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md).
 
-## Cláusula 7 — Dados após Encerramento
+6.5 O Treinador responde civil e administrativamente por danos causados a atletas vinculados decorrentes de dados falsos ou uso indevido da Plataforma, assegurado direito de regresso nos limites legais e sem afastar responsabilidade objetiva da Plataforma por falhas próprias do sistema (CDC).
 
-7.1 Em caso de encerramento da conta, por qualquer motivo, o Treinador poderá exportar seus dados e os dados dos atletas vinculados dentro de uma janela de 30 (trinta) dias contados da data do encerramento, em formato aberto disponibilizado pela Plataforma.
+## Cláusula 7 — Dados após Encerramento e Retenção Harmonizada
 
-7.2 Após o prazo previsto no item 7.1, a exportação somente será possível mediante solicitação formal ao canal de suporte oficial, sujeita a análise e eventual cobrança de taxa de recuperação de dados.
+7.1 Em caso de encerramento da conta, o Treinador poderá exportar seus dados e os dos atletas vinculados em formato aberto dentro de 30 (trinta) dias na Plataforma ou pelo suporte (`suporte@omni-sistemas.com`).
 
-7.3 Os dados do Treinador e dos atletas vinculados serão mantidos pela Plataforma pelo prazo de 5 (cinco) anos contados da data do encerramento, findo o qual serão excluídos de forma definitiva e irreversível. Para atletas menores, o prazo de 5 (cinco) anos conta a partir da data em que o menor atingir 18 (dezoito) anos.
+7.2 **Gratuidade dos Direitos LGPD:** Não há cobrança de taxa indefinida de recuperação de dados para pedidos de titulares. O exercício dos direitos do **Art. 18 da LGPD** (incluindo acesso e portabilidade dos próprios dados) é **inteiramente gratuito** a qualquer tempo.
 
-7.4 Dados anonimizados e estatísticas agregadas, sem qualquer identificação pessoal, poderão ser mantidos por prazo indeterminado para fins de melhoria do produto.
+7.3 **Retenção Harmonizada:**
+- a) **Dados civis após encerramento:** anonimizados irreversivelmente em até **30 (trinta) dias** (com descarte das notas de áudio vinculadas, sem retenção perpétua de voz);
+- b) **Histórico técnico de partidas:** mantido de forma **permanente e anonimizada** (sem dados civis nem voz);
+- c) **Registros probatórios de aceite, `AuditLog` e faturamento:** mantidos por **5 (cinco) anos** (arts. 27 CDC, 206, § 5º, I CC e legislação fiscal/CTN);
+- d) **Logs de acesso:** mínimo de **6 (seis) meses** (art. 15 MCI).
+
+7.4 Estatísticas agregadas e irreversivelmente anonimizadas ($N \ge 10$) poderão ser mantidas por prazo indeterminado.
 
 ## Cláusula 8 — Portabilidade de Dados
 
-8.1 O Treinador tem direito à portabilidade de seus dados e dos dados dos atletas vinculados, podendo solicitar a exportação a qualquer tempo durante a vigência do contrato, sem custo adicional, diretamente na Plataforma.
+8.1 O Treinador tem direito à portabilidade de seus dados durante a vigência do contrato, sem custo adicional.
 
-8.2 Cada atleta vinculado tem direito à portabilidade do próprio histórico, independentemente da conta do Treinador, nos termos da Política de Privacidade Geral (documento 4.1).
+8.2 Cada atleta vinculado tem direito à portabilidade gratuita do próprio histórico, independentemente da conta do Treinador, conforme a [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md).
 
-## Cláusula 9 — Transmissão de Partidas
+## Cláusula 9 — Transmissão de Partidas e Notas de Áudio
 
-9.1 O Treinador declara ciência de que as partidas registradas na Plataforma podem ser transmitidas para espectadores por ele convidados ou pelo criador da partida.
+9.1 O Treinador declara ciência de que as partidas registradas podem ser transmitidas para espectadores convidados pelo criador da partida.
 
-9.2 A transmissão registra exclusivamente ações de jogo anotadas no aplicativo — pontos, sets, games e eventos correlatos. Não há transmissão de imagens, vídeos ou áudio.
+9.2 A transmissão registra exclusivamente ações de jogo anotadas (pontos, sets, games e eventos correlatos). **Não há transmissão de imagens, vídeos nem notas de áudio.**
 
-9.3 Para partidas que envolvam atletas menores, a transmissão depende de autorização prévia do responsável legal, conforme fluxo de validação da Plataforma. O Treinador é responsável por garantir que essa autorização foi obtida antes de habilitar a transmissão.
+9.3 Para partidas envolvendo atletas menores, a transmissão (`BROADCAST`) depende de autorização prévia do responsável legal, com **pseudonimização obrigatória como `Atleta #XXXXXX`** (nunca iniciais) para espectadores e anotadores externos. A revogação tem efeito imediato para novas partidas e, **em partidas `IN_PROGRESS`, ocorre somente após o término da partida**.
 
 ## Cláusula 10 — Responsabilidade da Plataforma
 
-10.1 A Plataforma não se responsabiliza por dados incorretos, incompletos ou inverídicos informados pelo Treinador ou pelos atletas vinculados.
+10.1 A Plataforma não se responsabiliza por dados incorretos, incompletos ou inverídicos informados pelo Treinador ou pelos atletas, nem por falhas decorrentes de compartilhamento de credenciais pelo Treinador, ressalvadas falhas de segurança ou vícios imputáveis ao próprio sistema.
 
-10.2 A Plataforma não se responsabiliza por falhas de acesso decorrentes de compartilhamento de credenciais pelo Treinador.
+10.2 A Plataforma emprega melhores esforços para manter o sistema operacional e comunicará interrupções programadas com antecedência razoável na Plataforma.
 
-10.3 A Plataforma não garante disponibilidade ininterrupta do serviço, comprometendo-se a envidar seus melhores esforços para manter o sistema operacional e a comunicar interrupções programadas com antecedência razoável.
+## Cláusula 11 — Privacidade e Documentos Vinculados
 
-## Cláusula 11 — Privacidade e LGPD
+11.1 O presente Termo é complementado pelos seguintes documentos, incorporados por referência:
+- a) [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md);
+- b) [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md);
+- c) [Termo de Uso da Plataforma](TERMOS_DE_USO.md);
+- d) [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md).
 
-11.1 O presente Termo é complementado pelos seguintes documentos, incorporados por referência como se aqui transcritos:
-- a) Política de Privacidade Geral (documento 4.1);
-- b) Política de Privacidade para Menores (documento 4.2);
-- c) Termo de Uso da Plataforma (documento 4.3).
-
-11.2 Em caso de conflito entre este Termo e os documentos incorporados por referência, prevalece o documento mais específico para a situação em análise.
+11.2 Em caso de conflito, prevalece o documento mais específico para a situação em análise.
 
 ## Cláusula 12 — Alterações deste Termo
 
-12.1 A Plataforma reserva-se o direito de alterar este Termo a qualquer tempo, mediante notificação ao Treinador por e-mail cadastrado com antecedência mínima de 15 (quinze) dias antes da entrada em vigor das alterações.
+12.1 A Plataforma poderá alterar este Termo mediante aviso em destaque na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de **15 (quinze) dias** antes da entrada em vigor.
 
-12.2 O uso continuado da Plataforma após o prazo de notificação previsto no item 12.1 implica aceite tácito das alterações.
+12.2 **Re-aceite Expresso:** Alterações substanciais que afetem bases legais, preços ou direitos do Treinador **exigirão novo aceite expresso** antes da continuidade do uso — vedado aceite tácito.
 
-12.3 Caso o Treinador não concorde com as alterações, deverá solicitar o encerramento de sua conta antes do término do prazo de notificação, aplicando-se o disposto na Cláusula 3.
+12.3 Caso o Treinador não concorde com as alterações substanciais, poderá encerrar sua conta e rescindir o plano **sem multa rescisória**.
 
 ## Cláusula 13 — Foro
 
-13.1 Para dirimir quaisquer litígios decorrentes deste Termo, fica eleito o foro do domicílio do Treinador, nos termos do art. 101, inciso I, do Código de Defesa do Consumidor (Lei nº 8.078/1990).
+13.1 Para dirimir litígios decorrentes deste Termo, fica eleito o foro da **Comarca de Curitiba, Estado do Paraná**, ressalvado o foro do domicílio do usuário quando caracterizada relação de consumo nos termos do **art. 101, I, do Código de Defesa do Consumidor (Lei nº 8.078/1990)**.
 
 ## Aceite Digital
 
 Ao clicar em "Li e aceito os termos", o Treinador declara:
-- ter lido e compreendido integralmente este Termo;
-- ter lido e compreendido os documentos incorporados por referência (4.1, 4.2 e 4.3);
+- ter lido e compreendido integralmente este Termo e os documentos vinculados ([Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md), [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md) e [Termo de Uso](TERMOS_DE_USO.md));
 - ser maior de 18 (dezoito) anos e possuir plena capacidade civil;
-- estar ciente de que é responsável pelos dados dos atletas que cadastrar na Plataforma, incluindo menores, e que cumprirá integralmente as obrigações das Cláusulas 5 e 6;
+- estar ciente de que **não pode cadastrar atletas menores de 18 anos** (bloqueio por design) e de que menores somente se vinculam mediante cadastro e solicitação do responsável legal;
+- estar ciente de suas obrigações como Controlador dos atletas adultos que cadastrar;
 - que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com data, hora e endereço IP pelo sistema da Plataforma RKT para fins de auditoria.
+Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
 
 ---
-*Versão 1.0 — [data de publicação] · Plataforma RKT — Curitiba/PR*
+
+## Histórico de Alterações
+
+- **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); alinhamento integral ao bloqueio por design de cadastro de menores pelo Treinador Particular (vínculo via convite do responsável); inclusão da cláusula-resumo de DPA para atletas adultos; redução da multa moratória para **2%** (art. 52, § 1º CDC) e da multa rescisória anual para **10%** com isenção por falha/alteração unilateral; remoção da taxa indefinida de recuperação de dados (gratuidade art. 18 LGPD); D+5 sem congelar partidas `IN_PROGRESS`; retenção harmonizada; re-aceite expresso (sem aceite tácito); remoção de promessa de e-mail automático em D+0; substituição de referências `4.1–4.3` por links `.md`; evidência de aceite com SHA-256 e IP ofuscado.
+- **Versão 1.0:** Versão inicial.
+
+*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*

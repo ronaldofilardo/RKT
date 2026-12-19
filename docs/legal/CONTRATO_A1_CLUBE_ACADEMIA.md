@@ -1,20 +1,20 @@
 # A.1 — Contrato de Prestação de Serviços
 
-**Plataforma RKT ↔ Clube/Academia | Versão 1.0 | Curitiba/PR**
+**Plataforma RKT ↔ Clube/Academia | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
 O presente Contrato de Prestação de Serviços ("Contrato") é celebrado entre:
 
-**CONTRATADA:** [RAZÃO SOCIAL DA PLATAFORMA RKT], pessoa jurídica de direito privado, inscrita no CNPJ sob o nº [CNPJ], com sede na cidade de Curitiba, Estado do Paraná, doravante denominada simplesmente "Plataforma" ou "RKT";
+**CONTRATADA:** **BE SMART LTDA** (nome fantasia **Omni Sistemas**), pessoa jurídica de direito privado, inscrita no CNPJ sob o nº **55.405.487/0001-84**, com sede na **Av. República Argentina, 2773 – Portão, Curitiba/PR, CEP 80610-265**, doravante denominada simplesmente "Plataforma" ou "RKT";
 
 e
 
-**CONTRATANTE:** pessoa jurídica identificada no momento do aceite digital, inscrita no CNPJ sob o nº informado no cadastro, representada por seu representante legal devidamente constituído, doravante denominada simplesmente "Clube" ou "Academia".
+**CONTRATANTE:** pessoa jurídica identificada no momento do aceite digital, inscrita no CNPJ sob o nº informado no cadastro, representada por seu representante legal devidamente constituído (com comprovação de poderes mediante contrato social, estatuto, ata de eleição ou procuração vigente quando solicitada no onboarding), doravante denominada simplesmente "Clube" ou "Academia".
 
-As partes acima identificadas têm entre si justo e contratado o presente instrumento, que se regerá pelas cláusulas e condições a seguir estipuladas, às quais ambas as partes aderem de forma livre, consciente e expressa.
+As partes acima identificadas têm entre si justo e contratado o presente instrumento, que se regerá pelas cláusulas e condições a seguir estipuladas, incluindo o **Anexo I — Adendo de Tratamento de Dados (DPA — LGPD)**, às quais ambas as partes aderem de forma livre, consciente e expressa.
 
-Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o representante legal do Clube declara possuir plenos poderes para vincular a pessoa jurídica e que ambos leram, compreenderam e concordaram integralmente com as disposições deste Contrato, que passa a ter força de contrato bilateral a partir desse momento, nos termos do art. 10 da Lei nº 12.965/2014 (Marco Civil da Internet) e do art. 107 do Código Civil.
+Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o representante legal do Clube declara possuir plenos poderes para vincular a pessoa jurídica e que ambos leram, compreenderam e concordaram integralmente com as disposições deste Contrato, que passa a ter força de contrato bilateral a partir desse momento, nos termos do **art. 10, § 2º, da Medida Provisória nº 2.200-2/2001**, da **Lei nº 14.063/2020** e do **art. 107 do Código Civil**.
 
 ---
 
@@ -22,19 +22,19 @@ Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o repr
 
 1.1 A Plataforma se obriga a prestar ao Clube acesso ao sistema RKT de registro, anotação e gestão de partidas de tênis, incluindo:
 - a) painel administrativo para gestão de treinadores, atletas e partidas;
-- b) ferramentas de anotação de partidas em tempo real;
+- b) ferramentas de anotação de partidas em tempo real (com contingência offline no navegador);
 - c) geração de relatórios, estatísticas e histórico de partidas;
-- d) funcionalidades de transmissão de partidas para espectadores convidados;
-- e) gravação de notas de áudio vinculadas às partidas;
+- d) funcionalidades de transmissão de partidas para espectadores convidados (com pseudonimização obrigatória de menores como `Atleta #XXXXXX`);
+- e) gravação de notas de áudio táticas vinculadas às partidas (armazenadas em área restrita no banco PostgreSQL/Neon, sem biometria e com direito à exclusão pontual `clearAudioNote`);
 - f) demais funcionalidades descritas no plano contratado, conforme tabela vigente na Plataforma.
 
 1.2 O escopo dos serviços é o definido pelo plano contratado na data de assinatura deste Contrato. Funcionalidades adicionais não inclusas no plano contratado poderão ser oferecidas mediante adesão a plano superior ou contratação de módulos adicionais.
 
-1.3 A Plataforma é fornecida no modelo SaaS (Software as a Service), hospedada em infraestrutura de terceiros, sem instalação local no Clube.
+1.3 A Plataforma é fornecida no modelo SaaS (*Software as a Service*), hospedada em infraestrutura de terceiros (**Vercel Inc.** e **Neon Inc.**), com processamento financeiro via **Asaas Gestão Financeira Instituição de Pagamento S.A.**, sem instalação local no Clube.
 
 ## Cláusula 2 — Plano Contratado e Billing
 
-2.1 O Clube contrata o plano identificado no momento do aceite digital — Academia Performance ou Academia Full — cujas condições, quota de treinadores, quota de atletas ativos, recursos incluídos e valores são os informados na Plataforma na data da contratação.
+2.1 O Clube contrata o plano identificado no momento do aceite digital — *Academia Performance* ou *Academia Full* — cujas condições, quota de treinadores, quota de atletas ativos, recursos incluídos e valores são os informados na Plataforma na data da contratação.
 
 2.2 A inclusão de treinadores ou atletas além das quotas do plano contratado está sujeita ao pagamento de valores adicionais por treinador e por atleta, conforme tabela vigente na Plataforma.
 
@@ -44,140 +44,201 @@ Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o repr
 
 ## Cláusula 3 — Reajuste Anual
 
-3.1 Os valores do plano contratado poderão ser reajustados anualmente, a partir do 12º (décimo segundo) mês de vigência, com base na variação acumulada do IPCA (Índice Nacional de Preços ao Consumidor Amplo) no período, ou outro índice que vier a substituí-lo.
+3.1 Os valores do plano contratado poderão ser reajustados anualmente, a partir do 12º (décimo segundo) mês de vigência, com base na variação acumulada do IPCA (Índice Nacional de Preços ao Consumidor Amplo) no período, ou outro índice oficial que vier a substituí-lo.
 
-3.2 O reajuste será comunicado ao Clube por e-mail com antecedência mínima de 30 (trinta) dias antes da data de entrada em vigor.
+3.2 O reajuste será comunicado ao Clube mediante **aviso na Plataforma (e/ou por e-mail quando habilitado)** com antecedência mínima de 30 (trinta) dias antes da data de entrada em vigor.
 
 3.3 Caso o Clube não concorde com o reajuste, poderá rescindir este Contrato sem multa rescisória, desde que a solicitação de rescisão seja efetuada antes da data de vigência do novo valor, nos termos da Cláusula 5.
 
 ## Cláusula 4 — Inadimplência e Suspensão
 
 4.1 Em caso de não pagamento na data de vencimento, a Plataforma adotará as seguintes medidas, em ordem:
-- a) D+0 (vencimento): notificação automática por e-mail ao representante legal cadastrado e alerta no painel administrativo do Clube;
-- b) D+5: suspensão do acesso — o Clube, seus treinadores e atletas vinculados passam ao modo consulta, podendo apenas visualizar o histórico das partidas já finalizadas. Partidas não finalizadas ficam congeladas até a regularização;
-- c) D+30: rescisão automática de pleno direito, nos termos da Cláusula 5.
+- a) **D+0 (vencimento):** alerta no painel administrativo da Plataforma (e/ou por e-mail quando habilitado) ao representante legal cadastrado;
+- b) **D+5:** entrada em modo consulta — o Clube, seus treinadores e atletas vinculados ficam impedidos de criar novas partidas ou realizar novos cadastros/edições administrativas, podendo consultar o histórico das partidas já finalizadas. **Partidas já em andamento (`IN_PROGRESS`) não são congeladas**, permitindo sua conclusão técnica normal;
+- c) **D+30:** rescisão automática de pleno direito, nos termos da Cláusula 5.
 
 4.2 O Clube poderá regularizar o débito a qualquer momento entre D+0 e D+30, restaurando o acesso pleno imediatamente após a confirmação do pagamento.
 
-4.3 O Clube declara ciência de que a suspensão por inadimplência afeta igualmente o acesso de todos os treinadores e atletas a ele vinculados, assumindo a responsabilidade de informar os usuários afetados.
+4.3 O Clube declara ciência de que o modo consulta por inadimplência afeta igualmente os acessos vinculados ao seu ambiente, assumindo a responsabilidade de informar seus treinadores e atletas.
 
-4.4 A Plataforma não se responsabiliza por prejuízos decorrentes da suspensão do acesso em razão de inadimplência do Clube.
+4.4 A Plataforma não se responsabiliza por prejuízos decorrentes da suspensão do acesso em razão de inadimplência do Clube, **ressalvadas falhas de faturamento ou baixa bancária comprovadamente imputáveis ao próprio sistema da Plataforma**.
 
 ## Cláusula 5 — Rescisão
 
 5.1 Este Contrato poderá ser rescindido nas seguintes hipóteses:
-- a) Por inadimplência: automaticamente, de pleno direito, em D+30 contado do vencimento não pago, independentemente de notificação judicial ou extrajudicial;
-- b) Por iniciativa do Clube: a qualquer tempo, mediante solicitação formal registrada na Plataforma (painel do Clube) ou no canal de suporte oficial, com efeito a partir da data da confirmação pela Plataforma, a qual ocorrerá no prazo máximo de 5 (cinco) dias úteis contados do recebimento da solicitação. Até a data da confirmação, o acesso do Clube, de seus treinadores e de seus atletas permanece pleno;
-- c) Por iniciativa da Plataforma: em caso de descumprimento grave das obrigações previstas neste Contrato, especialmente nas Cláusulas 8 e 9, com notificação prévia de 15 (quinze) dias, salvo nas hipóteses de violação envolvendo dados de menores, em que a rescisão é imediata;
-- d) Por mútuo acordo: a qualquer tempo, mediante comunicação escrita entre as partes.
+- a) **Por inadimplência:** automaticamente, de pleno direito, em D+30 contado do vencimento não pago, independentemente de notificação judicial ou extrajudicial;
+- b) **Por iniciativa do Clube:** a qualquer tempo, mediante solicitação formal registrada na Plataforma (painel do Clube) ou pelo canal de suporte oficial (`suporte@omni-sistemas.com`). **A solicitação interrompe renovações futuras na data do pedido**, não gerando nova cobrança de ciclo subsequente; a confirmação formal pela Plataforma ocorre em até 5 (cinco) dias úteis;
+- c) **Por iniciativa da Plataforma:** em caso de descumprimento grave das obrigações previstas neste Contrato, especialmente nas Cláusulas 8 e 9, com notificação prévia de 15 (quinze) dias, salvo nas hipóteses de violação grave envolvendo dados de menores ou segurança, em que a rescisão é imediata;
+- d) **Por mútuo acordo:** a qualquer tempo, mediante comunicação escrita entre as partes.
 
-5.2 A rescisão por qualquer motivo não exime o Clube do pagamento dos valores vencidos até a data da rescisão.
+5.2 A rescisão por qualquer motivo não exime o Clube do pagamento dos valores devidos proporcionalmente até a data da rescisão.
 
-5.3 Após a rescisão, o Clube terá 30 (trinta) dias para solicitar a exportação de seus dados, nos termos da Cláusula 7, findo os quais os dados entram no período de retenção.
+5.3 Após a rescisão, o Clube terá 30 (trinta) dias para solicitar a exportação gratuita de seus dados, nos termos da Cláusula 7.
 
-## Cláusula 6 — Multa Rescisória
+## Cláusula 6 — Multa Rescisória (B2B)
 
-6.1 Em caso de rescisão antecipada de plano anual por iniciativa do Clube, antes do término do período contratado, será devida multa rescisória de 20% (vinte por cento) sobre o valor das mensalidades restantes até o término do período.
+6.1 Em caso de rescisão antecipada de plano anual por iniciativa imotivada do Clube, antes do término do período contratado, será devida multa rescisória de **20% (vinte por cento)** sobre o valor das mensalidades vincendas até o término do período.
 
-6.2 A multa prevista no item 6.1 não se aplica nas seguintes hipóteses:
+6.2 A multa prevista no item 6.1 **não se aplica** nas seguintes hipóteses:
 - a) rescisão motivada por reajuste de valores nos termos da Cláusula 3.3;
-- b) rescisão por falha comprovada da Plataforma em cumprir o SLA previsto na Cláusula 10, desde que o Clube tenha notificado formalmente a Plataforma e a falha não tenha sido sanada no prazo de 15 (quinze) dias;
-- c) rescisão por mútuo acordo.
+- b) rescisão por **descumprimento reiterado do SLA** previsto na Cláusula 10, devidamente notificado e não sanado;
+- c) rescisão por **culpa exclusiva da Contratada** (descumprimento material não saneado em 15 dias após notificação formal) ou por discordância de alteração contratual substancial (Cláusula 13.3);
+- d) rescisão por mútuo acordo.
 
-6.3 A reativação do acesso após rescisão por inadimplência, dentro da janela de D+30 a D+60, está condicionada ao pagamento integral do débito em aberto acrescido de multa de 10% (dez por cento) sobre o valor inadimplido.
+6.3 A reativação do acesso após rescisão por inadimplência, dentro da janela de **D+30 a D+60**, está condicionada ao pagamento integral do débito em aberto acrescido de **multa de reativação de 10% (dez por cento)** sobre o valor inadimplido.
 
-6.4 Após D+60 sem regularização, a conta torna-se inativa e os dados entram no período de retenção previsto na Cláusula 7. Enquanto não houver exclusão definitiva ao término do prazo de retenção, o Clube poderá solicitar a reativação da conta a qualquer momento junto ao canal de suporte oficial, mediante regularização financeira ou contratação de novo plano vigente.
+6.4 Após D+60 sem regularização, a conta torna-se inativa e aplicam-se os prazos da Cláusula 7. Enquanto não houver anonimização/exclusão ao término da retenção, o Clube poderá solicitar reativação junto ao suporte (`suporte@omni-sistemas.com`), mediante regularização ou contratação de novo plano vigente.
 
-## Cláusula 7 — Dados após Rescisão
+## Cláusula 7 — Dados após Rescisão e Retenção
 
-7.1 Exportação: após a rescisão por qualquer motivo, o Clube poderá solicitar a exportação de seus dados — incluindo histórico de partidas, atletas e treinadores vinculados — em formato aberto disponibilizado pela Plataforma, mediante solicitação formal ao canal de suporte oficial. As solicitações recebidas dentro dos 30 (trinta) dias contados da data da rescisão serão atendidas gratuitamente; após esse prazo, aplica-se o item 7.2.
+7.1 **Exportação Comercial Gratuita (até 30 dias):** após a rescisão por qualquer motivo, o Clube poderá solicitar a exportação comercial de seus dados (histórico de partidas, atletas e treinadores vinculados) em formato aberto, mediante solicitação formal ao suporte (`suporte@omni-sistemas.com`). Pedidos recebidos em até 30 (trinta) dias contados da rescisão serão atendidos gratuitamente.
 
-7.2 Após o prazo previsto no item 7.1, a exportação somente será possível mediante solicitação formal ao canal de suporte oficial, sujeita a análise e eventual cobrança de taxa de recuperação de dados no valor de R$ 150,00 (cento e cinquenta reais) por extração.
+7.2 **Taxa Comercial de Recuperação (após 30 dias):** após o prazo do item 7.1, a extração comercial de dados em lote pelo Clube estará sujeita a análise técnica e taxa operacional de **R$ 150,00 (cento e cinquenta reais)** por extração. **Esta taxa não se aplica nem restringe o exercício gratuito dos direitos dos titulares de dados previstos no Art. 18 da LGPD.**
 
-7.3 Retenção: os dados do Clube, de seus treinadores e de seus atletas serão mantidos pela Plataforma pelo prazo de 5 (cinco) anos contados da data da rescisão, em consonância com o prazo prescricional previsto no art. 206, §5º, I do Código Civil.
+7.3 **Retenção Harmonizada:**
+- a) **Dados civis de contas encerradas:** anonimizados irreversivelmente em até **30 (trinta) dias** (com descarte das notas de áudio vinculadas, sem retenção perpétua de voz);
+- b) **Histórico técnico de partidas:** mantido de forma **permanente e anonimizada** (sem dados civis nem voz), preservando a integridade desportiva de adversários;
+- c) **Registros probatórios de aceite, tutela, consentimento e `AuditLog`:** mantidos por **5 (cinco) anos** (arts. 27 do CDC e 206, § 5º, I do Código Civil); para dados probatórios de menores, o prazo de **5 (cinco) anos** conta da maioridade (18 anos) ou do encerramento do vínculo, **sem implicar exclusão de conta emancipada ativa**;
+- d) **Dados fiscais e de faturamento:** mantidos por **5 (cinco) anos** (obrigação fiscal/CTN);
+- e) **Logs de acesso à aplicação:** mínimo de **6 (seis) meses** (art. 15 do Marco Civil da Internet).
 
-7.4 Menores: para dados de atletas menores de 18 (dezoito) anos, o prazo de retenção de 5 (cinco) anos conta a partir da data em que o respectivo atleta atingir a maioridade civil, nos termos do art. 198, I do Código Civil.
+7.4 **Eliminação e Anonimização:** ao término dos prazos aplicáveis, os dados pessoais identificáveis serão excluídos ou anonimizados de forma definitiva e irreversível (art. 16 da LGPD). Estatísticas agregadas e irreversivelmente anonimizadas ($N \ge 10$) poderão ser mantidas por prazo indeterminado.
 
-7.5 Exclusão: ao término do prazo de retenção aplicável, os dados identificáveis serão excluídos de forma definitiva e irreversível. Dados anonimizados e estatísticas agregadas, sem qualquer identificação pessoal, poderão ser mantidos por prazo indeterminado para fins de melhoria do produto.
+## Cláusula 8 — Papéis LGPD e Obrigações do Clube
 
-## Cláusula 8 — Corresponsabilidade pelos Usuários Vinculados
+8.1 O Clube é o **Controlador** dos dados pessoais dos treinadores e atletas vinculados ao seu ambiente institucional, nos termos da Lei nº 13.709/2018 (LGPD), cabendo-lhe:
+- a) definir e sustentar a base legal adequada (execução de contrato, obrigação legal, legítimo interesse ou consentimento, conforme aplicável) para o tratamento de dados de treinadores e atletas adultos;
+- b) garantir que os treinadores vinculados cumpram as obrigações previstas no [Termo de Uso da Plataforma](TERMOS_DE_USO.md);
+- c) cumprir integralmente o fluxo de validação e consentimento de atletas menores de 18 anos (Cláusula 9);
+- d) manter os dados dos usuários vinculados atualizados e revogar de imediato acessos de profissionais desvinculados;
+- e) repassar prontamente à Plataforma eventuais requisições de titulares (Art. 18 da LGPD).
 
-8.1 O Clube é o controlador dos dados de todos os treinadores e atletas cadastrados sob sua conta, nos termos da Lei nº 13.709/2018 (LGPD), sendo responsável por:
-- a) obter o consentimento dos treinadores e atletas adultos para o tratamento de seus dados na Plataforma;
-- b) garantir que os treinadores vinculados cumpram as obrigações de uso da Plataforma previstas nos Termos de Uso (documento 4.3);
-- c) obter as autorizações dos responsáveis legais para o cadastro e uso de atletas menores de 18 (dezoito) anos, cumprindo integralmente o fluxo de validação exigido pela Plataforma;
-- d) manter os dados dos usuários vinculados atualizados;
-- e) comunicar à Plataforma qualquer desvinculação de treinador ou atleta.
+8.2 A **BE SMART LTDA (RKT)** atua como **Operadora** dos dados tratados sob instruções do Clube, conforme detalhado no **Anexo I — Adendo de Tratamento de Dados (DPA — LGPD)**, e como **Controladora Autônoma** exclusivamente para gestão de contas de acesso, faturamento, segurança/auditoria (`AuditLog`) e estatísticas agregadas/anonimizadas ($N \ge 10$).
 
-8.2 A Plataforma atua como operadora dos dados tratados pelo Clube, nos termos da LGPD, não sendo responsável por dados incorretos ou incompletos fornecidos pelo Clube ou pelos usuários vinculados.
+8.3 **Responsabilidade e Direito de Regresso:** O Clube responde civil e administrativamente por danos causados a treinadores, atletas e terceiros decorrentes de inserção de dados ilegítimos, falsos ou uso indevido da Plataforma, assegurado à Contratada **direito de regresso** nas hipóteses comprovadas de culpa ou dolo do Clube.
 
-8.3 O Clube responde civil e administrativamente por danos causados a treinadores, atletas e terceiros decorrentes do uso indevido da Plataforma ou do descumprimento das obrigações previstas neste Contrato.
+8.4 O Clube declara ciência de que a Plataforma registra aceites, consentimentos e autorizações em sistema auditável (`TermsAcceptance`, `ConsentEvent`, `AuditLog`) para fins de prova jurídica.
 
-8.4 O Clube declara ter ciência de que a Plataforma registra todos os aceites, consentimentos e autorizações em sistema auditável, e que esses registros poderão ser utilizados em eventual disputa judicial ou administrativa.
+## Cláusula 9 — Proteção de Dados de Atletas Menores (ECA Digital)
 
-## Cláusula 9 — Proteção de Dados de Atletas Menores
+9.1 O cadastro de atletas menores de 18 anos observa o **ECA Digital (Lei nº 15.211/2025)**, o Art. 14 da LGPD e a [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md). O convite ao responsável legal (`GuardianInvite`) tem validade de **7 (sete) dias** (ficando o menor impedido de disputar novas partidas até a validação); sem validação em até **30 (trinta) dias**, os dados pré-cadastrais são anonimizados ou expurgados.
 
-9.1 O cadastro de atletas menores de 18 (dezoito) anos está sujeito ao fluxo de validação específico da Plataforma, que inclui notificação e aceite do responsável legal dentro do prazo de 72 (setenta e duas) horas.
+9.2 O Clube atesta a conferência presencial de documento oficial no cadastramento institucional de menores e garante a veracidade do contato do responsável legal, sob pena das sanções da LGPD, do ECA (Lei nº 8.069/1990) e do ECA Digital.
 
-9.2 O Clube é responsável por garantir que nenhum atleta menor seja cadastrado sem a conclusão do fluxo de validação. O uso indevido de dados de menores sujeita o Clube às sanções previstas na LGPD e no Estatuto da Criança e do Adolescente (Lei nº 8.069/1990).
+9.3 A transmissão de partidas com menores (`BROADCAST`), inclusão em pool estatístico (`STATS`, $N \ge 10$) e visibilidade no Pool Público (`POOL_VISIBILITY`) dependem de autorização prévia, granular e destacada do responsável legal no [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md). Espectadores, links públicos e anotadores fora do grupo da partida visualizam exclusivamente o pseudônimo **`Atleta #XXXXXX`**. A revogação tem efeito imediato para novos jogos/compartilhamentos e, **em partidas `IN_PROGRESS`, ocorre somente após o término da partida**.
 
-9.3 A transmissão de partidas que envolvam atletas menores depende de autorização prévia do respectivo responsável legal, conforme fluxo de autorização da Plataforma. É de responsabilidade do Clube — e dos treinadores a ele vinculados — garantir que essa autorização foi obtida antes de habilitar a transmissão.
-
-9.4 O descumprimento das obrigações desta cláusula constitui infração grave e enseja a rescisão imediata deste Contrato pela Plataforma, sem direito a reembolso, além das penalidades previstas na legislação aplicável.
+9.4 O descumprimento grave desta cláusula enseja a rescisão imediata deste Contrato pela Plataforma, **sem direito a reembolso do saldo vincendo do período corrente** (ressalvado o eventual acerto proporcional de serviços não prestados fora de culpa do Clube), sem prejuízo das penalidades legais aplicáveis.
 
 ## Cláusula 10 — SLA e Disponibilidade
 
-10.1 A Plataforma se compromete a envidar seus melhores esforços para manter o sistema disponível 24 (vinte e quatro) horas por dia, 7 (sete) dias por semana, com meta de disponibilidade mensal de 99% (noventa e nove por cento), excluídos os períodos de manutenção programada.
+10.1 **Meta de Disponibilidade Mensal:** A Plataforma compromete-se com disponibilidade mensal de **99,00%** da aplicação web principal, medida em minutos ao longo do mês-calendário, excluídos os períodos descritos nos itens 10.2 e 10.3.
 
-10.2 Manutenções programadas serão comunicadas ao Clube com antecedência mínima de 48 (quarenta e oito) horas por e-mail e alerta no painel administrativo.
+10.2 **Manutenções Programadas:** Serão comunicadas ao Clube com antecedência mínima de **48 (quarenta e oito) horas** mediante aviso na Plataforma (e/ou por e-mail quando habilitado).
 
-10.3 A Plataforma não garante disponibilidade ininterrupta em casos de força maior, falhas de infraestrutura de terceiros (provedores de hospedagem, banco de dados e serviços de rede), ataques cibernéticos ou eventos fora de seu controle razoável.
+10.3 **Exclusões:** Não entram no cálculo de indisponibilidade eventos de caso fortuito ou força maior, falhas de infraestrutura exclusiva de terceiros críticos (**Vercel Inc., Neon Inc. e Asaas**), indisponibilidade da rede local do Clube ou ataques cibernéticos externos fora do controle razoável da Contratada.
 
-10.4 O descumprimento reiterado da meta de disponibilidade prevista no item 10.1, devidamente comprovado pelo Clube, poderá ensejar a rescisão sem multa nos termos da Cláusula 6.2, alínea "b".
+10.4 **Créditos de Serviço (*Service Credits*):** Caso a disponibilidade mensal fique abaixo de 99,00%, o Clube poderá solicitar crédito na fatura seguinte (em até 15 dias após o encerramento do mês afetado), conforme a tabela abaixo (**teto mensal de 20%**):
+
+| Disponibilidade Mensal Aferida | Crédito na Fatura Seguinte |
+| :--- | :--- |
+| **98,00% a 98,99%** | **5%** da mensalidade proporcional |
+| **95,00% a 97,99%** | **10%** da mensalidade proporcional |
+| **Abaixo de 95,00%** | **20%** da mensalidade proporcional |
+
+10.5 **Descumprimento Reiterado:** Caracteriza descumprimento reiterado do SLA a disponibilidade mensal inferior a 99,00% em **2 (dois) meses consecutivos** ou em **3 (três) meses alternados dentro de 12 (doze) meses**, hipótese que autoriza o Clube a rescindir este Contrato **sem multa rescisória**, nos termos da Cláusula 6.2, alínea "b".
 
 ## Cláusula 11 — Isenção Administrativa
 
-11.1 A Plataforma reserva-se o direito de conceder isenção de cobrança a clubes e academias selecionados, por prazo indeterminado, a exclusivo critério administrativo interno.
+11.1 A Plataforma reserva-se o direito de conceder isenção de cobrança (cortesia) a clubes e academias selecionados, mediante registro formal do critério e termo de concessão, a critério administrativo interno.
 
-11.2 A isenção não gera direito adquirido ao Clube beneficiado. A Plataforma poderá revogar a isenção a qualquer tempo, mediante notificação prévia de 30 (trinta) dias, após o que o Clube passará a ser cobrado conforme o plano vigente ou deverá rescindir o Contrato sem multa.
+11.2 A isenção não gera direito adquirido ao Clube beneficiado e poderá ser revogada mediante notificação prévia de 30 (trinta) dias, findos os quais o Clube passará a ser cobrado conforme plano vigente ou poderá rescindir o Contrato sem multa.
 
-11.3 O Clube isento está sujeito a todas as demais cláusulas deste Contrato, à exceção das obrigações de pagamento enquanto a isenção estiver vigente.
+11.3 O Clube isento permanece sujeito a todas as demais cláusulas deste Contrato e do Anexo I (DPA).
 
-## Cláusula 12 — Privacidade e LGPD
+## Cláusula 12 — Privacidade e Documentos Vinculados
 
-12.1 O presente Contrato é complementado pelos seguintes documentos, incorporados por referência como se aqui transcritos:
-- a) Política de Privacidade Geral (documento 4.1);
-- b) Política de Privacidade para Menores (documento 4.2);
-- c) Termo de Uso da Plataforma (documento 4.3);
-- d) Termo de Consentimento dos Pais/Responsáveis (documento 4.4).
+12.1 O presente Contrato é complementado pelos seguintes documentos, incorporados por referência:
+- a) [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md);
+- b) [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md);
+- c) [Termo de Uso da Plataforma](TERMOS_DE_USO.md);
+- d) [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md).
 
-12.2 Em caso de conflito entre este Contrato e os documentos incorporados por referência, prevalece o documento mais específico para a situação em análise.
+12.2 Em caso de conflito entre este Contrato e os documentos incorporados por referência, prevalece o documento mais específico para a situação em análise (e, em matéria de proteção de dados pessoais, o **Anexo I — DPA** e as Políticas de Privacidade).
 
-12.3 O Clube e a Plataforma comprometem-se a cumprir integralmente a Lei nº 13.709/2018 (LGPD) no tratamento dos dados pessoais objeto deste Contrato, cada qual no limite de suas responsabilidades como controlador e operador, respectivamente.
+12.3 O Clube e a Plataforma comprometem-se a cumprir integralmente a LGPD (Lei nº 13.709/2018) e o ECA Digital (Lei nº 15.211/2025), cada qual no limite de suas responsabilidades como Controlador e Operadora.
 
 ## Cláusula 13 — Alterações deste Contrato
 
-13.1 A Plataforma reserva-se o direito de alterar este Contrato a qualquer tempo, mediante notificação ao representante legal do Clube por e-mail cadastrado com antecedência mínima de 15 (quinze) dias antes da entrada em vigor das alterações.
+13.1 A Plataforma poderá atualizar este Contrato mediante aviso em destaque no painel administrativo (e/ou por e-mail quando habilitado) com antecedência mínima de **15 (quinze) dias** antes da entrada em vigor.
 
-13.2 O uso continuado da Plataforma após o prazo de notificação previsto no item 13.1 implica aceite tácito das alterações.
+13.2 **Re-aceite Expresso em Alterações Substanciais:** Alterações substanciais que afetem preços, responsabilidades, SLA, bases legais ou direitos de titulares **exigirão novo aceite expresso** do representante legal do Clube antes da continuidade do uso — vedado aceite tácito.
 
-13.3 Caso o Clube não concorde com as alterações, deverá solicitar a rescisão do Contrato antes do término do prazo de notificação. Nessa hipótese, a rescisão ocorrerá sem multa rescisória, independentemente da modalidade do plano contratado.
+13.3 Caso o Clube não concorde com as alterações, poderá rescindir o Contrato **sem multa rescisória**, independentemente da modalidade do plano contratado.
 
 ## Cláusula 14 — Foro
 
-14.1 Fica eleito o foro da Comarca de Curitiba, Estado do Paraná, para dirimir quaisquer litígios decorrentes deste Contrato, com renúncia expressa a qualquer outro, por mais privilegiado que seja.
+14.1 Fica eleito o foro da **Comarca de Curitiba, Estado do Paraná**, para dirimir quaisquer litígios decorrentes deste Contrato, com renúncia expressa a qualquer outro, por mais privilegiado que seja.
+
+---
+
+## Anexo I — Adendo de Tratamento de Dados (DPA — LGPD)
+
+Este Adendo integra o Contrato A.1 e disciplina o tratamento de dados pessoais realizado pela **BE SMART LTDA** (*Omni Sistemas*), na qualidade de **Operadora**, em nome do **Clube/Academia**, na qualidade de **Controlador**, nos termos dos arts. 37 a 42 da Lei nº 13.709/2018 (LGPD).
+
+### I.1 Objeto, Duração e Instruções Documentadas
+- A Operadora tratará dados pessoais exclusivamente para execução dos serviços contratados na Cláusula 1, seguindo as instruções documentadas do Controlador consubstanciadas neste Contrato, no [Termo de Uso](TERMOS_DE_USO.md) e nas configurações realizadas pelo Clube na Plataforma.
+- A duração do tratamento acompanha a vigência do Contrato A.1, acrescida dos prazos legais e probatórios da Cláusula 7.3.
+
+### I.2 Medidas Técnicas e Organizacionais de Segurança
+A Operadora compromete-se a manter medidas proporcionais de segurança, incluindo:
+- Identificadores internos opacos (`cuid()`), minimização do CPF (hash HMAC-SHA256) e senhas em hash irreversível de alta entropia;
+- Isolamento lógico *multi-tenant* entre ambientes de diferentes CTs;
+- Controle de acesso baseado em funções (RBAC) e trilha de auditoria (`AuditLog`, `ConsentEvent`, `SupportAccessRequest`);
+- Criptografia em trânsito (TLS), rate limiting contra força bruta e invalidação remota de sessões (`sessionVersion`);
+- Pseudonimização obrigatória de atletas menores como `Atleta #XXXXXX` em transmissões externas.
+
+### I.3 Subprocessadores Autorizados
+O Controlador autoriza a contratação dos seguintes subprocessadores essenciais:
+- **Vercel Inc.:** hospedagem e execução da aplicação web;
+- **Neon Inc.:** banco de dados PostgreSQL gerenciado na região de São Paulo/Brasil (dados estruturados e notas de áudio binárias);
+- **Asaas Gestão Financeira Instituição de Pagamento S.A.:** processamento de cobranças e faturas.
+
+Novos subprocessadores relevantes serão comunicados previamente mediante aviso na Plataforma (e/ou por e-mail quando habilitado), com garantia de obrigações de proteção de dados equivalentes e cláusulas-padrão contratuais para eventuais transferências internacionais (Res. CD/ANPD nº 19/2024).
+
+### I.4 Notificação de Incidentes de Segurança
+Em caso de incidente de segurança envolvendo dados pessoais sob custódia do Controlador que possa acarretar risco ou dano relevante, a Operadora:
+- Notificará o Controlador em até **48 (quarenta e oito) horas** contadas da ciência confirmada do evento, fornecendo informações iniciais suficientes para que o Controlador avalie e cumpra o prazo regulamentar de **3 (três) dias úteis** perante a ANPD e os titulares (**Resolução CD/ANPD nº 15/2024**);
+- Apoiará tecnicamente a apuração e eventual envio de informações complementares no prazo de até **20 (vinte) dias úteis**;
+- Manterá registro interno do incidente por no mínimo **5 (cinco) anos** (art. 10, Res. 15/2024).
+
+### I.5 Cooperação em Direitos dos Titulares (Art. 18 LGPD)
+A Operadora prestará auxílio técnico razoável ao Controlador para atendimento tempestivo e gratuito de solicitações de acesso, correção, anonimização, portabilidade, revogação de consentimento e exclusão pontual de notas de áudio (`clearAudioNote`).
+
+### I.6 Devolução e Descarte ao Término do Contrato
+Encerrado o Contrato, a Operadora observará o fluxo de exportação, anonimização em até 30 dias (incluindo descarte de notas de áudio), preservação de histórico técnico anonimizado e guarda probatória/fiscal da Cláusula 7.3.
+
+### I.7 Canal de Contato do Encarregado (DPO)
+- **Suporte e Encarregado (DPO):** **suporte@omni-sistemas.com** (*Omni Sistemas* é o nome fantasia da *BE SMART LTDA*).
+
+---
 
 ## Aceite Digital Qualificado
 
 Ao clicar em "Li e aceito os termos", o representante legal do Clube declara:
-- ter lido e compreendido integralmente este Contrato;
-- ter lido e compreendido os documentos incorporados por referência (4.1, 4.2, 4.3 e 4.4);
-- possuir plenos poderes para vincular a pessoa jurídica representada, nos termos do contrato social ou procuração vigente;
-- estar ciente das obrigações de corresponsabilidade pelos treinadores e atletas vinculados previstas nas Cláusulas 8 e 9;
-- estar ciente das condições de billing, inadimplência, suspensão e rescisão previstas nas Cláusulas 2 a 6;
-- que todas as informações fornecidas, incluindo os dados da pessoa jurídica e do representante legal, são verdadeiras e atualizadas.
+- ter lido e compreendido integralmente este Contrato e seu **Anexo I — DPA**;
+- ter lido e compreendido os documentos vinculados ([Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md), [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md), [Termo de Uso](TERMOS_DE_USO.md) e [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md));
+- possuir plenos poderes para vincular a pessoa jurídica representada (contrato social, estatuto, ata ou procuração vigente);
+- estar ciente das obrigações de Controlador e de proteção de menores (Cláusulas 8 e 9);
+- estar ciente das condições de billing, inadimplência (sem congelamento de partidas `IN_PROGRESS`), SLA, créditos de serviço e rescisão (Cláusulas 2 a 6 e 10);
+- que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com data, hora, endereço IP e identificação do representante legal pelo sistema da Plataforma RKT para fins de auditoria e validade jurídica, nos termos do art. 10 da Lei nº 12.965/2014 (Marco Civil da Internet) e do art. 107 do Código Civil.
+Aceite registrado com identificador opaco do representante, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT, nos termos do **art. 10, § 2º, da MP nº 2.200-2/2001**, da **Lei nº 14.063/2020** e do **art. 107 do Código Civil**.
 
 ---
-*Versão 1.0 — [data de publicação] · Plataforma RKT — Curitiba/PR*
+
+## Histórico de Alterações
+
+- **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão do **Anexo I — Adendo de Tratamento de Dados (DPA — LGPD)**; correção da fundamentação eletrônica (MP nº 2.200-2/2001 e Lei nº 14.063/2020 em vez de art. 10 MCI); D+5 sem congelar partidas `IN_PROGRESS` e ressalva de falha de faturamento em 4.4; efeito do cancelamento em 5.1.b na data do pedido; inclusão de culpa exclusiva da Contratada em 6.2; isenção expressa do art. 18 LGPD na taxa de R$ 150,00 (7.2); retenção harmonizada sem citação a suspensão prescricional de menores de 16 anos; prazo de menores unificado em 7/30 dias (em vez de 72h) + ECA Digital + `POOL_VISIBILITY` + revogação pós-partida `IN_PROGRESS`; SLA 99% com créditos (5%/10%/20%) e definição de descumprimento reiterado; substituição de referências `4.1–4.4` por links `.md`; re-aceite expresso para alterações substanciais.
+- **Versão 1.0:** Versão inicial comercial.
+
+*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*

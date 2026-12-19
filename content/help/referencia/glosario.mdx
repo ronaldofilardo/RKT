@@ -6,12 +6,12 @@ Termos usados nas telas, nos relatórios e na documentação da plataforma. Para
 
 | Termo | Significado |
 |---|---|
-| **Atleta** | Perfil de quem joga: cria partidas, vê o próprio histórico e relatórios. |
-| **Treinador** | Perfil que acompanha atletas e partidas (de clube ou particular). |
-| **Gestor** | Perfil que administra o clube: membros, partidas e dados do clube. |
-| **Responsável** | Perfil do responsável legal por menores: autorizações, acessos e partidas dos dependentes. |
-| **Espectador** | Perfil que acompanha partidas públicas e transmissões ao vivo. |
-| **Anotador** | Perfil que registra os pontos das partidas em tempo real. |
+| **Atleta** | Perfil de quem joga: cria partidas (quando independente), vê o próprio histórico e relatórios. |
+| **Treinador** | Perfil que acompanha atletas e partidas (de clube ou particular). O treinador particular é **bloqueado por design** de cadastrar atletas menores de 18 anos (o responsável legal cadastra e envia o pedido de vínculo) e atua como Controlador dos dados dos atletas adultos que cadastra. |
+| **Gestor** | Perfil que administra o clube/CT: membros, partidas e dados do clube. O clube/CT atua como **Controlador** dos dados operacionais, com o RKT como Operador (Contrato A.1 e Anexo I — DPA). |
+| **Responsável** | Perfil gratuito do responsável legal por menores: autorizações, acessos e partidas dos dependentes. |
+| **Espectador** | Perfil gratuito que acompanha partidas públicas e transmissões ao vivo. |
+| **Anotador** | Perfil com plano próprio que registra pontos e notas de áudio táticas em tempo real. No grupo diretamente envolvido na partida, vê o nome completo do menor; fora desse grupo, vê exclusivamente `Atleta #XXXXXX`. |
 | **Área** | Perfil ativo da sessão (ex.: ATLETA, GESTOR). Contas com mais de um perfil trocam em [Escolher Área](/escolher-area). |
 
 ## Formatos e pontuação
@@ -51,7 +51,8 @@ Termos usados nas telas, nos relatórios e na documentação da plataforma. Para
 |---|---|
 | **Rally** | Sequência de bolas do ponto; a anotação registra vencedor, situação, tipo e golpe. |
 | **Undo** | Desfaz o último ponto registrado, restaurando o placar anterior exato. |
-| **Correção de placar** | Edição de um ponto já confirmado, com registro de auditoria (o placar anterior fica guardado). |
+| **Correção de placar** | Edição de um ponto já confirmado, com registro na trilha de auditoria (o placar anterior fica guardado). |
+| **Nota de áudio tática** | Gravação curta de voz feita pelo anotador para descrever o lance. Fica em área restrita (sem biometria, nunca vai a espectadores), admite **exclusão isolada** e é descartada na anonimização da conta. |
 
 ## Transmissão e acompanhamento
 
@@ -64,22 +65,28 @@ Termos usados nas telas, nos relatórios e na documentação da plataforma. Para
 | **Ritmo da partida** | Indicador baseado no tempo entre os últimos pontos anotados. |
 | **Reconexão** | Retomada automática da transmissão quando a conexão cai, sem perder o estado. |
 
-## Contas e vínculos
+## Contas, vínculos e planos
 
 | Termo | Significado |
 |---|---|
-| **Convite** | E-mail/link de adesão com token de validade limitada. |
-| **Vínculo** | Relação entre treinador e atleta (ou atleta e clube) aceita pelo destinatário. |
+| **Convite** | Link de adesão com validade limitada. Para **convite de tutela de menor**, vale por **7 dias** (sem validação, o menor fica impedido de jogar novas partidas); após **30 dias**, os dados preliminares são anonimizados ou expurgados. |
+| **Vínculo** | Relação entre treinador e atleta (ou atleta e clube) aceita pelo destinatário. Para menores com treinador particular, o pedido parte sempre do responsável legal. |
 | **Regenerar link** | Substitui um link de convite anterior, que deixa de valer. |
 | **Solicitação** | Pedido de vínculo ou acesso pendente de aprovação. |
+| **Modo consulta e inadimplência** | Em atraso após **D+5**, a conta entra em modo consulta (sem criar novas partidas), mas **partidas em andamento não são congeladas**. Planos individuais (B2C/CDC): multa moratória de **2%** e multa rescisória anual de **10%** (com isenção por falha, reajuste ou alteração unilateral). Clubes/CTs (B2B): multa rescisória anual de **20%**, reativação de **10%** e taxa comercial de **R$ 150,00** após 30 dias (não se aplica aos direitos gratuitos da LGPD). |
+| **SLA 99% e créditos de serviço** | Meta de disponibilidade mensal de **99%** para clubes/CTs (Contrato A.1), com créditos na fatura seguinte (**5%**, **10%** ou **20%**, teto mensal de 20%) e rescisão sem multa em descumprimento reiterado (2 meses consecutivos ou 3 alternados em 12 meses). |
 
 ## Privacidade (LGPD e ECA Digital)
 
 | Termo | Significado |
 |---|---|
-| **Titular** | Pessoa dona dos dados pessoais. |
-| **Encarregado (DPO)** | Canal oficial de privacidade: suporte@omni-sistemas.com. |
-| **Monotutela** | Um responsável legal ativo por vez para o menor. |
-| **Autorizações (DATA, BROADCAST, STATS)** | As três permissões independentes do responsável: dados, transmissão e estatísticas. |
-| **Pseudônimo** | Identificador `Atleta #XXXXXX` usado no lugar do nome do menor em transmissões e estatísticas. |
-| **Emancipação** | Ao completar 18 anos, o titular assume a gestão da própria conta. |
+| **Titular** | Pessoa natural dona dos dados pessoais. |
+| **Controlador e Operador (DPA)** | O **clube/CT** é o Controlador dos dados do seu ambiente, e a **BE SMART LTDA (Omni Sistemas)** atua como Operadora (Anexo I — DPA do Contrato A.1) e Controladora das contas, cobrança, segurança e estatísticas anonimizadas. O **treinador particular** é Controlador de sua carteira de atletas adultos. |
+| **Encarregado (DPO)** | Canal oficial de privacidade e suporte da **BE SMART LTDA (Omni Sistemas)**, CNPJ 55.405.487/0001-84: **suporte@omni-sistemas.com**. |
+| **Monotutela** | Regra operacional de 1 responsável legal ativo por vez para o menor — **não afasta o poder familiar civil**. |
+| **Protocolo administrativo cautelar** | Em caso de contestação documentada de guarda ou suspeita de fraude na tutela, a plataforma bloqueia preventivamente transmissão e Pool Público e analisa a transferência por ordem judicial ou comprovação inequívoca em até **5 dias úteis**. |
+| **4 Autorizações granulares** | Permissões independentes do responsável legal (sem caixas pré-marcadas): **Gestão desportiva** (`DATA`, obrigatória), **Transmissão** (`BROADCAST`, opcional), **Estatísticas agregadas** (`STATS`, opcional, amostra mínima de 10 jogos/atletas) e **Pool Público** (`POOL_VISIBILITY`, opcional, oculto por padrão). |
+| **Pseudônimo** | Código aleatório **`Atleta #XXXXXX`** (6 caracteres, estável por partida — **nunca iniciais**) exibido obrigatoriamente no lugar do nome do menor para espectadores, links públicos e anotadores fora do grupo diretamente envolvido na partida. Nas estatísticas (`STATS`), os dados são agregados e anonimizados (mínimo de 10 jogos/atletas). |
+| **Continuidade de partida em andamento** | A revogação de consentimento vale imediatamente para partidas futuras e novos links; em **partidas já em andamento**, o corte ocorre somente **após o término da partida**. |
+| **Emancipação** | Ao completar 18 anos, os poderes do responsável cessam de imediato e o atleta assume a própria conta. Nos **30 dias anteriores**, a plataforma exibe aviso administrativo. A guarda probatória de 5 anos **não apaga** a conta emancipada ativa. |
+| **Incidente de segurança (ANPD)** | Havendo risco ou dano relevante, a comunicação inicial à ANPD e aos titulares ocorre em até **3 dias úteis da ciência** (com aviso ao clube/CT em até 48h), complementação em até **20 dias úteis** e registro interno por **5 anos** (Res. CD/ANPD nº 15/2024). |

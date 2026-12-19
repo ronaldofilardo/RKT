@@ -1,138 +1,145 @@
 # B.2 — Termo de Adesão — Atleta Independente
 
-**Plataforma RKT | Versão 1.0 | Curitiba/PR**
+**Plataforma RKT | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
 O presente Termo de Adesão ("Termo") é celebrado entre:
 
-**CONTRATADA:** [RAZÃO SOCIAL DA PLATAFORMA RKT], pessoa jurídica de direito privado, inscrita no CNPJ sob o nº [CNPJ], com sede na cidade de Curitiba, Estado do Paraná, doravante denominada simplesmente "Plataforma" ou "RKT";
+**CONTRATADA:** **BE SMART LTDA** (nome fantasia **Omni Sistemas**), pessoa jurídica de direito privado, inscrita no CNPJ sob o nº **55.405.487/0001-84**, com sede na **Av. República Argentina, 2773 – Portão, Curitiba/PR, CEP 80610-265**, doravante denominada simplesmente "Plataforma" ou "RKT";
 
 e
 
-**ATLETA:** pessoa física identificada no momento do aceite digital, que se cadastra na Plataforma de forma independente, sem vínculo com clube ou academia, doravante denominada simplesmente "Atleta".
+**ATLETA:** pessoa física maior de 18 (dezoito) anos identificada no momento do aceite digital, que se cadastra na Plataforma de forma independente, sem vínculo com clube ou academia, doravante denominada simplesmente "Atleta". *(Atletas menores de 18 anos sem vínculo com CT não aderem diretamente a este Termo: o cadastro e a gestão das autorizações são realizados pelo responsável legal nos termos de [TERMO_B3_RESPONSAVEL_MENOR.md](TERMO_B3_RESPONSAVEL_MENOR.md) e [TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md).)*
 
-Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Atleta declara ter lido, compreendido e concordado integralmente com as disposições deste Termo, que passa a ter força de contrato entre as partes a partir desse momento.
+Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Atleta declara ter lido, compreendido e concordado integralmente com as disposições deste Termo, que passa a ter força de contrato entre as partes nos termos da **MP nº 2.200-2/2001 (art. 10, § 2º)**, da **Lei nº 14.063/2020** e do **art. 107 do Código Civil**.
 
 ---
 
 ## Cláusula 1 — Objeto
 
-1.1 O presente Termo regula o acesso do Atleta à Plataforma RKT para criação, registro e acompanhamento de partidas, acesso ao próprio histórico e às próprias estatísticas, de forma independente e sem vínculo com clube ou academia.
+1.1 O presente Termo regula o acesso do Atleta à Plataforma RKT para criação, registro e acompanhamento de partidas, acesso ao próprio histórico, estatísticas e eventual participação voluntária no Pool Público de Atletas (`poolVisible`), de forma independente.
 
-1.2 O Atleta que vier a se vincular a um clube ou academia durante a vigência deste Termo deverá aceitar os termos específicos daquele vínculo, sem prejuízo das disposições aqui estabelecidas para o período de uso independente.
+1.2 O Atleta que vier a se vincular a um clube ou academia durante a vigência deste Termo passará a observar também as condições específicas daquele vínculo, sem prejuízo deste instrumento para o uso independente.
 
 ## Cláusula 2 — Plano e Billing
 
-2.1 O acesso à Plataforma pelo Atleta está condicionado à contratação do plano Atleta Pro, conforme condições e valor vigentes na Plataforma no momento do cadastro.
+2.1 O acesso às funcionalidades pagas do perfil Atleta Independente está condicionado à contratação do plano *Atleta Pro*, conforme condições e valores vigentes na Plataforma no momento do cadastro (processamento financeiro via **Asaas**).
 
-2.2 O valor do plano, a periodicidade de cobrança (mensal ou anual) e os recursos incluídos são os informados no momento da contratação, podendo ser reajustados anualmente com base na variação do IPCA, mediante notificação prévia de 30 (trinta) dias.
+2.2 O valor do plano, a periodicidade de cobrança (mensal ou anual) e os recursos incluídos são informados no momento da contratação, podendo ser reajustados anualmente com base na variação do IPCA, mediante aviso na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de 30 (trinta) dias. Caso não concorde com o reajuste, o Atleta poderá rescindir o plano **sem multa** antes da vigência do novo valor.
 
-2.3 O Atleta declara ciência de que a contratação de plano anual implica comprometimento pelo período integral, sujeito à multa rescisória prevista na Cláusula 3.
+2.3 O Atleta declara ciência de que a contratação de plano anual observa as regras de cancelamento e multa proporcional da Cláusula 3.
 
 ## Cláusula 3 — Inadimplência, Suspensão e Rescisão
 
 3.1 Em caso de não pagamento na data de vencimento, a Plataforma adotará as seguintes medidas, em ordem:
-- a) D+0 (vencimento): notificação automática por e-mail e alerta na Plataforma;
-- b) D+5: suspensão do acesso — o Atleta passa ao modo consulta, podendo apenas visualizar o histórico das partidas já finalizadas;
-- c) D+30: rescisão automática de pleno direito, independentemente de notificação judicial ou extrajudicial.
+- a) **D+0 (vencimento):** alerta na Plataforma (e/ou por e-mail quando habilitado);
+- b) **D+5:** entrada em modo consulta — o Atleta fica impedido de criar novas partidas, podendo consultar o histórico das partidas já finalizadas. **Partidas já em andamento (`IN_PROGRESS`) não são congeladas**, permitindo sua conclusão técnica normal;
+- c) **D+30:** rescisão automática de pleno direito, independentemente de notificação judicial ou extrajudicial.
 
-3.2 O Atleta poderá reativar seu acesso a qualquer momento entre D+30 e D+60, mediante pagamento integral do débito em aberto acrescido de multa de 10% (dez por cento) sobre o valor inadimplido.
+3.2 O Atleta poderá reativar seu acesso entre D+30 e D+60, mediante pagamento integral do débito em aberto acrescido de **multa moratória de 2% (dois por cento)** sobre o valor inadimplido (art. 52, § 1º, do CDC).
 
-3.3 Após D+60 sem regularização, a conta torna-se inativa e os dados do Atleta entram no período de retenção previsto na Cláusula 6. Enquanto não houver exclusão definitiva ao término do prazo de retenção, o Atleta poderá solicitar a reativação da conta a qualquer momento junto ao canal de suporte oficial, mediante regularização financeira ou contratação de novo plano vigente.
+3.3 Após D+60 sem regularização, a conta torna-se inativa e aplicam-se os prazos da Cláusula 6. Enquanto não houver anonimização/exclusão definitiva, o Atleta poderá solicitar reativação junto ao suporte (`suporte@omni-sistemas.com`), mediante regularização financeira ou contratação de novo plano vigente.
 
-3.4 Em caso de cancelamento antecipado de plano anual por iniciativa do Atleta, será devida multa rescisória de 20% (vinte por cento) sobre o valor das mensalidades restantes até o término do período contratado.
+3.4 Em caso de cancelamento antecipado de plano anual por iniciativa imotivada do Atleta, será devida **multa rescisória de 10% (dez por cento)** sobre o valor das parcelas vincendas até o término do período contratado. **A multa não se aplica** em caso de falha comprovada do serviço imputável à Plataforma, reajuste (Cláusula 2.2), discordância de alteração unilateral substancial (Cláusula 11.3) ou mútuo acordo.
 
-## Cláusula 4 — Acesso e Funcionalidades
+## Cláusula 4 — Acesso, Funcionalidades e Pool Público
 
-4.1 O plano Atleta Pro confere ao Atleta as seguintes funcionalidades:
+4.1 O plano *Atleta Pro* confere ao Atleta as seguintes funcionalidades:
 - a) criação de partidas e convite de adversários e anotadores;
-- b) acesso ao próprio histórico completo de partidas;
-- c) acesso às próprias estatísticas e relatórios;
-- d) partidas ilimitadas;
-- e) gravação de notas de áudio vinculadas às próprias partidas.
+- b) acesso ao próprio histórico completo de partidas, estatísticas e relatórios;
+- c) partidas ilimitadas;
+- d) gravação de notas de áudio táticas vinculadas às próprias partidas (armazenadas no banco PostgreSQL/Neon, sem biometria e sujeitas à exclusão pontual `clearAudioNote`);
+- e) participação opcional e voluntária no **Pool Público de Atletas (`poolVisible`)**, oculto por padrão (*privacy by default*), permitindo localização apenas por `athleteCode` ou `nickname`, sem exposição de CPF ou contatos.
 
 4.2 É expressamente vedado ao Atleta:
-- a) acessar dados de outros atletas, treinadores ou partidas sem ser convidado para aquela partida específica;
+- a) acessar dados de outros atletas, treinadores ou partidas sem convite ou autorização específica;
 - b) cadastrar treinadores ou outros atletas;
 - c) exercer qualquer função administrativa na Plataforma.
 
 ## Cláusula 5 — Obrigações Gerais do Atleta
 
 5.1 O Atleta compromete-se a:
-- a) manter seus dados cadastrais atualizados na Plataforma, incluindo nome completo, CPF, endereço de e-mail e telefone;
+- a) manter seus dados cadastrais atualizados (nome completo, CPF de forma minimizada, e-mail e telefone);
 - b) utilizar a Plataforma exclusivamente para as finalidades previstas neste Termo;
 - c) não compartilhar suas credenciais de acesso com terceiros;
 - d) não utilizar a Plataforma para fins ilícitos, fraudulentos ou que violem direitos de terceiros.
 
 5.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar o bloqueio ou encerramento da conta, sem prejuízo da responsabilidade civil e criminal cabível.
 
-## Cláusula 6 — Dados após Encerramento
+## Cláusula 6 — Dados após Encerramento e Retenção Harmonizada
 
-6.1 Em caso de encerramento da conta, por qualquer motivo, o Atleta poderá exportar seus dados dentro de uma janela de 30 (trinta) dias contados da data do encerramento, em formato aberto disponibilizado pela Plataforma.
+6.1 Em caso de encerramento da conta, o Atleta poderá exportar seus dados em formato aberto dentro de 30 (trinta) dias diretamente na Plataforma ou pelo suporte (`suporte@omni-sistemas.com`).
 
-6.2 Após o prazo previsto no item 6.1, a exportação somente será possível mediante solicitação formal ao canal de suporte oficial, sujeita a análise e eventual cobrança de taxa de recuperação de dados.
+6.2 **Gratuidade dos Direitos LGPD:** Não há cobrança de taxa indefinida de recuperação de dados para pedidos de titulares. O exercício dos direitos do **Art. 18 da LGPD** (incluindo acesso e portabilidade dos próprios dados) é **inteiramente gratuito** a qualquer tempo.
 
-6.3 Os dados do Atleta serão mantidos pela Plataforma pelo prazo de 5 (cinco) anos contados da data do encerramento, findo o qual serão excluídos de forma definitiva e irreversível.
+6.3 **Retenção Harmonizada:**
+- a) **Dados civis após encerramento:** anonimizados irreversivelmente em até **30 (trinta) dias** (com descarte das notas de áudio vinculadas, sem retenção perpétua de voz);
+- b) **Histórico técnico de partidas:** mantido de forma **permanente e anonimizada** (sem dados civis nem voz), preservando os resultados de adversários;
+- c) **Registros probatórios de aceite, `AuditLog` e faturamento:** mantidos por **5 (cinco) anos** (arts. 27 CDC, 206, § 5º, I CC e legislação fiscal/CTN);
+- d) **Logs de acesso:** mínimo de **6 (seis) meses** (art. 15 MCI).
 
-6.4 Dados anonimizados e estatísticas agregadas, sem qualquer identificação pessoal, poderão ser mantidos por prazo indeterminado para fins de melhoria do produto.
+6.4 Estatísticas agregadas e irreversivelmente anonimizadas ($N \ge 10$) poderão ser mantidas por prazo indeterminado.
 
 ## Cláusula 7 — Portabilidade e Exclusão de Dados
 
-7.1 O Atleta tem direito à portabilidade de seus dados, podendo solicitar a exportação do próprio histórico a qualquer tempo durante a vigência do contrato, sem custo adicional, diretamente na Plataforma.
+7.1 O Atleta tem direito à portabilidade gratuita de seus dados a qualquer tempo durante a vigência do contrato ou mediante solicitação ao Encarregado (`suporte@omni-sistemas.com`).
 
-7.2 O Atleta tem direito à exclusão de seus dados, podendo solicitar o encerramento da conta a qualquer tempo. O encerramento implica:
-- a) perda imediata de acesso à Plataforma;
-- b) início da contagem do prazo de retenção de 5 (cinco) anos previsto na Cláusula 6;
-- c) aplicação da multa rescisória prevista na Cláusula 3, quando cabível.
+7.2 O Atleta pode solicitar o encerramento de sua conta e anonimização de seus dados civis a qualquer tempo, o que implica:
+- a) encerramento do acesso à Plataforma;
+- b) anonimização irreversível dos dados civis e descarte das notas de áudio vinculadas em até **30 (trinta) dias**, com guarda apenas dos registros probatórios/fiscais previstos na Cláusula 6.3;
+- c) incidência da multa rescisória da Cláusula 3.4 somente quando aplicável a plano anual e inexistente hipótese de isenção.
 
-7.3 O histórico de partidas nas quais o Atleta participou como adversário ou convidado, registrado por outros usuários, não é excluído com o encerramento da conta — esses registros pertencem ao usuário que criou a partida, sendo o nome do Atleta anonimizado após a exclusão.
+7.3 O histórico técnico das partidas em que o Atleta participou como adversário ou convidado permanece preservado de forma **anonimizada** para integridade dos resultados de terceiros.
 
-## Cláusula 8 — Transmissão de Partidas
+## Cláusula 8 — Transmissão de Partidas e Direito de Oposição
 
-8.1 O Atleta declara ciência de que as partidas registradas na Plataforma podem ser transmitidas para espectadores convidados pelo criador da partida.
+8.1 O Atleta declara ciência de que as partidas registradas podem ser transmitidas para espectadores convidados pelo criador da partida.
 
-8.2 A transmissão registra exclusivamente ações de jogo anotadas no aplicativo — pontos, sets, games e eventos correlatos. Não há transmissão de imagens, vídeos ou áudio.
+8.2 A transmissão registra exclusivamente ações de jogo anotadas (pontos, sets, games e eventos correlatos). **Não há transmissão de imagens, vídeos nem notas de áudio.**
 
-8.3 O Atleta pode, a qualquer tempo, solicitar ao criador da partida a desativação da transmissão de partidas nas quais participe. A Plataforma não intermedia essa solicitação.
+8.3 **Direito de Oposição (Art. 18, § 2º, LGPD):** O Atleta pode solicitar a desativação da transmissão de partidas em que participe diretamente ao criador da partida **ou** exercer seu direito de oposição junto à Plataforma pelo canal de Suporte/DPO (`suporte@omni-sistemas.com`), que intermediará e analisará a solicitação gratuitamente nos termos da LGPD.
 
 ## Cláusula 9 — Responsabilidade da Plataforma
 
-9.1 A Plataforma não se responsabiliza por dados incorretos, incompletos ou inverídicos informados pelo Atleta no momento do cadastro ou em qualquer atualização posterior.
+9.1 A Plataforma não se responsabiliza por dados incorretos, incompletos ou inverídicos informados pelo Atleta, nem por falhas decorrentes de compartilhamento de credenciais pelo Atleta, ressalvada a responsabilidade objetiva prevista no CDC por falhas de segurança ou vícios imputáveis ao próprio sistema.
 
-9.2 A Plataforma não se responsabiliza por falhas de acesso decorrentes de compartilhamento de credenciais pelo Atleta.
+9.2 A Plataforma emprega melhores esforços para manter o sistema operacional e comunicará interrupções programadas com antecedência razoável na Plataforma.
 
-9.3 A Plataforma não garante disponibilidade ininterrupta do serviço, comprometendo-se a envidar seus melhores esforços para manter o sistema operacional e a comunicar interrupções programadas com antecedência razoável.
+## Cláusula 10 — Privacidade e Documentos Vinculados
 
-## Cláusula 10 — Privacidade e LGPD
+10.1 O presente Termo é complementado pelos seguintes documentos, incorporados por referência:
+- a) [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md);
+- b) [Termo de Uso da Plataforma](TERMOS_DE_USO.md).
 
-10.1 O presente Termo é complementado pelos seguintes documentos, incorporados por referência como se aqui transcritos:
-- a) Política de Privacidade Geral (documento 4.1);
-- b) Termo de Uso da Plataforma (documento 4.3).
-
-10.2 Em caso de conflito entre este Termo e os documentos incorporados por referência, prevalece o documento mais específico para a situação em análise.
+10.2 Em caso de conflito, prevalece o documento mais específico para a situação em análise.
 
 ## Cláusula 11 — Alterações deste Termo
 
-11.1 A Plataforma reserva-se o direito de alterar este Termo a qualquer tempo, mediante notificação ao Atleta por e-mail cadastrado com antecedência mínima de 15 (quinze) dias antes da entrada em vigor das alterações.
+11.1 A Plataforma poderá alterar este Termo mediante aviso em destaque na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de **15 (quinze) dias** antes da entrada em vigor.
 
-11.2 O uso continuado da Plataforma após o prazo de notificação previsto no item 11.1 implica aceite tácito das alterações.
+11.2 **Re-aceite Expresso:** Alterações substanciais que afetem bases legais, preços ou direitos do Atleta **exigirão novo aceite expresso** antes da continuidade do uso — vedado aceite tácito.
 
-11.3 Caso o Atleta não concorde com as alterações, deverá solicitar o encerramento de sua conta antes do término do prazo de notificação, aplicando-se o disposto na Cláusula 3.
+11.3 Caso o Atleta não concorde com as alterações substanciais, poderá encerrar sua conta e rescindir o plano **sem multa rescisória**.
 
 ## Cláusula 12 — Foro
 
-12.1 Para dirimir quaisquer litígios decorrentes deste Termo, fica eleito o foro do domicílio do Atleta, nos termos do art. 101, inciso I, do Código de Defesa do Consumidor (Lei nº 8.078/1990).
+12.1 Para dirimir quaisquer litígios decorrentes deste Termo, fica eleito o foro do domicílio do Atleta, nos termos do **art. 101, inciso I, do Código de Defesa do Consumidor (Lei nº 8.078/1990)**.
 
 ## Aceite Digital
 
 Ao clicar em "Li e aceito os termos", o Atleta declara:
-- ter lido e compreendido integralmente este Termo;
-- ter lido e compreendido os documentos incorporados por referência (4.1 e 4.3);
+- ter lido e compreendido integralmente este Termo e os documentos vinculados ([Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md) e [Termo de Uso](TERMOS_DE_USO.md));
 - ser maior de 18 (dezoito) anos e possuir plena capacidade civil;
 - que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com data, hora e endereço IP pelo sistema da Plataforma RKT para fins de auditoria.
+Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
 
 ---
-*Versão 1.0 — [data de publicação] · Plataforma RKT — Curitiba/PR*
+
+## Histórico de Alterações
+
+- **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão de referência ao fluxo de menor autônomo via B.3 e Termo de Consentimento; inclusão de Pool Público (`poolVisible`) e notas de áudio (`clearAudioNote`); redução da multa moratória para **2%** (art. 52, § 1º CDC) e da multa rescisória anual para **10%** com isenção por falha/alteração unilateral; remoção da taxa indefinida de recuperação de dados (gratuidade art. 18 LGPD); D+5 sem congelar partidas `IN_PROGRESS`; garantia de intermediação do direito de oposição (8.3); retenção harmonizada (anonimização em 30 dias + guarda probatória de 5 anos); re-aceite expresso (sem aceite tácito); remoção de promessa de e-mail automático em D+0; substituição de referências `4.1/4.3` por links `.md`; evidência de aceite com SHA-256 e IP ofuscado.
+- **Versão 1.0:** Versão inicial.
+
+*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*

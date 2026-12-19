@@ -1,133 +1,134 @@
-# B.3 — Termo de Adesão — Responsável por Atleta Menor
+# B.3 — Termo de Adesão — Responsável Legal por Atleta Menor
 
-**Plataforma RKT | Versão 1.0 | Curitiba/PR**
+**Plataforma RKT | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
 O presente Termo de Adesão ("Termo") é celebrado entre:
 
-**CONTRATADA:** [RAZÃO SOCIAL DA PLATAFORMA RKT], pessoa jurídica de direito privado, inscrita no CNPJ sob o nº [CNPJ], com sede na cidade de Curitiba, Estado do Paraná, doravante denominada simplesmente "Plataforma" ou "RKT";
+**CONTRATADA:** **BE SMART LTDA** (nome fantasia **Omni Sistemas**), pessoa jurídica de direito privado, inscrita no CNPJ sob o nº **55.405.487/0001-84**, com sede na **Av. República Argentina, 2773 – Portão, Curitiba/PR, CEP 80610-265**, doravante denominada simplesmente "Plataforma" ou "RKT";
 
 e
 
-**RESPONSÁVEL:** pessoa física identificada no momento do aceite digital, qualificada como pai, mãe ou responsável legal do atleta menor vinculado, doravante denominada simplesmente "Responsável".
+**RESPONSÁVEL:** pessoa física maior de 18 (dezoito) anos identificada no momento do aceite digital, qualificada como pai, mãe ou tutor legal do atleta menor vinculado, doravante denominada simplesmente "Responsável".
 
-Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsável declara ter lido, compreendido e concordado integralmente com as disposições deste Termo, que passa a ter força de contrato entre as partes a partir desse momento.
+Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsável declara ter lido, compreendido e concordado integralmente com as disposições deste Termo, regido pela **LGPD (Lei nº 13.709/2018)**, pelo **ECA Digital (Lei nº 15.211/2025)**, pelo **ECA (Lei nº 8.069/1990)**, pela **MP nº 2.200-2/2001 (art. 10, § 2º)**, pela **Lei nº 14.063/2020** e pelo **art. 107 do Código Civil**.
 
 ---
 
-## Cláusula 1 — Objeto
+## Cláusula 1 — Objeto e Papéis LGPD
 
-1.1 O presente Termo regula o acesso gratuito e restrito do Responsável à Plataforma RKT, exclusivamente para:
-- a) acompanhar as partidas registradas do atleta menor vinculado; e
-- b) gerenciar autorizações relacionadas ao menor, conforme previsto no Termo de Consentimento dos Pais/Responsáveis (documento 4.4).
+1.1 O presente Termo regula o acesso gratuito do Responsável à Plataforma RKT, exclusivamente para:
+- a) cadastrar o atleta menor sob sua tutela (no fluxo autônomo) e/ou validar o convite originado por Centro de Treinamento (CT);
+- b) solicitar vínculo do atleta menor com CT ou **Treinador Particular** (já que treinadores particulares são bloqueados por design de cadastrar menores);
+- c) acompanhar as partidas registradas do atleta menor vinculado e gerenciar as autorizações previstas no [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md).
 
-1.2 O acesso previsto neste Termo não confere ao Responsável quaisquer outros direitos ou funcionalidades da Plataforma além dos expressamente descritos no item 1.1.
+1.2 **Papéis LGPD:** Quando o menor está vinculado a um CT, o CT é Controlador e a BE SMART LTDA atua como Operadora (sob o Anexo I — DPA do [Contrato A.1](CONTRATO_A1_CLUBE_ACADEMIA.md)). Quando o menor é cadastrado de forma autônoma pelo Responsável (sem CT), a **BE SMART LTDA** atua como **Controladora**.
 
 ## Cláusula 2 — Natureza Gratuita e Limitações
 
-2.1 A conta do Responsável é gratuita e não está sujeita a planos pagos ou cobranças de qualquer natureza.
+2.1 A conta do Responsável é **gratuita** e não está sujeita a planos pagos ou cobranças de qualquer natureza.
 
-2.2 A gratuidade não implica acesso irrestrito à Plataforma. São expressamente vedadas ao Responsável as seguintes ações:
-- a) criar, editar ou encerrar partidas;
-- b) cadastrar atletas ou treinadores;
-- c) anotar pontos ou eventos em partidas;
-- d) acessar dados de atletas, treinadores ou partidas que não sejam do menor vinculado;
-- e) exercer qualquer função administrativa na Plataforma.
+2.2 São vedadas ao Responsável as seguintes ações administrativas ou técnicas de arbitragem:
+- a) criar, editar placares ou encerrar partidas oficiais em nome de terceiros;
+- b) cadastrar outros atletas que não estejam sob sua tutela legal comprovada, ou cadastrar perfis administrativos de treinadores/CTs;
+- c) anotar pontos ou eventos em partidas para as quais não esteja habilitado;
+- d) acessar dados de atletas, treinadores ou partidas que não envolvam o menor vinculado;
+- e) exercer qualquer função administrativa global na Plataforma.
 
-2.3 O acesso é condicionado à existência de ao menos um atleta menor com cadastro ativo e vínculo validado nos termos da Cláusula 3.
+2.3 O Responsável **pode** cadastrar diretamente o atleta menor sob sua tutela legal e **indicar/solicitar vínculo** com CT ou Treinador Particular pelo painel parental (`/responsavel`).
 
-## Cláusula 3 — Vínculo com o Atleta Menor
+## Cláusula 3 — Vínculo, Prazos e Monotutela Operacional
 
-3.1 O Responsável somente acessa os dados e partidas do menor após a conclusão do fluxo de validação previsto no Termo de Consentimento dos Pais/Responsáveis (documento 4.4), que inclui a leitura e aceite de todos os documentos obrigatórios dentro do prazo de 72 (setenta e duas) horas contado do cadastro do menor na Plataforma.
+3.1 O acesso aos dados e partidas do menor depende da conclusão do fluxo de validação e outorga no [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md). No cadastro originado por CT, o convite (`GuardianInvite`) expira em **7 (sete) dias** (ficando o menor impedido de disputar novas partidas até a validação); sem validação em até **30 (trinta) dias**, os dados pré-cadastrais são permanentemente anonimizados ou expurgados.
 
-3.2 Enquanto o fluxo de validação não for concluído dentro do prazo estabelecido, o acesso do Responsável permanecerá bloqueado.
-
-3.3 Cada menor pode ter apenas um Responsável vinculado na Plataforma. Alterações de responsabilidade legal estão sujeitas ao procedimento previsto na Cláusula 4.
+3.2 **Monotutela Operacional e Protocolo Administrativo Cautelar:** Cada menor possui **1 (um) único responsável legal ativo** na Plataforma como limitação operacional de governança de conta (sem afastar o poder familiar civil). Em caso de **contestação documentada** (certidão de nascimento, termo de guarda ou indício de fraude cadastral), a BE SMART LTDA aplica **bloqueio preventivo imediato de `BROADCAST` e `POOL_VISIBILITY`**, condicionando a transferência/substituição da tutela à **ordem judicial OU comprovação documental inequívoca de fraude ou guarda exclusiva**, com prazo administrativo de manifestação de 5 (cinco) dias úteis.
 
 ## Cláusula 4 — Obrigações do Responsável
 
 4.1 O Responsável compromete-se a:
-- a) manter seus dados cadastrais atualizados na Plataforma, incluindo nome completo, CPF, endereço de e-mail e telefone;
-- b) manter os dados cadastrais do atleta menor vinculado atualizados;
-- c) comunicar à Plataforma, no prazo de 15 (quinze) dias, qualquer alteração na situação de responsabilidade legal sobre o menor, incluindo mudança de guarda, tutela ou curatela, mediante envio de documentação comprobatória ao canal de suporte oficial;
-- d) não compartilhar suas credenciais de acesso com terceiros;
-- e) utilizar a Plataforma exclusivamente para as finalidades previstas neste Termo.
+- a) manter seus dados cadastrais e os do menor atualizados (nome completo, CPF de forma minimizada, e-mail e telefone/WhatsApp);
+- b) comunicar à Plataforma, no prazo de 15 (quinze) dias, qualquer alteração na situação de guarda, tutela ou curatela, mediante envio de documentação comprobatória ao canal de suporte/DPO (`suporte@omni-sistemas.com`);
+- c) não compartilhar suas credenciais de acesso com terceiros;
+- d) utilizar a Plataforma exclusivamente para as finalidades previstas neste Termo.
 
-4.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar o bloqueio ou encerramento da conta do Responsável, sem prejuízo das demais medidas cabíveis.
+4.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar bloqueio cautelar ou encerramento da conta do Responsável, sem prejuízo das demais medidas legais cabíveis.
 
-## Cláusula 5 — Autorizações: Outorga e Revogação
+## Cláusula 5 — Autorizações Granulares: Outorga e Revogação
 
-5.1 O Responsável pode, a qualquer tempo e diretamente na Plataforma, outorgar ou revogar as autorizações relacionadas ao atleta menor vinculado, incluindo autorização de transmissão de partidas e visualização de dados.
+5.1 O Responsável pode, a qualquer tempo e diretamente no painel `/responsavel`, outorgar ou revogar as **4 (quatro) autorizações granulares** detalhadas no [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md):
+- **`DATA` (Obrigatória):** gestão desportiva e anotação técnica de treinos e jogos;
+- **`BROADCAST` (Opcional):** transmissão externa ao vivo com pseudonimização obrigatória **`Atleta #XXXXXX`**;
+- **`STATS` (Opcional):** inclusão em estatísticas agregadas ($N \ge 10$);
+- **`POOL_VISIBILITY` (Opcional):** visibilidade do perfil esportivo no Pool Público de Atletas por `athleteCode` ou `nickname`, sem exposição de dados civis ou contatos.
 
-5.2 A revogação de autorização tem efeito imediato para partidas e eventos futuros.
+5.2 **Revogação e Partidas em Andamento:** A revogação tem efeito imediato para partidas futuras e novos links de compartilhamento. **Para partidas já em andamento (`IN_PROGRESS`), o corte/efeito da revogação ocorre somente após o término da partida**, preservando a continuidade técnica do placar e mantendo o pseudônimo `Atleta #XXXXXX` para espectadores externos.
 
-5.3 A revogação não retroage a registros, anotações ou transmissões já realizadas em partidas finalizadas anteriormente à data da revogação.
+5.3 A revogação não retroage a registros históricos de partidas já finalizadas, que são preservados de forma anonimizada nos termos da [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md) e da [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md).
 
-5.4 O Responsável declara ciência de que registros históricos de partidas já finalizadas são mantidos pela Plataforma nos termos da Política de Privacidade Geral (documento 4.1) e da Política de Privacidade para Menores (documento 4.2).
+## Cláusula 6 — Visibilidade de Dados e Notas de Áudio
 
-## Cláusula 6 — Acesso a Dados do Atleta Menor
+6.1 **Grupo Diretamente Envolvido na Partida:** O Responsável com conta validada, os gestores/treinadores do CT envolvido, treinadores vinculados, atletas em quadra e o **Anotador quando integrar o grupo diretamente envolvido na partida** visualizam o nome civil completo do atleta menor.
 
-6.1 O Responsável com conta validada visualiza o nome completo do atleta menor nas partidas e demais registros disponíveis em sua área restrita.
+6.2 **Espectadores, Links Públicos e Anotadores Externos:** Qualquer pessoa fora do grupo diretamente envolvido na partida visualiza **exclusivamente o pseudônimo aleatório estável por partida `Atleta #XXXXXX`** (6 dígitos hexadecimais gerados via HMAC-SHA256 sobre o par partida/atleta — **nunca iniciais**, nem documentos, contatos ou áudios).
 
-6.2 Terceiros sem vínculo de responsabilidade — incluindo espectadores e outros usuários da Plataforma — visualizam apenas as iniciais do atleta menor, sendo vedada a exibição do nome completo a esses usuários.
+6.3 **Notas de Áudio (`clearAudioNote`):** Notas de áudio gravadas pelo anotador ficam armazenadas em área restrita (PostgreSQL/Neon), **sem processamento biométrico** e **nunca são transmitidas a espectadores**. O Responsável tem direito expresso de solicitar a **exclusão pontual de notas de áudio ou comentários (`clearAudioNote`)** a qualquer tempo, sendo os áudios descartados na anonimização da conta.
 
-6.3 O tratamento descrito nesta cláusula é parte integrante das medidas de proteção de dados de menores adotadas pela Plataforma, conforme detalhado na Política de Privacidade para Menores (documento 4.2).
+## Cláusula 7 — Emancipação aos 18 Anos, Encerramento e Retenção
 
-## Cláusula 7 — Encerramento da Conta
+7.1 **Desvinculação e Encerramento da Conta do Responsável:**
+- a) **Maioridade (idade ≥ 18 anos):** no dia do aniversário de 18 anos do jovem, o vínculo de tutela é encerrado automaticamente (`status = EMANCIPATED`) e **os poderes parentais cessam de imediato**, evitando acesso indevido após a maioridade. Nos 30 (trinta) dias anteriores, a Plataforma exibe **aviso administrativo** sobre a transição (sem prolongar poderes parentais);
+- b) quando todos os atletas menores vinculados tiverem seus cadastros encerrados/anonimizados;
+- c) por solicitação do próprio Responsável, a qualquer tempo, pelo suporte (`suporte@omni-sistemas.com`).
 
-7.1 A conta do Responsável será encerrada automaticamente nas seguintes hipóteses:
-- a) quando o atleta menor vinculado atingir 18 (dezoito) anos de idade, momento em que o menor assume plena capacidade civil e passa a ser responsável por seus próprios dados na Plataforma;
-- b) quando todos os atletas menores vinculados tiverem seus cadastros encerrados ou excluídos da Plataforma;
-- c) por solicitação do próprio Responsável, a qualquer tempo, mediante requisição ao canal de suporte oficial.
+7.2 **Retenção Harmonizada:**
+- a) **Dados civis após encerramento:** anonimizados irreversivelmente em até **30 (trinta) dias** (com descarte das notas de áudio vinculadas);
+- b) **Histórico técnico de partidas:** permanente e **anonimizado** (sem dados civis nem voz);
+- c) **Registros probatórios de tutela, consentimento e `AuditLog`:** mantidos por **5 (cinco) anos contados da maioridade (18 anos) ou do encerramento do vínculo** (arts. 27 CDC e 206, § 5º, I CC), **sem implicar exclusão de conta emancipada ativa**.
 
-7.2 Nas hipóteses previstas nas alíneas "a" e "b", a Plataforma notificará o Responsável por e-mail cadastrado com antecedência mínima de 30 (trinta) dias antes do encerramento automático.
+## Cláusula 8 — Responsabilidade
 
-7.3 O encerramento da conta implica perda imediata de acesso à Plataforma pelo Responsável.
+8.1 A veracidade dos dados civis e da declaração de parentesco/tutela informados pelo Responsável no cadastro do atleta menor ou na validação do convite é de sua responsabilidade, respondendo civil e administrativamente por informações falsas ou desatualizadas.
 
-7.4 Os dados do atleta menor permanecem sob custódia da Plataforma pelo prazo de 5 (cinco) anos contados da data em que o menor atingir 18 (dezoito) anos, nos termos da política de retenção de dados vigente, após o qual serão excluídos de forma definitiva e irreversível.
+8.2 A Plataforma não se responsabiliza por falhas decorrentes de compartilhamento de credenciais pelo Responsável, ressalvada a responsabilidade legal por falhas de segurança ou vícios imputáveis ao próprio sistema.
 
-7.5 Dados anonimizados e estatísticas agregadas, sem qualquer identificação pessoal, poderão ser mantidos pela Plataforma por prazo indeterminado para fins de melhoria do produto.
+## Cláusula 9 — Privacidade e Documentos Vinculados
 
-## Cláusula 8 — Responsabilidade da Plataforma
+9.1 O presente Termo é complementado pelos seguintes documentos, incorporados por referência:
+- a) [Termo de Uso da Plataforma](TERMOS_DE_USO.md);
+- b) [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md);
+- c) [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md);
+- d) [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md).
 
-8.1 A Plataforma não se responsabiliza por dados incorretos, incompletos ou inverídicos informados pelo Responsável no momento do cadastro do atleta menor ou em qualquer atualização posterior.
-
-8.2 A veracidade e a atualidade de todas as informações fornecidas são de responsabilidade exclusiva do Responsável, que responderá civil e administrativamente por eventuais danos decorrentes de informações falsas ou desatualizadas.
-
-8.3 A Plataforma não se responsabiliza por falhas de acesso decorrentes de compartilhamento de credenciais pelo Responsável.
-
-## Cláusula 9 — Privacidade e LGPD
-
-9.1 O presente Termo é complementado pelos seguintes documentos, incorporados por referência como se aqui transcritos:
-- a) Política de Privacidade Geral (documento 4.1);
-- b) Política de Privacidade para Menores (documento 4.2);
-- c) Termo de Consentimento dos Pais/Responsáveis (documento 4.4).
-
-9.2 Em caso de conflito entre este Termo e os documentos incorporados por referência, prevalece o documento mais específico para a situação em análise.
+9.2 Em caso de conflito, prevalece o documento mais específico para a proteção do menor.
 
 ## Cláusula 10 — Alterações deste Termo
 
-10.1 A Plataforma reserva-se o direito de alterar este Termo a qualquer tempo, mediante notificação ao Responsável por e-mail cadastrado com antecedência mínima de 15 (quinze) dias antes da entrada em vigor das alterações.
+10.1 A Plataforma poderá alterar este Termo mediante aviso em destaque na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de **15 (quinze) dias** antes da entrada em vigor.
 
-10.2 O uso continuado da Plataforma após o prazo de notificação previsto no item 10.1 implica aceite tácito das alterações.
+10.2 **Re-aceite Expresso:** Alterações substanciais que afetem bases legais, consentimentos de menores ou direitos de titulares **exigirão novo aceite expresso** antes da continuidade do uso — vedado aceite tácito.
 
-10.3 Caso o Responsável não concorde com as alterações, deverá solicitar o encerramento de sua conta antes do término do prazo de notificação, nos termos da Cláusula 7.
+10.3 Caso não concorde com as alterações substanciais, o Responsável poderá encerrar sua conta sem ônus, nos termos da Cláusula 7.
 
 ## Cláusula 11 — Foro
 
-11.1 Para dirimir quaisquer litígios decorrentes deste Termo, fica eleito o foro do domicílio do Responsável, nos termos do art. 101, inciso I, do Código de Defesa do Consumidor (Lei nº 8.078/1990).
+11.1 Para dirimir quaisquer litígios decorrentes deste Termo, fica eleito o foro do domicílio do Responsável, nos termos do **art. 101, inciso I, do Código de Defesa do Consumidor (Lei nº 8.078/1990)**.
 
 ## Aceite Digital
 
 Ao clicar em "Li e aceito os termos", o Responsável declara:
-- ter lido e compreendido integralmente este Termo;
-- ter lido e compreendido os documentos incorporados por referência (4.1, 4.2 e 4.4);
+- ter lido e compreendido integralmente este Termo e os documentos vinculados ([Termo de Uso](TERMOS_DE_USO.md), [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md), [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md) e [Termo de Consentimento do Responsável Legal](TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md));
 - ser maior de 18 (dezoito) anos e possuir plena capacidade civil;
-- ser pai, mãe ou responsável legal do atleta menor indicado no cadastro;
+- ser pai, mãe ou tutor legal do atleta menor indicado no cadastro;
 - que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com data, hora e endereço IP pelo sistema da Plataforma RKT para fins de auditoria.
+Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
 
 ---
-*Versão 1.0 — [data de publicação] · Plataforma RKT — Curitiba/PR*
+
+## Histórico de Alterações
+
+- **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão de `TERMOS_DE_USO.md` e papéis LGPD; correção da contradição de 2.2(b) (permitindo cadastro do menor pelo Responsável e solicitação de vínculo a CT/Treinador Particular); unificação do prazo de validação em **7/30 dias** (em vez de 72h); protocolo administrativo cautelar de monotutela; inclusão da tríade + `POOL_VISIBILITY`; substituição de iniciais por **`Atleta #XXXXXX`** e regra do Anotador; revogação com efeito pós-partida `IN_PROGRESS`; notas de áudio e `clearAudioNote`; emancipação imediata aos 18 anos com aviso administrativo de 30 dias (sem apagar conta emancipada ativa aos 23 anos); retenção harmonizada; re-aceite expresso (sem aceite tácito); links `.md` reais e evidência de aceite com SHA-256 e IP ofuscado.
+- **Versão 1.0:** Versão inicial.
+
+*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*

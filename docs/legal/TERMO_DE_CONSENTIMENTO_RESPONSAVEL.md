@@ -1,8 +1,8 @@
 # Termo de Consentimento do Responsável Legal — RKT
 
-Versão 2.0 · Vigência a partir de 17/12/2026 · Atualizada em 17/12/2026
+Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
-Este Termo formaliza o consentimento específico, destacado e informado emitido pelo pai, pela mãe ou pelo tutor legal para o tratamento de dados pessoais de atleta menor de 18 anos na plataforma RKT, em estrito cumprimento ao **Art. 14, § 1º, da Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD)**, ao **ECA Digital (Lei nº 15.211/2025)** e às diretrizes do **Enunciado CD/ANPD nº 1/2023**.
+Este Termo formaliza o consentimento específico, destacado e informado emitido pelo pai, pela mãe ou pelo tutor legal para o tratamento de dados pessoais de atleta menor de 18 anos na plataforma RKT, operada por **BE SMART LTDA** (nome fantasia **Omni Sistemas**, CNPJ nº **55.405.487/0001-84**, Av. República Argentina, 2773 – Portão, Curitiba/PR, CEP **80610-265**), em estrito cumprimento ao **Art. 14, § 1º, da Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD)**, ao **ECA Digital (Lei nº 15.211/2025)** e às diretrizes do **Enunciado CD/ANPD nº 1/2023**.
 
 Os campos entre chaves duplas `{{...}}` são preenchidos dinamicamente pela Plataforma no ato da emissão ou visualização do comprovante eletrônico de aceite.
 
@@ -21,83 +21,103 @@ Os campos entre chaves duplas `{{...}}` são preenchidos dinamicamente pela Plat
 | **Responsável Legal — Grau de Parentesco** | {{responsavel_parentesco}} |
 | **Responsável Legal — Telefone / WhatsApp** | {{responsavel_telefone}} |
 | **Responsável Legal — E-mail** | {{responsavel_email}} |
-| **Centro de Treinamento Vinculado (CT)** | {{detentor_nome}} |
+| **Centro de Treinamento Vinculado (CT / quando aplicável)** | {{ct_nome}} |
 | **Data e Hora UTC do Aceite** | {{data_hora_aceite}} |
 | **Hash SHA-256 do Comprovante** | {{content_hash}} |
-| **Versão Homologada deste Termo** | 2.0 |
+| **Versão Homologada deste Termo** | 2.1 |
 
-1.1. **Controladoria Conjunta:** O tratamento dos dados desportivos no RKT opera sob regime de controladoria conjunta entre a operadora tecnológica da Plataforma (**BE SMART LTDA**, CNPJ nº 55.405.487/0001-84, Curitiba/PR) e o **Centro de Treinamento (CT)**, que atua na gestão esportiva local, alocação de turmas e conferência presencial preliminar de documentos.
+1.1. **Papéis de Tratamento (LGPD):**
+- **Quando o menor está vinculado a um Centro de Treinamento (CT):** o **CT** é o **Controlador** dos dados desportivos e do cadastro institucional do atleta; a **BE SMART LTDA** (RKT) atua exclusivamente como **Operadora** técnica (sob o Anexo I — DPA do [Contrato A.1](CONTRATO_A1_CLUBE_ACADEMIA.md)) e como **Controladora Autônoma** apenas para gestão das contas de acesso, segurança/auditoria (`AuditLog`) e estatísticas agregadas/anonimizadas ($N \ge 10$).
+- **Quando o menor é cadastrado de forma autônoma pelo Responsável Legal (sem CT):** a **BE SMART LTDA** atua como **Controladora** dos dados, nos termos do [Termo de Adesão — Responsável Legal de Menor (B.3)](TERMO_B3_RESPONSAVEL_MENOR.md).
 
-1.2. **Regra de Monotutela Estrita:** O sistema admite **exatamente 1 (um) único responsável legal ativo** por atleta menor. Apenas o responsável vinculado tem poderes civis na Plataforma para autorizar, modificar ou revogar permissões do dependente.
+1.2. **Monotutela Operacional e Protocolo Administrativo Cautelar:** O sistema admite **1 (um) único responsável legal ativo** por atleta menor como limitação operacional de governança de conta (sem afastar o poder familiar civil). Em caso de **contestação documentada** (certidão de nascimento, termo de guarda ou indício de fraude cadastral), a BE SMART LTDA aplica **bloqueio preventivo imediato de `BROADCAST` e `POOL_VISIBILITY`**, condicionando a transferência ou substituição da tutela à **ordem judicial OU comprovação documental inequívoca de fraude ou guarda exclusiva**, observado prazo administrativo de manifestação de 5 (cinco) dias úteis.
+
+1.3. **Bloqueio de Treinador Particular:** Treinadores particulares **não conseguem cadastrar atletas menores de 18 anos**. O vínculo com um treinador particular somente ocorre mediante cadastro prévio pelo próprio Responsável Legal e posterior solicitação/aceite do convite.
 
 ---
 
-## 2. A Tríade de Autorizações do Responsável Legal
+## 2. Autorizações Granulares do Responsável Legal
 
-O consentimento parental no RKT é estruturado de forma granular em **3 (três) autorizações distintas e auditáveis**:
+O consentimento parental no RKT é estruturado de forma granular em **4 (quatro) autorizações distintas e auditáveis**, cada uma sujeita a manifestação expressa e independente (vedados consentimentos pré-marcados):
 
-### Autorização 1 — Gestão Desportiva e Operação no CT (`DATA`) [Obrigatória]
-- **Finalidade:** Permite a criação do perfil esportivo do atleta menor, inclusão nas listas de treino do CT, anotação técnica de pontos de partidas e cálculo de rankings desportivos internos.
+### Autorização 1 — Gestão Desportiva e Operação (`DATA`) [Obrigatória]
+- **Finalidade:** Permite a criação do perfil esportivo do atleta menor, inclusão nas listas de treino, anotação técnica de pontos de partidas e cálculo de rankings desportivos internos.
 - **Caráter Obrigatório:** Sem esta autorização, o menor não pode ser cadastrado ou participar de partidas operadas pelo sistema.
-- **Revogação:** Pode ser revogada a qualquer tempo. A revogação bloqueia a participação em novos jogos. Em caso de revogação durante partida em andamento, os pontos do jogo atual continuam sendo registrados até o encerramento do match para preservação da integridade do adversário, aplicando-se de imediato o mascaramento externo do menor.
+- **Revogação:** Pode ser revogada a qualquer tempo. A revogação bloqueia a participação em novos jogos. **Para partidas já em andamento (`IN_PROGRESS`), o corte/efeito da revogação ocorre somente após o término da partida**, preservando a continuidade técnica do placar e mantendo o pseudônimo `Atleta #XXXXXX` para espectadores externos.
 
 ### Autorização 2 — Transmissão e Compartilhamento de Partidas (`BROADCAST`) [Opcional]
 - **Finalidade:** Autoriza o acompanhamento em tempo real dos lances e placares das partidas do menor por terceiros (familiares, amigos e torcida) via link público ou QR code.
-- **Salvaguarda de Anonimização Obrigatória (`Atleta #XXXXXX`):** Em qualquer feed ao vivo, convite ou link público, **o nome civil do atleta menor é compulsoriamente substituído por um pseudônimo aleatório e estável por partida (ex.: *"Atleta #8F2A7B"* / *"Atleta #XXXXXX"*)**. Nenhum visualizador externo tem acesso ao nome verdadeiro, documentos, e-mail, telefone ou notas de áudio da criança.
-- **Caráter Opcional:** A recusa não impede o atleta de treinar ou jogar normalmente no CT.
+- **Salvaguarda de Pseudonimização Obrigatória (`Atleta #XXXXXX`):** Em qualquer feed ao vivo, convite ou link público (bem como para anotadores fora do grupo diretamente envolvido na partida), **o nome civil do atleta menor é compulsoriamente substituído por pseudônimo aleatório estável por partida de 6 dígitos hexadecimais (`Atleta #XXXXXX` — nunca iniciais)**. Nenhum visualizador externo tem acesso ao nome verdadeiro, documentos, e-mail, telefone ou notas de áudio da criança.
+- **Revogação:** Tem efeito imediato para novos links e futuras partidas; **para partidas já em andamento (`IN_PROGRESS`), o corte ocorre somente após o término da partida**.
+- **Caráter Opcional:** A recusa não impede o atleta de treinar ou jogar normalmente.
 
 ### Autorização 3 — Pool Estatístico da Plataforma (`STATS`) [Opcional]
 - **Finalidade:** Autoriza a inclusão das ações de jogo do atleta em modelos analíticos e comparativos técnicos de desempenho desportivo agregados por categoria e tipo de piso.
 - **Salvaguarda de Amostra Mínima ($N \ge 10$):** Nenhum dado é computado ou exibido em grupos inferiores a 10 jogos ou atletas, impedindo qualquer risco de reidentificação individual.
 - **Vedações:** Não há perfilamento de consumo, publicidade direcionada nem decisões automatizadas de efeito excludente.
 
+### Autorização 4 — Visibilidade no Pool Público de Atletas (`POOL_VISIBILITY`) [Opcional]
+- **Finalidade:** Autoriza que o perfil esportivo do menor possa ser localizado por outros CTs e treinadores por meio do código público (`athleteCode`) ou apelido (`nickname`).
+- **Salvaguardas:** Oculto por padrão (*privacy by default*). **Nunca expõe** nome civil completo, CPF, data de nascimento completa, endereço, telefone ou e-mail do menor ou do responsável.
+- **Caráter Opcional:** A recusa não impede o uso da Plataforma no CT ou com treinador já vinculado.
+
 ---
 
 ## 3. Dados Coletados e Tratados
 
-3.1. **Ficha do Menor:** Nome civil completo, CPF, data de nascimento, gênero/sexo, clube/CT vinculado, cidade, UF, mão dominante (destro ou canhoto), tipo de backhand, rankings e código público do atleta (`athleteCode`).
+3.1. **Ficha do Menor:** Identificador interno opaco (`cuid()`), nome civil completo, CPF (minimizado com hash HMAC-SHA256 / ofuscação quando aplicável), data de nascimento, gênero/sexo, clube/CT vinculado, cidade, UF, mão dominante (destro ou canhoto), tipo de backhand, rankings, código público (`athleteCode`) e apelido opcional (`nickname`).
 
-3.2. **Ações Desportivas da Partida:** Placar, games, sets, tiebreaks, ações técnicas do ponto (sacador, tipo de golpe, erros, winners), histórico de correções de placar, comentários textuais e notas de áudio gravadas pelo anotador em quadra.
+3.2. **Ações Desportivas da Partida:** Placar, games, sets, tiebreaks, ações técnicas do ponto (sacador, tipo de golpe, erros, winners, pique na quadra), histórico de correções de placar, comentários textuais e notas de áudio gravadas pelo anotador em quadra.
 
-3.3. **Dados do Responsável:** Nome civil, CPF, data de nascimento, telefone/WhatsApp com DDD, e-mail e grau de parentesco comprovado.
+3.3. **Dados do Responsável:** Nome civil, CPF, data de nascimento, telefone/WhatsApp com DDD, e-mail e grau de parentesco.
 
 3.4. **Não Coleta de Dados Sensíveis:** O RKT **não coleta biometria facial ou vocal, imagens em vídeo de quadra, geolocalização contínua nem dados médicos de saúde**.
 
-3.5. **Proteção sobre Notas de Áudio:** O recurso de áudio destina-se apenas a notas técnicas curtas do anotador sobre os lances do jogo. Os áudios são guardados de forma restrita, **nunca são transmitidos a espectadores** e o responsável possui o direito expresso de requerer a **exclusão isolada de notas de áudio ou comentários (`clearAudioNote`)** a qualquer tempo.
+3.5. **Proteção sobre Notas de Áudio:** O recurso de áudio destina-se apenas a notas técnicas curtas do anotador sobre os lances do jogo, armazenadas de forma restrita no banco de dados (PostgreSQL/Neon). Os áudios **nunca são transmitidos a espectadores**, não sofrem análise biométrica e o responsável possui o direito expresso de requerer a **exclusão isolada de notas de áudio ou comentários (`clearAudioNote`)** a qualquer tempo.
 
 ---
 
 ## 4. Retenção de Dados e Guarda Probatória
 
-4.1. **Histórico Esportivo:** Mantido na base de dados para histórico esportivo do CT. Em caso de desligamento ou requerimento de eliminação, aplica-se **anonimização irreversível** aos dados civis do jovem, mantendo-se os pontos técnicos da partida preservados de forma neutra para o adversário.
+4.1. **Dados Civis e Notas de Áudio:** Em caso de encerramento da conta ou pedido de eliminação, os dados civis do menor são **anonimizados irreversivelmente em até 30 dias**, e as notas de áudio vinculadas são descartadas (sem retenção perpétua de voz).
 
-4.2. **Registros Técnicos de Consentimento:** Em cumprimento a obrigações legais e regulatórias perante a ANPD, os registros eletrônicos comprobatórios de outorga de consentimento (`ConsentRecord`, `ConsentEvent` e `AuditLog`) são arquivados até que o titular complete 18 anos, acrescido do prazo prescricional de 5 (cinco) anos.
+4.2. **Histórico Técnico Esportivo:** Preservado de forma **anonimizada e neutra** para integridade dos resultados de terceiros e adversários.
+
+4.3. **Registros Técnicos de Consentimento:** Os registros eletrônicos comprobatórios de outorga de consentimento (`ConsentRecord`, `ConsentEvent`, `TermsAcceptance` e `AuditLog`) são arquivados por **5 (cinco) anos contados da maioridade (18 anos) ou do encerramento do vínculo** (arts. 27 CDC e 206, § 5º, I CC), **sem implicar exclusão de conta emancipada ativa**.
 
 ---
 
 ## 5. Emancipação Automática aos 18 Anos
 
-5.1. No dia em que o atleta completa 18 anos (`birthDate >= 18`), a tutela parental na Plataforma é automaticamente extinta (`status = EMANCIPATED`).
+5.1. No dia em que o atleta completa 18 anos (**idade ≥ 18 anos**), a tutela parental na Plataforma é automaticamente extinta (`status = EMANCIPATED`) e os poderes do responsável cessam **de imediato**.
 
-5.2. O acesso de gestão parental é desvinculado, e o atleta passa a ser o único titular de sua conta, sendo direcionado no acesso seguinte para assumir diretamente a administração civil de seus dados e autorizações.
+5.2. Nos 30 dias anteriores ao aniversário, a Plataforma exibe aviso administrativo sobre a transição. No acesso subsequente do atleta, ele assume diretamente a titularidade civil de sua conta, dados e autorizações.
 
 ---
 
 ## 6. Declaração Formal de Aceite do Responsável Legal
 
-Ao assinar eletronicamente este Termo no fluxo de validação da Plataforma, o Responsável Legal atesta sob as penas da lei:
+Ao assinar eletronicamente este Termo no fluxo de validação da Plataforma (com **todas as opções desmarcadas por padrão** para manifestação livre e inequívoca — art. 8º LGPD), o Responsável Legal atesta sob as penas da lei:
 
-- [X] **Declaração de Tutela:** Declaro sob as penas da lei que sou pai, mãe ou tutor legal civil do atleta menor identificado na Seção 1, que possuo plena capacidade civil e que as informações prestadas são verdadeiras.
-- [X] **Conhecimento das Políticas:** Li, compreendi e concordo integralmente com o [Termo de Uso da Plataforma](TERMOS_DE_USO.md), a [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md) e a [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md).
-- [X] **Consentimento `DATA` (Obrigatório):** Outorgo consentimento específico para o tratamento dos dados civis e desportivos do atleta menor para fins de gestão e operação de treinos e jogos no CT.
-- [ ] **Autorização `BROADCAST` (Opcional):** [ ] Autorizo / [ ] Não autorizo a transmissão ao vivo das partidas do menor com a garantia pétrea de substituição do nome civil por pseudônimo aleatório (`Atleta #XXXXXX`).
+- [ ] **Declaração de Tutela:** Declaro sob as penas da lei que sou pai, mãe ou tutor legal civil do atleta menor identificado na Seção 1, que possuo plena capacidade civil e que as informações prestadas são verdadeiras.
+- [ ] **Conhecimento das Políticas:** Li, compreendi e concordo integralmente com o [Termo de Uso da Plataforma](TERMOS_DE_USO.md), a [Política de Privacidade Geral](POLITICA_DE_PRIVACIDADE.md), a [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md) e, quando aplicável, o [Termo de Adesão — Responsável Legal de Menor (B.3)](TERMO_B3_RESPONSAVEL_MENOR.md).
+- [ ] **Consentimento `DATA` (Obrigatório):** Outorgo consentimento específico para o tratamento dos dados civis e desportivos do atleta menor para fins de gestão e operação de treinos e jogos.
+- [ ] **Autorização `BROADCAST` (Opcional):** [ ] Autorizo / [ ] Não autorizo a transmissão ao vivo das partidas do menor com substituição obrigatória do nome civil por pseudônimo aleatório (`Atleta #XXXXXX`).
 - [ ] **Autorização `STATS` (Opcional):** [ ] Autorizo / [ ] Não autorizo o cômputo dos dados desportivos no pool analítico agregado da Plataforma com salvaguarda de amostra mínima ($N \ge 10$).
+- [ ] **Autorização `POOL_VISIBILITY` (Opcional):** [ ] Autorizo / [ ] Não autorizo a visibilidade do perfil esportivo do menor no Pool Público de Atletas por `athleteCode` ou `nickname` (sem dados civis nem contatos).
 
 ---
 
 ## 7. Canais de Atendimento e Foro
 
-7.1. Para revogação de consentimentos, retificação cadastral, exclusão pontual de áudios ou exercício de direitos do Art. 18 da LGPD, o responsável poderá utilizar o painel autenticado (`/responsavel`) ou contatar diretamente o Encarregado pelo Tratamento de Dados Pessoais (DPO):
-- **Canal do Encarregado (DPO):** **suporte@omni-sistemas.com**
+7.1. Para revogação de consentimentos, retificação cadastral, exclusão pontual de áudios ou exercício de direitos do Art. 18 da LGPD, o responsável poderá utilizar o painel autenticado (`/responsavel`) ou contatar gratuitamente o Suporte e Encarregado pelo Tratamento de Dados Pessoais (DPO):
+- **E-mail de Atendimento (Suporte e DPO):** **suporte@omni-sistemas.com** (*Omni Sistemas* é o nome fantasia da *BE SMART LTDA*).
 
 7.2. Fica eleito o foro da **Comarca de Curitiba, Estado do Paraná**, como o competente para dirimir quaisquer litígios decorrentes deste Termo de Consentimento, ressalvado o domicílio do consumidor.
+
+---
+
+## Histórico de Alterações
+
+- **Versão 2.1 (19/12/2026):** Substituição do regime anterior pela separação estrita CT Controlador / RKT Operador (ou RKT Controlador no fluxo autônomo); substituição da variável legada do clube por `{{ct_nome}}`; inclusão de endereço completo (CEP `80610-265`) e *Omni Sistemas*; inclusão de `POOL_VISIBILITY`; remoção de caixas pré-marcadas na Seção 6; protocolo administrativo cautelar de monotutela; revogação com efeito pós-partida `IN_PROGRESS`; descarte de áudios na anonimização; correção de `idade >= 18`; referência a `TERMO_B3_RESPONSAVEL_MENOR.md`.
+- **Versão 2.0 (17/12/2026):** Publicação sob ECA Digital (Lei nº 15.211/2025).

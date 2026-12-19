@@ -15,7 +15,7 @@ export function GuardianPrivacyHighlight() {
         </p>
         <ul className="space-y-1.5 text-xs text-telemetry-text-secondary list-disc pl-5">
           <li>
-            <strong className="text-telemetry-text-primary">Bloqueio por BROADCAST:</strong> sem a sua autorização ativa para transmissão, a partida não é listada publicamente nem transmitida.
+            <strong className="text-telemetry-text-primary">Bloqueio por BROADCAST:</strong> sem a sua autorização ativa para transmissão, a partida não é listada publicamente nem transmitida. Em partida já em andamento, a revogação corta a transmissão após o término do jogo.
           </li>
           <li>
             <strong className="text-telemetry-text-primary">Links seguros e revogáveis:</strong> links de acompanhamento usam tokens criptográficos (armazenados em hash SHA-256) com validade e possibilidade de revogação.
@@ -42,19 +42,19 @@ export function GuardianPrivacyHighlight() {
         <div className="grid gap-3 sm:grid-cols-2 text-xs">
           <div className="rounded-lg border border-telemetry-border/20 bg-telemetry-surface/30 p-3">
             <p className="font-semibold text-telemetry-text-primary mb-1">Monotutela Estrita</p>
-            <p className="text-telemetry-text-muted">Apenas um responsável legal ativo por vez exerce a tutela e gerencia os consentimentos do dependente.</p>
+            <p className="text-telemetry-text-muted">Um responsável legal ativo por vez (operacional, sem afastar o poder familiar civil). Disputas documentadas acionam bloqueio preventivo até decisão judicial ou prova inequívoca.</p>
           </div>
           <div className="rounded-lg border border-telemetry-border/20 bg-telemetry-surface/30 p-3">
-            <p className="font-semibold text-telemetry-text-primary mb-1">Tríade de Autorizações</p>
-            <p className="text-telemetry-text-muted"><strong>DATA</strong> (conta/operação), <strong>BROADCAST</strong> (transmissão) e <strong>STATS</strong> (estatísticas coletivas com N ≥ 10) são independentes e revogáveis.</p>
+            <p className="font-semibold text-telemetry-text-primary mb-1">4 Autorizações Granulares</p>
+            <p className="text-telemetry-text-muted"><strong>DATA</strong> (operação), <strong>BROADCAST</strong> (transmissão), <strong>STATS</strong> (médias coletivas, N ≥ 10) e <strong>POOL_VISIBILITY</strong> (Pool Público, oculto por padrão) são independentes e revogáveis.</p>
           </div>
           <div className="rounded-lg border border-telemetry-border/20 bg-telemetry-surface/30 p-3">
             <p className="font-semibold text-telemetry-text-primary mb-1">Pseudonimização (Atleta #XXXXXX)</p>
-            <p className="text-telemetry-text-muted">Em exposições e estatísticas, o nome real do menor é substituído por identificador pseudonimizado.</p>
+            <p className="text-telemetry-text-muted">Para espectadores e anotadores fora do grupo da partida, o nome real é substituído por código aleatório estável por partida (nunca iniciais).</p>
           </div>
           <div className="rounded-lg border border-telemetry-border/20 bg-telemetry-surface/30 p-3">
             <p className="font-semibold text-telemetry-text-primary mb-1">Emancipação aos 18 anos</p>
-            <p className="text-telemetry-text-muted">Ao completar 18 anos, o próprio titular assume a gestão da conta e dos seus consentimentos.</p>
+            <p className="text-telemetry-text-muted">Com aviso administrativo 30 dias antes, ao completar 18 anos o acesso parental cessa e o próprio titular assume a conta.</p>
           </div>
         </div>
       </div>
