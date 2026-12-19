@@ -7,7 +7,7 @@ interface HelpReferenciaPageProps {
 }
 
 /**
- * Renderiza uma página de referência transversal (glosário, FAQ).
+ * Renderiza uma página de referência transversal (glossário, FAQ).
  * Rotas estáticas (`/help/glosario`, `/help/faq`) têm precedência
  * sobre o segmento dinâmico `/help/[perfil]`.
  */

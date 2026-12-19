@@ -1,30 +1,36 @@
-import type { HelpPerfilContent } from '../types';
-import porOndeComecar from './por-onde-comecar.mdx';
-import meusAtletas from './meus-atletas-e-vinculos.mdx';
-import aoVivo from './acompanhar-ao-vivo.mdx';
+import type { HelpMdxComponent, HelpPerfilContent } from '../types';
+import { TREINADOR_META } from './meta';
+import inicio from './inicio.mdx';
+import historico from './historico.mdx';
+import partidasAnotadas from './partidas-anotadas.mdx';
+import aoVivo from './ao-vivo.mdx';
+import meusAtletas from './meus-atletas.mdx';
+import solicitacoes from './solicitacoes.mdx';
+import relatorios from './relatorios.mdx';
+import partidasPublicas from './partidas-publicas.mdx';
+import novaPartida from './nova-partida.mdx';
+import financeiro from './financeiro.mdx';
 
-/** Conteúdo do perfil Treinador (clube e avulso — espelha o array `TREINADOR`). */
+const TREINADOR_COMPONENTS: Record<string, HelpMdxComponent> = {
+  inicio,
+  historico,
+  'partidas-anotadas': partidasAnotadas,
+  'ao-vivo': aoVivo,
+  'meus-atletas': meusAtletas,
+  solicitacoes,
+  relatorios,
+  'partidas-publicas': partidasPublicas,
+  'nova-partida': novaPartida,
+  financeiro,
+};
+
+/** Conteúdo do perfil Treinador (espelha `buildMenu` em `TREINADOR_AVULSO` e `TREINADOR_CLUBE`). */
 export const treinadorContent: HelpPerfilContent = {
-  slug: 'treinador',
-  title: 'Treinador',
-  articles: [
-    {
-      slug: 'por-onde-comecar',
-      title: 'Por onde começar',
-      description: 'Menu do treinador: histórico, partidas anotadas, atletas e relatórios.',
-      Component: porOndeComecar,
-    },
-    {
-      slug: 'meus-atletas-e-vinculos',
-      title: 'Meus atletas e vínculos',
-      description: 'Gerenciar a lista de atletas, vínculos de treinamento e solicitações.',
-      Component: meusAtletas,
-    },
-    {
-      slug: 'acompanhar-ao-vivo',
-      title: 'Acompanhar ao vivo',
-      description: 'Telas Ao Vivo, Partidas Anotadas e como ler a timeline ponto a ponto.',
-      Component: aoVivo,
-    },
-  ],
+  slug: TREINADOR_META.slug,
+  title: TREINADOR_META.title,
+  roadmap: TREINADOR_META.roadmap,
+  articles: TREINADOR_META.articles.map((article) => ({
+    ...article,
+    Component: TREINADOR_COMPONENTS[article.slug],
+  })),
 };

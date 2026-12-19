@@ -120,7 +120,7 @@ Versão 2.0 · Vigência a partir de 17/12/2026 · Atualizada em 17/12/2026
 | **Logs de acesso à aplicação** | 6 meses, no mínimo (Marco Civil da Internet, art. 15) | Expurgo automático programado |
 | **Tentativas de login (IP e identificador)** | 90 dias | Expurgo seguro para análise de segurança |
 | **Registros de tutela e consentimento de menores** | Até que o titular complete 18 anos, acrescido de 5 (cinco) anos | Arquivo para cumprimento de obrigação legal e comprovação de regularidade |
-| **Cadastro provisório de menor sem validação** | Convite expira em 72 horas; uso bloqueado em 72h e dados cadastrais excluídos/anonimizados em 30 dias se não houver validação | Eliminação e expurgo definitivo da base |
+| **Cadastro provisório de menor sem validação** | Convite expira em 7 dias; uso bloqueado após 7 dias e dados cadastrais excluídos/anonimizados em 30 dias se não houver validação | Eliminação e expurgo definitivo da base |
 | **Cópias de segurança (backups)** | Até 90 dias após geração do backup rotativo | Sobrescrita automática |
 
 6.2. **Anonimização Irreversível:** Ao atender a pedidos de eliminação ou ao término dos prazos, os dados civis (nome, CPF, contatos) são anonimizados nos termos do Art. 16 da LGPD, impedindo que o titular seja reidentificado, mas garantindo que o histórico estatístico das partidas dos adversários não seja corrompido.
@@ -157,7 +157,7 @@ Versão 2.0 · Vigência a partir de 17/12/2026 · Atualizada em 17/12/2026
 
 8.2. **Regra de Monotutela Estrita:**  
 - Cada atleta menor possui **exatamente 1 (um) único responsável legal ativo** na plataforma, eliminando conflitos de autorização concorrentes.
-- O cadastro provisório de um menor por CT gera um convite seguro (`GuardianInvite`) com validade de 72 horas para que o responsável formalize o vínculo.
+- O cadastro provisório de um menor por CT gera um convite seguro (`GuardianInvite`) com validade de 7 dias para que o responsável formalize o vínculo.
 
 8.3. **Tríade de Autorizações do Responsável:**
 - **Autorização 1 — Gestão Desportiva (`DATA` — Obrigatória):** Necessária para a criação do perfil do atleta, alocação em turmas e anotação técnica de jogos no CT.

@@ -10,7 +10,7 @@ describe('HelpSearch (busca full-text da Central de Ajuda)', () => {
   it('encontra artigos por termo presente no conteúdo', () => {
     render(<HelpSearch />);
     fireEvent.change(input(), { target: { value: 'tiebreak' } });
-    const hit = screen.getByRole('link', { name: /Glosário/ });
+    const hit = screen.getByRole('link', { name: /Glossário/ });
     expect(hit).toHaveAttribute('href', '/help/glosario');
   });
 

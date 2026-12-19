@@ -1,23 +1,32 @@
-import type { HelpPerfilContent } from '../types';
-import porOndeComecar from './por-onde-comecar.mdx';
-import anotacao from './anotacao-e-correcoes.mdx';
+import type { HelpMdxComponent, HelpPerfilContent } from '../types';
+import { ANOTADOR_META } from './meta';
+import inicio from './inicio.mdx';
+import historico from './historico.mdx';
+import partidasAnotadas from './partidas-anotadas.mdx';
+import aoVivo from './ao-vivo.mdx';
+import aguardando from './aguardando.mdx';
+import partidasPublicas from './partidas-publicas.mdx';
+import atletas from './atletas.mdx';
+import novaPartida from './nova-partida.mdx';
 
-/** Conteúdo do perfil Anotador (espelha o array `OPERACAO`). */
+const ANOTADOR_COMPONENTS: Record<string, HelpMdxComponent> = {
+  inicio,
+  historico,
+  'partidas-anotadas': partidasAnotadas,
+  'ao-vivo': aoVivo,
+  aguardando,
+  'partidas-publicas': partidasPublicas,
+  atletas,
+  'nova-partida': novaPartida,
+};
+
+/** Conteúdo do perfil Anotador (espelha `buildMenu` para `ANOTADOR`). */
 export const anotadorContent: HelpPerfilContent = {
-  slug: 'anotador',
-  title: 'Anotador',
-  articles: [
-    {
-      slug: 'por-onde-comecar',
-      title: 'Por onde começar',
-      description: 'Menu de operação: partidas aguardando, ao vivo, histórico e anotações.',
-      Component: porOndeComecar,
-    },
-    {
-      slug: 'anotacao-e-correcoes',
-      title: 'Anotação e correções',
-      description: 'Registrar pontos, ler a timeline, desfazer erros e corrigir o placar.',
-      Component: anotacao,
-    },
-  ],
+  slug: ANOTADOR_META.slug,
+  title: ANOTADOR_META.title,
+  roadmap: ANOTADOR_META.roadmap,
+  articles: ANOTADOR_META.articles.map((article) => ({
+    ...article,
+    Component: ANOTADOR_COMPONENTS[article.slug],
+  })),
 };

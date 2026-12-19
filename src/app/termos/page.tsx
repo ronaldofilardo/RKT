@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BrandLogo } from '@/components/ui/brand-logo';
+import { LegalBackButton, LegalNavBar } from '@/components/legal/legal-nav-bar';
 
 export const metadata: Metadata = {
   title: 'Termos de Uso | RKT',
@@ -12,9 +12,7 @@ export default function TermosPage() {
   return (
     <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary p-4 sm:p-6">
       <div className="max-w-3xl mx-auto">
-        <div className="flex justify-start mb-8">
-          <BrandLogo size="md" priority />
-        </div>
+        <LegalNavBar current="termos" />
 
         <h1 className="text-2xl font-bold mb-6">Termos de Uso</h1>
 
@@ -62,7 +60,7 @@ export default function TermosPage() {
             Sem essa autoriza&ccedil;&atilde;o, o compartilhamento externo com terceiros &eacute; bloqueado.
           </p>
 
-          <h2 className="text-lg font-semibold mt-6 mb-2">6. Modifica&ccedil&otilde;es dos Termos</h2>
+          <h2 className="text-lg font-semibold mt-6 mb-2">6. Modifica&ccedil;&otilde;es dos Termos</h2>
           <p className="mb-4">
             O RKT poder&aacute; atualizar estes Termos a qualquer momento. Altera&ccedil;&otilde;es relevantes
             ser&atilde;o comunicadas aos usu&aacute;rios e o uso cont&iacute;nuo da plataforma implica aceita&ccedil;&atilde;o
@@ -79,14 +77,13 @@ export default function TermosPage() {
           </p>
         </article>
 
-        <div className="mt-10 pt-6 border-t border-telemetry-border/10 flex justify-between items-center">
-          <Link href={"/privacidade" as any} className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline text-sm font-medium">
-            Pol&iacute;tica de Privacidade
-          </Link>
-          <Link href={"/" as any} className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline text-sm font-medium">
-            Voltar ao in&iacute;cio
-          </Link>
-        </div>
+        <footer className="mt-10 pt-6 border-t border-telemetry-border/10 flex flex-wrap justify-between items-center gap-3">
+          <div className="flex flex-wrap gap-4">
+            <Link href="/privacidade" className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline text-sm font-medium">Pol&iacute;tica de Privacidade</Link>
+            <Link href="/termos/responsavel" className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline text-sm font-medium">Termo do Respons&aacute;vel</Link>
+          </div>
+          <LegalBackButton />
+        </footer>
       </div>
     </main>
   );

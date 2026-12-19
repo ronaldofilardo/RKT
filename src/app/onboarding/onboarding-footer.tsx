@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 interface OnboardingFooterProps {
   step: number;
   isLast: boolean;
@@ -27,6 +29,14 @@ export function OnboardingFooter({
         />
         <span>Não mostrar esta introdução novamente</span>
       </label>
+
+      {isLast && (
+        <p className="text-sm">
+          <Link href="/help" className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline font-medium">
+            Abrir guia completo na Academy →
+          </Link>
+        </p>
+      )}
 
       <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
         <button

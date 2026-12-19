@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   buildFirstSteps, dismissFirstSteps, isChecklistComplete, isFirstStepsDismissed,
   type FirstStepsCounts, type FirstStepsRole,
@@ -45,13 +46,21 @@ export function FirstStepsChecklist({ userId, profileRole, counts, onStepAction 
             Siga estes passos simples para começar a usar o painel.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleDismiss}
-          className="min-h-[36px] px-3 py-1 rounded-lg border border-telemetry-border/20 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/40"
-        >
-          Ocultar guia
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/help"
+            className="min-h-[36px] inline-flex items-center px-3 py-1 rounded-lg border border-telemetry-border/20 text-xs font-medium text-telemetry-blue-light hover:bg-telemetry-elevated/40"
+          >
+            Academy
+          </Link>
+          <button
+            type="button"
+            onClick={handleDismiss}
+            className="min-h-[36px] px-3 py-1 rounded-lg border border-telemetry-border/20 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/40"
+          >
+            Ocultar guia
+          </button>
+        </div>
       </div>
 
       <ul className="space-y-2">

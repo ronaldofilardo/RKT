@@ -1,23 +1,22 @@
-import type { HelpPerfilContent } from '../types';
-import porOndeComecar from './por-onde-comecar.mdx';
-import convite from './convite-e-acompanhamento.mdx';
+import type { HelpMdxComponent, HelpPerfilContent } from '../types';
+import { ESPECTADOR_META } from './meta';
+import partidasPublicas from './partidas-publicas.mdx';
+import aoVivo from './ao-vivo.mdx';
+import minhasAnotacoes from './minhas-anotacoes.mdx';
 
-/** Conteúdo do perfil Espectador (espelha o array `ESPECTADOR`). */
+const ESPECTADOR_COMPONENTS: Record<string, HelpMdxComponent> = {
+  'partidas-publicas': partidasPublicas,
+  'ao-vivo': aoVivo,
+  'minhas-anotacoes': minhasAnotacoes,
+};
+
+/** Conteúdo do perfil Espectador (espelha `buildMenu` para `ESPECTADOR`). */
 export const espectadorContent: HelpPerfilContent = {
-  slug: 'espectador',
-  title: 'Espectador',
-  articles: [
-    {
-      slug: 'por-onde-comecar',
-      title: 'Por onde começar',
-      description: 'Partidas públicas, tela Ao Vivo e o que cada espectador pode ver.',
-      Component: porOndeComecar,
-    },
-    {
-      slug: 'convite-e-acompanhamento',
-      title: 'Convite e acompanhamento',
-      description: 'Link de convite, transmissão ao vivo, correções de placar e partidas fechadas.',
-      Component: convite,
-    },
-  ],
+  slug: ESPECTADOR_META.slug,
+  title: ESPECTADOR_META.title,
+  roadmap: ESPECTADOR_META.roadmap,
+  articles: ESPECTADOR_META.articles.map((article) => ({
+    ...article,
+    Component: ESPECTADOR_COMPONENTS[article.slug],
+  })),
 };

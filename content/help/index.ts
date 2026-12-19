@@ -24,7 +24,7 @@ export const HELP_PERFIL_CONTENT: HelpPerfilContent[] = [
 export const HELP_REFERENCIA: HelpReferencia[] = [
   {
     slug: 'glosario',
-    title: 'Glosário',
+    title: 'Glossário',
     description: 'Termos de pontuação, siglas da timeline, transmissão e privacidade.',
     Component: glosario,
   },

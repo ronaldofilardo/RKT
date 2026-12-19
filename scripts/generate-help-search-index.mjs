@@ -42,6 +42,7 @@ function titleOf(raw) {
 function stripMarkdown(raw) {
   return raw
     .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/<\/?[A-Z][A-Za-z0-9]*\b[^>]*\/?>/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/^\|?[\s|:-]+\|?$/gm, ' ')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')

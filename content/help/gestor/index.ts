@@ -1,30 +1,30 @@
-import type { HelpPerfilContent } from '../types';
-import porOndeComecar from './por-onde-comecar.mdx';
-import membros from './gestao-de-membros.mdx';
-import partidas from './partidas-e-solicitacoes.mdx';
+import type { HelpMdxComponent, HelpPerfilContent } from '../types';
+import { GESTOR_META } from './meta';
+import visaoGeral from './visao-geral.mdx';
+import treinadores from './treinadores.mdx';
+import atletas from './atletas.mdx';
+import partidas from './partidas.mdx';
+import dadosDoClube from './dados-do-clube.mdx';
+import torneios from './torneios.mdx';
+import financeiro from './financeiro.mdx';
 
-/** Conteúdo do perfil Gestor (espelha o array `GESTAO` e as abas de `/gestor`). */
+const GESTOR_COMPONENTS: Record<string, HelpMdxComponent> = {
+  'visao-geral': visaoGeral,
+  treinadores,
+  atletas,
+  partidas,
+  'dados-do-clube': dadosDoClube,
+  torneios,
+  financeiro,
+};
+
+/** Conteúdo do perfil Gestor (espelha `buildMenu` para `GESTOR` com CT ativo). */
 export const gestorContent: HelpPerfilContent = {
-  slug: 'gestor',
-  title: 'Gestor',
-  articles: [
-    {
-      slug: 'por-onde-comecar',
-      title: 'Por onde começar',
-      description: 'Painel do clube: visão geral, treinadores, atletas, partidas e dados do clube.',
-      Component: porOndeComecar,
-    },
-    {
-      slug: 'gestao-de-membros',
-      title: 'Gestão de membros',
-      description: 'Cadastrar e editar treinadores e atletas, links de convite e regeneração de acesso.',
-      Component: membros,
-    },
-    {
-      slug: 'partidas-e-solicitacoes',
-      title: 'Partidas e solicitações',
-      description: 'Partidas do clube, atribuição de anotadores, solicitações pendentes e dados do clube.',
-      Component: partidas,
-    },
-  ],
+  slug: GESTOR_META.slug,
+  title: GESTOR_META.title,
+  roadmap: GESTOR_META.roadmap,
+  articles: GESTOR_META.articles.map((article) => ({
+    ...article,
+    Component: GESTOR_COMPONENTS[article.slug],
+  })),
 };

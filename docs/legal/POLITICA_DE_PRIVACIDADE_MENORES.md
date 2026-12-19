@@ -72,7 +72,7 @@ No dia do seu aniversário de 18 anos, você é automaticamente emancipado na pl
 - Cada atleta menor possui **exatamente 1 (um) único responsável legal ativo** na plataforma.
 - Não são admitidos múltiplos responsáveis com poderes concorrentes, prevenindo divergências parentais dentro do sistema. A substituição de responsável depende de revogação formal (`REVOKED`) ou atendimento formal pelo Encarregado de Dados.
 
-2.4. **Validade e Prazos do Convite:** O convite gerado para o responsável expira em **72 horas**. Caso não haja validação em até 30 dias, os dados preliminares do menor são permanentemente anonimizados ou expurgados.
+2.4. **Validade e Prazos do Convite:** O convite gerado para o responsável expira em **7 dias**. Caso não haja validação em até 30 dias, os dados preliminares do menor são permanentemente anonimizados ou expurgados.
 
 ---
 

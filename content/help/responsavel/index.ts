@@ -1,37 +1,20 @@
-import type { HelpPerfilContent } from '../types';
-import porOndeComecar from './por-onde-comecar.mdx';
-import autorizacoes from './autorizacoes-e-consentimentos.mdx';
-import acessos from './acessos-e-contas.mdx';
-import partidas from './partidas-e-avisos.mdx';
+import type { HelpMdxComponent, HelpPerfilContent } from '../types';
+import { RESPONSAVEL_META } from './meta';
+import meusDependentes from './meus-dependentes.mdx';
+import partidasDosDependentes from './partidas-dos-dependentes.mdx';
 
-/** Conteúdo do perfil Responsável legal (espelha as abas de `/responsavel`). */
+const RESPONSAVEL_COMPONENTS: Record<string, HelpMdxComponent> = {
+  'meus-dependentes': meusDependentes,
+  'partidas-dos-dependentes': partidasDosDependentes,
+};
+
+/** Conteúdo do perfil Responsável (espelha `buildMenu` para `RESPONSAVEL`). */
 export const responsavelContent: HelpPerfilContent = {
-  slug: 'responsavel',
-  title: 'Responsável',
-  articles: [
-    {
-      slug: 'por-onde-comecar',
-      title: 'Por onde começar',
-      description: 'Painel do responsável: autorizações, partidas, avisos e acessos dos dependentes.',
-      Component: porOndeComecar,
-    },
-    {
-      slug: 'autorizacoes-e-consentimentos',
-      title: 'Autorizações e consentimentos',
-      description: 'Como funciona a autorização de tratamento de dados, transmissão e estatísticas.',
-      Component: autorizacoes,
-    },
-    {
-      slug: 'acessos-e-contas',
-      title: 'Acessos e contas',
-      description: 'Convite do dependente, provisionamento de conta e histórico de acessos.',
-      Component: acessos,
-    },
-    {
-      slug: 'partidas-e-avisos',
-      title: 'Partidas e avisos',
-      description: 'Acompanhar as partidas dos dependentes e responder a avisos da plataforma.',
-      Component: partidas,
-    },
-  ],
+  slug: RESPONSAVEL_META.slug,
+  title: RESPONSAVEL_META.title,
+  roadmap: RESPONSAVEL_META.roadmap,
+  articles: RESPONSAVEL_META.articles.map((article) => ({
+    ...article,
+    Component: RESPONSAVEL_COMPONENTS[article.slug],
+  })),
 };

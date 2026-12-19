@@ -1,9 +1,14 @@
 import type { ComponentType, ReactNode } from 'react';
+import { Callout, Pill, Step, Steps } from '@/components/help/mdx';
+import type { CalloutTone, PillTone } from '@/components/help/mdx';
 
-/** Props aceitas pelos elementos mapeados do MDX (Central de Ajuda). */
+/** Props aceitas pelos elementos mapeados do MDX (Central de Ajuda / Academy). */
 interface MdxProps {
   children?: ReactNode;
   href?: string;
+  tone?: CalloutTone | PillTone;
+  title?: string;
+  number?: number;
 }
 
 type MdxComponents = Record<string, ComponentType<MdxProps>>;
@@ -37,18 +42,22 @@ const mdxElements: MdxComponents = {
       {children}
     </thead>
   ),
-  tbody: ({ children }) => (
-    <tbody className="divide-y divide-telemetry-border/10">{children}</tbody>
+  tbody: ({ children }) => <tbody className="divide-y divide-telemetry-border/10">{children}</tbody>,
+  tr: ({ children }) => <tr className="hover:bg-telemetry-surface/20 transition-colors">{children}</tr>,
+  th: ({ children }) => <th className="py-2.5 px-3.5 font-semibold text-telemetry-text">{children}</th>,
+  td: ({ children }) => <td className="py-2.5 px-3.5 text-telemetry-text/90 align-top">{children}</td>,
+  Callout: ({ tone, title, children }) => (
+    <Callout tone={tone as CalloutTone | undefined} title={title}>
+      {children}
+    </Callout>
   ),
-  tr: ({ children }) => (
-    <tr className="hover:bg-telemetry-surface/20 transition-colors">{children}</tr>
+  Steps: ({ children }) => <Steps>{children}</Steps>,
+  Step: ({ number, title, children }) => (
+    <Step number={number} title={title}>
+      {children}
+    </Step>
   ),
-  th: ({ children }) => (
-    <th className="py-2.5 px-3.5 font-semibold text-telemetry-text">{children}</th>
-  ),
-  td: ({ children }) => (
-    <td className="py-2.5 px-3.5 text-telemetry-text/90 align-top">{children}</td>
-  ),
+  Pill: ({ tone, children }) => <Pill tone={tone as PillTone | undefined}>{children}</Pill>,
 };
 
 /** Fornece os componentes padrão do MDX (resolvido via providerImportSource do @next/mdx). */

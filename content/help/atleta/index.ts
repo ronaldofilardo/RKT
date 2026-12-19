@@ -1,37 +1,34 @@
-import type { HelpPerfilContent } from '../types';
-import porOndeComecar from './por-onde-comecar.mdx';
-import minhasPartidas from './minhas-partidas-e-relatorios.mdx';
-import novaPartida from './nova-partida-e-convites.mdx';
-import seusDados from './privacidade-e-seus-dados.mdx';
+import type { HelpMdxComponent, HelpPerfilContent } from '../types';
+import { ATLETA_META } from './meta';
+import inicio from './inicio.mdx';
+import minhasPartidas from './minhas-partidas.mdx';
+import novaPartida from './nova-partida.mdx';
+import partidasPublicas from './partidas-publicas.mdx';
+import relatorios from './relatorios.mdx';
+import estatisticas from './estatisticas.mdx';
+import meuTreinador from './meu-treinador.mdx';
+import clubes from './clubes.mdx';
+import responsaveis from './responsaveis.mdx';
 
-/** Conteúdo do perfil Atleta (espelha os itens de `atletaItems` em `menu-items.ts`). */
+const ATLETA_COMPONENTS: Record<string, HelpMdxComponent> = {
+  inicio,
+  'minhas-partidas': minhasPartidas,
+  'nova-partida': novaPartida,
+  'partidas-publicas': partidasPublicas,
+  relatorios,
+  estatisticas,
+  'meu-treinador': meuTreinador,
+  clubes,
+  responsaveis,
+};
+
+/** Conteúdo do perfil Atleta (espelha `buildMenu` nas 4 combinações de `atletaItems`). */
 export const atletaContent: HelpPerfilContent = {
-  slug: 'atleta',
-  title: 'Atleta',
-  articles: [
-    {
-      slug: 'por-onde-comecar',
-      title: 'Por onde começar',
-      description: 'Primeiros passos: dados pessoais, menu do atleta e acompanhamento das partidas.',
-      Component: porOndeComecar,
-    },
-    {
-      slug: 'minhas-partidas-e-relatorios',
-      title: 'Minhas partidas e relatórios',
-      description: 'Histórico de partidas, relatórios pós-jogo e partidas públicas da comunidade.',
-      Component: minhasPartidas,
-    },
-    {
-      slug: 'nova-partida-e-convites',
-      title: 'Nova partida e convites',
-      description: 'Montar um confronto, convidar o adversário e compartilhar o acompanhamento ao vivo.',
-      Component: novaPartida,
-    },
-    {
-      slug: 'privacidade-e-seus-dados',
-      title: 'Privacidade e seus dados',
-      description: 'Dados pessoais, direitos do titular (LGPD) e regras para menores de idade.',
-      Component: seusDados,
-    },
-  ],
+  slug: ATLETA_META.slug,
+  title: ATLETA_META.title,
+  roadmap: ATLETA_META.roadmap,
+  articles: ATLETA_META.articles.map((article) => ({
+    ...article,
+    Component: ATLETA_COMPONENTS[article.slug],
+  })),
 };

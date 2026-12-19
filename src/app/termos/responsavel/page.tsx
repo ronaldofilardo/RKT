@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BrandLogo } from '@/components/ui/brand-logo';
+import { LegalBackButton, LegalNavBar } from '@/components/legal/legal-nav-bar';
 import { TermosIntroSections } from './sections-intro';
 import { TermosAuthorizationsSections } from './sections-authorizations';
 import { TermosLegalSections } from './sections-legal';
@@ -14,12 +14,7 @@ export default function TermosResponsavelPage() {
   return (
     <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary p-4 sm:p-8">
       <div className="max-w-3xl mx-auto">
-        <header className="flex justify-between items-center border-b border-telemetry-border/20 pb-4 mb-6">
-          <BrandLogo size="md" priority />
-          <span className="text-xs uppercase font-semibold text-telemetry-blue bg-telemetry-blue/10 px-2.5 py-1 rounded">
-            Versão 2.0 • Nov/2026
-          </span>
-        </header>
+        <LegalNavBar current="responsavel" badge="Versão 2.0 • Nov/2026" />
 
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight">Termo de Consentimento do Responsável Legal</h1>
@@ -34,13 +29,12 @@ export default function TermosResponsavelPage() {
           <TermosLegalSections />
         </article>
 
-        <footer className="mt-8 pt-6 border-t border-telemetry-border/20 flex flex-col sm:flex-row justify-between items-center gap-3">
-          <Link href="/termos" className="text-xs text-telemetry-blue hover:underline">
-            ← Ver Termos Gerais de Uso
-          </Link>
-          <span className="text-[11px] text-telemetry-text-muted">
-            RKT Platform · Controladoria Conjunta com Academia
-          </span>
+        <footer className="mt-8 pt-6 border-t border-telemetry-border/20 flex flex-wrap justify-between items-center gap-3">
+          <div className="flex flex-wrap gap-4">
+            <Link href="/termos" className="text-sm text-telemetry-blue hover:text-telemetry-blue-light hover:underline font-medium">Termos de Uso</Link>
+            <Link href="/privacidade" className="text-sm text-telemetry-blue hover:text-telemetry-blue-light hover:underline font-medium">Política de Privacidade</Link>
+          </div>
+          <LegalBackButton />
         </footer>
       </div>
     </main>

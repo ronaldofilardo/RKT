@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BrandLogo } from '@/components/ui/brand-logo';
+import { LegalBackButton, LegalNavBar } from '@/components/legal/legal-nav-bar';
 
 export const metadata: Metadata = {
   title: 'Política de Privacidade | RKT',
@@ -12,9 +12,7 @@ export default function PrivacidadePage() {
   return (
     <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary p-4 sm:p-6">
       <div className="max-w-3xl mx-auto">
-        <div className="flex justify-start mb-8">
-          <BrandLogo size="md" priority />
-        </div>
+        <LegalNavBar current="privacidade" />
 
         <h1 className="text-2xl font-bold mb-6">Pol&iacute;tica de Privacidade</h1>
 
@@ -79,14 +77,13 @@ export default function PrivacidadePage() {
           </p>
         </article>
 
-        <div className="mt-10 pt-6 border-t border-telemetry-border/10 flex justify-between items-center">
-          <Link href={"/termos" as any} className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline text-sm font-medium">
-            Termos de Uso
-          </Link>
-          <Link href={"/" as any} className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline text-sm font-medium">
-            Voltar ao in&iacute;cio
-          </Link>
-        </div>
+        <footer className="mt-10 pt-6 border-t border-telemetry-border/10 flex flex-wrap justify-between items-center gap-3">
+          <div className="flex flex-wrap gap-4">
+            <Link href="/termos" className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline text-sm font-medium">Termos de Uso</Link>
+            <Link href="/termos/responsavel" className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline text-sm font-medium">Termo do Respons&aacute;vel</Link>
+          </div>
+          <LegalBackButton />
+        </footer>
       </div>
     </main>
   );

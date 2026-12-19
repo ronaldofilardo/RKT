@@ -110,7 +110,7 @@ Versão 2.0 · Vigência a partir de 17/12/2026 · Atualizada em 17/12/2026
 2. **`BROADCAST` (Opcional):** Transmissão e compartilhamento ao vivo com o público externo, **sob a salvaguarda inegociável de anonimização obrigatória do nome (`Atleta #XXXXXX`)**;
 3. **`STATS` (Opcional):** Inclusão em métricas e modelos comparativos da plataforma, sob a salvaguarda de amostra mínima de segurança ($N \ge 10$).
 
-7.3. **Prazos do Convite e Travas:** Se o responsável legal não validar o convite de tutela (`GuardianInvite`) em até 72 horas, o menor permanece impossibilitado de ser escalado para novas partidas. Sem validação em até 30 dias, os dados pré-cadastrais são permanentemente anonimizados ou expurgados.
+7.3. **Prazos do Convite e Travas:** Se o responsável legal não validar o convite de tutela (`GuardianInvite`) em até 7 dias, o menor permanece impossibilitado de ser escalado para novas partidas. Sem validação em até 30 dias, os dados pré-cadastrais são permanentemente anonimizados ou expurgados.
 
 7.4. **Regra de Continuidade da Partida:** Se um consentimento for revogado enquanto uma partida estiver em quadra, o cômputo dos pontos daquele jogo é levado até o final para não lesar o adversário, ativando imediatamente a anonimização visual para espectadores e bloqueando novos agendamentos.
 

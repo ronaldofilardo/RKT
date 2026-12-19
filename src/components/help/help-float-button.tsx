@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { Route } from 'next';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { showHelpEntry } from '@/core/help/help-perfil.logic';
+import { resolveHelpHref } from '@/core/help/help-route-map.logic';
 import { Tooltip } from '@/components/ui/tooltip';
 
 interface HelpFloatButtonProps {
@@ -11,17 +14,20 @@ interface HelpFloatButtonProps {
 }
 
 /**
- * Botão "Ajuda" para telas sem menu (Fatia 4 da Central de Ajuda).
+ * Botão "Ajuda" contextual para telas sem menu (Fatia 4 da Academy).
  * Em `/scoring` usa `variant="inline"` dentro do footer para não sobrepor o placar.
  */
 export function HelpFloatButton({ variant = 'floating', className }: HelpFloatButtonProps) {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
+  const [href, setHref] = useState('/help');
 
   useEffect(() => {
     const area = sessionStorage.getItem('active_area');
     const role = sessionStorage.getItem('user_role');
     setVisible(showHelpEntry(area, role));
-  }, []);
+    setHref(resolveHelpHref(pathname, area));
+  }, [pathname]);
 
   if (!visible) return null;
 
@@ -32,7 +38,7 @@ export function HelpFloatButton({ variant = 'floating', className }: HelpFloatBu
 
   const link = (
     <Link
-      href="/help"
+      href={href as Route}
       aria-label="Abrir a Central de Ajuda"
       title="Central de Ajuda"
       className={className ? `${defaultCls} ${className}` : defaultCls}
