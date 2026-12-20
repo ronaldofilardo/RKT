@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { HELP_REFERENCIA_META } from '@content/help/referencia-meta';
 import { Pill } from './mdx';
 
 export interface AcademySidebarItem {
@@ -17,11 +18,6 @@ export interface AcademySidebarProps {
   perfilTitle: string;
   articles: readonly AcademySidebarItem[];
 }
-
-const REF_LINKS = [
-  { href: '/help/glosario', label: 'Glossário' },
-  { href: '/help/faq', label: 'FAQ' },
-] as const;
 
 function linkClass(active: boolean): string {
   const base = 'flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm';
@@ -80,10 +76,10 @@ export function AcademySidebar({ perfilSlug, perfilTitle, articles }: AcademySid
         <div className="border-t border-telemetry-border/20 pt-4">
           <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-telemetry-text-muted">Referência</p>
           <ul className="space-y-1">
-            {REF_LINKS.map((ref) => (
-              <li key={ref.href}>
-                <Link href={ref.href} aria-current={pathname === ref.href ? 'page' : undefined} onClick={close} className={linkClass(pathname === ref.href)}>
-                  {ref.label}
+            {HELP_REFERENCIA_META.map((ref) => (
+              <li key={ref.slug}>
+                <Link href={ref.href as Route} aria-current={pathname === ref.href ? 'page' : undefined} onClick={close} className={linkClass(pathname === ref.href)}>
+                  {ref.shortLabel}
                 </Link>
               </li>
             ))}

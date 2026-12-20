@@ -43,14 +43,13 @@ const ROUTE_TO_ARTICLE: Readonly<Record<string, Readonly<Record<string, string>>
 };
 
 const SCORING_PATH_RE = /^\/match\/[^/]+\/scoring(?:\/|$)/;
+const REPORT_PATH_RE = /^\/match\/[^/]+\/report(?:\/|$)/;
 
 /** Resolve o artigo da Academy mais próximo para a rota e área ativas; fallback `/help`. */
-export function resolveHelpHref(
-  pathname?: string | null,
-  area?: string | null,
-): string {
+export function resolveHelpHref(pathname?: string | null, area?: string | null): string {
   const slug = perfilSlugForArea(area);
   if (!slug || !pathname) return '/help';
+  if (REPORT_PATH_RE.test(pathname)) return '/help/estatisticas-avancadas';
   const key = SCORING_PATH_RE.test(pathname) ? '/scoring' : pathname;
   const article = ROUTE_TO_ARTICLE[slug]?.[key];
   return article ? `/help/${slug}/${article}` : '/help';

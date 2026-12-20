@@ -1,6 +1,7 @@
+import type { Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { HELP_PERFIL_CONTENT, findHelpPerfil } from '@content/help';
+import { HELP_PERFIL_CONTENT, HELP_REFERENCIA_META, findHelpPerfil } from '@content/help';
 import { findHelpFlowchart } from '@content/help/flowcharts';
 import { AcademyRoadmap } from '@/components/help/academy-roadmap';
 import { FlowchartModal } from '@/components/help/flowchart';
@@ -41,41 +42,26 @@ export default async function HelpPerfilPage({ params }: HelpPerfilPageProps) {
                 <span className="font-semibold">{article.title}</span>
                 {article.soon && <Pill tone="soon">Em breve</Pill>}
               </div>
-              <span className="block text-sm text-telemetry-text-muted mt-1">
-                {article.description}
-              </span>
+              <span className="block text-sm text-telemetry-text-muted mt-1">{article.description}</span>
             </Link>
           </li>
         ))}
       </ul>
 
       <section aria-labelledby="referencia-titulo" className="mt-10 pt-6 border-t border-telemetry-border/10">
-        <h2 id="referencia-titulo" className="text-lg font-semibold mb-4">
-          Referência
-        </h2>
+        <h2 id="referencia-titulo" className="text-lg font-semibold mb-4">Referência</h2>
         <ul className="space-y-4">
-          <li>
-            <Link
-              href="/help/glosario"
-              className="block rounded-lg border border-telemetry-border/20 p-4 hover:border-telemetry-blue/60 focus-visible:border-telemetry-blue"
-            >
-              <span className="font-semibold">Glossário</span>
-              <span className="block text-sm text-telemetry-text-muted mt-1">
-                Termos de pontuação, siglas da timeline, transmissão e privacidade.
-              </span>
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/help/faq"
-              className="block rounded-lg border border-telemetry-border/20 p-4 hover:border-telemetry-blue/60 focus-visible:border-telemetry-blue"
-            >
-              <span className="font-semibold">Perguntas frequentes</span>
-              <span className="block text-sm text-telemetry-text-muted mt-1">
-                Dúvidas sobre convites, placar, planos, privacidade e estatísticas.
-              </span>
-            </Link>
-          </li>
+          {HELP_REFERENCIA_META.map((item) => (
+            <li key={item.slug}>
+              <Link
+                href={item.href as Route}
+                className="block rounded-lg border border-telemetry-border/20 p-4 hover:border-telemetry-blue/60 focus-visible:border-telemetry-blue"
+              >
+                <span className="font-semibold">{item.title}</span>
+                <span className="block text-sm text-telemetry-text-muted mt-1">{item.description}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
     </div>

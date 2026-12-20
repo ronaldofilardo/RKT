@@ -316,7 +316,11 @@
         "src/components/help/flowchart/flowchart-canvas.tsx",
         "src/components/help/flowchart/flowchart-detail-bar.tsx",
         "src/components/help/flowchart/flowchart-modal.tsx",
-        "src/components/help/flowchart/index.ts"
+        "src/components/help/flowchart/index.ts",
+        "src/components/help/mdx/snap.tsx",
+        "src/app/help/estatisticas-avancadas/page.tsx",
+        "src/app/help/timeline/page.tsx",
+        "src/app/help/guia-scoring/page.tsx"
       ],
       "rules": {
         "complexity": ["error", { "max": 15 }],
@@ -404,7 +408,8 @@
         "src/components/help/__tests__/help-float-button.test.tsx",
         "src/components/legal/__tests__/legal-nav-bar.test.tsx",
         "src/components/help/flowchart/__tests__/flowchart-modal.test.tsx",
-        "src/core/help/__tests__/academy-flowcharts.test.ts"
+        "src/core/help/__tests__/academy-flowcharts.test.ts",
+        "src/components/help/__tests__/help-snaps-integrity.test.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 6 }],

@@ -21,6 +21,7 @@ describe('FirstStepsChecklist', () => {
     );
 
     expect(screen.getByText('Primeiros passos (1 de 3 concluídos)')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Academy' })).toHaveAttribute('href', '/help');
     fireEvent.click(screen.getByRole('button', { name: 'Ir para Atletas' }));
     expect(onStepAction).toHaveBeenCalledWith('athlete');
 

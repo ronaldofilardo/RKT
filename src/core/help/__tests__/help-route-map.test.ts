@@ -3,6 +3,7 @@ import { resolveHelpHref } from '../help-route-map.logic';
 describe('resolveHelpHref (rota → artigo da Academy)', () => {
   it.each([
     ['/match/m1/scoring', 'ANOTADOR', '/help/anotador/nova-partida'],
+    ['/match/m1/report', 'TREINADOR_AVULSO', '/help/estatisticas-avancadas'],
     ['/aguardandoanotador', 'ANOTADOR', '/help/anotador/aguardando'],
     ['/gestor', 'GESTOR', '/help/gestor/visao-geral'],
     ['/responsavel', 'RESPONSAVEL', '/help/responsavel/meus-dependentes'],

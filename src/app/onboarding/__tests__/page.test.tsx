@@ -43,11 +43,13 @@ describe('OnboardingPage', () => {
     render(<OnboardingPage />);
 
     expect(await screen.findByText('O que é o RKT e a telemetria de tênis')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Abrir guia completo na Academy/i })).not.toBeInTheDocument();
     const checkbox = screen.getByRole('checkbox', { name: /Não mostrar esta introdução novamente/i });
     expect(checkbox).not.toBeChecked();
 
     fireEvent.click(screen.getByRole('button', { name: 'Avançar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Avançar' }));
+    expect(screen.getByRole('link', { name: /Abrir guia completo na Academy/i })).toHaveAttribute('href', '/help');
     fireEvent.click(screen.getByRole('button', { name: 'Concluir' }));
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/atleta'));

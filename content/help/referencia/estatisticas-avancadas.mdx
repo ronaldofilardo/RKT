@@ -1,0 +1,107 @@
+# Estatísticas Avançadas
+
+A aba **Estatísticas Avançadas** do relatório da partida transforma cada ponto anotado na quadra em gráficos, comparações e indicadores simples de entender. Ela fica disponível ao lado de **Resumo** e [Timeline](/help/timeline).
+
+<Snap src="/images/academy/report-set-lens.png" width={1280} height={860} alt="Cabeçalho da partida e Set Lens com Radar de Desempenho e Barras Comparativas" caption="Visão inicial da aba Estatísticas Avançadas (/report)." />
+
+## Cabeçalho da Partida
+
+Logo no topo aparecem os dados gerais do jogo:
+
+- **Placar completo** por sets e games.
+- **Modo e formato** (Simples ou Duplas, quantidade de sets e regra de desempate).
+- **Evento** (nome do torneio/treino, categoria e rodada, quando informado).
+- **Piso & Clima** (saibro, dura ou grama e condições da quadra).
+- **Tempo Total** (duração em minutos) e **Tempo Efetivo (est.)** (minutos estimados de bola em jogo e segundos médios por ponto).
+
+## Set Lens — Análise de Desempenho
+
+Permite olhar o jogo inteiro ou focar em um set específico usando as abas **Jogo Todo**, **Set 1**, **Set 2**… (e **MTB** no Match Tiebreak).
+
+- **Card de placar do set:** aparece quando você escolhe um set específico.
+- **Radar de Desempenho (8 ou 9 eixos):** gráfico comparando rapidamente os dois lados em `1º Saque (% em quadra)`, `% pts 1º S`, `2º Saque (% em quadra)`, `% pts 2º S`, `Agressividade (W+A+EF adv rel.)`, `Consistência (% sem ENF)`, `% dev 1º S`, `% dev 2º S` e, quando há pontos decisivos suficientes, **`Resiliência (BP + Game Balls)`**.
+- **Estatísticas Comparativas (barras):** comparação lado a lado de `Pontos Totais`, `Games Ganhos`, `Winners`, `Total de Erros (ENF + EF)`, `Erros Não Forçados (ENF)`, `Erros Forçados (EF)`, `Aces`, `1º/2º Saque em Quadra`, `% pontos ganhos com 1º/2º saque`, `% pontos ganhos dev. 1º/2º saque`, `Resiliência`, `Agressividade` e `Consistência`.
+
+## Momentum & Score Runs
+
+Mostra quem controlou o ritmo do jogo e em que momentos aconteceram sequências de pontos seguidos. Possui filtro por set (**Todos** / **Set N**).
+
+<Snap src="/images/academy/report-momentum.png" width={1280} height={860} alt="Momentum & Score Runs com 4 cards, Fita Ponto-a-Ponto e sequências por jogador" caption="Leitura de sequências e trocas de domínio ao longo da partida." />
+
+- **Domínio em Sequências:** percentual e quantidade de pontos conquistados dentro de sequências (*runs*).
+- **Maior Sequência:** maior número de pontos vencidos em seguida por um único lado.
+- **Super Runs (4+ Pts):** quantas vezes um lado emendou 4 ou mais pontos consecutivos.
+- **Total de Séries:** quantas alternâncias de domínio aconteceram no jogo.
+- **Fita Ponto-a-Ponto:** sequência de bolinhas clicáveis representando cada ponto; ao tocar em uma bolinha, abre o resumo daquele ponto.
+- **Sequências por jogador:** contagem de `2 pontos ganhos seguidos`, `3 pontos ganhos seguidos` e `4+ pontos ganhos seguidos`.
+
+## Quique da Bola — Heatmap
+
+Aparece automaticamente quando há **pelo menos 3 quiques** marcados na quadra durante a anotação. Exibe duas quadras independentes (uma por atleta ou dupla): o ponto branco mostra cada marcação e a cor mais forte indica maior concentração.
+
+<Snap src="/images/academy/report-heatmap.png" width={1280} height={1120} alt="Quique da Bola (Heatmap) com duas quadras lado a lado e barra de filtros" caption="Mapa de calor por atleta/dupla com filtros por golpe, direção e efeito." />
+
+Filtros disponíveis por atleta:
+
+- **Como terminou:** `Todos`, `Ace`, `Dupla Falta`, `Winner`, `Erro Forçado`, `Erro Não Forçado`, `1ª Falta`, `2ª Falta`.
+- **Detalhes:** `Situação` (Saque, Devolução, Fundo, Rede, Passada), `Golpe` (Forehand, Backhand, Voleio FH/BH, Smash, Swing Volley, Saque, Approach FH/BH), `Direção` (Cruzada, Paralela, Centro, Inside Out, Inside In, Aberto, Fechado), `Efeito` (Topspin, Slice, Flat) e botão **Limpar**.
+
+<Snap src="/images/academy/report-secoes-numeradas.png" width={1280} height={1220} alt="Seções numeradas de Estatísticas Avançadas: Saque, Pontos de Pressão e Matriz de Golpes" caption="Detalhamento numérico de cada fundamento da partida." />
+
+## 1. Saque
+
+| Indicador | O que significa |
+|---|---|
+| `1º Saque (%)` | Percentual de primeiros saques que entraram na quadra |
+| `Pts ganhos 1º Saque` / `2º Saque` | Aproveitamento de pontos ganhos quando o 1º ou 2º saque entra |
+| `Aces` | Pontos ganhos direto no saque sem o adversário tocar na bola |
+| `Duplas Faltas` | Pontos perdidos por errar os dois saques seguidos |
+| `Games de Saque` / `% Games de Saque` | Quantidade e percentual de games vencidos sacando |
+| `Break Points Defendidos` / `% BP Defendidos` | Chances de quebra salvas sobre o total enfrentado |
+
+## 2. Devolução
+
+- **`% Devolução 1º saque em quadra`** e **`% dev 2º saque em quadra`:** regularidade ao colocar a devolução dentro da quadra.
+- **`% pontos ganhos na devolução de 1º saque`** e **`% pontos ganhos na dev 2º saque`:** eficiência real quando o adversário saca.
+- **`Games ganhos devolvendo`:** quantas vezes o jogador quebrou o saque do adversário.
+
+## 3. Fundo de Quadra
+
+Reúne os pontos definidos do fundo: `Winners no Fundo`, `Erros Não Forçados`, `Erros Forçados`, `Aproveitamento/Total` (winners sobre o total), `% Aproveitamento no Fundo` e quebra por duração (`Rally Curto (1-4)`, `Rally Médio (5-8)`, `Rally Longo (9+)`).
+
+## 4. Rally
+
+Mostra a distribuição do jogo em 3 cards (**Curtos 1-4**, **Médios 5-8** e **Longos 9+** trocas de bola), a **Duração média por ponto** de cada jogador e o **Resumo Geral por Duração (Ganhos / Total)**.
+
+## 5. Rede e Passada
+
+- **`Subidas à Rede`** e **`% Sucesso na Rede`:** eficiência ao definir pontos perto da rede.
+- **`Passadas`** e **`% Sucesso na Passada`:** pontos vencidos superando o adversário que subiu à rede.
+
+## 6. Pontos de Pressão
+
+Mede o desempenho nos momentos decisivos da partida:
+
+- **`Games Points Won` / `%`:** aproveitamento nas chances de fechar o game.
+- **`Break Points Defendidos`** e **`Break Points Convertidos`:** defesa e ataque em chances de quebra.
+- **`Set Points Won` / `%`:** aproveitamento nas chances de fechar o set.
+- **`Tiebreaks Won`:** vitórias em tiebreaks disputados.
+- **`Clutch Factor`:** índice que compara o rendimento nos pontos de pressão com o rendimento médio geral da partida.
+
+## 7. Definição do Ponto
+
+Resumo rápido de como os pontos acabaram: `Winners`, `Erros Forçados`, `Erros Não Forçados` e `Total Golpes Definição`.
+
+## 8. Estatísticas dos Golpes
+
+Matriz comparativa por tipo de golpe exibida no formato **`W | EF | ENF (Tot)`** — ou seja: **Winners | Erros Forçados | Erros Não Forçados (Total)**.
+
+## Estatísticas Individuais por Jogador (Duplas)
+
+Exibida somente em partidas de **duplas**. Mostra um card para cada atleta com `Saque (Aces/DF)`, `Winners / Erros (W / ENF)`, `Pontos de Rede` e `Pts Ganhos (Lado)` (**Ig.** lado de igualdade / **Vant.** lado de vantagem).
+
+## Veja também
+
+- [Timeline da Partida](/help/timeline) — tabela ponto a ponto com filtros, notas e áudios.
+- [Guia visual de /scoring](/help/guia-scoring) — como os dados são anotados na quadra.
+- [Glossário](/help/glosario) — significados das siglas e termos de tênis.

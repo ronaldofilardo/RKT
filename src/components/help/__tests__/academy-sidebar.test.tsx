@@ -22,8 +22,11 @@ describe('AcademySidebar', () => {
     expect(screen.getByText('Em breve')).toBeInTheDocument();
   });
 
-  it('renderiza links de referência para Glossário e FAQ', () => {
+  it('renderiza links de referência para os 5 guias transversais', () => {
     render(<AcademySidebar perfilSlug="gestor" perfilTitle="Gestor" articles={ITEMS} />);
+    expect(screen.getByRole('link', { name: 'Guia de /scoring' })).toHaveAttribute('href', '/help/guia-scoring');
+    expect(screen.getByRole('link', { name: 'Estatísticas Avançadas' })).toHaveAttribute('href', '/help/estatisticas-avancadas');
+    expect(screen.getByRole('link', { name: 'Timeline' })).toHaveAttribute('href', '/help/timeline');
     expect(screen.getByRole('link', { name: 'Glossário' })).toHaveAttribute('href', '/help/glosario');
     expect(screen.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/help/faq');
   });

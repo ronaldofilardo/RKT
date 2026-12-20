@@ -72,4 +72,18 @@ describe('useMDXComponents (tabelas e primitivos Academy)', () => {
     render(<Pill tone="soon">Em breve</Pill>);
     expect(screen.getByText('Em breve')).toBeInTheDocument();
   });
+
+  it('renderiza Snap pendente com descrição e legenda', () => {
+    const { Snap } = useMDXComponents();
+    render(<Snap src="/images/academy/teste.png" alt="Tela de teste" caption="Legenda da tela" pending />);
+    expect(screen.getByText('Tela de teste')).toBeInTheDocument();
+    expect(screen.getByText('Print da tela em preparação')).toBeInTheDocument();
+    expect(screen.getByText('Legenda da tela')).toBeInTheDocument();
+  });
+
+  it('renderiza Snap com imagem quando disponível', () => {
+    const { Snap } = useMDXComponents();
+    render(<Snap src="/images/academy/teste.png" alt="Tela real" width={800} height={450} />);
+    expect(screen.getByRole('img', { name: 'Tela real' })).toBeInTheDocument();
+  });
 });

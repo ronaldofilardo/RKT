@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { Callout, Pill, Step, Steps } from '@/components/help/mdx';
+import { Callout, Pill, Snap, Step, Steps } from '@/components/help/mdx';
 import type { CalloutTone, PillTone } from '@/components/help/mdx';
 
 /** Props aceitas pelos elementos mapeados do MDX (Central de Ajuda / Academy). */
@@ -9,6 +9,12 @@ interface MdxProps {
   tone?: CalloutTone | PillTone;
   title?: string;
   number?: number;
+  src?: string;
+  alt?: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+  pending?: boolean;
 }
 
 type MdxComponents = Record<string, ComponentType<MdxProps>>;
@@ -47,17 +53,14 @@ const mdxElements: MdxComponents = {
   th: ({ children }) => <th className="py-2.5 px-3.5 font-semibold text-telemetry-text">{children}</th>,
   td: ({ children }) => <td className="py-2.5 px-3.5 text-telemetry-text/90 align-top">{children}</td>,
   Callout: ({ tone, title, children }) => (
-    <Callout tone={tone as CalloutTone | undefined} title={title}>
-      {children}
-    </Callout>
+    <Callout tone={tone as CalloutTone | undefined} title={title}>{children}</Callout>
   ),
   Steps: ({ children }) => <Steps>{children}</Steps>,
-  Step: ({ number, title, children }) => (
-    <Step number={number} title={title}>
-      {children}
-    </Step>
-  ),
+  Step: ({ number, title, children }) => <Step number={number} title={title}>{children}</Step>,
   Pill: ({ tone, children }) => <Pill tone={tone as PillTone | undefined}>{children}</Pill>,
+  Snap: ({ src = '', alt = '', caption, width, height, pending }) => (
+    <Snap src={src} alt={alt} caption={caption} width={width} height={height} pending={pending} />
+  ),
 };
 
 /** Fornece os componentes padrão do MDX (resolvido via providerImportSource do @next/mdx). */

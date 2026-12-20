@@ -1,0 +1,71 @@
+# Timeline da Partida
+
+A aba **Timeline** do relatório mostra **ponto por ponto** tudo o que aconteceu durante a partida, em formato de tabela completa com filtros, notas de texto e gravações de voz.
+
+<Snap src="/images/academy/report-timeline.png" width={1280} height={960} alt="Aba Timeline de /report com tabela de pontos, siglas e placar game a game" caption="Visão da tabela ponto a ponto em /report > Timeline." />
+
+## Barra de filtros
+
+Você pode combinar mais de um filtro para achar rapidamente os lances mais importantes:
+
+- **`P1 · <Nome>`** e **`P2 · <Nome>`:** mostra apenas pontos ganhos por um dos lados.
+- **`Breakpoints`:** exibe somente pontos em que havia chance de quebra de saque (aparece quando existe pelo menos 1 no jogo).
+- **`Winners / Aces`:** filtra pontos definidos com bola vencedora ou ace.
+- **`Erros`:** filtra erros forçados, erros não forçados e duplas faltas.
+- **`✕ Limpar`:** volta a exibir todos os pontos da partida.
+
+Ao lado dos filtros aparecem o contador (`X de Y pontos`) e o formato do jogo.
+
+## Colunas da tabela
+
+A tabela tem **25 colunas** no modo padrão (e **24 colunas** em Match Tiebreak, que não exibe `GAMES`).
+
+### SET (colunas fixas à esquerda)
+
+| Coluna | O que mostra |
+|---|---|
+| `no.` | Número sequencial do ponto |
+| `SAC` | Quem estava sacando no ponto |
+| `Venc` | Quem venceu o ponto |
+
+### PLACAR
+
+| Coluna | O que mostra |
+|---|---|
+| `GAMES` | Placar de games (exibido no 1º ponto de cada game; omitido em Match Tiebreak) |
+| `PONTOS` | Placar do game no momento (`15-0`, `Deuce`, `Adv`, etc.) |
+
+### 1º Saque e 2º Saque
+
+Cada saque possui as mesmas 5 colunas para registrar exatamente o que aconteceu:
+
+- **`ACE`:** ponto direto no saque.
+- **`OUT`:** bola fora da área de saque.
+- **`NET`:** bola na rede.
+- **`EFE`:** efeito usado no saque.
+- **`DIR`:** direção do saque.
+
+### Detalhes do ponto
+
+| Coluna | Exemplos / Siglas |
+|---|---|
+| `SITUAÇÃO` | `DEV` (devolução), `FQ` (fundo de quadra), `Rede`, `Pass` (passada), `Sq` (saque) |
+| `TIPO` | `Ace`, `DF` (dupla falta), `W` (winner), `ENF` (erro não forçado), `EF` (erro forçado) |
+| `ERRO` | Contexto do erro (`Pass`, `DEV`) |
+| `ONDE` | Onde a bola parou (`out` fora, `net` rede) |
+| `GOLPE` | `FH` (forehand), `BH` (backhand), `VFH` / `VBH` (voleios), `Sm` (smash) |
+| `EFEITO` | `Top` (topspin), `Sl` (slice), `Flat` (chapada) |
+| `DIREÇÃO` | `X` (cruzada), `Parl` (paralela), `Ce` (centro), `In Out`, `In In`, `Ab` (aberto), `Fe` (fechado) |
+| `ESPECIAL` | `Lob`, `Drop` (curta), `SV` (swing volley), bate-pronto |
+| `RALLY` | Quantidade de trocas (`1-4`, `5-8`, `+9`) |
+| `OBS` | Ícone **`📝`** quando há nota de texto e/ou player de áudio do ponto (`–` quando não há) |
+
+## Rodapé da Timeline
+
+Abaixo da tabela ficam a linha de informações gerais da partida, os comentários gerais e a **legenda** resumindo as siglas usadas nas colunas.
+
+## Veja também
+
+- [Estatísticas Avançadas](/help/estatisticas-avancadas) — gráficos, radar, momentum e heatmap calculados a partir destes pontos.
+- [Guia visual de /scoring](/help/guia-scoring) — como registrar cada coluna direto na quadra.
+- [Glossário](/help/glosario) — consulta rápida de siglas e termos do tênis.
