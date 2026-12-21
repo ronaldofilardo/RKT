@@ -49,5 +49,10 @@ describe('areas.ts', () => {
     expect(areas).toHaveLength(1);
     expect(areas[0].code).toBe('ESPECTADOR');
   });
+
+  it('não duplica área ANOTADOR para responsável com canOperate', () => {
+    const areas = listAreas({ isGuardian: true, canOperate: true });
+    expect(areas.map((a) => a.code)).toEqual(['RESPONSAVEL']);
+  });
 });
 

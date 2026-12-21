@@ -36,7 +36,7 @@ export function useResponsavelOnboarding(onSuccess: () => void) {
   const toggleConsent = (purpose: ResponsavelPurpose) =>
     setMinor((prev) => ({ ...prev, purposes: togglePurpose(prev.purposes, purpose) }));
 
-  const finish = () => goToResponsavelPanel((path) => void router.push(path), onSuccess);
+  const finish = () => goToResponsavelPanel((path) => void router.push(path), onSuccess, accessMode);
 
   /** Etapa 2 → 3: cria a conta do responsável com auto-login (cookies emitidos). */
   async function submitMinorAccount(input: ResponsavelSignupInput): Promise<boolean> {

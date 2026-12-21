@@ -34,7 +34,7 @@ export async function registerGuardianSignup(deps: GuardianSignupDeps): Promise<
           email: email ?? `${cpfValue}@local`,
           cpf: cpfValue,
           passwordHash,
-          canOperate: profile.accessMode === 'SPECTATOR',
+          canOperate: profile.accessMode !== 'BASIC',
           role: 'ANNOTATOR',
         },
       });

@@ -32,7 +32,7 @@ export const StaffIndicationSchema = z
  * após o auto-login do responsável.
  */
 export const GuardianProfileSchema = z.object({
-  accessMode: z.enum(['BASIC', 'SPECTATOR']),
+  accessMode: z.enum(['BASIC', 'RESPONSAVEL_PRO', 'FAMILY', 'SPECTATOR']),
   minorName: z.string().trim().min(3).max(120),
   minorBirthDate: z
     .string()

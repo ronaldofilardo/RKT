@@ -14,7 +14,7 @@ export function computeLoginProfile(
 ): LoginProfileResult {
   if (extra?.chosenContextId === 'RESPONSAVEL') {
     return {
-      effectiveRole: 'RESPONSAVEL',
+      effectiveRole: userRole === 'ADMIN' ? 'ADMIN' : 'ANNOTATOR',
       effectiveProfile: 'RESPONSAVEL',
       platformPreset: null,
       membershipKind: null,

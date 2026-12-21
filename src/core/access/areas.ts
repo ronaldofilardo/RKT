@@ -81,7 +81,7 @@ export function listAreas(input: UserAreaDiscoveryInput): AreaOption[] {
   }
   if (input.athlete) areas.push(createOption('ATLETA', 'Painel do Atleta'));
   if (input.isGuardian) areas.push(createOption('RESPONSAVEL', 'Responsável Legal'));
-  if (input.canOperate) areas.push(createOption('ANOTADOR', 'Anotador de Partidas'));
+  if (input.canOperate && !input.isGuardian) areas.push(createOption('ANOTADOR', 'Anotador de Partidas'));
   if (areas.length === 0) areas.push(createOption('ESPECTADOR', 'Espectador'));
 
   return areas;

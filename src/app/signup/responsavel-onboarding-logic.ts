@@ -9,16 +9,22 @@ export interface ResponsavelSignupInput {
 }
 
 /** Conclui o onboarding: dispara o callback e navega para o painel parental. */
-export function goToResponsavelPanel(push: (path: '/responsavel') => void, onSuccess: () => void): void {
+export function goToResponsavelPanel(
+  push: (path: '/responsavel') => void,
+  onSuccess: () => void,
+  accessMode?: ResponsavelAccessMode,
+): void {
+  const isPaid = accessMode === 'RESPONSAVEL_PRO' || accessMode === 'FAMILY';
+  const target = isPaid ? `/responsavel?plano=${accessMode}` : '/responsavel';
   onSuccess();
-  push('/responsavel');
+  push(target as '/responsavel');
   if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
-    window.location.href = '/responsavel';
+    window.location.href = target;
   }
 }
 
 /** Modo de acesso escolhido na Etapa 1 do modal de responsável (A0.21). */
-export type ResponsavelAccessMode = 'BASIC' | 'SPECTATOR';
+export type ResponsavelAccessMode = 'BASIC' | 'RESPONSAVEL_PRO' | 'FAMILY' | 'SPECTATOR';
 
 export type ResponsavelRelationship = 'PAI' | 'MAE' | 'TUTOR_LEGAL';
 

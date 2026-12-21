@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useGuardianDependents } from './use-guardian-dependents';
 import { useGuardianMatches } from './use-guardian-matches';
 import { GuardianTopBar } from './guardian-topbar';
+import { GuardianBillingSection } from './guardian-billing-section';
 import { GuardianTabsNav, type GuardianTab } from './guardian-tabs-nav';
 import { GuardianTabAutorizacoes } from './guardian-tab-autorizacoes';
 import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
@@ -40,6 +41,7 @@ export default function ResponsavelPage() {
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
       <ResponsavelB3Acceptance />
       <GuardianTopBar canOperate={canOperate} />
+      <GuardianBillingSection canOperate={canOperate} />
       <main className="max-w-4xl mx-auto p-4 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">

@@ -2,15 +2,24 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import type { PlanDefinition } from '@/types/billing';
+import { GuardianModeCards, type GuardianAccessMode } from '@/components/guardian/guardian-mode-cards';
 
 interface AvisoAtivacaoFormProps {
   token: string;
   minorName: string;
   guardianName: string;
+  plans?: PlanDefinition[];
 }
 
-export function AvisoAtivacaoForm({ token, minorName, guardianName }: AvisoAtivacaoFormProps) {
-  const [accessMode, setAccessMode] = useState<'BASIC' | 'SPECTATOR'>('BASIC');
+const MODE_LABELS: Record<GuardianAccessMode, string> = {
+  BASIC: 'Conta Básica de Acompanhamento',
+  RESPONSAVEL_PRO: 'Conta Responsável Pro',
+  FAMILY: 'Plano Família',
+};
+
+export function AvisoAtivacaoForm({ token, minorName, guardianName, plans }: AvisoAtivacaoFormProps) {
+  const [accessMode, setAccessMode] = useState<GuardianAccessMode>('BASIC');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -35,15 +44,20 @@ export function AvisoAtivacaoForm({ token, minorName, guardianName }: AvisoAtiva
   };
 
   if (success) {
+    const isPaidMode = accessMode === 'RESPONSAVEL_PRO' || accessMode === 'FAMILY';
+    const nextHref = isPaidMode
+      ? `/login?next=${encodeURIComponent(`/responsavel?plano=${accessMode}`)}`
+      : '/login';
     return (
       <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-6 text-center space-y-4 shadow-xl">
         <div className="text-4xl">🎉</div>
         <h2 className="text-lg font-bold text-telemetry-text-primary">Conta Ativada com Sucesso!</h2>
         <p className="text-xs text-telemetry-text-muted">
-          Olá, <strong>{guardianName}</strong>! Sua {accessMode === 'SPECTATOR' ? 'Conta de Espectador & Anotador' : 'Conta Básica de Acompanhamento'} está pronta para acompanhar <strong>{minorName}</strong>.
+          Olá, <strong>{guardianName}</strong>! Sua <strong>{MODE_LABELS[accessMode]}</strong> está pronta para acompanhar <strong>{minorName}</strong>.
+          {isPaidMode && ' Ao entrar, você já tem 3 partidas grátis e poderá assinar o plano escolhido diretamente no painel.'}
         </p>
-        <Link href="/login" className="inline-block bg-telemetry-blue text-white py-2 px-6 rounded-lg text-xs font-semibold hover:bg-telemetry-blue/90">
-          Fazer Login no RKT
+        <Link href={nextHref as any} className="inline-block bg-telemetry-blue text-white py-2 px-6 rounded-lg text-xs font-semibold hover:bg-telemetry-blue/90">
+          {isPaidMode ? 'Fazer Login e Assinar Plano' : 'Fazer Login no RKT'}
         </Link>
       </div>
     );
@@ -54,18 +68,7 @@ export function AvisoAtivacaoForm({ token, minorName, guardianName }: AvisoAtiva
       {error && <div className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
       <div className="space-y-2">
         <span className="text-xs font-semibold text-telemetry-text-primary block">Escolha seu Modo de Acesso:</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <label htmlFor="access-mode-basic" className={`p-3 rounded-xl border cursor-pointer text-left transition-all ${accessMode === 'BASIC' ? 'border-telemetry-blue bg-telemetry-blue/10 ring-1 ring-telemetry-blue' : 'border-telemetry-border/30 bg-telemetry-elevated/20'}`}>
-            <input id="access-mode-basic" type="radio" name="accessMode" value="BASIC" checked={accessMode === 'BASIC'} onChange={() => setAccessMode('BASIC')} className="sr-only" />
-            <span className="text-xs font-bold block text-telemetry-text-primary">🛡️ Conta Básica</span>
-            <span className="text-[11px] text-telemetry-text-muted block mt-1">Acompanhe quais partidas foram criadas e anotadas (quem e quando, sem placar). Upgrade livre no painel.</span>
-          </label>
-          <label htmlFor="access-mode-spectator" className={`p-3 rounded-xl border cursor-pointer text-left transition-all ${accessMode === 'SPECTATOR' ? 'border-telemetry-blue bg-telemetry-blue/10 ring-1 ring-telemetry-blue' : 'border-telemetry-border/30 bg-telemetry-elevated/20'}`}>
-            <input id="access-mode-spectator" type="radio" name="accessMode" value="SPECTATOR" checked={accessMode === 'SPECTATOR'} onChange={() => setAccessMode('SPECTATOR')} className="sr-only" />
-            <span className="text-xs font-bold block text-telemetry-text-primary">🎾 Espectador & Anotador</span>
-            <span className="text-[11px] text-telemetry-text-muted block mt-1">Placar ao vivo, transmissão, permissão de criar e anotar partidas próprias e compartilhar links.</span>
-          </label>
-        </div>
+        <GuardianModeCards value={accessMode} onChange={setAccessMode} plans={plans} name="aviso-access-mode" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>

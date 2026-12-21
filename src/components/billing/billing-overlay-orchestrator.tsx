@@ -11,12 +11,16 @@ interface BillingOverlayOrchestratorProps {
   billing: BillingAccountState | null;
   activeArea?: string | null;
   onRefreshBilling?: () => void;
+  initialCheckoutPlan?: PlanTier | null;
+  onInitialCheckoutHandled?: () => void;
 }
 
 export function BillingOverlayOrchestrator({
   billing,
   activeArea,
   onRefreshBilling,
+  initialCheckoutPlan,
+  onInitialCheckoutHandled,
 }: BillingOverlayOrchestratorProps) {
   const [showLastFreeModal, setShowLastFreeModal] = useState(false);
   const [showPaywallModal, setShowPaywallModal] = useState(false);
@@ -25,11 +29,17 @@ export function BillingOverlayOrchestrator({
   useEffect(() => {
     if (billing?.status === 'LAST_FREE') {
       const ack = typeof window !== 'undefined' ? sessionStorage.getItem('rkt_last_free_ack') : null;
-      if (!ack) {
-        setShowLastFreeModal(true);
-      }
+      if (!ack) setShowLastFreeModal(true);
     }
   }, [billing?.status]);
+
+  useEffect(() => {
+    if (!initialCheckoutPlan || !billing) return;
+    if (billing.status !== 'ACTIVE' && billing.status !== 'EXEMPT') {
+      setCheckoutTarget({ planId: initialCheckoutPlan, cycle: 'MONTHLY' });
+    }
+    onInitialCheckoutHandled?.();
+  }, [initialCheckoutPlan, billing, onInitialCheckoutHandled]);
 
   const handleProceedLastFree = () => {
     if (typeof window !== 'undefined') {

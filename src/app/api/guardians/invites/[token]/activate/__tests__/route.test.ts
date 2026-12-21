@@ -79,6 +79,21 @@ describe('POST /api/guardians/invites/[token]/activate', () => {
     );
   });
 
+  it.each(['RESPONSAVEL_PRO', 'FAMILY'])('ativa conta em modo %s com canOperate: true', async (accessMode) => {
+    ((prisma as any).guardianInvite.findUnique as jest.Mock).mockResolvedValue(validInvite);
+    ((prisma as any).user.update as jest.Mock).mockResolvedValue({ id: 'user-guardian-1' });
+
+    const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/activate', {
+      method: 'POST',
+      body: JSON.stringify({ password: 'SecretPassword123', accessMode }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.accessMode).toBe(accessMode);
+    expect(data.canOperate).toBe(true);
+  });
+
   it('retorna 409 se o convite ainda não foi aceito (usedAt nulo)', async () => {
     ((prisma as any).guardianInvite.findUnique as jest.Mock).mockResolvedValue({
       ...validInvite,

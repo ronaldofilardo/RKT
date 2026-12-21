@@ -62,7 +62,7 @@ export function GuardianTopBar({ canOperate = false }: GuardianTopBarProps) {
                   : 'bg-telemetry-blue/15 text-telemetry-blue border border-telemetry-blue/30'
               }`}
             >
-              {canOperate ? 'Espectador & Acompanhante' : 'Acompanhante'}
+              {canOperate ? 'Responsável Anotador' : 'Acompanhante'}
             </span>
           </div>
         </div>

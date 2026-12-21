@@ -12,6 +12,7 @@ jest.mock('@/components/ui/brand-logo', () => ({
 
 describe('EscolherAreaPage (/escolher-area)', () => {
   const mockSelectArea = jest.fn();
+  const mockRetry = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -21,8 +22,10 @@ describe('EscolherAreaPage (/escolher-area)', () => {
     (areaHook.useAreaSelection as jest.Mock).mockReturnValue({
       areas: [],
       loading: true,
+      error: null,
       switching: null,
       selectArea: mockSelectArea,
+      retry: mockRetry,
     });
 
     render(<EscolherAreaPage />);
@@ -36,8 +39,10 @@ describe('EscolherAreaPage (/escolher-area)', () => {
         { code: 'ATLETA', label: 'Painel do Atleta', prefix: '/atleta', home: '/atleta' },
       ],
       loading: false,
+      error: null,
       switching: null,
       selectArea: mockSelectArea,
+      retry: mockRetry,
     });
 
     render(<EscolherAreaPage />);
@@ -50,6 +55,23 @@ describe('EscolherAreaPage (/escolher-area)', () => {
     fireEvent.click(treinadorBtn!);
 
     expect(mockSelectArea).toHaveBeenCalledWith('TREINADOR_AVULSO', undefined, '/treinador');
+  });
+
+  it('exibe fallback com tentar novamente e voltar ao login quando não há perfis ou há erro', () => {
+    (areaHook.useAreaSelection as jest.Mock).mockReturnValue({
+      areas: [],
+      loading: false,
+      error: 'Não foi possível carregar seus perfis. Tente novamente.',
+      switching: null,
+      selectArea: mockSelectArea,
+      retry: mockRetry,
+    });
+
+    render(<EscolherAreaPage />);
+    expect(screen.getByText('Não foi possível carregar seus perfis. Tente novamente.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(mockRetry).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('link', { name: 'Voltar ao login' })).toHaveAttribute('href', '/login');
   });
 });
 

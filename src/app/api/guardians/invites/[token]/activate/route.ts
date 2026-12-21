@@ -8,7 +8,7 @@ import { validateInviteActivation } from './activate-validation.logic';
 
 const ActivateSchema = z.object({
   password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres.'),
-  accessMode: z.enum(['BASIC', 'SPECTATOR']).default('BASIC'),
+  accessMode: z.enum(['BASIC', 'RESPONSAVEL_PRO', 'FAMILY', 'SPECTATOR']).default('BASIC'),
 });
 
 export async function POST(
@@ -48,7 +48,7 @@ export async function POST(
 
   const { password, accessMode } = parsed.data;
   const passwordHash = await bcrypt.hash(password, 10);
-  const canOperate = accessMode === 'SPECTATOR';
+  const canOperate = accessMode !== 'BASIC';
 
   await prisma.user.update({
     where: { id: targetUser.id },

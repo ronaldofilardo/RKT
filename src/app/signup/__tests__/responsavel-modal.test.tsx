@@ -19,10 +19,21 @@ function fillMinorStep() {
   fireEvent.click(screen.getByLabelText(/Declaro que sou o responsável legal/i));
 }
 
+function mockFetchForSignup(signupResponse: { ok: boolean; json: () => Promise<unknown> }) {
+  (global.fetch as jest.Mock).mockImplementation((url: string) => {
+    if (url === '/api/billing/plans') {
+      return Promise.resolve({ ok: true, json: async () => ({ items: [] }) });
+    }
+    return Promise.resolve(signupResponse);
+  });
+}
+
 describe('ResponsavelOnboardingModal — fluxo de 3 etapas (A0.21)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    global.fetch = jest.fn() as jest.Mock;
+    global.fetch = jest.fn().mockImplementation((url: string) =>
+      url === '/api/billing/plans' ? Promise.resolve({ ok: true, json: async () => ({ items: [] }) }) : Promise.resolve({ ok: false, json: async () => ({}) }),
+    ) as jest.Mock;
   });
 
   it('expõe acessibilidade de diálogo e inicia na escolha de modo', () => {
@@ -30,8 +41,9 @@ describe('ResponsavelOnboardingModal — fluxo de 3 etapas (A0.21)', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByText('1. Modo de acesso')).toBeInTheDocument();
-    expect(screen.getByLabelText(/Conta Básica de Acompanhamento/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Conta de Espectador & Responsável/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Conta Básica/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Responsável Pro/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Família/)).toBeInTheDocument();
   });
 
   it('não renderiza nada quando fechado', () => {
@@ -53,11 +65,11 @@ describe('ResponsavelOnboardingModal — fluxo de 3 etapas (A0.21)', () => {
     fireEvent.change(screen.getByLabelText('Data de nascimento'), { target: { value: '1990-01-01' } });
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/menores de 18 anos/i);
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalledWith('/api/auth/signup', expect.anything());
   });
 
   it('cria a conta (etapa 2) e segue para a indicação de equipe (etapa 3)', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
+    mockFetchForSignup({
       ok: true,
       json: async () => ({ playerId: 'p-1', role: 'RESPONSAVEL', redirect: '/responsavel' }),
     });
@@ -68,9 +80,9 @@ describe('ResponsavelOnboardingModal — fluxo de 3 etapas (A0.21)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
     await waitFor(() => expect(screen.getByText(/Equipe técnica do menor/i)).toBeInTheDocument());
-    const [url, options] = (global.fetch as jest.Mock).mock.calls[0];
-    expect(url).toBe('/api/auth/signup');
-    const body = JSON.parse(options.body);
+    const signupCall = (global.fetch as jest.Mock).mock.calls.find(([u]) => u === '/api/auth/signup');
+    expect(signupCall).toBeDefined();
+    const body = JSON.parse(signupCall[1].body);
     expect(body.role).toBe('RESPONSAVEL');
     expect(body.guardianProfile).toEqual(
       expect.objectContaining({ accessMode: 'BASIC', minorName: 'Menor Silva', relationship: 'PAI', purposes: ['DATA'] }),
@@ -78,7 +90,7 @@ describe('ResponsavelOnboardingModal — fluxo de 3 etapas (A0.21)', () => {
   });
 
   it('marca BROADCAST mantendo DATA obrigatório e envia na tríade', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, json: async () => ({ playerId: 'p-1' }) });
+    mockFetchForSignup({ ok: true, json: async () => ({ playerId: 'p-1' }) });
 
     render(<ResponsavelOnboardingModal open onOpenChange={jest.fn()} onSuccess={jest.fn()} credentials={credentials} />);
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
@@ -86,13 +98,14 @@ describe('ResponsavelOnboardingModal — fluxo de 3 etapas (A0.21)', () => {
     fireEvent.click(screen.getByLabelText(/BROADCAST/));
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
-    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
-    const body = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body);
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledWith('/api/auth/signup', expect.anything()));
+    const signupCall = (global.fetch as jest.Mock).mock.calls.find(([u]) => u === '/api/auth/signup');
+    const body = JSON.parse(signupCall[1].body);
     expect(body.guardianProfile.purposes).toEqual(['DATA', 'BROADCAST']);
   });
 
   it('pula a etapa 3 e redireciona para /responsavel', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, json: async () => ({ playerId: 'p-1' }) });
+    mockFetchForSignup({ ok: true, json: async () => ({ playerId: 'p-1' }) });
     const onSuccess = jest.fn();
 
     render(<ResponsavelOnboardingModal open onOpenChange={jest.fn()} onSuccess={onSuccess} credentials={credentials} />);
@@ -107,7 +120,7 @@ describe('ResponsavelOnboardingModal — fluxo de 3 etapas (A0.21)', () => {
   });
 
   it('exibe erro do backend sem perder o preenchimento', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
+    mockFetchForSignup({
       ok: false,
       json: async () => ({ message: 'Este menor já possui um responsável legal ativo.' }),
     });

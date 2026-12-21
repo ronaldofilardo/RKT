@@ -2,6 +2,8 @@ import { createHash } from 'crypto';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { validateInviteActivation } from '@/app/api/guardians/invites/[token]/activate/activate-validation.logic';
+import { fetchAllPlans } from '@/core/billing/plans-repository';
+import { GUARDIAN_BILLING_PLANS } from '@/core/billing/billing-plans-guardian';
 import { AvisoAtivacaoForm } from './aviso-ativacao-form';
 
 export default async function AvisoAtivacaoPage({
@@ -58,6 +60,10 @@ export default async function AvisoAtivacaoPage({
   const guardianName = activeInvite.preGuardianName ?? 'Responsável Legal';
   const ctName = activeInvite.ct?.name ?? 'Clube de Treinamento';
 
+  const allPlans = await fetchAllPlans().catch(() => GUARDIAN_BILLING_PLANS);
+  const guardianPlans = allPlans.filter((p) => p.target === 'RESPONSAVEL' && p.isActive !== false);
+  const plansForForm = guardianPlans.length > 0 ? guardianPlans : GUARDIAN_BILLING_PLANS;
+
   return (
     <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4 sm:p-6">
       <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
@@ -73,7 +79,7 @@ export default async function AvisoAtivacaoPage({
           </p>
         </div>
 
-        <AvisoAtivacaoForm token={token} minorName={minorName} guardianName={guardianName} />
+        <AvisoAtivacaoForm token={token} minorName={minorName} guardianName={guardianName} plans={plansForForm} />
 
         <div className="pt-2 border-t border-telemetry-border/20 text-[11px] text-telemetry-text-muted text-center">
           RKT Gestão Esportiva — Tutela e Proteção de Dados (ECA Digital e LGPD)

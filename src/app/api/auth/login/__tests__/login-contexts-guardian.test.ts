@@ -30,7 +30,7 @@ describe('Multi-contexto Gestor/Treinador + Responsável Legal', () => {
     );
 
     expect(profile.effectiveProfile).toBe('RESPONSAVEL');
-    expect(profile.effectiveRole).toBe('RESPONSAVEL');
+    expect(profile.effectiveRole).toBe('ANNOTATOR');
     expect(profile.membershipKind).toBeNull();
   });
 
