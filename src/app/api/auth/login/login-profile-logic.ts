@@ -10,8 +10,16 @@ export interface LoginProfileResult {
 export function computeLoginProfile(
   actor: ReadonlyArray<ActorMembership> | null | undefined,
   userRole: string,
-  extra?: { isGuardian?: boolean; isAthlete?: boolean },
+  extra?: { isGuardian?: boolean; isAthlete?: boolean; chosenContextId?: string | null },
 ): LoginProfileResult {
+  if (extra?.chosenContextId === 'RESPONSAVEL') {
+    return {
+      effectiveRole: 'RESPONSAVEL',
+      effectiveProfile: 'RESPONSAVEL',
+      platformPreset: null,
+      membershipKind: null,
+    };
+  }
   const { platformPreset, membershipKind } = extractJwtProfileClaims(actor);
 
   let effectiveProfile: string;

@@ -18,7 +18,11 @@ export function resolveActiveCtId(
   activeArea: string | null | undefined,
   memberships: Array<{ kind: string; ctId: string | null; status: string }>,
 ): string | null {
-  if (activeContextId === 'PARTICULAR' || (activeArea && NON_CT_AREAS.has(activeArea))) {
+  if (
+    activeContextId === 'PARTICULAR' ||
+    activeContextId === 'RESPONSAVEL' ||
+    (activeArea && NON_CT_AREAS.has(activeArea))
+  ) {
     return null;
   }
   if (activeContextId) {

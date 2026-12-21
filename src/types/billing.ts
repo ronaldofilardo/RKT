@@ -1,6 +1,6 @@
 export type BillingStatus = 'FREE_TRIAL' | 'LAST_FREE' | 'EXPIRED' | 'ACTIVE' | 'PAST_DUE' | 'INACTIVE' | 'EXEMPT';
 
-export type BillingTarget = 'ATLETA_INDEPENDENTE' | 'TREINADOR_PARTICULAR' | 'GESTOR_CT';
+export type BillingTarget = 'ATLETA_INDEPENDENTE' | 'TREINADOR_PARTICULAR' | 'GESTOR_CT' | 'RESPONSAVEL';
 
 export type PlanTier =
   | 'ATLETA_PRO'
@@ -9,6 +9,8 @@ export type PlanTier =
   | 'CT_PERFORMANCE'
   | 'CT_FULL'
   | 'CT_ENTERPRISE'
+  | 'RESPONSAVEL_PRO'
+  | 'FAMILY'
   | (string & {});
 
 export type BillingCycle = 'MONTHLY' | 'YEARLY';

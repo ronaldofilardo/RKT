@@ -61,7 +61,11 @@ export async function POST(request: NextRequest) {
     const isGuardian = Boolean(actor?.guardianOfPlayerIds?.length);
     const isAthlete = Boolean(actor?.athletePlayerId);
     const { effectiveRole, effectiveProfile, platformPreset, membershipKind } =
-      computeLoginProfile(actor?.memberships as readonly ActorMembership[] | null | undefined, user.role, { isGuardian, isAthlete });
+      computeLoginProfile(actor?.memberships as readonly ActorMembership[] | null | undefined, user.role, {
+        isGuardian,
+        isAthlete,
+        chosenContextId,
+      });
     const chosenContext = availableContexts.find((c) => c.id === chosenContextId);
     const areaForContext = resolveLoginArea(chosenContext, { isGuardian, isAthlete, userRole: user.role });
     const availableAreas = computeAvailableAreas(user.role, actor);

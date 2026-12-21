@@ -73,6 +73,7 @@ export async function GET(request: NextRequest) {
       resolveUserBillingState({
         userId: dbUser.id, role: dbUser.role, createdAt: dbUser.createdAt,
         userBillingExempt: Boolean((dbUser as any).billingExempt),
+        canOperate: Boolean(dbUser.canOperate),
         playerId: dbUser.athleteProfile?.id ?? null,
         activeContextId: user.contextId ?? null, activeArea, memberships, activeCt,
       }),

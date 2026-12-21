@@ -1,10 +1,14 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { performLogout } from '@/lib/auth-client';
+import { fetchAuthMe } from '@/lib/auth-me-client';
+import type { SessionContextOption } from '@/lib/auth-client-login';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { ContextSwitcher } from '@/components/ui/context-switcher';
 
 interface GuardianTopBarProps {
   canOperate?: boolean;
@@ -12,6 +16,22 @@ interface GuardianTopBarProps {
 
 export function GuardianTopBar({ canOperate = false }: GuardianTopBarProps) {
   const router = useRouter();
+  const [contextState, setContextState] = useState<{
+    activeContextId?: string | null;
+    availableContexts: SessionContextOption[];
+  }>({ activeContextId: null, availableContexts: [] });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchAuthMe()
+      .then((me) => {
+        if (!cancelled && me?.availableContexts) {
+          setContextState({ activeContextId: me.activeContextId, availableContexts: me.availableContexts });
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -48,6 +68,12 @@ export function GuardianTopBar({ canOperate = false }: GuardianTopBarProps) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          {contextState.availableContexts.length > 1 && (
+            <ContextSwitcher
+              activeContextId={contextState.activeContextId}
+              availableContexts={contextState.availableContexts}
+            />
+          )}
           {canOperate && (
             <Link
               href="/dashboard"

@@ -38,6 +38,7 @@ export function AdminPlanEditModal({ open, plan, onClose, onSaved }: AdminPlanEd
                 <option value="ATLETA_INDEPENDENTE">Atleta</option>
                 <option value="TREINADOR_PARTICULAR">Treinador</option>
                 <option value="GESTOR_CT">Gestor Academia</option>
+                <option value="RESPONSAVEL">Responsável / Família</option>
               </select>
             </div>
             <div>
@@ -51,8 +52,10 @@ export function AdminPlanEditModal({ open, plan, onClose, onSaved }: AdminPlanEd
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label htmlFor="admin-plan-quota-athletes" className="text-telemetry-text-muted block mb-1">Cota Atletas</label>
-              <input id="admin-plan-quota-athletes" type="number" value={form.quotaAthletes} onChange={(e) => form.setQuotaAthletes(e.target.value)} placeholder="Ilimitado" className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
+              <label htmlFor="admin-plan-quota-athletes" className="text-telemetry-text-muted block mb-1">
+                {form.target === 'RESPONSAVEL' ? 'Cota Dependentes' : 'Cota Atletas'}
+              </label>
+              <input id="admin-plan-quota-athletes" type="number" value={form.quotaAthletes} onChange={(e) => form.setQuotaAthletes(e.target.value)} placeholder={form.target === 'RESPONSAVEL' ? '0 (só responsável)' : 'Ilimitado'} className="w-full bg-telemetry-elevated border border-telemetry-border/20 rounded px-2 py-1.5 text-telemetry-text-primary" />
             </div>
             <div>
               <label htmlFor="admin-plan-quota-coaches" className="text-telemetry-text-muted block mb-1">Cota Treinadores</label>

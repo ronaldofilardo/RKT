@@ -52,9 +52,27 @@ describe('quota-engine.logic', () => {
     expect(sup.canCreateMatch).toBe(true);
   });
 
-  it('resolveBillingTarget mapeia ANOTADOR para ATLETA_INDEPENDENTE e RESPONSAVEL/ESPECTADOR para null', () => {
+  it('resolveBillingTarget mapeia ANOTADOR para ATLETA_INDEPENDENTE e RESPONSAVEL conforme canOperate', () => {
     expect(resolveBillingTarget({ activeArea: 'ANOTADOR', activeContextId: null })).toBe('ATLETA_INDEPENDENTE');
     expect(resolveBillingTarget({ activeArea: 'ESPECTADOR', activeContextId: 'PARTICULAR' })).toBeNull();
     expect(resolveBillingTarget({ activeArea: 'RESPONSAVEL', activeContextId: null })).toBeNull();
+    expect(resolveBillingTarget({ activeArea: 'RESPONSAVEL', activeContextId: null, canOperate: true })).toBe('RESPONSAVEL');
+  });
+
+  it('aplica degustação de 3 partidas e plano pago para RESPONSAVEL com canOperate', () => {
+    const trial = calculateBillingState({ activeArea: 'RESPONSAVEL', canOperate: true, matchesCount: 1, accountCreatedAt: baseDate });
+    expect(trial.status).toBe('FREE_TRIAL');
+    expect(trial.target).toBe('RESPONSAVEL');
+
+    const lastFree = calculateBillingState({ activeArea: 'RESPONSAVEL', canOperate: true, matchesCount: 2, accountCreatedAt: baseDate });
+    expect(lastFree.status).toBe('LAST_FREE');
+
+    const expired = calculateBillingState({ activeArea: 'RESPONSAVEL', canOperate: true, matchesCount: 3, accountCreatedAt: baseDate });
+    expect(expired.status).toBe('EXPIRED');
+    expect(expired.canCreateMatch).toBe(false);
+
+    const active = calculateBillingState({ activeArea: 'RESPONSAVEL', canOperate: true, hasActivePaidPlan: true, matchesCount: 10, accountCreatedAt: baseDate });
+    expect(active.status).toBe('ACTIVE');
+    expect(active.canCreateMatch).toBe(true);
   });
 });

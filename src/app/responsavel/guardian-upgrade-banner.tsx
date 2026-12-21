@@ -16,7 +16,7 @@ export function GuardianUpgradeBanner({ upgrading, onUpgrade }: GuardianUpgradeB
           </span>
         </div>
         <p className="text-xs text-telemetry-text-muted leading-relaxed max-w-xl">
-          Você tem acesso à supervisão de agenda e treinadores. Deseja acompanhar a <strong>transmissão ao vivo</strong>, visualizar <strong>placares ponto a ponto</strong> e também <strong>criar e anotar partidas</strong>?
+          A supervisão ECA e o <strong>acompanhamento ao vivo</strong> são gratuitos. Ative o modo <strong>Anotador</strong> para criar e anotar partidas (3 partidas grátis, depois planos <strong>Responsável Pro</strong> ou <strong>Família</strong>).
         </p>
       </div>
 

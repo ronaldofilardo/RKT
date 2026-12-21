@@ -4,7 +4,7 @@ import { fetchAllPlans, savePlan } from '@/core/billing/plans-repository';
 export const UpsertPlanSchema = z.object({
   tierCode: z.string().min(2),
   name: z.string().min(2),
-  target: z.enum(['ATLETA_INDEPENDENTE', 'TREINADOR_PARTICULAR', 'GESTOR_CT']),
+  target: z.enum(['ATLETA_INDEPENDENTE', 'TREINADOR_PARTICULAR', 'GESTOR_CT', 'RESPONSAVEL']),
   monthlyPrice: z.number().nonnegative(),
   yearlyPrice: z.number().nonnegative(),
   quotaAthletes: z.number().nullable().optional(),

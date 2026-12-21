@@ -8,6 +8,7 @@ export interface ResolveBillingOptions {
   role: string;
   createdAt: Date;
   userBillingExempt?: boolean;
+  canOperate?: boolean;
   playerId?: string | null;
   activeContextId: string | null;
   activeArea: string | null;

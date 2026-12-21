@@ -44,7 +44,7 @@ export function ContextSwitcherMenu({
             <div className="min-w-0 flex-1 pr-2">
               <p className="truncate">{ctx.label}</p>
               <span className="text-[10px] text-telemetry-text-muted">
-                {ctx.type === 'PARTICULAR' ? 'Avulso' : ctx.role}
+                {ctx.type === 'PARTICULAR' ? 'Avulso' : ctx.type === 'RESPONSAVEL' ? 'Supervisão parental' : ctx.role}
               </span>
             </div>
             {isSelected && <span className="text-telemetry-blue">✓</span>}

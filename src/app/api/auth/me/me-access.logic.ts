@@ -22,7 +22,9 @@ export function buildMeAccess(
   contextId?: string | null,
 ): MeAccess {
   let memberships = row.memberships ?? [];
-  if (contextId === 'PARTICULAR') {
+  if (contextId === 'RESPONSAVEL') {
+    memberships = memberships.filter((m) => m.kind === 'PLATAFORMA');
+  } else if (contextId === 'PARTICULAR') {
     memberships = memberships.filter((m) => m.kind === 'PLATAFORMA' || m.ctId === null);
   } else if (contextId) {
     memberships = memberships.filter((m) => m.kind === 'PLATAFORMA' || m.ctId === contextId);

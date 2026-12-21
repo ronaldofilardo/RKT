@@ -7,6 +7,7 @@ export interface QuotaEvaluationInput {
   isLinkedToPayingEntity?: boolean;
   isBillingExempt?: boolean;
   hasActivePaidPlan?: boolean;
+  canOperate?: boolean;
   subscriptionStatus?: string | null;
   pastDueSince?: Date | string | null;
   matchesCount: number;
@@ -14,11 +15,14 @@ export interface QuotaEvaluationInput {
   now?: Date;
 }
 
-const FREE_OR_INTERNAL_AREAS = new Set(['ADMIN', 'SUPORTE', 'RESPONSAVEL', 'ESPECTADOR']);
+const FREE_OR_INTERNAL_AREAS = new Set(['ADMIN', 'SUPORTE', 'ESPECTADOR']);
 
 export function resolveBillingTarget(
-  input: Pick<QuotaEvaluationInput, 'role' | 'activeContextId' | 'activeArea'>,
+  input: Pick<QuotaEvaluationInput, 'role' | 'activeContextId' | 'activeArea' | 'canOperate'>,
 ): BillingTarget | null {
+  if (input.activeArea === 'RESPONSAVEL') {
+    return input.canOperate ? 'RESPONSAVEL' : null;
+  }
   if (input.activeArea && FREE_OR_INTERNAL_AREAS.has(input.activeArea)) return null;
   if (input.role === 'ADMIN' || input.role === 'SUPORTE') return null;
 

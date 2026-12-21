@@ -11,6 +11,7 @@ export function resolveLoginArea(
     return undefined;
   }
   if (chosenContext.type === 'PARTICULAR') return 'TREINADOR_AVULSO';
+  if (chosenContext.type === 'RESPONSAVEL' || chosenContext.id === 'RESPONSAVEL') return 'RESPONSAVEL';
   if (chosenContext.type === 'CT') {
     if (chosenContext.role === 'GESTOR') return 'GESTOR';
     if (chosenContext.role === 'TREINADOR') return 'TREINADOR_CLUBE';

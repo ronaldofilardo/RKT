@@ -4,6 +4,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import type { PlanDefinition } from '@/types/billing';
 import { AdminPlanEditModal } from './admin-plan-edit-modal';
 
+const TARGET_LABELS: Record<string, string> = {
+  ATLETA_INDEPENDENTE: 'Atleta',
+  TREINADOR_PARTICULAR: 'Treinador',
+  GESTOR_CT: 'Academia',
+  RESPONSAVEL: 'Responsável',
+};
+
 export function AdminPlansCatalog() {
   const [plans, setPlans] = useState<PlanDefinition[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +56,7 @@ export function AdminPlansCatalog() {
                     <span className="text-[10px] font-mono text-telemetry-text-muted">{p.id}</span>
                   </div>
                   <span className="px-2 py-0.5 text-[10px] rounded font-semibold bg-telemetry-elevated text-telemetry-volt">
-                    {p.target === 'ATLETA_INDEPENDENTE' ? 'Atleta' : p.target === 'TREINADOR_PARTICULAR' ? 'Treinador' : 'Academia'}
+                    {TARGET_LABELS[p.target] ?? p.target}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-2 pt-1">
@@ -59,7 +66,7 @@ export function AdminPlansCatalog() {
                 </div>
                 <p className="text-xs text-telemetry-text-muted line-clamp-2">{p.tooltip}</p>
                 <div className="text-[11px] space-y-1 pt-2 border-t border-telemetry-border/10 text-telemetry-text-muted">
-                  <div>Cota atletas: <strong className="text-telemetry-text-primary">{p.quotaAthletes ?? 'Ilimitado'}</strong></div>
+                  <div>{p.target === 'RESPONSAVEL' ? 'Cota dependentes' : 'Cota atletas'}: <strong className="text-telemetry-text-primary">{p.quotaAthletes ?? 'Ilimitado'}</strong></div>
                   <div>Cota treinadores: <strong className="text-telemetry-text-primary">{p.quotaCoaches ?? 0}</strong></div>
                   {p.extraAthletePrice && <div>Atleta extra: <strong className="text-telemetry-text-primary">+R$ {p.extraAthletePrice.toFixed(2)}</strong></div>}
                 </div>

@@ -1,19 +1,67 @@
 import { prisma } from '@/lib/prisma';
 import {
-  buildAvailableContexts,
   buildClosedContexts,
+  resolveClosedContexts,
   type ClosedContextOption,
-  type ContextSourceRow,
-  type SessionContextOption,
-} from './login-contexts-builders.logic';
+} from './login-closed-contexts.logic';
 
-export {
-  buildAvailableContexts,
-  buildClosedContexts,
-  type ClosedContextOption,
-  type ContextSourceRow,
-  type SessionContextOption,
-} from './login-contexts-builders.logic';
+export { buildClosedContexts, resolveClosedContexts, type ClosedContextOption };
+
+export interface SessionContextOption {
+  id: string;
+  label: string;
+  role: string;
+  type: 'CT' | 'PARTICULAR' | 'PLATAFORMA' | 'RESPONSAVEL';
+}
+
+type CtSummary = { id: string; name: string; status: string; closureStatus?: string; closureDecidedAt?: Date | null };
+
+export interface ContextSourceRow {
+  memberships?: Array<{ kind: string; ctId: string | null; ct?: CtSummary | null }>;
+  coachAthleteLinks?: Array<{ playerId: string }>;
+  guardianLinks?: Array<{ playerId: string }>;
+  athleteProfile?: { playerCts?: Array<{ ctId: string; ct?: CtSummary | null }> } | null;
+}
+
+const CT_SELECT = { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true };
+
+/** Deriva os contextos disponíveis a partir de uma linha de usuário já carregada. */
+export function buildAvailableContexts(row: ContextSourceRow): SessionContextOption[] {
+  const contexts: SessionContextOption[] = [];
+  const memberships = row.memberships ?? [];
+
+  for (const m of memberships) {
+    if (m.ctId && m.ct && m.ct.status !== 'SUSPENDED') {
+      contexts.push({
+        id: m.ctId,
+        label: `${m.ct.name} (${m.kind === 'GESTOR' ? 'Gestor' : 'Treinador'})`,
+        role: m.kind,
+        type: 'CT',
+      });
+    }
+  }
+
+  const hasParticular = memberships.some((m) => m.kind === 'TREINADOR' && m.ctId === null);
+  const isCoach = memberships.some((m) => m.kind === 'TREINADOR');
+  if (hasParticular || (isCoach && (row.coachAthleteLinks?.length ?? 0) > 0)) {
+    contexts.push({ id: 'PARTICULAR', label: 'Particular (Atletas Avulsos)', role: 'TREINADOR', type: 'PARTICULAR' });
+  }
+
+  const athleteCts = row.athleteProfile?.playerCts ?? [];
+  for (const pc of athleteCts) {
+    if (!pc.ct || pc.ct.status === 'SUSPENDED') continue;
+    if (contexts.some((c) => c.id === pc.ct!.id && c.role === 'ATLETA')) continue;
+    contexts.push({ id: pc.ct.id, label: `${pc.ct.name} (Atleta)`, role: 'ATLETA', type: 'CT' });
+  }
+  if ((athleteCts.length > 0 || Boolean(row.athleteProfile)) && !contexts.some((c) => c.id === 'PARTICULAR')) {
+    contexts.push({ id: 'PARTICULAR', label: 'Conta Pessoal (Atleta)', role: 'ATLETA', type: 'PARTICULAR' });
+  }
+  if ((row.guardianLinks?.length ?? 0) > 0) {
+    contexts.push({ id: 'RESPONSAVEL', label: 'Responsável Legal', role: 'RESPONSAVEL', type: 'RESPONSAVEL' });
+  }
+
+  return contexts;
+}
 
 export async function resolveAvailableContexts(
   userId: string,
@@ -29,61 +77,16 @@ export async function resolveAvailableContexts(
         role: true,
         memberships: {
           where: { status: 'ACTIVE' },
-          select: {
-            kind: true,
-            ctId: true,
-            preset: true,
-            ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } },
-          },
+          select: { kind: true, preset: true, ctId: true, ct: { select: CT_SELECT } },
         },
-        coachAthleteLinks: {
-          where: { status: 'ACTIVE' },
-          select: { playerId: true },
-          take: 1,
-        },
+        coachAthleteLinks: { where: { status: 'ACTIVE' }, select: { playerId: true }, take: 1 },
+        guardianLinks: { where: { status: 'ACTIVE', revokedAt: null }, select: { playerId: true }, take: 1 },
         athleteProfile: {
-          select: {
-            playerCts: {
-              where: { status: 'ACTIVE' },
-              select: { ctId: true, ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } } },
-            },
-          },
+          select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true, ct: { select: CT_SELECT } } } },
         },
       },
     });
-
     return row ? buildAvailableContexts(row) : [];
-  } catch {
-    return [];
-  }
-}
-
-export async function resolveClosedContexts(
-  userId: string,
-): Promise<ClosedContextOption[]> {
-  try {
-    const row = await prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        memberships: {
-          where: { status: { in: ['ACTIVE', 'ENDED'] }, ct: { closureStatus: 'APPROVED' } },
-          select: {
-            kind: true,
-            ctId: true,
-            ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } },
-          },
-        },
-        athleteProfile: {
-          select: {
-            playerCts: {
-              where: { status: { in: ['ACTIVE', 'ENDED'] }, ct: { closureStatus: 'APPROVED' } },
-              select: { ctId: true, ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } } },
-            },
-          },
-        },
-      },
-    });
-    return row ? buildClosedContexts(row as ContextSourceRow) : [];
   } catch {
     return [];
   }

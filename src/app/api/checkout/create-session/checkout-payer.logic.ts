@@ -18,7 +18,7 @@ export interface ResolvePayerOptions {
 }
 
 function normalizeCtId(contextId?: string | null): string | null {
-  if (!contextId || contextId === 'PARTICULAR') return null;
+  if (!contextId || contextId === 'PARTICULAR' || contextId === 'RESPONSAVEL') return null;
   return contextId.startsWith('ct_') ? contextId.slice(3) : contextId;
 }
 

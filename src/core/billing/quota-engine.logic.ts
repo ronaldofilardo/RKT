@@ -16,7 +16,7 @@ function buildExemptOrInternalState(input: QuotaEvaluationInput): BillingAccount
       canCreateMatch: true, canAddAthletes: true, message: 'Clube ou academia isento de cobrança.',
     };
   }
-  if (input.activeArea === 'RESPONSAVEL' || input.activeArea === 'ESPECTADOR') {
+  if (input.activeArea === 'ESPECTADOR' || (input.activeArea === 'RESPONSAVEL' && !input.canOperate)) {
     const label = input.activeArea === 'RESPONSAVEL' ? 'Responsável' : 'Espectador';
     return {
       status: 'EXEMPT', target: null, planId: null,

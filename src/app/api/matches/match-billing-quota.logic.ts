@@ -22,6 +22,7 @@ export async function checkMatchCreationQuota(
         createdAt: true,
         role: true,
         billingExempt: true,
+        canOperate: true,
         athleteProfile: { select: { id: true } },
         memberships: {
           where: { status: 'ACTIVE' },
@@ -81,6 +82,7 @@ export async function checkMatchCreationQuota(
       role: user?.role ?? dbUser.role ?? 'ANNOTATOR',
       createdAt: dbUser.createdAt,
       userBillingExempt: Boolean((dbUser as { billingExempt?: boolean }).billingExempt),
+      canOperate: Boolean((dbUser as { canOperate?: boolean }).canOperate),
       playerId: (dbUser as { athleteProfile?: { id: string } | null }).athleteProfile?.id ?? null,
       activeContextId,
       activeArea,

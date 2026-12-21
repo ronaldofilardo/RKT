@@ -1,4 +1,5 @@
 import type { PlanDefinition, BillingTarget } from '@/types/billing';
+import { GUARDIAN_BILLING_PLANS } from './billing-plans-guardian';
 
 export const BILLING_PLANS: PlanDefinition[] = [
   {
@@ -87,6 +88,7 @@ export const BILLING_PLANS: PlanDefinition[] = [
       { title: 'Treinador extra: +R$ 49,90 | Atleta extra: +R$ 4,90', included: true },
     ],
   },
+  ...GUARDIAN_BILLING_PLANS,
 ];
 
 export function getPlansForTarget(target: BillingTarget): PlanDefinition[] {

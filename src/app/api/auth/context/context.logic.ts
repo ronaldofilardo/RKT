@@ -24,10 +24,15 @@ export async function switchUserContext(userId: string, targetContextId: string)
   const actor = await getActor(userId, targetContextId);
   const isGuardian = Boolean(actor?.guardianOfPlayerIds?.length), isAthlete = Boolean(actor?.athletePlayerId);
   const { effectiveRole, platformPreset, membershipKind } =
-    computeLoginProfile(actor?.memberships as readonly ActorMembership[] | null | undefined, user.role, { isGuardian, isAthlete });
+    computeLoginProfile(actor?.memberships as readonly ActorMembership[] | null | undefined, user.role, {
+      isGuardian,
+      isAthlete,
+      chosenContextId: targetContextId,
+    });
 
   const areaForContext = (() => {
     if (match.type === 'PARTICULAR') return 'TREINADOR_AVULSO';
+    if (match.type === 'RESPONSAVEL' || match.id === 'RESPONSAVEL') return 'RESPONSAVEL';
     if (match.type === 'CT') {
       if (match.role === 'GESTOR') return 'GESTOR';
       if (match.role === 'TREINADOR') return 'TREINADOR_CLUBE';

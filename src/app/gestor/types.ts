@@ -14,6 +14,8 @@ export interface MeResponse {
   memberships: Array<{ kind: string; ctId: string | null; status: string }>;
   ctStatus: 'ACTIVE' | 'SUSPENDED' | null;
   ctClosureStatus?: 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  activeContextId?: string | null;
+  availableContexts?: import('@/lib/auth-client-login').SessionContextOption[];
   billing?: import('@/types/billing').BillingAccountState;
 }
 
