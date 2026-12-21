@@ -49,10 +49,10 @@ describe('Checkout Session & Payer Resolution', () => {
 
   it('processCheckoutSession orquestra customer, assinatura e salva no banco', async () => {
     (mockPrisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
-      id: 'u-coach', name: 'Treinador João', email: 'joao@coach.com', cpf: '55566677788',
+      id: 'u-coach', name: 'Treinador João', email: 'joao@coach.com', cpf: '11144477735',
       memberships: [], guardianLinks: [],
     });
-    mockBuscar.mockResolvedValueOnce({ id: 'cus_coach', name: 'Treinador João', cpfCnpj: '55566677788' } as any);
+    mockBuscar.mockResolvedValueOnce({ id: 'cus_coach', name: 'Treinador João', cpfCnpj: '11144477735' } as any);
     mockAssinatura.mockResolvedValueOnce({ id: 'sub_asaas_1', status: 'ACTIVE', value: 49.99 } as any);
     mockCobranca.mockResolvedValueOnce({ id: 'pay_1', invoiceUrl: 'https://asaas.com/i/1' } as any);
     mockPix.mockResolvedValueOnce({ encodedImage: 'base64_qr', payload: 'copia_cola_code', expirationDate: '2026-12-01' });

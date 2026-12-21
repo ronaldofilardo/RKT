@@ -5,6 +5,7 @@ import type { PlanTier, BillingCycle } from '@/types/billing';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
 import { CheckoutPixView } from './checkout-pix-view';
 import { CheckoutCardHostedView } from './checkout-card-hosted-view';
+import { CheckoutCpfPrompt } from './checkout-cpf-prompt';
 import { useCheckoutPolling } from './use-checkout-polling';
 
 interface CheckoutModalProps {
@@ -21,6 +22,9 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
   const [pixData, setPixData] = useState<{ qrCode: string; copiaECola: string; subId: string } | null>(null);
   const [cardData, setCardData] = useState<{ invoiceUrl: string; subId: string } | null>(null);
   const [paid, setPaid] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [needsCpf, setNeedsCpf] = useState(false);
+  const [cpfInput, setCpfInput] = useState('');
 
   const plan = BILLING_PLANS.find((p) => p.id === planId);
   const value = plan ? (cycle === 'MONTHLY' ? plan.monthlyPrice : plan.yearlyPrice) : 0;
@@ -30,14 +34,21 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
 
   const handleCreateSession = async (billingType: 'PIX' | 'CREDIT_CARD') => {
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch('/api/checkout/create-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planTier: planId, cycle, billingType }),
+        body: JSON.stringify({ planTier: planId, cycle, billingType, cpf: cpfInput.trim() || undefined }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Falha na requisição.');
+      if (!res.ok) {
+        const code = json.details?.code ?? json.error;
+        if (code === 'CPF_REQUIRED' || code === 'INVALID_CPF') setNeedsCpf(true);
+        setError(json.message || 'Falha na requisição.');
+        return;
+      }
+      setNeedsCpf(false);
       if (json.data?.pix) {
         setPixData({ qrCode: json.data.pix.qrCodeBase64, copiaECola: json.data.pix.copiaECola, subId: json.data.subscriptionId });
       }
@@ -45,6 +56,8 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
         setCardData({ invoiceUrl: json.data.invoiceUrl, subId: json.data.subscriptionId });
         window.open(json.data.invoiceUrl, '_blank', 'noopener,noreferrer');
       }
+    } catch {
+      setError('Sem conexão. Verifique sua internet e tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -67,6 +80,7 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
           </div>
         ) : (
           <div className="space-y-3">
+            <CheckoutCpfPrompt error={error} needsCpf={needsCpf} cpf={cpfInput} onCpfChange={setCpfInput} />
             <div className="grid grid-cols-2 gap-1 p-1 bg-telemetry-base rounded border border-telemetry-border text-xs">
               <button type="button" onClick={() => setTab('PIX')} className={`py-1.5 rounded font-medium transition-colors ${tab === 'PIX' ? 'bg-telemetry-surface text-telemetry-text-primary shadow-sm' : 'text-telemetry-text-secondary hover:text-telemetry-text-primary'}`}>⚡ Pix Instantâneo</button>
               <button type="button" onClick={() => setTab('CARD')} className={`py-1.5 rounded font-medium transition-colors ${tab === 'CARD' ? 'bg-telemetry-surface text-telemetry-text-primary shadow-sm' : 'text-telemetry-text-secondary hover:text-telemetry-text-primary'}`}>💳 Cartão Recorrente</button>

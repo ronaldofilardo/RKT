@@ -17,7 +17,7 @@ describe('Checkout Hardening (B-04, B-05, B-06 Opção A)', () => {
 
   it('prioriza dependentPlayerId sobre membership de GESTOR e vincula ao playerId', async () => {
     (mockPrisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
-      id: 'u-pai-gestor', name: 'Pai Gestor', email: 'pai@clube.com', cpf: '11122233344',
+      id: 'u-pai-gestor', name: 'Pai Gestor', email: 'pai@clube.com', cpf: '52998224725',
       memberships: [{ kind: 'GESTOR', ctId: 'ct-1', ct: { id: 'ct-1', name: 'Clube', cnpj: '111', email: 'c@c.com' } }],
       guardianLinks: [{ playerId: 'child-1' }],
     });
@@ -30,7 +30,7 @@ describe('Checkout Hardening (B-04, B-05, B-06 Opção A)', () => {
 
   it('impede contratação de plano GESTOR_CT para quem não é gestor ativo', async () => {
     (mockPrisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
-      id: 'u-atleta', name: 'Atleta', email: 'a@a.com', cpf: '11122233344',
+      id: 'u-atleta', name: 'Atleta', email: 'a@a.com', cpf: '52998224725',
       memberships: [], guardianLinks: [],
     });
 

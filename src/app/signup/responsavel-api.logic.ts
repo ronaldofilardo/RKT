@@ -4,6 +4,8 @@ export interface GuardianSignupPayload {
   name: string;
   identifier: string;
   password: string;
+  cpf?: string;
+  email?: string;
   role: 'RESPONSAVEL';
   origem?: string;
   guardianProfile: Record<string, unknown>;

@@ -6,6 +6,8 @@ export interface ResponsavelSignupInput {
   name: string;
   identifier: string;
   password: string;
+  cpf?: string;
+  email?: string;
   origem?: string;
 }
 

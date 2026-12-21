@@ -44,6 +44,8 @@ export function useResponsavelOnboarding(onSuccess: () => void, options?: Respon
     setSubmitting(true);
     const result = await postGuardianSignup({
       name: input.name, identifier: input.identifier, password: input.password,
+      ...(input.cpf ? { cpf: input.cpf } : {}),
+      ...(input.email ? { email: input.email } : {}),
       role: 'RESPONSAVEL', origem: input.origem,
       guardianProfile: buildGuardianProfile(accessMode, minor),
     });

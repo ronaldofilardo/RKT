@@ -25,6 +25,11 @@ export function SignupModals({
   initialGuardianMode,
   initialCycle,
 }: SignupModalsProps) {
+  const trimmedSecondary = form.secondaryValue.trim();
+  const secondaryCredential = trimmedSecondary
+    ? (form.expectsCpfSecondary ? { cpf: trimmedSecondary } : { email: trimmedSecondary })
+    : {};
+
   return (
     <>
       <GestorOnboardingModal
@@ -43,6 +48,7 @@ export function SignupModals({
             name: form.name,
             identifier: form.identifier,
             password: form.password,
+            ...secondaryCredential,
             origem: form.origem,
           }}
         />

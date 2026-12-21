@@ -35,6 +35,7 @@ export async function processCheckoutSession(
   const payer = await resolveCheckoutPayer(userId, input.dependentPlayerId, {
     planTarget: plan.target,
     activeContextId: context?.activeContextId,
+    inputCpf: input.cpf,
   });
 
   const customer = await buscarOuCriarCustomer({

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import type { BillingTarget } from '@/types/billing';
+import { resolveValidUserCpf } from './checkout-cpf.logic';
 
 export interface PayerInfo {
   name: string;
@@ -15,6 +16,7 @@ export interface PayerInfo {
 export interface ResolvePayerOptions {
   planTarget?: BillingTarget;
   activeContextId?: string | null;
+  inputCpf?: string;
 }
 
 function normalizeCtId(contextId?: string | null): string | null {
@@ -22,24 +24,20 @@ function normalizeCtId(contextId?: string | null): string | null {
   return contextId.startsWith('ct_') ? contextId.slice(3) : contextId;
 }
 
-function resolveDependentPayer(
-  user: { name: string; cpf: string | null; email: string; guardianLinks: Array<{ playerId: string }> },
+async function resolveDependentPayer(
+  user: { id: string; name: string; cpf: string | null; email: string; guardianLinks: Array<{ playerId: string }> },
   dependentPlayerId: string,
-  planTarget?: BillingTarget,
-): PayerInfo {
-  if (planTarget && planTarget !== 'ATLETA_INDEPENDENTE') {
+  options?: ResolvePayerOptions,
+): Promise<PayerInfo> {
+  if (options?.planTarget && options.planTarget !== 'ATLETA_INDEPENDENTE') {
     throw new Error('Plano selecionado não é válido para atleta dependente.');
   }
   const isGuardian = user.guardianLinks.some((l) => l.playerId === dependentPlayerId);
   if (!isGuardian) throw new Error('Você não possui tutela autorizada sobre este dependente.');
-  if (!user.cpf) throw new Error('CPF obrigatório para emissão de cobrança bancária no Asaas.');
+  const cpfCnpj = await resolveValidUserCpf(user.id, user.cpf, options?.inputCpf);
   return {
-    name: user.name,
-    cpfCnpj: user.cpf,
-    email: user.email,
-    externalReference: `PLAYER:${dependentPlayerId}`,
-    isCt: false,
-    playerId: dependentPlayerId,
+    name: user.name, cpfCnpj, email: user.email,
+    externalReference: `PLAYER:${dependentPlayerId}`, isCt: false, playerId: dependentPlayerId,
   };
 }
 
@@ -85,14 +83,11 @@ export async function resolveCheckoutPayer(
   });
   if (!user) throw new Error('Usuário autenticado não encontrado no banco.');
 
-  if (dependentPlayerId) return resolveDependentPayer(user, dependentPlayerId, options?.planTarget);
+  if (dependentPlayerId) return resolveDependentPayer(user, dependentPlayerId, options);
 
   const ctPayer = resolveCtPayer(user, options);
   if (ctPayer) return ctPayer;
 
-  if (!user.cpf) throw new Error('CPF obrigatório para emissão de cobrança bancária no Asaas.');
-  return {
-    name: user.name, cpfCnpj: user.cpf, email: user.email,
-    externalReference: `USER:${user.id}`, isCt: false,
-  };
+  const cpfCnpj = await resolveValidUserCpf(user.id, user.cpf, options?.inputCpf);
+  return { name: user.name, cpfCnpj, email: user.email, externalReference: `USER:${user.id}`, isCt: false };
 }
