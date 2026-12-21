@@ -10,7 +10,7 @@ describe('Multi-contexto Gestor/Treinador + Responsável Legal', () => {
       guardianLinks: [{ playerId: 'p1' }],
     });
 
-    expect(contexts.map((c) => c.id)).toEqual(['ct1', 'RESPONSAVEL']);
+    expect(contexts.map((c) => c.id)).toEqual(['ct1::GESTOR', 'RESPONSAVEL']);
     expect(contexts[1]).toEqual({
       id: 'RESPONSAVEL', label: 'Responsável Legal', role: 'RESPONSAVEL', type: 'RESPONSAVEL',
     });

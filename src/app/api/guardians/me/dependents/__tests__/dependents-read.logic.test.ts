@@ -51,4 +51,39 @@ describe('getGuardianDependents', () => {
       STATS: true,
     });
   });
+
+  it('filtra CPF sintético (DEP_ e PLACEHOLDER_) e e-mail interno @rkt.local', async () => {
+    (prisma.guardianLink.findMany as jest.Mock).mockResolvedValue([
+      {
+        playerId: 'p2',
+        relation: 'MAE',
+        player: {
+          id: 'p2', name: 'Clara Souza', nickname: null, birthDate: new Date('2013-02-01'),
+          cpf: '52998224725', cpfLast2: '25', userId: 'u-dep', email: 'clara@real.com',
+          gender: 'FEMALE', dominance: 'RIGHT', backhand: 'TWO_HANDED',
+          user: { cpf: 'DEP_12345_abcd', email: 'atleta_p2@rkt.local' },
+          playerCts: [],
+        },
+      },
+      {
+        playerId: 'p3',
+        relation: 'PAI',
+        player: {
+          id: 'p3', name: 'Lucas Lima', nickname: null, birthDate: new Date('2014-03-01'),
+          cpf: 'PLACEHOLDER_123', cpfLast2: '99', userId: null, email: null,
+          user: null, playerCts: [],
+        },
+      },
+    ]);
+    (prisma.consentRecord.findMany as jest.Mock).mockResolvedValue([]);
+
+    const res = await getGuardianDependents('u1');
+    expect(res[0]).toEqual(expect.objectContaining({
+      cpf: '52998224725', cpfLast2: '25', hasAccount: true, email: 'clara@real.com',
+      gender: 'FEMALE', dominance: 'RIGHT', backhand: 'TWO_HANDED',
+    }));
+    expect(res[1]).toEqual(expect.objectContaining({
+      cpf: null, cpfLast2: '99', hasAccount: false, email: null,
+    }));
+  });
 });

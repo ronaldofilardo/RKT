@@ -14,21 +14,17 @@ interface IdentityUpdateParams {
  * - Sem conta: devolve os campos de CPF (texto + hash + 2 dígitos) para o Player.
  */
 export async function buildIdentityUpdate({ userId, name, cpf }: IdentityUpdateParams) {
-  const digits = cpf ? cleanCpf(cpf) : '';
-
   if (userId) {
-    if (name !== undefined || digits) {
+    if (name !== undefined) {
       await prisma.user.update({
         where: { id: userId },
-        data: {
-          ...(name !== undefined ? { name } : {}),
-          ...(digits ? { cpf: digits } : {}),
-        },
+        data: { name },
       });
     }
     return {};
   }
 
+  const digits = cpf ? cleanCpf(cpf) : '';
   if (!digits) return {};
   return {
     cpf: digits,

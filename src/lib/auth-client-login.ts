@@ -3,6 +3,7 @@ export interface SessionContextOption {
   label: string;
   role: string;
   type: 'CT' | 'PARTICULAR' | 'PLATAFORMA' | 'RESPONSAVEL';
+  ctId?: string | null;
 }
 
 export interface ClosedContextOption {

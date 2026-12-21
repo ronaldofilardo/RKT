@@ -1,15 +1,17 @@
 import { NextResponse } from 'next/server';
+import type { AreaCode } from '@/core/access/areas';
 import type { SessionContextOption } from './login-contexts.logic';
 
 // Área efetiva do contexto escolhido no login (usada no claim JWT `ax`).
 export function resolveLoginArea(
   chosenContext: SessionContextOption | undefined,
   extra?: { isGuardian?: boolean; isAthlete?: boolean; userRole?: string },
-): string | undefined {
+): AreaCode | undefined {
   if (!chosenContext) {
     if (extra?.userRole === 'RESPONSAVEL' || (extra?.isGuardian && !extra?.isAthlete)) return 'RESPONSAVEL';
     return undefined;
   }
+  if (chosenContext.role === 'ATLETA') return 'ATLETA';
   if (chosenContext.type === 'PARTICULAR') return 'TREINADOR_AVULSO';
   if (chosenContext.type === 'RESPONSAVEL' || chosenContext.id === 'RESPONSAVEL') return 'RESPONSAVEL';
   if (chosenContext.type === 'CT') {

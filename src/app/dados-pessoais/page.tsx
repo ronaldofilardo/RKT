@@ -20,7 +20,10 @@ export default function DadosPessoaisPage() {
           cpf={profile.cpf}
           birthDate={profile.birthDate}
           minor={profile.minor}
+          readOnlyReason={profile.readOnlyReason}
           saving={profile.saving}
+          message={profile.personalMessage}
+          error={profile.personalError}
           onSaveName={profile.savePersonalData}
         />
         <PublicProfileSection
@@ -28,14 +31,15 @@ export default function DadosPessoaisPage() {
           nickname={profile.nickname}
           poolVisible={profile.poolVisible}
           minor={profile.minor}
+          clubOnly={profile.clubOnly}
           loading={profile.loading}
           saving={profile.saving}
-          message={profile.message}
-          error={profile.error}
+          message={profile.publicMessage}
+          error={profile.publicError}
           saveNickname={profile.saveNickname}
           toggleVisibility={profile.toggleVisibility}
         />
-        <AccountDeletionSection userId={profile.userId} minor={profile.minor} />
+        <AccountDeletionSection userId={profile.userId} minor={profile.minor} clubOnly={profile.clubOnly} />
       </main>
     </div>
   );

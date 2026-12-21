@@ -5,6 +5,8 @@ import { getRLSUser } from '@/lib/auth';
 import { UpdatePlayerInputSchema } from '@/schemas/player';
 import { getPlayerById, updatePlayer } from '@/services/playerService';
 import { buildIdentityUpdate } from './player-put-identity.logic';
+import { assertPlayerSelfEditAllowed } from './player-minor-guard.logic';
+import { getUserPersonalDataReadOnlyReason } from '@/services/user-personal-data-guard.service';
 import {
   checkPlayerEditPermission,
   validatePlayerRankings,
@@ -46,6 +48,13 @@ export async function putPlayerResponse(
     }
 
     const { rankings, name, cpf } = parsedBody.data;
+    const rlsUser = getRLSUser();
+    const isSelfEdit = Boolean(existing.userId && rlsUser?.id === existing.userId && rlsUser?.role !== 'ADMIN');
+    const isClubOnly = isSelfEdit ? (await getUserPersonalDataReadOnlyReason(rlsUser!.id)) === 'CLUB_ONLY' : false;
+    const selfEditGuard = assertPlayerSelfEditAllowed(existing, rlsUser, cpf, isClubOnly);
+    if (!selfEditGuard.allowed) {
+      return NextResponse.json({ error: 'FORBIDDEN', message: selfEditGuard.message }, { status: selfEditGuard.status });
+    }
     const { parsedBirthDate, calculatedAge, effectiveAge, effectiveGender } =
       resolveEffectiveProfile(parsedBody.data, existing);
 

@@ -5,13 +5,16 @@ import { useEffect, useState } from 'react';
 interface PublicNicknameFieldProps {
   nickname: string;
   saving: boolean;
+  disabled?: boolean;
   onSave: (value: string) => void;
 }
 
-export function PublicNicknameField({ nickname, saving, onSave }: PublicNicknameFieldProps) {
+export function PublicNicknameField({ nickname, saving, disabled = false, onSave }: PublicNicknameFieldProps) {
   const [draft, setDraft] = useState(nickname);
 
   useEffect(() => { setDraft(nickname); }, [nickname]);
+
+  const isDisabled = saving || disabled;
 
   return (
     <div>
@@ -25,14 +28,14 @@ export function PublicNicknameField({ nickname, saving, onSave }: PublicNickname
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           maxLength={30}
-          disabled={saving}
+          disabled={isDisabled}
           placeholder="Ex: joao.silva"
-          className="flex-1 px-3 py-2 border border-white/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
+          className="flex-1 px-3 py-2 border border-white/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 disabled:opacity-60"
         />
         <button
           type="button"
           onClick={() => onSave(draft)}
-          disabled={saving}
+          disabled={isDisabled}
           className="rounded-lg bg-telemetry-blue px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
           Salvar apelido

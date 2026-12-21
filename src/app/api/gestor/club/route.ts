@@ -44,6 +44,9 @@ export async function PATCH(request: NextRequest) {
       if ('cnpj' in body && body.cnpj !== undefined && body.cnpj !== null) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'O CNPJ não pode ser alterado' }, { status: 403 });
       }
+      if ('legalRepCpf' in body && body.legalRepCpf !== undefined && body.legalRepCpf !== null) {
+        return NextResponse.json({ error: 'FORBIDDEN', message: 'O CPF do representante legal não pode ser alterado' }, { status: 403 });
+      }
 
       const parsed = ClubPatchSchema.safeParse(body);
       if (!parsed.success) {

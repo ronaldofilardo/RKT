@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { evaluateMinorLifecycle } from '@/domain/guardian-emancipation-rules';
+import { mapDependentProfileFields } from './dependents-profile.logic';
 
 export interface DependentConsentStatus {
   DATA: boolean;
@@ -25,6 +26,13 @@ export interface DependentSummary {
   trainingCenterId: string | null;
   consents: DependentConsentStatus;
   acceptedLinks?: AcceptedLinkSummary[];
+  cpf?: string | null;
+  cpfLast2?: string | null;
+  hasAccount?: boolean;
+  email?: string | null;
+  gender?: string | null;
+  dominance?: string | null;
+  backhand?: string | null;
 }
 
 export async function getGuardianDependents(userId: string): Promise<DependentSummary[]> {
@@ -34,6 +42,8 @@ export async function getGuardianDependents(userId: string): Promise<DependentSu
       player: {
         select: {
           id: true, name: true, nickname: true, birthDate: true,
+          cpf: true, cpfLast2: true, userId: true, email: true, gender: true, dominance: true, backhand: true,
+          user: { select: { cpf: true, email: true } },
           playerCts: { where: { status: 'ACTIVE' }, include: { ct: { select: { id: true, name: true } } } },
           coachAthleteLinks: { where: { status: 'ACTIVE' }, include: { coach: { select: { id: true, name: true } } } },
         },
@@ -68,6 +78,7 @@ export async function getGuardianDependents(userId: string): Promise<DependentSu
       trainingCenterName: trainingCenterNames.join(' · ') || 'Sem Academia vinculada', trainingCenterId: ct?.id || null,
       consents: { DATA: playerConsents.has('DATA'), BROADCAST: playerConsents.has('BROADCAST'), STATS: playerConsents.has('STATS') },
       acceptedLinks,
+      ...mapDependentProfileFields(l.player),
     };
   });
 }

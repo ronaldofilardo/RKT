@@ -13,19 +13,20 @@ describe('buildIdentityUpdate', () => {
     mockUserUpdate.mockResolvedValue({});
   });
 
-  it('grava nome e CPF no User quando o atleta tem conta de acesso', async () => {
+  it('grava apenas nome no User quando o atleta tem conta de acesso (CPF imutável)', async () => {
     const data = await buildIdentityUpdate({ userId: 'user-1', name: 'Ana', cpf: '529.982.247-25' });
 
     expect(data).toEqual({});
     expect(mockUserUpdate).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { name: 'Ana', cpf: '52998224725' },
+      data: { name: 'Ana' },
     });
   });
 
-  it('não mexe nos campos de CPF do Player quando existe conta', async () => {
+  it('não mexe nos campos de CPF do Player nem do User quando existe conta', async () => {
     const data = await buildIdentityUpdate({ userId: 'user-1', cpf: '52998224725' });
     expect(data).toEqual({});
+    expect(mockUserUpdate).not.toHaveBeenCalled();
   });
 
   it('devolve campos de CPF do Player quando o atleta não tem conta', async () => {

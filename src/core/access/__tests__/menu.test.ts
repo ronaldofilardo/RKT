@@ -182,17 +182,21 @@ describe('buildMenu — regras gerais', () => {
     ['admin', { isAdmin: true }, ['sair']],
     ['suporte', { isSuporte: true }, ['sair']],
     ['gestor', { gestor: gestorActive }, ['ajuda', 'sair']],
-    ['treinador de clube', { coach: { ctIds: ['ct-1'] } }, ['ajuda', 'sair']],
   ] as const)('rodapé sem Dados Pessoais para %s', (_label, over, expectedKeys) => {
     const rodape = find(buildMenu(ctx(over as Partial<MenuContext>)), 'rodape')!;
     expect(rodape.items.map((i) => i.key)).toEqual([...expectedKeys]);
   });
 
-  it.each(['ATLETA', 'TREINADOR_AVULSO', 'ANOTADOR'])(
+  it('rodapé com Dados Pessoais para treinador de clube sem activeArea', () => {
+    const rodape = find(buildMenu(ctx({ coach: { ctIds: ['ct-1'] } })), 'rodape')!;
+    expect(rodape.items.map((i) => i.key)).toEqual(['dados-pessoais', 'ajuda', 'sair']);
+  });
+
+  it.each(['ATLETA', 'TREINADOR_AVULSO', 'TREINADOR_CLUBE', 'ANOTADOR'])(
     'rodapé com Dados Pessoais na área %s',
     (activeArea) => {
       const rodape = find(
-        buildMenu(ctx({ canOperate: true, coach: { ctIds: [] }, athlete: adult, activeArea })),
+        buildMenu(ctx({ canOperate: true, coach: { ctIds: ['ct-1'] }, athlete: adult, activeArea })),
         'rodape',
       )!;
       expect(rodape.items.map((i) => i.key)).toEqual(['dados-pessoais', 'ajuda', 'sair']);
@@ -203,7 +207,6 @@ describe('buildMenu — regras gerais', () => {
     ['ADMIN', ['sair']],
     ['SUPORTE', ['sair']],
     ['GESTOR', ['ajuda', 'sair']],
-    ['TREINADOR_CLUBE', ['ajuda', 'sair']],
   ] as const)(
     'rodapé sem Dados Pessoais na área %s',
     (activeArea, expectedKeys) => {

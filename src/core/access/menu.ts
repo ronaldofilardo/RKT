@@ -11,12 +11,12 @@ function canSeeOperation(ctx: MenuContext): boolean {
 }
 
 /** Áreas administrativas/gestão não exibem "Dados Pessoais" no menu. */
-const AREAS_WITHOUT_PERSONAL_DATA = new Set<string>(['ADMIN', 'SUPORTE', 'GESTOR', 'TREINADOR_CLUBE']);
+const AREAS_WITHOUT_PERSONAL_DATA = new Set<string>(['ADMIN', 'SUPORTE', 'GESTOR']);
 
 function canSeePersonalData(ctx: MenuContext, area?: string | null): boolean {
   if (area) return !AREAS_WITHOUT_PERSONAL_DATA.has(area);
   if (ctx.isAdmin || ctx.isSuporte || ctx.gestor) return false;
-  return !(ctx.coach && ctx.coach.ctIds.length > 0);
+  return true;
 }
 
 /** Ajuda cobre as áreas com conteúdo; sem área no contexto, oculta apenas ADMIN/SUPORTE. */

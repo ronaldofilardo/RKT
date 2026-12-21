@@ -11,6 +11,7 @@ import { filterFollowedPlayers } from '@/services/access-actor.logic';
 import { resolveUserBillingState } from './me-billing.logic';
 import { resolveActiveCtForMe } from './me-active-ct.logic';
 import { reconcileAthleteEmancipationOnAccess } from '@/core/access/athlete-emancipation.logic';
+import { resolvePersonalDataReadOnlyReason } from '@/core/access/club-only-personal-data.logic';
 
 function mapMembershipForAreas(m: { kind: string; preset: string | null; ctId: string | null; status: string; ct?: { name?: string | null; status?: string | null } | null }) {
   return { kind: m.kind, preset: m.preset, ctId: m.ctId, ctName: m.ct?.name ?? null, status: m.status, ctStatus: m.ct?.status ?? null };
@@ -52,6 +53,7 @@ function buildMePayload(
     }),
     billing,
     emancipationStatus,
+    personalDataReadOnlyReason: resolvePersonalDataReadOnlyReason(dbUser),
     ...buildMeAccess(dbUser, new Date(), user.contextId),
   };
 }

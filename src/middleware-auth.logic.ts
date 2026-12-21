@@ -88,5 +88,9 @@ export async function handleAuthenticated(
     return NextResponse.redirect(new URL(homeForArea(activeArea), request.url));
   }
 
+  if (pathname === '/dados-pessoais' && (activeArea === 'ADMIN' || activeArea === 'SUPORTE')) {
+    return NextResponse.redirect(new URL(homeForArea(activeArea), request.url));
+  }
+
   return NextResponse.next({ request: { headers: requestHeaders } });
 }

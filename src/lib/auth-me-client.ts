@@ -28,6 +28,7 @@ export interface AuthMePayload {
   availableContexts?: SessionContextOption[];
   billing?: BillingAccountState | null;
   emancipationStatus?: AthleteEmancipationState | null;
+  personalDataReadOnlyReason?: 'MINOR' | 'CLUB_ONLY' | null;
 }
 
 let inFlight: Promise<AuthMePayload | null> | null = null;

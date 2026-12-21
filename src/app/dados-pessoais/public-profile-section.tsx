@@ -7,6 +7,7 @@ interface PublicProfileSectionProps {
   nickname: string;
   poolVisible: boolean;
   minor: boolean;
+  clubOnly?: boolean;
   loading: boolean;
   saving: boolean;
   message: string | null;
@@ -20,6 +21,7 @@ export function PublicProfileSection({
   nickname,
   poolVisible,
   minor,
+  clubOnly = false,
   loading,
   saving,
   message,
@@ -32,15 +34,10 @@ export function PublicProfileSection({
   }
 
   if (!playerId) {
-    return (
-      <section className="rounded-xl border border-white/10 bg-telemetry-card p-4 space-y-2">
-        <h2 className="text-base font-semibold text-telemetry-text-primary">Perfil Público</h2>
-        <p className="text-sm text-telemetry-text-muted">
-          Esta conta não está vinculada a um atleta. O apelido público pertence ao atleta.
-        </p>
-      </section>
-    );
+    return null;
   }
+
+  const locked = minor || clubOnly;
 
   return (
     <section className="rounded-xl border border-white/10 bg-telemetry-card p-4 space-y-4">
@@ -51,13 +48,13 @@ export function PublicProfileSection({
         </p>
       </div>
 
-      <PublicNicknameField nickname={nickname} saving={saving} onSave={saveNickname} />
+      <PublicNicknameField nickname={nickname} saving={saving} disabled={locked} onSave={saveNickname} />
 
       <label className="flex items-start gap-3 text-sm text-telemetry-text-primary">
         <input
           type="checkbox"
           checked={poolVisible}
-          disabled={saving}
+          disabled={saving || locked}
           onChange={(event) => toggleVisibility(event.target.checked)}
           className="mt-1 accent-telemetry-volt"
         />
@@ -71,7 +68,12 @@ export function PublicProfileSection({
 
       {minor && (
         <p className="rounded-lg border border-amber-400/40 bg-telemetry-elevated p-3 text-xs text-telemetry-text-primary">
-          Atleta menor de idade: a liberação no pool exige consentimento ativo do responsável.
+          Atleta menor de idade: a edição de apelido é bloqueada diretamente e a liberação no pool exige consentimento ativo do responsável.
+        </p>
+      )}
+      {!minor && clubOnly && (
+        <p className="rounded-lg border border-amber-400/40 bg-telemetry-elevated p-3 text-xs text-telemetry-text-primary">
+          Atleta vinculado somente a clube/CT: apelido e visibilidade no pool são gerenciados pelo gestor.
         </p>
       )}
 

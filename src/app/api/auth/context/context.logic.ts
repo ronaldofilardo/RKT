@@ -3,12 +3,14 @@ import { getActor } from '@/services/accessService';
 import { computeLoginProfile } from '../login/login-profile-logic';
 import { generateLoginToken } from '../login/login-token-logic';
 import { resolveAvailableContexts } from '../login/login-contexts.logic';
+import { extractSessionContextId, findContextOption } from '../login/login-context-id.logic';
+import { resolveLoginArea } from '../login/login-response.logic';
 import { homeForArea } from '@/core/access/areas';
 import type { ActorMembership } from '@/core/access';
 
 export async function switchUserContext(userId: string, targetContextId: string) {
   const available = await resolveAvailableContexts(userId);
-  const match = available.find((c) => c.id === targetContextId);
+  const match = findContextOption(available, targetContextId);
   if (!match) {
     return { success: false, error: 'CONTEXT_NOT_ALLOWED' } as const;
   }
@@ -21,24 +23,16 @@ export async function switchUserContext(userId: string, targetContextId: string)
     return { success: false, error: 'USER_NOT_FOUND' } as const;
   }
 
-  const actor = await getActor(userId, targetContextId);
+  const sessionContextId = extractSessionContextId(match);
+  const areaForContext = resolveLoginArea(match);
+  const actor = await getActor(userId, sessionContextId, new Date(), areaForContext);
   const isGuardian = Boolean(actor?.guardianOfPlayerIds?.length), isAthlete = Boolean(actor?.athletePlayerId);
   const { effectiveRole, platformPreset, membershipKind } =
     computeLoginProfile(actor?.memberships as readonly ActorMembership[] | null | undefined, user.role, {
       isGuardian,
       isAthlete,
-      chosenContextId: targetContextId,
+      chosenContextId: sessionContextId,
     });
-
-  const areaForContext = (() => {
-    if (match.type === 'PARTICULAR') return 'TREINADOR_AVULSO';
-    if (match.type === 'RESPONSAVEL' || match.id === 'RESPONSAVEL') return 'RESPONSAVEL';
-    if (match.type === 'CT') {
-      if (match.role === 'GESTOR') return 'GESTOR';
-      if (match.role === 'TREINADOR') return 'TREINADOR_CLUBE';
-    }
-    return undefined;
-  })();
 
   const accessToken = await generateLoginToken(
     user.id,
@@ -47,9 +41,9 @@ export async function switchUserContext(userId: string, targetContextId: string)
     user.mustChangePassword,
     platformPreset,
     membershipKind,
-    targetContextId,
+    sessionContextId,
     areaForContext,
-    match.type === 'CT' ? targetContextId : undefined,
+    match.type === 'CT' ? sessionContextId ?? undefined : undefined,
   );
 
   await prisma.auditLog.create({
@@ -57,7 +51,7 @@ export async function switchUserContext(userId: string, targetContextId: string)
       actorUserId: userId,
       action: 'CONTEXT_SWITCH',
       resourceType: 'UserSession',
-      resourceId: targetContextId,
+      resourceId: match.id,
     },
   }).catch(() => null);
 
@@ -65,4 +59,3 @@ export async function switchUserContext(userId: string, targetContextId: string)
 
   return { success: true, accessToken, context: match, targetUrl } as const;
 }
-

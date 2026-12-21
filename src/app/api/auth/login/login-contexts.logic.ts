@@ -4,6 +4,7 @@ import {
   resolveClosedContexts,
   type ClosedContextOption,
 } from './login-closed-contexts.logic';
+import { buildCtContextId } from './login-context-id.logic';
 
 export { buildClosedContexts, resolveClosedContexts, type ClosedContextOption };
 
@@ -12,6 +13,7 @@ export interface SessionContextOption {
   label: string;
   role: string;
   type: 'CT' | 'PARTICULAR' | 'PLATAFORMA' | 'RESPONSAVEL';
+  ctId?: string | null;
 }
 
 type CtSummary = { id: string; name: string; status: string; closureStatus?: string; closureDecidedAt?: Date | null };
@@ -33,7 +35,8 @@ export function buildAvailableContexts(row: ContextSourceRow): SessionContextOpt
   for (const m of memberships) {
     if (m.ctId && m.ct && m.ct.status !== 'SUSPENDED') {
       contexts.push({
-        id: m.ctId,
+        id: buildCtContextId(m.ctId, m.kind),
+        ctId: m.ctId,
         label: `${m.ct.name} (${m.kind === 'GESTOR' ? 'Gestor' : 'Treinador'})`,
         role: m.kind,
         type: 'CT',
@@ -50,11 +53,11 @@ export function buildAvailableContexts(row: ContextSourceRow): SessionContextOpt
   const athleteCts = row.athleteProfile?.playerCts ?? [];
   for (const pc of athleteCts) {
     if (!pc.ct || pc.ct.status === 'SUSPENDED') continue;
-    if (contexts.some((c) => c.id === pc.ct!.id && c.role === 'ATLETA')) continue;
-    contexts.push({ id: pc.ct.id, label: `${pc.ct.name} (Atleta)`, role: 'ATLETA', type: 'CT' });
+    if (contexts.some((c) => c.ctId === pc.ct!.id && c.role === 'ATLETA')) continue;
+    contexts.push({ id: buildCtContextId(pc.ct.id, 'ATLETA'), ctId: pc.ct.id, label: `${pc.ct.name} (Atleta)`, role: 'ATLETA', type: 'CT' });
   }
-  if ((athleteCts.length > 0 || Boolean(row.athleteProfile)) && !contexts.some((c) => c.id === 'PARTICULAR')) {
-    contexts.push({ id: 'PARTICULAR', label: 'Conta Pessoal (Atleta)', role: 'ATLETA', type: 'PARTICULAR' });
+  if (Boolean(row.athleteProfile) && athleteCts.length === 0) {
+    contexts.push({ id: 'ATLETA_PESSOAL', label: 'Conta Pessoal (Atleta)', role: 'ATLETA', type: 'PARTICULAR' });
   }
   if ((row.guardianLinks?.length ?? 0) > 0) {
     contexts.push({ id: 'RESPONSAVEL', label: 'Responsável Legal', role: 'RESPONSAVEL', type: 'RESPONSAVEL' });

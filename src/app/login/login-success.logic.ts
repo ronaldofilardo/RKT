@@ -20,13 +20,14 @@ function resolveLoginDestination(
   rawNext: string | null,
   defaultHome: string,
   activeArea: AreaCode | null,
+  activeContextId: string | null,
   availableAreas: string[],
 ): string {
   if (rawNext) {
     const candidate = sanitizeNextRedirect(rawNext, defaultHome);
     return isBlockedNextForArea(candidate, activeArea) ? defaultHome : candidate;
   }
-  if (isAreaUrlsEnabled() && availableAreas.length > 1) {
+  if (!activeArea && !activeContextId && isAreaUrlsEnabled() && availableAreas.length > 1) {
     return '/escolher-area';
   }
   return defaultHome;
@@ -62,7 +63,13 @@ export async function processLoginSuccess(
   const inferredArea = data.availableAreas?.find((area) => onboardingProfileForArea(area.code))?.code as AreaCode | undefined;
   const resolvedArea = activeArea ?? inferredArea ?? null;
   const defaultHome = isAreaUrlsEnabled() && resolvedArea ? homeForArea(resolvedArea) : homeForProfileString(finalProfile);
-  const destination = resolveLoginDestination(searchParams.get('next'), defaultHome, activeArea, availableAreaCodes);
+  const destination = resolveLoginDestination(
+    searchParams.get('next'),
+    defaultHome,
+    activeArea,
+    data.activeContextId ?? null,
+    availableAreaCodes,
+  );
 
   const onboardingProfile = onboardingProfileFor(resolvedArea, finalProfile);
   if (onboardingProfile && !resolveUserOnboarded(data.user)) {

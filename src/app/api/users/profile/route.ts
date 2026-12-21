@@ -3,17 +3,28 @@ import { z } from 'zod';
 import { withAccessHandler } from '@/lib/access-handler';
 import { prisma } from '@/lib/prisma';
 import { isMinor } from '@/core/access/age';
+import { isAdminOrSuporteActor } from '@/core/access/personal-data-guard.logic';
 import { reportApiError } from '@/lib/api.logic';
+import { writeAuditLog } from '@/services/audit-log.service';
+import { invalidateActor } from '@/services/accessService';
+import { CLUB_ONLY_EDIT_MESSAGE, getUserPersonalDataReadOnlyReason } from '@/services/user-personal-data-guard.service';
 
 const UpdateProfileSchema = z.object({
   name: z.string().trim().min(2, 'Nome deve ter pelo menos 2 caracteres').max(120),
 });
 
 export async function PATCH(request: NextRequest) {
-  return withAccessHandler(request, null, null, async ({ actor }) => {
+  return withAccessHandler(request, null, null, async ({ actor, user }) => {
     try {
       if (!actor?.userId) {
         return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+      }
+
+      if (isAdminOrSuporteActor(actor, user?.role)) {
+        return NextResponse.json(
+          { error: 'FORBIDDEN', message: 'Perfis administrativos e de suporte não editam dados pessoais por esta rota' },
+          { status: 403 },
+        );
       }
 
       if (actor.athletePlayerId) {
@@ -21,12 +32,17 @@ export async function PATCH(request: NextRequest) {
           where: { id: actor.athletePlayerId },
           select: { birthDate: true },
         });
-        if (player?.birthDate && isMinor(player.birthDate, new Date())) {
+        if (!player || isMinor(player.birthDate, new Date())) {
           return NextResponse.json(
             { error: 'FORBIDDEN', message: 'Atletas menores de 18 anos não podem alterar dados cadastrais diretamente' },
             { status: 403 },
           );
         }
+      }
+
+      const readOnlyReason = await getUserPersonalDataReadOnlyReason(actor.userId);
+      if (readOnlyReason === 'CLUB_ONLY') {
+        return NextResponse.json({ error: 'FORBIDDEN', message: CLUB_ONLY_EDIT_MESSAGE }, { status: 403 });
       }
 
       const body = await request.json();
@@ -53,6 +69,15 @@ export async function PATCH(request: NextRequest) {
           });
         }
       });
+
+      invalidateActor(actor.userId);
+      await writeAuditLog({
+        actorUserId: actor.userId,
+        action: 'USER_PROFILE_UPDATED',
+        resourceType: 'User',
+        resourceId: actor.userId,
+        meta: { name: newName },
+      }).catch(() => null);
 
       return NextResponse.json({ success: true, name: newName });
     } catch (error) {

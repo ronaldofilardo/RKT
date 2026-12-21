@@ -7,16 +7,17 @@ import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 interface AccountDeletionSectionProps {
   userId: string | null;
   minor?: boolean;
+  clubOnly?: boolean;
 }
 
 /** Seção de encerramento de conta e anonimização seletiva (LGPD Art. 18 e B.2 cl. 7.2-7.3). */
-export function AccountDeletionSection({ userId, minor = false }: AccountDeletionSectionProps) {
+export function AccountDeletionSection({ userId, minor = false, clubOnly = false }: AccountDeletionSectionProps) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (minor || !userId) return null;
+  if (minor || clubOnly || !userId) return null;
 
   const handleConfirm = async () => {
     setSubmitting(true);

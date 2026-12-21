@@ -29,9 +29,21 @@ describe('processLoginSuccess', () => {
     expect(mockPush).toHaveBeenCalledWith('/treinador');
   });
 
-  it('redireciona para /escolher-area se o usuário tiver múltiplas áreas e nenhum next', async () => {
+  it('vai direto para a home quando activeArea já foi definida mesmo com múltiplas áreas', async () => {
     const data: LoginResponse = {
       ...baseResponse,
+      activeArea: 'TREINADOR_AVULSO',
+      availableAreas: [{ code: 'TREINADOR_AVULSO' }, { code: 'ATLETA' }],
+    };
+    await processLoginSuccess(data, new URLSearchParams(), mockPush);
+    expect(mockPush).toHaveBeenCalledWith('/treinador');
+  });
+
+  it('redireciona para /escolher-area se não houver activeArea nem activeContextId com múltiplas áreas', async () => {
+    const data: LoginResponse = {
+      ...baseResponse,
+      activeArea: null,
+      activeContextId: null,
       availableAreas: [{ code: 'TREINADOR_AVULSO' }, { code: 'ATLETA' }],
     };
     await processLoginSuccess(data, new URLSearchParams(), mockPush);

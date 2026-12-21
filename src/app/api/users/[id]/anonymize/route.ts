@@ -8,6 +8,7 @@ import { getActor, bumpSessionVersion } from '@/services/accessService';
 import { writeAuditLog } from '@/services/audit-log.service';
 import { anonymizeUserAndPlayer } from '@/core/access/user-anonymize.logic';
 import { canManageTargetUser } from '../user-target-guard.logic';
+import { checkSelfAnonymizeAllowed } from './self-anonymize-guard.logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -24,7 +25,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     const isSelf = user.id === id;
-    if (!isSelf) {
+    if (isSelf) {
+      const blocked = await checkSelfAnonymizeAllowed(id);
+      if (blocked) return blocked;
+    } else {
       const actor = await getActor(user.id);
       if (!actor || !(await canManageTargetUser(actor, id))) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para anonimizar este usuário' }, { status: 403 });

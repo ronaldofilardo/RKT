@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useGuardianDependents } from './use-guardian-dependents';
 import { useGuardianMatches } from './use-guardian-matches';
@@ -15,6 +16,7 @@ import { AddDependentModal } from './add-dependent-modal';
 const GuardianTabPartidas = dynamic(() => import('./guardian-tab-partidas').then((m) => m.GuardianTabPartidas));
 const GuardianTabAvisos = dynamic(() => import('./guardian-tab-avisos').then((m) => m.GuardianTabAvisos));
 const GuardianTabAcessos = dynamic(() => import('./guardian-tab-acessos').then((m) => m.GuardianTabAcessos));
+const GuardianTabDadosPessoais = dynamic(() => import('./guardian-tab-dados-pessoais').then((m) => m.GuardianTabDadosPessoais));
 const GuardianTabAjuda = dynamic(() => import('./guardian-tab-ajuda').then((m) => m.GuardianTabAjuda));
 
 export default function ResponsavelPage() {
@@ -60,11 +62,12 @@ export default function ResponsavelPage() {
           <div className="text-center py-12 bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-8 space-y-3 shadow-md">
             <h2 className="text-base font-semibold">Conta encerrada por maioridade (B.3 cl. 7.1a)</h2>
             <p className="text-xs text-telemetry-text-muted max-w-md mx-auto">Todos os atletas vinculados completaram 18 anos e assumiram plena capacidade civil. Caso possua outro dependente menor, clique em &quot;+ Adicionar dependente&quot;.</p>
+            <Link href="/dados-pessoais" className="inline-block text-xs font-semibold text-telemetry-blue hover:underline">Meus Dados</Link>
           </div>
         ) : (
           <div className="space-y-6">
             <GuardianTabsNav currentTab={tab} onSelectTab={setTab} matchesCount={matches.length} />
-            {tab === 'ajuda' ? <GuardianTabAjuda /> : dependents.length === 0 ? (
+            {tab === 'ajuda' ? <GuardianTabAjuda /> : tab === 'meus-dados' ? <GuardianTabDadosPessoais dependents={dependents} onDependentUpdated={() => { void refetch(); }} /> : dependents.length === 0 ? (
               <div className="text-center py-12 bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-8 space-y-4 shadow-md">
                 <div className="text-4xl">🎾</div>
                 <h2 className="text-base font-semibold">Nenhum dependente vinculado ativo</h2>

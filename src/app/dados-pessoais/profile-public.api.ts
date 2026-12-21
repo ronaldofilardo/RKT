@@ -18,6 +18,7 @@ export interface CurrentIdentity {
   playerId: string | null;
   name: string;
   cpf: string;
+  personalDataReadOnlyReason: 'MINOR' | 'CLUB_ONLY' | null;
 }
 
 /** Dados cadastrais da conta autenticada e ID do Player ligado a ela (se atleta). */
@@ -29,6 +30,7 @@ export async function fetchCurrentIdentity(): Promise<CurrentIdentity | null> {
     playerId: me?.athlete?.playerId ?? me?.athletePlayerId ?? null,
     name: me?.user?.name ?? '',
     cpf: me?.user?.cpf ?? '',
+    personalDataReadOnlyReason: me?.personalDataReadOnlyReason ?? null,
   };
 }
 

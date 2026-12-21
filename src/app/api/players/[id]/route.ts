@@ -9,6 +9,8 @@ import { getPlayerById } from '@/services/playerService';
 import { versionConflictResponse } from '@/lib/optimistic-lock.logic';
 import { putPlayerResponse } from './player-put.logic';
 import { checkPlayerEditPermission } from './player-put-validation.logic';
+import { assertPlayerSelfEditAllowed } from './player-minor-guard.logic';
+import { getUserPersonalDataReadOnlyReason } from '@/services/user-personal-data-guard.service';
 import { deletePlayerResponse } from './player-delete.logic';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -58,19 +60,32 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       if (!existing) {
         return NextResponse.json({ error: 'NOT_FOUND', message: 'Atleta não encontrado' }, { status: 404 });
       }
-      const permission = checkPlayerEditPermission(existing as any, getRLSUser(), id);
+      const rlsUser = getRLSUser();
+      const permission = checkPlayerEditPermission(existing as any, rlsUser, id);
       if (!permission.allowed) {
         return NextResponse.json({ error: 'FORBIDDEN', message: permission.message }, { status: 403 });
+      }
+      const isSelfEdit = Boolean(existing.userId && rlsUser?.id === existing.userId && rlsUser?.role !== 'ADMIN');
+      const isClubOnly = isSelfEdit ? (await getUserPersonalDataReadOnlyReason(rlsUser!.id)) === 'CLUB_ONLY' : false;
+      const selfGuard = assertPlayerSelfEditAllowed(existing, rlsUser, undefined, isClubOnly);
+      if (!selfGuard.allowed) {
+        return NextResponse.json({ error: 'FORBIDDEN', message: selfGuard.message }, { status: selfGuard.status });
       }
       const { version, ...fields } = parsed.data;
       const data = { ...fields, version: { increment: 1 } };
       if (version !== undefined) {
         const res = await prisma.player.updateMany({ where: { id, version }, data });
         if (res.count === 0) return versionConflictResponse();
+        if (existing.userId && fields.name !== undefined) {
+          await prisma.user.update({ where: { id: existing.userId }, data: { name: fields.name.trim() } });
+        }
         const refreshed = await getPlayerById(id);
         return NextResponse.json(refreshed, { status: 200 });
       }
       const player = await prisma.player.update({ where: { id }, data });
+      if (existing.userId && fields.name !== undefined) {
+        await prisma.user.update({ where: { id: existing.userId }, data: { name: fields.name.trim() } });
+      }
       return NextResponse.json(player, { status: 200 });
     } catch (error) {
       logger.error('[PLAYER PATCH]', error);

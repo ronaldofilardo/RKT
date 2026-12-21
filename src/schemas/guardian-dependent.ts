@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isMinor } from '@/core/access/age';
 import { GuardianPurposeSchema, GuardianRelationshipSchema } from './guardian';
+import { NicknameSchema } from './player';
 
 /** Payload de cadastro direto de novo dependente por um responsável autenticado. */
 export const AddDependentSchema = z.object({
@@ -28,3 +29,16 @@ export const AddDependentSchema = z.object({
 });
 
 export type AddDependentInput = z.infer<typeof AddDependentSchema>;
+
+const NullableNicknameSchema = z.preprocess(
+  (v) => (typeof v === 'string' ? v.trim() : v),
+  z.union([z.literal(''), NicknameSchema]).nullable().optional().transform((v) => (v === '' ? null : v)),
+);
+
+/** Payload de edição cadastral permitida ao responsável legal sobre um dependente menor. */
+export const UpdateGuardianDependentSchema = z.object({
+  name: z.string().trim().min(2, 'Nome deve ter pelo menos 2 caracteres').max(120).optional(),
+  nickname: NullableNicknameSchema,
+});
+
+export type UpdateGuardianDependentInput = z.infer<typeof UpdateGuardianDependentSchema>;

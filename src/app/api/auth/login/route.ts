@@ -7,6 +7,7 @@ import { getActor } from '@/services/accessService';
 import { generateLoginToken } from './login-token-logic';
 import { computeLoginProfile } from './login-profile-logic';
 import { resolveAvailableContexts, resolveClosedContexts } from './login-contexts.logic';
+import { extractSessionContextId, findContextOption } from './login-context-id.logic';
 import { evaluateClosedLoginGuard } from './login-closed-guard.logic';
 import { checkLoginRateLimit, recordLoginAttempt } from './login-ratelimit.logic';
 import { applyLoginCookies, buildLoginSuccessResponse, resolveLoginArea } from './login-response.logic';
@@ -55,32 +56,34 @@ export async function POST(request: NextRequest) {
       const ctContexts = availableContexts.filter((c) => c.type === 'CT');
       chosenContextId = availableContexts.length === 1 ? availableContexts[0].id : (ctContexts.length === 1 ? ctContexts[0].id : null);
     }
-    if (chosenContextId && !availableContexts.some((c) => c.id === chosenContextId)) chosenContextId = null;
+    const chosenContext = findContextOption(availableContexts, chosenContextId);
+    if (chosenContextId && !chosenContext) chosenContextId = null;
+    const sessionContextId = extractSessionContextId(chosenContext);
+    const provisionalArea = resolveLoginArea(chosenContext, { userRole: user.role });
 
-    const actor = await getActor(user.id, chosenContextId).catch(() => null);
+    const actor = await getActor(user.id, sessionContextId, new Date(), provisionalArea).catch(() => null);
     const isGuardian = Boolean(actor?.guardianOfPlayerIds?.length);
     const isAthlete = Boolean(actor?.athletePlayerId);
     const { effectiveRole, effectiveProfile, platformPreset, membershipKind } =
       computeLoginProfile(actor?.memberships as readonly ActorMembership[] | null | undefined, user.role, {
         isGuardian,
         isAthlete,
-        chosenContextId,
+        chosenContextId: sessionContextId,
       });
-    const chosenContext = availableContexts.find((c) => c.id === chosenContextId);
     const areaForContext = resolveLoginArea(chosenContext, { isGuardian, isAthlete, userRole: user.role });
     const availableAreas = computeAvailableAreas(user.role, actor);
+    const ctIdForToken = chosenContext?.type === 'CT' ? sessionContextId ?? undefined : undefined;
     const accessToken = await generateLoginToken(
       user.id, effectiveRole, user.sessionVersion, user.mustChangePassword,
-      platformPreset, membershipKind, chosenContextId, areaForContext,
-      chosenContext?.type === 'CT' ? chosenContextId : undefined,
+      platformPreset, membershipKind, sessionContextId, areaForContext, ctIdForToken,
     );
 
     const response = buildLoginSuccessResponse({
-      activeArea: areaForContext ?? null, chosenContextId, availableContexts, availableAreas, closedContexts,
+      activeArea: areaForContext ?? null, chosenContextId: chosenContext?.id ?? sessionContextId, availableContexts, availableAreas, closedContexts,
       effectiveRole, effectiveProfile, user,
     });
     applyLoginCookies(response, accessToken, user.mustChangePassword);
-    await recordUserLoginAudit(user.id, request, { profile: effectiveProfile, ctId: chosenContext?.type === 'CT' ? chosenContextId : null });
+    await recordUserLoginAudit(user.id, request, { profile: effectiveProfile, ctId: ctIdForToken ?? null });
     return response;
   } catch (error) {
     logger.error('[LOGIN POST]', error);

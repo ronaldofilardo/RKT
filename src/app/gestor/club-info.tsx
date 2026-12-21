@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import type { TrainingCenter } from '../suporte/types';
 import { ClubSubTabNav } from './club-sub-tab-nav';
 import { ClubDados } from './club-dados';
+import { ClubGestorDados } from './club-gestor-dados';
 import { ClubFinanceiro } from './club-financeiro';
 import { ClubAutorizacoes } from './club-autorizacoes';
 import type { ClubSubTab } from './types';
 
-/** Aba Clube do Gestor com sub-abas Dados, Financeiro e Autorizações. */
+/** Aba Clube do Gestor com sub-abas Dados, Meus Dados, Financeiro e Autorizações. */
 export function ClubInfo() {
   const [club, setClub] = useState<TrainingCenter | null>(null);
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,7 @@ export function ClubInfo() {
   const [subTab, setSubTab] = useState<ClubSubTab>(() => {
     if (typeof window === 'undefined') return 'dados';
     const q = new URLSearchParams(window.location.search).get('subtab') as ClubSubTab;
-    return q && ['dados', 'financeiro', 'autorizacoes'].includes(q) ? q : 'dados';
+    return q && ['dados', 'meus-dados', 'financeiro', 'autorizacoes'].includes(q) ? q : 'dados';
   });
 
   const load = async () => {
@@ -46,6 +47,7 @@ export function ClubInfo() {
       {subTab === 'dados' && (
         <ClubDados club={club} onEdit={() => setEditOpen(true)} onReload={load} editOpen={editOpen} setEditOpen={setEditOpen} />
       )}
+      {subTab === 'meus-dados' && <ClubGestorDados />}
       {subTab === 'financeiro' && <ClubFinanceiro />}
       {subTab === 'autorizacoes' && <ClubAutorizacoes />}
     </div>

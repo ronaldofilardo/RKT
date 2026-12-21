@@ -4,6 +4,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { reportApiError } from '@/lib/api.logic';
 import { logger } from '@/lib/logger';
 import { setPlayerPoolVisibility } from '@/services/player-pool-visibility.logic';
+import { getUserPersonalDataReadOnlyReason } from '@/services/user-personal-data-guard.service';
 
 const BodySchema = z.object({ visible: z.boolean() });
 
@@ -26,6 +27,12 @@ export async function PATCH(
       const isPlatformStaff = actor.memberships.some(
         (m) => m.kind === 'PLATAFORMA' && m.status === 'ACTIVE',
       );
+      if (!isPlatformStaff && (await getUserPersonalDataReadOnlyReason(user.id)) === 'CLUB_ONLY') {
+        return NextResponse.json(
+          { error: 'FORBIDDEN', message: 'Configurações de perfil de atletas vinculados somente a clube são gerenciadas pelo gestor.' },
+          { status: 403 },
+        );
+      }
 
       const result = await setPlayerPoolVisibility({
         playerId: id,

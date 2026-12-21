@@ -9,6 +9,7 @@ interface ClubSubTabNavProps {
 
 const SUB_TABS: Array<{ key: ClubSubTab; label: string }> = [
   { key: 'dados',        label: 'Dados do Clube' },
+  { key: 'meus-dados',   label: 'Meus Dados' },
   { key: 'financeiro',   label: 'Financeiro' },
   { key: 'autorizacoes', label: 'Autorizações' },
 ];

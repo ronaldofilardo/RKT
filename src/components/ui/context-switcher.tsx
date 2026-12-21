@@ -27,7 +27,7 @@ export function ContextSwitcher({
   if (availableContexts.length === 0) return null;
   if (availableContexts.length === 1 && (!isCoach || hasParticular)) return null;
 
-  const current = availableContexts.find((c) => c.id === activeContextId) || availableContexts[0];
+  const current = availableContexts.find((c) => c.id === activeContextId || c.ctId === activeContextId) || availableContexts[0];
 
   async function handleSwitch(contextId: string) {
     if (contextId === activeContextId) { setIsOpen(false); return; }
