@@ -19,6 +19,7 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
     match,
     matchVersionRef,
     lastPointLogIdRef,
+    pointSequenceRef,
     setScoreState,
     setMatch,
   });
@@ -42,6 +43,12 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
         matchState: match.state,
         matchId: match.id,
       });
+      if (match.state === "FINISHED") {
+        setShowFinishedBanner(true);
+        return undefined;
+      }
+      setError("Sincronizando estado da partida — tente novamente.");
+      void fetchMatch(true);
       return undefined;
     }
 

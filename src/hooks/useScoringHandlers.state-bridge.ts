@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { ScoringHandlersContext } from "./useScoringHandlers.types";
 import { createMatchFetchService } from "./useScoringHandlers.match-fetch";
+import { shouldResyncMatchOnOfflineComplete } from "./offline-sync-event.logic";
 
 export function useStateBridge(ctx: ScoringHandlersContext) {
   const {
@@ -77,14 +78,16 @@ export function useStateBridge(ctx: ScoringHandlersContext) {
   );
 
   useEffect(() => {
-    const completeSyncCycle = () => {
-      fetchMatch(true);
+    const completeSyncCycle = (event: Event) => {
+      if (shouldResyncMatchOnOfflineComplete(event, matchId, isProcessingRef.current)) {
+        fetchMatch(true);
+      }
     };
     window.addEventListener("offline-sync-complete", completeSyncCycle);
     return () => {
       window.removeEventListener("offline-sync-complete", completeSyncCycle);
     };
-  }, [fetchMatch]);
+  }, [fetchMatch, matchId, isProcessingRef]);
 
   return { fetchMatch, matchVersionRef, lastPointLogIdRef };
 }

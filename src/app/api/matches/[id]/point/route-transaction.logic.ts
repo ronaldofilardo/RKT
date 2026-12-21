@@ -82,6 +82,11 @@ export async function runPointTransaction(params: {
     });
     logger.point.transactionCompleted();
     logger.point.newStateSets(newState.sets);
-    return { scoreState: newState, version: nextVersion, pointLogId: pointLog.id };
+    return {
+      scoreState: newState,
+      version: nextVersion,
+      pointLogId: pointLog.id,
+      sequenceNumber: nextSequenceNumber,
+    };
   }, { maxWait: 5000, timeout: 15000 });
 }

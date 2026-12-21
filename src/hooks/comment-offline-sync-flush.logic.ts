@@ -60,7 +60,11 @@ async function flushPendingComment(
 
   // 3. Remove from queue
   await db.delete(COMMENT_STORE_NAME, action.id);
-  window.dispatchEvent(new CustomEvent('offline-sync-complete', { detail: { type: 'comment' } }));
+  window.dispatchEvent(
+    new CustomEvent('offline-sync-complete', {
+      detail: { type: 'comment', matchId: action.matchId },
+    }),
+  );
   return 'done';
 }
 

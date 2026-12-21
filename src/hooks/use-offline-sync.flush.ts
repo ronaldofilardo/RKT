@@ -1,28 +1,18 @@
 import type { IDBPDatabase } from "idb";
-import type { QueuedAction } from "@/schemas/contracts";
 import { STORE_NAME } from "./use-offline-sync.db";
 import {
   ensureMatchSequence,
   createPointRequest,
   markActionSynced,
-  retrySequenceConflict,
-  markActionPendingOrFailed,
   markActionPending,
-  markActionPausedForAuth,
 } from "./use-offline-sync.logic";
 import { OfflineSyncUnauthorizedError } from "./offline-sync-sequence.logic";
+import { handleOfflinePointResponse, pauseActionForAuth } from "./offline-sync-response.logic";
 
 export { dispatchStuckEventIfNeeded } from "./use-offline-sync.stuck";
 
-/** Pausa a ação sem incrementar retries e notifica a UI para novo login. */
-async function pauseActionForAuth(db: IDBPDatabase, action: QueuedAction, paused: Set<string>): Promise<void> {
-  await markActionPausedForAuth(db, action);
-  paused.add(action.matchId);
-  window.dispatchEvent(new CustomEvent("offline-sync-auth-required", { detail: { matchId: action.matchId } }));
-}
-
-export async function flushOfflineQueue(db: IDBPDatabase): Promise<boolean> {
-  let syncedAnything = false;
+export async function flushOfflineQueue(db: IDBPDatabase): Promise<string[]> {
+  const syncedMatchIds = new Set<string>();
 
   // Resgata ações SYNCING que podem ter ficado orfãs em aberturas/fechamentos inesperados
   const syncing = await db.getAllFromIndex(STORE_NAME, "status", "SYNCING");
@@ -32,57 +22,51 @@ export async function flushOfflineQueue(db: IDBPDatabase): Promise<boolean> {
 
   const pending = await db.getAllFromIndex(STORE_NAME, "status", "PENDING");
   const failed = await db.getAllFromIndex(STORE_NAME, "status", "FAILED");
-  const toSync = [...pending, ...failed];
-  toSync.sort((a, b) => a.timestamp - b.timestamp);
+  const toSync = [...pending, ...failed].sort((a, b) => a.timestamp - b.timestamp);
 
   const matchSequences = new Map<string, number>();
   const failedMatches = new Set<string>();
   const authPausedMatches = new Set<string>();
 
   for (const action of toSync) {
-    if (failedMatches.has(action.matchId)) continue;
-    if (authPausedMatches.has(action.matchId)) continue;
+    if (failedMatches.has(action.matchId) || authPausedMatches.has(action.matchId)) continue;
     try {
-      const currentSequence = await ensureMatchSequence(
-        action.matchId,
-        matchSequences,
-      );
-      const nextSequence = currentSequence + 1;
+      const currentSequence = await ensureMatchSequence(action.matchId, matchSequences);
+      const targetSequence =
+        typeof action.payload.sequenceNumber === "number"
+          ? action.payload.sequenceNumber
+          : currentSequence + 1;
 
       await db.put(STORE_NAME, { ...action, status: "SYNCING" });
 
       const response = await fetch(
         `/api/matches/${action.matchId}/point`,
-        createPointRequest(action, nextSequence),
+        createPointRequest(action, targetSequence),
       );
 
       if (response.ok) {
-        await markActionSynced(db, action, nextSequence, matchSequences);
-        syncedAnything = true;
+        await markActionSynced(db, action, Math.max(currentSequence, targetSequence), matchSequences);
+        syncedMatchIds.add(action.matchId);
         continue;
       }
 
-      if (response.status === 401) {
-        // Token expirado: pausa sem incrementar retries e notifica a UI
-        await pauseActionForAuth(db, action, authPausedMatches);
-        continue;
-      }
-
-      const retried = await retrySequenceConflict(
+      const outcome = await handleOfflinePointResponse({
         db,
         action,
         response,
-        matchSequences,
-      );
-      if (!retried) {
-        await markActionPendingOrFailed(db, action);
-        failedMatches.add(action.matchId);
+        sequences: matchSequences,
+      });
+      if (outcome === "synced" || outcome === "discarded") {
+        syncedMatchIds.add(action.matchId);
+      } else if (outcome === "auth_paused") {
+        authPausedMatches.add(action.matchId);
       } else {
-        syncedAnything = true;
+        failedMatches.add(action.matchId);
       }
     } catch (err) {
       if (err instanceof OfflineSyncUnauthorizedError) {
-        await pauseActionForAuth(db, action, authPausedMatches);
+        await pauseActionForAuth(db, action);
+        authPausedMatches.add(action.matchId);
         continue;
       }
       await markActionPending(db, action);
@@ -90,5 +74,5 @@ export async function flushOfflineQueue(db: IDBPDatabase): Promise<boolean> {
     }
   }
 
-  return syncedAnything;
+  return Array.from(syncedMatchIds);
 }

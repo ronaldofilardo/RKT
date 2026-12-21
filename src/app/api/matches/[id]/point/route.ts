@@ -49,6 +49,7 @@ export async function POST(
           scoreState: result?.scoreState,
           version: result?.version,
           pointLogId: result?.pointLogId,
+          sequenceNumber: result?.sequenceNumber,
         });
       } catch (error) {
         return reportPointRouteFailure(error, requestId, requestClientEventId);

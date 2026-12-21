@@ -33,13 +33,52 @@ export function createSyncPointFlow({
   applySuccessResult,
   setShowFinishedBanner,
 }: PointSyncFlowDeps) {
+  const retryPointSync = async (
+    flowWithClientEventId: PointFlow,
+    retrySeq: number,
+    clientEventId: string,
+  ): Promise<{ handled: boolean; pointLogId?: string }> => {
+    const retryResult = await pointSync.syncPointToServer(flowWithClientEventId, retrySeq, clientEventId);
+
+    if (retryResult.success && retryResult.serverResponse?.scoreState) {
+      setError(null);
+      return { handled: true, pointLogId: applySuccessResult(retryResult.serverResponse) };
+    }
+
+    if (retryResult.needsMatchFinish) {
+      await fetchMatch(true);
+      setShowFinishedBanner(true);
+      return { handled: true };
+    }
+
+    if (retryResult.isDeterministicError) {
+      await fetchMatch(true);
+      return { handled: false };
+    }
+
+    if (retryResult.needsResync) {
+      await pointSync.queuePointForOffline(enqueue, flowWithClientEventId, retrySeq);
+      setError(
+        "Falha ao sincronizar com o servidor — o ponto foi salvo neste dispositivo e será reenviado automaticamente.",
+      );
+    } else if (retryResult.needsLogin) {
+      await pointSync.queuePointForOffline(enqueue, flowWithClientEventId, retrySeq);
+    }
+
+    return { handled: false };
+  };
+
   return async (
     flow: PointFlow,
     seq: number,
   ): Promise<{ handled: boolean; pointLogId?: string }> => {
     if (!isOnline) {
       const offlineClientEventId = buildClientEventId(flow);
-      await pointSync.queuePointForOffline(enqueue, { ...flow, clientEventId: offlineClientEventId });
+      await pointSync.queuePointForOffline(
+        enqueue,
+        { ...flow, clientEventId: offlineClientEventId },
+        seq,
+      );
       return { handled: false };
     }
 
@@ -51,47 +90,25 @@ export function createSyncPointFlow({
       return { handled: true, pointLogId: applySuccessResult(result.serverResponse) };
     }
 
-    // S4b fix: o servidor respondeu 422 MATCH_ALREADY_FINISHED — a partida já
-    // foi encerrada (race condition ou duplo clique no match point). Não
-    // enfileirar offline nem tentar novamente. Buscar o estado final do servidor
-    // e exibir o banner de encerramento para desbloquear a tela.
     if (result.needsMatchFinish) {
       await fetchMatch(true);
       setShowFinishedBanner(true);
       return { handled: true };
     }
 
+    if (result.isDeterministicError) {
+      await fetchMatch(true);
+      return { handled: false };
+    }
+
     if (result.needsLogin) {
-      await pointSync.queuePointForOffline(enqueue, flowWithClientEventId);
+      await pointSync.queuePointForOffline(enqueue, flowWithClientEventId, seq);
       return { handled: false };
     }
 
     if (result.needsResync) {
-      await fetchMatch(true);
-      const retrySeq = ++pointSequenceRef.current;
-      const retryResult = await pointSync.syncPointToServer(flowWithClientEventId, retrySeq, clientEventId);
-
-      if (retryResult.success && retryResult.serverResponse?.scoreState) {
-        setError(null);
-        return { handled: true, pointLogId: applySuccessResult(retryResult.serverResponse) };
-      }
-
-      // S4b fix: MATCH_ALREADY_FINISHED no retry também
-      if (retryResult.needsMatchFinish) {
-        await fetchMatch(true);
-        setShowFinishedBanner(true);
-        return { handled: true };
-      }
-
-      if (retryResult.needsResync) {
-        await fetchMatch(true);
-        await pointSync.queuePointForOffline(enqueue, flowWithClientEventId);
-        setError(
-          "Falha ao sincronizar com o servidor — o ponto foi salvo neste dispositivo e será reenviado automaticamente.",
-        );
-      } else if (retryResult.needsLogin) {
-        await pointSync.queuePointForOffline(enqueue, flowWithClientEventId);
-      }
+      const retrySeq = result.sequenceConflict ? ++pointSequenceRef.current : seq;
+      return retryPointSync(flowWithClientEventId, retrySeq, clientEventId);
     }
 
     return { handled: false };

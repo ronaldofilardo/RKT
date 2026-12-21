@@ -18,6 +18,7 @@ interface ApplySuccessResultDeps {
   match: MatchData | null;
   matchVersionRef: React.MutableRefObject<number | null>;
   lastPointLogIdRef: React.MutableRefObject<string | null>;
+  pointSequenceRef: React.MutableRefObject<number>;
   setScoreState: (action: ScoreAction) => void;
   setMatch: React.Dispatch<React.SetStateAction<MatchData | null>>;
 }
@@ -27,6 +28,7 @@ export function createApplySuccessResult({
   match,
   matchVersionRef,
   lastPointLogIdRef,
+  pointSequenceRef,
   setScoreState,
   setMatch,
 }: ApplySuccessResultDeps) {
@@ -61,6 +63,10 @@ export function createApplySuccessResult({
 
     if (serverResponse.pointLogId) {
       lastPointLogIdRef.current = serverResponse.pointLogId;
+    }
+
+    if (typeof serverResponse.sequenceNumber === "number") {
+      pointSequenceRef.current = serverResponse.sequenceNumber;
     }
 
     return serverResponse.pointLogId;

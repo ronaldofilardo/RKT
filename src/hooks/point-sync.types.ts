@@ -4,12 +4,15 @@ export interface ServerResponse {
   scoreState?: ScoringState;
   version?: number;
   pointLogId?: string;
+  sequenceNumber?: number;
 }
 
 export interface PointSyncResult {
   success: boolean;
   needsResync?: boolean;
   needsLogin?: boolean;
+  sequenceConflict?: boolean;
+  isDeterministicError?: boolean;
   /**
    * S4b fix: sinaliza que o servidor rejeitou o ponto com MATCH_ALREADY_FINISHED (422).
    * O cliente deve buscar o estado final e exibir o banner de encerramento,

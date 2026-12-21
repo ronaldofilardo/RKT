@@ -75,14 +75,17 @@ export function createPointSyncService(config: PointSyncConfig) {
   };
 
   const queuePointForOffline = async (
-        enqueue: (action: Omit<QueuedAction, "id" | "status" | "retries">) => Promise<QueuedAction>,
+    enqueue: (action: Omit<QueuedAction, "id" | "status" | "retries">) => Promise<QueuedAction>,
     flow: PointFlow,
+    sequenceNumber?: number,
   ): Promise<QueuedAction> => {
     return enqueue({
-
       matchId,
       type: "POINT",
-      payload: flow as never,
+      payload: {
+        ...flow,
+        ...(sequenceNumber !== undefined ? { sequenceNumber } : {}),
+      } as never,
       timestamp: Date.now(),
     });
   };

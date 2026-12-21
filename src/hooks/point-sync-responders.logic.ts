@@ -20,16 +20,18 @@ export async function respondWithConflict(
   pointSequenceRef: React.MutableRefObject<number>,
   _setError: (msg: string) => void,
 ): Promise<PointSyncResult> {
+  let sequenceConflict = false;
   try {
     const errData = (await res.json()) as VersionConflictBody;
-    if (errData.error === "SEQUENCE_CONFLICT" && errData.expectedSequence) {
+    if (errData.error === "SEQUENCE_CONFLICT" && typeof errData.expectedSequence === "number") {
       pointSequenceRef.current = errData.expectedSequence - 1;
+      sequenceConflict = true;
     }
   } catch (e) {
     logger.warn("[syncPointToServer] Falha ao parsear body do 409:", e);
   }
   logger.warn("[syncPointToServer] Conflito de sequência (409) — ressincronizando");
-  return { success: false, needsResync: true };
+  return { success: false, needsResync: true, sequenceConflict };
 }
 
 export async function respondWithApiError(
@@ -56,6 +58,11 @@ export async function respondWithApiError(
   // nem tentar novamente — apenas buscar o estado final e exibir o banner.
   if (res.status === 422 && errorCode === "MATCH_ALREADY_FINISHED") {
     return { success: false, needsResync: false, needsMatchFinish: true };
+  }
+
+  if ([400, 403, 404, 422].includes(res.status)) {
+    setError(errorMsg);
+    return { success: false, needsResync: false, isDeterministicError: true };
   }
 
   setError(errorMsg);

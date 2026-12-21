@@ -8,6 +8,7 @@ export interface PointTransactionResult {
   scoreState: ScoringState;
   version: number;
   pointLogId: string;
+  sequenceNumber?: number;
 }
 
 export interface PointActorFinals {
@@ -56,7 +57,7 @@ export async function loadMatchForPoint(
   const [accessLevel, existingPoint] = await Promise.all([
     match.ctId ? resolveCtAccessLevel(match.ctId, tx) : Promise.resolve(null),
     clientEventId
-      ? tx.pointLog.findFirst({ where: { matchId: id, clientEventId }, select: { id: true } })
+      ? tx.pointLog.findFirst({ where: { matchId: id, clientEventId }, select: { id: true, sequenceNumber: true } })
       : Promise.resolve(null),
   ]);
 
@@ -79,6 +80,7 @@ export async function loadMatchForPoint(
         scoreState: unwrappedState,
         version: match.version,
         pointLogId: existingPoint.id,
+        sequenceNumber: existingPoint.sequenceNumber ?? undefined,
       },
     };
   }

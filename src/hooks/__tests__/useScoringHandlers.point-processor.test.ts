@@ -97,7 +97,7 @@ describe("createPointProcessorService — regressão de perda de anotação apó
     await applyPoint(rallyFlow);
 
     expect(syncPointToServer).toHaveBeenCalledTimes(2);
-    expect(fetchMatch).toHaveBeenCalledTimes(2);
+    expect(fetchMatch).not.toHaveBeenCalled();
 
     // Antes do fix isso nunca era chamado e o ponto era perdido.
     expect(queuePointForOffline).toHaveBeenCalledTimes(1);
@@ -109,7 +109,7 @@ describe("createPointProcessorService — regressão de perda de anotação apó
     expect(queuePointForOffline).toHaveBeenCalledWith(deps.enqueue, {
       ...rallyFlow,
       clientEventId: firstSyncCallEventId,
-    });
+    }, 1);
 
     // Mensagem não deve mais afirmar que o ponto "não foi registrado" sem
     // dizer o que acontece com ele — deve indicar que foi salvo localmente.
@@ -171,6 +171,6 @@ describe("createPointProcessorService — regressão de perda de anotação apó
     expect(queuePointForOffline).toHaveBeenCalledWith(deps.enqueue, {
       ...rallyFlow,
       clientEventId: expect.any(String),
-    });
+    }, 1);
   });
 });

@@ -29,16 +29,20 @@ export function useOfflineSync() {
     }
     isFlushingRef.current = true;
     setIsSyncing(true);
-    let syncedAnything = false;
+    let syncedMatchIds: string[] = [];
 
     try {
       const db = await getOfflineDb();
-      syncedAnything = await flushOfflineQueue(db);
+      syncedMatchIds = await flushOfflineQueue(db);
     } finally {
       isFlushingRef.current = false;
       setIsSyncing(false);
-      if (syncedAnything) {
-        window.dispatchEvent(new CustomEvent("offline-sync-complete"));
+      if (syncedMatchIds.length > 0) {
+        window.dispatchEvent(
+          new CustomEvent("offline-sync-complete", {
+            detail: { type: "point", matchIds: syncedMatchIds },
+          }),
+        );
       }
       try {
         const db = await getOfflineDb();

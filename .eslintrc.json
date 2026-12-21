@@ -328,7 +328,23 @@
         "src/components/help/mdx/snap.tsx",
         "src/app/help/estatisticas-avancadas/page.tsx",
         "src/app/help/timeline/page.tsx",
-        "src/app/help/guia-scoring/page.tsx"
+        "src/app/help/guia-scoring/page.tsx",
+        "src/app/api/matches/[id]/point/route-load.logic.ts",
+        "src/app/api/matches/[id]/point/route-transaction.logic.ts",
+        "src/hooks/point-sync.types.ts",
+        "src/hooks/point-sync-responders.logic.ts",
+        "src/hooks/point-processor.success.logic.ts",
+        "src/hooks/useScoringHandlers.point-sync.ts",
+        "src/hooks/point-processor.sync.logic.ts",
+        "src/hooks/useScoringHandlers.point-processor.service.ts",
+        "src/hooks/offline-sync-event.logic.ts",
+        "src/hooks/useScoringHandlers.state-bridge.ts",
+        "src/hooks/offline-sync-sequence.logic.ts",
+        "src/hooks/offline-sync-response.logic.ts",
+        "src/hooks/use-offline-sync.flush.ts",
+        "src/hooks/useOfflineSync.ts",
+        "src/hooks/offline-match-sync-cycle.logic.ts",
+        "src/hooks/comment-offline-sync-flush.logic.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 15 }],
@@ -419,7 +435,10 @@
         "src/components/legal/__tests__/legal-nav-bar.test.tsx",
         "src/components/help/flowchart/__tests__/flowchart-modal.test.tsx",
         "src/core/help/__tests__/academy-flowcharts.test.ts",
-        "src/components/help/__tests__/help-snaps-integrity.test.ts"
+        "src/components/help/__tests__/help-snaps-integrity.test.ts",
+        "src/hooks/__tests__/offline-sync-event.logic.test.ts",
+        "src/hooks/__tests__/offline-sync-response.logic.test.ts",
+        "src/hooks/__tests__/point-processor-resilience.test.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 6 }],

@@ -31,7 +31,11 @@ async function syncOnePendingMatch(sync: PendingMatchSync): Promise<'success' | 
 
     if (response.ok) {
       logger.sync.success(sync.matchId);
-      window.dispatchEvent(new CustomEvent("offline-sync-complete"));
+      window.dispatchEvent(
+        new CustomEvent("offline-sync-complete", {
+          detail: { type: "finish", matchId: sync.matchId },
+        }),
+      );
       return 'success';
     }
 

@@ -59,8 +59,9 @@ export async function retrySequenceConflict(
   action: QueuedAction,
   response: Response,
   sequences: SequenceMap,
+  parsedError?: { error?: string; expectedSequence?: number },
 ): Promise<boolean> {
-  const errorData = await response.json().catch(() => ({}));
+  const errorData = parsedError ?? (await response.json().catch(() => ({})));
   if (errorData.error !== 'SEQUENCE_CONFLICT' || !errorData.expectedSequence) return false;
   const expectedSequence = errorData.expectedSequence;
   sequences.set(action.matchId, expectedSequence - 1);
