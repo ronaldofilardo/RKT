@@ -5,34 +5,54 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { SignupFormFields } from './signup-form-fields';
-import { GestorOnboardingModal } from './gestor-onboarding-modal';
-import { ResponsavelOnboardingModal } from './responsavel-onboarding-modal';
-import { SignupMinorWarningModal } from './signup-minor-warning-modal';
-import { TermsPrivacyModal, type TermsTab } from './terms-privacy-modal';
-import { useSignupForm, type SignupRole } from './use-signup-form';
-
-const PERFIL_WHITELIST: SignupRole[] = ['ATLETA', 'TREINADOR', 'GESTOR', 'ESPECTADOR', 'RESPONSAVEL'];
-
-function resolvePerfil(raw: string | null): SignupRole {
-  if (raw && PERFIL_WHITELIST.includes(raw as SignupRole)) return raw as SignupRole;
-  return 'ATLETA';
-}
+import { SignupPlanPicker } from './signup-plan-picker';
+import { SignupModals } from './signup-modals';
+import type { TermsTab } from './terms-privacy-modal';
+import type { ResponsavelAccessMode } from './responsavel-onboarding-logic';
+import { useSignupForm } from './use-signup-form';
+import { useSignupPlans } from './use-signup-plans';
+import {
+  buildPostSignupRedirect,
+  buildSignupSubmitLabel,
+  resolveInitialPerfil,
+} from './signup-plan-mapping.logic';
 
 export default function SignupPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const form = useSignupForm(resolvePerfil(searchParams.get('perfil')));
+  const form = useSignupForm(resolveInitialPerfil(searchParams));
+  const plans = useSignupPlans(form.role, searchParams);
   const [termsModalTab, setTermsModalTab] = useState<TermsTab | null>(null);
+
+  const postSignupRedirect = buildPostSignupRedirect(form.role, plans.selectedPlanId, plans.cycle);
+  const submitLabel = buildSignupSubmitLabel(form.role, form.loading, plans.selectedPlan);
+  const initialGuardianMode: ResponsavelAccessMode =
+    plans.selectedPlanId === 'RESPONSAVEL_PRO' || plans.selectedPlanId === 'FAMILY'
+      ? (plans.selectedPlanId as ResponsavelAccessMode)
+      : 'BASIC';
 
   const handleGestorSuccess = () => {
     form.setShowGestorModal(false);
-    router.push('/login');
+    router.push(postSignupRedirect as any);
     if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
-      window.location.href = '/login';
+      window.location.href = postSignupRedirect;
     }
   };
 
-  const handleResponsavelSuccess = () => form.setShowResponsavelModal(false);
+  const planPicker = (
+    <SignupPlanPicker
+      isOpen={plans.isOpen}
+      role={form.role}
+      plans={plans.plansForRole}
+      recommendedPlanId={plans.recommendedPlanId}
+      selectedPlanId={plans.selectedPlanId}
+      cycle={plans.cycle}
+      optedFree={plans.optedFree}
+      onCycleChange={plans.setCycle}
+      onSelectPlan={plans.selectPlan}
+      onChooseFree={plans.chooseFree}
+    />
+  );
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-telemetry-base p-4">
@@ -45,47 +65,23 @@ export default function SignupPage() {
             {form.error}
           </div>
         )}
-        <form onSubmit={form.handleSubmit} className="flex flex-col gap-3">
-          <SignupFormFields form={form} onOpenTermsModal={(tab) => setTermsModalTab(tab)} />
+        <form onSubmit={(e) => form.handleSubmit(e, postSignupRedirect)} className="flex flex-col gap-3">
+          <SignupFormFields form={form} onOpenTermsModal={setTermsModalTab} planPicker={planPicker} onRoleInteract={plans.openForRole} />
           <button type="submit" disabled={form.loading} className="w-full bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-3 rounded-lg disabled:opacity-50 mt-2 transition-colors cursor-pointer shadow-sm">
-            {form.loading ? 'Criando conta...' : form.role === 'GESTOR' ? 'Avançar: cadastrar clube' : form.role === 'RESPONSAVEL' ? 'Avançar: dados do menor' : 'Criar conta'}
+            {submitLabel}
           </button>
           <div className="text-center text-xs text-telemetry-text-muted mt-3 border-t border-telemetry-border/10 pt-3">
             Já tem conta? <Link href="/login" className="text-telemetry-blue hover:text-telemetry-blue-light font-semibold hover:underline">Entrar</Link>
           </div>
         </form>
-        <GestorOnboardingModal
-          open={form.showGestorModal}
-          onOpenChange={form.setShowGestorModal}
-          onSuccess={handleGestorSuccess}
-        />
-        <ResponsavelOnboardingModal
-          open={form.showResponsavelModal}
-          onOpenChange={form.setShowResponsavelModal}
-          onSuccess={handleResponsavelSuccess}
-          credentials={{
-            name: form.name,
-            identifier: form.identifier,
-            password: form.password,
-            origem: form.origem,
-          }}
-        />
-        <SignupMinorWarningModal
-          isOpen={form.showMinorModal}
-          onClose={() => form.setShowMinorModal(false)}
-          onSelectResponsavel={() => {
-            form.setShowMinorModal(false);
-            form.setRole('RESPONSAVEL');
-          }}
-        />
-        <TermsPrivacyModal
-          open={termsModalTab !== null}
-          initialTab={termsModalTab ?? 'TERMOS'}
-          onClose={() => setTermsModalTab(null)}
-          onAccept={() => {
-            form.setTermsAccepted(true);
-            setTermsModalTab(null);
-          }}
+        <SignupModals
+          form={form}
+          termsModalTab={termsModalTab}
+          onCloseTermsModal={() => setTermsModalTab(null)}
+          onGestorSuccess={handleGestorSuccess}
+          onResponsavelSuccess={() => form.setShowResponsavelModal(false)}
+          initialGuardianMode={initialGuardianMode}
+          initialCycle={plans.cycle}
         />
       </div>
     </div>

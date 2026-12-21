@@ -3,6 +3,7 @@
  */
 export const PUBLIC_ROUTES = [
   '/api/health',
+  '/api/public/plans',
   '/api/auth/login',
   '/api/auth/logout',
   '/api/auth/signup',

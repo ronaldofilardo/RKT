@@ -56,10 +56,10 @@ export function GestorOnboardingModal({ open, onOpenChange, onSuccess }: GestorO
         return;
       }
       setSubmitting(false);
-      router.push('/login');
       if (onSuccess) {
         onSuccess();
       } else {
+        router.push('/login');
         onOpenChange(false);
         if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
           window.location.href = '/login';

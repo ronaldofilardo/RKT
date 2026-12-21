@@ -26,6 +26,8 @@ describe('SignupPage - Fluxo de redirecionamento pós-cadastro', () => {
     fireEvent.change(screen.getByPlaceholderText(/Nome completo/i), { target: { value: 'Atleta Teste' } });
     fireEvent.change(screen.getByPlaceholderText(/E-mail ou CPF/i), { target: { value: 'atleta@teste.com' } });
     fireEvent.change(screen.getByPlaceholderText(/Senha/i), { target: { value: 'senhaForte123' } });
+    fireEvent.change(screen.getByLabelText(/Qual é o seu perfil/i), { target: { value: 'ATLETA' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Prefiro começar grátis primeiro' }));
     acceptTermsInModal();
   }
 

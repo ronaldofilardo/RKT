@@ -12,6 +12,7 @@ interface BillingOverlayOrchestratorProps {
   activeArea?: string | null;
   onRefreshBilling?: () => void;
   initialCheckoutPlan?: PlanTier | null;
+  initialCheckoutCycle?: BillingCycle | null;
   onInitialCheckoutHandled?: () => void;
 }
 
@@ -20,6 +21,7 @@ export function BillingOverlayOrchestrator({
   activeArea,
   onRefreshBilling,
   initialCheckoutPlan,
+  initialCheckoutCycle,
   onInitialCheckoutHandled,
 }: BillingOverlayOrchestratorProps) {
   const [showLastFreeModal, setShowLastFreeModal] = useState(false);
@@ -36,10 +38,10 @@ export function BillingOverlayOrchestrator({
   useEffect(() => {
     if (!initialCheckoutPlan || !billing) return;
     if (billing.status !== 'ACTIVE' && billing.status !== 'EXEMPT') {
-      setCheckoutTarget({ planId: initialCheckoutPlan, cycle: 'MONTHLY' });
+      setCheckoutTarget({ planId: initialCheckoutPlan, cycle: initialCheckoutCycle ?? 'MONTHLY' });
     }
     onInitialCheckoutHandled?.();
-  }, [initialCheckoutPlan, billing, onInitialCheckoutHandled]);
+  }, [initialCheckoutPlan, initialCheckoutCycle, billing, onInitialCheckoutHandled]);
 
   const handleProceedLastFree = () => {
     if (typeof window !== 'undefined') {

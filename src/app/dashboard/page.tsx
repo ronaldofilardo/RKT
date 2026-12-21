@@ -10,6 +10,7 @@ import { useDashboardMatchActions } from "./use-dashboard-match-actions";
 import { useDashboardSetSummary } from "./use-dashboard-set-summary";
 import { useDashboardShare } from "./hooks/use-dashboard-share";
 import { useDashboardAuthMe } from "./hooks/use-dashboard-auth-me";
+import { useInitialCheckoutParams } from "@/hooks/use-initial-checkout-params";
 import { BillingOverlayOrchestrator } from "@/components/billing/billing-overlay-orchestrator";
 import { DashboardLegalGate } from "./components/DashboardLegalGate";
 import { DashboardEmancipationNotice } from "./components/DashboardEmancipationNotice";
@@ -24,6 +25,7 @@ export default function DashboardPage() {
   });
   const summary = useDashboardSetSummary();
   const share = useDashboardShare();
+  const checkout = useInitialCheckoutParams(['ATLETA_INDEPENDENTE', 'TREINADOR_PARTICULAR']);
 
   const isClubArea = auth.activeArea === 'TREINADOR_CLUBE' || auth.activeArea === 'GESTOR';
   if (isClubArea && auth.ctClosureStatus === 'APPROVED') return <ClosedAccountStatus />;
@@ -40,7 +42,7 @@ export default function DashboardPage() {
         showBackButton={model.view !== 'dashboard'}
       />
 
-      <BillingOverlayOrchestrator billing={auth.billing} activeArea={auth.activeArea} />
+      <BillingOverlayOrchestrator billing={auth.billing} activeArea={auth.activeArea} initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />
       <DashboardLegalGate activeArea={auth.activeArea} billingTarget={auth.billing?.target ?? null} />
       <DashboardEmancipationNotice
         emancipationStatus={auth.emancipationStatus}

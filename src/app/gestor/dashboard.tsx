@@ -8,6 +8,7 @@ import { TabNav } from './tab-nav';
 import { DashboardHeader } from './dashboard-header';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { BillingOverlayOrchestrator } from '@/components/billing/billing-overlay-orchestrator';
+import { useInitialCheckoutParams } from '@/hooks/use-initial-checkout-params';
 import { requestAnnotateMatch } from './gestor-match-actions.logic';
 import { useGestorDashboardData } from './use-gestor-dashboard-data';
 import { GestorDashboardModals } from './gestor-dashboard-modals';
@@ -20,6 +21,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
   const router = useRouter();
   const toAreaPath = useAreaPath();
   const { toast } = useToast();
+  const checkout = useInitialCheckoutParams(['GESTOR_CT']);
   const {
     coaches, athletes, matches, externalMatches, affiliates, requests, loading, loadingTabs, tabErrors,
     coachFilter, setCoachFilter, athleteFilter, setAthleteFilter,
@@ -44,7 +46,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
   return (
     <div className="min-h-screen bg-telemetry-base">
       <DashboardChrome title="Painel do Gestor" showMenu={false} initialMe={me} />
-      <BillingOverlayOrchestrator billing={me.billing ?? null} activeArea="GESTOR" />
+      <BillingOverlayOrchestrator billing={me.billing ?? null} activeArea="GESTOR" initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />
       {me.ctClosureStatus === 'PENDING' && (
         <div role="status" className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-2 text-xs text-amber-200 text-center">
           Pedido de encerramento de conta em análise pelo suporte (prazo de resposta: até 5 dias úteis).

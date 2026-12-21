@@ -1,12 +1,13 @@
 'use client';
 
+import type { BillingCycle } from '@/types/billing';
 import { ModalError } from './modal-header';
 import { ResponsavelModalHeader } from './responsavel-modal-header';
 import { ResponsavelStepMode } from './responsavel-step-mode';
 import { ResponsavelStepMinor } from './responsavel-step-minor';
 import { ResponsavelStepStaff } from './responsavel-step-staff';
 import { useResponsavelOnboarding } from './use-responsavel-onboarding';
-import type { ResponsavelSignupInput } from './responsavel-onboarding-logic';
+import type { ResponsavelAccessMode, ResponsavelSignupInput } from './responsavel-onboarding-logic';
 
 interface ResponsavelOnboardingModalProps {
   open: boolean;
@@ -14,6 +15,8 @@ interface ResponsavelOnboardingModalProps {
   onSuccess: () => void;
   /** Dados já validados do formulário principal (nome, identificador, senha). */
   credentials: ResponsavelSignupInput;
+  initialAccessMode?: ResponsavelAccessMode;
+  initialCycle?: BillingCycle;
 }
 
 /** Modal de onboarding do responsável legal (A0.21): modo → menor → equipe. */
@@ -22,12 +25,14 @@ export function ResponsavelOnboardingModal({
   onOpenChange,
   onSuccess,
   credentials,
+  initialAccessMode,
+  initialCycle,
 }: ResponsavelOnboardingModalProps) {
   const {
     step, setStep, accessMode, setAccessMode, minor, setMinorField, toggleConsent,
     staffIndication, setStaffIndication, inviteUrl, submitting, error, setError,
     submitMinorAccount, submitStaffIndication, finish,
-  } = useResponsavelOnboarding(onSuccess);
+  } = useResponsavelOnboarding(onSuccess, { initialAccessMode, initialCycle });
 
   if (!open) return null;
 

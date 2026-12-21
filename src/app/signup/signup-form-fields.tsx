@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { PasswordInput } from '@/components/ui/password-input';
 import { PasswordStrengthMeter } from '@/components/ui/password-strength-meter';
 import { SignupFieldFeedback } from './signup-field-feedback';
@@ -5,14 +6,16 @@ import { SignupRoleAndTerms } from './signup-role-and-terms';
 import { SignupBirthdateField } from './signup-birthdate-field';
 import { SignupSecondaryField } from './signup-secondary-field';
 import { isEmailIdentifier } from './signup-validation.logic';
-import type { SignupFormController } from './use-signup-form';
+import type { SignupFormController, SignupRoleSelection } from './use-signup-form';
 
 interface SignupFormFieldsProps {
   form: SignupFormController;
   onOpenTermsModal?: (tab: 'TERMOS' | 'PRIVACIDADE') => void;
+  planPicker?: ReactNode;
+  onRoleInteract?: (role: SignupRoleSelection) => void;
 }
 
-export function SignupFormFields({ form, onOpenTermsModal }: SignupFormFieldsProps) {
+export function SignupFormFields({ form, onOpenTermsModal, planPicker, onRoleInteract }: SignupFormFieldsProps) {
   const isGestor = form.role === 'GESTOR';
   const identifierIsEmail = isEmailIdentifier(form.identifier);
 
@@ -35,7 +38,6 @@ export function SignupFormFields({ form, onOpenTermsModal }: SignupFormFieldsPro
         />
         <SignupFieldFeedback id="signup-name-feedback" error={form.fieldErrors.name} />
       </div>
-
       <div>
         <label htmlFor="signup-identifier" className="sr-only">E-mail ou CPF</label>
         <input
@@ -59,9 +61,7 @@ export function SignupFormFields({ form, onOpenTermsModal }: SignupFormFieldsPro
           validMessage={identifierIsEmail ? 'E-mail válido' : 'CPF válido'}
         />
       </div>
-
       <SignupSecondaryField form={form} />
-
       <div>
         <label htmlFor="signup-password" className="sr-only">Senha</label>
         <PasswordInput
@@ -81,17 +81,15 @@ export function SignupFormFields({ form, onOpenTermsModal }: SignupFormFieldsPro
         <PasswordStrengthMeter password={form.password} />
         <SignupFieldFeedback id="signup-password-feedback" error={form.fieldErrors.password} />
       </div>
-
-      {form.role === 'ATLETA' && (
-        <SignupBirthdateField value={form.birthDate} onChange={form.setBirthDate} />
-      )}
-
+      {form.role === 'ATLETA' && <SignupBirthdateField value={form.birthDate} onChange={form.setBirthDate} />}
       <SignupRoleAndTerms
         role={form.role}
         setRole={form.setRole}
         termsAccepted={form.termsAccepted}
         setTermsAccepted={form.setTermsAccepted}
         onOpenTermsModal={onOpenTermsModal}
+        planPicker={planPicker}
+        onRoleInteract={onRoleInteract}
       />
     </>
   );
