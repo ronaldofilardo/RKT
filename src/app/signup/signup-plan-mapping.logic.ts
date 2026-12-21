@@ -1,4 +1,5 @@
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
+import { getRecommendedPlanIdForTarget } from '@/core/billing/plan-recommendation.logic';
 import type { BillingCycle, BillingTarget, PlanDefinition, PlanTier } from '@/types/billing';
 import type { SignupRole, SignupRoleSelection } from './use-signup-form';
 
@@ -14,13 +15,6 @@ const TARGET_ROLE_MAP: Record<BillingTarget, SignupRole> = {
   TREINADOR_PARTICULAR: 'TREINADOR',
   RESPONSAVEL: 'RESPONSAVEL',
   GESTOR_CT: 'GESTOR',
-};
-
-const RECOMMENDED_PLAN_BY_ROLE: Record<SignupRole, PlanTier> = {
-  ATLETA: 'ATLETA_PRO',
-  TREINADOR: 'COACH_PRO',
-  RESPONSAVEL: 'FAMILY',
-  GESTOR: 'CT_PERFORMANCE',
 };
 
 const AREA_BY_ROLE: Partial<Record<SignupRole, string>> = {
@@ -44,11 +38,7 @@ export function roleToBillingTarget(role: SignupRoleSelection): BillingTarget | 
 }
 
 export function getRecommendedPlanId(role: SignupRoleSelection, plans: PlanDefinition[]): PlanTier | null {
-  const target = roleToBillingTarget(role);
-  if (!role || !target) return null;
-  const preferred = RECOMMENDED_PLAN_BY_ROLE[role];
-  if (plans.some((p) => p.id === preferred && p.target === target)) return preferred;
-  return plans.find((p) => p.target === target)?.id ?? null;
+  return getRecommendedPlanIdForTarget(roleToBillingTarget(role), plans);
 }
 
 export function parseCycleParam(raw: string | null): BillingCycle {

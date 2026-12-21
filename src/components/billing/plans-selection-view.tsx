@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import type { PlanDefinition, BillingTarget, PlanTier, BillingCycle } from '@/types/billing';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
+import { getRecommendedPlanIdForTarget } from '@/core/billing/plan-recommendation.logic';
 import { PlanCardItem } from './plan-card-item';
 
 interface PlansSelectionViewProps {
@@ -39,6 +40,7 @@ export function PlansSelectionView({
   }, []);
 
   const plans = target ? catalog.filter((p) => p.target === target) : catalog;
+  const recommendedPlanId = getRecommendedPlanIdForTarget(target, plans);
 
   return (
     <div className="space-y-4">
@@ -77,6 +79,7 @@ export function PlansSelectionView({
             plan={plan}
             cycle={cycle}
             isSelected={selectedPlanId === plan.id}
+            isRecommended={recommendedPlanId === plan.id}
             onSelect={onSelectPlan}
           />
         ))}

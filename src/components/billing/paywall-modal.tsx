@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import type { BillingAccountState, PlanTier, BillingCycle } from '@/types/billing';
 import { PlansSelectionView } from './plans-selection-view';
-import { getPlansForTarget } from '@/core/billing/billing-plans';
+import { resolveSelectedPlanId } from '@/core/billing/plan-recommendation.logic';
+import { resolvePaywallModalCopy } from './paywall-modal-copy.logic';
 
 interface PaywallModalProps {
   isOpen: boolean;
@@ -18,14 +19,13 @@ export function PaywallModal({
   onClose,
   onSubscribe,
 }: PaywallModalProps) {
-  const defaultTarget = billing?.target ?? 'ATLETA_INDEPENDENTE';
-  const availablePlans = getPlansForTarget(defaultTarget);
-  const [selectedPlanId, setSelectedPlanId] = useState<PlanTier>(
-    availablePlans[0]?.id ?? 'ATLETA_PRO',
-  );
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanTier | null>(null);
   const [cycle, setCycle] = useState<BillingCycle>('MONTHLY');
 
   if (!isOpen || !billing) return null;
+
+  const effectiveSelectedPlanId = resolveSelectedPlanId(billing.target, selectedPlanId);
+  const copy = resolvePaywallModalCopy(billing.status);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
@@ -33,11 +33,10 @@ export function PaywallModal({
         <div className="flex items-start justify-between border-b border-telemetry-border pb-3">
           <div>
             <h2 className="text-base font-semibold text-telemetry-text-primary">
-              Modo Consulta: Degustação Finalizada
+              {copy.title}
             </h2>
             <p className="text-xs text-telemetry-text-secondary mt-0.5">
-              Seu histórico e estatísticas estão seguros. Para criar novas partidas e gerenciar
-              atletas, escolha o seu plano abaixo:
+              {copy.subtitle}
             </p>
           </div>
           <button
@@ -52,7 +51,7 @@ export function PaywallModal({
 
         <PlansSelectionView
           target={billing.target}
-          selectedPlanId={selectedPlanId}
+          selectedPlanId={effectiveSelectedPlanId}
           onSelectPlan={setSelectedPlanId}
           cycle={cycle}
           onCycleChange={setCycle}
@@ -64,14 +63,14 @@ export function PaywallModal({
             onClick={onClose}
             className="w-full sm:w-auto px-4 py-2 rounded text-xs font-medium border border-telemetry-border text-telemetry-text-secondary hover:text-telemetry-text-primary hover:bg-telemetry-base transition-colors"
           >
-            Continuar no Modo Consulta
+            {copy.cancelLabel}
           </button>
           <button
             type="button"
-            onClick={() => onSubscribe(selectedPlanId, cycle)}
+            onClick={() => onSubscribe(effectiveSelectedPlanId, cycle)}
             className="w-full sm:w-auto px-4 py-2 rounded text-xs font-medium bg-telemetry-blue hover:bg-telemetry-blue/80 text-white transition-colors"
           >
-            Assinar e Desbloquear
+            {copy.confirmLabel}
           </button>
         </div>
       </div>

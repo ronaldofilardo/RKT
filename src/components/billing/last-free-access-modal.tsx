@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import type { BillingAccountState, PlanTier, BillingCycle } from '@/types/billing';
 import { PlansSelectionView } from './plans-selection-view';
-import { getPlansForTarget } from '@/core/billing/billing-plans';
+import { resolveSelectedPlanId } from '@/core/billing/plan-recommendation.logic';
 
 interface LastFreeAccessModalProps {
   isOpen: boolean;
@@ -18,14 +18,12 @@ export function LastFreeAccessModal({
   onProceedLastFree,
   onSubscribe,
 }: LastFreeAccessModalProps) {
-  const defaultTarget = billing?.target ?? 'ATLETA_INDEPENDENTE';
-  const availablePlans = getPlansForTarget(defaultTarget);
-  const [selectedPlanId, setSelectedPlanId] = useState<PlanTier>(
-    availablePlans[0]?.id ?? 'ATLETA_PRO',
-  );
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanTier | null>(null);
   const [cycle, setCycle] = useState<BillingCycle>('MONTHLY');
 
   if (!isOpen || !billing) return null;
+
+  const effectiveSelectedPlanId = resolveSelectedPlanId(billing.target, selectedPlanId);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
@@ -45,7 +43,7 @@ export function LastFreeAccessModal({
 
         <PlansSelectionView
           target={billing.target}
-          selectedPlanId={selectedPlanId}
+          selectedPlanId={effectiveSelectedPlanId}
           onSelectPlan={setSelectedPlanId}
           cycle={cycle}
           onCycleChange={setCycle}
@@ -61,7 +59,7 @@ export function LastFreeAccessModal({
           </button>
           <button
             type="button"
-            onClick={() => onSubscribe(selectedPlanId, cycle)}
+            onClick={() => onSubscribe(effectiveSelectedPlanId, cycle)}
             className="w-full sm:w-auto px-4 py-2 rounded text-xs font-medium bg-telemetry-blue hover:bg-telemetry-blue/80 text-white transition-colors"
           >
             Assinar Plano Escolhido
