@@ -2,13 +2,15 @@ import { NextRequest } from 'next/server';
 import { POST } from '../route';
 import { prisma } from '@/lib/prisma';
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+jest.mock('@/lib/prisma', () => {
+  const mock: Record<string, any> = {
     asaasWebhookEvent: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
     subscription: { findUnique: jest.fn(), update: jest.fn() },
     invoice: { findUnique: jest.fn(), update: jest.fn(), create: jest.fn() },
-  },
-}));
+  };
+  mock.$transaction = jest.fn((cb: (tx: typeof mock) => unknown) => cb(mock));
+  return { prisma: mock };
+});
 jest.mock('@/lib/asaas/asaas-config', () => ({ getAsaasWebhookToken: () => 'valid_token_secret' }));
 
 const mockPrisma = prisma as jest.Mocked<typeof prisma>;
@@ -77,5 +79,22 @@ describe('Asaas Webhook Hardening (B-02 & B-07)', () => {
     (mockPrisma.subscription.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'sub_1', status: 'PAST_DUE' });
     await postWebhook({ id: 'evt_sub_upd', event: 'SUBSCRIPTION_UPDATED', subscription: { id: 'sub_asaas', status: 'ACTIVE' } });
     expect(mockPrisma.subscription.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignora duplicata concorrente in-flight (processedAt=null, error=null, recente)', async () => {
+    (mockPrisma.asaasWebhookEvent.findUnique as jest.Mock).mockResolvedValueOnce({
+      id: 'evt_inflight',
+      processedAt: null,
+      error: null,
+      createdAt: new Date(),
+    });
+    const res = await postWebhook({
+      id: 'evt_inflight',
+      event: 'PAYMENT_RECEIVED',
+      payment: { id: 'pay_if', subscription: 'sub_asaas', status: 'RECEIVED', value: 49.99, dueDate: '2026-12-01' },
+    });
+    expect(res.status).toBe(200);
+    expect((await res.json()).repetido).toBe(true);
+    expect(mockPrisma.invoice.create).not.toHaveBeenCalled();
   });
 });

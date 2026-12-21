@@ -43,4 +43,12 @@ describe('useLegalGate — cache de sessão por usuário', () => {
     renderHook(() => useLegalGate('A1_CLUBE_v1'));
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
   });
+
+  it('é fail-closed (needsAcceptance=true) quando a requisição falha ou retorna !ok', async () => {
+    sessionStorage.setItem('user_id', 'u-3');
+    global.fetch = jest.fn().mockRejectedValue(new Error('network')) as unknown as typeof fetch;
+
+    const { result } = renderHook(() => useLegalGate('A1_CLUBE_v1'));
+    await waitFor(() => expect(result.current.needsAcceptance).toBe(true));
+  });
 });

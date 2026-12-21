@@ -6,6 +6,7 @@ import {
   canResolveTargetMatch,
   type TemplateRecord,
 } from './match-resolve-payload.logic';
+import { writeAuditLog } from './audit-log.service';
 
 const ANNOTATION_INCLUDE = { player1: true, player2: true } as const;
 
@@ -68,15 +69,13 @@ export async function resolveOrCreateAnnotation(
   try {
     const derived = await prisma.match.create({ data, include: ANNOTATION_INCLUDE });
 
-    await prisma.auditLog.create({
-      data: {
-        actorUserId: actor.userId,
-        action: 'MATCH_ANNOTATION_CREATED',
-        resourceType: 'Match',
-        resourceId: derived.id,
-        ctId: resolvedCtId,
-        meta: { sourceMatchId: templateId, eventScope: template.eventScope },
-      },
+    await writeAuditLog({
+      actorUserId: actor.userId,
+      action: 'MATCH_ANNOTATION_CREATED',
+      resourceType: 'Match',
+      resourceId: derived.id,
+      ctId: resolvedCtId,
+      meta: { sourceMatchId: templateId, eventScope: template.eventScope },
     });
 
     return { matchId: derived.id, created: true, state: derived.state, match: derived };

@@ -13,6 +13,10 @@ jest.mock('../affiliates-table', () => ({
   AffiliatesTable: () => <div data-testid="affiliates-table">Tabela Geral Afiliados</div>,
 }));
 
+jest.mock('@/components/Toast', () => ({
+  useToast: () => ({ toast: jest.fn() }),
+}));
+
 describe('AthletesSection - Sub-abas de Atletas', () => {
   it('exibe Meus atletas por padrão e alterna para Geral ao clicar', () => {
     render(

@@ -9,7 +9,7 @@ import { extractClientIp, hashIp } from '@/lib/hash-ip';
 export async function POST(request: NextRequest) {
   try {
     const ip = extractClientIp(request) ?? 'unknown';
-    const rateLimit = checkRateLimit(ip);
+    const rateLimit = await checkRateLimit(ip);
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: 'RATE_LIMIT', message: `Muitas tentativas. Tente novamente em ${rateLimit.retryAfter}s` },

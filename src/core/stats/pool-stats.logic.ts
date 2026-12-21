@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { isMinor } from '@/core/access/age';
 
 export interface PoolStatsInput {
   ctId: string;
@@ -25,59 +26,71 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-/** Calcula médias agregadas anônimas do CT respeitando os thresholds mínimos de jogos e atletas. */
+function participantIdsOf(match: {
+  player1Id: string | null;
+  player2Id: string | null;
+  player1PartnerId: string | null;
+  player2PartnerId: string | null;
+}): string[] {
+  return [match.player1Id, match.player2Id, match.player1PartnerId, match.player2PartnerId].filter(
+    (id): id is string => Boolean(id),
+  );
+}
+
+async function resolveExcludedMinorIds(playerIds: string[]): Promise<Set<string>> {
+  if (playerIds.length === 0) return new Set();
+  const [players, statsConsents] = await Promise.all([
+    prisma.player.findMany({ where: { id: { in: playerIds } }, select: { id: true, birthDate: true } }),
+    prisma.consentRecord.findMany({
+      where: { playerId: { in: playerIds }, purpose: 'STATS', revokedAt: null },
+      select: { playerId: true },
+    }),
+  ]);
+  const allowedMinorIds = new Set(statsConsents.map((c) => c.playerId));
+  const now = new Date();
+  const excluded = new Set<string>();
+  for (const player of players) {
+    if (player.birthDate && isMinor(player.birthDate, now) && !allowedMinorIds.has(player.id)) {
+      excluded.add(player.id);
+    }
+  }
+  return excluded;
+}
+
+/** Calcula médias agregadas anônimas do CT via groupBy no banco e filtro LGPD STATS para menores. */
 export async function computePoolStats(input: PoolStatsInput): Promise<PoolStatsResult> {
   const matches = await prisma.match.findMany({
     where: { ctId: input.ctId, deletedAt: null, isTemplate: false, state: 'FINISHED' },
-    select: {
-      player1Id: true,
-      player2Id: true,
-      player1PartnerId: true,
-      player2PartnerId: true,
-      pointLog: { where: { voidedAt: null }, select: { type: true } },
-    },
+    select: { id: true, player1Id: true, player2Id: true, player1PartnerId: true, player2PartnerId: true },
   });
 
-  const athletes = new Set<string>();
-  for (const m of matches) {
-    if (m.player1Id) athletes.add(m.player1Id);
-    if (m.player2Id) athletes.add(m.player2Id);
-    if (m.player1PartnerId) athletes.add(m.player1PartnerId);
-    if (m.player2PartnerId) athletes.add(m.player2PartnerId);
-  }
+  const allPlayerIds = Array.from(new Set(matches.flatMap(participantIdsOf)));
+  const excludedMinors = await resolveExcludedMinorIds(allPlayerIds);
+  const eligibleMatches = matches.filter((m) => participantIdsOf(m).every((id) => !excludedMinors.has(id)));
+  const athleteCount = new Set(eligibleMatches.flatMap(participantIdsOf)).size;
+  const gameCount = eligibleMatches.length;
 
-  const gameCount = matches.length;
-  const athleteCount = athletes.size;
   if (gameCount < input.poolMinGames || athleteCount < input.poolMinAthletes || gameCount === 0) {
     return { eligible: false, athleteCount, gameCount, aggregates: null };
   }
 
-  let aces = 0;
-  let winners = 0;
-  let unforcedErrors = 0;
-  let forcedErrors = 0;
-  let doubleFaults = 0;
+  const grouped = await prisma.pointLog.groupBy({
+    by: ['type'],
+    where: { matchId: { in: eligibleMatches.map((m) => m.id) }, voidedAt: null },
+    _count: { _all: true },
+  });
 
-  for (const m of matches) {
-    for (const pt of m.pointLog) {
-      if (pt.type === 'ACE') aces += 1;
-      else if (pt.type === 'WINNER') winners += 1;
-      else if (pt.type === 'UNFORCED_ERROR') unforcedErrors += 1;
-      else if (pt.type === 'FORCED_ERROR') forcedErrors += 1;
-      else if (pt.type === 'DOUBLE_FAULT') doubleFaults += 1;
-    }
-  }
-
+  const counts = new Map(grouped.map((row) => [row.type, row._count._all]));
   return {
     eligible: true,
     athleteCount,
     gameCount,
     aggregates: {
-      acesPerGame: round2(aces / gameCount),
-      winnersPerGame: round2(winners / gameCount),
-      unforcedErrorsPerGame: round2(unforcedErrors / gameCount),
-      forcedErrorsPerGame: round2(forcedErrors / gameCount),
-      doubleFaultsPerGame: round2(doubleFaults / gameCount),
+      acesPerGame: round2((counts.get('ACE') ?? 0) / gameCount),
+      winnersPerGame: round2((counts.get('WINNER') ?? 0) / gameCount),
+      unforcedErrorsPerGame: round2((counts.get('UNFORCED_ERROR') ?? 0) / gameCount),
+      forcedErrorsPerGame: round2((counts.get('FORCED_ERROR') ?? 0) / gameCount),
+      doubleFaultsPerGame: round2((counts.get('DOUBLE_FAULT') ?? 0) / gameCount),
     },
   };
 }

@@ -77,9 +77,6 @@ export async function handleAuthenticated(
   }
 
   if (pathname.startsWith('/admin') && activeArea !== 'ADMIN') {
-    if (!decoded.pp && !decoded.mk && !decoded.ax && decoded.role !== 'ADMIN') {
-      return NextResponse.next({ request: { headers: requestHeaders } });
-    }
     return NextResponse.redirect(new URL(homeForArea(activeArea), request.url));
   }
 

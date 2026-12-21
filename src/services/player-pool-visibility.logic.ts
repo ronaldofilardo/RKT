@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { isMinor } from '@/core/access/age';
+import { writeAuditLog } from './audit-log.service';
 
 export type PoolVisibilityErrorCode =
   | 'NOT_FOUND'
@@ -82,14 +83,12 @@ export async function setPlayerPoolVisibility({
     select: { poolVisible: true, poolVisibleSince: true },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      actorUserId,
-      action: visible ? 'PLAYER_POOL_VISIBILITY_ENABLED' : 'PLAYER_POOL_VISIBILITY_DISABLED',
-      resourceType: 'Player',
-      resourceId: playerId,
-      meta: { poolVisible: visible },
-    },
+  await writeAuditLog({
+    actorUserId,
+    action: visible ? 'PLAYER_POOL_VISIBILITY_ENABLED' : 'PLAYER_POOL_VISIBILITY_DISABLED',
+    resourceType: 'Player',
+    resourceId: playerId,
+    meta: { poolVisible: visible },
   });
 
   return { ok: true, ...updated };

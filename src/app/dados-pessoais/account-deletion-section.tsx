@@ -26,7 +26,11 @@ export function AccountDeletionSection({ userId, minor = false }: AccountDeletio
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || 'Falha ao encerrar conta.');
       setConfirmOpen(false);
-      router.push('/login');
+      if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
+        window.location.replace('/login?exit=1');
+      } else {
+        router.push('/login?exit=1');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao encerrar conta.');
     } finally {

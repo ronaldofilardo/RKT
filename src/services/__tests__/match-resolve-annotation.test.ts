@@ -13,13 +13,18 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
+jest.mock('@/services/audit-log.service', () => ({
+  writeAuditLog: jest.fn().mockResolvedValue({}),
+}));
+
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from '@/services/audit-log.service';
 import { resolveOrCreateAnnotation } from '../match-resolve-annotation.logic';
 import type { Actor } from '@/core/access/types';
 
 const mockFindFirst = prisma.match.findFirst as jest.MockedFunction<any>;
 const mockCreate = prisma.match.create as jest.MockedFunction<any>;
-const mockAudit = prisma.auditLog.create as jest.MockedFunction<any>;
+const mockAudit = writeAuditLog as jest.MockedFunction<any>;
 
 function makeActor(over: Partial<Actor> = {}): Actor {
   return {

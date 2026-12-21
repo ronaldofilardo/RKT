@@ -115,4 +115,13 @@ describe('GET /api/spectate/[matchId]/feed - acesso do gestor', () => {
     mockFindUnique.mockResolvedValue(matchRow());
     expect((await call()).status).toBe(200);
   });
+
+  it('retorna Cache-Control private, no-store para espectador convidado', async () => {
+    mockGuestAuthorized.mockResolvedValue(true);
+    const req = new NextRequest('http://localhost/api/spectate/m1/feed?token=guest-tok');
+    const res = await GET(req, { params: Promise.resolve({ matchId: 'm1' }) });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Cache-Control')).toContain('private');
+    expect(res.headers.get('Cache-Control')).toContain('no-store');
+  });
 });

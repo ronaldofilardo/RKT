@@ -1,0 +1,42 @@
+'use client';
+
+const secBtn =
+  'rounded-xl border px-3 py-2 text-xs font-bold transition-all active:scale-[0.97] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed';
+
+interface PiqueCourtActionsProps {
+  disabled: boolean;
+  hasZone: boolean;
+  onRegister: () => void;
+  onInvertSide: () => void;
+  onClear: () => void;
+}
+
+export function PiqueCourtActions({
+  disabled, hasZone, onRegister, onInvertSide, onClear,
+}: PiqueCourtActionsProps) {
+  return (
+    <div className="flex flex-col gap-2 w-full">
+      <button
+        type="button" disabled={disabled || !hasZone}
+        onClick={onRegister}
+        className="w-full py-2.5 px-4 rounded-xl bg-telemetry-volt hover:opacity-90 text-black text-xs sm:text-sm font-bold transition-all active:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shadow-[0_0_12px_rgba(var(--telemetry-volt)/0.35)]"
+      >
+        Registrar
+      </button>
+      <div className="grid grid-cols-2 gap-2 w-full">
+        <button
+          type="button" disabled={disabled} onClick={onInvertSide}
+          className={`${secBtn} bg-white/[0.06] border-white/15 text-telemetry-text-primary`}
+        >
+          Inverter lado
+        </button>
+        <button
+          type="button" disabled={disabled || !hasZone} onClick={onClear}
+          className={`${secBtn} bg-transparent border-telemetry-alert/50 text-telemetry-alert`}
+        >
+          Limpar
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -6,7 +6,7 @@ import { MatchDetailsSection } from '../MatchDetailsSection';
 
 describe('MatchDetailsSection', () => {
   const defaultProps = {
-    visibility: 'PLAYERS_ONLY',
+    visibility: 'PRIVATE',
     anotadorEmail: '',
     venueId: '',
     publicMatchCode: '',
@@ -74,7 +74,7 @@ describe('MatchDetailsSection', () => {
     render(<MatchDetailsSection {...defaultProps} visibility="PUBLIC" />);
 
     fireEvent.click(screen.getByRole('radio', { name: /Privada/i }));
-    expect(defaultProps.onVisibilityChange).toHaveBeenCalledWith('PLAYERS_ONLY');
+    expect(defaultProps.onVisibilityChange).toHaveBeenCalledWith('PRIVATE');
     expect(defaultProps.onPublicTemplateChange).toHaveBeenCalledWith(false);
   });
 

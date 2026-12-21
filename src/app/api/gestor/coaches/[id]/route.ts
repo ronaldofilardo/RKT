@@ -118,6 +118,16 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         if (!parsed.success) {
           return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Payload inválido' }, { status: 400 });
         }
+        const target = await prisma.membership.findFirst({
+          where: { id, ctId, kind: 'TREINADOR' },
+          select: { id: true },
+        });
+        if (!target) {
+          return NextResponse.json(
+            { error: 'NOT_FOUND', message: 'Treinador não encontrado no clube' },
+            { status: 404 },
+          );
+        }
         await updateCoachPermissions(id, { canInsertAthletes: parsed.data.canInsertAthletes });
         return NextResponse.json({ ok: true }, { status: 200 });
       }
@@ -154,6 +164,26 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
       const normalizedCpf = parsed.data.cpf.replace(/\D/g, '');
       const normalizedEmail = parsed.data.email.toLowerCase();
+      const emailChanged = normalizedEmail !== (membership.user.email ?? '').toLowerCase();
+      const cpfChanged = normalizedCpf !== (membership.user.cpf ?? '').replace(/\D/g, '');
+      if (emailChanged || cpfChanged) {
+        if (membership.user.mustChangePassword === false) {
+          return NextResponse.json(
+            { error: 'FORBIDDEN', message: 'Não é permitido alterar e-mail ou CPF de treinador com conta ativa.' },
+            { status: 403 },
+          );
+        }
+        const otherCt = await prisma.membership.findFirst({
+          where: { userId: membership.userId, status: 'ACTIVE', ctId: { not: ctId } },
+          select: { id: true },
+        });
+        if (otherCt) {
+          return NextResponse.json(
+            { error: 'FORBIDDEN', message: 'Não é permitido alterar e-mail ou CPF de treinador vinculado a outro clube.' },
+            { status: 403 },
+          );
+        }
+      }
 
       // Checar unicidade de CPF e email em outros usuários
       const conflictUser = await prisma.user.findFirst({

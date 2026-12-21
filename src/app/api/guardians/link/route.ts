@@ -20,14 +20,20 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
       }
 
-      const isGestor = actor.memberships.some(
-        (m) => m.kind === 'GESTOR' && m.status === 'ACTIVE'
-      );
+      const isGestor = actor.memberships.some((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE');
       const guardianUserId = isGestor && parsed.data.guardianUserId ? parsed.data.guardianUserId : user.id;
 
       const player = await prisma.player.findUnique({ where: { id: parsed.data.playerId }, select: { userId: true } });
       if (player?.userId && player.userId === guardianUserId) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'O atleta não pode ser responsável por si mesmo' }, { status: 403 });
+      }
+
+      const activeLink = await prisma.guardianLink.findFirst({
+        where: { playerId: parsed.data.playerId, status: 'ACTIVE', revokedAt: null },
+        select: { id: true },
+      });
+      if (activeLink) {
+        return NextResponse.json({ error: 'MONOTUTELA_CONFLICT', message: 'O atleta já possui um responsável legal ativo.' }, { status: 409 });
       }
 
       // Vínculo nasce sempre pendente de confirmação pelo responsável legal
@@ -36,6 +42,7 @@ export async function POST(request: NextRequest) {
           guardianUserId,
           playerId: parsed.data.playerId,
           relation: parsed.data.relation ?? null,
+          status: 'INVITED',
           confirmedAt: null,
         },
       });

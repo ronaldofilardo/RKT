@@ -15,6 +15,7 @@ const SwitchAreaSchema = z.object({
     'ATLETA',
     'ANOTADOR',
     'ESPECTADOR',
+    'RESPONSAVEL',
   ]),
   ctId: z.string().optional().nullable(),
 });
@@ -39,7 +40,6 @@ export async function POST(request: NextRequest) {
 
     const response = NextResponse.json({
       success: true,
-      accessToken: result.accessToken,
       area: result.area,
       prefix: result.prefix,
       home: result.home,

@@ -8,6 +8,14 @@ import { logger } from '@/lib/logger';
 import { homeForProfileString } from '@/core/access/home';
 import { AnnotatorB4Acceptance } from './annotator-b4-acceptance';
 
+function readUserRole(): string | null {
+  if (typeof document !== 'undefined') {
+    const match = document.cookie.match(/(?:^|;\s*)user_role=([^;]+)/);
+    if (match?.[1]) return decodeURIComponent(match[1]);
+  }
+  return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('user_role') : null;
+}
+
 export default function AguardandoAnotadorPage() {
   const router = useRouter();
   const [matchId, setMatchId] = useState<string | null>(null);
@@ -31,17 +39,12 @@ export default function AguardandoAnotadorPage() {
       if (inFlight || document.visibilityState === 'hidden') return;
       inFlight = true;
       try {
-        const token = sessionStorage.getItem('access_token');
-        const res = await fetch(`/api/matches/${matchId}/status`, {
-          credentials: 'include',
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        });
+        const res = await fetch(`/api/matches/${matchId}/status`, { credentials: 'include' });
         if (!res.ok) throw new Error('Falha ao verificar status');
         const json = await res.json();
         const match = (json?.data ?? json) as { openForAnnotation?: boolean; state?: string };
         if (match.openForAnnotation || match.state === 'IN_PROGRESS') {
-          const userRole = sessionStorage.getItem('user_role');
-          const isScorerOrStaff = userRole === 'ADMIN';
+          const isScorerOrStaff = readUserRole() === 'ADMIN';
           router.push((isScorerOrStaff ? `/match/${matchId}/scoring` : `/match/${matchId}`) as AppRouteInput);
         }
       } catch {
@@ -62,12 +65,7 @@ export default function AguardandoAnotadorPage() {
   }, [matchId, router]);
 
   if (!isClient) return null;
-  if (!matchId) return (
-    <>
-      <AnnotatorB4Acceptance />
-      <DashboardPage />
-    </>
-  );
+  if (!matchId) return (<><AnnotatorB4Acceptance /><DashboardPage /></>);
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
@@ -83,7 +81,7 @@ export default function AguardandoAnotadorPage() {
         </p>
         {error && <p className="text-red-500 text-sm mt-3 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
         <button
-          onClick={() => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any)}
+          onClick={() => router.push(homeForProfileString(readUserRole()) as any)}
           className="mt-6 text-sky-600 hover:text-sky-700 underline text-sm"
         >
           ← Voltar

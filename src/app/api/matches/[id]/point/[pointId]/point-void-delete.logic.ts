@@ -28,27 +28,31 @@ export async function deletePointLog(
 ) {
   try {
     const { id, pointId } = await params;
+    const voidReason = await resolveVoidReason(request);
+    const voidedAt = new Date();
 
-    const pointLog = await prisma.pointLog.findFirst({
-      where: { id: pointId, matchId: id, voidedAt: null },
-      select: { id: true, matchId: true },
+    const updated = await prisma.$transaction(async (tx) => {
+      const claimed = await tx.pointLog.updateMany({
+        where: { id: pointId, matchId: id, voidedAt: null },
+        data: {
+          voidedAt,
+          sequenceNumber: null,
+          voidedByUserId: actorUserId ?? null,
+          voidReason,
+        },
+      });
+      if (claimed.count !== 1) return null;
+
+      await tx.match.update({
+        where: { id },
+        data: { version: { increment: 1 } },
+      });
+      return { voidedAt };
     });
 
-    if (!pointLog) {
+    if (!updated) {
       return NextResponse.json({ error: 'POINT_NOT_FOUND' }, { status: 404 });
     }
-
-    const voidReason = await resolveVoidReason(request);
-    const updated = await prisma.pointLog.update({
-      where: { id: pointId },
-      data: {
-        voidedAt: new Date(),
-        sequenceNumber: null,
-        voidedByUserId: actorUserId ?? null,
-        voidReason,
-      },
-      select: { id: true, voidedAt: true },
-    });
 
     emitMatchEvent(id, 'state_changed', { action: 'point_voided', pointId });
     await recordMatchAudit({

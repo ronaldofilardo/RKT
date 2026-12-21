@@ -11,6 +11,7 @@ export function useSignupForm(initialRole: SignupRole) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const origem = searchParams.get('origem') ?? undefined;
+  const inviteToken = searchParams.get('convite') ?? undefined;
   const [name, setName] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [secondaryValue, setSecondaryValue] = useState('');
@@ -61,7 +62,12 @@ export function useSignupForm(initialRole: SignupRole) {
       const extra = secondaryValue.trim() ? (expectsCpfSecondary ? { cpf: secondaryValue.trim() } : { email: secondaryValue.trim() }) : {};
       const res = await fetch('/api/auth/signup', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, identifier, ...extra, password, role, birthDate: role === 'ATLETA' ? birthDate : undefined, origem }),
+        body: JSON.stringify({
+          name, identifier, ...extra, password, role,
+          birthDate: role === 'ATLETA' ? birthDate : undefined,
+          origem,
+          inviteToken: role === 'TREINADOR' ? inviteToken : undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) setError(data.message || data.error || 'Erro ao criar conta');

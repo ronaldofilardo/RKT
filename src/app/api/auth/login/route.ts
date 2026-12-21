@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
     );
 
     const response = buildLoginSuccessResponse({
-      accessToken, chosenContextId, availableContexts, availableAreas, closedContexts,
+      activeArea: areaForContext ?? null, chosenContextId, availableContexts, availableAreas, closedContexts,
       effectiveRole, effectiveProfile, user,
     });
     applyLoginCookies(response, accessToken, user.mustChangePassword);

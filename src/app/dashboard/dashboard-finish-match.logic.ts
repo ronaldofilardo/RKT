@@ -19,11 +19,7 @@ export function useFinishMatch(options: FinishMatchOptions) {
     if (!matchToFinish) return;
 
     try {
-      const accessToken = sessionStorage.getItem("access_token");
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
-      };
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
 
       // 1. Se houver comentário (texto ou áudio), salva como comentário da partida
       const content = commentText?.trim();
@@ -45,7 +41,6 @@ export function useFinishMatch(options: FinishMatchOptions) {
             formData.append("durationMs", String(audio.durationMs));
             await fetch(`/api/matches/${matchToFinish.id}/comments/${comment.id}/audio`, {
               method: "POST",
-              headers: accessToken ? { authorization: `Bearer ${accessToken}` } : {},
               body: formData,
             });
           }

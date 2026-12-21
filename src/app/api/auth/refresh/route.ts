@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     }
 
     const accessToken = await generateRefreshToken(decoded);
-    const response = NextResponse.json({ accessToken });
+    const response = NextResponse.json({ ok: true });
 
     const cookieOpts = {
       sameSite: 'lax' as const,

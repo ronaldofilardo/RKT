@@ -1,11 +1,16 @@
 import { describe, it, expect, beforeEach } from '@jest/globals';
 import { assignCoachToTemplate } from '@/services/match-assign.logic';
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from '@/services/audit-log.service';
 import type { Actor } from '@/core/access';
+
+jest.mock('@/services/audit-log.service', () => ({
+  writeAuditLog: jest.fn().mockResolvedValue({}),
+}));
 
 jest.mock('@/lib/prisma', () => {
   const txMock = {
-    match: { update: jest.fn() },
+    match: { update: jest.fn(), updateMany: jest.fn() },
     auditLog: { create: jest.fn() },
     notification: { create: jest.fn() },
   };
@@ -63,20 +68,17 @@ describe('assignCoachToTemplate', () => {
       ctId: 'ct-1',
       status: 'ACTIVE',
     });
-    txMock.match.update.mockResolvedValue({
-      id: 'template-1',
-      assignedCoachId: 'coach-1',
-    });
+    txMock.match.updateMany.mockResolvedValue({ count: 1 });
 
     const result = await assignCoachToTemplate(gestorActor, 'Gestor Silva', 'template-1', 'coach-1');
 
     expect(result).toEqual({ matchId: 'template-1', assignedCoachId: 'coach-1' });
-    expect(txMock.match.update).toHaveBeenCalledWith({
-      where: { id: 'template-1' },
+    expect(txMock.match.updateMany).toHaveBeenCalledWith({
+      where: { id: 'template-1', assignedCoachId: null },
       data: { assignedCoachId: 'coach-1' },
     });
     expect(txMock.notification.create).toHaveBeenCalledTimes(1);
-    expect(txMock.auditLog.create).toHaveBeenCalledTimes(1);
+    expect(writeAuditLog).toHaveBeenCalledTimes(1);
   });
 
   it('Lança 403 se o ator não for gestor', async () => {

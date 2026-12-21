@@ -1,28 +1,13 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import {
-  canDiscoverMatchTemplate,
-  canReadMatch,
-  type Actor,
-  type MatchAccess,
-} from '@/core/access';
+import { canReadMatch, type Actor, type MatchAccess } from '@/core/access';
 import { assertCtWritable } from '@/services/ct-billing-guard';
+import {
+  resolveTemplateGetAccess,
+  type LoadedMatchForGet,
+} from './route-get-access-helpers.logic';
 
-export interface LoadedMatchForGet {
-  id: string;
-  state?: string;
-  player1Id: string;
-  player2Id: string;
-  player1PartnerId?: string | null;
-  player2PartnerId?: string | null;
-  createdByUserId?: string | null;
-  ctId?: string | null;
-  isTemplate?: boolean;
-  isPublicTemplate?: boolean;
-  eventScope?: 'PUBLIC' | 'PRIVATE_CLUB' | 'PRIVATE_COACH' | 'PRIVATE_PLAYERS' | 'PRIVATE_PERSONAL';
-  isOfficialClubAnnotation?: boolean;
-  annotationSessions?: Array<{ annotatorUserId: string }>;
-}
+export type { LoadedMatchForGet } from './route-get-access-helpers.logic';
 
 export async function resolveGetMatchAccess(
   actor: Actor,
@@ -36,34 +21,7 @@ export async function resolveGetMatchAccess(
   ].filter(Boolean) as string[];
 
   if (match.isTemplate || match.isPublicTemplate) {
-    const scope = match.eventScope ?? (match.isPublicTemplate ? 'PUBLIC' : 'PRIVATE_PERSONAL');
-    const canDiscover = canDiscoverMatchTemplate(actor, {
-      eventScope: scope,
-      createdByUserId: match.createdByUserId,
-      ctId: match.ctId,
-      participantPlayerIds,
-    });
-    if (!canDiscover) {
-      return {
-        ok: false,
-        response: NextResponse.json(
-          { error: 'FORBIDDEN', message: 'Você não tem acesso a este cartaz' },
-          { status: 403 },
-        ),
-      };
-    }
-    const existing = prisma.match.findFirst
-      ? await prisma.match.findFirst({
-          where: {
-            sourceMatchId: match.id,
-            createdByUserId: actor.userId,
-            deletedAt: null,
-            state: { not: 'CANCELLED' },
-          },
-          select: { id: true },
-        })
-      : null;
-    return { ok: true, isTemplate: true, myAnnotationId: existing?.id ?? null };
+    return resolveTemplateGetAccess(actor, match, participantPlayerIds);
   }
 
   let participantCtIds: string[] = [];
@@ -106,4 +64,3 @@ export async function resolveGetMatchAccess(
 
   return { ok: true, isTemplate: false };
 }
-

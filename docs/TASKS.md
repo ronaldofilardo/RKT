@@ -34,10 +34,10 @@
   1. [ ] **DPO dedicado (Res. CD/ANPD nº 18/2024):** designar e publicar o nome completo da pessoa natural responsável pelo Encarregado (DPO) e criar alias/caixa `dpo@omni-sistemas.com` redirecionando para `suporte@omni-sistemas.com` (atualizando os 9 docs e páginas web).
   2. [ ] **SSOT legal + `contentHash` real:** unificar fonte única de `docs/legal/*.md` para renderizar `/termos`, `/privacidade`, `/privacidade/menores` (nova rota) e `/termos/responsavel`, corrigindo `src/core/legal/terms-catalog.ts` (hoje calcula hash de `TERMOS` e `PRIVACIDADE` sobre `B2_ATLETA_v1.body`), alinhando datas (`17/11/2026` → `19/12/2026`), removendo aceite tácito de `src/app/termos/page.tsx:66` e limpando/decidindo schema morto `LegalAcceptance`.
   3. [ ] **Anonimização completa (`src/core/access/user-anonymize.logic.ts`):** apagar `PointLog.audioNote`, `MatchComment.audioNote`, `Player.cpfHash`, `Player.cpfLast2`, `nickname`, `club`, `city`, `state`, `User.club`, `LoginAttempt` e `GuardianLink.preGuardianCpfHash`; incrementar `User.sessionVersion`; não sobrescrever `birthDate` de menor com `1900-01-01` (quebra `isMinor`).
-  4. [ ] **Filtro `STATS` em `computePoolStats` (`src/core/stats/pool-stats.logic.ts`):** excluir partidas de menores sem consentimento `STATS` ativo antes da agregação ($N \ge 10$).
+  4. [x] **Filtro `STATS` em `computePoolStats` (`src/core/stats/pool-stats.logic.ts`):** excluir partidas de menores sem consentimento `STATS` ativo antes da agregação ($N \ge 10$) e agregar via `pointLog.groupBy` no PostgreSQL (2026-12-20, V-18).
   5. [ ] **Multa moratória B2C de 2% (`src/domain/delinquency-rules.ts`):** diferenciar B2B (`A.1`: 10% reativação) de B2C (`B.1`, `B.2`, `B.4`: teto legal de 2% — art. 52, § 1º CDC) e validar que rotas de placar de partidas `IN_PROGRESS` não são bloqueadas em D+5.
-  6. [ ] **Feed de espectador (`src/app/api/spectate/[matchId]/feed/route.ts`):** trocar `Cache-Control: public` por `private, no-store` em feeds com menores e revisar comportamento pós-revogação de `BROADCAST` conforme regra v2.1 (corte após término da partida `IN_PROGRESS`).
-  7. [ ] **Hash-chain uniforme no `AuditLog`:** substituir chamadas diretas `prisma.auditLog.create` (ex.: `consent-post.logic.ts`, `anonymize/route.ts`, `closure/route.ts`) pelo serviço `writeAuditLog` (`src/services/audit-log.service.ts`).
+  6. [x] **Feed de espectador (`src/app/api/spectate/[matchId]/feed/route.ts`):** trocado `Cache-Control: public` por `private, no-store, no-cache, must-revalidate` em feeds de convidados (2026-12-20, V-20). *(Regra pós-revogação de `BROADCAST` em andamento permanece pendente de revisão de produto.)*
+  7. [x] **Hash-chain uniforme no `AuditLog`:** migrados os pontos críticos LGPD e de serviços (`match-annotation-create`, `match-assign`, `match-resolve-annotation`, `match-template-close`, `match-template-create`, `player-merge`, `player-pool-visibility`, `athlete-emancipation`, `users/[id]/anonymize`, `users/[id]/export`, `suporte/clubs/[id]/closure`, `guardians/me/upgrade`) para `writeAuditLog` (2026-12-20, V-19). *(Demais rotas administrativas não críticas podem migrar incrementalmente.)*
   8. [ ] **Visibilidade do Anotador independente:** alinhar `src/core/access/match-involvement.ts` e rotas `src/app/api/matches/**` para aplicar `resolvePlayerDisplayName` (nome completo somente se integrar o grupo diretamente envolvido na partida; `Atleta #XXXXXX` fora dele).
   9. [ ] **Re-aceite bloqueante e expurgo de `retentionExpiresAt`:** implementar gate automático de re-aceite no login em alterações substanciais (`origin: 'REACCEPT'`) e job/rotina de expurgo após `retentionExpiresAt` (sem apagar conta emancipada ativa).
   10. [ ] **Testes e validação:** cobrir cada item com testes unitários/integração e validar `pnpm typecheck` e ESLint verdes.
@@ -563,12 +563,11 @@
 
 ---
 
-### TD-063. Riscos abertos do fluxo de login com senha provisória ⏳
+### TD-063. Riscos abertos do fluxo de login com senha provisória ✅
 - **Prioridade:** Alta (segurança)
-- **Origem:** diagnóstico do login 401 do atleta — correções aplicadas em `docs/MEMORY.md` §2.36 (2026-11-12): `reset-password` limpando `mustChangePassword`/`tempPasswordExpiresAt` e `regenerate-link` passando `cpf` no provisionamento (sem isso a conta nascia com `User.cpf = PROV_<playerId>` e o login com o CPF real falhava com `USER_NOT_FOUND`).
-- [ ] **Backdoor DOB no login:** `src/app/api/auth/login/authenticate.ts:54-61` aceita a data de nascimento do atleta em **DDMMYYYY em todo login**, sem dependência de `mustChangePassword` — CPF é dado público, então qualquer pessoa com o CPF consegue logar enquanto o DOB em arquivo não mudar. Restringir o fallback a contas com `mustChangePassword=true` (ou removê-lo) + teste de contrato.
-- [ ] **`regenerate-link` não restaura a senha provisória:** o fluxo emite novo token e reativa `mustChangePassword`, mas **não** reseta o `passwordHash` para o DOB (`AAAAMMDD`) — se o atleta já trocou a senha, o login com a provisória falha (o próprio link continua funcionando sem login). Decidir produto: resetar o hash ao regenerar (com aviso ao treinador) **ou** documentar que, nesse caso, só o link vale.
-- **DoD:** um dos itens resolvido com teste (ou descartado com justificativa atualizada aqui); para o backdoor, cobertura de contrato garantindo que DOB não autentica conta com senha já definida.
+- **Status:** **Resolvido em 2026-12-20** (auditoria V-24):
+- [x] **Backdoor DOB no login:** `src/app/api/auth/login/authenticate.ts` usa exclusivamente `bcrypt.compare` (nenhum fallback por data de nascimento).
+- [x] **`regenerate-link` em conta ativa:** as 3 rotas de regeneração retornam `403 ACCOUNT_ALREADY_ACTIVE` quando a conta já está ativada e usam token CSPRNG.
 
 ---
 
@@ -690,7 +689,7 @@
 #### TD-006. Completar paginação por cursor em endpoints de listagem ⏳
 - **Risco:** Médio
 - **Status:** Parcial (rotas principais concluídas)
-- **Implementado:** Paginação por cursor via Zod (`cursor`, `limit` max 100) e envelope `{ data: { [items], nextCursor } }` em `GET /api/matches`, `GET /api/players` e `GET /api/admin/users`.
+- **Implementado:** Paginação por cursor via Zod (`cursor`, `limit`) em `GET /api/matches`, `GET /api/players`, `GET /api/admin/users` e `GET /api/users` (`nextCursor`, retrocompatível com `items`).
 - **Pendência:** Adicionar paginação nos endpoints secundários:
   - `GET /api/matches/suspended-sessions`
   - `GET /api/matches/tournament-suggestions`
@@ -776,9 +775,8 @@
 - **Contexto:** Sem logs centralizados ou métricas
 - **Solução:** Sentry (erros) + Vercel Analytics (performance)
 
-#### TD-024. Adicionar health checks nas APIs 🔴
-- **Contexto:** Sem endpoint `/health` ou `/ready`
-- **Solução:** Rota que verifica DB + serviços externos
+#### TD-024. Adicionar health checks nas APIs ✅
+- **Status:** **Resolvido** (verificado em 2026-12-20, V-24): `GET /api/health` implementado verificando `SELECT 1` e pendências em `_prisma_migrations`.
 
 #### TD-025. Configurar ambientes de staging 🔴
 - **Contexto:** Deploy direto para produção
@@ -894,9 +892,8 @@
 - **Contexto:** Qualquer usuário podia reivindicar atletas em nome de terceiros.
 - **Solução:** Resolvido na Fase 1 com `getAccessUserFromRequest`, `userId` estritamente da sessão e validações de integridade.
 
-#### TD-052. (P2) GET /api/players sem userId expõe lista global ⏳
-- **Contexto:** Endpoint expõe todos os atletas sem escopo e sem mascarar menores.
-- **Solução:** Implementar `resolvePoolScope` e DTO mínimo na Fase 4.
+#### TD-052. (P2) GET /api/players sem userId expõe lista global ✅
+- **Status:** **Resolvido em 2026-12-20** (V-01): escopo obrigatório por ator no servidor + remoção de `cpf`/`user.cpf` da listagem (minimização LGPD).
 
 #### TD-053. (P3) createPlayer não gera athleteCode ⏳
 - **Contexto:** Atletas novos nascem sem código público @unique.

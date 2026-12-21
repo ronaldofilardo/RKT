@@ -59,19 +59,20 @@ export async function reconcileGuardianMajority(
     const lifecycle = evaluateMinorLifecycle(link.player.birthDate, now);
     if (lifecycle.status === 'EMANCIPATED') {
       emancipatedCount += 1;
-      await prisma.$transaction([
-        prisma.guardianLink.update({
-          where: { id: link.id },
+      await prisma.$transaction(async (tx) => {
+        const claimed = await tx.guardianLink.updateMany({
+          where: { id: link.id, status: 'ACTIVE' },
           data: { status: 'EMANCIPATED', emancipatedAt: now },
-        }),
-        prisma.player.update({
+        });
+        if (claimed.count !== 1) return;
+        await tx.player.update({
           where: { id: link.player.id },
           data: {
             guardianGate: 'LIBERADO_MAIOR',
             retentionExpiresAt: computeMinorRetentionExpiresAt(link.player.birthDate),
           },
-        }),
-        prisma.auditLog.create({
+        });
+        await tx.auditLog.create({
           data: {
             actorUserId: userId,
             action: 'GUARDIAN_AUTO_EMANCIPATED',
@@ -79,8 +80,8 @@ export async function reconcileGuardianMajority(
             resourceId: link.id,
             meta: { playerId: link.player.id },
           },
-        }),
-      ]);
+        });
+      });
       continue;
     }
 

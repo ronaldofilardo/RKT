@@ -82,13 +82,15 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('next/image', () => {
   const React = require('react');
+  const MockNextImage = React.forwardRef(function MockNextImage(props: any, ref: any) {
+    const { src, alt, priority, ...rest } = props;
+    // eslint-disable-next-line @next/next/no-img-element
+    return React.createElement('img', { ...rest, src, alt, ref });
+  });
+  MockNextImage.displayName = 'MockNextImage';
   return {
     __esModule: true,
-    default: React.forwardRef((props: any, ref: any) => {
-      const { src, alt, priority, ...rest } = props;
-      // eslint-disable-next-line @next/next/no-img-element
-      return React.createElement('img', { ...rest, src, alt, ref });
-    }),
+    default: MockNextImage,
   };
 });
 

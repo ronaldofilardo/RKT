@@ -2,11 +2,14 @@ jest.mock('@/lib/prisma', () => ({
   prisma: {
     player: { findUnique: jest.fn(), update: jest.fn() },
     consentRecord: { findFirst: jest.fn() },
-    auditLog: { create: jest.fn() },
   },
+}));
+jest.mock('@/services/audit-log.service', () => ({
+  writeAuditLog: jest.fn().mockResolvedValue({}),
 }));
 
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from '@/services/audit-log.service';
 import {
   evaluatePoolVisibility,
   setPlayerPoolVisibility,
@@ -15,7 +18,7 @@ import {
 const mockFindUnique = prisma.player.findUnique as jest.MockedFunction<any>;
 const mockUpdate = prisma.player.update as jest.MockedFunction<any>;
 const mockConsentFindFirst = prisma.consentRecord.findFirst as jest.MockedFunction<any>;
-const mockAuditCreate = prisma.auditLog.create as jest.MockedFunction<any>;
+const mockAuditCreate = writeAuditLog as jest.MockedFunction<any>;
 
 const now = new Date('2026-11-09T12:00:00Z');
 
@@ -92,7 +95,7 @@ describe('setPlayerPoolVisibility', () => {
       select: { poolVisible: true, poolVisibleSince: true },
     });
     expect(mockAuditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ action: 'PLAYER_POOL_VISIBILITY_ENABLED' }) }),
+      expect.objectContaining({ action: 'PLAYER_POOL_VISIBILITY_ENABLED' }),
     );
   });
 
@@ -108,7 +111,7 @@ describe('setPlayerPoolVisibility', () => {
       expect.objectContaining({ data: { poolVisible: false, poolVisibleSince: null } }),
     );
     expect(mockAuditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ action: 'PLAYER_POOL_VISIBILITY_DISABLED' }) }),
+      expect.objectContaining({ action: 'PLAYER_POOL_VISIBILITY_DISABLED' }),
     );
   });
 });

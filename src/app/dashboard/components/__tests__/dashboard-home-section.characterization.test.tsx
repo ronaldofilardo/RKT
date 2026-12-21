@@ -16,7 +16,7 @@ describe('Characterization — DashboardHomeSection baseline', () => {
     );
 
     expect(screen.getByText(/Silva/)).toBeInTheDocument();
-    expect(screen.getByText('Nova Partida')).toBeInTheDocument();
+    expect(screen.getAllByText('Nova Partida').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Atletas')).toBeInTheDocument();
 
     // Baseline: nenhum badge ou card de aviso/mural renderizado

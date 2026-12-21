@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { LegalDocumentKey } from '@/core/legal/legal-documents';
 
-const acceptedMemoryCache = new Set<string>();
+const acceptedMemoryCache = new Map<string, string>();
 
 function getCacheKey(documentKey: LegalDocumentKey): string | null {
   if (typeof window === 'undefined') return null;
@@ -15,8 +15,9 @@ function isCachedAccepted(cacheKey: string | null): boolean {
   if (!cacheKey) return false;
   if (acceptedMemoryCache.has(cacheKey)) return true;
   try {
-    if (window.sessionStorage?.getItem(cacheKey) === '1') {
-      acceptedMemoryCache.add(cacheKey);
+    const stored = window.sessionStorage?.getItem(cacheKey);
+    if (stored) {
+      acceptedMemoryCache.set(cacheKey, stored);
       return true;
     }
   } catch {
@@ -25,11 +26,11 @@ function isCachedAccepted(cacheKey: string | null): boolean {
   return false;
 }
 
-function persistAcceptedCache(cacheKey: string | null): void {
+function persistAcceptedCache(cacheKey: string | null, version = '1'): void {
   if (!cacheKey) return;
-  acceptedMemoryCache.add(cacheKey);
+  acceptedMemoryCache.set(cacheKey, version);
   try {
-    window.sessionStorage?.setItem(cacheKey, '1');
+    window.sessionStorage?.setItem(cacheKey, version);
   } catch {
     // Ignora falha de quota em sessionStorage.
   }
@@ -39,7 +40,7 @@ export function clearLegalGateCache(): void {
   acceptedMemoryCache.clear();
 }
 
-/** Consulta se o usuário já aceitou um instrumento jurídico e controla exibição do modal. */
+/** Consulta se o usuário já aceitou um instrumento jurídico (fail-closed em erro). */
 export function useLegalGate(documentKey: LegalDocumentKey | null) {
   const [needsAcceptance, setNeedsAcceptance] = useState(false);
 
@@ -58,21 +59,27 @@ export function useLegalGate(documentKey: LegalDocumentKey | null) {
     fetch(`/api/legal/accept?documentKey=${encodeURIComponent(documentKey)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (!active || !d) return;
+        if (!active) return;
+        if (!d) {
+          setNeedsAcceptance(true);
+          return;
+        }
         const versionOutdated = Boolean(d.currentVersion && d.documentVersion !== d.currentVersion);
         if (d.accepted === false || versionOutdated) {
           setNeedsAcceptance(true);
         } else if (d.accepted === true) {
-          persistAcceptedCache(cacheKey);
+          persistAcceptedCache(cacheKey, String(d.documentVersion || d.currentVersion || '1'));
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setNeedsAcceptance(true);
+      });
 
     return () => { active = false; };
   }, [documentKey]);
 
-  const markAccepted = useCallback(() => {
-    if (documentKey) persistAcceptedCache(getCacheKey(documentKey));
+  const markAccepted = useCallback((version = '1') => {
+    if (documentKey) persistAcceptedCache(getCacheKey(documentKey), version);
     setNeedsAcceptance(false);
   }, [documentKey]);
 

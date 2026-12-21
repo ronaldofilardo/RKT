@@ -2,11 +2,9 @@
  * @jest-environment jsdom
  */
 import { processLoginSuccess } from '../login-success.logic';
-import * as jwtClient from '@/lib/jwt-client';
 import type { LoginResponse } from '@/lib/auth-client-login';
 import { markOnboarded, markOnboardedSession } from '@/lib/onboarding';
 
-jest.mock('@/lib/jwt-client');
 jest.mock('@/lib/auth-client', () => ({
   writeToSessionOnly: jest.fn(),
 }));
@@ -14,7 +12,8 @@ jest.mock('@/lib/auth-client', () => ({
 describe('gate de onboarding no login', () => {
   const push = jest.fn();
   const baseResponse: LoginResponse = {
-    accessToken: 'mock-token',
+    activeArea: 'ATLETA',
+    availableAreas: [{ code: 'ATLETA' }],
     user: { id: 'u1', name: 'User 1', email: 'u1@test.com', role: 'ATLETA', mustChangePassword: false },
   };
 
@@ -22,9 +21,6 @@ describe('gate de onboarding no login', () => {
     window.localStorage.clear();
     window.sessionStorage.clear();
     push.mockClear();
-    (jwtClient.decodeJwtPayload as jest.Mock).mockResolvedValue({
-      sub: 'u1', role: 'ATLETA', ax: 'ATLETA', ars: ['ATLETA'],
-    });
   });
 
   it('envia o primeiro acesso (onboardedAt: null) para /onboarding', async () => {
@@ -62,11 +58,13 @@ describe('gate de onboarding no login', () => {
   });
 
   it('não aplica onboarding a perfis sem conteúdo (ADMIN)', async () => {
-    (jwtClient.decodeJwtPayload as jest.Mock).mockResolvedValue({
-      sub: 'admin', role: 'ADMIN', ax: 'ADMIN', ars: ['ADMIN'],
-    });
     await processLoginSuccess(
-      { ...baseResponse, user: { ...baseResponse.user, id: 'admin', role: 'ADMIN' } },
+      {
+        ...baseResponse,
+        activeArea: 'ADMIN',
+        availableAreas: [{ code: 'ADMIN' }],
+        user: { ...baseResponse.user, id: 'admin', role: 'ADMIN' },
+      },
       new URLSearchParams(),
       push,
     );

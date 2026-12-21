@@ -16,7 +16,12 @@ jest.mock('@/lib/prisma', () => {
   return { prisma: prismaMock };
 });
 
+jest.mock('@/services/audit-log.service', () => ({
+  writeAuditLog: jest.fn().mockResolvedValue({}),
+}));
+
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from '@/services/audit-log.service';
 import { ApiError } from '@/lib/errors';
 import {
   createAnnotationFromTemplate,
@@ -29,7 +34,7 @@ const mockPlayerFindMany = prisma.player.findMany as jest.MockedFunction<any>;
 const mockConsentFindFirst = prisma.consentRecord.findFirst as jest.MockedFunction<any>;
 const mockMatchFindFirst = prisma.match.findFirst as jest.MockedFunction<any>;
 const mockMatchCreate = prisma.match.create as jest.MockedFunction<any>;
-const mockAuditCreate = prisma.auditLog.create as jest.MockedFunction<any>;
+const mockAuditCreate = writeAuditLog as jest.MockedFunction<any>;
 
 const baseInput = {
   player1Id: 'p1',
@@ -77,9 +82,8 @@ describe('createPublicTemplate', () => {
     expect(createArg.data.visibility).toBe('PUBLIC');
     expect(createArg.data.createdByUserId).toBe('user-1');
     expect(mockAuditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ action: 'MATCH_TEMPLATE_CREATED' }),
-      }),
+      expect.objectContaining({ action: 'MATCH_TEMPLATE_CREATED' }),
+      expect.anything(),
     );
   });
 
@@ -193,10 +197,8 @@ describe('createAnnotationFromTemplate', () => {
     expect(createArg.data.isPublicTemplate).toBe(false);
     expect(mockAuditCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
-          action: 'MATCH_ANNOTATION_CREATED',
-          meta: { sourceMatchId: 'tpl-1' },
-        }),
+        action: 'MATCH_ANNOTATION_CREATED',
+        meta: { sourceMatchId: 'tpl-1' },
       }),
     );
   });

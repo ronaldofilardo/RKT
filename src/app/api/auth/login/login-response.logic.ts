@@ -36,7 +36,7 @@ export function applyLoginCookies(
 }
 
 export function buildLoginSuccessResponse(params: {
-  accessToken: string;
+  activeArea?: string | null;
   chosenContextId: string | null;
   availableContexts: SessionContextOption[];
   availableAreas: unknown[];
@@ -54,7 +54,7 @@ export function buildLoginSuccessResponse(params: {
 }) {
   const { user } = params;
   return NextResponse.json({
-    accessToken: params.accessToken,
+    activeArea: params.activeArea ?? null,
     mustChangePassword: user.mustChangePassword,
     activeContextId: params.chosenContextId,
     availableContexts: params.availableContexts,

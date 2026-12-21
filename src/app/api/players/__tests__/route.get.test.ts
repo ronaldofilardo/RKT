@@ -39,7 +39,7 @@ describe('GET /api/players', () => {
     expect(data.data.nextCursor).toBeNull();
   });
 
-  it('deve retornar lista de jogadores quando userId não for fornecido', async () => {
+  it('deve retornar lista de jogadores quando userId não for fornecido com escopo do próprio ator', async () => {
     mockListPlayers.mockResolvedValue([
       { id: 'p1', name: 'Atleta' },
       { id: 'p2', name: 'Segundo Jogador' },
@@ -49,8 +49,17 @@ describe('GET /api/players', () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(mockListPlayers).toHaveBeenCalledWith(undefined, 100, undefined);
+    expect(mockListPlayers).toHaveBeenCalledWith(undefined, 100, 'user-athlete');
     expect(data.data.players).toHaveLength(2);
+  });
+
+  it('ignora userId de terceiro para usuário não-admin e limita limit em 100', async () => {
+    mockListPlayers.mockResolvedValue([]);
+
+    const res = await getPlayers('http://localhost:3000/api/players?userId=outro-usuario&limit=10000');
+
+    expect(res.status).toBe(200);
+    expect(mockListPlayers).toHaveBeenCalledWith(undefined, 100, 'user-athlete');
   });
 
   it('deve retornar 500 se ocorrer erro interno no GET', async () => {

@@ -10,9 +10,14 @@ export async function GET(request: NextRequest) {
       const userId = searchParams.get('userId') ?? undefined;
       const cursor = searchParams.get('cursor') ?? undefined;
       const rawLimit = searchParams.get('limit');
-      const limit = rawLimit ? parseInt(rawLimit, 10) : undefined;
+      const limit = rawLimit ? Math.min(Math.max(parseInt(rawLimit, 10) || 20, 1), 100) : undefined;
 
-      const isSelfSearch = Boolean(userId && userId === user.id);
+      const isPlatformStaff = user.role === 'ADMIN' || actor.memberships.some(
+        (m) => m.kind === 'PLATAFORMA' && m.status === 'ACTIVE' && (m.preset === 'ADMIN' || m.preset === 'SUPORTE'),
+      );
+      const scopedUserId = isPlatformStaff ? userId : user.id;
+
+      const isSelfSearch = Boolean(scopedUserId && scopedUserId === user.id);
       const isCoachContext = Boolean(user.contextId || user.activeArea);
       const isParticularCtx = user.contextId === 'PARTICULAR' || user.activeArea === 'TREINADOR_AVULSO';
       const activeClubId = !isParticularCtx && user.contextId && user.activeArea !== 'ATLETA'
@@ -31,10 +36,10 @@ export async function GET(request: NextRequest) {
         : undefined;
 
       const players = isClubCoach
-        ? await listPlayers(cursor, limit, userId, undefined, activeClubId)
+        ? await listPlayers(cursor, limit, scopedUserId, undefined, activeClubId)
         : followedIds !== undefined
-          ? await listPlayers(cursor, limit, userId, followedIds)
-          : await listPlayers(cursor, limit, userId);
+          ? await listPlayers(cursor, limit, scopedUserId, followedIds)
+          : await listPlayers(cursor, limit, scopedUserId);
       const nextCursor = limit && players.length === limit ? players[players.length - 1].id : null;
       return NextResponse.json({ data: { players, nextCursor } }, { status: 200 });
     } catch (error) {

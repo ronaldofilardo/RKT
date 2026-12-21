@@ -44,30 +44,30 @@ describe('middleware', () => {
       const request = makeRequest({
         pathname: '/dashboard',
         authorization: 'Bearer header-token',
-        cookies: { access_token: 'cookie-token' },
+        cookies: { rkt_access_token: 'rkt-cookie-token' },
       });
 
       expect(getAuthToken(request)).toBe('header-token');
     });
 
-    it('deve ler o token do cookie quando não houver header bearer', async () => {
+    it('deve ler o token do cookie rkt_access_token quando não houver header bearer', async () => {
       const { getAuthToken } = await import('@/middleware');
       const request = makeRequest({
         pathname: '/dashboard',
-        cookies: { access_token: 'cookie-token' },
+        cookies: { rkt_access_token: 'rkt-cookie-token' },
       });
 
-      expect(getAuthToken(request)).toBe('cookie-token');
+      expect(getAuthToken(request)).toBe('rkt-cookie-token');
     });
 
-    it('deve ler rkt_access_token do cookie com prioridade sobre access_token', async () => {
+    it('deve ignorar cookie legado access_token isolado (SB-04)', async () => {
       const { getAuthToken } = await import('@/middleware');
       const request = makeRequest({
         pathname: '/dashboard',
-        cookies: { rkt_access_token: 'rkt-token', access_token: 'cookie-token' },
+        cookies: { access_token: 'legacy-cookie-token' },
       });
 
-      expect(getAuthToken(request)).toBe('rkt-token');
+      expect(getAuthToken(request)).toBeNull();
     });
 
     it('deve retornar null quando não houver header nem cookie', async () => {
@@ -173,7 +173,7 @@ describe('middleware', () => {
       expect(res).toBeInstanceOf(NextResponse);
     });
 
-    it('deve permitir acesso a /admin quando role não é ADMIN mas perfil é desconhecido (página faz auth)', async () => {
+    it('deve redirecionar para fora de /admin quando role não é ADMIN mesmo em token legado sem claims', async () => {
       mockDecodeJwtPayload.mockResolvedValue({ sub: 'user-1', role: 'ATHLETE' });
       const { middleware } = await import('@/middleware');
       const req = makeRequest({
@@ -181,8 +181,8 @@ describe('middleware', () => {
         authorization: 'Bearer valid-token',
       });
       const res = await middleware(req);
-      expect(res).toBeInstanceOf(NextResponse);
-      expect(res.headers.get('location')).toBeNull();
+      expect(res.headers.get('location')).not.toBeNull();
+      expect(res.headers.get('location')).not.toContain('/admin');
     });
 
     it('deve permitir acesso a /admin quando role é ADMIN', async () => {

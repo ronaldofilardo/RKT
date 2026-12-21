@@ -48,7 +48,7 @@ describe('POST /api/auth/context', () => {
     expect(res.status).toBe(403);
   });
 
-  it('retorna 200, novo accessToken e seta cookie quando autorizado', async () => {
+  it('retorna 200 sem expor accessToken no JSON e seta cookie HttpOnly quando autorizado', async () => {
     (authCredentials.getAccessUserFromRequest as jest.Mock).mockResolvedValue({ id: 'u1', role: 'TREINADOR' });
     (contextLogic.switchUserContext as jest.Mock).mockResolvedValue({
       success: true,
@@ -66,7 +66,7 @@ describe('POST /api/auth/context', () => {
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.success).toBe(true);
-    expect(json.accessToken).toBe('jwt-new-token');
+    expect(json.accessToken).toBeUndefined();
     expect(json.targetUrl).toBe('/clube/treinador');
     expect(res.cookies.get('rkt_access_token')?.value).toBe('jwt-new-token');
     expect(res.cookies.get('access_token')).toBeUndefined();

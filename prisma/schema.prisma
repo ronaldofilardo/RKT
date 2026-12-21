@@ -26,6 +26,7 @@ model User {
   tempPasswordExpiresAt DateTime?
   /// Incrementa para encerrar todas as sessões (troca de senha/vínculo/suspensão).
   sessionVersion        Int       @default(0)
+  version               Int       @default(0)
   lastLoginAt           DateTime?
   onboardedAt           DateTime?
   createdAt             DateTime  @default(now())
@@ -126,6 +127,7 @@ model Player {
   consentRecords     ConsentRecord[]
   consentEvents      ConsentEvent[]
   guardianGate       GuardianGateStatus     @default(LIBERADO)
+  version            Int                    @default(0)
   athleteClaims      AthleteClaim[]
   coachAthleteLinks  CoachAthleteLink[]
   coachInvitations   CoachInvitationToken[]
@@ -490,6 +492,7 @@ model TrainingCenter {
   billingExempt           Boolean          @default(false) @map("billing_exempt")
   billingExemptRevokedAt  DateTime?        @map("billing_exempt_revoked_at")
   billingExemptNotifiedAt DateTime?        @map("billing_exempt_notified_at")
+  version                 Int              @default(0)
   createdAt               DateTime         @default(now())
   createdByUserId         String?
   memberships             Membership[]
@@ -547,6 +550,7 @@ model Membership {
   ctId              String?
   status            MembershipStatus @default(ACTIVE)
   canInsertAthletes Boolean          @default(true)
+  version           Int              @default(0)
   createdByUserId   String?
   createdAt         DateTime         @default(now())
   endedAt           DateTime?
@@ -978,6 +982,7 @@ model Subscription {
   rescissionReason    String?            @map("rescission_reason")
   reajusteNotifiedAt  DateTime?          @map("reajuste_notified_at")
   inactivatedAt       DateTime?          @map("inactivated_at")
+  version             Int                @default(0)
   createdAt           DateTime           @default(now()) @map("created_at")
   updatedAt           DateTime           @updatedAt @map("updated_at")
 
@@ -1123,4 +1128,16 @@ model TermsAcceptance {
   @@index([userId, acceptedAt])
   @@index([termsVersionId, acceptedAt])
   @@map("terms_acceptances")
+}
+
+/// Baldes de rate limit compartilhado em PostgreSQL (V-22, sem Redis).
+model RateLimitBucket {
+  key         String
+  windowStart DateTime @map("window_start")
+  count       Int      @default(1)
+  expiresAt   DateTime @map("expires_at")
+
+  @@id([key, windowStart])
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
 }

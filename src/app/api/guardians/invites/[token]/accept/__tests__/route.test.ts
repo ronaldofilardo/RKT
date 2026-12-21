@@ -86,8 +86,8 @@ describe('POST /api/guardians/invites/[token]/accept', () => {
     ((prisma as any).guardianLink.findFirst as jest.Mock).mockResolvedValue(null);
 
     const txMock = {
-      guardianInvite: { update: jest.fn() },
-      guardianLink: { create: jest.fn() },
+      guardianInvite: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+      guardianLink: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
       consentRecord: { create: jest.fn() },
       consentEvent: { create: jest.fn() },
       auditLog: { create: jest.fn() },
@@ -101,7 +101,7 @@ describe('POST /api/guardians/invites/[token]/accept', () => {
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
     expect(res.status).toBe(200);
     expect((await res.json()).ok).toBe(true);
-    expect(txMock.guardianInvite.update).toHaveBeenCalled();
+    expect(txMock.guardianInvite.updateMany).toHaveBeenCalled();
     expect(txMock.guardianLink.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ verificationLevel: 'N2_PRE_VALIDADO' }) })
     );
@@ -110,5 +110,24 @@ describe('POST /api/guardians/invites/[token]/accept', () => {
       expect.objectContaining({ data: expect.objectContaining({ termsVersion: '2.0' }) })
     );
     expect(txMock.consentEvent.create).toHaveBeenCalledTimes(3);
+  });
+
+  it('retorna 409 em corrida quando convite já foi consumido (count=0)', async () => {
+    mockGetUser.mockResolvedValue({ id: 'u-parent', role: 'ANNOTATOR' });
+    ((prisma as any).guardianInvite.findUnique as jest.Mock).mockResolvedValue(validInvite);
+    ((prisma as any).guardianLink.findFirst as jest.Mock).mockResolvedValue(null);
+    const txMock = {
+      guardianInvite: { updateMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      guardianLink: { findFirst: jest.fn(), create: jest.fn() },
+    };
+    ((prisma as any).$transaction as jest.Mock).mockImplementation(async (cb: any) => cb(txMock));
+    const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/accept', {
+      method: 'POST',
+      body: JSON.stringify({ relationship: 'PAI', purposes: ['DATA'] }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('INVITE_ALREADY_USED');
+    expect(txMock.guardianLink.create).not.toHaveBeenCalled();
   });
 });

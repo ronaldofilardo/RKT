@@ -10,6 +10,8 @@ export const PUBLIC_ROUTES = [
   '/api/auth/forgot',
   '/api/auth/reset-password',
   '/api/guardians/invites',
+  '/api/coach-invitations',
+  '/api/spectate',
   '/api/webhooks',
   '/login',
   '/signup',

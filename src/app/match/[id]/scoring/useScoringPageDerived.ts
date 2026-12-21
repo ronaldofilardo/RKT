@@ -12,22 +12,13 @@ import {
 } from "./scoring-page-derived-edit-score.logic";
 import { resolveDisplayState } from "./scoring-page-display.logic";
 import { resolveActivePlayers } from "./scoring-page-active-players.logic";
+import { resolveIsSetupNeeded } from "./scoring-page-derived.logic";
 import { isNoAdDecidingPoint } from "@/core/scoring/doubles";
 import { canChangeServerInMatch } from "@/core/scoring/singles-server-guard.logic";
 import type { TennisFormat } from "@/core/scoring/types";
 import type { ScoringPageDerived } from "./useScoringPageDerived.types";
 
 export type { ScoringPageDerived } from "./useScoringPageDerived.types";
-
-function resolveIsSetupNeeded(
-  state: ScoringPageState,
-  effectiveScoreState: ScoringPageDerived["effectiveScoreState"],
-): boolean {
-  const { match, activeModal, setupLoading, engineRef } = state;
-  if (activeModal === "setup" || setupLoading) return true;
-  if (!match?.initialServerId || match?.state === "SCHEDULED") return true;
-  return !engineRef?.current && !effectiveScoreState;
-}
 
 export function useScoringPageDerived(
   state: ScoringPageState,

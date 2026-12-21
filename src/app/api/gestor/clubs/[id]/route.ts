@@ -5,10 +5,14 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { versionConflictResponse } from '@/lib/optimistic-lock.logic';
 import { getGestorCtId, denyGestor } from '../../_logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
-const ClubStatusSchema = z.object({ status: z.enum(['ACTIVE', 'SUSPENDED']) });
+const ClubStatusSchema = z.object({
+  status: z.enum(['ACTIVE', 'SUSPENDED']),
+  version: z.number().int().nonnegative().optional(),
+});
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const parsedParams = ParamsSchema.safeParse(await context.params);
@@ -19,6 +23,9 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
   const ctId = await getGestorCtId(request);
   if (!ctId) return denyGestor('Gestor não encontrado');
+  if (id !== ctId) {
+    return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para alterar outro clube.' }, { status: 403 });
+  }
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
@@ -27,32 +34,27 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       if (!parsedBody.success) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Status inválido.', details: parsedBody.error.flatten() }, { status: 400 });
       }
-      const { status } = parsedBody.data;
-
-      const club = await prisma.trainingCenter.findUnique({
-        where: { id },
-      });
-
-      if (!club) {
-        return NextResponse.json({ error: 'Club not found' }, { status: 404 });
+      const { status, version } = parsedBody.data;
+      const club = await prisma.trainingCenter.findUnique({ where: { id } });
+      if (!club) return NextResponse.json({ error: 'Club not found' }, { status: 404 });
+      if (club.closureStatus === 'APPROVED' && status === 'ACTIVE') {
+        return NextResponse.json({ error: 'CLUB_CLOSED', message: 'Clube encerrado permanentemente não pode ser reativado.' }, { status: 409 });
       }
 
-      const updated = await prisma.trainingCenter.update({
-        where: { id },
-        data: { status },
-      });
+      const data = { status, version: { increment: 1 } };
+      let updated;
+      if (version !== undefined) {
+        const res = await prisma.trainingCenter.updateMany({ where: { id, version }, data });
+        if (res.count === 0) return versionConflictResponse();
+        updated = await prisma.trainingCenter.findUnique({ where: { id } });
+        if (!updated) return NextResponse.json({ error: 'Club not found' }, { status: 404 });
+      } else {
+        updated = await prisma.trainingCenter.update({ where: { id }, data });
+      }
 
       await prisma.auditLog.create({
-        data: {
-          actorUserId: user.id,
-          action: status === 'ACTIVE' ? 'CLUBE_APROVADO' : 'CLUBE_SUSPENSO',
-          resourceType: 'TrainingCenter',
-          resourceId: updated.id,
-          ctId,
-          meta: { previousStatus: club.status, newStatus: status },
-        },
+        data: { actorUserId: user.id, action: status === 'ACTIVE' ? 'CLUBE_APROVADO' : 'CLUBE_SUSPENSO', resourceType: 'TrainingCenter', resourceId: updated.id, ctId, meta: { previousStatus: club.status, newStatus: status } },
       });
-
       return NextResponse.json(updated, { status: 200 });
     } catch (error) {
       logger.error('[GESTOR-CLUBS PATCH]', error);

@@ -35,6 +35,14 @@ describe('NewMatchPage - Torneio, Clube e Rodada (Fase removido)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     sessionStorage.clear();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ user: null, memberships: [] }),
+    }) as jest.Mock;
+  });
+
+  afterEach(() => {
+    delete (global as { fetch?: unknown }).fetch;
   });
 
   describe('Campos presentes', () => {

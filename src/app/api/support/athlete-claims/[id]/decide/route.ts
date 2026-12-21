@@ -11,8 +11,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { id } = await params;
   return withAccessHandler(request, 'support:account:assist', null, async ({ user }) => {
     try {
-      const body = await request.json();
-      const parsed = BodySchema.safeParse(body);
+      const parsed = BodySchema.safeParse(await request.json());
       if (!parsed.success) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
       }
@@ -22,27 +21,33 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return NextResponse.json({ error: 'CLAIM_NOT_FOUND', message: 'Reivindicação inexistente ou já decidida' }, { status: 404 });
       }
 
-      const claim = await prisma.athleteClaim.update({
-        where: { id },
-        data: { status: parsed.data.status, decidedByUserId: user.id },
-      });
-
-      if (parsed.data.status === 'APPROVED') {
-        await prisma.player.update({
-          where: { id: claim.playerId },
-          data: { userId: claim.userId },
+      const claim = await prisma.$transaction(async (tx) => {
+        const claimed = await tx.athleteClaim.updateMany({
+          where: { id, status: 'PENDING' },
+          data: { status: parsed.data.status, decidedByUserId: user.id },
         });
-      }
+        if (claimed.count !== 1) return null;
 
-      await prisma.auditLog.create({
-        data: {
-          actorUserId: user.id,
-          action: `ATHLETE_CLAIM_${parsed.data.status}`,
-          resourceType: 'AthleteClaim',
-          resourceId: id,
-        },
+        if (parsed.data.status === 'APPROVED') {
+          await tx.player.update({
+            where: { id: existing.playerId },
+            data: { userId: existing.userId },
+          });
+        }
+        await tx.auditLog.create({
+          data: {
+            actorUserId: user.id,
+            action: `ATHLETE_CLAIM_${parsed.data.status}`,
+            resourceType: 'AthleteClaim',
+            resourceId: id,
+          },
+        });
+        return { ...existing, status: parsed.data.status, decidedByUserId: user.id };
       });
 
+      if (!claim) {
+        return NextResponse.json({ error: 'CLAIM_ALREADY_DECIDED', message: 'Reivindicação já decidida' }, { status: 409 });
+      }
       return NextResponse.json(claim, { status: 200 });
     } catch (error) {
       logger.error('[ATHLETE CLAIM DECIDE POST]', error);
@@ -50,4 +55,3 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
   });
 }
-

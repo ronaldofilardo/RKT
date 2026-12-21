@@ -14,6 +14,12 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json(
+      { error: 'FORBIDDEN', message: 'Simulação de consentimento indisponível em produção.' },
+      { status: 403 },
+    );
+  }
   const parsedParams = ParamsSchema.safeParse(await params);
   if (!parsedParams.success) {
     return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'ID de atleta inválido', details: parsedParams.error.flatten() }, { status: 400 });

@@ -3,6 +3,7 @@ import { ConflictError, NotFoundError } from '@/lib/errors';
 import { buildCreateMatchData } from './match-create-build.logic';
 import { buildAnnotationInput } from './match-template-payload.logic';
 import { resolveMatchCtId, type MatchCtUser } from './match-ct-id.logic';
+import { writeAuditLog } from './audit-log.service';
 
 const ANNOTATION_INCLUDE = { player1: true, player2: true } as const;
 
@@ -45,11 +46,9 @@ export async function createAnnotationFromTemplate(
     data: { ...data, sourceMatchId: templateId, isOfficialClubAnnotation: isOfficial, ctId: resolvedCtId },
     include: ANNOTATION_INCLUDE,
   });
-  await prisma.auditLog.create({
-    data: {
-      actorUserId, action: 'MATCH_ANNOTATION_CREATED',
-      resourceType: 'Match', resourceId: derived.id, ctId: resolvedCtId, meta: { sourceMatchId: templateId },
-    },
+  await writeAuditLog({
+    actorUserId, action: 'MATCH_ANNOTATION_CREATED',
+    resourceType: 'Match', resourceId: derived.id, ctId: resolvedCtId, meta: { sourceMatchId: templateId },
   });
   return derived;
 }

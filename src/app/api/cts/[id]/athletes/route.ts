@@ -8,39 +8,25 @@ import { getActor } from '@/services/accessService';
 
 const BodySchema = z.object({ playerId: z.string().min(1) });
 
-async function checkAccess(userId: string, ctId: string): Promise<boolean> {
+async function resolveAccess(userId: string, ctId: string): Promise<'STAFF' | 'GESTOR' | null> {
   const actor = await getActor(userId);
-  if (!actor || !actor.isActive) return false;
-
+  if (!actor || !actor.isActive) return null;
   const isPlatformStaff = actor.memberships.some(
     (m) => m.kind === 'PLATAFORMA' && m.status === 'ACTIVE' && (m.preset === 'ADMIN' || m.preset === 'SUPORTE'),
   );
-  if (isPlatformStaff) return true;
-
+  if (isPlatformStaff) return 'STAFF';
   const isGestor = actor.memberships.some(
     (m) => m.kind === 'GESTOR' && m.ctId === ctId && m.status === 'ACTIVE',
   );
-  return isGestor;
+  return isGestor ? 'GESTOR' : null;
 }
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
-    const user = await getAccessUserFromRequest(_request);
-    if (!user) {
-      return NextResponse.json(
-        { error: 'UNAUTHORIZED', message: 'Token de acesso requerido' },
-        { status: 401 },
-      );
-    }
-
-    if (!(await checkAccess(user.id, id))) {
-      return NextResponse.json(
-        { error: 'FORBIDDEN', message: 'Ação não permitida' },
-        { status: 403 },
-      );
-    }
-
+    const user = await getAccessUserFromRequest(request);
+    if (!user) return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Token de acesso requerido' }, { status: 401 });
+    if (!(await resolveAccess(user.id, id))) return NextResponse.json({ error: 'FORBIDDEN', message: 'Ação não permitida' }, { status: 403 });
     const items = await prisma.playerCT.findMany({ where: { ctId: id } });
     return NextResponse.json({ items }, { status: 200 });
   } catch (error) {
@@ -53,32 +39,26 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { id } = await params;
   try {
     const user = await getAccessUserFromRequest(request);
-    if (!user) {
-      return NextResponse.json(
-        { error: 'UNAUTHORIZED', message: 'Token de acesso requerido' },
-        { status: 401 },
-      );
-    }
+    if (!user) return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Token de acesso requerido' }, { status: 401 });
+    const access = await resolveAccess(user.id, id);
+    if (!access) return NextResponse.json({ error: 'FORBIDDEN', message: 'Ação não permitida' }, { status: 403 });
 
-    if (!(await checkAccess(user.id, id))) {
-      return NextResponse.json(
-        { error: 'FORBIDDEN', message: 'Ação não permitida' },
-        { status: 403 },
-      );
-    }
+    const parsed = BodySchema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
 
-    const body = await request.json();
-    const parsed = BodySchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: 'VALIDATION_ERROR', details: parsed.error.flatten() },
-        { status: 400 },
-      );
-    }
+    const { playerId } = parsed.data;
+    const player = await prisma.player.findUnique({ where: { id: playerId }, select: { id: true, createdByUserId: true } });
+    if (!player) return NextResponse.json({ error: 'NOT_FOUND', message: 'Atleta não encontrado' }, { status: 404 });
+
+    const existing = await prisma.playerCT.findUnique({ where: { playerId_ctId: { playerId, ctId: id } }, select: { status: true } });
+    const nextStatus = access === 'STAFF' || player.createdByUserId === user.id || existing?.status === 'ACTIVE'
+      ? 'ACTIVE'
+      : 'PENDING';
+
     const item = await prisma.playerCT.upsert({
-      where: { playerId_ctId: { playerId: parsed.data.playerId, ctId: id } },
-      create: { ctId: id, playerId: parsed.data.playerId, status: 'ACTIVE' },
-      update: { status: 'ACTIVE', endedAt: null },
+      where: { playerId_ctId: { playerId, ctId: id } },
+      create: { ctId: id, playerId, status: nextStatus, initiatedBy: 'GESTOR' },
+      update: { status: nextStatus, ...(nextStatus === 'ACTIVE' ? { endedAt: null } : {}) },
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error) {

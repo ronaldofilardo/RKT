@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { flexibleIdValidator } from '@/schemas/common';
-import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { getActor } from '@/services/accessService';
-import { can } from '@/core/access';
+import { writeAuditLog } from '@/services/audit-log.service';
 import { exportUserData } from '@/core/access/user-export.logic';
+import { canManageTargetUser } from '../user-target-guard.logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -26,20 +26,18 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const isSelf = user.id === id;
     if (!isSelf) {
       const actor = await getActor(user.id);
-      if (!actor || !can(actor, 'platform:users:manage').allow) {
+      if (!actor || !(await canManageTargetUser(actor, id))) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para exportar dados de outro usuário' }, { status: 403 });
       }
     }
 
     const data = await exportUserData(id);
 
-    await prisma.auditLog.create({
-      data: {
-        actorUserId: user.id,
-        action: 'USER_DATA_EXPORTED',
-        resourceType: 'User',
-        resourceId: id,
-      },
+    await writeAuditLog({
+      actorUserId: user.id,
+      action: 'USER_DATA_EXPORTED',
+      resourceType: 'User',
+      resourceId: id,
     });
 
     return NextResponse.json(data, { status: 200 });

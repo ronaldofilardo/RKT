@@ -48,7 +48,7 @@ describe('POST /api/auth/area', () => {
     expect(res.status).toBe(403);
   });
 
-  it('retorna 200, novo accessToken e seta cookie quando autorizado', async () => {
+  it('retorna 200 sem expor accessToken no JSON e seta cookie HttpOnly quando autorizado', async () => {
     (authCredentials.getAccessUserFromRequest as jest.Mock).mockResolvedValue({ id: 'u1', role: 'TREINADOR' });
     (areaSwitchLogic.switchUserArea as jest.Mock).mockResolvedValue({
       success: true,
@@ -67,10 +67,30 @@ describe('POST /api/auth/area', () => {
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.success).toBe(true);
-    expect(json.accessToken).toBe('jwt-area-token');
+    expect(json.accessToken).toBeUndefined();
     expect(json.prefix).toBe('/treinador');
     expect(res.cookies.get('rkt_access_token')?.value).toBe('jwt-area-token');
     expect(res.cookies.get('access_token')).toBeUndefined();
+  });
+
+  it('permite trocar para a área RESPONSAVEL quando autorizado', async () => {
+    (authCredentials.getAccessUserFromRequest as jest.Mock).mockResolvedValue({ id: 'u-guardian', role: 'ANNOTATOR' });
+    (areaSwitchLogic.switchUserArea as jest.Mock).mockResolvedValue({
+      success: true,
+      accessToken: 'jwt-guardian-token',
+      area: 'RESPONSAVEL',
+      prefix: '/responsavel',
+      home: '/responsavel',
+    });
+
+    const req = new NextRequest('http://localhost:3000/api/auth/area', {
+      method: 'POST',
+      body: JSON.stringify({ area: 'RESPONSAVEL' }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect((await res.json()).area).toBe('RESPONSAVEL');
   });
 });
 

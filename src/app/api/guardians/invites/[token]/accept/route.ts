@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
 import { validateGuardianCrossCheck, resolveGuardianUser, checkGuardianActiveAccount } from './accept-validation.logic';
+import { runAcceptGuardianInviteTx } from './accept-tx.logic';
 
 const AcceptSchema = z.object({
   guardianName: z.string().min(2).max(100).optional(),
@@ -63,27 +64,24 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: 'SELF_GUARDIAN_PROHIBITED', message: 'O atleta não pode ser seu próprio responsável.' }, { status: 403 });
   }
 
-  const ipHash = hashIp(extractClientIp(request));
-  const userAgent = request.headers.get('user-agent') ?? null;
-  const now = new Date();
-  const verificationLevel = crossCheck.isPreValidated ? 'N2_PRE_VALIDADO' : 'N1_CONVITE';
-
-  await prisma.$transaction(async (tx) => {
-    await tx.guardianInvite.update({ where: { id: invite.id }, data: { usedAt: now, guardianUserId: user.id } });
-    await tx.guardianLink.create({
-      data: { guardianUserId: user.id, playerId: invite.playerId, relation: relationship, status: 'ACTIVE', confirmedAt: now, verificationLevel },
-    });
-    for (const purpose of purposes) {
-      await tx.consentRecord.create({ data: { guardianUserId: user.id, playerId: invite.playerId, purpose, termsVersion, grantedAt: now, ipHash } });
-      await tx.consentEvent.create({ data: { playerId: invite.playerId, guardianUserId: user.id, purpose, action: 'GRANT', termsVersion, contentHash, ipHash, userAgent, inviteId: invite.id, verificationLevel } });
-    }
-    await tx.auditLog.create({
-      data: {
-        actorUserId: user.id, action: 'GUARDIAN_INVITE_ACCEPTED', resourceType: 'GuardianInvite',
-        resourceId: invite.id, meta: { playerId: invite.playerId, relationship, purposes, termsVersion, guardianName, guardianCpfMasked: crossCheck.cleanedCpf ? '***' : null, verificationLevel }, ipHash,
-      },
-    });
+  const txResult = await runAcceptGuardianInviteTx({
+    inviteId: invite.id,
+    playerId: invite.playerId,
+    userId: user.id,
+    relationship,
+    purposes,
+    termsVersion,
+    contentHash,
+    guardianName,
+    cleanedCpf: crossCheck.cleanedCpf,
+    ipHash: hashIp(extractClientIp(request)),
+    userAgent: request.headers.get('user-agent') ?? null,
+    verificationLevel: crossCheck.isPreValidated ? 'N2_PRE_VALIDADO' : 'N1_CONVITE',
+    now: new Date(),
   });
+  if (!txResult.ok) {
+    return NextResponse.json({ error: txResult.error, message: txResult.message }, { status: 409 });
+  }
 
   const alreadyHasActiveAccount = await checkGuardianActiveAccount(user.id);
   return NextResponse.json({

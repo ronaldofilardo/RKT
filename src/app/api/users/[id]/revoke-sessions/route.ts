@@ -6,7 +6,7 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { getActor, bumpSessionVersion } from '@/services/accessService';
-import { can } from '@/core/access';
+import { canManageTargetUser } from '../user-target-guard.logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const isSelf = user.id === id;
     if (!isSelf) {
       const actor = await getActor(user.id);
-      if (!actor || !can(actor, 'platform:users:manage').allow) {
+      if (!actor || !(await canManageTargetUser(actor, id))) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para revogar sessões deste usuário' }, { status: 403 });
       }
     }

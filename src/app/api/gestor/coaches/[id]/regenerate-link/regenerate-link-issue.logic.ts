@@ -1,4 +1,4 @@
-import { createHash } from 'crypto';
+import { createHash, randomBytes, randomInt } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { recordTempPasswordIssued } from '@/services/access-event.service';
 
@@ -9,9 +9,9 @@ export async function issueCoachLink(input: {
   userEmail: string | null;
 }): Promise<{ token: string; expiresAt: Date }> {
   const { ctId, userId, userEmail } = input;
-  const token = Buffer.from(`${ctId}:${userId}:${Date.now()}`).toString('base64url');
+  const token = randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
-  const codeHash = createHash('sha256').update(Math.floor(100000 + Math.random() * 900000).toString()).digest('hex');
+  const codeHash = createHash('sha256').update(randomInt(100000, 1000000).toString()).digest('hex');
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
   await prisma.linkInvite.create({

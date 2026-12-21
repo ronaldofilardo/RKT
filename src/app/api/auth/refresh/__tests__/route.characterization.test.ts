@@ -75,7 +75,7 @@ describe('/api/auth/refresh', () => {
     expect(data.error).toBe('UNAUTHORIZED');
   });
 
-  it('retorna 200 com novo accessToken e define cookie se token for válido', async () => {
+  it('retorna 200 sem expor accessToken no JSON e define cookie HttpOnly se token for válido', async () => {
     if (!secretKey) throw new Error('JWT_SECRET not set');
     const originalToken = await generateToken('user-1', 'ANNOTATOR');
 
@@ -84,8 +84,8 @@ describe('/api/auth/refresh', () => {
     expect(res.status).toBe(200);
 
     const data = await res.json();
-    expect(data).toHaveProperty('accessToken');
-    expect(typeof data.accessToken).toBe('string');
+    expect(data.ok).toBe(true);
+    expect(data.accessToken).toBeUndefined();
 
     // Verify cookie is set exclusively as HttpOnly rkt_access_token
     const cookies = res.headers.get('set-cookie');
@@ -94,7 +94,7 @@ describe('/api/auth/refresh', () => {
     expect(res.cookies.get('access_token')).toBeUndefined();
   });
 
-  it('retorna 200 com novo accessToken e define cookie via Authorization header', async () => {
+  it('retorna 200 sem accessToken no JSON e define cookie via Authorization header', async () => {
     if (!secretKey) throw new Error('JWT_SECRET not set');
     const originalToken = await generateToken('user-2', 'ADMIN');
 
@@ -103,8 +103,8 @@ describe('/api/auth/refresh', () => {
     expect(res.status).toBe(200);
 
     const data = await res.json();
-    expect(data).toHaveProperty('accessToken');
-    expect(typeof data.accessToken).toBe('string');
+    expect(data.ok).toBe(true);
+    expect(data.accessToken).toBeUndefined();
 
     // Verify cookie is set exclusively as HttpOnly rkt_access_token
     const cookies = res.headers.get('set-cookie');
@@ -113,7 +113,7 @@ describe('/api/auth/refresh', () => {
     expect(res.cookies.get('access_token')).toBeUndefined();
   });
 
-  it('novo token tem payload correto (sub e role preservados)', async () => {
+  it('novo token no cookie HttpOnly tem payload correto (sub e role preservados)', async () => {
     if (!secretKey) throw new Error('JWT_SECRET not set');
     const originalToken = await generateToken('user-3', 'ANNOTATOR');
 
@@ -121,8 +121,8 @@ describe('/api/auth/refresh', () => {
     const res = await POST(req);
     expect(res.status).toBe(200);
 
-    const data = await res.json();
-    const newToken = data.accessToken;
+    const newToken = res.cookies.get('rkt_access_token')?.value;
+    expect(newToken).toBeTruthy();
 
     // Decode and verify new token payload
     const { payload } = await require('jose').jwtVerify(

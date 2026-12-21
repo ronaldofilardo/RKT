@@ -15,16 +15,12 @@ export function useDeleteMatch(options: DeleteMatchOptions) {
     if (!matchToDelete) return;
 
     try {
-      const accessToken = sessionStorage.getItem("access_token");
       const params = new URLSearchParams({ type });
       if (reason) params.append("reason", reason);
 
       const res = await fetch(
         `/api/matches/${matchToDelete.id}?${params}`,
-        {
-          method: "DELETE",
-          ...(accessToken ? { headers: { authorization: `Bearer ${accessToken}` } } : {}),
-        }
+        { method: "DELETE" }
       );
 
       const result = await res.json();

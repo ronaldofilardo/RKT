@@ -74,7 +74,8 @@ describe('POST /api/auth/login', () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.accessToken).toBeTruthy();
+    expect(data.accessToken).toBeUndefined();
+    expect(res.cookies.get('rkt_access_token')?.value).toBeTruthy();
     expect(data.user).toMatchObject({
       id: 'user-1',
       name: 'Anotador Teste',
@@ -106,7 +107,8 @@ describe('POST /api/auth/login', () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.accessToken).toBeTruthy();
+    expect(data.accessToken).toBeUndefined();
+    expect(res.cookies.get('rkt_access_token')?.value).toBeTruthy();
     expect(data.user).toMatchObject({
       id: 'admin-1',
       name: 'Admin Teste',

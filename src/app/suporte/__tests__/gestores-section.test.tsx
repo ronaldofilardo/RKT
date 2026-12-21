@@ -38,7 +38,6 @@ function renderSection(memberships: MembershipItem[], users: UserItem[]) {
 
 beforeEach(() => {
   global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) }) as unknown as typeof fetch;
-  jest.spyOn(window, 'confirm').mockReturnValue(true);
 });
 
 describe('GestoresSection (aba Gestores)', () => {
@@ -84,18 +83,20 @@ describe('GestoresSection (aba Gestores)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Encerrar Sessões' }));
 
-    expect(window.confirm).toHaveBeenCalledWith('Deseja derrubar todas as sessões ativas de Eduardo Gestor?');
+    expect(await screen.findByText('Deseja derrubar todas as sessões ativas de Eduardo Gestor?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Revogar sessões' }));
     expect(await screen.findByText(/foram revogadas com sucesso/)).toBeInTheDocument();
     expect(global.fetch).toHaveBeenCalledWith('/api/users/u1/revoke-sessions', { method: 'POST' });
   });
 
   it('não derruba sessões quando o usuário cancela a confirmação', async () => {
-    (window.confirm as jest.Mock).mockReturnValue(false);
     renderSection([makeMembership()], [makeUser()]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Encerrar Sessões' }));
 
-    await waitFor(() => expect(window.confirm).toHaveBeenCalled());
+    expect(await screen.findByText('Deseja derrubar todas as sessões ativas de Eduardo Gestor?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     expect(global.fetch).not.toHaveBeenCalledWith('/api/users/u1/revoke-sessions', { method: 'POST' });
   });
 

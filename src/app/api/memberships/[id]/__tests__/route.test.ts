@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 
 const mockPrisma = {
-  membership: { findUnique: jest.fn(), update: jest.fn() },
+  membership: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
   auditLog: { create: jest.fn() },
 };
 const mockInvalidateActor = jest.fn();
@@ -76,5 +76,21 @@ describe('PATCH /api/memberships/[id]', () => {
     expect(mockInvalidateActor).toHaveBeenCalledWith('u-coach-1');
     expect(mockInvalidateSessionCache).toHaveBeenCalledWith('u-coach-1');
     expect(mockPrisma.auditLog.create).toHaveBeenCalled();
+  });
+
+  it('retorna 409 VERSION_CONFLICT quando version está desatualizada', async () => {
+    mockPrisma.membership.findUnique.mockResolvedValue({
+      id: 'mem-coach', userId: 'u-coach-1', kind: 'TREINADOR', ctId: 'ct-1', status: 'ACTIVE',
+    });
+    mockPrisma.membership.updateMany.mockResolvedValue({ count: 0 });
+
+    const { PATCH } = await import('../route');
+    const req = new NextRequest('http://localhost/api/memberships/mem-coach', {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'SUSPENDED', version: 3 }),
+    });
+    const res = await PATCH(req, { params: Promise.resolve({ id: 'mem-coach' }) });
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('VERSION_CONFLICT');
   });
 });

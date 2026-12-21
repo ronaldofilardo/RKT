@@ -4,6 +4,7 @@ import { buildCreateMatchData } from './match-create-build.logic';
 import { assertPublicMatchGuards } from './match-template-guards.logic';
 import { notifyPoolMatchCreated } from './notification-create.logic';
 import { resolveMatchCtId, type MatchCtUser } from './match-ct-id.logic';
+import { writeAuditLog } from './audit-log.service';
 
 export { createAnnotationFromTemplate } from './match-annotation-create.logic';
 
@@ -49,13 +50,14 @@ export async function createEventTemplate(
       ),
       include: ANNOTATION_INCLUDE,
     });
-    await tx.auditLog.create({
-      data: {
+    await writeAuditLog(
+      {
         actorUserId: createdByUserId, action: 'MATCH_TEMPLATE_CREATED',
         resourceType: 'Match', resourceId: match.id, ctId: match.ctId ?? null,
         meta: { format: match.format, eventScope: scope },
       },
-    });
+      tx,
+    );
     await notifyPoolMatchCreated(match, createdByUserId, tx, isPublic);
     return match;
   });

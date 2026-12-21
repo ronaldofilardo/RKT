@@ -25,7 +25,7 @@ describe('AccountDeletionSection (B.2 cl. 7.3)', () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith('/api/users/u-1/anonymize', { method: 'POST' });
-      expect(mockPush).toHaveBeenCalledWith('/login');
+      expect(mockPush).toHaveBeenCalledWith('/login?exit=1');
     });
   });
 });

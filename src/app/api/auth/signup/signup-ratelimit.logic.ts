@@ -1,9 +1,10 @@
 import { logger } from '@/lib/logger';
 import { RateLimitError } from '@/lib/errors';
+import { consumeRateLimitBucket } from '@/lib/db-ratelimit.logic';
 
 export const MAX_SIGNUP_ATTEMPTS = 5;
 export const SIGNUP_WINDOW_MINUTES = 60;
-export const RETRY_AFTER_SECONDS = 3600;
+export const RETRY_AFTER_SECONDS = SIGNUP_WINDOW_MINUTES * 60;
 
 export function isSignupRateLimitEnabled(): boolean {
   if (process.env.DISABLE_SIGNUP_RATELIMIT === 'true') return false;
@@ -17,20 +18,15 @@ export async function checkSignupRateLimit(ip: string): Promise<void> {
   const isLoopback = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1' || ip === 'localhost';
   if (isLoopback && process.env.ENABLE_SIGNUP_RATELIMIT !== 'true') return;
 
-  const windowStart = new Date(Date.now() - SIGNUP_WINDOW_MINUTES * 60 * 1000);
-  const recentAttempts = await import('@/lib/prisma')
-    .then((m) => m.prisma.user.count({
-      where: {
-        createdAt: { gte: windowStart },
-      },
-    }))
-    .catch((error: unknown) => {
-      logger.warn('[SIGNUP RATELIMIT] Falha ao contar tentativas:', error);
-      return 0;
-    });
+  const result = await consumeRateLimitBucket({
+    namespace: 'auth:signup',
+    identifier: ip,
+    maxAttempts: MAX_SIGNUP_ATTEMPTS,
+    windowSeconds: RETRY_AFTER_SECONDS,
+  });
 
-  if (recentAttempts >= MAX_SIGNUP_ATTEMPTS) {
-    logger.warn(`[SIGNUP RATELIMIT] IP ${ip} bloqueado por excesso de tentativas (${recentAttempts}/${MAX_SIGNUP_ATTEMPTS})`);
-    throw new RateLimitError('auth:signup', MAX_SIGNUP_ATTEMPTS, `${SIGNUP_WINDOW_MINUTES}m`, RETRY_AFTER_SECONDS);
+  if (!result.allowed) {
+    logger.warn(`[SIGNUP RATELIMIT] IP bloqueado por excesso de tentativas (${result.count}/${MAX_SIGNUP_ATTEMPTS})`);
+    throw new RateLimitError('auth:signup', MAX_SIGNUP_ATTEMPTS, `${SIGNUP_WINDOW_MINUTES}m`, result.retryAfter);
   }
 }

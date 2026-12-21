@@ -360,7 +360,7 @@ describe('ScoreboardCard', () => {
       expect(screen.getByText('Set 2')).toBeInTheDocument();
       expect(screen.getByText('Set 3')).toBeInTheDocument();
       expect(screen.getByText('Set 4')).toBeInTheDocument();
-      expect(screen.getByText('TB')).toBeInTheDocument();
+      expect(screen.getByText('Set 5')).toBeInTheDocument();
     });
 
     it('formato SHORT_SET_2V2_NO_AD projeta 2 a 2 para ambos os atletas nos dois sets desde a criação', () => {

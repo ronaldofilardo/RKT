@@ -53,10 +53,6 @@ export function createSuporteActions({ onRetry, setError, closeEditClub }: Creat
   };
 
   const handleClosureDecision = async (ct: TrainingCenter, decision: 'CONFIRM' | 'REJECT') => {
-    const confirmed = decision === 'CONFIRM'
-      ? window.confirm(`Confirmar o encerramento da academia ${ct.name}? Gestor, treinadores e atletas perderão acesso.`)
-      : window.confirm(`Recusar o pedido de encerramento da academia ${ct.name}?`);
-    if (!confirmed) return;
     try {
       const res = await fetch(`/api/suporte/clubs/${ct.id}/closure`, {
         method: 'POST',

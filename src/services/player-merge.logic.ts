@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from './audit-log.service';
 
 export async function mergePlayers({
   sourceId,
@@ -22,45 +23,24 @@ export async function mergePlayers({
     throw new Error('ALREADY_MERGED');
   }
 
-  await prisma.$transaction([
-    // Reatribui partidas onde source participa para target
-    prisma.match.updateMany({
-      where: { player1Id: sourceId },
-      data: { player1Id: targetId },
-    }),
-    prisma.match.updateMany({
-      where: { player2Id: sourceId },
-      data: { player2Id: targetId },
-    }),
-    prisma.match.updateMany({
-      where: { player1PartnerId: sourceId },
-      data: { player1PartnerId: targetId },
-    }),
-    prisma.match.updateMany({
-      where: { player2PartnerId: sourceId },
-      data: { player2PartnerId: targetId },
-    }),
-    // Reatribui vínculos PlayerCT de source para target (quando target não tem vínculo no mesmo CT)
-    prisma.playerCT.updateMany({
-      where: { playerId: sourceId },
-      data: { playerId: targetId },
-    }),
-    // Marca source como mesclado em target
-    prisma.player.update({
-      where: { id: sourceId },
-      data: { mergedIntoId: targetId },
-    }),
-    // Auditoria
-    prisma.auditLog.create({
-      data: {
-        actorUserId: actorUserId,
+  await prisma.$transaction(async (tx) => {
+    await tx.match.updateMany({ where: { player1Id: sourceId }, data: { player1Id: targetId } });
+    await tx.match.updateMany({ where: { player2Id: sourceId }, data: { player2Id: targetId } });
+    await tx.match.updateMany({ where: { player1PartnerId: sourceId }, data: { player1PartnerId: targetId } });
+    await tx.match.updateMany({ where: { player2PartnerId: sourceId }, data: { player2PartnerId: targetId } });
+    await tx.playerCT.updateMany({ where: { playerId: sourceId }, data: { playerId: targetId } });
+    await tx.player.update({ where: { id: sourceId }, data: { mergedIntoId: targetId } });
+    await writeAuditLog(
+      {
+        actorUserId,
         action: 'player:merge',
         resourceType: 'Player',
         resourceId: targetId,
         meta: { sourceId, targetId, sourceName: source.name, targetName: target.name },
       },
-    }),
-  ]);
+      tx,
+    );
+  });
 
   return { sourceId, targetId, mergedIntoId: targetId };
 }

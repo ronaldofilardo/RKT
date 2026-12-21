@@ -48,6 +48,7 @@ export function buildFinishUpdateData(
     state: 'FINISHED',
     finishedAt: new Date(),
     finishReason: reason || 'COMPLETED',
+    version: { increment: 1 },
   };
   if (scoreState) updateData.scoreState = scoreState;
   if (note) updateData.finishNote = note;

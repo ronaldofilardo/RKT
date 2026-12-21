@@ -10,6 +10,7 @@ import { FinanceiroSection } from './financeiro-section';
 import { EncerramentosSection } from './encerramentos-section';
 import { PasswordResetsSection } from './password-resets-section';
 import { EditarClubeModal } from './editar-clube-modal';
+import { SuporteClosureDialog, type ClosurePendingState } from './suporte-closure-dialog';
 import { createSuporteActions, computeSuporteCounts } from './create-suporte-actions';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 
@@ -36,6 +37,8 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
   const [ctFilter, setCtFilter] = useState<CtStatusFilter>('ACTIVE');
   const [editClubOpen, setEditClubOpen] = useState(false);
   const [selectedClub, setSelectedClub] = useState<TrainingCenter | null>(null);
+  const [pendingClosure, setPendingClosure] = useState<ClosurePendingState | null>(null);
+  const [closureLoading, setClosureLoading] = useState(false);
 
   useEffect(() => {
     const initialTab = readTabFromUrl();
@@ -50,6 +53,13 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
   const closeEditClub = () => { setEditClubOpen(false); setSelectedClub(null); };
   const actions = createSuporteActions({ onRetry, setError, closeEditClub });
 
+  const confirmClosure = async () => {
+    if (!pendingClosure) return;
+    setClosureLoading(true);
+    try { await actions.handleClosureDecision(pendingClosure.ct, pendingClosure.decision); setPendingClosure(null); }
+    finally { setClosureLoading(false); }
+  };
+
   return (
     <div className="min-h-screen bg-telemetry-base">
       <DashboardChrome title="Painel do Suporte" showLogout={false} />
@@ -59,25 +69,19 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
         <div className="space-y-6">
           {tab === 'clubes' && (
             <ClubesSection
-              clubs={clubs}
-              filter={ctFilter}
-              onFilterChange={setCtFilter}
-              onSuspend={actions.handleSuspend}
-              onReactivate={actions.handleReactivate}
+              clubs={clubs} filter={ctFilter} onFilterChange={setCtFilter}
+              onSuspend={actions.handleSuspend} onReactivate={actions.handleReactivate}
               onEditClub={(ct) => { setSelectedClub(ct); setEditClubOpen(true); }}
-              onConfirmClosure={(ct) => void actions.handleClosureDecision(ct, 'CONFIRM')}
-              onRejectClosure={(ct) => void actions.handleClosureDecision(ct, 'REJECT')}
+              onConfirmClosure={(ct) => setPendingClosure({ ct, decision: 'CONFIRM' })}
+              onRejectClosure={(ct) => setPendingClosure({ ct, decision: 'REJECT' })}
             />
           )}
           {tab === 'gestores' && <GestoresSection memberships={memberships} users={users} clubs={clubs} onEdit={actions.handleEditUser} onRefresh={onRetry} />}
           {tab === 'avulsos' && (
             <AvulsosSection
-              athletes={externos?.athletes ?? []}
-              clubs={externos?.clubs ?? []}
-              totalAthletes={externos?.totalAthletes ?? 0}
-              totalClubs={externos?.totalClubs ?? 0}
-              users={users}
-              memberships={memberships}
+              athletes={externos?.athletes ?? []} clubs={externos?.clubs ?? []}
+              totalAthletes={externos?.totalAthletes ?? 0} totalClubs={externos?.totalClubs ?? 0}
+              users={users} memberships={memberships}
             />
           )}
           {tab === 'financeiro' && <FinanceiroSection />}
@@ -87,6 +91,7 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
         {editClubOpen && selectedClub && (
           <EditarClubeModal open={editClubOpen} onOpenChange={setEditClubOpen} ct={selectedClub} onSave={(val) => actions.handleEditClub(selectedClub.id, val)} key={selectedClub.id} />
         )}
+        <SuporteClosureDialog pending={pendingClosure} loading={closureLoading} onConfirm={() => void confirmClosure()} onCancel={() => !closureLoading && setPendingClosure(null)} />
       </div>
     </div>
   );

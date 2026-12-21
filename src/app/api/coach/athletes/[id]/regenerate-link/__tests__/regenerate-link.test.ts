@@ -59,6 +59,23 @@ describe('POST /api/coach/athletes/[id]/regenerate-link', () => {
     expect(res.status).toBe(403);
   });
 
+  it('bloqueia com 403 quando conta do atleta já está ativa (mustChangePassword=false)', async () => {
+    (mockPrisma.player.findUnique as any).mockResolvedValue({
+      id: 'p-ativo',
+      name: 'Atleta Ativo',
+      createdByUserId: 'u-coach-1',
+      userId: 'u-atleta-1',
+      user: { id: 'u-atleta-1', email: 'atleta@teste.com', mustChangePassword: false },
+      playerCts: [],
+      coachAthleteLinks: [],
+    });
+    const { POST } = await import('../route');
+    const req = new NextRequest('http://localhost:3000/api/coach/athletes/p-ativo/regenerate-link', { method: 'POST' });
+    const res = await POST(req, { params: Promise.resolve({ id: 'p-ativo' }) });
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toBe('ACCOUNT_ALREADY_ACTIVE');
+  });
+
   it('gera link com sucesso quando treinador é o criador do atleta', async () => {
     (mockPrisma.player.findUnique as any).mockResolvedValue({
       id: 'p-meu',

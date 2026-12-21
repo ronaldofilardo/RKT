@@ -1,16 +1,19 @@
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     match: { findFirst: jest.fn(), update: jest.fn() },
-    auditLog: { create: jest.fn() },
   },
+}));
+jest.mock('@/services/audit-log.service', () => ({
+  writeAuditLog: jest.fn().mockResolvedValue({}),
 }));
 
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from '@/services/audit-log.service';
 import { closePublicTemplate } from '../match-template-close.logic';
 
 const mockFindFirst = prisma.match.findFirst as jest.MockedFunction<any>;
 const mockUpdate = prisma.match.update as jest.MockedFunction<any>;
-const mockAuditCreate = prisma.auditLog.create as jest.MockedFunction<any>;
+const mockAuditCreate = writeAuditLog as jest.MockedFunction<any>;
 
 describe('closePublicTemplate', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -49,9 +52,7 @@ describe('closePublicTemplate', () => {
       data: { deletedAt: expect.any(Date), deletedBy: 'u-1' },
     });
     expect(mockAuditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ action: 'MATCH_TEMPLATE_CLOSED', ctId: 'ct-1' }),
-      }),
+      expect.objectContaining({ action: 'MATCH_TEMPLATE_CLOSED', ctId: 'ct-1' }),
     );
   });
 });

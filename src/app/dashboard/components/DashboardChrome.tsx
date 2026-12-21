@@ -1,9 +1,7 @@
 'use client';
 
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { logger } from '@/lib/logger';
-import { performLogout } from '@/lib/auth-client';
 import { buildMenu } from '@/core/access/menu';
 import { menuContextFromMe } from '@/core/access/menu-context';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
@@ -12,8 +10,9 @@ import { DashboardTopBar } from './DashboardTopBar';
 import { DashboardSidebar } from './DashboardSidebar';
 import { getDefaultMenuContext, mapMenuSectionsToSidebar } from './dashboard-menu.logic';
 import { CoachEcaGuard } from '@/components/coach/coach-eca-guard';
-import { fetchAuthMe, refreshAuthMe } from '@/lib/auth-me-client';
+import type { AuthMePayload } from '@/lib/auth-me-client';
 import type { DashboardView } from '../dashboard.types';
+import { useDashboardChromeSession } from './use-dashboard-chrome-session';
 
 interface DashboardChromeProps {
   user?: { name: string; role: string } | null;
@@ -26,7 +25,7 @@ interface DashboardChromeProps {
   onBack?: () => void;
   showBackButton?: boolean;
   /** Payload de /api/auth/me já carregado pela página; evita uma nova consulta. */
-  initialMe?: import('@/lib/auth-me-client').AuthMePayload | null;
+  initialMe?: AuthMePayload | null;
 }
 
 export function DashboardChrome({
@@ -37,34 +36,9 @@ export function DashboardChrome({
   const toAreaPath = useAreaPath();
   const activeArea = useActiveArea();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const [meData, setMeData] = useState<import('@/lib/auth-me-client').AuthMePayload | null>(initialMe ?? null);
 
-  const refreshMe = useCallback(() => {
-    refreshAuthMe().then((data) => { if (data) setMeData(data); }).catch(() => { });
-    onContextSwitched?.();
-  }, [onContextSwitched]);
-
-  useEffect(() => {
-    if (initialMe) {
-      setMeData(initialMe);
-      return;
-    }
-    let cancelled = false;
-    fetchAuthMe().then((data) => { if (!cancelled && data) setMeData(data); }).catch(() => { });
-    return () => { cancelled = true; };
-  }, [initialMe]);
-
-  const internalEndSession = useCallback(() => { setLogoutConfirmOpen(true); }, []);
-  const endSession = onLogout ?? internalEndSession;
-
-  const confirmLogout = useCallback(async () => {
-    setLogoutConfirmOpen(false);
-    try { await performLogout(); } catch (err) { logger.error('[logout] Erro', err); }
-    if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
-      window.location.replace('/login?exit=1');
-    } else { router.replace('/login'); }
-  }, [router]);
+  const { meData, refreshMe, logoutConfirmOpen, setLogoutConfirmOpen, endSession, confirmLogout } =
+    useDashboardChromeSession(initialMe, onLogout, onContextSwitched);
 
   const currentUser = user || (meData?.user ? { name: meData.user.name, role: meData.user.role } : null);
 

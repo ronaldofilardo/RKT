@@ -52,7 +52,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       if (!feed.ok) return NextResponse.json({ error: feed.error }, { status: feed.status });
       return NextResponse.json(feed, {
         headers: {
-          'Cache-Control': 'public, max-age=1, stale-while-revalidate=2',
+          'Cache-Control': 'private, no-store, no-cache, must-revalidate',
           ETag: `"${feed.rev}"`,
         },
       });

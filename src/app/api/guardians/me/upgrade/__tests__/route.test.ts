@@ -1,8 +1,10 @@
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     user: { update: jest.fn() },
-    auditLog: { create: jest.fn() },
   },
+}));
+jest.mock('@/services/audit-log.service', () => ({
+  writeAuditLog: jest.fn().mockResolvedValue({}),
 }));
 
 jest.mock('@/lib/access-handler', () => ({
@@ -13,6 +15,7 @@ jest.mock('@/lib/access-handler', () => ({
 
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from '@/services/audit-log.service';
 import { POST } from '../route';
 
 describe('POST /api/guardians/me/upgrade', () => {
@@ -32,8 +35,8 @@ describe('POST /api/guardians/me/upgrade', () => {
     expect((prisma as any).user.update).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: 'u-guardian' }, data: { canOperate: true } })
     );
-    expect((prisma as any).auditLog.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ action: 'GUARDIAN_UPGRADED_TO_SPECTATOR' }) })
+    expect(writeAuditLog).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'GUARDIAN_UPGRADED_TO_SPECTATOR' })
     );
   });
 });

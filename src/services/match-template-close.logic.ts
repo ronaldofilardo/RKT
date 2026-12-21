@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from './audit-log.service';
 
 export type CloseTemplateResult =
   | { ok: true }
@@ -46,14 +47,12 @@ export async function closePublicTemplate(
     data: { deletedAt: new Date(), deletedBy: actorUserId },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      actorUserId,
-      action: 'MATCH_TEMPLATE_CLOSED',
-      resourceType: 'Match',
-      resourceId: templateId,
-      ctId: match.ctId ?? null,
-    },
+  await writeAuditLog({
+    actorUserId,
+    action: 'MATCH_TEMPLATE_CLOSED',
+    resourceType: 'Match',
+    resourceId: templateId,
+    ctId: match.ctId ?? null,
   });
 
   return { ok: true };

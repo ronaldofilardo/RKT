@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { versionConflictResponse } from '@/lib/optimistic-lock.logic';
 import {
   MembershipStatusBodySchema,
   canPatchMembership,
@@ -30,7 +31,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para alterar este vínculo' }, { status: 403 });
       }
 
-      const updated = await applyMembershipStatusChange(user.id, existing, parsed.data.status);
+      const updated = await applyMembershipStatusChange(user.id, existing, parsed.data.status, parsed.data.version);
+      if (!updated) return versionConflictResponse();
       return NextResponse.json(updated, { status: 200 });
     } catch (error) {
       logger.error('[MEMBERSHIP PATCH]', error);

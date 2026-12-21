@@ -1,34 +1,31 @@
-/**
- * Rate limit simples por IP para endpoints de cadastro.
- * Memória em processo: não usar em múltiplas instâncias sem Redis.
- */
+import { consumeRateLimitBucket } from '@/lib/db-ratelimit.logic';
 
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 const MAX_ATTEMPTS_PER_WINDOW = 5;
-const attemptStore = new Map<string, { count: number; firstAttempt: number }>();
 
-export function checkRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
-  const now = Date.now();
-  const entry = attemptStore.get(ip);
-  if (!entry) {
-    attemptStore.set(ip, { count: 1, firstAttempt: now });
+/**
+ * Rate limit compartilhado por IP para cadastro de gestor (PostgreSQL, sem Redis — V-22).
+ */
+export async function checkRateLimit(ip: string): Promise<{ allowed: boolean; retryAfter?: number }> {
+  if (process.env.DISABLE_SIGNUP_RATELIMIT === 'true') return { allowed: true };
+  if (process.env.NODE_ENV === 'test' && process.env.ENABLE_SIGNUP_RATELIMIT !== 'true') {
     return { allowed: true };
   }
-  if (now - entry.firstAttempt > RATE_LIMIT_WINDOW_MS) {
-    attemptStore.set(ip, { count: 1, firstAttempt: now });
+  if (process.env.NODE_ENV === 'development' && process.env.ENABLE_SIGNUP_RATELIMIT !== 'true') {
     return { allowed: true };
   }
-  if (entry.count >= MAX_ATTEMPTS_PER_WINDOW) {
-    const retryAfter = Math.ceil((entry.firstAttempt + RATE_LIMIT_WINDOW_MS - now) / 1000);
-    return { allowed: false, retryAfter: Math.max(retryAfter, 1) };
-  }
-  entry.count++;
-  return { allowed: true };
+  const result = await consumeRateLimitBucket({
+    namespace: 'auth:signup-gestor',
+    identifier: ip,
+    maxAttempts: MAX_ATTEMPTS_PER_WINDOW,
+    windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+  });
+  return result.allowed
+    ? { allowed: true }
+    : { allowed: false, retryAfter: result.retryAfter };
 }
 
-/**
- * Gera slug único a partir do nome fantasia.
- */
+/** Gera slug único a partir do nome fantasia. */
 export function generateSlug(name: string): string {
   return name
     .toLowerCase()

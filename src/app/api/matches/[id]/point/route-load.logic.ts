@@ -69,10 +69,14 @@ export async function loadMatchForPoint(
   }
 
   if (existingPoint) {
+    const rawState = match.scoreState as { state?: ScoringState } | null;
+    const unwrappedState = rawState && typeof rawState === 'object' && 'state' in rawState && rawState.state
+      ? rawState.state
+      : (match.scoreState as unknown as ScoringState);
     return {
       kind: 'existing',
       result: {
-        scoreState: match.scoreState as unknown as ScoringState,
+        scoreState: unwrappedState,
         version: match.version,
         pointLogId: existingPoint.id,
       },

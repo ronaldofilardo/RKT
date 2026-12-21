@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 
 const mockPrisma = {
-  user: { findUnique: jest.fn(), update: jest.fn() },
+  user: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
   auditLog: { create: jest.fn() },
 };
 let mockActorRoles = ['SUPORTE'];
@@ -48,7 +48,7 @@ describe('PATCH /api/users/[id]', () => {
     expect(res.status).toBe(200);
     expect(mockPrisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: { name: 'Gestor Novo', cpf: '12345678901', isActive: true, canOperate: true },
+        data: { name: 'Gestor Novo', cpf: '12345678901', isActive: true, canOperate: true, version: { increment: 1 } },
       }),
     );
   });
@@ -89,5 +89,16 @@ describe('PATCH /api/users/[id]', () => {
     const json = await res.json();
     expect(json.error).toBe('CONFLICT');
     expect(json.message).toContain('CPF');
+  });
+
+  it('retorna 409 VERSION_CONFLICT quando version está desatualizada', async () => {
+    mockPrisma.user.updateMany.mockResolvedValue({ count: 0 });
+    const { PATCH } = await import('../route');
+    const res = await PATCH(makeReq({ name: 'Gestor', cpf: '12345678901', version: 7 }), {
+      params: Promise.resolve({ id: 'u-gestor-1' }),
+    });
+
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('VERSION_CONFLICT');
   });
 });

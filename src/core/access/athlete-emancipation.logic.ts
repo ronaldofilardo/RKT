@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { writeAuditLog } from '@/services/audit-log.service';
 import {
   computeMinorRetentionExpiresAt,
   evaluateMinorLifecycle,
@@ -34,28 +35,29 @@ export async function reconcileAthleteEmancipationOnAccess(
     return { ...lifecycle, justEmancipated: false };
   }
 
-  await prisma.$transaction([
-    prisma.guardianLink.updateMany({
+  await prisma.$transaction(async (tx) => {
+    await tx.guardianLink.updateMany({
       where: { id: { in: activeLinks.map((l) => l.id) } },
       data: { status: 'EMANCIPATED', emancipatedAt: now },
-    }),
-    prisma.player.update({
+    });
+    await tx.player.update({
       where: { id: opts.playerId },
       data: {
         guardianGate: 'LIBERADO_MAIOR',
         retentionExpiresAt: computeMinorRetentionExpiresAt(opts.birthDate),
       },
-    }),
-    prisma.auditLog.create({
-      data: {
+    });
+    await writeAuditLog(
+      {
         actorUserId: opts.userId,
         action: 'ATHLETE_AUTO_EMANCIPATED',
         resourceType: 'Player',
         resourceId: opts.playerId,
         meta: { transitionedLinks: activeLinks.length },
       },
-    }),
-  ]);
+      tx,
+    );
+  });
 
   return { ...lifecycle, justEmancipated: true };
 }

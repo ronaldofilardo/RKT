@@ -6,10 +6,9 @@ import type { HowPointEnded } from '@/components/scoring/usePointAnnotationFlow'
 import type { CourtZone } from '@/core/scoring/rally.types';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
 import { deriveCourtSide } from './derive-court-side.logic';
+import { applyPiqueRegister, type PendingPiqueTrigger } from './pique-popup-flow.logic';
 
-export type PendingPiqueTrigger =
-  | { kind: 'how-ended'; option: HowPointEnded }
-  | { kind: 'fault'; faultType: 'out' | 'net' };
+export type { PendingPiqueTrigger } from './pique-popup-flow.logic';
 
 interface UsePiquePopupFlowParams {
   piqueEnabled: boolean;
@@ -78,19 +77,7 @@ export function usePiquePopupFlow({
     (zone: CourtZone) => {
       const current = pending;
       setPending(null);
-      if (!current) return;
-      if (current.kind === 'fault') {
-        annotation.setCourtZone(dfDetailsEnabled ? zone : null);
-        serveControls?.onAction(current.faultType, zone);
-        return;
-      }
-      if (current.option === 'ACE') {
-        annotation.setCourtZone(aceDetailsEnabled ? zone : null);
-        annotation.selectHowEnded('ACE', zone);
-        return;
-      }
-      annotation.setCourtZone(zone);
-      annotation.selectHowEnded(current.option);
+      applyPiqueRegister({ current, zone, annotation, serveControls, aceDetailsEnabled, dfDetailsEnabled });
     },
     [aceDetailsEnabled, annotation, dfDetailsEnabled, pending, serveControls],
   );

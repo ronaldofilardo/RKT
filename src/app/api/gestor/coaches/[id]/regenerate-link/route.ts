@@ -38,6 +38,12 @@ export async function POST(
             { status: 404 },
           );
         }
+        if (membership.user?.mustChangePassword === false) {
+          return NextResponse.json(
+            { error: 'ACCOUNT_ALREADY_ACTIVE', message: 'Esta conta já possui senha própria. O usuário deve usar a recuperação de senha.' },
+            { status: 403 },
+          );
+        }
 
         const { token, expiresAt } = await issueCoachLink({
           ctId,

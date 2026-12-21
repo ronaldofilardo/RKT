@@ -12,6 +12,7 @@ jest.mock('@/lib/prisma', () => ({
       findFirst: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      upsert: jest.fn(),
     },
     auditLog: { create: jest.fn() },
   },
@@ -31,7 +32,7 @@ describe('tryResolveExistingPlayer', () => {
       id: 'p-1', name: 'Juca', nickname: 'jukinha', rankings: {},
     });
     (prisma.playerCT.findFirst as jest.Mock).mockResolvedValue(null);
-    (prisma.playerCT.create as jest.Mock).mockResolvedValue({ id: 'pct-1' });
+    (prisma.playerCT.upsert as jest.Mock).mockResolvedValue({ id: 'pct-1' });
     (prisma.player.update as jest.Mock).mockResolvedValue({
       id: 'p-1', name: 'Juca Atualizado', nickname: 'jukinha',
     });
@@ -48,8 +49,12 @@ describe('tryResolveExistingPlayer', () => {
       },
     });
 
-    expect(prisma.playerCT.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { playerId: 'p-1', ctId: 'ct-1', status: 'ACTIVE' } })
+    expect(prisma.playerCT.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { playerId_ctId: { playerId: 'p-1', ctId: 'ct-1' } },
+        create: { playerId: 'p-1', ctId: 'ct-1', status: 'ACTIVE' },
+        update: { status: 'ACTIVE', endedAt: null },
+      })
     );
     expect(result?.name).toBe('Juca Atualizado');
   });
@@ -57,7 +62,7 @@ describe('tryResolveExistingPlayer', () => {
   it('re-ativa vínculo quando PlayerCT existia inativo', async () => {
     (prisma.player.findFirst as jest.Mock).mockResolvedValue({ id: 'p-1', nickname: 'jukinha' });
     (prisma.playerCT.findFirst as jest.Mock).mockResolvedValue({ id: 'pct-1', status: 'INACTIVE' });
-    (prisma.playerCT.update as jest.Mock).mockResolvedValue({ id: 'pct-1', status: 'ACTIVE' });
+    (prisma.playerCT.upsert as jest.Mock).mockResolvedValue({ id: 'pct-1', status: 'ACTIVE' });
     (prisma.player.update as jest.Mock).mockResolvedValue({ id: 'p-1', nickname: 'jukinha' });
 
     await tryResolveExistingPlayer({
@@ -65,8 +70,11 @@ describe('tryResolveExistingPlayer', () => {
       data: { name: 'Juca', rankingsPayload: {}, cpfHash: null, cpfLast2: null, myClub: true, ctId: 'ct-1' },
     });
 
-    expect(prisma.playerCT.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'pct-1' }, data: { status: 'ACTIVE', endedAt: null } })
+    expect(prisma.playerCT.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { playerId_ctId: { playerId: 'p-1', ctId: 'ct-1' } },
+        update: { status: 'ACTIVE', endedAt: null },
+      })
     );
   });
 

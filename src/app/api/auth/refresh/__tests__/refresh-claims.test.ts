@@ -31,7 +31,10 @@ describe('/api/auth/refresh - Preservação de Claims', () => {
     expect(res.status).toBe(200);
 
     const data = await res.json();
-    const { payload } = await jwtVerify(data.accessToken, secretKey);
+    expect(data.accessToken).toBeUndefined();
+    const newToken = res.cookies.get('rkt_access_token')?.value;
+    expect(newToken).toBeTruthy();
+    const { payload } = await jwtVerify(newToken!, secretKey);
 
     expect(payload.sub).toBe('usr-123');
     expect(payload.role).toBe('TREINADOR');

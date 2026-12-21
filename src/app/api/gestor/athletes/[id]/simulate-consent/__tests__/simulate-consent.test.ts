@@ -40,6 +40,19 @@ describe('POST /api/gestor/athletes/[id]/simulate-consent', () => {
     expect(res.status).toBe(404);
   });
 
+  it('retorna 403 em produção (NODE_ENV=production)', async () => {
+    const prev = process.env.NODE_ENV;
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+    try {
+      const { POST } = await import('../route');
+      const res = await POST(makeRequest(), { params: Promise.resolve({ id: 'p-1' }) });
+      expect(res.status).toBe(403);
+      expect(mockPrisma.playerCT.findFirst).not.toHaveBeenCalled();
+    } finally {
+      (process.env as Record<string, string | undefined>).NODE_ENV = prev;
+    }
+  });
+
   it('simula o consentimento do responsável com sucesso', async () => {
     (mockPrisma.playerCT.findFirst as any).mockResolvedValue({
       id: 'pct-1',

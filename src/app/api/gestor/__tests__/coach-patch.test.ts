@@ -39,6 +39,7 @@ describe('PATCH /api/gestor/coaches/[id]', () => {
   });
 
   it('atualiza permissões quando enviado canInsertAthletes', async () => {
+    (mockPrisma.membership.findFirst as any).mockResolvedValue({ id: 'mem-1', ctId: 'ct-1', kind: 'TREINADOR' });
     const { PATCH } = await import('../coaches/[id]/route');
     const { updateCoachPermissions } = await import('../coaches-logic');
     const req = new NextRequest('http://localhost:3000/api/gestor/coaches/mem-1', {
@@ -53,12 +54,14 @@ describe('PATCH /api/gestor/coaches/[id]', () => {
   });
 
   it('atualiza dados do treinador (nome, CPF, email) com sucesso', async () => {
-    (mockPrisma.membership.findFirst as any).mockResolvedValue({
-      id: 'mem-1',
-      userId: 'u-coach-1',
-      ctId: 'ct-1',
-      user: { id: 'u-coach-1', name: 'Treinador Antigo', email: 'antigo@rkt.com', cpf: '11144477735' },
-    });
+    (mockPrisma.membership.findFirst as any)
+      .mockResolvedValueOnce({
+        id: 'mem-1',
+        userId: 'u-coach-1',
+        ctId: 'ct-1',
+        user: { id: 'u-coach-1', name: 'Treinador Antigo', email: 'antigo@rkt.com', cpf: '11144477735' },
+      })
+      .mockResolvedValueOnce(null);
     (mockPrisma.user.findFirst as any).mockResolvedValue(null);
     (mockPrisma.user.update as any).mockResolvedValue({});
     (mockPrisma.auditLog.create as any).mockResolvedValue({});
@@ -117,12 +120,14 @@ describe('PATCH /api/gestor/coaches/[id]', () => {
   });
 
   it('retorna 409 quando houver conflito de CPF com outro usuário', async () => {
-    (mockPrisma.membership.findFirst as any).mockResolvedValue({
-      id: 'mem-1',
-      userId: 'u-coach-1',
-      ctId: 'ct-1',
-      user: { id: 'u-coach-1' },
-    });
+    (mockPrisma.membership.findFirst as any)
+      .mockResolvedValueOnce({
+        id: 'mem-1',
+        userId: 'u-coach-1',
+        ctId: 'ct-1',
+        user: { id: 'u-coach-1' },
+      })
+      .mockResolvedValueOnce(null);
     (mockPrisma.user.findFirst as any).mockResolvedValue({
       id: 'u-other',
       cpf: '11144477735',

@@ -31,7 +31,7 @@ export async function POST(
       select: { ctId: true },
     });
     const coachCtIds = coachMemberships.map((m) => m.ctId).filter((c): c is string => Boolean(c));
-    const sharesCt = player.playerCts.some((pct) => coachCtIds.includes(pct.ctId));
+    const sharesCt = player.playerCts.some((pct) => pct.status === 'ACTIVE' && coachCtIds.includes(pct.ctId));
     const isCreator = player.createdByUserId === user.id;
     const hasCoachLink = player.coachAthleteLinks.some((l) => l.coachUserId === user.id && l.status === 'ACTIVE');
 
@@ -42,6 +42,13 @@ export async function POST(
     const athleteCtId = player.playerCts[0]?.ctId ?? coachCtIds[0] ?? null;
     let userId = player.userId;
     let userEmail = player.user?.email ?? player.email ?? null;
+
+    if (userId && player.user?.mustChangePassword === false) {
+      return NextResponse.json(
+        { error: 'ACCOUNT_ALREADY_ACTIVE', message: 'Esta conta já possui senha própria. O usuário deve usar a recuperação de senha.' },
+        { status: 403 },
+      );
+    }
 
     if (!userId) {
       const provisioned = await ensureAthleteUserAccount({

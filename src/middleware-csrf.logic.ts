@@ -10,7 +10,6 @@ export function getAuthToken(request: Pick<NextRequest, 'headers' | 'cookies'>) 
   return (
     bearerToken ??
     request.cookies.get('rkt_access_token')?.value ??
-    request.cookies.get('access_token')?.value ??
     null
   );
 }

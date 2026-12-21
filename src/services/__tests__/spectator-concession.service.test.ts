@@ -30,7 +30,7 @@ describe('spectator-concession.service', () => {
       matchId: 'm1',
       tokenHash: hash,
       revokedAt: null,
-      match: { id: 'm1', state: 'IN_PROGRESS', finishedAt: null, deletedAt: null },
+      match: { id: 'm1', state: 'IN_PROGRESS', finishedAt: null, deletedAt: null, visibility: 'PUBLIC' },
     });
     (prisma.matchSpectator.findUnique as jest.Mock).mockResolvedValue(null);
     (prisma.matchSpectator.count as jest.Mock).mockResolvedValue(2);

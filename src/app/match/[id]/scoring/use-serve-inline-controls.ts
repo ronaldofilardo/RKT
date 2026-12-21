@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ServeAction, ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
+import type { CourtZone } from '@/core/scoring/rally.types';
 import type { ScoringPageDerived, ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
 import { useServeMatchPointConfirm } from './use-serve-match-point-confirm';
+import { dispatchServeAction } from './serve-inline-controls.logic';
 
 /**
  * Estado da UI de saque em /scoring: checkboxes de detalhe (rodapé) e qual
@@ -20,7 +22,7 @@ export function useServeInlineControls(
   const [openAction, setOpenAction] = useState<ServeAction | null>(null);
   const step = state.serveErrorState?.serveStep === 'second' ? 'second' : 'first';
   const disabled = Boolean(derived.isFinished || derived.isProcessingPoint || derived.isSetupNeeded);
-  const { dismissServeErrorDetails, startServeErrorDetails } = handlers;
+  const { dismissServeErrorDetails } = handlers;
   const { serveMatchPointModal, requestConfirm } = useServeMatchPointConfirm({
     match: state.match,
     effectiveScoreState: derived.effectiveScoreState,
@@ -36,39 +38,14 @@ export function useServeInlineControls(
     setOpenAction(null);
   }, [dismissServeErrorDetails]);
 
-  const onAction = (action: ServeAction, courtZone?: import('@/core/scoring/rally.types').CourtZone) => {
-    if (state.setupLoading) return;
-    if (!state.match?.initialServerId || state.match?.state === 'SCHEDULED') {
-      state.open('setup');
-      return;
-    }
-    if (disabled) return;
-    if (openAction === action) return close();
-    
-    if (action === 'ace') {
-      if (aceDetails) {
-        if (openRef.current === 'out' || openRef.current === 'net') {
-          dismissServeErrorDetails();
-        }
-        setOpenAction('ace');
-        return;
-      }
-      close();
-      if (requestConfirm({ kind: 'ace', mode: 'direct', courtZone })) return;
-      return handlers.recordAceDirectly(courtZone);
-    }
+  const onAction = (action: ServeAction, courtZone?: CourtZone) =>
+    dispatchServeAction({
+      action, courtZone, state, handlers, step, disabled,
+      openAction, openRefCurrent: openRef.current, aceDetails, dfDetails,
+      close, setOpenAction, requestConfirm,
+    });
 
-    if (!dfDetails) {
-      close();
-      if (requestConfirm({ kind: 'double-fault', mode: 'direct', errorType: action, courtZone })) return;
-      handlers.recordDirectServeError(action, step, courtZone);
-    } else {
-      setOpenAction(action);
-      startServeErrorDetails(action, step);
-    }
-  };
-
-  const onConfirm = (effect?: string, direction?: string, courtZone?: import('@/core/scoring/rally.types').CourtZone) => {
+  const onConfirm = (effect?: string, direction?: string, courtZone?: CourtZone) => {
     const currentAction = openAction;
     setOpenAction(null);
     if (currentAction === 'ace') {
@@ -80,7 +57,6 @@ export function useServeInlineControls(
     handlers.confirmServeError(effect, direction, courtZone);
   };
 
-  // Fecha o painel quando o contexto muda por outro caminho (ponto, undo, modal, troca de sacador).
   const resetKey = `${state.pointsHistory?.length ?? 0}|${step}|${state.activeModal ?? ''}|${derived.p1IsServing}`;
   const closeRef = useRef(close);
   closeRef.current = close;

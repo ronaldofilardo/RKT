@@ -50,4 +50,26 @@ describe('listPublicPool', () => {
     expect(item).toMatchObject({ id: 'tpl-1', annotationCount: 3 });
     expect((item as Record<string, unknown>)._count).toBeUndefined();
   });
+
+  it('pseudonimiza menor e remove nickname/birthDate no pool público', async () => {
+    mockFindMany.mockResolvedValue([
+      {
+        id: 'tpl-minor',
+        format: 'BEST_OF_3',
+        player1: { id: 'p-m', name: 'João Menor Real', nickname: 'joaozinho', birthDate: new Date('2015-01-01') },
+        player2: { id: 'p-a', name: 'Carlos Adulto', nickname: 'carlao', birthDate: new Date('1990-01-01') },
+        player1Partner: null,
+        player2Partner: null,
+        _count: { annotations: 0 },
+      },
+    ]);
+
+    const [item] = await listPublicPool({ limit: 20 });
+
+    expect(item.player1?.name).not.toContain('João Menor Real');
+    expect(item.player1?.nickname).toBeNull();
+    expect((item.player1 as Record<string, unknown>).birthDate).toBeUndefined();
+    expect(item.player2?.name).toBe('Carlos Adulto');
+    expect(item.player2?.nickname).toBe('carlao');
+  });
 });

@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { ClubsTable, type Club } from './clubs-table';
+import { useToast } from '@/components/Toast';
 
 export function ClubsSection() {
   const [clubs, setClubs] = useState<Club[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const loadClubs = async () => {
     try {
@@ -33,7 +35,7 @@ export function ClubsSection() {
       if (!res.ok) throw new Error('Falha ao atualizar status');
       setClubs((prev) => prev.map((c) => (c.id === clubId ? { ...c, status: newStatus } : c)));
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Erro ao atualizar status');
+      toast({ type: 'error', message: err instanceof Error ? err.message : 'Erro ao atualizar status' });
     }
   };
 

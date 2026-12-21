@@ -244,6 +244,28 @@ describe('POST /api/gestor/athletes/[id]/regenerate-link', () => {
     expect(mockPrisma.user.create).not.toHaveBeenCalled();
   });
 
+  it('bloqueia regeneração com 403 quando conta já está ativa (mustChangePassword=false)', async () => {
+    (mockPrisma.playerCT.findFirst as any).mockResolvedValue({
+      id: 'pct-1',
+      playerId: 'p-1',
+      ctId: 'ct-1',
+      player: {
+        id: 'p-1',
+        name: 'Atleta Ativo',
+        cpf: '52998224725',
+        email: null,
+        birthDate: new Date('1985-03-15T00:00:00.000Z'),
+        userId: 'u-1',
+        user: { id: 'u-1', email: 'atleta@email.com', mustChangePassword: false },
+      },
+    });
+    const { POST } = await import('../regenerate-link/route');
+    const res = await POST(makeRequest(), { params: Promise.resolve({ id: 'p-1' }) });
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toBe('ACCOUNT_ALREADY_ACTIVE');
+    expect(mockPrisma.linkInvite.create).not.toHaveBeenCalled();
+  });
+
   it('gera dois links (ativação e ciência do responsável) quando o atleta é menor de 18 anos', async () => {
     mockExistingAccount();
     (mockPrisma.playerCT.findFirst as any).mockResolvedValue({

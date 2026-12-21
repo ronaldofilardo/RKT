@@ -54,8 +54,8 @@ describe('POST /api/guardians/invites/[token]/accept — multi-filhos & DATA obr
     (prisma.user.findUnique as jest.Mock).mockResolvedValue({ passwordHash: '$2a$10$existingActiveHash' });
 
     const txMock = {
-      guardianInvite: { update: jest.fn() },
-      guardianLink: { create: jest.fn() },
+      guardianInvite: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+      guardianLink: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
       consentRecord: { create: jest.fn() },
       consentEvent: { create: jest.fn() },
       auditLog: { create: jest.fn() },

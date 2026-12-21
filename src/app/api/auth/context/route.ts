@@ -31,7 +31,6 @@ export async function POST(request: NextRequest) {
 
     const response = NextResponse.json({
       success: true,
-      accessToken: result.accessToken,
       context: result.context,
       targetUrl: result.targetUrl,
     });

@@ -16,7 +16,11 @@ export function useAreaSelection() {
     let cancelled = false;
     fetchAuthMe()
       .then((data) => {
-        if (cancelled || !data) return;
+        if (cancelled) return;
+        if (!data) {
+          setLoading(false);
+          return;
+        }
         const available = (data.availableAreas ?? []) as unknown as AreaOption[];
         setAreas(available);
         if (available.length === 1) {
@@ -44,10 +48,6 @@ export function useAreaSelection() {
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         window.location.href = data.home || home || '/dashboard';
-      } else if (data.home) {
-        window.location.href = data.home;
-      } else if (home) {
-        window.location.href = home;
       }
     } finally {
       setSwitching(null);

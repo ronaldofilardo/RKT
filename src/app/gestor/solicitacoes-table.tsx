@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useToast } from '@/components/Toast';
 import type { PendingRequestItem } from './types';
 import { SolicitacaoCard } from './solicitacao-card';
 
@@ -11,6 +12,7 @@ interface SolicitacoesTableProps {
 
 export function SolicitacoesTable({ requests, onRefresh }: SolicitacoesTableProps) {
   const [submittingId, setSubmittingId] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const handleDecision = async (id: string, decision: 'ACCEPT' | 'REJECT') => {
     try {
@@ -20,7 +22,14 @@ export function SolicitacoesTable({ requests, onRefresh }: SolicitacoesTableProp
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ decision }),
       });
-      if (res.ok) onRefresh();
+      if (res.ok) {
+        onRefresh();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        toast({ type: 'error', message: data?.message || 'Erro ao processar solicitação.' });
+      }
+    } catch {
+      toast({ type: 'error', message: 'Erro de conexão ao processar solicitação.' });
     } finally {
       setSubmittingId(null);
     }

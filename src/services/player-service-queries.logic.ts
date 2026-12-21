@@ -15,6 +15,7 @@ export async function listPlayers(
       : userId
       ? {
           OR: [
+            { userId },
             { createdByUserId: userId },
             { coachAthleteLinks: { some: { coachUserId: userId, status: 'ACTIVE' } } },
           ],
@@ -29,8 +30,8 @@ export async function listPlayers(
       id: true, name: true, gender: true, age: true, birthDate: true, dominance: true,
       backhand: true, ranking: true, rankings: true, club: true, clubId: true,
       city: true, state: true, createdAt: true, createdByUserId: true, nickname: true,
-      cpf: true, cpfLast2: true,
-      user: { select: { cpf: true, mustChangePassword: true } },
+      cpfLast2: true,
+      user: { select: { mustChangePassword: true } },
       playerCts: { select: { ctId: true } },
     },
     orderBy: { name: 'asc' },

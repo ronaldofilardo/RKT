@@ -8,6 +8,7 @@ export const UserPatchSchema = z.object({
   cpf: z.string().min(11, 'CPF inválido'),
   isActive: z.boolean().optional(),
   canOperate: z.boolean().optional(),
+  version: z.number().int().nonnegative().optional(),
 });
 
 function hasTargetField(target: unknown, field: string): boolean {

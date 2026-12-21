@@ -1,43 +1,25 @@
 import { prisma } from '@/lib/prisma';
-import { BILLING_PLANS } from '@/core/billing/billing-plans';
-import {
-  calculateAnnualRescissionFee,
-  isIpcaDisagreementExempt,
-  type RescissionReason,
-} from '@/domain/rescission-rules';
+import { isIpcaDisagreementExempt, type RescissionReason } from '@/domain/rescission-rules';
+import { computeClosureFee, getActiveClubSubscription } from './close-account-helpers.logic';
 
 export async function getClubClosurePreview(ctId: string) {
   const [ct, coachesCount, athletesCount, sub] = await Promise.all([
     prisma.trainingCenter.findUnique({ where: { id: ctId }, select: { id: true, name: true } }),
     prisma.membership.count({ where: { ctId, kind: 'TREINADOR', status: 'ACTIVE' } }),
     prisma.playerCT.count({ where: { ctId, status: 'ACTIVE' } }),
-    prisma.subscription.findFirst({
-      where: { ctId, status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] } },
-      orderBy: { updatedAt: 'desc' },
-      select: { id: true, planTier: true, cycle: true, currentPeriodEnd: true, reajusteNotifiedAt: true },
-    }),
+    getActiveClubSubscription(ctId),
   ]);
   if (!ct) return null;
 
-  const plan = sub ? BILLING_PLANS.find((p) => p.id === sub.planTier) : null;
-  const monthlyEquivalent = plan ? (sub?.cycle === 'YEARLY' ? plan.yearlyPrice / 12 : plan.monthlyPrice) : 0;
-  const ipcaExemptEligible = isIpcaDisagreementExempt(sub?.reajusteNotifiedAt ?? null);
-  const feePreview = calculateAnnualRescissionFee({
-    cycle: sub?.cycle ?? null,
-    monthlyEquivalent,
-    currentPeriodEnd: sub?.currentPeriodEnd ?? null,
-    reason: 'NOT_USING',
-    reajusteNotifiedAt: sub?.reajusteNotifiedAt ?? null,
-  });
-
+  const { fee, ipcaExemptEligible } = computeClosureFee(sub, 'NOT_USING');
   return {
     clubName: ct.name,
     coachesCount,
     athletesCount,
     cycle: sub?.cycle ?? null,
     ipcaExemptEligible,
-    estimatedFee: feePreview.feeAmount,
-    remainingMonths: feePreview.remainingMonths,
+    estimatedFee: fee.feeAmount,
+    remainingMonths: fee.remainingMonths,
   };
 }
 
@@ -55,17 +37,11 @@ export async function executeClubClosure(opts: {
   if (ct.closureStatus === 'PENDING') {
     return { ok: false as const, status: 409, error: 'ALREADY_REQUESTED', message: 'Já existe um pedido de encerramento em análise.' };
   }
-
   if (opts.clubNameConfirmation.trim().toLowerCase() !== ct.name.trim().toLowerCase()) {
     return { ok: false as const, status: 400, error: 'NAME_MISMATCH', message: 'O nome do clube não confere.' };
   }
 
-  const sub = await prisma.subscription.findFirst({
-    where: { ctId: opts.ctId, status: { in: ['ACTIVE', 'TRIAL', 'PAST_DUE'] } },
-    orderBy: { updatedAt: 'desc' },
-    select: { id: true, planTier: true, cycle: true, currentPeriodEnd: true, reajusteNotifiedAt: true },
-  });
-
+  const sub = await getActiveClubSubscription(opts.ctId);
   if (opts.reason === 'IPCA_DISAGREEMENT' && !isIpcaDisagreementExempt(sub?.reajusteNotifiedAt ?? null)) {
     return {
       ok: false as const,
@@ -75,21 +51,9 @@ export async function executeClubClosure(opts: {
     };
   }
 
-  const plan = sub ? BILLING_PLANS.find((p) => p.id === sub.planTier) : null;
-  const monthlyEquivalent = plan ? (sub?.cycle === 'YEARLY' ? plan.yearlyPrice / 12 : plan.monthlyPrice) : 0;
-  const fee = calculateAnnualRescissionFee({
-    cycle: sub?.cycle ?? null,
-    monthlyEquivalent,
-    currentPeriodEnd: sub?.currentPeriodEnd ?? null,
-    reason: opts.reason,
-    reajusteNotifiedAt: sub?.reajusteNotifiedAt ?? null,
-  });
-
+  const { fee } = computeClosureFee(sub, opts.reason);
   const requester = prisma.user?.findUnique
-    ? await prisma.user.findUnique({
-        where: { id: opts.userId },
-        select: { id: true, name: true, email: true },
-      })
+    ? await prisma.user.findUnique({ where: { id: opts.userId }, select: { id: true, name: true, email: true } })
     : null;
 
   await prisma.trainingCenter.update({

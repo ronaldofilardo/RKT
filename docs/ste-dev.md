@@ -11,6 +11,20 @@ Este documento registra decisões de arquitetura e exceções conscientes tomada
 | `src/components/scoring/use-edit-score-calculator.ts` | 150 | Hook de wiring React (`useMemo`) da API do calculator. Toda lógica de decisão vive em módulos puros `src/core/scoring/edit-score-calculator.*.ts` (≤100L cada). | Linha 1 |
 | `src/app/api/gestor/coaches-logic.ts` | 113 | Estrutura de transação de `createCoach` (usuário + membership + passwordResetRequest) não se presta a divisão adicional sem prejudicar atomicidade. `ensureCanInsertAthletesColumn` extraído para `coaches-migration.logic.ts`. | Linha 1 |
 | `src/schemas/match.ts` | 343 | Schema declarativo canônico dos contratos de partida (Zod); ausência de lógica imperativa. Isenção declarada no topo do arquivo. | Linha 1 |
+| `src/app/api/gestor/coaches/[id]/route.ts` | — | Endpoint DELETE (soft delete de treinador) adicionado ao PATCH existente; coeso por recurso. | Linha 1 |
+| `src/components/scoring/timeline-game-end.ts` | — | Lógica de fim de game com detecção de transição de placar entre games; mantida coesa para renderização do timeline do report. | Linha 1 |
+| `src/components/scoring/timeline-table.tsx` | — | Linha de resultado final com vencedor e placar formatado; agrupamento de sets mantido coeso com `timeline-set-results`. | Linha 1 |
+
+### R-08 / R-12 — Exceções declaradas de erro/estilo
+
+| Arquivo | Regra | Motivo | Local |
+|---------|-------|--------|-------|
+| `src/middleware-csrf.logic.ts` | R-08 | `new URL` lança sobre `Origin`/`Referer` malformados; falha deixa `sourceUrl = null` e o guard CSRF bloqueia normalmente. | Linha 37 |
+| `src/core/scoring/set-completed.logic.ts` | R-08 | Função de domínio puro (R-05) — I/O proibido. | Linha 46 |
+| `src/core/scoring/timeline-rebuild-simulate.logic.ts` | R-08 | Função de domínio puro (R-05) — I/O proibido. | Linha 53 |
+| `src/app/match/new/components/date-time-picker-input.tsx` | R-08 | `showPicker()` lança quando o navegador não suporta a API nativa. | Linha 21 |
+| `src/components/dashboard/edit-match-info-fields.tsx` | R-08 | `showPicker()` lança quando o navegador não suporta a API nativa. | Linha 34 |
+| `src/app/layout.tsx` | R-12 | Hex literais obrigatórios em `<meta name="theme-color">`. | Linha 14 |
 
 ### R-29 — Substituição de `window.confirm` por `AlertDialog`
 
@@ -20,9 +34,14 @@ Este documento registra decisões de arquitetura e exceções conscientes tomada
 | `src/app/gestor/use-coaches-table.ts` / `coaches-table.tsx` | Substituído `window.confirm` nativo pelo componente acessível WAI-ARIA `ConfirmAlertDialog` com foco seguro e tratamento de escape. | `coaches-table.tsx` |
 | `src/app/gestor/gestor-match-actions.logic.ts` / `dashboard.tsx` | Substituído `window.confirm` nativo pelo modal `ConfirmDeleteMatchDialog` integrado ao tema e gerenciado no `GestorDashboardModals`. | `dashboard.tsx` |
 
-## RLS (Row Level Security)
+## RLS (Row Level Security) — Decisão TD-003 (reconciliado)
 
-### Tabelas com RLS nativo habilitado
+> [!IMPORTANT]
+> **Isolamento multi-tenant efetivo = camada de aplicação.**
+> As 18 tabelas abaixo possuem `ENABLE ROW LEVEL SECURITY` criado em migrations históricas, mas **sem `FORCE ROW LEVEL SECURITY`** e **sem `set_config('app.current_user_id', ...)`** em `src/lib/prisma.ts` (removido no TD-003 por incompatibilidade com PgBouncer *transaction pooling* no Neon).
+> Com a role dona das tabelas (`neondb_owner`), as policies são **inativas**; todo isolamento multi-tenant é garantido na camada de aplicação (`withAccessHandler`, `getActor`, escopos de `ctId`/posse). Nunca aplicar `FORCE ROW LEVEL SECURITY` nem migrar para role não-dona sem antes encapsular 100% das queries em `$transaction` com `set_config`.
+
+### Tabelas com policies RLS definidas nas migrations (inativas em runtime — TD-003)
 
 | Tabela | Migration | Policies |
 |--------|-----------|----------|
@@ -182,9 +201,12 @@ Procedimento operacional para cumprimento do art. 48 da LGPD e Resolução CD/AN
   - Todas as autenticações exigem validação criptográfica estrita via `bcrypt.compare(password, user.passwordHash)`.
   - Atletas e treinadores cadastrados por gestores devem realizar o primeiro acesso através do fluxo de convite temporário (`LinkInvite` com token de uso único e TTL de 7 dias), com redefinição forçada de senha (`mustChangePassword: true`), sem nenhuma credencial implícita.
 
-- **Proteção contra Vazamento de JWT no Cliente (SB-04 / V-05):**
+- **Proteção contra Vazamento de JWT no Cliente (SB-04 / V-05 / V-04):**
   - Removida a emissão do cookie duplo não-HttpOnly `access_token` em `src/app/api/auth/login/login-response.logic.ts` e `src/app/api/auth/context/route.ts`.
+  - Removida a devolução de `accessToken` no corpo JSON de `/api/auth/login`, `/api/auth/refresh`, `/api/auth/area` e `/api/auth/context` (V-04). O login expõe apenas claims não sensíveis (`activeArea`, `availableAreas`, `user`).
   - A autenticação passa a residir exclusivamente no cookie `rkt_access_token` com flag `httpOnly: true`, inacessível para scripts de terceiros e resistente a ataques de Cross-Site Scripting (XSS).
+- **Tempo real sem Redis (V-09):**
+  - `src/lib/match-events.ts` opera em modo *best-effort* por instância (com TTL de 15 min e teto de 500 partidas em memória para evitar vazamento). O fallback consistente entre instâncias serverless na Vercel é o short-polling condicional via `ETag`/`rev` em `/api/spectate/[matchId]/feed`.
   - Removida gravação e leitura de tokens em `sessionStorage` (`writeToSessionOnly`, `context-switcher.tsx`, `SessionContext.tsx`, `useSessionManager.lifecycle.ts`, `useCommentOfflineSync.ts`, `use-admin-page.ts`).
   - Qualquer resíduo de sessão em navegadores de clientes é limpo ativamente (`sessionStorage.removeItem('access_token')`).
 

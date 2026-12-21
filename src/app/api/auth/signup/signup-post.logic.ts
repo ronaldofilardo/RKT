@@ -7,6 +7,7 @@ import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 import { ensureAthletePlayer } from './signup-athlete.logic';
 import { registerGuardianSignup } from './signup-guardian.logic';
 import { validateAthleteSignupAge } from './signup-athlete-validation.logic';
+import { redeemCoachInvitation } from '@/services/coach-invitation-redeem.logic';
 import type { GuardianProfileInput } from '@/schemas/guardian';
 
 export type SignupInput = {
@@ -18,6 +19,7 @@ export type SignupInput = {
   email?: string | null;
   birthDate?: string | null;
   origem?: string | null;
+  inviteToken?: string | null;
   guardianProfile?: GuardianProfileInput | null;
 };
 
@@ -65,7 +67,15 @@ export async function registerUserSignup(
 
   if (role === 'TREINADOR') {
     await prisma.membership.create({ data: { userId: user.id, kind: 'TREINADOR', status: 'ACTIVE' } });
-    return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });
+    let inviteRedeemed = false;
+    if (input.inviteToken) {
+      const redeemed = await redeemCoachInvitation(input.inviteToken, user.id).catch((err) => {
+        logger.warn('[SIGNUP POST] Falha ao resgatar convite de treinador:', err);
+        return null;
+      });
+      inviteRedeemed = Boolean(redeemed?.ok);
+    }
+    return NextResponse.json({ id: user.id, name: user.name, role, inviteRedeemed }, { status: 201 });
   }
 
   if (role === 'ATLETA' || role === 'ATLETA_AVULSO' || role === 'ATLETA_CLUBE') {

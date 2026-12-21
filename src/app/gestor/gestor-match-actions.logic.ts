@@ -35,14 +35,9 @@ export function clubMatchToDashboardPayload(m: ClubMatchItem): DashboardMatchPay
 
 export interface DeleteMatchActionResult { ok: boolean; error?: string }
 
-function getAuthHeaders(): Record<string, string> {
-  const token = typeof window !== 'undefined' ? sessionStorage.getItem('access_token') : null;
-  return token ? { authorization: `Bearer ${token}` } : {};
-}
-
 export async function executeDeleteMatch(match: ClubMatchItem): Promise<DeleteMatchActionResult> {
   const url = match.isTemplate || match.isPublicTemplate ? `/api/matches/${match.id}/template` : `/api/matches/${match.id}`;
-  const res = await fetch(url, { method: 'DELETE', headers: getAuthHeaders(), credentials: 'same-origin' });
+  const res = await fetch(url, { method: 'DELETE', credentials: 'same-origin' });
   if (res.ok) return { ok: true };
 
   const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
@@ -54,7 +49,7 @@ export async function requestDeleteMatch(match: ClubMatchItem): Promise<boolean>
 }
 
 async function postAnnotateTarget(targetId: string): Promise<Response> {
-  return fetch(`/api/matches/pool/${targetId}/annotate`, { method: 'POST', headers: getAuthHeaders(), credentials: 'same-origin' });
+  return fetch(`/api/matches/pool/${targetId}/annotate`, { method: 'POST', credentials: 'same-origin' });
 }
 
 export async function requestAnnotateMatch(

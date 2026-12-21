@@ -6,6 +6,7 @@ import { invalidateSessionCache } from '@/lib/session-version.logic';
 
 export const MembershipStatusBodySchema = z.object({
   status: z.enum(['ACTIVE', 'SUSPENDED', 'ENDED']),
+  version: z.number().int().nonnegative().optional(),
 });
 
 export interface ExistingMembershipRow {
@@ -28,11 +29,18 @@ export async function applyMembershipStatusChange(
   actorUserId: string,
   existing: ExistingMembershipRow,
   status: 'ACTIVE' | 'SUSPENDED' | 'ENDED',
+  version?: number,
 ) {
-  const updated = await prisma.membership.update({
-    where: { id: existing.id },
-    data: { status, endedAt: status === 'ENDED' ? new Date() : null },
-  });
+  const data = { status, endedAt: status === 'ENDED' ? new Date() : null, version: { increment: 1 } };
+  let updated;
+  if (version !== undefined) {
+    const res = await prisma.membership.updateMany({ where: { id: existing.id, version }, data });
+    if (res.count === 0) return null;
+    updated = await prisma.membership.findUnique({ where: { id: existing.id } });
+    if (!updated) return null;
+  } else {
+    updated = await prisma.membership.update({ where: { id: existing.id }, data });
+  }
 
   invalidateActor(updated.userId);
   invalidateSessionCache(updated.userId);

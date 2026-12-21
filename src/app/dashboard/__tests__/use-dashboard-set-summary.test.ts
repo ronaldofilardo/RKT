@@ -12,7 +12,7 @@ jest.mock('@/services/matchesClient', () => ({
 }));
 
 jest.mock('@/lib/logger', () => ({
-  logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), log: jest.fn() },
+  logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), log: jest.fn(), debug: jest.fn() },
 }));
 
 const getReportTimeline = matchesClient.getReportTimeline as jest.Mock;

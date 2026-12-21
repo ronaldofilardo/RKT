@@ -74,6 +74,7 @@ export const config = {
     '/responsavel/:path*',
     '/aguardando-responsavel/:path*',
     '/escolher-area',
+    '/onboarding/:path*',
     '/help/:path*',
   ],
 };

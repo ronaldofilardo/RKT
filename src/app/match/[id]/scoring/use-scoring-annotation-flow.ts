@@ -5,9 +5,8 @@ import { usePointAnnotationFlow } from '@/components/scoring/usePointAnnotationF
 import { resolveRallyTipo, resolveRallySituacao } from './scoring-annotation-flow.types';
 import { useScoringAnnotationCallbacks } from './use-scoring-annotation-callbacks';
 import type { ScoringPageDerived, ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
-import { isMatchEndingPoint } from './scoring-point-checks.logic';
-
 import type { ServeMatchPointPending } from './use-serve-match-point-confirm';
+import { deriveAnnotationStepFlags, isMatchPointActive } from './scoring-annotation-flow.logic';
 
 export interface ScoringAnnotationFlowOptions {
   onServeAction?: (
@@ -16,28 +15,6 @@ export interface ScoringAnnotationFlowOptions {
   ) => void;
   dfDetailsEnabled?: boolean;
   requestServeConfirm?: (next: ServeMatchPointPending) => boolean;
-}
-
-function isMatchPointActive(derived: ScoringPageDerived, format?: string | null): boolean {
-  if (!derived.isMatchPoint || !derived.effectiveScoreState || !format) return false;
-  return (
-    isMatchEndingPoint(derived.effectiveScoreState, 'player1', format) ||
-    isMatchEndingPoint(derived.effectiveScoreState, 'player2', format)
-  );
-}
-
-function deriveAnnotationStepFlags(
-  isActive: boolean,
-  annotation: ReturnType<typeof usePointAnnotationFlow>,
-) {
-  return {
-    isHowEnded: isActive && annotation.isHowEnded,
-    isAceDetails: isActive && annotation.isAceDetails,
-    isServeFault: isActive && annotation.isServeFault,
-    isWhereWinner: isActive && annotation.isWhereWinner,
-    isSelectWinner: isActive && annotation.isSelectWinner,
-    isDetails: isActive && annotation.isDetails,
-  };
 }
 
 export function useScoringAnnotationFlow(

@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    match: { findUnique: jest.fn() },
+    match: { findUnique: jest.fn(), findFirst: jest.fn() },
     consentRecord: { findMany: jest.fn() },
     matchAnnotationSession: { findFirst: jest.fn() },
     matchShareLink: { create: jest.fn(), findMany: jest.fn(), updateMany: jest.fn() },
@@ -18,11 +18,14 @@ describe('spectator-share.service', () => {
   });
 
   it('permite que o criador da partida gere um link de convite', async () => {
-    (prisma.match.findUnique as jest.Mock).mockResolvedValue({
+    const matchData = {
       createdByUserId: 'user-creator',
+      visibility: 'PUBLIC',
       player1: { id: 'p1', birthDate: new Date('1990-01-01') },
       player2: { id: 'p2', birthDate: new Date('1990-01-01') },
-    });
+    };
+    (prisma.match.findFirst as jest.Mock).mockResolvedValue(matchData);
+    (prisma.match.findUnique as jest.Mock).mockResolvedValue(matchData);
     (prisma.matchShareLink.create as jest.Mock).mockResolvedValue({
       id: 'link-1',
       label: 'Pai do João',
@@ -45,11 +48,14 @@ describe('spectator-share.service', () => {
   });
 
   it('bloqueia geração de link quando partida envolve menor sem consentimento BROADCAST', async () => {
-    (prisma.match.findUnique as jest.Mock).mockResolvedValue({
+    const matchData = {
       createdByUserId: 'user-creator',
+      visibility: 'PUBLIC',
       player1: { id: 'p-minor', birthDate: new Date('2015-01-01') },
       player2: { id: 'p-adult', birthDate: new Date('1990-01-01') },
-    });
+    };
+    (prisma.match.findFirst as jest.Mock).mockResolvedValue(matchData);
+    (prisma.match.findUnique as jest.Mock).mockResolvedValue(matchData);
     (prisma.consentRecord.findMany as jest.Mock).mockResolvedValue([]); // sem BROADCAST
 
     const res = await createShareLink({
@@ -65,6 +71,7 @@ describe('spectator-share.service', () => {
   });
 
   it('nega geração de link para usuário sem vínculo de criador ou anotador ativo', async () => {
+    (prisma.match.findFirst as jest.Mock).mockResolvedValue({ createdByUserId: 'other-user' });
     (prisma.match.findUnique as jest.Mock).mockResolvedValue({ createdByUserId: 'other-user' });
     (prisma.matchAnnotationSession.findFirst as jest.Mock).mockResolvedValue(null);
 
@@ -81,6 +88,7 @@ describe('spectator-share.service', () => {
   });
 
   it('revoga o convite e suas concessões em transação', async () => {
+    (prisma.match.findFirst as jest.Mock).mockResolvedValue({ createdByUserId: 'user-creator' });
     (prisma.match.findUnique as jest.Mock).mockResolvedValue({ createdByUserId: 'user-creator' });
     (prisma.matchShareLink.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
     (prisma.matchSpectator.updateMany as jest.Mock).mockResolvedValue({ count: 2 });

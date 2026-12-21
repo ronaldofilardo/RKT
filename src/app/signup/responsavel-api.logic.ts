@@ -34,12 +34,15 @@ export function postGuardianSignup(payload: GuardianSignupPayload): Promise<ApiR
 }
 
 /** Indica a equipe técnica do menor (vínculo PENDING ou convite externo). */
-export function postStaffIndication(
+export async function postStaffIndication(
   playerId: string,
   indication: StaffIndicationInput,
 ): Promise<ApiResult<{ kind?: string; inviteUrl?: string }>> {
-  return postJson<{ kind?: string; inviteUrl?: string }>('/api/guardians/me/indicate-staff', {
-    playerId,
-    indication,
-  });
+  const res = await postJson<{ data?: { kind?: string; inviteUrl?: string }; kind?: string; inviteUrl?: string }>(
+    '/api/guardians/me/indicate-staff',
+    { playerId, indication },
+  );
+  if (!res.ok) return res;
+  const unwrapped = res.data?.data ?? res.data;
+  return { ok: true, data: unwrapped };
 }

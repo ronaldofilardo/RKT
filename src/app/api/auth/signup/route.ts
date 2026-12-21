@@ -15,6 +15,8 @@ const SignupSchema = z.object({
   cpf: z.string().optional(),
   email: z.string().optional(),
   birthDate: z.string().optional(),
+  origem: z.string().max(60).optional(),
+  inviteToken: z.string().min(10).max(200).optional(),
   guardianProfile: GuardianProfileSchema.optional(),
 });
 
@@ -35,7 +37,7 @@ function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: f
       ),
     };
   }
-  const { name, identifier, password, role, cpf, email, birthDate, guardianProfile } = parsed.data;
+  const { name, identifier, password, role, cpf, email, birthDate, origem, inviteToken, guardianProfile } = parsed.data;
   if (role === 'RESPONSAVEL' && !guardianProfile) {
     return { ok: false, response: NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Informe os dados do menor dependente.' }, { status: 400 }) };
   }
@@ -62,7 +64,7 @@ function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: f
 
   return {
     ok: true,
-    data: { name, identifier: trimmed, password, role, cpf: cpfValue ?? null, email: emailValue ?? null, birthDate, guardianProfile },
+    data: { name, identifier: trimmed, password, role, cpf: cpfValue ?? null, email: emailValue ?? null, birthDate, origem, inviteToken, guardianProfile },
   };
 }
 

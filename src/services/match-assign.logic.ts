@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { ApiError, ConflictError, NotFoundError } from '@/lib/errors';
 import { notifyCoachAssigned } from './notification-create.logic';
+import { writeAuditLog } from './audit-log.service';
 import type { Actor } from '@/core/access';
 
 export async function assignCoachToTemplate(
@@ -42,10 +43,13 @@ export async function assignCoachToTemplate(
   }
 
   return prisma.$transaction(async (tx) => {
-    const updated = await tx.match.update({
-      where: { id: templateId },
+    const claimed = await tx.match.updateMany({
+      where: { id: templateId, assignedCoachId: null },
       data: { assignedCoachId: coachUserId },
     });
+    if (claimed.count !== 1) {
+      throw new ConflictError('Template já possui um treinador designado');
+    }
 
     if (tx.matchAssignedCoach) {
       await tx.matchAssignedCoach.upsert({
@@ -68,8 +72,8 @@ export async function assignCoachToTemplate(
       });
     }
 
-    await tx.auditLog.create({
-      data: {
+    await writeAuditLog(
+      {
         actorUserId: actor.userId,
         action: 'MATCH_COACH_ASSIGNED',
         resourceType: 'Match',
@@ -77,11 +81,12 @@ export async function assignCoachToTemplate(
         ctId,
         meta: { coachUserId },
       },
-    });
+      tx,
+    );
 
     await notifyCoachAssigned(template, coachUserId, actorName, tx);
 
-    return { matchId: updated.id, assignedCoachId: updated.assignedCoachId };
+    return { matchId: templateId, assignedCoachId: coachUserId };
   });
 }
 

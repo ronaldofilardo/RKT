@@ -68,7 +68,7 @@ export default function AguardandoResponsavelPage() {
 
         <div className="pt-2 border-t border-telemetry-border/20 flex justify-between items-center text-xs text-telemetry-text-muted">
           <span>RKT Proteção ao Menor</span>
-          <a href="/login" className="hover:text-telemetry-text-primary underline">Sair da conta</a>
+          <a href="/login?exit=1" className="hover:text-telemetry-text-primary underline">Sair da conta</a>
         </div>
       </div>
     </main>

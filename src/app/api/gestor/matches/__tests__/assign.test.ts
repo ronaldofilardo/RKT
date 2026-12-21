@@ -126,5 +126,22 @@ describe('POST /api/gestor/matches/[id]/assign', () => {
     const res = await POST(req, { params: Promise.resolve({ id: 'm-1' }) });
     expect(res.status).toBe(200);
   });
+
+  it('retorna 403 se a partida pertencer a outro CT (IDOR cross-tenant)', async () => {
+    mockPrisma.match.findUnique.mockResolvedValue({
+      id: 'm-other',
+      ctId: 'ct-2',
+    });
+    mockPrisma.membership.findMany.mockResolvedValue([{ userId: 'coach-1' }]);
+
+    const req = new NextRequest('http://localhost:3000/api/gestor/matches/m-other/assign', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ coachUserId: 'coach-1' }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ id: 'm-other' }) });
+    expect(res.status).toBe(403);
+    expect(txMock.match.update).not.toHaveBeenCalled();
+  });
 });
 

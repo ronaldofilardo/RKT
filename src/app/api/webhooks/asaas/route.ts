@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     await recordWebhookEventError(eventId, err?.message || 'Erro interno no webhook');
     console.error('[Asaas Webhook Error]:', err);
     return NextResponse.json(
-      { error: 'INTERNAL_ERROR', message: err?.message || 'Erro interno no webhook' },
+      { error: 'INTERNAL_ERROR', message: 'Erro interno no webhook' },
       { status: 500 },
     );
   }

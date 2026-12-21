@@ -22,7 +22,7 @@ beforeEach(async () => {
 });
 
 describe('CONTRACT: POST /api/auth/login — Snapshot do contrato atual (Fase 1 caracterização)', () => {
-  it('retorna accessToken e user no body 200', async () => {
+  it('retorna user e activeArea no body 200 sem expor accessToken no JSON (SB-04)', async () => {
     const user = {
       id: 'user-1',
       name: 'Anotador Teste',
@@ -44,8 +44,8 @@ describe('CONTRACT: POST /api/auth/login — Snapshot do contrato atual (Fase 1 
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.accessToken).toBeTruthy();
-    expect(typeof data.accessToken).toBe('string');
+    expect(data.accessToken).toBeUndefined();
+    expect(res.cookies.get('rkt_access_token')?.value).toBeTruthy();
     expect(data.user).toMatchObject({
       id: 'user-1',
       name: 'Anotador Teste',

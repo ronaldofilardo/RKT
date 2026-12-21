@@ -1,8 +1,10 @@
 import type { ScoreboardScoreState, ScoreboardSet } from '@/components/scoring/scoreboard-card.types';
 import type { ReportData } from '@/app/match/[id]/report/report.types';
-import type { AdvancedMatchStats, SetBreakdown } from '@/core/report/compute-stats';
+import type { SetBreakdown } from '@/core/report/compute-stats';
 import { normalizeScoreState } from '@/core/scoring/score-normalizer';
 import type { TennisFormat } from '@/core/scoring/types';
+
+export { extractHeaderMeta } from './report-scoreboard-format.logic';
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -82,24 +84,5 @@ export function buildFallbackScoreStateFromBreakdown(
     sets: setBreakdown.map(mapBreakdownToScoreboardSet),
     isFinished: report.state === 'FINISHED',
     winner,
-  };
-}
-
-const COURT_MAP: Record<string, string> = { CLAY: 'Saibro', GRASS: 'Grama', HARD: 'Rápida' };
-
-export function extractHeaderMeta(report: ReportData, stats: AdvancedMatchStats) {
-  const court = report.courtType ? (COURT_MAP[report.courtType.toUpperCase()] ?? report.courtType) : 'Não informado';
-  return {
-    mode: report.matchType === 'DOUBLES' ? 'Duplas' : 'Simples',
-    event: report.tournamentName || report.clubName || 'Partida Avulsa',
-    categoryRound: [report.category, report.round].filter(Boolean).join(' • '),
-    court,
-    totalMin: stats.durations?.totalDurationMinutes ?? 0,
-    effectiveMin: stats.durations?.effectiveDurationMinutes ?? 0,
-    secPerPoint: stats.durations?.effectiveSecondsPerPoint ?? 0,
-    weather: [
-      report.temperature != null ? `${report.temperature}°C` : null,
-      report.humidity != null ? `${report.humidity}% umid.` : null,
-    ].filter(Boolean).join(', '),
   };
 }

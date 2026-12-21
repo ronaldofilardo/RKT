@@ -1,6 +1,5 @@
 import { writeToSessionOnly } from '@/lib/auth-client';
 import { clearAuthMeCache } from '@/lib/auth-me-client';
-import { decodeJwtPayload } from '@/lib/jwt-client';
 import { homeForProfileString } from '@/core/access/home';
 import { homeForArea, type AreaCode } from '@/core/access/areas';
 import { isAreaUrlsEnabled } from '@/lib/feature-flags';
@@ -40,15 +39,14 @@ export async function processLoginSuccess(
 ): Promise<void> {
   clearAuthMeCache();
   const effectiveProfile = (data.user as any).profile ?? data.user.role;
-  const decoded = data.accessToken ? await decodeJwtPayload(data.accessToken) : null;
-  const activeArea = (decoded?.ax as AreaCode) ?? null;
-  const finalProfile = decoded?.pp ?? effectiveProfile;
+  const activeArea = (data.activeArea as AreaCode) ?? null;
+  const finalProfile = effectiveProfile;
+  const availableAreaCodes = (data.availableAreas ?? []).map((area) => area.code);
 
   writeToSessionOnly({
     userId: data.user.id,
     userRole: finalProfile,
     userName: data.user.name,
-    accessToken: data.accessToken,
   });
 
   if (typeof document !== 'undefined') {
@@ -64,7 +62,7 @@ export async function processLoginSuccess(
   const inferredArea = data.availableAreas?.find((area) => onboardingProfileForArea(area.code))?.code as AreaCode | undefined;
   const resolvedArea = activeArea ?? inferredArea ?? null;
   const defaultHome = isAreaUrlsEnabled() && resolvedArea ? homeForArea(resolvedArea) : homeForProfileString(finalProfile);
-  const destination = resolveLoginDestination(searchParams.get('next'), defaultHome, activeArea, decoded?.ars ?? []);
+  const destination = resolveLoginDestination(searchParams.get('next'), defaultHome, activeArea, availableAreaCodes);
 
   const onboardingProfile = onboardingProfileFor(resolvedArea, finalProfile);
   if (onboardingProfile && !resolveUserOnboarded(data.user)) {

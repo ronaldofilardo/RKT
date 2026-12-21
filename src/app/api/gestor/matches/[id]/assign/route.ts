@@ -65,6 +65,9 @@ export async function POST(
       ]);
 
       if (!match || match.deletedAt) throw new NotFoundError('Match', matchId);
+      if (match.ctId !== ctId) {
+        throw new ApiError('FORBIDDEN', { message: 'Partida não pertence à Academia do gestor' }, 403);
+      }
       const activeMemberUserIds = new Set(coachMemberships.map((m) => m.userId));
       if (activeMemberUserIds.size !== targetCoachIds.length) {
         throw new ApiError('FORBIDDEN', { message: 'Treinador não pertence à Academia do gestor' }, 403);

@@ -30,11 +30,11 @@ describe('data-logic (busca de dados do Painel do Suporte)', () => {
     expect(asFetchMock()).toHaveBeenCalledWith('/api/memberships');
   });
 
-  it('retorna lista vazia quando a resposta não é ok', async () => {
+  it('lança erro quando a resposta não é ok (não mascara como lista vazia)', async () => {
     mockFetchResponse(false);
-    expect(await fetchClubs()).toEqual([]);
-    expect(await fetchUsers()).toEqual([]);
-    expect(await fetchMemberships()).toEqual([]);
+    await expect(fetchClubs()).rejects.toThrow('Falha ao carregar academias');
+    await expect(fetchUsers()).rejects.toThrow('Falha ao carregar usuários');
+    await expect(fetchMemberships()).rejects.toThrow('Falha ao carregar vínculos');
   });
 
   it('retorna lista vazia quando o payload não tem items', async () => {

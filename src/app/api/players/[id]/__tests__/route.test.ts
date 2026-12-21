@@ -11,7 +11,7 @@ jest.mock('@/services/accessService', () => ({
   getActor: jest.fn(),
 }));
 
-import { GET, PUT, DELETE } from '@/app/api/players/[id]/route';
+import { GET, PUT, PATCH, DELETE } from '@/app/api/players/[id]/route';
 import { getPlayerById, updatePlayer, deletePlayer, countPlayerActiveMatches } from '@/services/playerService';
 import { getActor } from '@/services/accessService';
 import { makeAuthHeadersSync } from '@/test-helpers/auth';
@@ -415,5 +415,33 @@ describe('DELETE /api/players/[id]', () => {
     });
 
     expect(res.status).toBe(500);
+  });
+});
+
+describe('PATCH /api/players/[id]', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetPlayer.mockResolvedValue({ id: PLAYER_ID, name: 'João', createdByUserId: PLAYER_ID } as any);
+  });
+
+  it('deve retornar 403 quando outro usuário tenta alterar atleta de terceiro', async () => {
+    const req = new NextRequest(`http://localhost:3000/api/players/${PLAYER_ID}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name: 'Hack' }),
+      headers: { 'Content-Type': 'application/json', ...OTHER_ANNOTATOR },
+    });
+    const res = await PATCH(req, { params: Promise.resolve({ id: PLAYER_ID }) });
+    expect(res.status).toBe(403);
+  });
+
+  it('deve retornar 404 quando atleta não existe', async () => {
+    mockGetPlayer.mockResolvedValue(null);
+    const req = new NextRequest(`http://localhost:3000/api/players/${PLAYER_ID}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name: 'Novo' }),
+      headers: { 'Content-Type': 'application/json', ...ANNOTATOR },
+    });
+    const res = await PATCH(req, { params: Promise.resolve({ id: PLAYER_ID }) });
+    expect(res.status).toBe(404);
   });
 });

@@ -3,6 +3,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { prisma } from '@/lib/prisma';
 import { reportApiError } from '@/lib/api.logic';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { writeAuditLog } from '@/services/audit-log.service';
 
 export async function POST(request: NextRequest) {
   return withAccessHandler(request, null, null, async ({ user }) => {
@@ -13,15 +14,13 @@ export async function POST(request: NextRequest) {
       });
 
       const ipHash = hashIp(extractClientIp(request));
-      await prisma.auditLog.create({
-        data: {
-          actorUserId: user.id,
-          action: 'GUARDIAN_UPGRADED_TO_SPECTATOR',
-          resourceType: 'User',
-          resourceId: user.id,
-          meta: { upgradedAt: new Date().toISOString() },
-          ipHash,
-        },
+      await writeAuditLog({
+        actorUserId: user.id,
+        action: 'GUARDIAN_UPGRADED_TO_SPECTATOR',
+        resourceType: 'User',
+        resourceId: user.id,
+        meta: { upgradedAt: new Date().toISOString() },
+        ipHash,
       });
 
       return NextResponse.json({

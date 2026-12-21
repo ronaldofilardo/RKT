@@ -3,6 +3,8 @@ import { NextRequest } from 'next/server';
 const mockGetMatchAccess = jest.fn();
 const mockPointFindFirst = jest.fn();
 const mockPointUpdate = jest.fn();
+const mockPointUpdateMany = jest.fn();
+const mockMatchUpdate = jest.fn();
 
 jest.mock('@/services/match-access-service', () => ({
   getMatchAccess: (...args: unknown[]) => mockGetMatchAccess(...args),
@@ -13,7 +15,17 @@ jest.mock('@/lib/prisma', () => ({
     pointLog: {
       findFirst: (...args: unknown[]) => mockPointFindFirst(...args),
       update: (...args: unknown[]) => mockPointUpdate(...args),
+      updateMany: (...args: unknown[]) => mockPointUpdateMany(...args),
     },
+    match: {
+      update: (...args: unknown[]) => mockMatchUpdate(...args),
+    },
+    $transaction: jest.fn((cb: (tx: unknown) => unknown) =>
+      cb({
+        pointLog: { updateMany: (...args: unknown[]) => mockPointUpdateMany(...args) },
+        match: { update: (...args: unknown[]) => mockMatchUpdate(...args) },
+      }),
+    ),
   },
 }));
 
@@ -77,8 +89,8 @@ describe('DELETE/PATCH /api/matches/[id]/point/[pointId] (isolamento por dono)',
       participantPlayerIds: ['p1', 'p2'],
       participantCtIds: [],
     });
-    mockPointFindFirst.mockResolvedValue({ id: 'pt-1', matchId: 'm-a' });
-    mockPointUpdate.mockResolvedValue({ id: 'pt-1', voidedAt: new Date() });
+    mockPointUpdateMany.mockResolvedValue({ count: 1 });
+    mockMatchUpdate.mockResolvedValue({});
 
     const delReq = new NextRequest('http://localhost/api/matches/m-a/point/pt-1?reason=toque+errado', {
       method: 'DELETE',
@@ -86,7 +98,7 @@ describe('DELETE/PATCH /api/matches/[id]/point/[pointId] (isolamento por dono)',
     });
     const delRes = await DELETE(delReq, { params: Promise.resolve({ id: 'm-a', pointId: 'pt-1' }) });
     expect(delRes.status).toBe(200);
-    expect(mockPointUpdate).toHaveBeenCalledWith(
+    expect(mockPointUpdateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ voidedByUserId: 'user-a', voidReason: 'toque errado' }),
       }),

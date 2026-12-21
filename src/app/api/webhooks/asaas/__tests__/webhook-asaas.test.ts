@@ -2,13 +2,15 @@ import { NextRequest } from 'next/server';
 import { POST } from '../route';
 import { prisma } from '@/lib/prisma';
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+jest.mock('@/lib/prisma', () => {
+  const mock: Record<string, any> = {
     asaasWebhookEvent: { findUnique: jest.fn(), create: jest.fn() },
     subscription: { findUnique: jest.fn(), update: jest.fn() },
     invoice: { findUnique: jest.fn(), update: jest.fn(), create: jest.fn() },
-  },
-}));
+  };
+  mock.$transaction = jest.fn((cb: (tx: typeof mock) => unknown) => cb(mock));
+  return { prisma: mock };
+});
 jest.mock('@/lib/asaas/asaas-config', () => ({ getAsaasWebhookToken: () => 'valid_token_secret' }));
 
 const mockPrisma = prisma as jest.Mocked<typeof prisma>;
@@ -94,6 +96,27 @@ describe('Asaas Webhook Handler', () => {
     expect(res.status).toBe(500);
     const json = await res.json();
     expect(json.error).toBe('INTERNAL_ERROR');
-    expect(json.message).toContain('Erro de conexão com o banco');
+    expect(json.message).toBe('Erro interno no webhook');
+  });
+
+  it('não rebaixa assinatura quando PAYMENT_OVERDUE chega atrasado para fatura já CONFIRMED', async () => {
+    (mockPrisma.asaasWebhookEvent.findUnique as jest.Mock).mockResolvedValueOnce(null);
+    (mockPrisma.asaasWebhookEvent.create as jest.Mock).mockResolvedValueOnce({ id: 'evt_late' });
+    (mockPrisma.invoice.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'inv_paid', status: 'CONFIRMED' });
+
+    const req = new NextRequest('http://localhost:3000/api/webhooks/asaas', {
+      method: 'POST',
+      headers: { 'asaas-access-token': 'valid_token_secret' },
+      body: JSON.stringify({
+        id: 'evt_late',
+        event: 'PAYMENT_OVERDUE',
+        payment: { id: 'pay_paid', subscription: 'sub_asaas_1', status: 'OVERDUE', value: 49.99, dueDate: '2026-12-01' },
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(mockPrisma.subscription.update).not.toHaveBeenCalled();
+    expect(mockPrisma.invoice.update).not.toHaveBeenCalled();
   });
 });

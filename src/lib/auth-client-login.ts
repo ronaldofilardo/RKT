@@ -12,7 +12,7 @@ export interface ClosedContextOption {
 }
 
 export interface LoginResponse {
-  accessToken?: string;
+  activeArea?: string | null;
   requireContext?: boolean;
   availableContexts?: SessionContextOption[];
   closedContexts?: ClosedContextOption[];

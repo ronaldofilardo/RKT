@@ -57,7 +57,7 @@ describe('POST /api/guardians/me/dependents/[id]/provision-account', () => {
     (prisma.$transaction as jest.Mock).mockImplementation(async (callback) => {
       const mockTx = {
         user: { create: jest.fn().mockResolvedValue({ id: 'u-new', email: 'junior@rkt.local' }) },
-        player: { update: jest.fn().mockResolvedValue({}) },
+        player: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
         auditLog: { create: jest.fn().mockResolvedValue({}) },
       };
       return callback(mockTx);
@@ -86,7 +86,7 @@ describe('POST /api/guardians/me/dependents/[id]/provision-account', () => {
     (prisma.$transaction as jest.Mock).mockImplementation(async (callback) => {
       const mockTx = {
         user: { create: userCreateMock },
-        player: { update: jest.fn().mockResolvedValue({}) },
+        player: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
         auditLog: { create: jest.fn().mockResolvedValue({}) },
         accessEvent: { create: jest.fn().mockResolvedValue({}) },
       };
@@ -104,5 +104,41 @@ describe('POST /api/guardians/me/dependents/[id]/provision-account', () => {
         data: expect.objectContaining({ cpf: '12345678900', email: '12345678900@rkt.local' }),
       }),
     );
+  });
+
+  it('retorna 400 quando e-mail é inválido (Zod)', async () => {
+    (authCredentials.getUserFromRequest as jest.Mock).mockResolvedValue({ id: 'g1' });
+    (prisma.guardianLink.findFirst as jest.Mock).mockResolvedValue({
+      id: 'gl-1',
+      player: { id: 'p1', name: 'Junior Silva', cpf: '12345678909', userId: null },
+    });
+    const req = new NextRequest('http://localhost:3000/api/guardians/me/dependents/p1/provision-account', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'email-invalido' }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ id: 'p1' }) });
+    expect(res.status).toBe(400);
+  });
+
+  it('retorna 409 em corrida quando player.userId já foi preenchido (count=0)', async () => {
+    (authCredentials.getUserFromRequest as jest.Mock).mockResolvedValue({ id: 'g1' });
+    (prisma.guardianLink.findFirst as jest.Mock).mockResolvedValue({
+      id: 'gl-1',
+      player: { id: 'p1', name: 'Junior Silva', cpf: '12345678909', userId: null },
+    });
+    (prisma.$transaction as jest.Mock).mockImplementation(async (callback) => {
+      const mockTx = {
+        user: { create: jest.fn().mockResolvedValue({ id: 'u-new', email: 'junior@rkt.local' }) },
+        player: { updateMany: jest.fn().mockResolvedValue({ count: 0 }) },
+        auditLog: { create: jest.fn() },
+      };
+      return callback(mockTx);
+    });
+    const req = new NextRequest('http://localhost:3000/api/guardians/me/dependents/p1/provision-account', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'junior@rkt.local' }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ id: 'p1' }) });
+    expect(res.status).toBe(409);
   });
 });

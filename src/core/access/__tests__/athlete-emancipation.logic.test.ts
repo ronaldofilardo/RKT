@@ -1,13 +1,20 @@
 import { reconcileAthleteEmancipationOnAccess } from '../athlete-emancipation.logic';
 import { prisma } from '@/lib/prisma';
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+jest.mock('@/lib/prisma', () => {
+  const mock = {
     guardianLink: { findMany: jest.fn(), updateMany: jest.fn() },
     player: { update: jest.fn() },
-    auditLog: { create: jest.fn() },
-    $transaction: jest.fn(async (ops: unknown[]) => ops),
-  },
+  };
+  return {
+    prisma: {
+      ...mock,
+      $transaction: jest.fn(async (cb: (tx: typeof mock) => unknown) => cb(mock)),
+    },
+  };
+});
+jest.mock('@/services/audit-log.service', () => ({
+  writeAuditLog: jest.fn().mockResolvedValue({}),
 }));
 
 const mockPrisma = prisma as jest.Mocked<typeof prisma>;
