@@ -23,15 +23,16 @@ describe('ThemeToggle & ThemeContext', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('renderiza os 2 botoes de tema: claro e escuro (sem outdoor e sem sistema)', () => {
+  it('renderiza um único botão de tema sol/lua (sem Claro/Escuro separados)', () => {
     render(
       <ThemeProvider>
         <ThemeToggle />
-      </ThemeProvider>
+      </ThemeProvider>,
     );
 
-    expect(screen.getByTestId('theme-toggle-light')).toBeInTheDocument();
-    expect(screen.getByTestId('theme-toggle-dark')).toBeInTheDocument();
+    expect(screen.getByTestId('theme-toggle-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('theme-toggle-light')).toBeNull();
+    expect(screen.queryByTestId('theme-toggle-dark')).toBeNull();
     expect(screen.queryByTestId('theme-toggle-outdoor')).toBeNull();
     expect(screen.queryByTestId('theme-toggle-system')).toBeNull();
   });
@@ -42,66 +43,49 @@ describe('ThemeToggle & ThemeContext', () => {
       <ThemeProvider>
         <ThemeToggle />
         <TestConsumer />
-      </ThemeProvider>
+      </ThemeProvider>,
     );
 
     expect(screen.getByTestId('current-theme').textContent).toBe('dark');
     expect(screen.getByTestId('resolved-theme').textContent).toBe('dark');
+    expect(screen.getByTestId('theme-toggle-button')).toHaveAttribute('aria-label', 'Mudar para tema claro');
   });
 
-  it('permite selecionar tema claro e aplica classes no documento', () => {
+  it('alterna entre escuro e claro atualizando classes, data-theme e localStorage', () => {
     render(
       <ThemeProvider>
         <ThemeToggle />
         <TestConsumer />
-      </ThemeProvider>
+      </ThemeProvider>,
     );
 
-    const lightBtn = screen.getByTestId('theme-toggle-light');
-    fireEvent.click(lightBtn);
-
+    const button = screen.getByTestId('theme-toggle-button');
+    fireEvent.click(button);
     expect(screen.getByTestId('current-theme').textContent).toBe('light');
     expect(document.documentElement.classList.contains('light')).toBe(true);
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(localStorage.getItem('rkt_theme_preference')).toBe('light');
-  });
+    expect(button).toHaveAttribute('aria-label', 'Mudar para tema escuro');
 
-  it('permite selecionar tema escuro e aplica classes no documento', () => {
-    render(
-      <ThemeProvider>
-        <ThemeToggle />
-        <TestConsumer />
-      </ThemeProvider>
-    );
-
-    const darkBtn = screen.getByTestId('theme-toggle-dark');
-    fireEvent.click(darkBtn);
-
+    fireEvent.click(button);
     expect(screen.getByTestId('current-theme').textContent).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(document.documentElement.classList.contains('light')).toBe(false);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(localStorage.getItem('rkt_theme_preference')).toBe('dark');
+    expect(button).toHaveAttribute('aria-label', 'Mudar para tema claro');
   });
 
-  it('alterna perfeitamente entre claro e escuro', () => {
+  it('exibe rótulo curto quando fullWidth está ativo', () => {
     render(
       <ThemeProvider>
-        <ThemeToggle />
-        <TestConsumer />
-      </ThemeProvider>
+        <ThemeToggle fullWidth />
+      </ThemeProvider>,
     );
 
-    // Seleciona escuro
-    fireEvent.click(screen.getByTestId('theme-toggle-dark'));
-    expect(screen.getByTestId('current-theme').textContent).toBe('dark');
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-
-    // Alterna para claro
-    fireEvent.click(screen.getByTestId('theme-toggle-light'));
-    expect(screen.getByTestId('current-theme').textContent).toBe('light');
-    expect(document.documentElement.classList.contains('light')).toBe(true);
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(screen.getByText('Tema claro')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('theme-toggle-button'));
+    expect(screen.getByText('Tema escuro')).toBeInTheDocument();
   });
 });

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { performLogout } from '@/lib/auth-client';
 import { fetchAuthMe } from '@/lib/auth-me-client';
@@ -10,11 +9,7 @@ import { BrandLogo } from '@/components/ui/brand-logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ContextSwitcher } from '@/components/ui/context-switcher';
 
-interface GuardianTopBarProps {
-  canOperate?: boolean;
-}
-
-export function GuardianTopBar({ canOperate = false }: GuardianTopBarProps) {
+export function GuardianTopBar() {
   const router = useRouter();
   const [contextState, setContextState] = useState<{
     activeContextId?: string | null;
@@ -57,20 +52,9 @@ export function GuardianTopBar({ canOperate = false }: GuardianTopBarProps) {
       <div className="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3">
           <BrandLogo size="sm" href="/responsavel" priority />
-          <div className="flex items-center gap-2">
-            <h1 className="text-base sm:text-lg font-bold text-telemetry-text-primary tracking-wide">
-              Acompanhamento do Menor
-            </h1>
-            <span
-              className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
-                canOperate
-                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                  : 'bg-telemetry-blue/15 text-telemetry-blue border border-telemetry-blue/30'
-              }`}
-            >
-              {canOperate ? 'Responsável Anotador' : 'Acompanhante'}
-            </span>
-          </div>
+          <h1 className="text-base sm:text-lg font-bold text-telemetry-text-primary tracking-wide truncate">
+            Acompanhamento do Menor
+          </h1>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -79,14 +63,6 @@ export function GuardianTopBar({ canOperate = false }: GuardianTopBarProps) {
               activeContextId={contextState.activeContextId}
               availableContexts={contextState.availableContexts}
             />
-          )}
-          {canOperate && (
-            <Link
-              href="/dashboard"
-              className="hidden sm:inline-flex text-xs font-semibold px-2.5 py-1 rounded bg-telemetry-elevated text-telemetry-text-primary hover:bg-telemetry-border/30 border border-telemetry-border/40 transition-colors"
-            >
-              🎾 Minhas Partidas
-            </Link>
           )}
           <ThemeToggle />
           {firstName && (

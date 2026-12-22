@@ -42,7 +42,7 @@ export default function ResponsavelPage() {
   return (
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
       <ResponsavelB3Acceptance />
-      <GuardianTopBar canOperate={canOperate} />
+      <GuardianTopBar />
       <GuardianBillingSection canOperate={canOperate} />
       <main className="max-w-4xl mx-auto p-4 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
