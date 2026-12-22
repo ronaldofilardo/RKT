@@ -28,6 +28,8 @@ export function aggregateMatchBreakdown(
     duration: hasDuration ? sumBy(sets, (s) => s.duration ?? 0) : undefined,
     p1Aces: sumBy(sets, (s) => s.p1Aces),
     p2Aces: sumBy(sets, (s) => s.p2Aces),
+    p1DoubleFaults: sumBy(sets, (s) => s.p1DoubleFaults ?? 0),
+    p2DoubleFaults: sumBy(sets, (s) => s.p2DoubleFaults ?? 0),
     p1Winners: sumBy(sets, (s) => s.p1Winners),
     p2Winners: sumBy(sets, (s) => s.p2Winners),
     p1Errors: sumBy(sets, (s) => s.p1Errors),

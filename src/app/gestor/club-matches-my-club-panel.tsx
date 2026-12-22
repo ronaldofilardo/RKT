@@ -24,6 +24,7 @@ interface MyClubPanelProps {
   onOnlyMineChange?: (v: boolean) => void;
   onCreateMatch?: () => void;
   onAssignCoach?: (match: ClubMatchItem) => void;
+  onFinishMatch?: (match: ClubMatchItem) => void;
   onDeleteMatch?: (match: ClubMatchItem) => void;
   onRequestDeleteMatch?: (match: ClubMatchItem, reason?: string) => void;
   onAnnotateMatch?: (match: ClubMatchItem) => void;
@@ -36,7 +37,7 @@ interface MyClubPanelProps {
 export function ClubMatchesMyClubPanel({
   groups, annotators, annotator, onlyDesignated, onlyMine = false, isReadOnly = false, headCells,
   currentUserId, currentUserRole, floating, onAnnotatorChange, onOnlyDesignatedChange, onOnlyMineChange,
-  onCreateMatch, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
+  onCreateMatch, onAssignCoach, onFinishMatch, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
   hasMore, loadingMore, onLoadMore,
 }: MyClubPanelProps) {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
@@ -66,7 +67,7 @@ export function ClubMatchesMyClubPanel({
             groups={sortedGroups} headCells={headCells} sortDirection={sortDirection} isReadOnly={isReadOnly}
             onSortToggle={toggleSortDirection}
             currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
-            onAssignCoach={onAssignCoach} onAnnotateMatch={onAnnotateMatch}
+            onAssignCoach={onAssignCoach} onAnnotateMatch={onAnnotateMatch} onFinishMatch={onFinishMatch}
             onDeleteMatch={onDeleteMatch} onRequestDeleteMatch={onRequestDeleteMatch} onEditMatchInfo={onEditMatchInfo}
           />
         </div>

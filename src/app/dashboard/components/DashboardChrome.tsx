@@ -40,7 +40,9 @@ export function DashboardChrome({
   const { meData, refreshMe, logoutConfirmOpen, setLogoutConfirmOpen, endSession, confirmLogout } =
     useDashboardChromeSession(initialMe, onLogout, onContextSwitched);
 
-  const currentUser = user || (meData?.user ? { name: meData.user.name, role: meData.user.role } : null);
+  const resolvedName = user?.name || meData?.user?.name || '';
+  const resolvedRole = user?.role || meData?.user?.role || '';
+  const currentUser = (resolvedName || resolvedRole) ? { name: resolvedName, role: resolvedRole } : null;
 
   const sections = useMemo(() => {
     const ctx = (meData && meData.user)

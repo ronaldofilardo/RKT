@@ -1,6 +1,9 @@
 import { NextRequest } from 'next/server';
 
 const mockFindFirst = jest.fn();
+const mockMatchFindMany = jest.fn();
+const mockMatchUpdateMany = jest.fn();
+const mockSessionUpdateMany = jest.fn();
 const mockNotificationFindMany = jest.fn();
 const mockNotificationUpdateMany = jest.fn();
 
@@ -8,6 +11,11 @@ jest.mock('@/lib/prisma', () => ({
   prisma: {
     match: {
       findFirst: (...args: any[]) => mockFindFirst(...args),
+      findMany: (...args: any[]) => mockMatchFindMany(...args),
+      updateMany: (...args: any[]) => mockMatchUpdateMany(...args),
+    },
+    matchAnnotationSession: {
+      updateMany: (...args: any[]) => mockSessionUpdateMany(...args),
     },
     notification: {
       findMany: (...args: any[]) => mockNotificationFindMany(...args),
@@ -40,14 +48,23 @@ describe('POST /api/matches/[id]/finish', () => {
     jest.clearAllMocks();
     mockFindFirst.mockResolvedValue({
       id: 'match-1',
-      player1Id: 'p1',
-      player2Id: 'p2',
-      player1PartnerId: null,
-      player2PartnerId: null,
+      state: 'IN_PROGRESS',
       createdByUserId: 'user-1',
-      openForAnnotation: true,
+      ctId: 'ct-1',
+      isTemplate: false,
+      isPublicTemplate: false,
+      eventScope: 'CLUB',
       sourceMatchId: 'tpl-1',
+      sourceMatch: {
+        ctId: 'ct-1',
+        createdByUserId: 'gestor-1',
+        isPublicTemplate: false,
+        eventScope: 'CLUB',
+      },
     });
+    mockMatchFindMany.mockResolvedValue([]);
+    mockMatchUpdateMany.mockResolvedValue({ count: 0 });
+    mockSessionUpdateMany.mockResolvedValue({ count: 0 });
     mockNotificationFindMany.mockResolvedValue([
       {
         id: 'notif-1',
@@ -184,13 +201,14 @@ describe('POST /api/matches/[id]/finish', () => {
   it('não marca avisos quando não há correspondência de matchId/templateId', async () => {
     mockFindFirst.mockResolvedValue({
       id: 'match-1',
-      player1Id: 'p1',
-      player2Id: 'p2',
-      player1PartnerId: null,
-      player2PartnerId: null,
+      state: 'IN_PROGRESS',
       createdByUserId: 'user-1',
-      openForAnnotation: true,
+      ctId: 'ct-1',
+      isTemplate: false,
+      isPublicTemplate: false,
+      eventScope: 'CLUB',
       sourceMatchId: null,
+      sourceMatch: null,
     });
     mockFinishMatch.mockResolvedValue({ id: 'match-1', state: 'FINISHED' } as any);
 

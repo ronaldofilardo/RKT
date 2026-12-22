@@ -13,6 +13,8 @@ export interface SetBreakdown {
   effectiveDuration?: number;
   p1Aces: number;
   p2Aces: number;
+  p1DoubleFaults?: number;
+  p2DoubleFaults?: number;
   p1Winners: number;
   p2Winners: number;
   p1Errors: number;

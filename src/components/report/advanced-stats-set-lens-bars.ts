@@ -20,6 +20,8 @@ export function buildComparativeBars(
   const p2Forc = sb.p2ForcedErrors ?? 0;
   const p1TotalErr = p1Unf + p1Forc;
   const p2TotalErr = p2Unf + p2Forc;
+  const p1Df = sb.p1DoubleFaults ?? fs?.serve.player1.doubleFaults ?? 0;
+  const p2Df = sb.p2DoubleFaults ?? fs?.serve.player2.doubleFaults ?? 0;
 
   const rows: ComparativeBarData[] = [
     { label: 'Pontos Totais', p1Val: String(sb.p1Points), p2Val: String(sb.p2Points), p1Num: sb.p1Points, p2Num: sb.p2Points },
@@ -29,6 +31,7 @@ export function buildComparativeBars(
     { label: 'Erros Não Forçados (ENF)', p1Val: String(p1Unf), p2Val: String(p2Unf), p1Num: p1Unf, p2Num: p2Unf, tone: 'error' },
     { label: 'Erros Forçados (EF)', p1Val: String(p1Forc), p2Val: String(p2Forc), p1Num: p1Forc, p2Num: p2Forc },
     { label: 'Aces', p1Val: String(sb.p1Aces), p2Val: String(sb.p2Aces), p1Num: sb.p1Aces, p2Num: sb.p2Aces },
+    { label: 'Duplas Faltas', p1Val: String(p1Df), p2Val: String(p2Df), p1Num: p1Df, p2Num: p2Df, tone: 'error' },
   ];
 
   if (fs) {

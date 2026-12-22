@@ -199,7 +199,7 @@ describe('SetLensSection & FioDoJogoSection', () => {
         />
       );
 
-      expect(screen.getByText(/Fita Ponto-a-Ponto/i)).toBeInTheDocument();
+      expect(screen.getByText(/^Ponto a Ponto$/i)).toBeInTheDocument();
       // Ponto 1 na fita
       const beads = screen.getAllByTestId('point-bead');
       expect(beads.length).toBeGreaterThanOrEqual(1);

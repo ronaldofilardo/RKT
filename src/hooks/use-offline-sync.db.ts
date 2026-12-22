@@ -4,7 +4,7 @@ import { logger } from "@/lib/logger";
 export const DB_NAME = "racket-offline-db";
 export const STORE_NAME = "optimistic-queue";
 export const COMMENT_STORE_NAME = "optimistic-comment-queue";
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 let cachedDb: IDBPDatabase | null = null;
 

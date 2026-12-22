@@ -5,7 +5,9 @@ import { IndicarAnotadorModal } from './indicar-anotador-modal';
 import { EditMatchInfoModal } from '@/components/dashboard/EditMatchInfoModal';
 import { clubMatchToDashboardPayload } from './gestor-match-actions.logic';
 import { useGestorDeleteMatch } from './use-gestor-delete-match';
+import { useGestorFinishMatch } from './use-gestor-finish-match';
 import { ConfirmDeleteMatchDialog } from '@/app/dashboard/components/ConfirmDeleteMatchDialog';
+import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 import { playersClient } from '@/services/playersClient';
 import { useToast } from '@/components/Toast';
 
@@ -20,6 +22,8 @@ interface GestorDashboardModalsProps {
   setMatchToAssign: (m: ClubMatchItem | null) => void;
   matchToEdit: ClubMatchItem | null;
   setMatchToEdit: (m: ClubMatchItem | null) => void;
+  matchToFinish: ClubMatchItem | null;
+  setMatchToFinish: (m: ClubMatchItem | null) => void;
   matchToDelete: ClubMatchItem | null;
   setMatchToDelete: (m: ClubMatchItem | null) => void;
   coaches: CoachItem[];
@@ -33,12 +37,13 @@ export function GestorDashboardModals({
   cadastroOpen, setCadastroOpen, cadastroType,
   newAthleteOpen, setNewAthleteOpen, gestorCtId,
   matchToAssign, setMatchToAssign, matchToEdit, setMatchToEdit,
-  matchToDelete, setMatchToDelete,
+  matchToFinish, setMatchToFinish, matchToDelete, setMatchToDelete,
   coaches, fetchCoachesData, fetchAthletesData, fetchMatchesData,
   onRemoveMatch,
 }: GestorDashboardModalsProps) {
   const { toast } = useToast();
   const del = useGestorDeleteMatch({ matchToDelete, setMatchToDelete, fetchMatchesData, onRemoveMatch, toast });
+  const fin = useGestorFinishMatch({ matchToFinish, setMatchToFinish, fetchMatchesData, toast });
 
   return (
     <>
@@ -60,6 +65,16 @@ export function GestorDashboardModals({
           onSuccess={() => { setMatchToEdit(null); fetchMatchesData(); }}
         />
       )}
+      <ConfirmAlertDialog
+        open={Boolean(matchToFinish)}
+        title="Finalizar partida?"
+        description="Marcar esta partida como finalizada encerrará imediatamente todos os anotadores indicados em andamento, preservando o placar registrado até o momento."
+        confirmLabel="Finalizar partida"
+        loading={fin.finishing}
+        loadingLabel="Finalizando..."
+        onConfirm={fin.confirmFinish}
+        onCancel={fin.cancelFinish}
+      />
       {matchToDelete && (
         <ConfirmDeleteMatchDialog
           title={del.isFinished ? 'Arquivar partida encerrada?' : undefined}

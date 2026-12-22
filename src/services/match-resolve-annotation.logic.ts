@@ -64,6 +64,10 @@ export async function resolveOrCreateAnnotation(
   const existing = await findActiveDerived(templateId, actor.userId);
   if (existing) return alreadyAnnotatingResponse(existing.id, existing.state, mode);
 
+  if (template.state === 'FINISHED' || template.state === 'CANCELLED') {
+    throw new ConflictError('Esta partida já foi encerrada');
+  }
+
   const { data, resolvedCtId } = buildDerivedAnnotationData(template, actor, ctId);
 
   try {

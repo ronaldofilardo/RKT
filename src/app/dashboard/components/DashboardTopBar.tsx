@@ -54,7 +54,11 @@ export function DashboardTopBar({
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ThemeToggle />
-          {firstName && <span className="hidden md:inline text-sm text-telemetry-text-muted font-medium">{firstName}</span>}
+          {firstName && (
+            <span className="inline text-xs sm:text-sm text-telemetry-text-muted font-medium truncate max-w-[96px] sm:max-w-[160px]">
+              {firstName}
+            </span>
+          )}
           {user?.role === "ADMIN" && <span className="text-xs px-2 py-0.5 rounded bg-telemetry-alert text-telemetry-base font-bold">Admin</span>}
           {showLogout && onLogout && (
             <button type="button" onClick={onLogout} aria-label="Sair"

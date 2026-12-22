@@ -36,6 +36,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
   const [newAthleteOpen, setNewAthleteOpen] = useState(false);
   const [matchToAssign, setMatchToAssign] = useState<ClubMatchItem | null>(null);
   const [matchToEdit, setMatchToEdit] = useState<ClubMatchItem | null>(null);
+  const [matchToFinish, setMatchToFinish] = useState<ClubMatchItem | null>(null);
   const [matchToDelete, setMatchToDelete] = useState<ClubMatchItem | null>(null);
   const gestorCtId = me.memberships.find((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE')?.ctId
     ?? me.memberships.find((m) => m.kind === 'GESTOR')?.ctId ?? null;
@@ -72,7 +73,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
           coachSelected={coachSelected} athleteSelected={athleteSelected} setCoachSelected={setCoachSelected} setAthleteSelected={setAthleteSelected}
           onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onCreateAthlete={() => setNewAthleteOpen(true)}
           onCreateMatch={() => router.push(toAreaPath('/match/new?from=gestor') as any)}
-          onAssignCoach={setMatchToAssign} onDeleteMatch={setMatchToDelete} onEditMatchInfo={setMatchToEdit}
+          onAssignCoach={setMatchToAssign} onFinishMatch={setMatchToFinish} onDeleteMatch={setMatchToDelete} onEditMatchInfo={setMatchToEdit}
           onAnnotateMatch={(m) => requestAnnotateMatch(m, (path) => router.push(toAreaPath(path) as any), (message) => toast({ type: 'error', message }), me.user.id)}
           onLoadMoreMatches={loadMoreMatches} onLoadMoreAffiliates={loadMoreAffiliates} onLoadAffiliates={fetchAffiliatesData}
           onRetryAffiliates={() => { void fetchAffiliatesData(true); }} onRefreshCoaches={() => { void fetchCoachesData(true); }}
@@ -82,7 +83,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
         <GestorDashboardModals
           cadastroOpen={cadastroOpen} setCadastroOpen={setCadastroOpen} cadastroType={cadastroType} newAthleteOpen={newAthleteOpen} setNewAthleteOpen={setNewAthleteOpen}
           gestorCtId={gestorCtId} matchToAssign={matchToAssign} setMatchToAssign={setMatchToAssign} matchToEdit={matchToEdit} setMatchToEdit={setMatchToEdit}
-          matchToDelete={matchToDelete} setMatchToDelete={setMatchToDelete} coaches={coaches}
+          matchToFinish={matchToFinish} setMatchToFinish={setMatchToFinish} matchToDelete={matchToDelete} setMatchToDelete={setMatchToDelete} coaches={coaches}
           fetchCoachesData={() => fetchCoachesData(true)} fetchAthletesData={() => fetchAthletesData(true)} fetchMatchesData={() => fetchMatchesData(true)}
           onRemoveMatch={removeMatchOptimistic}
         />

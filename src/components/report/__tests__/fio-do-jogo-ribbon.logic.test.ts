@@ -81,9 +81,12 @@ describe('fio-do-jogo-ribbon.logic', () => {
     { type: 'ACE', isBreakPoint: false, expected: 'A' },
     { type: 'WINNER', isBreakPoint: false, expected: 'W' },
     { type: 'DOUBLE_FAULT', isBreakPoint: false, expected: 'DF' },
-    { type: 'UNFORCED_ERROR', isBreakPoint: true, expected: 'BP' },
-    { type: 'FORCED_ERROR', isBreakPoint: false, expected: '•' },
-  ])('resolveBadgeLabel mapeia $type (BP=$isBreakPoint) para $expected', ({ type, isBreakPoint, expected }) => {
+    { type: 'FAULT_SECOND', isBreakPoint: false, expected: 'DF' },
+    { type: 'FORCED_ERROR', isBreakPoint: false, expected: 'EF' },
+    { type: 'UNFORCED_ERROR', isBreakPoint: false, expected: 'ENF' },
+    { type: 'UNFORCED_ERROR', isBreakPoint: true, expected: 'ENF' },
+    { type: '', isBreakPoint: false, expected: '•' },
+  ])('resolveBeadLabel mapeia $type (BP=$isBreakPoint) para $expected', ({ type, isBreakPoint, expected }) => {
     expect(resolveBeadLabel(makePoint({ type, isBreakPoint }))).toBe(expected);
   });
 });

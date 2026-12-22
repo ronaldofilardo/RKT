@@ -18,9 +18,12 @@ describe('DashboardTopBar', () => {
     onLogout: jest.fn(),
   };
 
-  it('exibe o primeiro nome do usuário autenticado no header', () => {
+  it('exibe o primeiro nome do usuário autenticado no header em todas as larguras', () => {
     render(<DashboardTopBar {...base} user={{ name: 'Guilherme Igeski Stencel', role: 'ANNOTATOR' }} />);
-    expect(screen.getByText('Guilherme')).toBeInTheDocument();
+    const nameEl = screen.getByText('Guilherme');
+    expect(nameEl).toBeInTheDocument();
+    expect(nameEl.className).not.toContain('hidden md:inline');
+    expect(nameEl.className).toContain('truncate');
   });
 
   it('exibe o primeiro nome para Administrador do Sistema', () => {

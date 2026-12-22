@@ -1,12 +1,20 @@
+'use client';
+
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import { formatClubMatchScore } from './club-matches.logic';
 import { getStateBadge, getStateLabel } from './club-match-formatters';
+import { ClubMatchViewLinks } from './club-match-view-links';
 
 interface ClubMatchAnnotatorsCellProps {
   group: ClubMatchGroup;
+  matchTitle: string;
+  currentUserId?: string;
+  floating?: { open: (matchId: string, title: string) => void } | null;
 }
 
-export function ClubMatchAnnotatorsCell({ group }: ClubMatchAnnotatorsCellProps) {
+export function ClubMatchAnnotatorsCell({
+  group, matchTitle, currentUserId, floating,
+}: ClubMatchAnnotatorsCellProps) {
   const coaches = group.template?.assignedCoaches ?? group.source?.assignedCoaches ?? group.matches[0]?.assignedCoaches ?? [];
   const legacyCoach = group.template?.assignedCoach ?? group.source?.assignedCoach ?? group.matches[0]?.assignedCoach;
   const designatedCoaches = coaches.length > 0
@@ -27,22 +35,29 @@ export function ClubMatchAnnotatorsCell({ group }: ClubMatchAnnotatorsCellProps)
 
   return (
     <td className="px-3 py-2 text-xs">
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex flex-col items-start gap-1.5">
         {group.matches.map((m) => {
           const name = m.createdByUser?.name || m.assignedCoach?.name || 'Anotador';
           const scoreText = formatClubMatchScore(m.scoreState, m.format, m.state);
           return (
             <div
               key={m.id}
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-white/10 bg-white/[0.04]"
+              className="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-lg border border-white/10 bg-white/[0.04]"
             >
               <span className="font-semibold text-telemetry-text-primary">{name}</span>
               {scoreText !== '—' && (
-                <span className="font-mono text-[11px] text-telemetry-text-muted">[{scoreText}]</span>
+                <span className="font-sans tabular-nums text-[11px] text-telemetry-text-muted">[{scoreText}]</span>
               )}
               <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${getStateBadge(m.state)}`}>
                 {getStateLabel(m.state)}
               </span>
+              <ClubMatchViewLinks
+                match={m}
+                matchTitle={matchTitle}
+                annotatorName={name}
+                currentUserId={currentUserId}
+                floating={floating}
+              />
             </div>
           );
         })}

@@ -40,17 +40,18 @@ describe('ClubMatchesTable — Ver Partida', () => {
     const open = jest.fn();
     mockedHook.mockReturnValue({ open });
     render(<ClubMatchesTable matches={[match('m1', 'IN_PROGRESS')]} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Partida' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ao vivo' }));
     expect(open).toHaveBeenCalledWith('m1', 'Ana × Bia');
-    expect(screen.queryByRole('link', { name: 'Ver Partida' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ao vivo' })).toBeNull();
   });
 
-  it('agendada: também abre o popup', () => {
-    const open = jest.fn();
-    mockedHook.mockReturnValue({ open });
+  it('agendada: oculta botões Ao vivo, Stats e Timeline', () => {
+    mockedHook.mockReturnValue({ open: jest.fn() });
     render(<ClubMatchesTable matches={[match('m2', 'SCHEDULED')]} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Partida' }));
-    expect(open).toHaveBeenCalledWith('m2', 'Ana × Bia');
+    expect(screen.queryByRole('button', { name: 'Ao vivo' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ao vivo' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Stats' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Ver timeline/i })).toBeNull();
   });
 
   it('finalizada: mantém o link Stats para o relatório', () => {
@@ -62,23 +63,23 @@ describe('ClubMatchesTable — Ver Partida', () => {
   it('sem provider: em andamento cai no link da tela de acompanhamento', () => {
     mockedHook.mockReturnValue(null);
     render(<ClubMatchesTable matches={[match('m4', 'IN_PROGRESS')]} />);
-    expect(screen.getByRole('link', { name: 'Ver Partida' })).toHaveAttribute('href', '/matches/acompanhar/m4');
+    expect(screen.getByRole('link', { name: 'Ao vivo' })).toHaveAttribute('href', '/matches/acompanhar/m4');
   });
 
-  it('exibe o ícone de timeline apontando para o relatório em partidas finalizadas', () => {
+  it('não exibe botão de timeline em partidas finalizadas', () => {
     mockedHook.mockReturnValue({ open: jest.fn() });
     render(<ClubMatchesTable matches={[match('m5', 'FINISHED')]} />);
-    expect(screen.getByRole('link', { name: 'Ver timeline' })).toHaveAttribute('href', '/match/m5/report');
+    expect(screen.queryByRole('link', { name: /Ver timeline/i })).toBeNull();
   });
 
-  it('mantém o ícone de timeline mesmo com o popup de acompanhamento ativo', () => {
+  it('não exibe botão de timeline em partidas em andamento com popup ativo', () => {
     const open = jest.fn();
     mockedHook.mockReturnValue({ open });
     render(<ClubMatchesTable matches={[match('m6', 'IN_PROGRESS')]} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Partida' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ao vivo' }));
     expect(open).toHaveBeenCalledWith('m6', 'Ana × Bia');
-    expect(screen.getByRole('link', { name: 'Ver timeline' })).toHaveAttribute('href', '/match/m6/report');
+    expect(screen.queryByRole('link', { name: /Ver timeline/i })).toBeNull();
   });
 
   it('renderiza o botão "Nova Partida" e aciona onCreateMatch', () => {
@@ -247,7 +248,7 @@ describe('ClubMatchesTable — Ver Partida', () => {
     mockedHook.mockReturnValue({ open });
 
     const doublesMatch = {
-      ...match('m-doubles', 'SCHEDULED'),
+      ...match('m-doubles', 'IN_PROGRESS'),
       matchType: 'DOUBLES' as const,
       player1: { id: 'p1', name: 'Cloe Grapeggia', club: 'Eco Tênis Clube' },
       player1Partner: { id: 'p1p', name: 'Laura Silva', club: 'Eco Tênis Clube' },
@@ -273,7 +274,7 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(screen.getByLabelText('Clube Curitibano')).toBeInTheDocument();
 
     // Abertura com título composto de duplas
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Partida' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ao vivo' }));
     expect(open).toHaveBeenCalledWith('m-doubles', '[Duplas] Cloe Grapeggia / Laura Silva × Valentina Moletta / Julia Santos');
   });
 
@@ -355,5 +356,22 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(btn).toBeInTheDocument();
     fireEvent.click(btn);
     expect(onEditMatchInfo).toHaveBeenCalledWith(expect.objectContaining({ id: 'm-ext-info' }));
+  });
+
+  it('exibe botão Finalizar para gestor/criador em partida aberta e aciona onFinishMatch no alvo raiz', () => {
+    const onFinishMatch = jest.fn();
+    const tpl = { ...match('tpl-1', 'SCHEDULED'), createdByUserId: 'gestor-1', isTemplate: true };
+    const derived = { ...match('m-drv', 'IN_PROGRESS'), createdByUserId: 'coach-1', sourceMatchId: 'tpl-1' };
+    render(
+      <ClubMatchesTable
+        matches={[tpl, derived]}
+        currentUserId="gestor-1"
+        currentUserRole="GESTOR"
+        onFinishMatch={onFinishMatch}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Finalizar' }));
+    expect(onFinishMatch).toHaveBeenCalledWith(tpl);
   });
 });

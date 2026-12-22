@@ -32,7 +32,7 @@ export function FioDoJogoRibbonInspect({
   if (!inspectedPoint) {
     return (
       <div className="mt-2 text-[10px] text-telemetry-text-muted italic">
-        Dica: clique em qualquer ponto da fita para abrir a telemetria do lance.
+        Dica: clique em qualquer ponto para abrir a telemetria do lance.
       </div>
     );
   }

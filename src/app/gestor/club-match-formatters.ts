@@ -48,6 +48,44 @@ export function getStateLabel(state: string): string {
   return state;
 }
 
-export function opensLiveView(state: string): boolean {
-  return state === 'IN_PROGRESS' || state === 'SCHEDULED';
+export interface AnnotationViewControls {
+  showLive: boolean;
+  showStats: boolean;
+}
+
+export function resolveAnnotationViewControls(
+  match: Pick<ClubMatchItem, 'state' | 'createdByUserId' | 'isTemplate' | 'isPublicTemplate'>,
+  currentUserId?: string,
+): AnnotationViewControls {
+  if (match.isTemplate || match.isPublicTemplate) {
+    return { showLive: false, showStats: false };
+  }
+  if (match.state === 'IN_PROGRESS') {
+    const isOwnAnnotation = Boolean(currentUserId && match.createdByUserId === currentUserId);
+    return { showLive: !isOwnAnnotation, showStats: true };
+  }
+  if (match.state === 'FINISHED') {
+    return { showLive: false, showStats: true };
+  }
+  return { showLive: false, showStats: false };
+}
+
+export function canFinishClubMatchGroup(
+  group: ClubMatchGroup,
+  currentUserId: string | undefined,
+  isManager: boolean,
+  isReadOnly: boolean,
+): boolean {
+  if (isReadOnly) return false;
+  const root = group.template ?? group.matches[0];
+  if (!root) return false;
+  const isCreator = currentUserId ? root.createdByUserId === currentUserId : false;
+  if (!isManager && !isCreator) return false;
+  const hasOpenTemplate = Boolean(
+    group.template && group.template.state !== 'FINISHED' && group.template.state !== 'CANCELLED',
+  );
+  const hasOpenMatch = group.matches.some(
+    (item) => item.state === 'SCHEDULED' || item.state === 'IN_PROGRESS',
+  );
+  return hasOpenTemplate || hasOpenMatch;
 }

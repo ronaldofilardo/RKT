@@ -11,17 +11,19 @@ export interface ClubMatchActionButtonsProps {
   isManager: boolean;
   canAnnotate?: boolean;
   isAnnotateInProgress?: boolean;
+  canFinish?: boolean;
   onOpenDeleteRequest?: () => void;
   onAssign?: (match: ClubMatchItem) => void;
   onAnnotate?: (match: ClubMatchItem) => void;
+  onFinish?: (match: ClubMatchItem) => void;
   onDelete?: (match: ClubMatchItem) => void;
   onEditInfo?: (match: ClubMatchItem) => void;
 }
 
-/** Botões de ação da célula: designar, anotar, editar e excluir a partida. */
+/** Botões de ação da célula: designar, anotar, finalizar, editar e excluir a partida. */
 export function ClubMatchActionButtons({
-  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, canAnnotate, isAnnotateInProgress,
-  onOpenDeleteRequest, onAssign, onAnnotate, onDelete, onEditInfo,
+  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, canAnnotate, isAnnotateInProgress, canFinish,
+  onOpenDeleteRequest, onAssign, onAnnotate, onFinish, onDelete, onEditInfo,
 }: ClubMatchActionButtonsProps) {
   const isUnfinished = m.state !== 'FINISHED' && m.state !== 'CANCELLED';
   const allowAnnotate = canAnnotate ?? isUnfinished;
@@ -53,6 +55,14 @@ export function ClubMatchActionButtons({
           className="inline-flex items-center px-2 py-1 bg-telemetry-volt/20 border border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/30 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
         >
           {continuing ? 'Continuar' : 'Anotar'}
+        </button>
+      )}
+      {onFinish && canFinish && (
+        <button
+          type="button" onClick={() => onFinish(m)} title="Finalizar partida e encerrar anotadores indicados"
+          className="inline-flex items-center px-2 py-1 bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+        >
+          Finalizar
         </button>
       )}
       {onEditInfo && (

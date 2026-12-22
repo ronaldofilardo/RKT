@@ -24,7 +24,7 @@ interface GestorTabContentProps {
   setCoachSelected: React.Dispatch<React.SetStateAction<string[]>>;
   setAthleteSelected: React.Dispatch<React.SetStateAction<string[]>>;
   onCreateCoach: () => void; onCreateAthlete: () => void; onCreateMatch: () => void;
-  onAssignCoach: (m: ClubMatchItem) => void; onDeleteMatch: (m: ClubMatchItem) => void;
+  onAssignCoach: (m: ClubMatchItem) => void; onFinishMatch: (m: ClubMatchItem) => void; onDeleteMatch: (m: ClubMatchItem) => void;
   onAnnotateMatch: (m: ClubMatchItem) => void; onEditMatchInfo: (m: ClubMatchItem) => void;
   onLoadMoreMatches: () => void; onLoadMoreAffiliates: () => void;
   onLoadAffiliates: () => void; onRetryAffiliates: () => void;
@@ -67,7 +67,7 @@ export function GestorTabContent(props: GestorTabContentProps) {
           loading={props.loadingTabs.matches} error={props.tabErrors.matches} onRetry={props.onRefreshMatches}
           hasMore={props.matchesHasMore} loadingMore={props.loadingMoreMatches} onLoadMore={props.onLoadMoreMatches}
           currentUserId={props.currentUserId} currentUserRole="GESTOR" isReadOnly={props.isReadOnly}
-          onCreateMatch={props.onCreateMatch} onAssignCoach={props.onAssignCoach}
+          onCreateMatch={props.onCreateMatch} onAssignCoach={props.onAssignCoach} onFinishMatch={props.onFinishMatch}
           onDeleteMatch={props.onDeleteMatch} onRequestDeleteMatch={() => {}}
           onAnnotateMatch={props.onAnnotateMatch} onEditMatchInfo={props.onEditMatchInfo}
         />

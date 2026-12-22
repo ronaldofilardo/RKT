@@ -19,19 +19,25 @@ export function GuardianTopBar({ canOperate = false }: GuardianTopBarProps) {
   const [contextState, setContextState] = useState<{
     activeContextId?: string | null;
     availableContexts: SessionContextOption[];
-  }>({ activeContextId: null, availableContexts: [] });
+    userName: string;
+  }>({ activeContextId: null, availableContexts: [], userName: '' });
 
   useEffect(() => {
     let cancelled = false;
     fetchAuthMe()
       .then((me) => {
-        if (!cancelled && me?.availableContexts) {
-          setContextState({ activeContextId: me.activeContextId, availableContexts: me.availableContexts });
-        }
+        if (cancelled || !me) return;
+        setContextState({
+          activeContextId: me.activeContextId,
+          availableContexts: me.availableContexts ?? [],
+          userName: me.user?.name ?? '',
+        });
       })
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
+
+  const firstName = contextState.userName.trim().split(/\s+/)[0] || '';
 
   const handleLogout = async () => {
     try {
@@ -83,6 +89,11 @@ export function GuardianTopBar({ canOperate = false }: GuardianTopBarProps) {
             </Link>
           )}
           <ThemeToggle />
+          {firstName && (
+            <span className="inline text-xs sm:text-sm text-telemetry-text-muted font-medium truncate max-w-[96px] sm:max-w-[160px]">
+              {firstName}
+            </span>
+          )}
           <button
             type="button"
             onClick={handleLogout}

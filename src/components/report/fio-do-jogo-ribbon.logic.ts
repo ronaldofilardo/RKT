@@ -1,5 +1,12 @@
 import type { TimelinePoint } from '@/core/scoring/types';
 import { getGameEndInfo } from '@/components/scoring/timeline-game-end';
+import {
+  isAcePoint,
+  isDoubleFaultPoint,
+  isForcedErrorPoint,
+  isRallyWinnerPoint,
+  isUnforcedErrorPoint,
+} from '@/core/scoring/game-error-classify.logic';
 
 export type RibbonItem =
   | { kind: 'set-marker'; key: string; setNumber: number; label: string; isInitial: boolean }
@@ -8,10 +15,11 @@ export type RibbonItem =
 
 /** Resolve the compact badge symbol rendered inside a point bead. */
 export function resolveBeadLabel(point: TimelinePoint): string {
-  if (point.type === 'ACE') return 'A';
-  if (point.type === 'WINNER') return 'W';
-  if (point.type === 'DOUBLE_FAULT') return 'DF';
-  if (point.isBreakPoint) return 'BP';
+  if (isAcePoint(point)) return 'A';
+  if (isRallyWinnerPoint(point)) return 'W';
+  if (isDoubleFaultPoint(point) || point.type === 'FAULT_SECOND') return 'DF';
+  if (isForcedErrorPoint(point)) return 'EF';
+  if (isUnforcedErrorPoint(point)) return 'ENF';
   return '•';
 }
 

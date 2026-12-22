@@ -13,6 +13,7 @@ interface ClubMatchesGroupsTableProps {
   floating?: { open: (matchId: string, title: string) => void } | null;
   onSortToggle: () => void;
   onAssignCoach?: (match: ClubMatchItem) => void;
+  onFinishMatch?: (match: ClubMatchItem) => void;
   onDeleteMatch?: (match: ClubMatchItem) => void;
   onRequestDeleteMatch?: (match: ClubMatchItem, reason?: string) => void;
   onAnnotateMatch?: (match: ClubMatchItem) => void;
@@ -22,7 +23,7 @@ interface ClubMatchesGroupsTableProps {
 /** Cabeçalho ordenável por data e linhas consolidadas (1 linha por partida). */
 export function ClubMatchesGroupsTable({
   groups, headCells, sortDirection, isReadOnly = false, currentUserId, currentUserRole, floating,
-  onSortToggle, onAssignCoach, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
+  onSortToggle, onAssignCoach, onFinishMatch, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
 }: ClubMatchesGroupsTableProps) {
   return (
     <table className="w-full min-w-[640px] text-left border-collapse">
@@ -61,6 +62,7 @@ export function ClubMatchesGroupsTable({
             floating={floating}
             onAssign={onAssignCoach}
             onAnnotate={onAnnotateMatch}
+            onFinish={onFinishMatch}
             onDelete={onDeleteMatch}
             onRequestDelete={onRequestDeleteMatch}
             onEditInfo={onEditMatchInfo}

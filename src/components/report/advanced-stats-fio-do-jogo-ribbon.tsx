@@ -45,7 +45,7 @@ export function FioDoJogoRibbon({ ribbonPoints, inspectedPoint, onInspect, playe
     <div className="bg-telemetry-card/70 dark:bg-black/20 rounded-xl border border-telemetry-border/15 dark:border-white/5 p-3.5">
       <div className="flex items-center justify-between text-xs mb-2">
         <span className="font-bold text-telemetry-text-primary uppercase tracking-wider text-[11px]">
-          Fita Ponto-a-Ponto
+          Ponto a Ponto
         </span>
         <span className="text-[10px] text-telemetry-text-muted">Passe o mouse ou toque para inspecionar cada ponto</span>
       </div>

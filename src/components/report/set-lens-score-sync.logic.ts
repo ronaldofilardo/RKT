@@ -7,6 +7,7 @@ function createEmptySetBreakdown(setNumber: number): SetBreakdown {
   return {
     setNumber, totalPoints: 0, p1Points: 0, p2Points: 0, p1Games: 0, p2Games: 0,
     isTiebreak: false, isMatchTiebreak: false, p1Aces: 0, p2Aces: 0,
+    p1DoubleFaults: 0, p2DoubleFaults: 0,
     p1Winners: 0, p2Winners: 0, p1Errors: 0, p2Errors: 0,
     p1ForcedErrors: 0, p2ForcedErrors: 0, p1UnforcedErrors: 0, p2UnforcedErrors: 0,
   };

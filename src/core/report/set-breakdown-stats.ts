@@ -15,9 +15,15 @@ function initSetBreakdown(setNumber: number): SetBreakdown {
   return {
     setNumber, totalPoints: 0, p1Points: 0, p2Points: 0, p1Games: 0, p2Games: 0,
     isTiebreak: false, isMatchTiebreak: false, p1Aces: 0, p2Aces: 0,
+    p1DoubleFaults: 0, p2DoubleFaults: 0,
     p1Winners: 0, p2Winners: 0, p1Errors: 0, p2Errors: 0,
     p1ForcedErrors: 0, p2ForcedErrors: 0, p1UnforcedErrors: 0, p2UnforcedErrors: 0,
   };
+}
+
+function incrementDoubleFault(entry: SetBreakdown, server: TimelinePoint['server']): void {
+  if (server === 'player1') { entry.p1Errors++; entry.p1DoubleFaults = (entry.p1DoubleFaults ?? 0) + 1; }
+  else if (server === 'player2') { entry.p2Errors++; entry.p2DoubleFaults = (entry.p2DoubleFaults ?? 0) + 1; }
 }
 
 function updateWinnerAndErrorStats(entry: SetBreakdown, p: TimelinePoint): void {
@@ -27,8 +33,7 @@ function updateWinnerAndErrorStats(entry: SetBreakdown, p: TimelinePoint): void 
     return;
   }
   if (isDoubleFaultPoint(p)) {
-    if (p.server === 'player1') entry.p1Errors++;
-    else if (p.server === 'player2') entry.p2Errors++;
+    incrementDoubleFault(entry, p.server);
     return;
   }
   if (isForcedErrorPoint(p)) {
