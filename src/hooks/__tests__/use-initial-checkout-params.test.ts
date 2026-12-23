@@ -18,8 +18,8 @@ describe('useInitialCheckoutParams', () => {
     expect(result.current.initialCycle).toBe('YEARLY');
   });
 
-  it('normaliza ciclo anual em português vindo da LP', () => {
-    window.history.replaceState({}, '', '/atleta?plano=ATLETA_PRO&ciclo=anual');
+  it('normaliza plano em minúsculas e ciclo anual em português vindo da LP', () => {
+    window.history.replaceState({}, '', '/atleta?plano=atleta_pro&ciclo=anual');
 
     const { result } = renderHook(() => useInitialCheckoutParams(['ATLETA_INDEPENDENTE']));
 

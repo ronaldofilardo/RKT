@@ -20,7 +20,7 @@ const TARGET_ROLE_MAP: Record<BillingTarget, SignupRole> = {
 const AREA_BY_ROLE: Partial<Record<SignupRole, string>> = {
   ATLETA: '/atleta',
   TREINADOR: '/treinador',
-  GESTOR: '/gestor',
+  GESTOR: '/clube/gestor',
 };
 
 const VALID_ROLES = new Set<string>(['ATLETA', 'TREINADOR', 'GESTOR', 'RESPONSAVEL']);
@@ -64,8 +64,9 @@ export function buildPostSignupRedirect(
   cycle: BillingCycle,
 ): string {
   const area = role ? AREA_BY_ROLE[role] : undefined;
-  if (!planId || !area) return '/login';
-  return `/login?next=${encodeURIComponent(`${area}?plano=${planId}&ciclo=${cycle}`)}`;
+  if (!area) return '/login';
+  if (!planId) return area;
+  return `${area}?plano=${planId}&ciclo=${cycle}`;
 }
 
 export function buildSignupSubmitLabel(

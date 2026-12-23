@@ -51,11 +51,13 @@ describe('signup-plan-mapping.logic', () => {
 
   test.each<[SignupRoleSelection, PlanTier | null, BillingCycle, string]>([
     ['', null, 'MONTHLY', '/login'],
-    ['ATLETA', null, 'MONTHLY', '/login'],
+    ['ATLETA', null, 'MONTHLY', '/atleta'],
+    ['TREINADOR', null, 'MONTHLY', '/treinador'],
+    ['GESTOR', null, 'MONTHLY', '/clube/gestor'],
     ['RESPONSAVEL', 'FAMILY', 'YEARLY', '/login'],
-    ['ATLETA', 'ATLETA_PRO', 'MONTHLY', '/login?next=%2Fatleta%3Fplano%3DATLETA_PRO%26ciclo%3DMONTHLY'],
-    ['TREINADOR', 'COACH_PRO', 'YEARLY', '/login?next=%2Ftreinador%3Fplano%3DCOACH_PRO%26ciclo%3DYEARLY'],
-    ['GESTOR', 'CT_PERFORMANCE', 'YEARLY', '/login?next=%2Fgestor%3Fplano%3DCT_PERFORMANCE%26ciclo%3DYEARLY'],
+    ['ATLETA', 'ATLETA_PRO', 'MONTHLY', '/atleta?plano=ATLETA_PRO&ciclo=MONTHLY'],
+    ['TREINADOR', 'COACH_PRO', 'YEARLY', '/treinador?plano=COACH_PRO&ciclo=YEARLY'],
+    ['GESTOR', 'CT_PERFORMANCE', 'YEARLY', '/clube/gestor?plano=CT_PERFORMANCE&ciclo=YEARLY'],
   ])('gera redirect para "%s"/%s/%s', (role, planId, cycle, expected) => {
     expect(buildPostSignupRedirect(role, planId, cycle)).toBe(expected);
   });

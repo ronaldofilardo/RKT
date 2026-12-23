@@ -59,7 +59,14 @@ export async function createGestorClub(input: GestorClubInput) {
     return { ct, user };
   });
 
-  return { ok: true as const, clubId: result.ct.id, slug: result.ct.slug, status: result.ct.status } as const;
+  return {
+    ok: true as const,
+    clubId: result.ct.id,
+    slug: result.ct.slug,
+    status: result.ct.status,
+    userId: result.user.id,
+    sessionVersion: result.user.sessionVersion ?? 0,
+  } as const;
 }
 
 async function validateGestorClubDuplicates(cnpj: string, responsibleCpf: string, legalRepCpf: string, responsibleEmail: string) {

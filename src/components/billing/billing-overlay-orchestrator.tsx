@@ -37,10 +37,11 @@ export function BillingOverlayOrchestrator({
 
   useEffect(() => {
     if (!initialCheckoutPlan || !billing) return;
-    if (billing.status !== 'ACTIVE' && billing.status !== 'EXEMPT') {
-      setCheckoutTarget({ planId: initialCheckoutPlan, cycle: initialCheckoutCycle ?? 'MONTHLY' });
+    if (billing.status === 'ACTIVE' || billing.status === 'EXEMPT') {
+      onInitialCheckoutHandled?.();
+      return;
     }
-    onInitialCheckoutHandled?.();
+    setCheckoutTarget({ planId: initialCheckoutPlan, cycle: initialCheckoutCycle ?? 'MONTHLY' });
   }, [initialCheckoutPlan, initialCheckoutCycle, billing, onInitialCheckoutHandled]);
 
   const handleProceedLastFree = () => {
@@ -83,9 +84,13 @@ export function BillingOverlayOrchestrator({
           isOpen={Boolean(checkoutTarget)}
           planId={checkoutTarget.planId}
           cycle={checkoutTarget.cycle}
-          onClose={() => setCheckoutTarget(null)}
+          onClose={() => {
+            setCheckoutTarget(null);
+            onInitialCheckoutHandled?.();
+          }}
           onSuccess={() => {
             setCheckoutTarget(null);
+            onInitialCheckoutHandled?.();
             if (onRefreshBilling) onRefreshBilling();
             else if (typeof window !== 'undefined') window.location.reload();
           }}

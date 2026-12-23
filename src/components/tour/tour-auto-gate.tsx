@@ -19,6 +19,7 @@ export function TourAutoGate({ userId, activeArea, returnTo }: TourAutoGateProps
     const profile = onboardingProfileForArea(activeArea);
     if (!profile) return;
     const check = (uid: string | null | undefined) => {
+      if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('plano')) return;
       if (!shouldShowAreaTour(uid, activeArea)) return;
       const query = new URLSearchParams({ perfil: profile, next: returnTo });
       router.replace(`/onboarding?${query.toString()}` as any);

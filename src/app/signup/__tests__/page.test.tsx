@@ -31,7 +31,7 @@ describe('SignupPage - Fluxo de redirecionamento pós-cadastro', () => {
     acceptTermsInModal();
   }
 
-  it('redireciona para /login após criação de conta bem-sucedida', async () => {
+  it('redireciona para /atleta após criação de conta bem-sucedida', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
       json: async () => ({ message: 'Conta criada com sucesso' }),
@@ -43,7 +43,7 @@ describe('SignupPage - Fluxo de redirecionamento pós-cadastro', () => {
     fireEvent.click(screen.getByRole('button', { name: /Criar conta/i }));
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/login');
+      expect(mockPush).toHaveBeenCalledWith('/atleta');
     });
   });
 

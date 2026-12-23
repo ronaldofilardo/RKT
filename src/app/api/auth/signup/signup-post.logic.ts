@@ -6,6 +6,7 @@ import { cleanCpf, isValidCpf } from '@/core/athlete/cpf';
 import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 import { ensureAthletePlayer } from './signup-athlete.logic';
 import { registerGuardianSignup } from './signup-guardian.logic';
+import { issueSignupSession } from './signup-session.logic';
 import { validateAthleteSignupAge } from './signup-athlete-validation.logic';
 import { redeemCoachInvitation } from '@/services/coach-invitation-redeem.logic';
 import type { GuardianProfileInput } from '@/schemas/guardian';
@@ -75,7 +76,12 @@ export async function registerUserSignup(
       });
       inviteRedeemed = Boolean(redeemed?.ok);
     }
-    return NextResponse.json({ id: user.id, name: user.name, role, inviteRedeemed }, { status: 201 });
+    const response = NextResponse.json({ id: user.id, name: user.name, role, inviteRedeemed }, { status: 201 });
+    await issueSignupSession(response, {
+      userId: user.id, sessionVersion: user.sessionVersion,
+      membershipKind: 'TREINADOR', contextId: 'PARTICULAR', activeArea: 'TREINADOR_AVULSO',
+    });
+    return response;
   }
 
   if (role === 'ATLETA' || role === 'ATLETA_AVULSO' || role === 'ATLETA_CLUBE') {
@@ -83,7 +89,12 @@ export async function registerUserSignup(
       userId: user.id, name, email: email ?? null,
       role: role as 'ATLETA' | 'ATLETA_AVULSO' | 'ATLETA_CLUBE', cpfRaw: resolvedCpf, birthDateRaw,
     });
-    return NextResponse.json({ id: user.id, name: user.name, role, ...result }, { status: 201 });
+    const response = NextResponse.json({ id: user.id, name: user.name, role, ...result }, { status: 201 });
+    await issueSignupSession(response, {
+      userId: user.id, sessionVersion: user.sessionVersion,
+      contextId: 'ATLETA', activeArea: 'ATLETA',
+    });
+    return response;
   }
 
   return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });

@@ -43,6 +43,7 @@ export function useSignupPlans(
     return () => { active = false; };
   }, [enableRemoteFetch]);
 
+  const initialPlanParam = searchParams.get('plano');
   const openForRole = useCallback((nextRole: SignupRoleSelection) => {
     if (!nextRole) {
       setIsOpen(false);
@@ -52,8 +53,11 @@ export function useSignupPlans(
     }
     setIsOpen(true);
     setOptedFree(false);
-    setSelectedPlanId(getRecommendedPlanId(nextRole, catalog));
-  }, [catalog]);
+    setSelectedPlanId(
+      parseInitialPlanParam(initialPlanParam, nextRole, catalog)
+        ?? getRecommendedPlanId(nextRole, catalog),
+    );
+  }, [catalog, initialPlanParam]);
 
   const selectPlan = useCallback((id: PlanTier) => {
     setSelectedPlanId(id);

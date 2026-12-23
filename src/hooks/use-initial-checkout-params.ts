@@ -15,7 +15,8 @@ function resolveAllowedPlan(
   allowedTargets?: readonly BillingTarget[],
 ): PlanTier | null {
   if (!rawPlan) return null;
-  const found = BILLING_PLANS.find((p) => p.id === rawPlan);
+  const upper = rawPlan.trim().toUpperCase();
+  const found = BILLING_PLANS.find((p) => p.id.toUpperCase() === upper);
   if (!found) return null;
   if (allowedTargets && !allowedTargets.includes(found.target)) return null;
   return found.id;
