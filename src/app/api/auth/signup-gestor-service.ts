@@ -50,6 +50,10 @@ export async function createGestorClub(input: GestorClubInput) {
       userId: user.id, kind: 'TERMOS', origin: 'SIGNUP_GESTOR',
       ipHash: input.ipHash ?? null, userAgent: input.userAgent ?? null, ctId: ct.id,
     }, tx);
+    await recordTermsAcceptance({
+      userId: user.id, kind: 'PRIVACIDADE', origin: 'SIGNUP_GESTOR',
+      ipHash: input.ipHash ?? null, userAgent: input.userAgent ?? null, ctId: ct.id,
+    }, tx);
     await tx.auditLog.create({
       data: {
         actorUserId: user.id, action: 'CLUBE_CADASTRADO', resourceType: 'TrainingCenter', resourceId: ct.id, ctId: ct.id,

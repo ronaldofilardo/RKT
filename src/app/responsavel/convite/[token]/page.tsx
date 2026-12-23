@@ -38,7 +38,7 @@ export default function ResponsavelConvitePage({ params: paramsPromise }: { para
       const purposes = ['DATA', broadcastConsent && 'BROADCAST', statsConsent && 'STATS'].filter(Boolean);
       const res = await fetch(`/api/guardians/invites/${token}/accept`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guardianName, guardianCpf, relationship, purposes, termsVersion: '2.0', contentHash: 'v2.0-initial-hash' }),
+        body: JSON.stringify({ guardianName, guardianCpf, relationship, purposes, declaration: true }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || data.error || 'Falha ao confirmar autorização.');

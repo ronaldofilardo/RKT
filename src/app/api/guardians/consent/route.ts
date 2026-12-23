@@ -6,13 +6,14 @@ import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { isMinor } from '@/core/access/age';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { GUARDIAN_TERMS_VERSION } from '@/core/access/terms-constants';
 import { persistGuardianConsent } from './consent-post.logic';
 
 const BodySchema = z.object({
   playerId: z.string().min(1),
-  purpose: z.enum(['DATA', 'BROADCAST', 'STATS']),
+  purpose: z.enum(['DATA', 'BROADCAST', 'POOL_VISIBILITY', 'STATS']),
   action: z.enum(['grant', 'revoke']),
-  termsVersion: z.string().min(1).default('2.0'),
+  termsVersion: z.string().min(1).default(GUARDIAN_TERMS_VERSION),
 });
 
 export async function POST(request: NextRequest) {

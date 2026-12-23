@@ -7,7 +7,7 @@ export function useCoachEcaOnboarding(isParticular: boolean) {
   const [needsAcceptance, setNeedsAcceptance] = useState<boolean | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Consulta status de aceite
+  // Consulta status de aceite (fail-closed em erro de rede ou HTTP)
   const checkStatus = useCallback(async () => {
     if (!isParticular) return;
     try {
@@ -15,9 +15,12 @@ export function useCoachEcaOnboarding(isParticular: boolean) {
       if (res.ok) {
         const data = await res.json();
         setNeedsAcceptance(!data.accepted);
+      } else {
+        setNeedsAcceptance(true);
       }
     } catch (err) {
       logger.warn('[COACH ECA] Falha ao verificar status:', err);
+      setNeedsAcceptance(true);
     }
   }, [isParticular]);
 

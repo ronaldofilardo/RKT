@@ -10,7 +10,7 @@ interface ClubA1ContractAcceptanceProps {
 
 /** Modal de aceite qualificado do Contrato A.1 exigido ao Gestor antes de operar o painel. */
 export function ClubA1ContractAcceptance({ ctId }: ClubA1ContractAcceptanceProps) {
-  const { needsAcceptance, markAccepted } = useLegalGate(ctId ? 'A1_CLUBE_v1' : null);
+  const { needsAcceptance, markAccepted } = useLegalGate(ctId ? 'A1_CLUBE_v1' : null, ctId);
   const [clubName, setClubName] = useState<string | null>(null);
   const [typedName, setTypedName] = useState('');
   const [checked, setChecked] = useState(false);
@@ -43,7 +43,7 @@ export function ClubA1ContractAcceptance({ ctId }: ClubA1ContractAcceptanceProps
       });
       if (!res.ok) throw new Error('Falha ao registrar aceite do contrato');
       const data = await res.json();
-      if (data.accepted) markAccepted();
+      if (data.accepted) markAccepted(doc.version);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao registrar aceite');
     } finally {

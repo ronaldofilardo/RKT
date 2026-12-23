@@ -64,7 +64,9 @@ export async function registerUserSignup(
     data: { name, email: email ?? `${cpfValue}@local`, cpf: cpfValue, passwordHash, canOperate: true, role: 'ANNOTATOR' },
   });
 
-  await recordTermsAcceptance({ userId: user.id, kind: 'TERMOS', origin: origem ?? 'SIGNUP', ipHash, userAgent });
+  const acceptOrigin = origem ?? 'SIGNUP';
+  await recordTermsAcceptance({ userId: user.id, kind: 'TERMOS', origin: acceptOrigin, ipHash, userAgent });
+  await recordTermsAcceptance({ userId: user.id, kind: 'PRIVACIDADE', origin: acceptOrigin, ipHash, userAgent });
 
   if (role === 'TREINADOR') {
     await prisma.membership.create({ data: { userId: user.id, kind: 'TREINADOR', status: 'ACTIVE' } });

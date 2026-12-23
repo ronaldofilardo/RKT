@@ -29,7 +29,9 @@ export function ClubContractAcceptanceSection({ acceptance }: { acceptance: Cont
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
         <div>
           <p className="text-xs font-medium text-telemetry-text-muted uppercase">Status</p>
-          <p className="text-telemetry-text-primary font-medium">Aceito ✓</p>
+          <p className="text-telemetry-text-primary font-medium">
+            {acceptance.accepted ? 'Aceito ✓' : 'Pendente'}
+          </p>
         </div>
         <div>
           <p className="text-xs font-medium text-telemetry-text-muted uppercase">Data e Hora do Aceite</p>
@@ -55,7 +57,11 @@ export function ClubContractAcceptanceSection({ acceptance }: { acceptance: Cont
         </div>
         <div className="sm:col-span-2 lg:col-span-4">
           <p className="text-xs font-medium text-telemetry-text-muted uppercase">Usuário que Assinou</p>
-          <p className="text-telemetry-text-muted">Gestor logado (CPF do representante registrado no aceite: {acceptance.legalRepCpf || '—'})</p>
+          <p className="text-telemetry-text-muted">
+            {acceptance.accepted
+              ? `${acceptance.legalRepName || 'Representante registrado'} (CPF registrado no aceite: ${acceptance.legalRepCpf || '—'})`
+              : 'Nenhum aceite registrado até o momento.'}
+          </p>
         </div>
       </div>
     </section>

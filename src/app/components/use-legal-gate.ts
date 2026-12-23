@@ -1,24 +1,27 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { LegalDocumentKey } from '@/core/legal/legal-documents';
+import { LEGAL_DOCUMENTS, type LegalDocumentKey } from '@/core/legal/legal-documents';
 
 const acceptedMemoryCache = new Map<string, string>();
 
-function getCacheKey(documentKey: LegalDocumentKey): string | null {
+function getCacheKey(documentKey: LegalDocumentKey, ctId?: string | null): string | null {
   if (typeof window === 'undefined') return null;
   const userId = window.sessionStorage?.getItem('user_id');
-  return userId ? `rkt_legal_accepted:${userId}:${documentKey}` : null;
+  if (!userId) return null;
+  const scope = documentKey === 'A1_CLUBE_v1' && ctId ? `:${ctId}` : '';
+  return `rkt_legal_accepted:${userId}:${documentKey}${scope}`;
 }
 
-function isCachedAccepted(cacheKey: string | null): boolean {
+function isCachedAccepted(cacheKey: string | null, expectedVersion: string): boolean {
   if (!cacheKey) return false;
-  if (acceptedMemoryCache.has(cacheKey)) return true;
+  const cached = acceptedMemoryCache.get(cacheKey);
+  if (cached) return cached === expectedVersion;
   try {
     const stored = window.sessionStorage?.getItem(cacheKey);
     if (stored) {
       acceptedMemoryCache.set(cacheKey, stored);
-      return true;
+      return stored === expectedVersion;
     }
   } catch {
     return false;
@@ -26,7 +29,7 @@ function isCachedAccepted(cacheKey: string | null): boolean {
   return false;
 }
 
-function persistAcceptedCache(cacheKey: string | null, version = '1'): void {
+function persistAcceptedCache(cacheKey: string | null, version: string): void {
   if (!cacheKey) return;
   acceptedMemoryCache.set(cacheKey, version);
   try {
@@ -41,7 +44,7 @@ export function clearLegalGateCache(): void {
 }
 
 /** Consulta se o usuário já aceitou um instrumento jurídico (fail-closed em erro). */
-export function useLegalGate(documentKey: LegalDocumentKey | null) {
+export function useLegalGate(documentKey: LegalDocumentKey | null, ctId?: string | null) {
   const [needsAcceptance, setNeedsAcceptance] = useState(false);
 
   useEffect(() => {
@@ -49,14 +52,18 @@ export function useLegalGate(documentKey: LegalDocumentKey | null) {
       setNeedsAcceptance(false);
       return;
     }
-    const cacheKey = getCacheKey(documentKey);
-    if (isCachedAccepted(cacheKey)) {
+    const expectedVersion = LEGAL_DOCUMENTS[documentKey].version;
+    const cacheKey = getCacheKey(documentKey, ctId);
+    if (isCachedAccepted(cacheKey, expectedVersion)) {
       setNeedsAcceptance(false);
       return;
     }
 
+    const params = new URLSearchParams({ documentKey });
+    if (documentKey === 'A1_CLUBE_v1' && ctId) params.set('ctId', ctId);
+
     let active = true;
-    fetch(`/api/legal/accept?documentKey=${encodeURIComponent(documentKey)}`)
+    fetch(`/api/legal/accept?${params.toString()}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!active) return;
@@ -68,7 +75,7 @@ export function useLegalGate(documentKey: LegalDocumentKey | null) {
         if (d.accepted === false || versionOutdated) {
           setNeedsAcceptance(true);
         } else if (d.accepted === true) {
-          persistAcceptedCache(cacheKey, String(d.documentVersion || d.currentVersion || '1'));
+          persistAcceptedCache(cacheKey, String(d.documentVersion || d.currentVersion || expectedVersion));
         }
       })
       .catch(() => {
@@ -76,12 +83,15 @@ export function useLegalGate(documentKey: LegalDocumentKey | null) {
       });
 
     return () => { active = false; };
-  }, [documentKey]);
+  }, [documentKey, ctId]);
 
-  const markAccepted = useCallback((version = '1') => {
-    if (documentKey) persistAcceptedCache(getCacheKey(documentKey), version);
+  const markAccepted = useCallback((version?: string) => {
+    if (documentKey) {
+      const resolved = version || LEGAL_DOCUMENTS[documentKey].version;
+      persistAcceptedCache(getCacheKey(documentKey, ctId), resolved);
+    }
     setNeedsAcceptance(false);
-  }, [documentKey]);
+  }, [documentKey, ctId]);
 
   return { needsAcceptance, markAccepted };
 }

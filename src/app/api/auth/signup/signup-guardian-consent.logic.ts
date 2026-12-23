@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { GUARDIAN_TERMS_VERSION } from '@/core/access';
+import { getTermsVersionSpec } from '@/core/legal/terms-catalog';
 import type { GuardianProfileInput } from '@/schemas/guardian';
 import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 
@@ -22,14 +23,13 @@ interface ConsentBundleInput {
 export async function recordGuardianConsents(tx: Tx, input: ConsentBundleInput): Promise<void> {
   const { guardianUserId, playerId, profile, ipHash, userAgent = null, origem, now } = input;
   const verificationLevel = 'N1_CADASTRO_FAMILIAR';
-  const termsVersion = profile.termsVersion ?? GUARDIAN_TERMS_VERSION;
+  const termsVersion = GUARDIAN_TERMS_VERSION;
+  const origin = origem ?? 'SIGNUP';
+  const contentHash = getTermsVersionSpec('RESPONSAVEL', termsVersion).contentHash;
 
-  await recordTermsAcceptance(
-    { userId: guardianUserId, kind: 'RESPONSAVEL', version: termsVersion, origin: origem ?? 'SIGNUP', ipHash, userAgent },
-    tx,
-  );
-
-  const contentHash = profile.contentHash ?? 'v2.0-initial-hash';
+  await recordTermsAcceptance({ userId: guardianUserId, kind: 'TERMOS', origin, ipHash, userAgent }, tx);
+  await recordTermsAcceptance({ userId: guardianUserId, kind: 'PRIVACIDADE', origin, ipHash, userAgent }, tx);
+  await recordTermsAcceptance({ userId: guardianUserId, kind: 'RESPONSAVEL', version: termsVersion, origin, ipHash, userAgent }, tx);
 
   for (const purpose of profile.purposes) {
     await tx.consentRecord.create({

@@ -15,7 +15,7 @@ describe('useLegalGate — cache de sessão por usuário', () => {
     sessionStorage.setItem('user_id', 'u-1');
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ accepted: true, documentVersion: 'v1', currentVersion: 'v1' }),
+      json: async () => ({ accepted: true, documentVersion: '1.0', currentVersion: '1.0' }),
     }) as unknown as typeof fetch;
 
     const first = renderHook(() => useLegalGate('A1_CLUBE_v1'));
@@ -32,7 +32,7 @@ describe('useLegalGate — cache de sessão por usuário', () => {
     sessionStorage.setItem('user_id', 'u-1');
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ accepted: true, documentVersion: 'v1', currentVersion: 'v1' }),
+      json: async () => ({ accepted: true, documentVersion: '1.0', currentVersion: '1.0' }),
     }) as unknown as typeof fetch;
 
     const first = renderHook(() => useLegalGate('A1_CLUBE_v1'));

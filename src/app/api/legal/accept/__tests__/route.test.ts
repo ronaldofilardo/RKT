@@ -1,4 +1,5 @@
 jest.mock('@/lib/auth', () => ({ getUserFromRequestScoped: jest.fn() }));
+jest.mock('@/services/terms-acceptance.service', () => ({ recordTermsAcceptance: jest.fn() }));
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     legalAcceptance: { findFirst: jest.fn(), upsert: jest.fn() },

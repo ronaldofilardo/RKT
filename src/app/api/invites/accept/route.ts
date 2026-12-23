@@ -13,7 +13,7 @@ const AcceptSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  return withAccessHandler(request, 'athlete:create', null, async ({ user }) => {
+  return withAccessHandler(request, null, null, async ({ user }) => {
     try {
       const parsed = AcceptSchema.safeParse(await request.json());
       if (!parsed.success) {
@@ -65,8 +65,8 @@ export async function POST(request: NextRequest) {
           await tx.membership.create({
             data: { userId: targetUserId, kind: membershipKind, ctId: invite.ctId ?? undefined, status: 'ACTIVE' },
           });
+          await tx.user.update({ where: { id: targetUserId }, data: { canOperate: true } });
         }
-        await tx.user.update({ where: { id: targetUserId }, data: { canOperate: true } });
         return { ok: true as const };
       });
 

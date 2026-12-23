@@ -6,7 +6,7 @@ import { LEGAL_DOCUMENTS, type LegalDocumentKey } from '@/core/legal/legal-docum
 interface LegalAcceptanceModalProps {
   documentKey: LegalDocumentKey;
   ctId?: string;
-  onAccepted: () => void;
+  onAccepted: (version?: string) => void;
 }
 
 /** Modal reutilizável para aceite de instrumentos jurídicos da Camada 2. */
@@ -28,7 +28,7 @@ export function LegalAcceptanceModal({ documentKey, ctId, onAccepted }: LegalAcc
       });
       if (!res.ok) throw new Error('Falha ao registrar aceite');
       const data = await res.json();
-      if (data.accepted) onAccepted();
+      if (data.accepted) onAccepted(doc.version);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao registrar aceite');
     } finally {

@@ -4,10 +4,21 @@ import { prisma } from '@/lib/prisma';
 import { getUserFromRequestScoped } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
-import { LEGAL_DOCUMENTS, isLegalDocumentKey } from '@/core/legal/legal-documents';
-import { hashIpAddress, resolveA1LegalRep } from '@/core/legal/legal-acceptance.logic';
+import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { LEGAL_DOCUMENTS, isLegalDocumentKey, type LegalDocumentKey } from '@/core/legal/legal-documents';
+import { resolveA1LegalRep } from '@/core/legal/legal-acceptance.logic';
+import type { TermsKind } from '@/core/legal/terms-catalog';
+import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 
 export const dynamic = 'force-dynamic';
+
+const DOCUMENT_TO_TERMS_KIND: Record<LegalDocumentKey, TermsKind> = {
+  A1_CLUBE_v1: 'A1_CLUBE',
+  B1_TREINADOR_v1: 'B1_TREINADOR',
+  B2_ATLETA_v1: 'B2_ATLETA',
+  B3_RESPONSAVEL_v1: 'B3_RESPONSAVEL',
+  B4_ANOTADOR_v1: 'B4_ANOTADOR',
+};
 
 const AcceptSchema = z.object({
   documentKey: z.string().refine(isLegalDocumentKey, 'Documento jurídico inválido'),
@@ -26,12 +37,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'INVALID_DOCUMENT_KEY' }, { status: 400 });
     }
 
+    const ctId = request.nextUrl.searchParams.get('ctId') || undefined;
     const currentVersion = LEGAL_DOCUMENTS[documentKey].version;
     const record = await prisma.legalAcceptance.findFirst({
       where: {
         userId: user.id,
         documentKey,
         documentVersion: currentVersion,
+        ...(documentKey === 'A1_CLUBE_v1' && ctId ? { ctId } : {}),
       },
       orderBy: { acceptedAt: 'desc' },
       select: { acceptedAt: true, documentVersion: true },
@@ -49,7 +62,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** Registra o aceite da versão vigente com timestamp, hash de IP, user-agent e snapshot A.1. */
+/** Registra o aceite da versão vigente em `legal_acceptances` e trilha append-only (`terms_acceptances` + `audit_logs`). */
 export async function POST(request: NextRequest) {
   try {
     const user = await getUserFromRequestScoped(request);
@@ -74,10 +87,7 @@ export async function POST(request: NextRequest) {
       legalRepCpf = rep.legalRepCpf;
     }
 
-    const rawIp = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-      ?? request.headers.get('x-real-ip')
-      ?? null;
-    const ipHash = hashIpAddress(rawIp);
+    const ipHash = hashIp(extractClientIp(request));
     const userAgent = request.headers.get('user-agent') ?? null;
 
     const record = await prisma.legalAcceptance.upsert({
@@ -87,6 +97,16 @@ export async function POST(request: NextRequest) {
       update: { ctId: ctId ?? null, ipHash, userAgent, legalRepName, legalRepCpf, acceptedAt: new Date() },
       create: { userId: user.id, ctId: ctId ?? null, documentKey, documentVersion, ipHash, userAgent, legalRepName, legalRepCpf },
       select: { acceptedAt: true },
+    });
+
+    await recordTermsAcceptance({
+      userId: user.id,
+      kind: DOCUMENT_TO_TERMS_KIND[documentKey],
+      version: documentVersion,
+      origin: 'REACCEPT',
+      ipHash,
+      userAgent,
+      ctId: ctId ?? null,
     });
 
     return NextResponse.json({ accepted: true, acceptedAt: record.acceptedAt.toISOString() });

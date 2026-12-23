@@ -7,6 +7,7 @@ jest.mock('@/lib/auth-credentials.logic');
 jest.mock('@/lib/prisma', () => {
   const prismaMock: Record<string, unknown> = {
     $executeRaw: jest.fn().mockResolvedValue(1),
+    membership: { findFirst: jest.fn().mockResolvedValue({ id: 'mem-1' }) },
     termsVersion: { upsert: jest.fn().mockResolvedValue({ id: 'tv-1' }) },
     termsAcceptance: { create: jest.fn().mockResolvedValue({ id: 'ta-1' }) },
     auditLog: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({ id: 'log-1' }) },

@@ -1,11 +1,10 @@
 import { prisma } from '@/lib/prisma';
-import { computeTermsContentHash } from '@/core/access/terms-constants';
-import { LEGAL_DOCUMENTS } from '@/core/legal/legal-documents';
+import { getTermsVersionSpec } from '@/core/legal/terms-catalog';
 
 export interface PersistGuardianConsentInput {
   guardianUserId: string;
   playerId: string;
-  purpose: 'DATA' | 'BROADCAST' | 'STATS';
+  purpose: 'DATA' | 'BROADCAST' | 'POOL_VISIBILITY' | 'STATS';
   action: 'grant' | 'revoke';
   termsVersion: string;
   ipHash: string | null;
@@ -18,7 +17,7 @@ export interface PersistGuardianConsentInput {
  */
 export async function persistGuardianConsent(input: PersistGuardianConsentInput): Promise<void> {
   const { guardianUserId, playerId, purpose, action, termsVersion, ipHash, userAgent } = input;
-  const contentHash = computeTermsContentHash(LEGAL_DOCUMENTS.B3_RESPONSAVEL_v1.body);
+  const contentHash = getTermsVersionSpec('RESPONSAVEL', termsVersion).contentHash;
   const now = new Date();
 
   await prisma.$transaction(async (tx) => {

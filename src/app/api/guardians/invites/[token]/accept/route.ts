@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { getTermsVersionSpec } from '@/core/legal/terms-catalog';
 import { validateGuardianCrossCheck, resolveGuardianUser, checkGuardianActiveAccount } from './accept-validation.logic';
 import { runAcceptGuardianInviteTx } from './accept-tx.logic';
 
@@ -12,10 +13,11 @@ const AcceptSchema = z.object({
   guardianCpf: z.string().optional(),
   relationship: z.string().min(2).max(50),
   purposes: z
-    .array(z.enum(['DATA', 'BROADCAST', 'STATS']))
+    .array(z.enum(['DATA', 'BROADCAST', 'POOL_VISIBILITY', 'STATS']))
     .min(1)
     .refine((arr) => arr.includes('DATA'), 'O consentimento DATA é obrigatório'),
-  termsVersion: z.string().default('2.0'),
+  declaration: z.literal(true, { message: 'A declaração de responsabilidade legal é obrigatória.' }),
+  termsVersion: z.string().optional(),
   contentHash: z.string().optional(),
 });
 
@@ -52,7 +54,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const parsed = AcceptSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Dados inválidos.', details: parsed.error.flatten() }, { status: 400 });
 
-  const { guardianName, guardianCpf, relationship, purposes, termsVersion, contentHash } = parsed.data;
+  const { guardianName, guardianCpf, relationship, purposes } = parsed.data;
+  const spec = getTermsVersionSpec('RESPONSAVEL');
   const crossCheck = validateGuardianCrossCheck(invite, guardianCpf);
   if (!crossCheck.ok) return NextResponse.json({ error: crossCheck.error, message: crossCheck.message }, { status: 422 });
 
@@ -70,8 +73,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     userId: user.id,
     relationship,
     purposes,
-    termsVersion,
-    contentHash,
+    termsVersion: spec.version,
+    contentHash: spec.contentHash,
     guardianName,
     cleanedCpf: crossCheck.cleanedCpf,
     ipHash: hashIp(extractClientIp(request)),

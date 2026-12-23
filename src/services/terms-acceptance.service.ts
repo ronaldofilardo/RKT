@@ -23,7 +23,7 @@ async function persistTermsAcceptance(
   const spec = getTermsVersionSpec(input.kind, input.version);
   const termsVersion = await client.termsVersion.upsert({
     where: { kind_version: { kind: spec.kind, version: spec.version } },
-    update: {},
+    update: { contentHash: spec.contentHash, archivedUrl: spec.archivedUrl },
     create: {
       kind: spec.kind,
       version: spec.version,

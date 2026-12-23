@@ -9,6 +9,9 @@ jest.mock('@/lib/prisma', () => ({
 jest.mock('@/lib/auth-credentials.logic', () => ({
   getAccessUserFromRequest: jest.fn(),
 }));
+jest.mock('@/services/terms-acceptance.service', () => ({
+  recordTermsAcceptance: jest.fn(),
+}));
 
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
@@ -73,7 +76,7 @@ describe('POST /api/guardians/invites/[token]/accept', () => {
     ((prisma as any).guardianLink.findFirst as jest.Mock).mockResolvedValue({ id: 'gl-active', status: 'ACTIVE' });
     const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/accept', {
       method: 'POST',
-      body: JSON.stringify({ relationship: 'PAI', purposes: ['DATA'] }),
+      body: JSON.stringify({ relationship: 'PAI', purposes: ['DATA'], declaration: true }),
     });
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
     expect(res.status).toBe(409);
@@ -96,7 +99,7 @@ describe('POST /api/guardians/invites/[token]/accept', () => {
 
     const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/accept', {
       method: 'POST',
-      body: JSON.stringify({ relationship: 'PAI', purposes: ['DATA', 'BROADCAST', 'STATS'] }),
+      body: JSON.stringify({ relationship: 'PAI', purposes: ['DATA', 'BROADCAST', 'STATS'], declaration: true }),
     });
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
     expect(res.status).toBe(200);
@@ -123,7 +126,7 @@ describe('POST /api/guardians/invites/[token]/accept', () => {
     ((prisma as any).$transaction as jest.Mock).mockImplementation(async (cb: any) => cb(txMock));
     const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/accept', {
       method: 'POST',
-      body: JSON.stringify({ relationship: 'PAI', purposes: ['DATA'] }),
+      body: JSON.stringify({ relationship: 'PAI', purposes: ['DATA'], declaration: true }),
     });
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
     expect(res.status).toBe(409);

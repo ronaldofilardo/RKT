@@ -1,11 +1,12 @@
 import { prisma } from '@/lib/prisma';
+import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 
 export interface AcceptGuardianInviteTxInput {
   inviteId: string;
   playerId: string;
   userId: string;
   relationship: string;
-  purposes: Array<'DATA' | 'BROADCAST' | 'STATS'>;
+  purposes: Array<'DATA' | 'BROADCAST' | 'POOL_VISIBILITY' | 'STATS'>;
   termsVersion: string;
   contentHash?: string;
   guardianName?: string;
@@ -46,6 +47,17 @@ export async function runAcceptGuardianInviteTx(input: AcceptGuardianInviteTxInp
           status: 'ACTIVE', confirmedAt: input.now, verificationLevel: input.verificationLevel,
         },
       });
+      await recordTermsAcceptance(
+        {
+          userId: input.userId,
+          kind: 'RESPONSAVEL',
+          version: input.termsVersion,
+          origin: 'INVITE',
+          ipHash: input.ipHash,
+          userAgent: input.userAgent,
+        },
+        tx,
+      );
       for (const purpose of input.purposes) {
         await tx.consentRecord.create({
           data: {
