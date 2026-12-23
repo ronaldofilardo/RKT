@@ -2,72 +2,68 @@
  * @jest-environment jsdom
  */
 import { processLoginSuccess } from '../login-success.logic';
-import type { LoginResponse } from '@/lib/auth-client-login';
-import { markOnboarded, markOnboardedSession } from '@/lib/onboarding';
+import {
+  markAreaTourDismissed,
+  markAreaTourSkippedSession,
+} from '@/lib/onboarding-tour-flags';
 
-jest.mock('@/lib/auth-client', () => ({
-  writeToSessionOnly: jest.fn(),
-}));
+function makeLoginResponse(overrides: Record<string, unknown> = {}) {
+  return {
+    token: 'tok',
+    user: { id: 'u-1', name: 'Ana', role: 'ATLETA', mustChangePassword: false, onboardedAt: null },
+    activeArea: 'ATLETA',
+    availableAreas: [{ code: 'ATLETA', label: 'Atleta', prefix: '/atleta', home: '/atleta' }],
+    ...overrides,
+  } as any;
+}
 
 describe('gate de onboarding no login', () => {
-  const push = jest.fn();
-  const baseResponse: LoginResponse = {
-    activeArea: 'ATLETA',
-    availableAreas: [{ code: 'ATLETA' }],
-    user: { id: 'u1', name: 'User 1', email: 'u1@test.com', role: 'ATLETA', mustChangePassword: false },
-  };
-
   beforeEach(() => {
     window.localStorage.clear();
     window.sessionStorage.clear();
-    push.mockClear();
   });
 
-  it('envia o primeiro acesso (onboardedAt: null) para /onboarding', async () => {
+  it('envia para /onboarding mesmo com onboardedAt preenchido enquanto não marcar não ver mais', async () => {
+    const push = jest.fn();
     await processLoginSuccess(
-      { ...baseResponse, user: { ...baseResponse.user, onboardedAt: null } },
+      makeLoginResponse({
+        user: { id: 'u-1', name: 'Ana', role: 'ATLETA', mustChangePassword: false, onboardedAt: '2026-12-07T00:00:00Z' },
+      }),
       new URLSearchParams(),
       push,
     );
     expect(push).toHaveBeenCalledWith('/onboarding?next=%2Fatleta&perfil=ATLETA');
   });
 
-  it('vai direto ao destino quando user.onboardedAt está preenchido no servidor', async () => {
-    await processLoginSuccess(
-      { ...baseResponse, user: { ...baseResponse.user, onboardedAt: '2026-12-07T10:00:00Z' } },
-      new URLSearchParams(),
-      push,
-    );
+  it('vai direto ao destino quando pulou aquela área na sessão atual', async () => {
+    markAreaTourSkippedSession('u-1', 'ATLETA');
+    const push = jest.fn();
+    await processLoginSuccess(makeLoginResponse(), new URLSearchParams(), push);
     expect(push).toHaveBeenCalledWith('/atleta');
   });
 
-  it('vai direto ao destino quando pulou na sessão atual', async () => {
-    markOnboardedSession('u1');
-    await processLoginSuccess(
-      { ...baseResponse, user: { ...baseResponse.user, onboardedAt: null } },
-      new URLSearchParams(),
-      push,
-    );
+  it('vai direto ao destino quando marcou não mostrar novamente para aquela área', async () => {
+    markAreaTourDismissed('u-1', 'ATLETA');
+    const push = jest.fn();
+    await processLoginSuccess(makeLoginResponse(), new URLSearchParams(), push);
     expect(push).toHaveBeenCalledWith('/atleta');
   });
 
-  it('usa cache local quando onboardedAt é indefinido (fallback legado)', async () => {
-    markOnboarded('u1');
-    await processLoginSuccess(baseResponse, new URLSearchParams(), push);
-    expect(push).toHaveBeenCalledWith('/atleta');
-  });
-
-  it('não aplica onboarding a perfis sem conteúdo (ADMIN)', async () => {
+  it('nunca abre onboarding para ADMIN ou SUPORTE', async () => {
+    const pushAdmin = jest.fn();
     await processLoginSuccess(
-      {
-        ...baseResponse,
-        activeArea: 'ADMIN',
-        availableAreas: [{ code: 'ADMIN' }],
-        user: { ...baseResponse.user, id: 'admin', role: 'ADMIN' },
-      },
+      makeLoginResponse({ activeArea: 'ADMIN', user: { id: 'a-1', name: 'Admin', role: 'ADMIN', mustChangePassword: false } }),
       new URLSearchParams(),
-      push,
+      pushAdmin,
     );
-    expect(push).toHaveBeenCalledWith('/admin');
+    expect(pushAdmin).toHaveBeenCalledWith('/admin');
+
+    const pushSuporte = jest.fn();
+    await processLoginSuccess(
+      makeLoginResponse({ activeArea: 'SUPORTE', user: { id: 's-1', name: 'Sup', role: 'SUPORTE', mustChangePassword: false } }),
+      new URLSearchParams(),
+      pushSuporte,
+    );
+    expect(pushSuporte).toHaveBeenCalledWith('/suporte');
   });
 });

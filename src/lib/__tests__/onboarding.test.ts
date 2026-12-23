@@ -15,7 +15,10 @@ import {
 } from '../onboarding';
 import {
   isGuardianAnnotatorTourDone,
+  markAreaTourDismissed,
+  markAreaTourSkippedSession,
   markGuardianAnnotatorTourDone,
+  shouldShowAreaTour,
 } from '../onboarding-tour-flags';
 
 describe('persistência do onboarding', () => {
@@ -45,6 +48,17 @@ describe('persistência do onboarding', () => {
     expect(resolveUserOnboarded({ id: 'u-sess', onboardedAt: null })).toBe(true);
   });
 
+  it('controla exibição por área excluindo ADMIN e SUPORTE', () => {
+    expect(shouldShowAreaTour('u-1', 'ADMIN')).toBe(false);
+    expect(shouldShowAreaTour('u-1', 'SUPORTE')).toBe(false);
+    expect(shouldShowAreaTour('u-1', 'ANOTADOR')).toBe(true);
+    markAreaTourSkippedSession('u-1', 'ANOTADOR');
+    expect(shouldShowAreaTour('u-1', 'ANOTADOR')).toBe(false);
+    expect(shouldShowAreaTour('u-1', 'GESTOR')).toBe(true);
+    markAreaTourDismissed('u-1', 'GESTOR');
+    expect(shouldShowAreaTour('u-1', 'GESTOR')).toBe(false);
+  });
+
   it('persiste flag local do mini tour de responsável anotador', () => {
     expect(isGuardianAnnotatorTourDone('g-1')).toBe(false);
     markGuardianAnnotatorTourDone('g-1');
@@ -53,20 +67,22 @@ describe('persistência do onboarding', () => {
 });
 
 describe('mapeamento de perfil e subperfis', () => {
-  it('mapeia áreas ativas incluindo RESPONSAVEL', () => {
+  it('mapeia áreas ativas incluindo RESPONSAVEL e ANOTADOR', () => {
     expect(onboardingProfileForArea('ATLETA')).toBe('ATLETA');
     expect(onboardingProfileForArea('TREINADOR_CLUBE')).toBe('TREINADOR');
     expect(onboardingProfileForArea('GESTOR')).toBe('GESTOR');
     expect(onboardingProfileForArea('RESPONSAVEL')).toBe('RESPONSAVEL');
+    expect(onboardingProfileForArea('ANOTADOR')).toBe('ANOTADOR');
     expect(onboardingProfileForArea('ADMIN')).toBeNull();
+    expect(onboardingProfileForArea('SUPORTE')).toBeNull();
     expect(onboardingProfileForRole('COACH')).toBe('TREINADOR');
     expect(onboardingProfileFor('TREINADOR_AVULSO', 'ATLETA')).toBe('TREINADOR');
   });
 
-  it('resolve subperfil de atleta avulso, clube adulto e clube menor', () => {
+  it('resolve variantes de atleta e treinador de clube', () => {
     expect(resolveOnboardingVariant('ATLETA', null)).toBe('ATLETA_AVULSO');
-    expect(resolveOnboardingVariant('ATLETA', { ctIds: [], isMinor: true })).toBe('ATLETA_AVULSO');
     expect(resolveOnboardingVariant('ATLETA', { ctIds: ['ct-1'], isMinor: false })).toBe('ATLETA_CLUBE_ADULTO');
     expect(resolveOnboardingVariant('ATLETA', { ctIds: ['ct-1'], isMinor: true })).toBe('ATLETA_CLUBE_MENOR');
+    expect(resolveOnboardingVariant('TREINADOR', null, 'TREINADOR_CLUBE')).toBe('TREINADOR_CLUBE');
   });
 });

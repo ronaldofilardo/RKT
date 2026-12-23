@@ -15,6 +15,7 @@ import { GestorDashboardModals } from './gestor-dashboard-modals';
 import { GestorTabContent } from './gestor-tab-content';
 import { ClubA1ContractAcceptance } from './club-a1-contract-acceptance';
 import { FirstStepsChecklist } from '@/components/onboarding/first-steps-checklist';
+import { TourAutoGate } from '@/components/tour/tour-auto-gate';
 import { useToast } from '@/components/Toast';
 
 export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: GestorTab; setTab: (tab: GestorTab) => void }) {
@@ -46,6 +47,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
 
   return (
     <div className="min-h-screen bg-telemetry-base">
+      <TourAutoGate userId={me.user.id} activeArea="GESTOR" returnTo="/clube/gestor" />
       <DashboardChrome title="Painel do Gestor" showMenu={false} initialMe={me} />
       <BillingOverlayOrchestrator billing={me.billing ?? null} activeArea="GESTOR" initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />
       {me.ctClosureStatus === 'PENDING' && (

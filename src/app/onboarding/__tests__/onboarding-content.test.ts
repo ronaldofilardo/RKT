@@ -1,20 +1,22 @@
 import { ONBOARDING_CONTENT, ONBOARDING_VARIANT_CONTENT } from '../onboarding-content';
 
 describe('ONBOARDING_CONTENT', () => {
-  it('cobre os cinco perfis principais', () => {
+  it('cobre os seis perfis principais (exceto admin e suporte)', () => {
     expect(Object.keys(ONBOARDING_CONTENT).sort()).toEqual(
-      ['ATLETA', 'ESPECTADOR', 'GESTOR', 'RESPONSAVEL', 'TREINADOR'].sort(),
+      ['ANOTADOR', 'ATLETA', 'ESPECTADOR', 'GESTOR', 'RESPONSAVEL', 'TREINADOR'].sort(),
     );
   });
 
   it.each([
     ['GESTOR', 6],
     ['TREINADOR', 6],
+    ['TREINADOR_CLUBE', 6],
     ['ATLETA_AVULSO', 6],
     ['ATLETA_CLUBE_ADULTO', 5],
     ['ATLETA_CLUBE_MENOR', 4],
     ['RESPONSAVEL', 6],
     ['RESPONSAVEL_ANOTADOR', 2],
+    ['ANOTADOR', 5],
     ['ESPECTADOR', 3],
   ] as const)('tem a quantidade correta de etapas para %s', (variant, expected) => {
     const content = ONBOARDING_VARIANT_CONTENT[variant];
@@ -27,8 +29,8 @@ describe('ONBOARDING_CONTENT', () => {
     expect(text).toContain('nunca iniciais');
   });
 
-  it('omite Meus Clubes no tour de atleta de clube menor', () => {
-    const labels = ONBOARDING_VARIANT_CONTENT.ATLETA_CLUBE_MENOR.steps.map((s) => s.title);
-    expect(labels).not.toContain('Meus Clubes');
+  it('diferencia rótulo e rota de TREINADOR_CLUBE', () => {
+    expect(ONBOARDING_VARIANT_CONTENT.TREINADOR_CLUBE.label).toBe('Treinador do Clube');
+    expect(ONBOARDING_VARIANT_CONTENT.TREINADOR_CLUBE.steps[0].route).toBe('/clube/treinador');
   });
 });

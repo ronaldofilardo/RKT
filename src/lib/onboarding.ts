@@ -5,16 +5,19 @@ export type OnboardingProfile =
   | 'TREINADOR'
   | 'GESTOR'
   | 'ESPECTADOR'
-  | 'RESPONSAVEL';
+  | 'RESPONSAVEL'
+  | 'ANOTADOR';
 
 export type OnboardingVariant =
   | 'ATLETA_AVULSO'
   | 'ATLETA_CLUBE_ADULTO'
   | 'ATLETA_CLUBE_MENOR'
   | 'TREINADOR'
+  | 'TREINADOR_CLUBE'
   | 'GESTOR'
   | 'RESPONSAVEL'
   | 'RESPONSAVEL_ANOTADOR'
+  | 'ANOTADOR'
   | 'ESPECTADOR';
 
 const STORAGE_PREFIX = 'rkt_onboarded_';
@@ -25,6 +28,7 @@ const ROLE_PROFILES: Record<string, OnboardingProfile> = {
   GESTOR: 'GESTOR', MANAGER: 'GESTOR',
   ESPECTADOR: 'ESPECTADOR', SPECTATOR: 'ESPECTADOR',
   RESPONSAVEL: 'RESPONSAVEL', GUARDIAN: 'RESPONSAVEL',
+  ANOTADOR: 'ANOTADOR', ANNOTATOR: 'ANOTADOR',
 };
 
 export function onboardingStorageKey(userId: string): string { return `${STORAGE_PREFIX}${userId}`; }
@@ -66,6 +70,7 @@ export function onboardingProfileForArea(area?: string | null): OnboardingProfil
   if (area === 'TREINADOR_CLUBE' || area === 'TREINADOR_AVULSO') return 'TREINADOR';
   if (area === 'GESTOR') return 'GESTOR';
   if (area === 'RESPONSAVEL') return 'RESPONSAVEL';
+  if (area === 'ANOTADOR') return 'ANOTADOR';
   if (area === 'ESPECTADOR') return 'ESPECTADOR';
   return null;
 }
@@ -81,13 +86,13 @@ export function onboardingProfileFor(area?: string | null, role?: string | null)
 export function resolveOnboardingVariant(
   profile: OnboardingProfile,
   athlete?: { ctIds?: string[]; isMinor?: boolean } | null,
+  area?: string | null,
 ): OnboardingVariant {
   if (profile === 'ATLETA') {
     const isClubAthlete = Boolean(athlete?.ctIds && athlete.ctIds.length > 0);
-    if (isClubAthlete) {
-      return athlete?.isMinor ? 'ATLETA_CLUBE_MENOR' : 'ATLETA_CLUBE_ADULTO';
-    }
+    if (isClubAthlete) return athlete?.isMinor ? 'ATLETA_CLUBE_MENOR' : 'ATLETA_CLUBE_ADULTO';
     return 'ATLETA_AVULSO';
   }
+  if (profile === 'TREINADOR' && area === 'TREINADOR_CLUBE') return 'TREINADOR_CLUBE';
   return profile;
 }

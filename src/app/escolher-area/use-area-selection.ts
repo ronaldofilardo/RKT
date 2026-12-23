@@ -5,10 +5,13 @@ import { useRouter } from 'next/navigation';
 import type { AreaOption, AreaCode } from '@/core/access/areas';
 import { purgeOfflineCaches } from '@/lib/offline-storage-purge';
 import { fetchAuthMe, isAuthMeUnauthorized, refreshAuthMe } from '@/lib/auth-me-client';
+import { onboardingProfileForArea } from '@/lib/onboarding';
+import { shouldShowAreaTour } from '@/lib/onboarding-tour-flags';
 
 export function useAreaSelection() {
   const router = useRouter();
   const [areas, setAreas] = useState<AreaOption[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [switching, setSwitching] = useState<string | null>(null);
@@ -29,6 +32,7 @@ export function useAreaSelection() {
         return;
       }
       const available = (data.availableAreas ?? []) as unknown as AreaOption[];
+      setUserId(data.user?.id ?? null);
       setAreas(available);
       if (available.length === 1) {
         router.replace(available[0].home as any);
@@ -63,7 +67,14 @@ export function useAreaSelection() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        window.location.href = data.home || home || '/dashboard';
+        const targetHome = data.home || home || '/dashboard';
+        const profile = onboardingProfileForArea(area);
+        if (profile && shouldShowAreaTour(userId, area)) {
+          const query = new URLSearchParams({ perfil: profile, next: targetHome });
+          window.location.href = `/onboarding?${query.toString()}`;
+          return;
+        }
+        window.location.href = targetHome;
       }
     } finally {
       setSwitching(null);

@@ -9,7 +9,12 @@ import {
   type OnboardingProfile,
   type OnboardingVariant,
 } from '@/lib/onboarding';
-import { markGuardianAnnotatorTourDone, saveActiveTourSession } from '@/lib/onboarding-tour-flags';
+import {
+  markAreaTourDismissed,
+  markAreaTourSkippedSession,
+  markGuardianAnnotatorTourDone,
+  saveActiveTourSession,
+} from '@/lib/onboarding-tour-flags';
 import { fetchAuthMe } from '@/lib/auth-me-client';
 import { getOnboardingContent } from './onboarding-content';
 import { resolveOnboardingFromMe } from './use-onboarding-resolver';
@@ -19,6 +24,7 @@ export function useOnboarding() {
   const searchParams = useSearchParams();
   const paramsKey = searchParams.toString();
   const [userId, setUserId] = useState<string | null>(null);
+  const [area, setArea] = useState<string | null>(null);
   const [profile, setProfile] = useState<OnboardingProfile | null>(null);
   const [variant, setVariant] = useState<OnboardingVariant | null>(null);
   const [isReplay, setIsReplay] = useState(false);
@@ -41,6 +47,7 @@ export function useOnboarding() {
         if (cancelled) return;
         const resolved = resolveOnboardingFromMe(data, params);
         setDestination(resolved.destination);
+        setArea(resolved.area);
         setProfile(resolved.profile);
         setVariant(resolved.variant);
         setUserId(resolved.userId);
@@ -63,15 +70,17 @@ export function useOnboarding() {
     return () => { cancelled = true; };
   }, [paramsKey, router]);
 
-  const finish = useCallback(async (mode: 'complete' | 'skip' = 'complete') => {
+  const finish = useCallback(async (_mode: 'complete' | 'skip' = 'complete') => {
     setSaving(true);
     try {
       if (isMiniTour && userId) {
         markGuardianAnnotatorTourDone(userId);
-      } else if (!isReplay) {
-        if (mode === 'complete' || dontShowAgain) {
+      } else if (userId && area) {
+        if (dontShowAgain) {
+          markAreaTourDismissed(userId, area);
           await completeOnboardingOnServer(userId);
-        } else if (userId) {
+        } else if (!isReplay) {
+          markAreaTourSkippedSession(userId, area);
           markOnboardedSession(userId);
         }
       }
@@ -79,7 +88,7 @@ export function useOnboarding() {
     } finally {
       setSaving(false);
     }
-  }, [destination, dontShowAgain, isMiniTour, isReplay, router, userId]);
+  }, [area, destination, dontShowAgain, isMiniTour, isReplay, router, userId]);
 
   const openGuidedDemo = useCallback(() => {
     const target = content?.steps[step];

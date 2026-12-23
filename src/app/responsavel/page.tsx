@@ -13,6 +13,8 @@ import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
 import { DependentSelector } from './dependent-selector';
 import { AddDependentModal } from './add-dependent-modal';
 import { GuardianAnnotatorTourTrigger } from '@/components/tour/guardian-annotator-tour-trigger';
+import { TourReplayButton } from '@/components/tour/tour-replay-button';
+import { TourAutoGate } from '@/components/tour/tour-auto-gate';
 
 const GuardianTabPartidas = dynamic(() => import('./guardian-tab-partidas').then((m) => m.GuardianTabPartidas));
 const GuardianTabAvisos = dynamic(() => import('./guardian-tab-avisos').then((m) => m.GuardianTabAvisos));
@@ -42,6 +44,7 @@ export default function ResponsavelPage() {
 
   return (
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+      <TourAutoGate activeArea="RESPONSAVEL" returnTo="/responsavel" />
       <ResponsavelB3Acceptance />
       <GuardianTopBar />
       <GuardianBillingSection canOperate={canOperate} />
@@ -51,9 +54,12 @@ export default function ResponsavelPage() {
             <h2 className="text-xl font-bold tracking-tight flex items-center gap-2"><span>👪</span> Meus Dependentes</h2>
             <p className="text-xs text-telemetry-text-muted">Supervisão parental e acompanhamento sob o ECA Digital (Lei 15.211/2025) e LGPD.</p>
           </div>
-          <button type="button" onClick={() => setAddModalOpen(true)} className="px-3.5 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/90 text-white text-xs font-semibold cursor-pointer">
-            + Adicionar dependente
-          </button>
+          <div className="flex items-center gap-2">
+            <TourReplayButton area="RESPONSAVEL" next="/responsavel" />
+            <button type="button" onClick={() => setAddModalOpen(true)} className="px-3.5 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/90 text-white text-xs font-semibold cursor-pointer">
+              + Adicionar dependente
+            </button>
+          </div>
         </div>
 
         <GuardianAnnotatorTourTrigger canOperate={canOperate} />

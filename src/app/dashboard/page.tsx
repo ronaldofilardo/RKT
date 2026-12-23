@@ -15,6 +15,8 @@ import { BillingOverlayOrchestrator } from "@/components/billing/billing-overlay
 import { DashboardLegalGate } from "./components/DashboardLegalGate";
 import { DashboardEmancipationNotice } from "./components/DashboardEmancipationNotice";
 import { ClosedAccountStatus, SuspendedStatus } from "@/app/gestor/status-pages";
+import { TourAutoGate } from "@/components/tour/tour-auto-gate";
+import { homeForArea, type AreaCode } from "@/core/access/areas";
 
 export default function DashboardPage() {
   const model = useDashboardPageModel();
@@ -33,6 +35,11 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+      <TourAutoGate
+        userId={auth.userId}
+        activeArea={auth.activeArea}
+        returnTo={auth.activeArea ? homeForArea(auth.activeArea as AreaCode) : '/dashboard'}
+      />
       <DashboardChrome
         user={model.user}
         navigateToTarget={model.navigateToTarget}
