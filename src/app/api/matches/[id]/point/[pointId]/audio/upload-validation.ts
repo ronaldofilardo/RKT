@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ALLOWED_MIME_TYPES, MAX_AUDIO_SIZE, getDurationError, parseDuration } from './route.logic';
+import { ALLOWED_MIME_TYPES, MAX_AUDIO_SIZE, getDurationError, hasValidAudioSignature, parseDuration } from './route.logic';
 
 type ValidUpload = { file: File; rawMime: string; durationMs: number };
 type ValidationResult = ValidUpload | { response: NextResponse };
@@ -16,6 +16,8 @@ export async function validateAudioUpload(request: Request): Promise<ValidationR
   const durationMs = parseDuration(formData.get('durationMs'));
   const durationError = getDurationError(durationMs);
   if (durationError) return { response: NextResponse.json(durationError, { status: 400 }) };
+  const headerBytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (!hasValidAudioSignature(headerBytes, rawMime)) return { response: NextResponse.json({ error: 'INVALID_SIGNATURE', message: 'Conteúdo do arquivo não corresponde a um áudio válido.' }, { status: 400 }) };
   return { file, rawMime, durationMs };
 }
 

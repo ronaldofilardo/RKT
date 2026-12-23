@@ -48,7 +48,7 @@ export async function registerUserSignup(
     return NextResponse.json({ error: 'CONFLICT', message: 'Conta já existe' }, { status: 409 });
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await bcrypt.hash(password, 12);
 
   // Validação etária obrigatória para autocadastro de atleta (ECA Digital)
   const athleteAgeCheck = validateAthleteSignupAge(role, birthDateRaw);

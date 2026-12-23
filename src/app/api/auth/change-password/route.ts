@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       return clearAuthCookies(NextResponse.json({ error: 'EXPIRED', message: 'Senha provisória expirada. Solicite um novo link de acesso.' }, { status: 403 }));
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 10);
+    const passwordHash = await bcrypt.hash(newPassword, 12);
     await prisma.$transaction([
       prisma.user.update({
         where: { id: user.id },

@@ -20,13 +20,14 @@ export function getIpHashSecret(): string {
  * Extrai o primeiro IP válido do cliente a partir dos cabeçalhos de proxy.
  */
 export function extractClientIp(request: { headers: HeadersLike }): string | null {
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();
     if (first) return first;
   }
-  const realIp = request.headers.get('x-real-ip')?.trim();
-  return realIp || null;
+  return null;
 }
 
 function hmacSha256(value: string): string {

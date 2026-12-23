@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { logger } from '@/lib/logger';
 import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import type { AsaasWebhookPayload } from './webhook-dedup.logic';
 import { syncSubscriptionFromPayment } from './webhook-payment-sync.logic';
@@ -21,6 +22,15 @@ export async function processWebhookPaymentEvent(
     const alreadyPaid =
       existingInvoice?.status === 'CONFIRMED' || existingInvoice?.status === 'RECEIVED';
     if (alreadyPaid && !isPaid && !isReversal) return null;
+
+    if (existingInvoice) {
+      const expectedValue = Number(existingInvoice.value);
+      const receivedValue = Number(payment.value);
+      if (Number.isFinite(expectedValue) && Number.isFinite(receivedValue) && Math.abs(receivedValue - expectedValue) > 0.01) {
+        logger.warn(`[ASAAS WEBHOOK] Divergência de valor na fatura ${existingInvoice.id}: esperado=${expectedValue}, recebido=${receivedValue}, evento=${event}`);
+        if (isPaid && receivedValue + 0.01 < expectedValue) return null;
+      }
+    }
 
     const subscription = payment.subscription
       ? await syncSubscriptionFromPayment(tx, payment.subscription, event)

@@ -40,7 +40,20 @@ export function enforceOriginCheck(request: NextRequest): NextResponse | null {
   // Ambiente de testes locais (Jest) ou chamadas servidor-servidor que não enviam origin/referer
   // podem precisar de bypass, mas browsers sempre enviam.
   if (process.env.NODE_ENV !== 'test') {
-    if (!sourceUrl || sourceUrl.host !== host) {
+    const allowedHosts = new Set<string>();
+    const addHostWithWww = (h: string) => {
+      allowedHosts.add(h);
+      allowedHosts.add(h.startsWith('www.') ? h.slice(4) : `www.${h}`);
+    };
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+    if (appUrl) {
+      try { addHostWithWww(new URL(appUrl).host); } catch { /* ignore invalid URL */ }
+    }
+    if (process.env.VERCEL_URL) allowedHosts.add(process.env.VERCEL_URL);
+    if (process.env.NODE_ENV !== 'production' || allowedHosts.size === 0) {
+      if (host) allowedHosts.add(host);
+    }
+    if (!sourceUrl || !allowedHosts.has(sourceUrl.host)) {
       return NextResponse.json(
         { error: 'CSRF_VIOLATION', message: 'Origem da requisição não permitida' },
         { status: 403 }

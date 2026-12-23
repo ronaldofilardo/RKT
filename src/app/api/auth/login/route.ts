@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     const payload = await validatedRequest(request, LoginPayloadSchema);
     const identifier = (payload.identifier || payload.email || '').trim();
     const ip = extractClientIp(request) ?? 'unknown';
-    await checkLoginRateLimit(ip);
+    await checkLoginRateLimit(ip, identifier);
 
     const authRes = typeof (authModule as any).authenticateUserDetailed === 'function'
       ? await (authModule as any).authenticateUserDetailed(identifier, payload.password)
@@ -33,10 +33,12 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       const reason = authRes && 'reason' in authRes ? authRes.reason : 'UNAUTHORIZED';
-      const message = authRes && 'message' in authRes ? authRes.message : 'E-mail, CPF ou senha inválidos';
       logger.warn('[LOGIN POST] credenciais inválidas:', reason);
       await recordLoginFailedAudit(identifier, reason, request);
-      return NextResponse.json({ error: 'UNAUTHORIZED', code: reason, message }, { status: 401 });
+      return NextResponse.json(
+        { error: 'UNAUTHORIZED', code: 'INVALID_CREDENTIALS', message: 'E-mail, CPF ou senha inválidos.' },
+        { status: 401 },
+      );
     }
 
     const [availableContexts, closedContexts] = await Promise.all([

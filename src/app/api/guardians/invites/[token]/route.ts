@@ -35,13 +35,16 @@ export async function GET(
     ? invite.preGuardianCpf.replace(/(\d{3})\d{6}(\d{2})/, '$1.***.***-$2')
     : null;
 
-  return NextResponse.json({
-    ok: true,
-    minorName: invite.player.name,
-    trainingCenterName: invite.ct?.name ?? 'Academia',
-    preGuardianName: invite.preGuardianName ?? null,
-    hasPreRegisteredCpf: Boolean(invite.preGuardianCpf),
-    preGuardianCpfMasked,
-    expiresAt: invite.expiresAt,
-  });
+  return NextResponse.json(
+    {
+      ok: true,
+      minorName: invite.player.name,
+      trainingCenterName: invite.ct?.name ?? 'Academia',
+      preGuardianName: invite.preGuardianName ?? null,
+      hasPreRegisteredCpf: Boolean(invite.preGuardianCpf),
+      preGuardianCpfMasked,
+      expiresAt: invite.expiresAt,
+    },
+    { headers: { 'Cache-Control': 'private, no-store, no-cache, must-revalidate' } },
+  );
 }

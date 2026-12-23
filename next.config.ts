@@ -16,6 +16,7 @@ const cspHeader = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   "connect-src 'self'",
+  ...(isProd ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 
 const securityHeaders = [
@@ -24,6 +25,9 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' },
   { key: 'Content-Security-Policy', value: cspHeader },
+  ...(isProd
+    ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
+    : []),
 ];
 
 /**
@@ -45,6 +49,7 @@ const noindexSources = [
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
+  productionBrowserSourceMaps: false,
   reactStrictMode: process.env.NODE_ENV === 'production',
   allowedDevOrigins: [
     'localhost',

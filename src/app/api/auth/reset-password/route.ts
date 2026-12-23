@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     });
     if (!req) return NextResponse.json({ error: 'INVALID_TOKEN' }, { status: 400 });
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, 12);
     const applied = await prisma.$transaction(async (tx) => {
       const now = new Date();
       const claimed = await tx.passwordResetRequest.updateMany({
