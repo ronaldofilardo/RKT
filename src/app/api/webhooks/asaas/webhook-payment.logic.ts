@@ -4,6 +4,26 @@ import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import type { AsaasWebhookPayload } from './webhook-dedup.logic';
 import { syncSubscriptionFromPayment } from './webhook-payment-sync.logic';
 
+function shouldBlockUnderpayment(
+  existingInvoice: { id: string; value: unknown } | null,
+  rawPaymentValue: unknown,
+  isPaid: boolean,
+  event: string,
+): boolean {
+  if (!existingInvoice) return false;
+  const expectedValue = Number(existingInvoice.value);
+  const receivedValue = Number(rawPaymentValue);
+  const hasMismatch =
+    Number.isFinite(expectedValue) &&
+    Number.isFinite(receivedValue) &&
+    Math.abs(receivedValue - expectedValue) > 0.01;
+  if (!hasMismatch) return false;
+  logger.warn(
+    `[ASAAS WEBHOOK] Divergência de valor na fatura ${existingInvoice.id}: esperado=${expectedValue}, recebido=${receivedValue}, evento=${event}`,
+  );
+  return isPaid && receivedValue + 0.01 < expectedValue;
+}
+
 export async function processWebhookPaymentEvent(
   payment: NonNullable<AsaasWebhookPayload['payment']>,
   event: string,
@@ -22,15 +42,7 @@ export async function processWebhookPaymentEvent(
     const alreadyPaid =
       existingInvoice?.status === 'CONFIRMED' || existingInvoice?.status === 'RECEIVED';
     if (alreadyPaid && !isPaid && !isReversal) return null;
-
-    if (existingInvoice) {
-      const expectedValue = Number(existingInvoice.value);
-      const receivedValue = Number(payment.value);
-      if (Number.isFinite(expectedValue) && Number.isFinite(receivedValue) && Math.abs(receivedValue - expectedValue) > 0.01) {
-        logger.warn(`[ASAAS WEBHOOK] Divergência de valor na fatura ${existingInvoice.id}: esperado=${expectedValue}, recebido=${receivedValue}, evento=${event}`);
-        if (isPaid && receivedValue + 0.01 < expectedValue) return null;
-      }
-    }
+    if (shouldBlockUnderpayment(existingInvoice, payment.value, isPaid, event)) return null;
 
     const subscription = payment.subscription
       ? await syncSubscriptionFromPayment(tx, payment.subscription, event)
