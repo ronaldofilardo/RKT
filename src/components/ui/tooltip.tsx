@@ -58,7 +58,7 @@ export function Tooltip({ content, align = 'center', children, className = '' }:
         <span
           id={tooltipId}
           role="tooltip"
-          className={`pointer-events-none absolute bottom-full mb-1.5 z-50 whitespace-nowrap rounded-md border border-telemetry-border/20 bg-telemetry-card px-2 py-1 text-[11px] font-medium text-telemetry-text-primary shadow-xl ${ALIGN_CLASS[align]}`}
+          className={`pointer-events-none absolute bottom-full mb-1.5 z-[60] whitespace-nowrap rounded-md border border-telemetry-border/20 bg-telemetry-card px-2 py-1 text-[11px] font-medium text-telemetry-text-primary shadow-xl ${ALIGN_CLASS[align]}`}
         >
           {content}
         </span>

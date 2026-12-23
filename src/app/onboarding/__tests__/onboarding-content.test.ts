@@ -1,29 +1,34 @@
-import { ONBOARDING_CONTENT } from '../onboarding-content';
+import { ONBOARDING_CONTENT, ONBOARDING_VARIANT_CONTENT } from '../onboarding-content';
 
 describe('ONBOARDING_CONTENT', () => {
-  it('cobre os quatro perfis do plano', () => {
+  it('cobre os cinco perfis principais', () => {
     expect(Object.keys(ONBOARDING_CONTENT).sort()).toEqual(
-      ['ATLETA', 'ESPECTADOR', 'GESTOR', 'TREINADOR'].sort(),
+      ['ATLETA', 'ESPECTADOR', 'GESTOR', 'RESPONSAVEL', 'TREINADOR'].sort(),
     );
   });
 
-  it.each(['ATLETA', 'TREINADOR', 'GESTOR', 'ESPECTADOR'] as const)(
-    'tem três etapas completas para %s',
-    (profile) => {
-      const content = ONBOARDING_CONTENT[profile];
-      expect(content.steps).toHaveLength(3);
-      for (const step of content.steps) {
-        expect(step.title.length).toBeGreaterThan(0);
-        expect(step.description.length).toBeGreaterThan(0);
-        expect(step.highlights.length).toBeGreaterThanOrEqual(2);
-      }
-    },
-  );
+  it.each([
+    ['GESTOR', 6],
+    ['TREINADOR', 6],
+    ['ATLETA_AVULSO', 6],
+    ['ATLETA_CLUBE_ADULTO', 5],
+    ['ATLETA_CLUBE_MENOR', 4],
+    ['RESPONSAVEL', 6],
+    ['RESPONSAVEL_ANOTADOR', 2],
+    ['ESPECTADOR', 3],
+  ] as const)('tem a quantidade correta de etapas para %s', (variant, expected) => {
+    const content = ONBOARDING_VARIANT_CONTENT[variant];
+    expect(content.steps).toHaveLength(expected);
+  });
 
-  it('mantém os títulos definidos no plano', () => {
-    expect(ONBOARDING_CONTENT.ATLETA.steps[1].title).toBe('Como ler seus gráficos de momentum e saque');
-    expect(ONBOARDING_CONTENT.TREINADOR.steps[0].title).toBe('Visão geral da gestão da sua equipe');
-    expect(ONBOARDING_CONTENT.GESTOR.steps[1].title).toBe('Gestão de licenças, treinadores e atletas');
-    expect(ONBOARDING_CONTENT.ESPECTADOR.steps[2].title).toBe('Iniciar sua primeira anotação avulsa');
+  it('mantém pseudonimização sem iniciais para menor no tour do responsável', () => {
+    const text = ONBOARDING_CONTENT.RESPONSAVEL.steps[3].highlights.join(' ');
+    expect(text).toContain('Atleta #8F2A7B');
+    expect(text).toContain('nunca iniciais');
+  });
+
+  it('omite Meus Clubes no tour de atleta de clube menor', () => {
+    const labels = ONBOARDING_VARIANT_CONTENT.ATLETA_CLUBE_MENOR.steps.map((s) => s.title);
+    expect(labels).not.toContain('Meus Clubes');
   });
 });

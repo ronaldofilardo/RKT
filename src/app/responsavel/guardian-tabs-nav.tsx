@@ -25,13 +25,14 @@ export function GuardianTabsNav({
   ];
 
   return (
-    <div className="flex gap-2 border-b border-telemetry-border/20 pb-2 overflow-x-auto">
+    <div data-tour="guardian-tabs" className="flex gap-2 border-b border-telemetry-border/20 pb-2 overflow-x-auto">
       {tabs.map((t) => {
         const isActive = currentTab === t.key;
         return (
           <button
             key={t.key}
             type="button"
+            data-tour={`guardian-tab-${t.key}`}
             onClick={() => onSelectTab(t.key)}
             className={`px-3 py-2 text-xs sm:text-sm font-medium border-b-2 flex items-center gap-1.5 whitespace-nowrap transition-colors ${
               isActive

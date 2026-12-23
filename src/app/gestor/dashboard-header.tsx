@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ContextSwitcher } from '@/components/ui/context-switcher';
 import type { MeResponse } from './types';
 
@@ -29,6 +30,12 @@ export function DashboardHeader({ me }: DashboardHeaderProps) {
             availableContexts={me.availableContexts}
           />
         )}
+        <Link
+          href={'/onboarding?replay=1&perfil=GESTOR&next=/clube/gestor' as any}
+          className="px-3 py-1 rounded-full text-xs font-semibold border border-telemetry-blue/40 bg-telemetry-blue/10 text-telemetry-blue-light hover:bg-telemetry-blue/20 transition-colors"
+        >
+          ↻ Tour guiado
+        </Link>
         <span className={`px-3 py-1 rounded-full text-xs font-semibold ${isCtActive ? 'bg-telemetry-volt/20 text-telemetry-volt' : 'bg-telemetry-alert/20 text-telemetry-alert'}`}>
           {isCtActive ? 'Clube Ativo' : 'Clube Pendente'}
         </span>

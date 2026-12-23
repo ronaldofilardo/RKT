@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { HELP_REFERENCIA_META } from '@content/help/referencia-meta';
 import { Pill } from './mdx';
+import { AcademyReplayTourLink } from './academy-replay-tour-link';
 
 export interface AcademySidebarItem {
   slug: string;
@@ -85,6 +86,7 @@ export function AcademySidebar({ perfilSlug, perfilTitle, articles }: AcademySid
             ))}
           </ul>
         </div>
+        <AcademyReplayTourLink onNavigate={close} />
       </nav>
     </aside>
   );

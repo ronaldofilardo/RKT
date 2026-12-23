@@ -66,6 +66,9 @@ export function GestorHelpTab() {
       <div className="pt-4 border-t border-telemetry-border/10">
         <h3 className="text-base font-semibold text-telemetry-text mb-3">Referências Rápidas</h3>
         <div className="flex flex-wrap gap-3">
+          <Link href="/onboarding?replay=1&perfil=GESTOR&next=/clube/gestor" className="rounded-lg border border-telemetry-blue/40 bg-telemetry-blue/10 px-4 py-2.5 text-sm font-medium text-telemetry-blue-light hover:bg-telemetry-blue/20 transition-colors">
+            ↻ Rever tour guiado
+          </Link>
           <Link href="/help/glosario" className="rounded-lg border border-telemetry-border/20 px-4 py-2.5 text-sm font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-white transition-colors">
             📖 Glossário do RKT
           </Link>

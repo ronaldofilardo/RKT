@@ -21,6 +21,7 @@ interface PointDetailsModalProps {
   howEnded?: import('@/core/scoring/rally.types').RallyTipo;
   whereWinner?: import('@/core/scoring/rally.types').RallySituacao;
   disableKeyboard?: boolean;
+  portalContainer?: HTMLElement | null;
 }
 
 export function PointDetailsModal(props: PointDetailsModalProps) {
@@ -46,9 +47,17 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
   const doublesWinnerName = isDoubles ? `Dupla ${isP1Winner ? '1' : '2'} (${isP1Winner ? p1Pair : p2Pair})` : winnerName;
   const doublesLoserName = isDoubles ? `Dupla ${isP1Winner ? '2' : '1'} (${isP1Winner ? p2Pair : p1Pair})` : (isP1Winner ? props.player2Name : props.player1Name);
 
+  const isContained = Boolean(props.portalContainer);
+  const overlayClass = isContained
+    ? 'absolute inset-0 z-[2000] flex items-center justify-center bg-black/50 backdrop-blur-sm p-2'
+    : 'fixed inset-0 z-[2000] flex items-center justify-center bg-black/50 backdrop-blur-sm';
+  const dialogClass = isContained
+    ? 'animate-[fadeInSlideUp_0.2s_ease-out] w-full max-w-full rounded-[16px] shadow-2xl flex flex-col max-h-[96%] overflow-y-auto'
+    : 'animate-[fadeInSlideUp_0.2s_ease-out] w-[clamp(280px,90vw,560px)] landscape:w-[clamp(320px,85vw,580px)] modal-max-w-tablet mx-4 rounded-[20px] shadow-2xl flex flex-col max-h-[90vh] landscape:max-h-[96vh]';
+
   return createPortal(
     <div
-      className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50 backdrop-blur-sm"
+      className={overlayClass}
       role="button"
       tabIndex={-1}
       aria-label="Fechar modal"
@@ -56,7 +65,7 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
       onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'Enter') cancelCurrentAction(); }}
     >
       <div
-        className="animate-[fadeInSlideUp_0.2s_ease-out] w-[clamp(280px,90vw,560px)] landscape:w-[clamp(320px,85vw,580px)] modal-max-w-tablet mx-4 rounded-[20px] shadow-2xl flex flex-col max-h-[90vh] landscape:max-h-[96vh]"
+        className={dialogClass}
         style={{
           backgroundColor: 'var(--court-surface)',
           border: '1px solid rgb(var(--telemetry-border) / 0.1)',
@@ -92,6 +101,6 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
         onSave={persistNoteContent}
       />
     </div>,
-    document.body
+    props.portalContainer ?? document.body
   );
 }

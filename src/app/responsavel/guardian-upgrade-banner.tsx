@@ -7,7 +7,7 @@ interface GuardianUpgradeBannerProps {
 
 export function GuardianUpgradeBanner({ upgrading, onUpgrade }: GuardianUpgradeBannerProps) {
   return (
-    <div className="bg-gradient-to-r from-telemetry-elevated/80 to-telemetry-blue/10 border border-telemetry-blue/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+    <div data-tour="guardian-upgrade-banner" className="bg-gradient-to-r from-telemetry-elevated/80 to-telemetry-blue/10 border border-telemetry-blue/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <span className="text-base">🛡️</span>

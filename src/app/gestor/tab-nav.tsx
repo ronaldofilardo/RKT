@@ -20,12 +20,13 @@ export function TabNav({
   ];
 
   return (
-    <div className="flex gap-2 mb-4 border-b border-telemetry-border/20 pb-2 overflow-x-auto">
+    <div data-tour="gestor-tabs" className="flex gap-2 mb-4 border-b border-telemetry-border/20 pb-2 overflow-x-auto">
       {tabs.map((t) => {
         const isActive = tab === t.key;
         return (
           <button
             key={t.key}
+            data-tour={`gestor-tab-${t.key}`}
             onClick={() => onTabChange(t.key)}
             className={`px-3 py-2 text-sm font-medium border-b-2 flex items-center gap-1.5 whitespace-nowrap transition-colors ${
               isActive

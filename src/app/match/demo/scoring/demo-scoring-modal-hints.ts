@@ -1,0 +1,16 @@
+export const DEMO_MODAL_HINTS: Array<{ match: string; text: string }> = [
+  { match: 'Forehand', text: 'Forehand (FH): golpe de direita (ou esquerda para canhoto).' },
+  { match: 'Backhand', text: 'Backhand (BH): golpe de esquerda (ou direita para canhoto).' },
+  { match: 'Observações', text: 'Adicione nota em texto ou áudio sobre este ponto.' },
+  { match: 'Confirmar Ponto', text: 'Salva o ponto (na demo, apenas em memória).' },
+  { match: 'Cancelar', text: 'Fecha sem registrar o ponto.' },
+  { match: 'Cruzada', text: 'Bola jogada na diagonal da quadra.' },
+  { match: 'Paralela', text: 'Bola jogada em linha reta pela lateral.' },
+  { match: 'Meio', text: 'Bola direcionada para o centro da quadra.' },
+  { match: 'Voleio', text: 'Golpe no ar perto da rede, sem deixar a bola quicar.' },
+  { match: 'Smash', text: 'Cortada alta acima da cabeça.' },
+  { match: 'Drop', text: 'Deixada curta perto da rede.' },
+  { match: 'Lob', text: 'Bola alta para encobrir o adversário.' },
+  { match: 'Rede', text: 'A bola parou na rede.' },
+  { match: 'Fora', text: 'A bola saiu dos limites da quadra.' },
+];

@@ -18,6 +18,8 @@ export interface AuthMePayload {
   };
   athlete?: { playerId: string; ctIds: string[]; isMinor: boolean } | null;
   athletePlayerId?: string;
+  canOperate?: boolean;
+  isGuardian?: boolean;
   availableAreas?: Array<{ code: string; label: string; home: string; prefix?: string }>;
   memberships?: Array<{ kind: string; ctId: string | null; status: string; ct?: { name: string } | null }>;
   activeContextId?: string | null;

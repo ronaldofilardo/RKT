@@ -3,7 +3,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
-import { ONBOARDING_CONTENT } from './onboarding-content';
 import { OnboardingCard } from './onboarding-card';
 import { OnboardingStepper } from './onboarding-stepper';
 import { OnboardingFooter } from './onboarding-footer';
@@ -11,8 +10,8 @@ import { useOnboarding } from './use-onboarding';
 
 function OnboardingContent() {
   const {
-    loading, saving, profile, step, totalSteps, destination,
-    dontShowAgain, setDontShowAgain, nextStep, previousStep, finish,
+    loading, saving, content, step, totalSteps, destination,
+    dontShowAgain, setDontShowAgain, nextStep, previousStep, finish, openGuidedDemo,
   } = useOnboarding();
 
   if (loading) {
@@ -23,7 +22,7 @@ function OnboardingContent() {
     );
   }
 
-  if (!profile) {
+  if (!content || totalSteps === 0) {
     return (
       <main className="min-h-screen bg-telemetry-base flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md text-center space-y-4">
@@ -37,15 +36,20 @@ function OnboardingContent() {
     );
   }
 
-  const content = ONBOARDING_CONTENT[profile];
   const isLast = step === totalSteps - 1;
 
   return (
     <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex flex-col items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-xl space-y-5">
         <div className="flex justify-center"><BrandLogo size="md" priority /></div>
-        <OnboardingStepper current={step} total={totalSteps} />
-        <OnboardingCard content={content} step={content.steps[step]} index={step} total={totalSteps} />
+        <OnboardingStepper current={step} steps={content.steps} />
+        <OnboardingCard
+          content={content}
+          step={content.steps[step]}
+          index={step}
+          total={totalSteps}
+          onOpenGuidedDemo={openGuidedDemo}
+        />
         <OnboardingFooter
           step={step} isLast={isLast} saving={saving}
           dontShowAgain={dontShowAgain} onToggleDontShow={setDontShowAgain}

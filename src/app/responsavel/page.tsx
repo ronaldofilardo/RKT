@@ -12,6 +12,7 @@ import { GuardianTabAutorizacoes } from './guardian-tab-autorizacoes';
 import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
 import { DependentSelector } from './dependent-selector';
 import { AddDependentModal } from './add-dependent-modal';
+import { GuardianAnnotatorTourTrigger } from '@/components/tour/guardian-annotator-tour-trigger';
 
 const GuardianTabPartidas = dynamic(() => import('./guardian-tab-partidas').then((m) => m.GuardianTabPartidas));
 const GuardianTabAvisos = dynamic(() => import('./guardian-tab-avisos').then((m) => m.GuardianTabAvisos));
@@ -55,6 +56,7 @@ export default function ResponsavelPage() {
           </button>
         </div>
 
+        <GuardianAnnotatorTourTrigger canOperate={canOperate} />
         {error && <div className="p-4 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-xl">{error}</div>}
         {loading ? (
           <div className="text-center py-12 text-telemetry-text-muted text-sm">Carregando dados do responsável...</div>
