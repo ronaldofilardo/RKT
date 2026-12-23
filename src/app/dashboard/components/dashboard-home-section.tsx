@@ -5,6 +5,8 @@ import { ShortcutCard } from './dashboard-shortcut-card';
 import { AssignedNotifSection } from '@/components/dashboard/assigned-notif-section';
 import { ScheduledNotifSection } from '@/components/dashboard/scheduled-notif-section';
 import { FirstStepsChecklist } from '@/components/onboarding/first-steps-checklist';
+import { TourReplayButton } from '@/components/tour/tour-replay-button';
+import { homeForArea, type AreaCode } from '@/core/access/areas';
 import { useNotificationCount } from '@/hooks/useNotificationCount';
 import type { DashboardView } from '../dashboard.types';
 
@@ -51,9 +53,15 @@ export function DashboardHomeSection({
   return (
     <section aria-labelledby="home-heading" className="space-y-7">
       <h2 id="home-heading" className="sr-only">Início</h2>
-      <div className="pt-1">
-        <p className="text-xl font-bold text-telemetry-text-primary tracking-tight">{greeting.title}</p>
-        <p className="text-sm text-telemetry-text-muted mt-0.5">{greeting.subtitle}</p>
+      <div className="pt-1 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xl font-bold text-telemetry-text-primary tracking-tight">{greeting.title}</p>
+          <p className="text-sm text-telemetry-text-muted mt-0.5">{greeting.subtitle}</p>
+        </div>
+        <TourReplayButton
+          area={activeArea}
+          next={activeArea ? homeForArea(activeArea as AreaCode) : '/dashboard'}
+        />
       </div>
 
       {checklistRole && (

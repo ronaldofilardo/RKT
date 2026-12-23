@@ -37,6 +37,18 @@ export const GESTOR_META: HelpPerfilMeta = {
       ],
     },
     {
+      slug: 'atletas-menor',
+      menuKey: 'gestao-atletas',
+      title: 'Menor de idade (ECA)',
+      description: 'Passo a passo completo com prints para autorizar e liberar conta de atleta menor.',
+    },
+    {
+      slug: 'atletas-whatsapp',
+      menuKey: 'gestao-atletas',
+      title: 'Modelos de WhatsApp',
+      description: 'Mensagens prontas com botão copiar para enviar aos responsáveis legais.',
+    },
+    {
       slug: 'partidas',
       menuKey: 'gestao-partidas',
       title: 'Partidas do Clube',

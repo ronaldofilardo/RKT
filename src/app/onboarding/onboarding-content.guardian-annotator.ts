@@ -22,7 +22,7 @@ export const RESPONSAVEL_ANOTADOR_MINI_TOUR: OnboardingProfileContent = {
       title: 'Controles operacionais do footer',
       description: 'Ajustes rápidos e privacidade sempre acessíveis na barra inferior.',
       highlights: [
-        'Voltar (Undo), Pique (mapa da quadra) e Corrigir placar auditado',
+        'Voltar (Undo), Quique (mapa da quadra) e Corrigir placar (bloqueado no 2º saque)',
         'Estatísticas ao Vivo, Timeline e Comentários durante a partida',
         'Compartilhar transmissão respeita a autorização de BROADCAST do menor',
       ],

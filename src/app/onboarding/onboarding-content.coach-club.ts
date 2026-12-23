@@ -46,7 +46,7 @@ export const TREINADOR_CLUBE_CONTENT: OnboardingProfileContent = {
       description: 'Retome sessões pendentes e entregue leitura tática pós-jogo.',
       highlights: [
         'Minhas Partidas reúne sessões em andamento e jogos concluídos',
-        'Relatórios entregam Timeline, Análise do Set, Radar e Heatmap',
+        'Relatórios entregam Timeline, Set Lens, Momentum & Score Runs e Heatmap',
         'Métricas de agressividade separam Winners, EF e ENF por lado',
       ],
       targetSelector: '[data-tour="shortcut-minhas"]',
@@ -70,8 +70,8 @@ export const TREINADOR_CLUBE_CONTENT: OnboardingProfileContent = {
       title: 'Controles do footer em quadra',
       description: 'Todas as funções operacionais fixas na barra inferior.',
       highlights: [
-        'Voltar (Undo imediato) e Pique (mapa de quique por desfecho)',
-        'Corrigir placar, Estatísticas ao Vivo, Timeline e Compartilhar',
+        'Voltar (Undo imediato) e Quique (mapa de quique por desfecho)',
+        'Corrigir placar (bloqueado no 2º saque), Estatísticas, Timeline e Compartilhar',
         'Alternar tema claro/escuro, Ajuda contextual e sair da sessão',
       ],
       targetSelector: '[data-tour="scoring-footer"]',

@@ -6,3 +6,7 @@ export { Pill } from './pill';
 export type { PillProps, PillTone } from './pill';
 export { Snap } from './snap';
 export type { SnapProps } from './snap';
+export { Collapse } from './collapse';
+export type { CollapseProps } from './collapse';
+export { CopyBlock } from './copy-block';
+export type { CopyBlockProps } from './copy-block';

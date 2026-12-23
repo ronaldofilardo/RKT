@@ -70,8 +70,8 @@ export const GESTOR_CONTENT: OnboardingProfileContent = {
       title: 'Controles operacionais do footer',
       description: 'Ações rápidas sem sair da tela de placar.',
       highlights: [
-        'Voltar desfaz a última ação; Pique ativa o mapa da quadra ao escolher o desfecho',
-        'Corrigir placar, Estatísticas ao Vivo, Timeline e Comentários direto na barra',
+        'Voltar desfaz a última ação; Quique ativa o mapa da quadra ao escolher o desfecho',
+        'Corrigir placar (bloqueado no 2º saque), Estatísticas, Timeline e Comentários',
         'Compartilhar transmissão respeita trava de BROADCAST para menores',
       ],
       targetSelector: '[data-tour="scoring-footer"]',

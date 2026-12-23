@@ -1,142 +1,51 @@
 # Atletas do Clube
 
-Use a aba **Atletas** para cuidar de todos os alunos da sua academia, ligar quem já tinha conta no RKT, enviar convites de acesso e responder pedidos de entrada.
+Use a aba **Atletas** para cadastrar alunos, ligar contas existentes, gerar links de acesso e responder pedidos de entrada.
 
 ## Como cadastrar um aluno adulto
 
 <Steps>
-  <Step number={1} title="Clique na aba Atletas">
-    No topo do painel do Gestor, abra **Atletas**.
+  <Step number={1} title="Abra a aba Atletas">
+    No topo do painel do Gestor, clique em **Atletas**.
   </Step>
-  <Step number={2} title="Toque em Novo Atleta">
-    Clique no botão **Novo Atleta** e preencha os dados obrigatórios (**Nome completo**, **CPF** e **Data de nascimento**). Se quiser, preencha também **E-mail (opcional)**, **Gênero** e **Lateralidade**.
+  <Step number={2} title="Clique em Novo Atleta">
+    Preencha **Nome completo**, **CPF** e **Data de nascimento**. Se quiser, informe também **E-mail (opcional)**, **Gênero** e **Lateralidade**.
   </Step>
-  <Step number={3} title="Salve e gere o link de acesso">
-    Ao salvar, aparece a janela **Cadastro concluído** — clique em **Continuar**. Depois, se o aluno precisar criar a senha dele, procure o nome dele em **Meus atletas** e clique no botão **Link** para copiar e enviar.
+  <Step number={3} title="Salve e gere o link">
+    Clique em **Continuar**. Depois, em **Meus atletas**, clique em **Link** na linha do aluno para copiar e enviar o acesso inicial.
   </Step>
 </Steps>
 
 ## Menor de idade
 
-Quando o aluno tem **menos de 18 anos**, o RKT segue um cuidado extra obrigatório por lei (ECA Digital e LGPD): primeiro a **família autoriza**, e só depois a **conta do atleta é aberta**.
+Para alunos com **menos de 18 anos**, o RKT segue o **ECA Digital** e a **LGPD**: primeiro o responsável autoriza, depois a conta do atleta é liberada.
 
-Siga esta ordem certinha — leva menos de 2 minutos:
-
-<Steps>
-  <Step number={1} title="Cadastre o menor em Novo Atleta">
-    Na aba **Atletas**, clique em **Novo Atleta** e preencha os dados do aluno (**Nome completo**, **CPF** e **Data de nascimento**). Assim que o sistema percebe que é menor de 18 anos, aparece automaticamente o quadro **Responsável Legal (Atleta Menor de Idade)**. Preencha os campos obrigatórios **Nome do Responsável** e **CPF do Responsável** (o campo **Telefone / WhatsApp** é opcional — não existe campo de e-mail do responsável aqui).
-    <Snap src="/images/academy/minor-01-novo-atleta-form.png" width={1280} height={960} alt="Formulário Novo Atleta preenchido para menor de 18 anos com bloco automático de Responsável Legal" caption="Ao informar data de nascimento menor de 18 anos, o formulário exibe os campos do responsável legal." />
-  </Step>
-  <Step number={2} title="Salve e localize o aluno em Meus atletas">
-    Clique em **Salvar Atleta**. O formulário fecha e volta direto para a tabela **Meus atletas**, já mostrando o aluno com o selo **Menor (Tutela)**, o botão amarelo **ECA** e o botão **Link** apagado (travado).
-    <Snap src="/images/academy/minor-03-tabela-eca-pendente.png" width={1280} height={300} alt="Tabela Meus atletas mostrando atleta menor com botão amarelo ECA e botão Link travado" caption="Enquanto o responsável não autoriza, o botão ECA fica amarelo e o botão Link permanece bloqueado." />
-  </Step>
-  <Step number={3} title="Clique no botão amarelo ECA e copie o link">
-    Toque no botão amarelo **ECA** para abrir a janela **Consentimento do Responsável (ECA)** (selo **Autorização Pendente** e aviso **Autorização Prévia Obrigatória**). Toque em **Copiar** ao lado de **Link de Consentimento do Responsável** e mande para a mãe, pai ou responsável legal (por exemplo, pelo WhatsApp). Esse link vale por **7 dias** e é de **uso único**.
-    <Snap src="/images/academy/minor-04-modal-link-eca.png" width={1280} height={800} alt="Modal Consentimento do Responsável (ECA) com Link de Consentimento do Responsável e botão Copiar" caption="Copie o link de consentimento (validade de 7 dias, uso único) e envie para o responsável." />
-  </Step>
-  <Step number={4} title="O responsável abre o link e autoriza">
-    No celular dele, o responsável preenche/confirma os dados, escolhe o parentesco, marca as autorizações e clica em **Confirmar e Assumir Tutela** (veja como ele vê essa tela em [Meus Dependentes — Autorizações](/help/responsavel/meus-dependentes#autorizacoes)).
-    <Snap src="/images/academy/minor-05-responsavel-convite.png" width={1581} height={1071} alt="Tela de Autorização de Responsável Legal preenchida com parentesco Mãe e os 3 consentimentos marcados" caption="Tela que o responsável vê ao abrir o link enviado pelo clube." />
-  </Step>
-  <Step number={5} title="Selo vira verde (ECA ✓) e o botão Link destrava">
-    Assim que o responsável confirmar, na sua tabela o botão amarelo **ECA** vira o selo verde **ECA ✓**, e o botão **Link** destrava sozinho na linha do aluno!
-    <Snap src="/images/academy/minor-07-tabela-eca-aprovado.png" width={1280} height={300} alt="Tabela Meus atletas mostrando atleta menor com selo verde ECA confirmado e botão Link liberado" caption="Após a autorização da família, o selo fica verde (ECA ✓) e o botão Link fica ativo." />
-  </Step>
-  <Step number={6} title="Clique em Link e envie os 2 links de abertura">
-    Com o selo verde **ECA ✓** visível, toque no botão **Link** na linha do aluno. Abre a janela **Links de Acesso e Comunicação** (selo **Consentimento Confirmado**) com **2 links separados** — os dois valem por **7 dias** e são de **uso único**:
-    - **1. Ativação da Conta do Atleta:** toque em **Copiar** e envie para o aluno criar a senha dele e entrar no aplicativo **já vinculado ao seu clube**.
-    - **2. Aviso ao Responsável Legal:** toque em **Copiar** e envie para o responsável como aviso de ciência de que a conta do menor está sendo ativada.
-    <Snap src="/images/academy/minor-08-modal-links-ativos.png" width={1280} height={800} alt="Modal Links de Acesso e Comunicação com os links de Ativação da Conta do Atleta e Aviso ao Responsável Legal" caption="Janela final com os 2 links separados: um para o atleta e outro para o responsável." />
-  </Step>
-</Steps>
-
-<Callout tone="info" title="E se o CPF já existir no sistema?">
-Ao digitar um CPF que já está cadastrado no RKT, o sistema avisa com segurança:
-- **Atleta Menor Sob Tutela Legal:** significa que esse menor já tem um responsável cadastrado. Clique em **Solicitar Vínculo** — o pedido vai para o responsável aprovar no app dele.
-- **CPF de Responsável Legal:** esse CPF pertence a uma conta de responsável e não pode ser cadastrado como atleta (clique em **Fechar**).
-</Callout>
-
-<Callout tone="warn" title="O link venceu depois de 7 dias?">
-Não precisa cadastrar o aluno de novo! Se o link de consentimento vencer, basta clicar de novo no botão amarelo **ECA** para gerar um link novo (o link antigo deixa de valer automaticamente). Sem validação em até **30 dias**, os dados preliminares do menor são permanentemente anonimizados ou expurgados. Se o selo já for verde **ECA ✓**, basta clicar novamente em **Link** para gerar novos links de acesso e aviso.
-</Callout>
-
-### Por que o RKT pede autorização dos pais?
-
-Você não precisa entender de leis para usar o RKT. O **ECA Digital** (Lei 15.211/2025) e a **LGPD** garantem às famílias o **direito de saber e escolher** antes que dados ou placares de crianças e adolescentes apareçam na internet.
-
-- **Segurança para a sua academia:** o RKT automatiza as travas técnicas e guarda o comprovante digital do aceite. O papel simples do clube é conferir os documentos na matrícula e enviar o link para o responsável correto.
-- **Confiança para as famílias:** o aplicativo **não** guarda fotos, vídeos, localização (GPS), biometria nem dados de saúde — e **não** vende dados nem mostra anúncios. Quando o anotador grava uma **nota de áudio tática**, ela fica em área restrita (sem biometria de voz), nunca é enviada a espectadores e pode ser excluída isoladamente a qualquer momento.
-- **Respeito ao ritmo dos pais:** liberar o placar ao vivo é opcional, e a família pode ligar ou desligar essa escolha a qualquer momento pelo próprio celular.
-
-### Mensagens prontas para mandar no WhatsApp
-
-Use os textos abaixo como apoio para conversar com os pais de forma acolhedora e transparente (troque apenas o que está entre colchetes).
-
-**Modelo 1 — Enviar junto com o link do botão amarelo ECA (autorização):**
-
-<Callout tone="tip" title="Mensagem pronta — Pedido de autorização">
-Olá, [Nome do responsável]! Tudo bem?
-
-Aqui na [Nome da academia] passamos a usar o **RKT** para registrar os placares e a evolução esportiva dos treinos e jogos de [Nome do aluno].
-
-Como ele(a) é menor de 18 anos, seguimos a lei de proteção de menores (ECA Digital): antes de liberar qualquer acesso, **você precisa autorizar**. Leva menos de 1 minuto e o link vale por **7 dias**:
-
-[Cole aqui o Link de Consentimento do Responsável]
-
-Se tiver qualquer dúvida, estou por aqui para explicar com calma!
-</Callout>
-
-**Modelo 2 — Enviar junto com os 2 links do botão Link (depois do selo verde ECA ✓):**
-
-<Callout tone="tip" title="Mensagem pronta — Ativação da conta e aviso">
-Obrigado por confirmar a autorização, [Nome do responsável]!
-
-Agora a conta de [Nome do aluno] está liberada e já ligada à [Nome da academia]. Seguem os dois links (valem por **7 dias** e são de uso único):
-
-1. **Para [Nome do aluno] criar a senha e entrar no app:** [Cole aqui o link 1 — Ativação da Conta do Atleta]
-2. **Aviso de ciência para você (responsável):** [Cole aqui o link 2 — Aviso ao Responsável Legal]
-
-Qualquer dúvida sobre o acesso, pode me chamar por aqui.
-</Callout>
+- **[Passo a passo completo de Menor de idade (6 passos com prints) →](/help/gestor/atletas-menor)**
+- **[Mensagens prontas para WhatsApp (com botão Copiar) →](/help/gestor/atletas-whatsapp)**
 
 ## Meus atletas
 
-Nesta parte ficam os alunos que **já fazem parte da sua academia**. Aqui você confere o elenco, acompanha quem está com **ECA** pendente ou **ECA ✓** liberado, gera links de acesso e corrige dados errados (como telefone ou e-mail).
+Lista os alunos **já vinculados ao clube**. Aqui você vê o selo **ECA** (amarelo = pendente / verde = **ECA ✓**), gera links de acesso e edita dados cadastrais.
 
 ## Geral
 
-Use **Geral** quando um aluno disser: *"eu já tenho conta no RKT, não quero criar outra"*. Por ali você encontra essa pessoa e faz o vínculo com o seu clube, sem duplicar cadastro e sem perder as partidas antigas dele.
+Use **Geral** quando o aluno já possui conta no RKT. Você vincula a conta existente ao seu clube sem duplicar cadastro nem perder partidas antigas.
 
 ## Solicitações
 
-Aqui aparecem os **pedidos de entrada** enviados por atletas ou responsáveis que querem se ligar ao seu clube. Você pode aceitar ou recusar cada pedido.
+Exibe pedidos de entrada enviados por atletas ou responsáveis.
 
 <Callout tone="info" title="Não encontrou a aba Solicitações?">
-É normal! A sub-aba **Solicitações** só aparece na tela quando existe algum pedido esperando resposta. Se não há pedidos pendentes, ela fica escondida para não poluir a sua visão.
+Ela só aparece quando existe algum pedido pendente de resposta.
 </Callout>
 
-## Dúvidas comuns
+<Collapse title="Dúvidas comuns sobre atletas">
+**Salvei um menor e não apareceu nenhum link. Deu erro?**
+Não. Na lista **Meus atletas**, clique no botão amarelo **ECA** na linha do aluno para copiar o link do responsável.
 
-**Salvei um aluno menor de 18 anos e não apareceu nenhum link na tela. Deu erro?**
-Não deu erro! Ao clicar em **Salvar Atleta**, o sistema volta para a lista **Meus atletas**. O próximo passo é clicar no botão amarelo **ECA** na linha do aluno para copiar o **Link de Consentimento do Responsável**.
+**O botão Link está travado para um menor. Como libero?**
+Ele destrava automaticamente assim que o responsável confirma a autorização (**ECA ✓**).
 
-**O botão Link está apagado/travado em um aluno menor. Como libero?**
-O botão **Link** só destrava depois que o responsável legal abre o link enviado pelo botão **ECA** e confirma a autorização. Quando ele fizer isso, o selo muda para verde (**ECA ✓**) e o botão **Link** fica clicável.
-
-**Preciso enviar os 2 links depois que o selo ficar verde?**
-Sim! O link **1. Ativação da Conta do Atleta** é para o menor criar a senha de acesso já ligado ao clube; o link **2. Aviso ao Responsável Legal** deixa o responsável ciente da ativação da conta.
-
-**Cadastrei o nome ou e-mail errado. Posso arrumar?**
-Sim! Procure o aluno em **Meus atletas**, clique em **Editar** e corrija a informação.
-
-### O que responder se os pais perguntarem
-
-**"Por que precisa do meu CPF como responsável?"**
-O CPF é usado de forma minimizada e protegida para garantir **um único responsável legal ativo** cuidando da conta do menor (sem substituir o poder familiar civil; em caso de contestação documentada, a plataforma adota bloqueio preventivo de transmissão e Pool Público até ordem judicial ou comprovação inequívoca). Ele nunca é exibido publicamente nem usado para propaganda.
-
-**"O nome do meu filho vai ficar exposto na internet?"**
-Dentro do grupo diretamente envolvido na partida (gestor, treinadores do clube ou vinculados, atletas em quadra e o **anotador quando faz parte do grupo da partida**), aparece o nome esportivo normal. Já em links públicos, transmissões ao vivo (só se autorizadas) e para **anotadores fora do grupo da partida**, aparece apenas um **código aleatório estável por partida (`Atleta #XXXXXX`)** — nunca nome real, nunca iniciais, sem CPF, sem telefone e sem áudios. Além disso, o RKT não guarda fotos, vídeos, localização (GPS) nem exibe anúncios.
-
-**"E se eu mudar de ideia depois?"**
-Você tem controle total. Transmissão ao vivo, médias gerais anonimizadas (sempre com **pelo menos 10 jogos ou atletas**) e **Pool Público** (oculto por padrão) são opcionais e podem ser revogados pelo painel do responsável. A revogação vale imediatamente para partidas futuras e novos links; **se houver uma partida já em andamento, o corte ocorre somente após o término da partida**. Também é possível revogar a autorização principal (bloqueando novos jogos) ou pedir exclusão/anonimização pelo canal de privacidade (`suporte@omni-sistemas.com`). Nos **30 dias anteriores** aos 18 anos, a plataforma exibe aviso administrativo e, ao completar **18 anos**, o acesso do responsável é encerrado de imediato e a conta passa automaticamente para o jovem.
+**Cadastrei um dado errado. Posso corrigir?**
+Sim. Localize o aluno em **Meus atletas**, clique em **Editar** e salve a correção.
+</Collapse>

@@ -1,32 +1,40 @@
 # Partidas do Clube
 
-Use a aba **Partidas** para ver todos os jogos ligados à sua academia, escolher quem vai anotar os pontos na quadra e conferir os resultados depois.
+Use a aba **Partidas** para criar jogos, designar quem vai anotar na quadra, acompanhar placares ao vivo e abrir os relatórios completos.
 
-## Como acompanhar as partidas
+## Fluxo operacional da aba
 
 <Steps>
   <Step number={1} title="Abra a aba Partidas">
     No topo do painel do Gestor, clique em **Partidas**.
   </Step>
-  <Step number={2} title="Escolha entre Meu clube e Outros">
-    Use **Meu clube** para ver os jogos da sua academia e **Outros** para consultar jogos que não pertencem diretamente ao grupo principal do clube.
+  <Step number={2} title="Filtre entre Meu clube e Outros">
+    Use **Meu clube** para os jogos da sua academia e **Outros** para consultar partidas externas ligadas ao contexto.
   </Step>
-  <Step number={3} title="Confira a situação de cada jogo">
-    Cada partida mostra se está **aguardando anotador**, **em andamento** ou **finalizada**.
+  <Step number={3} title="Crie uma partida ou acompanhe o status">
+    Clique em **Nova Partida** para escolher jogadores, formato (sets/tiebreak) e quadra. Na lista, cada jogo mostra se está **aguardando anotador**, **em andamento** ou **finalizado**.
   </Step>
-  <Step number={4} title="Escolha um anotador quando precisar">
-    Se o jogo estiver esperando alguém para marcar os pontos, indique o anotador na própria partida. Assim a pessoa recebe a tarefa na tela dela.
+  <Step number={4} title="Designar ou Anotar diretamente">
+    Use **Designar** para enviar a partida a um treinador ou anotador da equipe. Se você mesmo for marcar os pontos, clique em **Anotar** para abrir o placar (`/scoring`).
   </Step>
 </Steps>
 
-<Callout tone="tip" title="Quer ver o resumo depois do jogo?">
-Quando a partida termina, basta abri-la para consultar o placar final e os números do jogo. Se alguma sigla parecer diferente, abra o [Glossário](/help/glosario) para ver a tradução em português simples.
+## Na hora de anotar (`/scoring`)
+
+<Snap src="/images/academy/gestor-partidas.png" width={1280} height={800} alt="Aba Partidas do painel do Gestor com sub-abas Meu clube e Outros" caption="Aba Partidas com filtros Meu clube / Outros, designação e acesso à anotação." />
+
+- **Funciona offline (*offline-first*):** se a internet da quadra oscilar, os pontos ficam salvos na fila local e sincronizam quando a conexão voltar.
+- **Corrigir placar (`✏️`):** ajustes ficam registrados em histórico auditado. Durante a anotação do **2º saque**, o botão fica temporariamente bloqueado.
+- **Exclusão protegida:** excluir uma partida exige confirmação em janela própria (`AlertDialog`) e segue as regras de permissão do clube.
+
+<Callout tone="tip" title="Quer aprender a ler o relatório depois do jogo?">
+Ao abrir uma partida finalizada (`/report`), clique no botão **`? Tour do relatório`** no topo direito. Ele mostra passo a passo as abas **Resumo**, **Estatísticas Avançadas** (`Set Lens`, `Momentum & Score Runs`, `Heatmap`) e **Timeline**.
 </Callout>
 
-## Dúvidas comuns
+## Respostas rápidas
 
-**O jogo está parado como "aguardando anotador". O que falta?**
-Significa que a partida foi criada, mas ainda ninguém foi escolhido para marcar os pontos no celular. Indique quem vai anotar ou peça para um treinador/anotador assumir.
+**A partida está parada em "aguardando anotador". O que fazer?**
+Ela já foi criada, mas ninguém foi definido para marcar os pontos. Clique em **Designar** para escolher alguém da equipe ou em **Anotar** para iniciar você mesmo.
 
-**Posso ver o jogo enquanto está acontecendo?**
-Sim! Partidas em andamento mostram o placar conforme cada ponto é marcado.
+**O relatório não mostra o Heatmap (mapa de calor). É erro?**
+Não. O **Heatmap** só aparece quando a partida tem **3 ou mais quiques** marcados com **`📍 Quique`** no footer de `/scoring`.

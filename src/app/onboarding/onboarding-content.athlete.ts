@@ -34,7 +34,7 @@ export const ATLETA_AVULSO_CONTENT: OnboardingProfileContent = {
       description: 'Transforme pontos anotados em leitura clara de desempenho.',
       highlights: [
         'Retome partidas em andamento em Minhas Partidas',
-        'Em Relatórios, analise saque, devolução, momentum e Fio do Jogo',
+        'Em Relatórios, analise saque, devolução, Set Lens e Momentum & Score Runs',
         'Compare jogos anteriores para identificar padrões de erro e queda por set',
       ],
       targetSelector: '[data-tour="shortcut-minhas"]',
@@ -58,8 +58,8 @@ export const ATLETA_AVULSO_CONTENT: OnboardingProfileContent = {
       title: 'Atalhos operacionais do footer',
       description: 'Ferramentas rápidas fixas na base do placar.',
       highlights: [
-        'Voltar (Undo imediato) e Pique (mapa da quadra por desfecho)',
-        'Corrigir placar, Estatísticas ao Vivo, Timeline e Compartilhar',
+        'Voltar (Undo imediato) e Quique (mapa da quadra por desfecho)',
+        'Corrigir placar (bloqueado no 2º saque), Estatísticas, Timeline e Compartilhar',
         'Tema claro/escuro, Ajuda contextual e saída segura',
       ],
       targetSelector: '[data-tour="scoring-footer"]',
@@ -73,7 +73,7 @@ export const ATLETA_AVULSO_CONTENT: OnboardingProfileContent = {
       highlights: [
         'Escolha um desfecho, toque no vencedor e veja o modal pré-preenchido',
         'Confirme para atualizar o placar em memória e teste o botão Voltar',
-        'Ative Pique no footer se quiser visualizar o mapa da quadra',
+        'Ative Quique no footer se quiser visualizar o mapa da quadra',
       ],
       targetSelector: '[data-tour="scoring-undo"]',
       route: '/match/demo/scoring',
@@ -88,8 +88,8 @@ export const ATLETA_CLUBE_ADULTO_CONTENT: OnboardingProfileContent = {
   steps: [
     { label: 'Início', title: 'Início do painel', description: 'Painel de consulta centralizado para atletas vinculados a clube.', highlights: ['A criação própria de partidas fica bloqueada para preservar a integridade do CT', 'Jogos criados pelo clube chegam automaticamente ao seu histórico'], route: '/atleta' },
     { label: 'Partidas', title: 'Minhas Partidas', description: 'Histórico consolidado dos jogos vinculados à sua academia.', highlights: ['Filtre e revise placares e status de partidas finalizadas', 'Acompanhe sessões registradas pela comissão técnica'], targetSelector: '[data-tour="shortcut-minhas"]', route: '/atleta' },
-    { label: 'Relatórios', title: 'Relatórios e leitura tática', description: 'Explore métricas profundas das partidas encerradas.', highlights: ['Consulte saque, devolução, Fio do Jogo, Radar e Heatmap', 'Use a Timeline para revisar sequências e pontos decisivos'], targetSelector: '[data-tour="shortcut-relatorios"]', route: '/atleta' },
-    { label: 'Públicas', title: 'Partidas Públicas', description: 'Acompanhe transmissões abertas da plataforma.', highlights: ['Placar em tempo real para partidas autorizadas', 'Atletas menores aparecem sempre com código anonimizado'], route: '/atleta' },
+    { label: 'Relatórios', title: 'Relatórios e leitura tática', description: 'Explore métricas profundas das partidas encerradas.', highlights: ['Consulte saque, devolução, Set Lens, Momentum & Score Runs e Heatmap', 'Use a Timeline para revisar sequências e pontos decisivos'], targetSelector: '[data-tour="shortcut-relatorios"]', route: '/atleta' },
+    { label: 'Públicas', title: 'Partidas Públicas', description: 'Acompanhe transmissões abertas da plataforma.', highlights: ['Placar em tempo real para partidas autorizadas', 'Atletas menores aparecem sempre como Atleta #XXXXXX (nunca iniciais)'], route: '/atleta' },
     { label: 'Clubes', title: 'Meus Clubes', description: 'Visualize seus vínculos ativos e solicitações.', highlights: ['Confirme em qual CT seu perfil está vinculado', 'Acompanhe pedidos de vínculo ou transferência quando aplicável'], route: '/atleta' },
   ],
 };

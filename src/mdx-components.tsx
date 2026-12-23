@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { Callout, Pill, Snap, Step, Steps } from '@/components/help/mdx';
+import { Callout, Collapse, CopyBlock, Pill, Snap, Step, Steps } from '@/components/help/mdx';
 import type { CalloutTone, PillTone } from '@/components/help/mdx';
 
 /** Props aceitas pelos elementos mapeados do MDX (Central de Ajuda / Academy). */
@@ -15,6 +15,8 @@ interface MdxProps {
   width?: number;
   height?: number;
   pending?: boolean;
+  defaultOpen?: boolean;
+  text?: string;
 }
 
 type MdxComponents = Record<string, ComponentType<MdxProps>>;
@@ -60,6 +62,12 @@ const mdxElements: MdxComponents = {
   Pill: ({ tone, children }) => <Pill tone={tone as PillTone | undefined}>{children}</Pill>,
   Snap: ({ src = '', alt = '', caption, width, height, pending }) => (
     <Snap src={src} alt={alt} caption={caption} width={width} height={height} pending={pending} />
+  ),
+  Collapse: ({ title, defaultOpen, children }) => (
+    <Collapse title={title} defaultOpen={defaultOpen}>{children}</Collapse>
+  ),
+  CopyBlock: ({ title, text, children }) => (
+    <CopyBlock title={title} text={text}>{children}</CopyBlock>
   ),
 };
 

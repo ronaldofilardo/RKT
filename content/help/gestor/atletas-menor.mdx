@@ -1,0 +1,54 @@
+# Menor de idade (ECA / LGPD)
+
+Para alunos com **menos de 18 anos**, primeiro a **família autoriza** e só depois a **conta do atleta é liberada**. O fluxo completo leva menos de 2 minutos.
+
+<Steps>
+  <Step number={1} title="Cadastre o menor em Novo Atleta">
+    Na aba **Atletas**, clique em **Novo Atleta** e preencha **Nome completo**, **CPF** e **Data de nascimento**. O quadro **Responsável Legal (Atleta Menor de Idade)** abre automaticamente: informe **Nome do Responsável** e **CPF do Responsável** (**Telefone / WhatsApp** é opcional).
+    <Snap src="/images/academy/minor-01-novo-atleta-form.png" width={1280} height={960} alt="Formulário Novo Atleta preenchido para menor de 18 anos com bloco automático de Responsável Legal" caption="Ao informar data de nascimento menor de 18 anos, o formulário exibe os campos do responsável legal." />
+  </Step>
+  <Step number={2} title="Localize o aluno em Meus atletas">
+    Clique em **Salvar Atleta**. Na tabela **Meus atletas**, o aluno aparece com **Menor (Tutela)**, botão amarelo **ECA** e botão **Link** travado.
+    <Snap src="/images/academy/minor-03-tabela-eca-pendente.png" width={1280} height={300} alt="Tabela Meus atletas mostrando atleta menor com botão amarelo ECA e botão Link travado" caption="Enquanto o responsável não autoriza, o botão ECA fica amarelo e o botão Link permanece bloqueado." />
+  </Step>
+  <Step number={3} title="Copie o link no botão amarelo ECA">
+    Clique em **ECA**, copie o **Link de Consentimento do Responsável** (validade de **7 dias**, uso único) e envie para a família — veja os [modelos prontos para WhatsApp](/help/gestor/atletas-whatsapp).
+    <Snap src="/images/academy/minor-04-modal-link-eca.png" width={1280} height={800} alt="Modal Consentimento do Responsável (ECA) com Link de Consentimento do Responsável e botão Copiar" caption="Copie o link de consentimento (validade de 7 dias, uso único) e envie para o responsável." />
+  </Step>
+  <Step number={4} title="O responsável abre o link e autoriza">
+    No celular, o responsável confirma dados, parentesco e consentimentos e toca em **Confirmar e Assumir Tutela** (detalhes em [Meus Dependentes — Autorizações](/help/responsavel/meus-dependentes#autorizacoes)).
+    <Snap src="/images/academy/minor-05-responsavel-convite.png" width={1581} height={1071} alt="Tela de Autorização de Responsável Legal preenchida com parentesco Mãe e consentimentos marcados" caption="Tela exibida ao responsável ao abrir o link enviado pelo clube." />
+  </Step>
+  <Step number={5} title="Selo vira verde (ECA ✓) e Link destrava">
+    Após a confirmação da família, o botão **ECA** vira o selo verde **ECA ✓** e o botão **Link** fica ativo.
+    <Snap src="/images/academy/minor-07-tabela-eca-aprovado.png" width={1280} height={300} alt="Tabela Meus atletas mostrando atleta menor com selo verde ECA confirmado e botão Link liberado" caption="Após a autorização da família, o selo fica verde (ECA ✓) e o botão Link fica ativo." />
+  </Step>
+  <Step number={6} title="Envie os 2 links de abertura">
+    Clique em **Link** e envie separadamente: **1. Ativação da Conta do Atleta** (para o jovem criar a senha) e **2. Aviso ao Responsável Legal** (ciência). Os dois valem por **7 dias** e são de uso único.
+    <Snap src="/images/academy/minor-08-modal-links-ativos.png" width={1280} height={800} alt="Modal Links de Acesso e Comunicação com os links de Ativação da Conta do Atleta e Aviso ao Responsável Legal" caption="Janela final com os 2 links separados: um para o atleta e outro para o responsável." />
+  </Step>
+</Steps>
+
+<Callout tone="info" title="CPF já cadastrado no sistema?">
+- **Atleta Menor Sob Tutela Legal:** o menor já possui responsável. Clique em **Solicitar Vínculo**.
+- **CPF de Responsável Legal:** não pode ser cadastrado como atleta (clique em **Fechar**).
+</Callout>
+
+<Callout tone="warn" title="O link venceu depois de 7 dias?">
+Clique novamente em **ECA** (se pendente) ou em **Link** (se **ECA ✓**) para gerar novo link — o anterior deixa de valer. Sem validação em até **30 dias**, os dados preliminares são anonimizados ou expurgados.
+</Callout>
+
+<Collapse title="Por que o RKT pede autorização dos pais?">
+O **ECA Digital** (Lei 15.211/2025) e a **LGPD** exigem ciência e escolha prévia das famílias antes de expor dados ou placares de menores. O RKT automatiza as travas técnicas e guarda o comprovante digital do aceite. O app **não** guarda fotos, vídeos, GPS nem biometria, e **não** exibe anúncios. Notas de áudio táticas ficam em área restrita e podem ser excluídas isoladamente.
+</Collapse>
+
+<Collapse title="O que responder se os pais perguntarem">
+**Por que precisa do CPF do responsável?**
+Para garantir **um único responsável legal ativo** (monotutela operacional, sem afastar o poder familiar civil). Nunca é exibido publicamente nem usado para propaganda.
+
+**O nome do menor fica exposto na internet?**
+No grupo direto da partida aparece o nome esportivo. Em links públicos, transmissões e para anotadores fora do grupo aparece apenas **`Atleta #XXXXXX`** — nunca nome real nem iniciais.
+
+**E se a família mudar de ideia depois?**
+Transmissão (`BROADCAST`), estatísticas agregadas (`STATS`, mínimo de **10 jogos/atletas**) e **Pool Público** (`POOL_VISIBILITY`) podem ser revogados no painel do responsável. A revogação vale imediatamente para jogos futuros (partida em andamento corta ao término). Nos **30 dias antes dos 18 anos** há aviso administrativo; ao fazer 18, a conta passa automaticamente ao jovem.
+</Collapse>

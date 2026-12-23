@@ -46,7 +46,7 @@ export const ANOTADOR_CONTENT: OnboardingProfileContent = {
       description: 'Pratique no placar real em modo demo (nada é gravado).',
       highlights: [
         'Desfecho + Situação pré-preenchem o modal para manter o ritmo ao vivo',
-        'Detalhes de ACE/DF, Pique e Observações são opcionais',
+        'Detalhes de ACE/DF, Quique e Observações são opcionais',
         'No 2º saque, Out e Net viram Dupla Falta automaticamente',
       ],
       targetSelector: '[data-tour="scoring-main"]',

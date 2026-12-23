@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { HELP_PERFIL_CONTENT, findHelpPerfil } from '@content/help';
+import { HelpArticleAnchors } from '@/components/help/help-article-anchors';
+import { HelpArticlePager } from '@/components/help/help-article-pager';
 
 interface HelpArticlePageProps {
   params: Promise<{ perfil: string; slug: string }>;
@@ -15,13 +17,17 @@ export function generateStaticParams() {
 export default async function HelpArticlePage({ params }: HelpArticlePageProps) {
   const { perfil: perfilSlug, slug } = await params;
   const perfil = findHelpPerfil(perfilSlug);
-  const article = perfil?.articles.find((item) => item.slug === slug);
+  const articleIndex = perfil?.articles.findIndex((item) => item.slug === slug) ?? -1;
+  const article = articleIndex >= 0 ? perfil?.articles[articleIndex] : undefined;
   if (!perfil || !article) notFound();
 
+  const previous = articleIndex > 0 ? perfil.articles[articleIndex - 1] : null;
+  const next = articleIndex < perfil.articles.length - 1 ? perfil.articles[articleIndex + 1] : null;
   const Content = article.Component;
+
   return (
     <article>
-      <nav aria-label="Trilha de navegação" className="mb-6 text-sm">
+      <nav aria-label="Trilha de navegação" className="mb-4 text-sm">
         <Link
           href={`/help/${perfil.slug}`}
           className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline"
@@ -29,7 +35,9 @@ export default async function HelpArticlePage({ params }: HelpArticlePageProps) 
           {`← ${perfil.title}`}
         </Link>
       </nav>
+      <HelpArticleAnchors anchors={article.anchors} />
       <Content />
+      <HelpArticlePager perfilSlug={perfil.slug} previous={previous} next={next} />
     </article>
   );
 }

@@ -10,7 +10,7 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
       description: 'Controle operacional e privacidade do menor sob ECA Digital (Lei 15.211/2025) e LGPD (Art. 14).',
       highlights: [
         'Acompanhamento ao vivo gratuito para todos os dependentes',
-        'Monotutela estrita: um responsável legal ativo por vez na plataforma',
+        'Monotutela operacional (não afasta o poder familiar civil); disputas têm protocolo cautelar em até 5 dias úteis',
         'Dados cadastrais (CPF, e-mail, nascimento) nunca vazam em links públicos',
       ],
       route: '/responsavel',
@@ -22,7 +22,7 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
       highlights: [
         'Acompanhe a academia vinculada e o grau de responsabilidade',
         'Aprove novos pedidos diretamente pelo fluxo de autorizações',
-        'Alerta automático antes dos 18 anos para transição de titularidade',
+        'Aviso automático nos 30 dias antes dos 18 anos (emancipação imediata e guarda probatória por 5 anos)',
       ],
       targetSelector: '[data-tour="guardian-tab-autorizacoes"]',
       route: '/responsavel',
@@ -40,13 +40,13 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
       route: '/responsavel',
     },
     {
-      label: 'Transmissão',
-      title: 'BROADCAST e STATS independentes',
-      description: 'Você liga ou revoga cada autorização sem travar o registro interno.',
+      label: 'Autorizações',
+      title: 'BROADCAST, STATS e POOL_VISIBILITY',
+      description: 'O RKT tem 4 autorizações granulares (todas independentes de DATA).',
       highlights: [
-        'BROADCAST pode ser revogada a qualquer momento com efeito imediato para jogos futuros',
-        'Na transmissão, o menor é sempre exibido por código (ex.: Atleta #8F2A7B), nunca iniciais',
-        'STATS usa apenas médias agregadas anônimas (amostra mínima de 10)',
+        'BROADCAST: revogável (efeito imediato em jogos futuros; em andamento corta ao término). Menor aparece como Atleta #8F2A7B, nunca iniciais',
+        'STATS: apenas médias agregadas anônimas (mínimo de 10 jogos/atletas)',
+        'POOL_VISIBILITY: Pool Público opcional e oculto por padrão (sem CPF ou contatos)',
       ],
       targetSelector: '[data-tour="guardian-tab-autorizacoes"]',
       route: '/responsavel',

@@ -22,7 +22,7 @@ export const TREINADOR_CONTENT: OnboardingProfileContent = {
       description: 'Cadastre uma vez e reutilize em treinos e torneios com histórico consolidado.',
       highlights: [
         'Dados de nascimento e lateralidade alimentam categorias e análises',
-        'Atletas menores exigem responsável legal vinculado antes do uso completo',
+        'Treinadores particulares não cadastram menores: o responsável cadastra e envia o pedido de vínculo',
         'Use o histórico por atleta para preparar o próximo plano de treino',
       ],
       targetSelector: '[data-tour="shortcut-atletas"]',
@@ -46,7 +46,7 @@ export const TREINADOR_CONTENT: OnboardingProfileContent = {
       description: 'Volte a jogos interrompidos ou abra os indicadores táticos completos.',
       highlights: [
         'Em Minhas Partidas você retoma sessões salvas sem perder a sequência',
-        'Em Relatórios explore Timeline, Análise do Set, Radar e Heatmap',
+        'Em Relatórios explore Timeline, Set Lens, Momentum & Score Runs e Heatmap',
         'Use os cortes por set para comparar consistência, saque e devolução',
       ],
       targetSelector: '[data-tour="shortcut-minhas"]',
@@ -70,8 +70,8 @@ export const TREINADOR_CONTENT: OnboardingProfileContent = {
       title: 'Ferramentas do footer em quadra',
       description: 'Ajuste, corrija e compartilhe sem sair do placar.',
       highlights: [
-        'Voltar (Undo imediato) e Pique (mapa da quadra por desfecho)',
-        'Estatísticas ao Vivo, Timeline e Corrigir placar com histórico auditado',
+        'Voltar (Undo imediato) e Quique (mapa da quadra por desfecho)',
+        'Estatísticas, Timeline e Corrigir placar (bloqueado no 2º saque)',
         'Compartilhar link de acompanhamento, alternar tema e acessar Ajuda',
       ],
       targetSelector: '[data-tour="scoring-footer"]',
