@@ -19,6 +19,11 @@ export async function syncUserRoleMemberships(userId: string, targetRole: string
     await prisma.membership.deleteMany({
       where: { userId, kind: { in: kindsToRemove } },
     });
+    if (targetRole === 'SUPORTE') {
+      await prisma.membership.deleteMany({
+        where: { userId, kind: 'PLATAFORMA', preset: { not: 'SUPORTE' } },
+      });
+    }
   }
 
   if (targetRole === 'SUPORTE') {

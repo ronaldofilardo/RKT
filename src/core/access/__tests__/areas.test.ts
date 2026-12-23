@@ -54,5 +54,16 @@ describe('areas.ts', () => {
     const areas = listAreas({ isGuardian: true, canOperate: true });
     expect(areas.map((a) => a.code)).toEqual(['RESPONSAVEL']);
   });
+
+  it('não inclui ANOTADOR nem memberships ENDED para SUPORTE', () => {
+    const areas = listAreas({
+      canOperate: true,
+      memberships: [
+        { kind: 'PLATAFORMA', preset: 'SUPORTE', status: 'ACTIVE' },
+        { kind: 'PLATAFORMA', preset: 'ADMIN', status: 'ENDED' },
+      ],
+    });
+    expect(areas.map((a) => a.code)).toEqual(['SUPORTE']);
+  });
 });
 

@@ -59,13 +59,16 @@ function createOption(code: AreaCode, label: string, ctId?: string | null, ctNam
 export function listAreas(input: UserAreaDiscoveryInput): AreaOption[] {
   const areas: AreaOption[] = [];
   const memberships = (input.memberships || []).filter(
-    (m) => m.status !== 'SUSPENDED' && m.ctStatus !== 'SUSPENDED',
+    (m) => m.status !== 'SUSPENDED' && m.status !== 'ENDED' && m.ctStatus !== 'SUSPENDED',
   );
 
-  if (input.isAdmin || input.role === 'ADMIN' || memberships.some((m) => m.preset === 'ADMIN')) {
+  const hasAdmin = Boolean(input.isAdmin || input.role === 'ADMIN' || memberships.some((m) => m.preset === 'ADMIN'));
+  const hasSuporte = Boolean(input.isSuporte || memberships.some((m) => m.preset === 'SUPORTE'));
+
+  if (hasAdmin) {
     areas.push(createOption('ADMIN', 'Administração Global'));
   }
-  if (input.isSuporte || memberships.some((m) => m.preset === 'SUPORTE')) {
+  if (hasSuporte) {
     areas.push(createOption('SUPORTE', 'Suporte da Plataforma'));
   }
   for (const m of memberships) {
@@ -81,7 +84,7 @@ export function listAreas(input: UserAreaDiscoveryInput): AreaOption[] {
   }
   if (input.athlete) areas.push(createOption('ATLETA', 'Painel do Atleta'));
   if (input.isGuardian) areas.push(createOption('RESPONSAVEL', 'Responsável Legal'));
-  if (input.canOperate && !input.isGuardian) areas.push(createOption('ANOTADOR', 'Anotador de Partidas'));
+  if (input.canOperate && !input.isGuardian && !hasAdmin && !hasSuporte) areas.push(createOption('ANOTADOR', 'Anotador de Partidas'));
   if (areas.length === 0) areas.push(createOption('ESPECTADOR', 'Espectador'));
 
   return areas;

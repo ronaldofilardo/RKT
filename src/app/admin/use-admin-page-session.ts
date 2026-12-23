@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ensureSessionHydrated, performLogout, redirectToLogin } from '@/lib/auth-client';
+import { homeForArea, type AreaCode } from '@/core/access/areas';
+import { homeForProfileString } from '@/core/access/home';
 
 export function useAdminPageSession(onReady: () => void) {
   const router = useRouter();
@@ -14,11 +16,17 @@ export function useAdminPageSession(onReady: () => void) {
     let active = true;
     void (async () => {
       const isOk = await ensureSessionHydrated(router);
-      if (!isOk || !active) return;
+      if (!active) return;
+      if (!isOk) { setLoading(false); return; }
       const userRole = sessionStorage.getItem('user_role');
-      if (!userRole) { router.push('/login'); return; }
-      if (userRole !== 'ADMIN') { router.push('/dashboard'); return; }
-      setUser({ role: userRole });
+      const activeArea = sessionStorage.getItem('active_area');
+      if (!userRole && !activeArea) { router.push('/login'); return; }
+      if (userRole !== 'ADMIN' && activeArea !== 'ADMIN') {
+        const target = activeArea ? homeForArea(activeArea as AreaCode) : homeForProfileString(userRole);
+        router.push(target as any);
+        return;
+      }
+      setUser({ role: 'ADMIN' });
       setLoading(false);
       onReady();
     })();
