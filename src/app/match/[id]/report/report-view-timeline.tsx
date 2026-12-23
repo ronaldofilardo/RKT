@@ -18,9 +18,9 @@ interface ReportTimelineProps {
 }
 
 export function ReportTimeline({ report, matchId, onContinue }: ReportTimelineProps) {
-  if (!report.timelinePoints.length) return <div className="bg-telemetry-card rounded-xl border border-white/10 p-12 text-center"><p className="text-telemetry-text-muted">Nenhum ponto registrado nesta partida.</p>{report.state !== 'FINISHED' && <button onClick={onContinue} className="mt-4 text-telemetry-blue font-semibold underline">Iniciar anotação</button>}</div>;
+  if (!report.timelinePoints.length) return <div data-tour="report-timeline" className="bg-telemetry-card rounded-xl border border-white/10 p-12 text-center"><p className="text-telemetry-text-muted">Nenhum ponto registrado nesta partida.</p>{report.state !== 'FINISHED' && <button onClick={onContinue} className="mt-4 text-telemetry-blue font-semibold underline">Iniciar anotação</button>}</div>;
   return (
-    <div className="bg-telemetry-card rounded-xl border border-white/10 p-4">
+    <div data-tour="report-timeline" className="bg-telemetry-card rounded-xl border border-white/10 p-4">
       <MatchTimelineView
         points={report.timelinePoints}
         player1Name={report.player1.name}

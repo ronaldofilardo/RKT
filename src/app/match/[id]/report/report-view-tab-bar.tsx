@@ -14,7 +14,7 @@ export function TabBar({ activeTab, onTabChange, hasAdvancedStats }: TabBarProps
   ];
 
   return (
-    <div className="flex gap-1 mb-6 bg-telemetry-elevated p-1 rounded-xl">
+    <div data-tour="report-tabs" className="flex gap-1 mb-6 bg-telemetry-elevated p-1 rounded-xl">
       {tabs.map(tab => (
         <button
           key={tab.id}

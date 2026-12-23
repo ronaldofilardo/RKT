@@ -9,9 +9,11 @@ interface ReportHeaderProps {
   onContinue: () => void;
   onDashboard: () => void;
   onExport?: () => void;
+  onStartTour?: () => void;
+  showTourBadge?: boolean;
 }
 
-export function ReportHeader({ report, onContinue, onDashboard, onExport: _onExport }: ReportHeaderProps) {
+export function ReportHeader({ report, onContinue, onDashboard, onExport: _onExport, onStartTour, showTourBadge }: ReportHeaderProps) {
   const colors = usePlayerColors();
   const stateLabel = report.state === 'FINISHED' ? 'Finalizada' : report.state === 'IN_PROGRESS' ? 'Em andamento' : 'Aguardando';
   const isDoubles = report.matchType === 'DOUBLES';
@@ -57,7 +59,21 @@ export function ReportHeader({ report, onContinue, onDashboard, onExport: _onExp
             {report.finishNote ? <p className="text-xs text-telemetry-alert mt-1">Nota de encerramento: {report.finishNote}</p> : null}
           </div>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap justify-end gap-3">
+          {onStartTour && (
+            <button
+              type="button"
+              onClick={onStartTour}
+              className="relative px-3.5 py-2 bg-telemetry-blue/10 border border-telemetry-blue/40 hover:bg-telemetry-blue/20 text-telemetry-blue-light font-semibold rounded-xl text-sm transition-colors cursor-pointer"
+            >
+              ? Tour do relatório
+              {showTourBadge && (
+                <span className="absolute -top-2 -right-2 rounded-full bg-telemetry-volt px-1.5 py-0.5 text-[10px] font-bold text-black">
+                  Novo
+                </span>
+              )}
+            </button>
+          )}
           {report.state !== 'FINISHED' && <button onClick={onContinue} className="px-4 py-2 bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-xl text-sm transition-opacity shadow-sm cursor-pointer">Continuar Anotação</button>}
           <button onClick={onDashboard} className="px-4 py-2 bg-transparent border border-white/10 hover:bg-white/5 text-telemetry-text-primary font-semibold rounded-xl text-sm transition-colors cursor-pointer">← Dashboard</button>
         </div>

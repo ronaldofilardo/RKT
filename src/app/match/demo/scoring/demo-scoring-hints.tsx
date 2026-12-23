@@ -3,16 +3,16 @@
 import { DEMO_MODAL_HINTS } from './demo-scoring-modal-hints';
 
 const DEMO_HINTS: Array<{ match: string; text: string }> = [
-  { match: 'ACE', text: 'Ace: ponto direto no saque, sem devolução do adversário.' },
-  { match: 'OUT', text: 'Out: saque fora (no 2º saque vira dupla falta).' },
-  { match: 'NET', text: 'Net: saque na rede (no 2º saque vira dupla falta).' },
-  { match: 'WINNER', text: 'Winner: bola vencedora sem erro do adversário.' },
-  { match: 'ERRO FORÇADO', text: 'Erro forçado: o adversário errou por pressão da jogada.' },
-  { match: 'ERRO NÃO FORÇADO', text: 'Erro não forçado: erro sem pressão direta.' },
-  { match: 'Devolvendo', text: 'Onde o vencedor estava ao definir o ponto: devolvendo o saque.' },
-  { match: 'Fundo', text: 'Vencedor estava no fundo de quadra.' },
-  { match: 'Voleando', text: 'Vencedor definiu o ponto na rede.' },
-  { match: 'Passando', text: 'Vencedor passou o adversário que estava na rede.' },
+  { match: 'ACE', text: 'Encerra o ponto em 1 toque e alimenta % de Aces e 1º/2º saque. Ative Detalhes para direção/efeito.' },
+  { match: 'OUT', text: 'No 1º saque alterna automático para 2º saque; no 2º grava Dupla Falta e ponto ao recebedor.' },
+  { match: 'NET', text: 'Mesma lógica do Out: 1º→2º saque; no 2º vira Dupla Falta. Use Detalhes da Falta para direção.' },
+  { match: 'WINNER', text: 'Pré-seleciona o tipo antes do modal e alimenta Winners, Radar e Fio do Jogo.' },
+  { match: 'ERRO FORÇADO', text: 'Atribui o erro ao perdedor sob pressão, separando de ENF nas métricas de agressividade.' },
+  { match: 'ERRO NÃO FORÇADO', text: 'Alimenta a taxa de ENF e os alertas táticos de queda de desempenho por set/lado.' },
+  { match: 'Devolvendo', text: 'Pré-preenche a Situação no modal de detalhes, pulando etapas na anotação ao vivo.' },
+  { match: 'Fundo', text: 'Pré-preenche a Situação como fundo de quadra no modal de detalhes.' },
+  { match: 'Voleando', text: 'Pré-preenche a Situação como definição na rede no modal de detalhes.' },
+  { match: 'Passando', text: 'Pré-preenche a Situação como passada no modal de detalhes.' },
   ...DEMO_MODAL_HINTS,
 ];
 

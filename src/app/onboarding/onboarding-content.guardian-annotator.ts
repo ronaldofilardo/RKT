@@ -6,12 +6,12 @@ export const RESPONSAVEL_ANOTADOR_MINI_TOUR: OnboardingProfileContent = {
   steps: [
     {
       label: 'Tela /scoring',
-      title: 'Tela de anotação ao vivo',
-      description: 'Agora que o modo Anotador está ativo, conheça o placar em modo demonstração (nada é gravado).',
+      title: 'Anotação ao vivo e offline-first',
+      description: 'Com o modo Anotador ativo, teste o fluxo real em modo demo (nada é gravado).',
       highlights: [
-        'Placar e sacador sempre visíveis no topo',
-        'Ace, Out e Net (no 2º saque, Out e Net viram dupla falta)',
-        'Escolha quem venceu o ponto e as opções de detalhe de ACE e DF',
+        'Desfecho + Situação pré-preenchem o modal para manter ritmo de quadra',
+        'No 2º saque, Out e Net viram Dupla Falta automaticamente',
+        'Detalhes de ACE/DF e Observações são opcionais e vão para a Timeline',
       ],
       targetSelector: '[data-tour="scoring-main"]',
       route: '/match/demo/scoring',
@@ -19,12 +19,12 @@ export const RESPONSAVEL_ANOTADOR_MINI_TOUR: OnboardingProfileContent = {
     },
     {
       label: 'Footer',
-      title: 'Controles do footer de /scoring',
-      description: 'Ações rápidas da partida sempre acessíveis na barra inferior.',
+      title: 'Controles operacionais do footer',
+      description: 'Ajustes rápidos e privacidade sempre acessíveis na barra inferior.',
       highlights: [
-        'Voltar (desfazer), Pique e comentário',
-        'Corrigir placar, estatísticas, timeline e compartilhar',
-        'Tema claro/escuro, ajuda e sair da partida',
+        'Voltar (Undo), Pique (mapa da quadra) e Corrigir placar auditado',
+        'Estatísticas ao Vivo, Timeline e Comentários durante a partida',
+        'Compartilhar transmissão respeita a autorização de BROADCAST do menor',
       ],
       targetSelector: '[data-tour="scoring-footer"]',
       route: '/match/demo/scoring',
