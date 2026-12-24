@@ -14,6 +14,7 @@ jest.mock('@/lib/prisma', () => ({
     guardianLink: { findFirst: (...args: unknown[]) => mockLinkFindFirst(...args) },
     player: { update: (...args: unknown[]) => mockPlayerUpdate(...args) },
     user: { update: (...args: unknown[]) => mockUserUpdate(...args) },
+    $executeRaw: jest.fn().mockResolvedValue(1),
     $transaction: (...args: unknown[]) => mockTransaction(...args),
   },
 }));

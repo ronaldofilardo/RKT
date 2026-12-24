@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { isMinor } from '@/core/access/age';
 import { invalidateActor } from '@/services/accessService';
 import { writeAuditLog } from '@/services/audit-log.service';
@@ -23,38 +23,41 @@ export async function updateGuardianDependent(params: {
   input: UpdateGuardianDependentInput;
 }): Promise<UpdateDependentResult> {
   const { guardianUserId, playerId, input } = params;
-  const link = await prisma.guardianLink.findFirst({
-    where: { guardianUserId, playerId, status: 'ACTIVE', revokedAt: null },
-    include: { player: { select: { id: true, name: true, nickname: true, birthDate: true, userId: true } } },
-  });
-  if (!link) {
-    return { ok: false, status: 403, error: 'FORBIDDEN', message: 'Sem permissão para editar este dependente' };
-  }
-  if (!isMinor(link.player.birthDate, new Date())) {
-    return { ok: false, status: 403, error: 'FORBIDDEN', message: 'Dependente atingiu a maioridade civil e gerencia os próprios dados' };
-  }
-
-  const playerData: { name?: string; nickname?: string | null } = {};
-  if (input.name !== undefined) playerData.name = input.name;
-  if (input.nickname !== undefined) playerData.nickname = input.nickname;
-
   try {
-    const updated = await prisma.$transaction(async (tx) => {
-      const p = await tx.player.update({ where: { id: playerId }, data: playerData, select: { id: true, name: true, nickname: true } });
-      if (link.player.userId && input.name !== undefined) {
-        await tx.user.update({ where: { id: link.player.userId }, data: { name: input.name } });
-      }
-      return p;
-    });
-    if (link.player.userId) invalidateActor(link.player.userId);
+    const result = await withMinorTenantTx(
+      { userId: guardianUserId, activeArea: 'RESPONSAVEL' },
+      async (tx) => {
+        const link = await tx.guardianLink.findFirst({
+          where: { guardianUserId, playerId, status: 'ACTIVE', revokedAt: null },
+          include: { player: { select: { id: true, name: true, nickname: true, birthDate: true, userId: true } } },
+        });
+        if (!link) {
+          return { ok: false as const, status: 403 as const, error: 'FORBIDDEN', message: 'Sem permissão para editar este dependente' };
+        }
+        if (!isMinor(link.player.birthDate, new Date())) {
+          return { ok: false as const, status: 403 as const, error: 'FORBIDDEN', message: 'Dependente atingiu a maioridade civil e gerencia os próprios dados' };
+        }
+        const playerData: { name?: string; nickname?: string | null } = {};
+        if (input.name !== undefined) playerData.name = input.name;
+        if (input.nickname !== undefined) playerData.nickname = input.nickname;
+
+        const p = await tx.player.update({ where: { id: playerId }, data: playerData, select: { id: true, name: true, nickname: true } });
+        if (link.player.userId && input.name !== undefined) {
+          await tx.user.update({ where: { id: link.player.userId }, data: { name: input.name } });
+        }
+        return { ok: true as const, updated: p, userId: link.player.userId, playerData };
+      },
+    );
+    if (!result.ok) return result;
+    if (result.userId) invalidateActor(result.userId);
     await writeAuditLog({
       actorUserId: guardianUserId,
       action: 'GUARDIAN_DEPENDENT_UPDATED',
       resourceType: 'Player',
       resourceId: playerId,
-      meta: playerData,
+      meta: result.playerData,
     }).catch(() => null);
-    return { ok: true, data: { playerId: updated.id, name: updated.name, nickname: updated.nickname } };
+    return { ok: true, data: { playerId: result.updated.id, name: result.updated.name, nickname: result.updated.nickname } };
   } catch (err) {
     if (isNicknameConflict(err)) {
       return { ok: false, status: 409, error: 'NICKNAME_TAKEN', message: 'Este apelido já está em uso. Escolha outro.' };

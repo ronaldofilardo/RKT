@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { LEGAL_DOCUMENTS, type LegalDocumentKey } from '@/core/legal/legal-documents';
+import { acceptLegalDocument } from './legal-acceptance.api';
 
 interface LegalAcceptanceModalProps {
   documentKey: LegalDocumentKey;
@@ -21,14 +22,12 @@ export function LegalAcceptanceModal({ documentKey, ctId, onAccepted }: LegalAcc
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch('/api/legal/accept', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ documentKey: doc.key, documentVersion: doc.version, ctId }),
+      const accepted = await acceptLegalDocument({
+        documentKey: doc.key,
+        documentVersion: doc.version,
+        ctId,
       });
-      if (!res.ok) throw new Error('Falha ao registrar aceite');
-      const data = await res.json();
-      if (data.accepted) onAccepted(doc.version);
+      if (accepted) onAccepted(doc.version);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao registrar aceite');
     } finally {

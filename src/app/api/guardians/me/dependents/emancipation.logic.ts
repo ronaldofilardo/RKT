@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { invalidateActor } from '@/services/accessService';
 import {
   computeMinorRetentionExpiresAt,
@@ -41,10 +42,14 @@ export async function reconcileGuardianMajority(
   userId: string,
   now: Date = new Date(),
 ): Promise<{ accountClosedByMajority: boolean }> {
-  const links = await prisma.guardianLink.findMany({
-    where: { guardianUserId: userId, status: { in: ['ACTIVE', 'EMANCIPATED'] }, revokedAt: null },
-    include: { player: { select: { id: true, name: true, birthDate: true } } },
-  });
+  const links = await withMinorTenantTx(
+    { userId, activeArea: 'RESPONSAVEL' },
+    (tx) =>
+      tx.guardianLink.findMany({
+        where: { guardianUserId: userId, status: { in: ['ACTIVE', 'EMANCIPATED'] }, revokedAt: null },
+        include: { player: { select: { id: true, name: true, birthDate: true } } },
+      }),
+  );
 
   if (links.length === 0) return { accountClosedByMajority: false };
 
@@ -60,7 +65,7 @@ export async function reconcileGuardianMajority(
     const lifecycle = evaluateMinorLifecycle(link.player.birthDate, now);
     if (lifecycle.status === 'EMANCIPATED') {
       emancipatedCount += 1;
-      await prisma.$transaction(async (tx) => {
+      await withMinorTenantTx({ userId, activeArea: 'RESPONSAVEL' }, async (tx) => {
         const claimed = await tx.guardianLink.updateMany({
           where: { id: link.id, status: 'ACTIVE' },
           data: { status: 'EMANCIPATED', emancipatedAt: now },

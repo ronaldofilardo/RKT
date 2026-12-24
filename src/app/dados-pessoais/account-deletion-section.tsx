@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
+import { anonymizeUserAccount } from './account-actions.api';
 
 interface AccountDeletionSectionProps {
   userId: string | null;
@@ -23,9 +24,7 @@ export function AccountDeletionSection({ userId, minor = false, clubOnly = false
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`/api/users/${userId}/anonymize`, { method: 'POST' });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || 'Falha ao encerrar conta.');
+      await anonymizeUserAccount(userId);
       setConfirmOpen(false);
       if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
         window.location.replace('/login?exit=1');
