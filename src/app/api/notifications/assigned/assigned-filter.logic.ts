@@ -1,7 +1,12 @@
 import { prisma } from '@/lib/prisma';
 import type { Notification } from '@prisma/client';
-import { enrichNotificationWithMatchPlayers } from '@/services/notification-payload.logic';
-import { buildDerivedSummary, type DerivedMatchRow, type TargetMatchRow } from './assigned-enrich.logic';
+import type { DerivedMatchRow, TargetMatchRow } from './assigned-enrich.logic';
+import {
+  collectNotificationTargetIds,
+  indexDerivedMatches,
+  markFinishedNotificationsRead,
+  partitionAssignedNotifications,
+} from './assigned-filter-helpers.logic';
 
 export async function filterActiveAssignedNotifications(
   notifications: Notification[],
@@ -11,16 +16,7 @@ export async function filterActiveAssignedNotifications(
   if (activeContextId === 'PARTICULAR') return [];
   if (notifications.length === 0 || !prisma?.match?.findMany) return notifications;
 
-  const targetIds = Array.from(
-    new Set(
-      notifications
-        .map((n) => {
-          const p = (n.payload ?? {}) as { matchId?: string; templateId?: string };
-          return p.templateId || p.matchId;
-        })
-        .filter(Boolean) as string[],
-    ),
-  );
+  const targetIds = collectNotificationTargetIds(notifications);
   if (targetIds.length === 0) return notifications;
 
   const [matches, derivedMatches] = await Promise.all([
@@ -46,34 +42,13 @@ export async function filterActiveAssignedNotifications(
       .filter((m) => !activeContextId || m.ctId === activeContextId)
       .map((m) => m.id),
   );
+  const { userFinishedSourceIds, activeDerivedBySource } = indexDerivedMatches(
+    (derivedMatches ?? []) as unknown as DerivedMatchRow[],
+  );
 
-  const userFinishedSourceIds = new Set<string>();
-  const activeDerivedBySource = new Map<string, DerivedMatchRow>();
-  for (const d of (derivedMatches ?? []) as unknown as DerivedMatchRow[]) {
-    if (!d.sourceMatchId) continue;
-    if (d.state === 'FINISHED' || d.state === 'CANCELLED') userFinishedSourceIds.add(d.sourceMatchId);
-    else if (d.state === 'IN_PROGRESS' || d.state === 'SCHEDULED') activeDerivedBySource.set(d.sourceMatchId, d);
-  }
-
-  const active: Notification[] = [];
-  const finishedIds: string[] = [];
-  for (const notif of notifications) {
-    const p = (notif.payload ?? {}) as { matchId?: string; templateId?: string };
-    const targetId = p.templateId || p.matchId;
-    const matchRow = targetId ? matchById.get(targetId) : undefined;
-    if (activeContextId && matchRow && matchRow.ctId !== activeContextId) continue;
-
-    if (!targetId || (activeMatchIds.has(targetId) && !userFinishedSourceIds.has(targetId))) {
-      const enriched = enrichNotificationWithMatchPlayers(notif, matchRow);
-      const summary = buildDerivedSummary(matchRow, targetId ? activeDerivedBySource.get(targetId) : undefined, userId);
-      active.push(summary ? { ...enriched, ...summary } as Notification : enriched);
-    } else {
-      finishedIds.push(notif.id);
-    }
-  }
-
-  if (finishedIds.length > 0 && prisma?.notification?.updateMany) {
-    prisma.notification.updateMany({ where: { id: { in: finishedIds } }, data: { readAt: new Date() } }).catch(() => {});
-  }
+  const { active, finishedIds } = partitionAssignedNotifications({
+    notifications, matchById, activeMatchIds, userFinishedSourceIds, activeDerivedBySource, userId, activeContextId,
+  });
+  await markFinishedNotificationsRead(finishedIds);
   return active;
 }

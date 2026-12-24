@@ -13,36 +13,34 @@ interface ClubMatchGroupHeaderProps {
   currentUserId?: string;
 }
 
+function formatGroupSide(
+  primaryName: string | undefined,
+  partnerName: string | undefined,
+  fallback: string,
+): string {
+  const base = primaryName || fallback;
+  return partnerName ? `${base} / ${partnerName}` : base;
+}
+
+function resolveGroupHeaderTitle(group: ClubMatchGroup): string {
+  if (!group.source) return 'Partidas privadas / avulsas';
+  const ref = group.source;
+  const tpl = group.template;
+  const p1Partner = ref.player1Partner?.name || tpl?.player1Partner?.name;
+  const p2Partner = ref.player2Partner?.name || tpl?.player2Partner?.name;
+  const isDoubles = ref.matchType === 'DOUBLES' || tpl?.matchType === 'DOUBLES' || Boolean(p1Partner || p2Partner);
+  const p1Name = formatGroupSide(ref.player1?.name || tpl?.player1?.name, p1Partner, 'Jogador 1');
+  const p2Name = formatGroupSide(ref.player2?.name || tpl?.player2?.name, p2Partner, 'Jogador 2');
+  return `${isDoubles ? '[Duplas] ' : ''}${p1Name} × ${p2Name}`;
+}
+
 export function ClubMatchGroupHeader({
-  group,
-  colSpan,
-  onAssignCoach,
-  onAnnotateCoach,
-  currentUserId,
+  group, colSpan, onAssignCoach, onAnnotateCoach, currentUserId,
 }: ClubMatchGroupHeaderProps) {
   const isPrivateStandalone = group.key === 'private';
-  const isDoubles =
-    group.template?.matchType === 'DOUBLES' ||
-    group.source?.matchType === 'DOUBLES' ||
-    Boolean(
-      group.template?.player1Partner || group.source?.player1Partner ||
-      group.template?.player2Partner || group.source?.player2Partner,
-    );
-
-  const p1PartnerName = group.source?.player1Partner?.name || group.template?.player1Partner?.name;
-  const p2PartnerName = group.source?.player2Partner?.name || group.template?.player2Partner?.name;
-  const p1Name = p1PartnerName
-    ? `${group.source?.player1?.name || group.template?.player1?.name || 'Jogador 1'} / ${p1PartnerName}`
-    : (group.source?.player1?.name || group.template?.player1?.name || 'Jogador 1');
-  const p2Name = p2PartnerName
-    ? `${group.source?.player2?.name || group.template?.player2?.name || 'Jogador 2'} / ${p2PartnerName}`
-    : (group.source?.player2?.name || group.template?.player2?.name || 'Jogador 2');
-
-  const matchTitle = group.source
-    ? `${isDoubles ? '[Duplas] ' : ''}${p1Name} × ${p2Name}`
-    : 'Partidas privadas / avulsas';
-
+  const matchTitle = resolveGroupHeaderTitle(group);
   const assignTarget = group.template ?? group.matches[0] ?? null;
+  const countLabel = group.matches.length === 1 ? 'anotação' : 'anotações';
 
   return (
     <tr className="bg-telemetry-elevated/50">
@@ -51,11 +49,8 @@ export function ClubMatchGroupHeader({
           <div className="flex items-center gap-2 text-left">
             {group.source && <ClubMatchScopeBadge scope={group.source.eventScope} />}
             <span>{matchTitle}</span>
-            <span className="text-[11px] font-normal text-telemetry-text-muted">
-              · {group.matches.length} {group.matches.length === 1 ? 'anotação' : 'anotações'}
-            </span>
+            <span className="text-[11px] font-normal text-telemetry-text-muted">· {group.matches.length} {countLabel}</span>
           </div>
-
           {!isPrivateStandalone && (
             <ClubMatchGroupDesignees
               group={group}

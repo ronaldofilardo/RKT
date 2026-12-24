@@ -1,0 +1,34 @@
+import type { ClubMatchItem } from './types';
+import type { ClubMatchGroup } from './group-club-matches.logic';
+import { getGroupScheduledDate } from './club-matches-sort.logic';
+
+function formatSideName(primary?: { name?: string | null }, partner?: { name?: string | null } | null, fallback = 'Jogador'): string {
+  const base = primary?.name || fallback;
+  return partner ? `${base} / ${partner.name}` : base;
+}
+
+export function deriveClubMatchRowMeta(
+  group: ClubMatchGroup,
+  match: ClubMatchItem,
+  currentUserId?: string,
+  currentUserRole?: string,
+) {
+  const scheduledDate = getGroupScheduledDate(group);
+  const formattedDate = scheduledDate
+    ? new Date(scheduledDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })
+    : 'Sem data';
+
+  const isDoubles = match.matchType === 'DOUBLES' || Boolean(match.player1Partner || match.player2Partner);
+  const p1Side = formatSideName(match.player1, match.player1Partner, 'Jogador 1');
+  const p2Side = formatSideName(match.player2, match.player2Partner, 'Jogador 2');
+  const matchTitle = isDoubles ? `[Duplas] ${p1Side} × ${p2Side}` : `${p1Side} × ${p2Side}`;
+
+  const coaches = group.template?.assignedCoaches ?? group.source?.assignedCoaches ?? [];
+  const hasDesignated = coaches.length > 0 || Boolean(group.template?.assignedCoach ?? group.source?.assignedCoach ?? match.assignedCoach);
+  const rootTarget = group.template ?? match;
+  const isCreator = currentUserId ? rootTarget.createdByUserId === currentUserId : true;
+  const isManager = currentUserRole === 'GESTOR';
+  const scope = group.source?.eventScope ?? match.eventScope;
+
+  return { formattedDate, isDoubles, matchTitle, hasDesignated, rootTarget, isCreator, isManager, scope };
+}

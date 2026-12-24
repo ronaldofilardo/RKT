@@ -1,3 +1,5 @@
+import { resolveFinishedColors, resolveLiveServerColors } from './player-color-helpers.logic';
+
 export interface PlayerColors {
   p1: string;
   p2: string;
@@ -49,34 +51,6 @@ function extractServerAndSets(raw: unknown): { server: string | null; setsWon: {
 export function resolvePlayerColors(report: PlayerColorSource | null | undefined): PlayerColors {
   if (!report) return DEFAULT_PLAYER_COLORS;
   const { server: stateServer, setsWon } = extractServerAndSets(report.scoreState);
-
-  if (report.state === 'FINISHED') {
-    const p1Won =
-      Boolean(report.winnerId && (report.winnerId === report.player1.id || report.winnerId === report.player1Partner?.id)) ||
-      Boolean(setsWon && setsWon.player1 > setsWon.player2);
-    const p2Won =
-      Boolean(report.winnerId && (report.winnerId === report.player2.id || report.winnerId === report.player2Partner?.id)) ||
-      Boolean(setsWon && setsWon.player2 > setsWon.player1);
-
-    return {
-      p1: p1Won ? MATCH_WINNER_TEXT : NEUTRAL_TEXT,
-      p2: p2Won ? MATCH_WINNER_TEXT : NEUTRAL_TEXT,
-      p1Border: p1Won ? WINNER_BORDER : NEUTRAL_BORDER,
-      p2Border: p2Won ? WINNER_BORDER : NEUTRAL_BORDER,
-    };
-  }
-
-  const lastPoint = Array.isArray(report.timelinePoints) && report.timelinePoints.length > 0
-    ? report.timelinePoints[report.timelinePoints.length - 1] : null;
-  const s = stateServer || lastPoint?.server || lastPoint?.serverId || report.initialServerId;
-  const isP1Server = s === 'player1' || Boolean(s && (s === report.player1.id || s === report.player1Partner?.id));
-  const isP2Server = s === 'player2' || Boolean(s && (s === report.player2.id || s === report.player2Partner?.id));
-
-  return {
-    p1: isP1Server ? MATCH_WINNER_TEXT : NEUTRAL_TEXT,
-    p2: isP2Server ? MATCH_WINNER_TEXT : NEUTRAL_TEXT,
-    p1Border: isP1Server ? WINNER_BORDER : NEUTRAL_BORDER,
-    p2Border: isP2Server ? WINNER_BORDER : NEUTRAL_BORDER,
-  };
+  if (report.state === 'FINISHED') return resolveFinishedColors(report, setsWon);
+  return resolveLiveServerColors(report, stateServer);
 }
-

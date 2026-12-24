@@ -4,20 +4,8 @@ import { CLOSURE_REASON_LABELS } from './encerramentos-coach-mapper.logic';
 
 export { mapCoachClosureItem } from './encerramentos-coach-mapper.logic';
 
-export function mapClubClosureItem(ct: any, now: Date): ClosureAuditItem | null {
-  const latestSub = ct.subscriptions?.[0] ?? null;
-  const origin = classifySubscriptionClosureOrigin({
-    closureStatus: ct.closureStatus,
-    subscriptionStatus: latestSub?.status ?? null,
-    rescissionReason: latestSub?.rescissionReason ?? null,
-    pastDueSince: latestSub?.pastDueSince ?? null,
-    now,
-  });
-  if (!origin) return null;
-
-  const isPastDue = origin === 'NON_PAYMENT_PAST_DUE';
+function collectClubImpactedUsers(ct: any, isPastDue: boolean): ClosureImpactedUser[] {
   const usersMap = new Map<string, ClosureImpactedUser>();
-
   for (const m of ct.memberships ?? []) {
     if (!m.user) continue;
     usersMap.set(m.user.id, {
@@ -29,7 +17,6 @@ export function mapClubClosureItem(ct: any, now: Date): ClosureAuditItem | null 
       effect: isPastDue ? 'READ_ONLY_MODE' : 'ACCESS_BLOCKED',
     });
   }
-
   for (const pc of ct.playerCts ?? []) {
     const u = pc.player?.user;
     if (!u || usersMap.has(u.id)) continue;
@@ -42,19 +29,35 @@ export function mapClubClosureItem(ct: any, now: Date): ClosureAuditItem | null 
       effect: isPastDue ? 'READ_ONLY_MODE' : 'PERSONAL_ACCOUNT_KEPT',
     });
   }
+  return Array.from(usersMap.values());
+}
+
+function resolveClubReason(ct: any, latestSub: any, origin: string): string {
+  const reasonCode = ct.closureReason ?? latestSub?.rescissionReason ?? null;
+  if (reasonCode) return CLOSURE_REASON_LABELS[reasonCode] ?? reasonCode;
+  return origin === 'REQUESTED' ? 'Solicitação do gestor' : 'Inadimplência / cancelamento de assinatura';
+}
+
+export function mapClubClosureItem(ct: any, now: Date): ClosureAuditItem | null {
+  const latestSub = ct.subscriptions?.[0] ?? null;
+  const origin = classifySubscriptionClosureOrigin({
+    closureStatus: ct.closureStatus,
+    subscriptionStatus: latestSub?.status ?? null,
+    rescissionReason: latestSub?.rescissionReason ?? null,
+    pastDueSince: latestSub?.pastDueSince ?? null,
+    now,
+  });
+  if (!origin) return null;
 
   const rawDate = ct.closureDecidedAt ?? latestSub?.pastDueSince ?? latestSub?.updatedAt ?? ct.closureRequestedAt ?? now;
-  const reasonCode = ct.closureReason ?? latestSub?.rescissionReason ?? null;
-  const reason = reasonCode ? (CLOSURE_REASON_LABELS[reasonCode] ?? reasonCode) : (origin === 'REQUESTED' ? 'Solicitação do gestor' : 'Inadimplência / cancelamento de assinatura');
-
   return {
     id: `club:${ct.id}`,
     entityKind: 'CLUB',
     entityName: ct.name,
     entityIdentifier: ct.cnpj ?? null,
     origin,
-    reason,
+    reason: resolveClubReason(ct, latestSub, origin),
     eventDate: new Date(rawDate).toISOString(),
-    impactedUsers: Array.from(usersMap.values()),
+    impactedUsers: collectClubImpactedUsers(ct, origin === 'NON_PAYMENT_PAST_DUE'),
   };
 }

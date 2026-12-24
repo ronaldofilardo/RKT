@@ -32,30 +32,43 @@ export function formatLocation(city?: string | null, state?: string | null): str
   return '-';
 }
 
-function formatSingleRanking(org: string, val: any): string | null {
-  const label = org.toUpperCase();
-  if (typeof val === 'number' || typeof val === 'string') return `${label}: #${val}`;
-  if (typeof val === 'object' && val !== null) {
-    const rawPos = val.position ?? val.pos ?? val.ranking ?? null;
-    const pos = typeof rawPos === 'number' || typeof rawPos === 'string' ? rawPos : null;
-    const rawCat = val.category ?? val.class ?? null;
-    const cat = typeof rawCat === 'string'
-      ? rawCat
-      : (typeof rawCat === 'object' && rawCat !== null ? (rawCat.name || rawCat.label || null) : null);
-    const rawDate = val.rankingDate ?? val.date ?? null;
-    let suffix = '';
-    if (typeof rawDate === 'string' && rawDate) {
-      const dt = formatRankingDate(rawDate);
-      if (dt) suffix = ` em ${dt}`;
-    }
-    if (pos && cat) return `${label}: #${pos} (${cat})${suffix}`;
-    if (pos) return `${label}: #${pos}${suffix}`;
-    if (cat) return `${label} (${cat})${suffix}`;
+function readRankingPos(val: Record<string, unknown>): string | number | null {
+  const rawPos = val.position ?? val.pos ?? val.ranking ?? null;
+  return typeof rawPos === 'number' || typeof rawPos === 'string' ? rawPos : null;
+}
+
+function readRankingCat(val: Record<string, unknown>): string | null {
+  const rawCat = val.category ?? val.class ?? null;
+  if (typeof rawCat === 'string') return rawCat;
+  if (typeof rawCat === 'object' && rawCat !== null) {
+    const obj = rawCat as { name?: string; label?: string };
+    return obj.name || obj.label || null;
   }
   return null;
 }
 
-export function formatRankings(rankings?: Record<string, any> | null): string {
+function readRankingDateSuffix(val: Record<string, unknown>): string {
+  const rawDate = val.rankingDate ?? val.date ?? null;
+  if (typeof rawDate !== 'string' || !rawDate) return '';
+  const dt = formatRankingDate(rawDate);
+  return dt ? ` em ${dt}` : '';
+}
+
+function formatSingleRanking(org: string, val: unknown): string | null {
+  const label = org.toUpperCase();
+  if (typeof val === 'number' || typeof val === 'string') return `${label}: #${val}`;
+  if (typeof val !== 'object' || val === null) return null;
+  const obj = val as Record<string, unknown>;
+  const pos = readRankingPos(obj);
+  const cat = readRankingCat(obj);
+  const suffix = readRankingDateSuffix(obj);
+  if (pos && cat) return `${label}: #${pos} (${cat})${suffix}`;
+  if (pos) return `${label}: #${pos}${suffix}`;
+  if (cat) return `${label} (${cat})${suffix}`;
+  return null;
+}
+
+export function formatRankings(rankings?: Record<string, unknown> | null): string {
   if (!rankings || typeof rankings !== 'object') return '-';
   const items: string[] = [];
   for (const [org, val] of Object.entries(rankings)) {

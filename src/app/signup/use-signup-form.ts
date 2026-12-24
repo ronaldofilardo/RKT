@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { formatCpfInput, formatIdentifierInput, isEmailIdentifier, validateOptionalCpf, validateOptionalEmail, validateSignupField, type SignupField } from './signup-validation.logic';
-import { isMinor } from '@/core/access/age';
+import { buildSignupRequestBody, postSignupPayload, resolveSignupPreSubmitModal, validateSignupSubmitFields } from './signup-submit.logic';
 
 export type SignupRole = 'ATLETA' | 'TREINADOR' | 'GESTOR' | 'RESPONSAVEL';
 export type SignupRoleSelection = SignupRole | '';
@@ -49,35 +49,23 @@ export function useSignupForm(initialRole: SignupRoleSelection) {
     setError(null);
     if (!termsAccepted) return setError('Aceite os Termos de Uso e a Política de Privacidade para continuar');
     if (role === 'GESTOR') return setShowGestorModal(true);
-    const nextErrors: Partial<Record<SignupField, string>> = {};
-    const nErr = validateSignupField('name', name); const iErr = validateSignupField('identifier', identifier); const pErr = validateSignupField('password', password);
-    const secErr = expectsCpfSecondary ? validateOptionalCpf(secondaryValue) : validateOptionalEmail(secondaryValue);
-    if (nErr) nextErrors.name = nErr; if (iErr) nextErrors.identifier = iErr; if (pErr) nextErrors.password = pErr;
+    const { nextErrors, secErr, hasErrors } = validateSignupSubmitFields({ name, identifier, password, secondaryValue, expectsCpfSecondary });
     setTouched({ name: true, identifier: true, password: true }); setFieldErrors(nextErrors); setSecondaryError(secErr);
-    if (Object.keys(nextErrors).length > 0 || secErr) return;
+    if (hasErrors) return;
     if (!role) return setError('Selecione o seu perfil para continuar');
-    if (role === 'ATLETA' && birthDate && isMinor(birthDate, new Date())) return setShowMinorModal(true);
-    if (role === 'RESPONSAVEL') return setShowResponsavelModal(true);
+    const modal = resolveSignupPreSubmitModal(role, birthDate);
+    if (modal === 'MINOR') return setShowMinorModal(true);
+    if (modal === 'RESPONSAVEL') return setShowResponsavelModal(true);
 
     setLoading(true);
     try {
-      const extra = secondaryValue.trim() ? (expectsCpfSecondary ? { cpf: secondaryValue.trim() } : { email: secondaryValue.trim() }) : {};
-      const res = await fetch('/api/auth/signup', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name, identifier, ...extra, password, role,
-          birthDate: role === 'ATLETA' ? birthDate : undefined,
-          origem,
-          inviteToken: role === 'TREINADOR' ? inviteToken : undefined,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) setError(data.message || data.error || 'Erro ao criar conta');
-      else {
-        const destination = redirectOverride ?? '/login';
-        router.push(destination as any);
-        if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') window.location.href = destination;
-      }
+      const result = await postSignupPayload(buildSignupRequestBody({
+        name, identifier, secondaryValue, expectsCpfSecondary, password, role, birthDate, origem, inviteToken,
+      }));
+      if (!result.ok) { setError(result.error ?? 'Erro ao criar conta'); return; }
+      const destination = redirectOverride ?? '/login';
+      router.push(destination as any);
+      if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') window.location.href = destination;
     } catch { setError('Sem conexão. Verifique sua internet e tente novamente.'); } finally { setLoading(false); }
   }
 
