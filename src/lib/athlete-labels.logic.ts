@@ -28,6 +28,13 @@ export function genderLabel(value: string | null | undefined): string {
   return '-';
 }
 
+export function genderShortLabel(value: string | null | undefined): string {
+  const g = normalizeGender(value);
+  if (g === 'MALE') return 'Masc.';
+  if (g === 'FEMALE') return 'Fem.';
+  return '-';
+}
+
 /** 'YYYY-MM-DD' (ou ISO) -> 'DD/MM/YYYY', sem deslocamento de fuso. */
 export function formatBirthDate(value: string | null | undefined): string | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');

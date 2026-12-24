@@ -54,6 +54,7 @@ export interface AthleteItem {
     rankings?: Record<string, any> | null;
     guardianGate?: string | null;
     isConsented?: boolean;
+    guardianStatus?: 'ACTIVE' | 'PASSWORD_PENDING' | 'NO_ACCOUNT';
     guardianName?: string | null;
     guardianCpf?: string | null;
     guardianPhone?: string | null;

@@ -1,6 +1,12 @@
 import { prisma } from '@/lib/prisma';
 
 export type AthleteListFilter = 'ACTIVE' | 'INACTIVE' | 'ALL';
+type AccountStatus = 'ACTIVE' | 'PASSWORD_PENDING' | 'NO_ACCOUNT';
+
+function accountStatusOf(user?: { mustChangePassword: boolean } | null): AccountStatus {
+  if (!user) return 'NO_ACCOUNT';
+  return user.mustChangePassword ? 'PASSWORD_PENDING' : 'ACTIVE';
+}
 
 function resolveAthleteStatusWhere(filter: AthleteListFilter) {
   if (filter === 'INACTIVE') return 'INACTIVE';
@@ -24,14 +30,14 @@ export async function getGestorAthletesList(
           rankings: true, guardianGate: true, createdAt: true,
           guardianLinks: {
             where: { status: 'ACTIVE', revokedAt: null },
-            select: { id: true, relation: true, confirmedAt: true, guardian: { select: { name: true, cpf: true, email: true } } },
+            select: { id: true, relation: true, confirmedAt: true, guardian: { select: { name: true, cpf: true, email: true, mustChangePassword: true } } },
             take: 1,
           },
           guardianInvites: {
             select: {
               id: true, usedAt: true, preGuardianName: true, preGuardianCpf: true,
               preGuardianPhone: true, preGuardianContact: true,
-              guardianUser: { select: { name: true, cpf: true, email: true } },
+              guardianUser: { select: { name: true, cpf: true, email: true, mustChangePassword: true } },
             },
             orderBy: { createdAt: 'desc' },
             take: 1,
@@ -61,11 +67,14 @@ export async function getGestorAthletesList(
     const guardianPhone = invite?.preGuardianPhone || invite?.preGuardianContact || null;
     const guardianRelationship = activeLink?.relation || invite?.preGuardianContact || null;
 
+    const guardianStatus = activeLink?.confirmedAt && activeLink.guardian
+      ? accountStatusOf(activeLink.guardian)
+      : accountStatusOf(invite?.guardianUser);
     return {
       ...pct,
       clubStatus: pct.status,
       player: {
-        ...p, isConsented, guardianName, guardianCpf, guardianPhone, guardianRelationship,
+        ...p, isConsented, guardianStatus, guardianName, guardianCpf, guardianPhone, guardianRelationship,
         guardianLinks: undefined, guardianInvites: undefined, consentRecords: undefined,
       },
     };

@@ -33,12 +33,13 @@ export function AthletesTable({
   const actions = (row: AthleteTableRowData) => {
     const item = itemById.get(row.id);
     const isUnder18 = Boolean(row.isMinor);
+    const hideLink = isUnder18 ? (row.status === 'ACTIVE' && row.guardianStatus === 'ACTIVE') : row.status === 'ACTIVE';
     return {
       onView: () => { if (item) setViewing(item); }, onEdit: () => { if (item) setEditing(item); },
       onDelete: () => { if (item) setAthleteToDelete(item); },
       onToggleActive: item ? () => { void handleToggleActive(item); } : undefined,
       clubStatus: row.clubStatus, togglingActive: togglingId === row.id,
-      onGenerateLink: () => { void handleGenerateLink(row.id, row.name, 'LINK'); },
+      onGenerateLink: hideLink ? undefined : () => { void handleGenerateLink(row.id, row.name, 'LINK'); },
       onEcaConsent: isUnder18 ? () => { void handleGenerateLink(row.id, row.name, 'ECA', Boolean(row.isConsented)); } : undefined,
       canDelete: true, hasAccount: Boolean(item?.player.user), isUnder18, isMinorConsented: Boolean(row.isConsented),
     };

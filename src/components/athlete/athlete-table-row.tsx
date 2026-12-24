@@ -2,7 +2,7 @@ import type { AthleteTableRowActions, AthleteTableRowData } from './athlete-tabl
 import { AthleteRankingsCell } from './athlete-rankings-cell';
 import { AthleteRowActions } from './athlete-row-actions';
 import { AthleteStatusBadge } from './athlete-status-badge';
-import { computeAthleteAge, formatAthleteCpf, formatBirthDate, genderLabel } from '@/lib/athlete-labels.logic';
+import { computeAthleteAge, formatAthleteCpf, formatBirthDate, genderShortLabel } from '@/lib/athlete-labels.logic';
 
 interface AthleteTableRowProps {
   athlete: AthleteTableRowData;
@@ -19,7 +19,7 @@ export function AthleteTableRow({
   const birthDateLabel = formatBirthDate(a.birthDate);
   const createdDateLabel = formatBirthDate(a.createdAt);
   const age = computeAthleteAge(a.birthDate, a.age);
-  const genderText = genderLabel(a.gender);
+  const genderText = genderShortLabel(a.gender);
   const profileParts = [genderText !== '-' ? genderText : null, age != null ? `${age} anos` : null].filter(Boolean);
 
   return (
@@ -75,7 +75,7 @@ export function AthleteTableRow({
         </div>
       </td>
       <td className="px-3 py-3 text-sm"><AthleteRankingsCell rankings={a.rankings} /></td>
-      <td className="px-3 py-3 text-sm"><AthleteStatusBadge status={a.status} clubStatus={a.clubStatus} /></td>
+      <td className="px-3 py-3 text-sm"><AthleteStatusBadge status={a.status} clubStatus={a.clubStatus} isMinor={a.isMinor} guardianStatus={a.guardianStatus} /></td>
       <td className="px-3 py-3 text-sm w-[164px] text-right">
         <AthleteRowActions
           athlete={a} canDelete={Boolean(actions.canDelete)} isClubCoach={actions.isClubCoach}

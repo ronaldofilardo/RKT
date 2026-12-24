@@ -2,7 +2,7 @@ import type { AthleteTableRowActions, AthleteTableRowData } from './athlete-tabl
 import { AthleteRankingsCell } from './athlete-rankings-cell';
 import { AthleteRowActions } from './athlete-row-actions';
 import { AthleteStatusBadge } from './athlete-status-badge';
-import { computeAthleteAge, formatAthleteCpf, formatBirthDate, genderLabel } from '@/lib/athlete-labels.logic';
+import { computeAthleteAge, formatAthleteCpf, formatBirthDate, genderShortLabel } from '@/lib/athlete-labels.logic';
 
 interface AthleteMobileCardProps {
   athlete: AthleteTableRowData;
@@ -37,11 +37,11 @@ export function AthleteMobileCard({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-telemetry-text-muted mt-0.5">
               {a.nickname && <span className="text-telemetry-volt font-medium">@{a.nickname}</span>}
               <span className="font-sans tabular-nums">{formatAthleteCpf(a.cpf, a.cpfLast2)}</span>
-              <span>{genderLabel(a.gender)}</span>
+              <span>{genderShortLabel(a.gender)}</span>
             </div>
           </div>
         </div>
-        <AthleteStatusBadge status={a.status} clubStatus={a.clubStatus} />
+        <AthleteStatusBadge status={a.status} clubStatus={a.clubStatus} isMinor={a.isMinor} guardianStatus={a.guardianStatus} />
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-xs text-telemetry-text-muted pt-2 border-t border-telemetry-border/10">

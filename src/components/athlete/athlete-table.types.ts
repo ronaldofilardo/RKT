@@ -21,6 +21,7 @@ export interface AthleteTableRowData {
   clubStatus?: 'ACTIVE' | 'INACTIVE';
   isMinor?: boolean;
   isConsented?: boolean;
+  guardianStatus?: AthleteStatus;
 }
 
 /** Callbacks de ação aplicadas a cada linha da tabela. */

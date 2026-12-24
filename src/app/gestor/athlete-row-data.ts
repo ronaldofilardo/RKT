@@ -21,5 +21,6 @@ export function toAthleteTableRow(item: AthleteItem): AthleteTableRowData {
     clubStatus: (item.clubStatus ?? item.status) === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
     isMinor: isMinor(p.birthDate, new Date()),
     isConsented: Boolean(p.isConsented),
+    guardianStatus: p.guardianStatus,
   };
 }
