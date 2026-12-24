@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
@@ -24,15 +24,19 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'Usuário não é responsável confirmado deste atleta' }, { status: 403 });
       }
 
-      const record = await prisma.consentRecord.create({
-        data: {
-          guardianUserId: user.id,
-          playerId: parsed.data.playerId,
-          purpose: 'DATA',
-          termsVersion: parsed.data.termsVersion,
-          grantedAt: new Date(),
-        },
-      });
+      const record = await withMinorTenantTx(
+        { userId: user.id, activeArea: 'RESPONSAVEL' },
+        (tx) =>
+          tx.consentRecord.create({
+            data: {
+              guardianUserId: user.id,
+              playerId: parsed.data.playerId,
+              purpose: 'DATA',
+              termsVersion: parsed.data.termsVersion,
+              grantedAt: new Date(),
+            },
+          }),
+      );
       return NextResponse.json(record, { status: 201 });
     } catch (error) {
       logger.error('[CONSENT POST]', error);

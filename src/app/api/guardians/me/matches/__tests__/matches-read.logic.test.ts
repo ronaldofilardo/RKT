@@ -1,12 +1,15 @@
 import { getGuardianMatches } from '../matches-read.logic';
 import { prisma } from '@/lib/prisma';
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+jest.mock('@/lib/prisma', () => {
+  const prismaMock = {
     guardianLink: { findMany: jest.fn() },
     match: { findMany: jest.fn() },
-  },
-}));
+    $executeRaw: jest.fn().mockResolvedValue(1),
+    $transaction: jest.fn((cb: (tx: typeof prismaMock) => unknown) => cb(prismaMock)),
+  };
+  return { prisma: prismaMock };
+});
 
 describe('getGuardianMatches', () => {
   beforeEach(() => {

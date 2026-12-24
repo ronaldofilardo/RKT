@@ -48,5 +48,23 @@ jobs:
           echo "CREATE DATABASE racket_mvp_shadow;" | pnpm exec prisma db execute --stdin --url "$DATABASE_URL"
           SHADOW_DATABASE_URL=postgresql://postgres:123456@localhost:5432/racket_mvp_shadow pnpm db:check:drift
       - run: pnpm exec prisma db push --skip-generate
+      - name: Verify non-owner PostgreSQL role & transaction-local RLS context
+        run: |
+          pnpm exec prisma db execute --stdin --url "$DATABASE_URL" <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rkt_app_user') THEN
+              CREATE ROLE rkt_app_user NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+            END IF;
+          END $$;
+          GRANT USAGE ON SCHEMA public TO rkt_app_user;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO rkt_app_user;
+          SET LOCAL ROLE rkt_app_user;
+          SELECT set_config('app.current_user_id', 'ci-non-owner-check', true);
+          SELECT set_config('app.is_platform', 'false', true);
+          SELECT count(*) FROM "guardian_links";
+          SELECT count(*) FROM "consent_records";
+          RESET ROLE;
+          SQL
       - run: pnpm test:strict
       - run: pnpm test:coverage

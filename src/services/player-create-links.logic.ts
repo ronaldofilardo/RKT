@@ -24,17 +24,19 @@ export interface HandlePlayerPostCreateInput {
   guardianCpf?: string | null;
   guardianPhone?: string | null;
   guardianContact?: string | null;
+  explicitCpf?: string | null;
 }
 
 export async function handlePlayerPostCreate(input: HandlePlayerPostCreateInput) {
   if (input.isAvulso) return;
-  const { player, myClub, ctId, createdByUserId, actorProfile } = input;
+  const { player, myClub, ctId, createdByUserId, actorProfile, explicitCpf } = input;
 
   if (actorProfile === 'GESTOR' || actorProfile === 'TREINADOR') {
     try {
+      // LGPD ADR-0010: prioriza CPF explícito; Player.cpf é fallback transitório.
       await ensureAthleteUserAccount({
         playerId: player.id, name: player.name, birthDate: player.birthDate,
-        cpf: player.cpf, email: player.email, athleteCode: player.athleteCode, ctId,
+        cpf: explicitCpf ?? player.cpf, email: player.email, athleteCode: player.athleteCode, ctId,
       });
     } catch (err) {
       logger.warn('[PLAYER POST CREATE] Falha ao provisionar conta de acesso:', err);

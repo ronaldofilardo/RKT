@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
@@ -11,21 +11,19 @@ export async function PATCH(
   const { id } = await params;
   return withAccessHandler(request, 'guardian:link', null, async ({ user }) => {
     try {
-      const record = await prisma.consentRecord.findUnique({ where: { id } });
-      if (!record) {
-        return NextResponse.json({ error: 'NOT_FOUND', message: 'Consentimento não encontrado' }, { status: 404 });
-      }
-
-      const isGrantor = record.guardianUserId === user.id;
-      if (!isGrantor) {
-        return NextResponse.json({ error: 'FORBIDDEN', message: 'Apenas o responsável outorgante pode revogar' }, { status: 403 });
-      }
-
-      const updated = await prisma.consentRecord.update({
-        where: { id },
-        data: { revokedAt: new Date() },
-      });
-      return NextResponse.json(updated, { status: 200 });
+      const result = await withMinorTenantTx(
+        { userId: user.id, activeArea: 'RESPONSAVEL' },
+        async (tx) => {
+          const record = await tx.consentRecord.findUnique({ where: { id } });
+          if (!record) return { status: 404 as const, body: { error: 'NOT_FOUND', message: 'Consentimento não encontrado' } };
+          if (record.guardianUserId !== user.id) {
+            return { status: 403 as const, body: { error: 'FORBIDDEN', message: 'Apenas o responsável outorgante pode revogar' } };
+          }
+          const updated = await tx.consentRecord.update({ where: { id }, data: { revokedAt: new Date() } });
+          return { status: 200 as const, body: updated };
+        },
+      );
+      return NextResponse.json(result.body, { status: result.status });
     } catch (error) {
       logger.error('[CONSENT PATCH]', error);
       return reportApiError(error);

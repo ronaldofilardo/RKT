@@ -63,10 +63,11 @@ export async function POST(
     }
 
     if (!userId) {
+      // LGPD ADR-0010: prioriza User.cpf quando disponível; Player.cpf é fallback transitório.
       const provisioned = await ensureAthleteUserAccount({
         playerId: player.id,
         name: player.name,
-        cpf: player.cpf,
+        cpf: player.user?.cpf ?? player.cpf,
         email: player.email,
         birthDate: player.birthDate,
         athleteCode: player.athleteCode,

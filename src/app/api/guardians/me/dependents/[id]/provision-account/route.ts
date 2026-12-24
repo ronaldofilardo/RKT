@@ -8,6 +8,7 @@ import { provisionDependentUserTx } from './provision-account.logic';
 
 const BodySchema = z.object({
   email: z.string().trim().email('E-mail inválido').optional().or(z.literal('')),
+  cpf: z.string().trim().optional(),
 }).optional();
 
 interface RouteParams {
@@ -37,12 +38,14 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
       }
       const requestedEmail = parsed.data?.email ? parsed.data.email.toLowerCase() : undefined;
+      // LGPD ADR-0010: aceita CPF explícito no request; Player.cpf é fallback transitório.
+      const resolvedCpf = parsed.data?.cpf ?? link.player.cpf;
 
       const result = await provisionDependentUserTx({
         authUserId: user.id,
         playerId,
         playerName: link.player.name,
-        playerCpf: link.player.cpf,
+        playerCpf: resolvedCpf,
         requestedEmail,
         ipHash: hashIp(extractClientIp(request)),
         userAgent: request.headers.get('user-agent') ?? null,

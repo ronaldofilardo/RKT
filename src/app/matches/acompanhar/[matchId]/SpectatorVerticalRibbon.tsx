@@ -3,10 +3,20 @@
 import React, { useState } from 'react';
 import type { SpectatorMarker, SpectatorPoint } from '@/core/spectate';
 import { buildTimelineItems } from './spectator-timeline-items.logic';
-import { Tooltip } from '@/components/ui/tooltip';
 import { SpectatorScoreEditMarker } from './SpectatorScoreEditMarker';
-import { beadClasses, resolveSpectatorBeadLabel } from './spectator-ribbon.logic';
-import { getSpectatorChipTooltip } from './spectator-chip-tooltip.logic';
+import { SpectatorRibbonPointRow } from './SpectatorRibbonPointRow';
+
+function getCloseLabel(
+  isGuestView: boolean,
+  isGameBreak: boolean,
+  prevSet: number,
+  point: SpectatorPoint,
+  winnerName: string,
+): string | null {
+  if (!isGuestView || !isGameBreak) return null;
+  if (prevSet !== point.setNumber) return `Set ${point.setNumber} encerrado · ${winnerName}`;
+  return `${winnerName} fechou o game ${point.gameNumber}`;
+}
 
 export function SpectatorVerticalRibbon({
   points,
@@ -39,55 +49,29 @@ export function SpectatorVerticalRibbon({
   let lastGameKey = '';
   const rows = reversed.map((item, idx) => {
     if (item.type === 'marker') {
-      return (
-        <SpectatorScoreEditMarker
-          key={`marker-${item.marker.kind}-${item.marker.at}-${idx}`}
-          marker={item.marker}
-        />
-      );
+      return <SpectatorScoreEditMarker key={`marker-${item.marker.kind}-${item.marker.at}-${idx}`} marker={item.marker} />;
     }
     const p = item.point;
-    const isSide1 = p.winnerSide === 'side1';
     const gameKey = `${p.setNumber}-${p.gameNumber}`;
     const showGame = gameKey !== lastGameKey;
     const isGameBreak = idx > 0 && showGame;
     lastGameKey = gameKey;
-    const winnerName = isSide1 ? side1Initials : side2Initials;
-    const prevSet = idx > 0 && reversed[idx - 1].type === 'point' ? (reversed[idx - 1] as { point: SpectatorPoint }).point.setNumber : p.setNumber;
-    const closeLabel = isGuestView && isGameBreak
-      ? (prevSet !== p.setNumber ? `Set ${p.setNumber} encerrado · ${winnerName}` : `${winnerName} fechou o game ${p.gameNumber}`)
-      : null;
-    const centerLabel = showGame ? `G${p.gameNumber}${p.scoreAfter ? ` · ${p.scoreAfter}` : ''}` : (p.scoreAfter || '–');
-    const beadLabel = resolveSpectatorBeadLabel(p.type);
-    const bead = (
-      <Tooltip content={showLegendTooltips ? getSpectatorChipTooltip(beadLabel) : ''} align={isSide1 ? 'end' : 'start'}>
-        <button
-          type="button"
-          onClick={() => selectSeq(p.seq)}
-          onMouseEnter={() => selectSeq(p.seq)}
-          aria-label={`Ponto ${p.seq}: ${winnerName}`}
-          className={beadClasses(isSide1, Boolean(p.isBreakPoint), inspected?.seq === p.seq)}
-        >
-          {beadLabel}
-        </button>
-      </Tooltip>
-    );
-
+    const prevItem = idx > 0 ? reversed[idx - 1] : null;
+    const prevSet = prevItem?.type === 'point' ? prevItem.point.setNumber : p.setNumber;
+    const winnerName = p.winnerSide === 'side1' ? side1Initials : side2Initials;
     return (
-      <React.Fragment key={p.id}>
-        {isGameBreak && (
-          <div className="mt-1 border-t border-telemetry-border/25 pt-1.5 text-center">
-            {closeLabel && <span className="text-[10px] font-medium text-telemetry-text-muted">{closeLabel}</span>}
-          </div>
-        )}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-1">
-          <div className="flex justify-end">{isSide1 ? bead : null}</div>
-          <span className={`w-[88px] shrink-0 text-center font-sans tabular-nums text-[11px] whitespace-nowrap ${showGame ? 'font-semibold text-telemetry-text-primary' : 'text-telemetry-text-muted'}`}>
-            {centerLabel}
-          </span>
-          <div className="flex justify-start">{!isSide1 ? bead : null}</div>
-        </div>
-      </React.Fragment>
+      <SpectatorRibbonPointRow
+        key={p.id}
+        point={p}
+        side1Initials={side1Initials}
+        side2Initials={side2Initials}
+        showGame={showGame}
+        isGameBreak={isGameBreak}
+        closeLabel={getCloseLabel(isGuestView, isGameBreak, prevSet, p, winnerName)}
+        showLegendTooltips={showLegendTooltips}
+        isSelected={inspected?.seq === p.seq}
+        onSelectSeq={selectSeq}
+      />
     );
   });
 

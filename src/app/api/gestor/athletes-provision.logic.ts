@@ -35,11 +35,15 @@ export async function provisionAthleteAccount(input: {
     email?: string | null;
     cpf?: string | null;
     birthDate?: Date | null;
+    user?: { cpf?: string | null } | null;
   };
+  explicitCpf?: string | null;
 }): Promise<AthleteAccountResult | AthleteAccountError> {
-  const { ctId, issuedByUserId, player } = input;
+  const { ctId, issuedByUserId, player, explicitCpf } = input;
 
-  const cpf = player.cpf?.replace(/\D/g, '') ?? '';
+  // LGPD ADR-0010: prioriza CPF explícito ou User.cpf; Player.cpf é fallback transitório.
+  const cpfSource = explicitCpf ?? player.user?.cpf ?? player.cpf ?? '';
+  const cpf = cpfSource.replace(/\D/g, '');
   if (cpf.length !== 11) {
     return { ok: false, error: 'VALIDATION_ERROR', status: 400, message: 'Informe o CPF do atleta em "Editar" antes de gerar o link de senha.' };
   }
