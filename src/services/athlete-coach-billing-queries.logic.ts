@@ -40,7 +40,7 @@ export async function countCoachPersonalMatchesMap(coachIds: string[]): Promise<
   if (typeof prisma.match?.groupBy === 'function') {
     const grouped = await prisma.match.groupBy({
       by: ['createdByUserId'],
-      where: { createdByUserId: { in: coachIds }, ctId: null, deletedAt: null },
+      where: { createdByUserId: { in: coachIds }, ctId: null, deletedAt: null, isTemplate: false, isPublicTemplate: false },
       _count: { _all: true },
     });
     for (const row of grouped) {
@@ -54,7 +54,7 @@ export async function countCoachPersonalMatchesMap(coachIds: string[]): Promise<
   const entries = await Promise.all(
     coachIds.map(async (coachId) => {
       const total = await prisma.match.count({
-        where: { createdByUserId: coachId, ctId: null, deletedAt: null },
+        where: { createdByUserId: coachId, ctId: null, deletedAt: null, isTemplate: false, isPublicTemplate: false },
       });
       return [coachId, total] as const;
     }),

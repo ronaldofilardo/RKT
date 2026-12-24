@@ -44,11 +44,9 @@ export async function getGuardianMatches(guardianUserId: string): Promise<Guardi
   const matches = await prisma.match.findMany({
     where: {
       deletedAt: null,
-      OR: [
-        { player1Id: { in: playerIds } },
-        { player2Id: { in: playerIds } },
-        { player1PartnerId: { in: playerIds } },
-        { player2PartnerId: { in: playerIds } },
+      AND: [
+        { OR: [{ player1Id: { in: playerIds } }, { player2Id: { in: playerIds } }, { player1PartnerId: { in: playerIds } }, { player2PartnerId: { in: playerIds } }] },
+        { OR: [{ isTemplate: false, isPublicTemplate: false }, { isTemplate: true, annotations: { none: { deletedAt: null, state: { not: 'CANCELLED' } } } }] },
       ],
     },
     select: {

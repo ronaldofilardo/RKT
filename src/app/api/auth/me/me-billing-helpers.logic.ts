@@ -32,8 +32,8 @@ export async function countBillingMatches(
   ctId: string | null,
 ): Promise<number> {
   if (!prisma.match?.count) return 0;
-  if (ctId) return prisma.match.count({ where: { ctId, deletedAt: null } });
-  return prisma.match.count({ where: { createdByUserId: userId, ctId: null, deletedAt: null } });
+  if (ctId) return prisma.match.count({ where: { ctId, deletedAt: null, isTemplate: false, isPublicTemplate: false } });
+  return prisma.match.count({ where: { createdByUserId: userId, ctId: null, deletedAt: null, isTemplate: false, isPublicTemplate: false } });
 }
 
 export function buildCtBillingState(opts: ResolveBillingOptions, matchesCount: number): BillingAccountState {

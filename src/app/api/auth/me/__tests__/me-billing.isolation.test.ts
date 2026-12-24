@@ -37,7 +37,7 @@ describe('me-billing isolation (CT vs PARTICULAR)', () => {
     expect(state.status).toBe('ACTIVE');
     expect(state.canCreateMatch).toBe(true);
     expect(mockMatchCount).toHaveBeenCalledWith({
-      where: { createdByUserId: 'coach-1', ctId: null, deletedAt: null },
+      where: { createdByUserId: 'coach-1', ctId: null, deletedAt: null, isTemplate: false, isPublicTemplate: false },
     });
     expect(mockCtFindUnique).not.toHaveBeenCalled();
   });
@@ -81,7 +81,7 @@ describe('me-billing isolation (CT vs PARTICULAR)', () => {
     expect(state.status).toBe('EXPIRED');
     expect(state.canCreateMatch).toBe(false);
     expect(mockMatchCount).toHaveBeenCalledWith({
-      where: { ctId: 'ct-1', deletedAt: null },
+      where: { ctId: 'ct-1', deletedAt: null, isTemplate: false, isPublicTemplate: false },
     });
     expect(mockSubFindFirst).not.toHaveBeenCalled();
   });

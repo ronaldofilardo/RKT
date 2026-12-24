@@ -12,6 +12,8 @@ import {
 } from '@/services/match-template-create.logic';
 import { resolveOrCreateAnnotation } from '@/services/match-resolve-annotation.logic';
 import { resolveMatchCtId } from '@/services/match-ct-id.logic';
+import { findDuplicateMatch } from '@/services/match-duplicate.service';
+import { ConflictError } from '@/lib/errors';
 import { getActor } from '@/services/accessService';
 import { checkMatchCreationQuota } from './match-billing-quota.logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
@@ -29,6 +31,22 @@ function handlePostMatchError(error: unknown): NextResponse {
   return NextResponse.json({ error: 'INTERNAL_ERROR', message: 'Erro ao criar partida' }, { status: 500 });
 }
 
+async function assertNoDuplicateTemplate(
+  input: Parameters<typeof createMatch>[0],
+  currentUserId: string,
+): Promise<void> {
+  const duplicate = await findDuplicateMatch(
+    input.player1Id, input.player2Id, input.scheduledAt ?? null, input.matchType ?? 'SINGLES',
+    input.player1PartnerId ?? undefined, input.player2PartnerId ?? undefined, undefined, currentUserId,
+    { includeTemplates: true },
+  );
+  if (!duplicate) return;
+  throw new ConflictError('Partida duplicada', {
+    id: duplicate.id, playerP1: duplicate.player1?.name, playerP2: duplicate.player2?.name,
+    matchType: duplicate.matchType, scheduledAt: duplicate.scheduledAt,
+  });
+}
+
 async function createMatchRecord(
   input: Parameters<typeof createMatch>[0] & { isPublicTemplate?: boolean; isTemplate?: boolean; sourceMatchId?: string | null },
   currentUserId: string,
@@ -36,6 +54,7 @@ async function createMatchRecord(
   force?: boolean,
 ) {
   if (input.isPublicTemplate || input.isTemplate) {
+    if (!force) await assertNoDuplicateTemplate(input, currentUserId);
     return createEventTemplate(input, currentUserId, user);
   }
   if (input.sourceMatchId) {

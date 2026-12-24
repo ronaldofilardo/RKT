@@ -20,6 +20,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       const items = await prisma.match.findMany({
         where: {
           deletedAt: null,
+          isTemplate: false,
+          isPublicTemplate: false,
           OR: [
             { player1Id: link.playerId },
             { player2Id: link.playerId },
