@@ -1,35 +1,36 @@
 import type { ClubMatchItem } from './types';
 import type { DashboardMatchPayload } from '@/components/dashboard/match-card-types';
 
-export function clubMatchToDashboardPayload(m: ClubMatchItem): DashboardMatchPayload {
+function mapPartnerRef(partner?: { id: string; name: string; club?: string | null } | null) {
+  return partner ? { id: partner.id, name: partner.name, club: partner.club ?? null } : null;
+}
+
+function mapPlayerRef(player: ClubMatchItem['player1'] | undefined, fallbackName: string) {
+  return { id: player?.id ?? '', name: player?.name || fallbackName, club: player?.club ?? null };
+}
+
+function mapMatchMetaFields(m: ClubMatchItem) {
   return {
-    id: m.id,
-    state: m.state,
-    format: m.format,
-    matchType: m.matchType,
-    courtType: m.courtType ?? null,
-    ctId: m.ctId ?? null,
-    player1: { id: m.player1?.id, name: m.player1?.name || 'Jogador 1', club: m.player1?.club ?? null },
-    player2: { id: m.player2?.id, name: m.player2?.name || 'Jogador 2', club: m.player2?.club ?? null },
-    player1Partner: m.player1Partner ? { id: m.player1Partner.id, name: m.player1Partner.name, club: m.player1Partner.club ?? null } : null,
-    player2Partner: m.player2Partner ? { id: m.player2Partner.id, name: m.player2Partner.name, club: m.player2Partner.club ?? null } : null,
-    scheduledAt: m.scheduledAt ?? null,
-    scoreState: m.scoreState,
-    tournamentName: m.tournamentName ?? null,
-    category: m.category ?? null,
-    round: m.round ?? null,
-    bracketType: m.bracketType ?? null,
-    temperature: m.temperature ?? null,
-    humidity: m.humidity ?? null,
-    visibility: m.visibility ?? 'PRIVATE',
-    details: m.details ?? null,
-    clubName: m.clubName ?? null,
-    version: m.version ?? 0,
+    scheduledAt: m.scheduledAt ?? null, scoreState: m.scoreState,
+    tournamentName: m.tournamentName ?? null, category: m.category ?? null,
+    round: m.round ?? null, bracketType: m.bracketType ?? null,
+    temperature: m.temperature ?? null, humidity: m.humidity ?? null,
+    visibility: m.visibility ?? 'PRIVATE', details: m.details ?? null,
+    clubName: m.clubName ?? null, version: m.version ?? 0,
     createdByUserId: m.createdByUserId,
     createdByUser: m.createdByUser ? { name: m.createdByUser.name } : null,
-    isTemplate: m.isTemplate,
-    isPublicTemplate: m.isPublicTemplate,
+    isTemplate: m.isTemplate, isPublicTemplate: m.isPublicTemplate,
     sourceMatchId: m.sourceMatchId ?? null,
+  };
+}
+
+export function clubMatchToDashboardPayload(m: ClubMatchItem): DashboardMatchPayload {
+  return {
+    id: m.id, state: m.state, format: m.format, matchType: m.matchType,
+    courtType: m.courtType ?? null, ctId: m.ctId ?? null,
+    player1: mapPlayerRef(m.player1, 'Jogador 1'), player2: mapPlayerRef(m.player2, 'Jogador 2'),
+    player1Partner: mapPartnerRef(m.player1Partner), player2Partner: mapPartnerRef(m.player2Partner),
+    ...mapMatchMetaFields(m),
   };
 }
 
@@ -40,7 +41,6 @@ export async function executeDeleteMatch(match: ClubMatchItem): Promise<DeleteMa
   try {
     const res = await fetch(url, { method: 'DELETE', credentials: 'same-origin' });
     if (res.ok) return { ok: true };
-
     const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
     return { ok: false, error: body.message || body.error || 'Não foi possível excluir a partida.' };
   } catch {
@@ -66,22 +66,17 @@ export async function requestAnnotateMatch(
     onNavigate(`/match/${match.id}/scoring`);
     return;
   }
-
   const targetId = match.sourceMatchId ?? match.id;
   try {
     let res = await postAnnotateTarget(targetId);
-    if (res.status === 404 && match.sourceMatchId && match.id !== targetId) {
-      res = await postAnnotateTarget(match.id);
-    }
+    if (res.status === 404 && match.sourceMatchId && match.id !== targetId) res = await postAnnotateTarget(match.id);
     if (res.ok) {
-      const json = await res.json();
-      const matchId = (json as { matchId?: string }).matchId;
+      const matchId = ((await res.json()) as { matchId?: string }).matchId;
       if (matchId) onNavigate(`/match/${matchId}/scoring`);
       return;
     }
     if (res.status === 409) {
-      const json = await res.json();
-      const matchId = (json as { details?: { matchId?: string } | null })?.details?.matchId;
+      const matchId = ((await res.json()) as { details?: { matchId?: string } | null })?.details?.matchId;
       if (matchId) onNavigate(`/match/${matchId}/scoring`);
       return;
     }
@@ -91,4 +86,3 @@ export async function requestAnnotateMatch(
     onError?.('Erro ao iniciar anotação.');
   }
 }
-

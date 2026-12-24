@@ -28,71 +28,46 @@ export function shouldShowSubtipo1(vencedor: Vencedor, situacao: RallySituacao, 
   return vencedor === 'sacador' && situacao === 'rede' && tipo !== 'winner';
 }
 
-export function shouldShowDuracao(
-  situacao: RallySituacao | null,
-  golpe: RallyGolpe | null,
-  subtipo1: RallySubtipo1 | null = null,
-): boolean {
-  if (situacao === 'devolucao' || situacao === 'saque') return false;
-  // Ponto terminou na devolução do saque (falta na rede indicada via
-  // subtipo1="Devolução de Saque") — rally trivial, não perguntar duração.
-  if (subtipo1 === 'devolucao_saque') return false;
+export function shouldShowDuracao(situacao: RallySituacao | null, golpe: RallyGolpe | null, subtipo1: RallySubtipo1 | null = null): boolean {
+  if (situacao === 'devolucao' || situacao === 'saque' || subtipo1 === 'devolucao_saque') return false;
   return golpe != null;
 }
 
 export function shouldShowEfeito(
-  _vencedor: Vencedor,
-  situacao: RallySituacao,
-  tipo: RallyTipo,
-  _subtipo1Filled: boolean,
-  _subtipo2Filled: boolean,
-  golpe?: RallyGolpe | null,
+  _vencedor: Vencedor, situacao: RallySituacao, tipo: RallyTipo,
+  _subtipo1Filled: boolean, _subtipo2Filled: boolean, golpe?: RallyGolpe | null,
 ): boolean {
   if (situacao === 'passada' && tipo !== 'winner') return false;
-  if (situacao === 'rede' && tipo === 'winner') {
-    return golpe === 'approach_fh' || golpe === 'approach_bh';
-  }
+  if (situacao === 'rede' && tipo === 'winner') return golpe === 'approach_fh' || golpe === 'approach_bh';
   return true;
 }
 
 export function getDirecaoOptions(efeito: RallyEfeito | null, situacao: RallySituacao, tipo: RallyTipo): RallyDirecao[] {
-  if (efeito === 'slice') return ['cruzada', 'paralela', 'centro'];
-  if (situacao === 'passada' && tipo !== 'winner') return ['cruzada', 'paralela', 'centro'];
-  if (situacao === 'rede' && tipo === 'winner') return ['cruzada', 'paralela', 'centro'];
+  if (efeito === 'slice' || (situacao === 'passada' && tipo !== 'winner') || (situacao === 'rede' && tipo === 'winner')) {
+    return ['cruzada', 'paralela', 'centro'];
+  }
   return ['cruzada', 'paralela', 'centro', 'inside_out', 'inside_in'];
 }
 
-export function getGolpeEspOptions(
-  golpe: RallyGolpe,
-  efeito: RallyEfeito | null,
-  vencedor: Vencedor,
-  situacao: RallySituacao,
-  tipo: RallyTipo,
-  _subtipo2: RallySubtipo2 | null,
-  _direcao: RallyDirecao | null,
-): RallyGolpeEsp[] {
-  if (golpe === 'smash') return [];
-  if (efeito === 'flat') return [];
-  if (efeito === 'slice') return ['lob', 'drop_shot'];
-  if ((golpe === 'vbh' || golpe === 'vfh') && !efeito) {
-    if (vencedor === 'devolvedor') return ['drop_shot', 'bate_pronto', 'swing_volley'];
-    // passada + erro: o perdedor errou o voleio — lob não é voleio. Sem o
-    // "Onde Errou?" (subtipo2), mantém o comportamento final da cascata
-    // antiga (3 opções), independentemente de direção já escolhida.
-    if (vencedor === 'sacador' && situacao === 'passada' && tipo !== 'winner') {
-      return ['drop_shot', 'bate_pronto', 'swing_volley'];
-    }
-    if (vencedor === 'sacador' && situacao === 'rede' && tipo === 'winner') {
-      return ['lob', 'drop_shot', 'bate_pronto', 'swing_volley'];
-    }
-  }
-  if (efeito === 'topspin') {
-    if (situacao === 'saque') return ['lob'];
-    if (vencedor === 'devolvedor' && situacao === 'fundo') return [];
-    if (tipo === 'winner') return ['lob'];
-    if (vencedor === 'sacador' && situacao === 'rede') return ['lob'];
-    if (vencedor === 'sacador' && situacao === 'fundo') return ['lob', 'bate_pronto'];
-    return [];
-  }
+function getVolleyNoEffectOptions(vencedor: Vencedor, situacao: RallySituacao, tipo: RallyTipo): RallyGolpeEsp[] {
+  if (vencedor === 'devolvedor') return ['drop_shot', 'bate_pronto', 'swing_volley'];
+  if (situacao === 'passada' && tipo !== 'winner') return ['drop_shot', 'bate_pronto', 'swing_volley'];
+  if (situacao === 'rede' && tipo === 'winner') return ['lob', 'drop_shot', 'bate_pronto', 'swing_volley'];
   return [];
+}
+
+function getTopspinOptions(vencedor: Vencedor, situacao: RallySituacao, tipo: RallyTipo): RallyGolpeEsp[] {
+  if (situacao === 'saque' || tipo === 'winner' || (vencedor === 'sacador' && situacao === 'rede')) return ['lob'];
+  if (vencedor === 'sacador' && situacao === 'fundo') return ['lob', 'bate_pronto'];
+  return [];
+}
+
+export function getGolpeEspOptions(
+  golpe: RallyGolpe, efeito: RallyEfeito | null, vencedor: Vencedor, situacao: RallySituacao,
+  tipo: RallyTipo, _subtipo2: RallySubtipo2 | null, _direcao: RallyDirecao | null,
+): RallyGolpeEsp[] {
+  if (golpe === 'smash' || efeito === 'flat') return [];
+  if (efeito === 'slice') return ['lob', 'drop_shot'];
+  if ((golpe === 'vbh' || golpe === 'vfh') && !efeito) return getVolleyNoEffectOptions(vencedor, situacao, tipo);
+  return efeito === 'topspin' ? getTopspinOptions(vencedor, situacao, tipo) : [];
 }

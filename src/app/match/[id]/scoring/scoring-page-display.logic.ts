@@ -12,83 +12,36 @@ interface ResolveDisplayStateOptions {
   match: ScoringPageState["match"];
 }
 
+function isVirginScoreState(state: ScoringState): boolean {
+  const totalGames = (state.sets ?? []).reduce((acc, s) => acc + (s.player1 || 0) + (s.player2 || 0), 0);
+  const cg = state.currentGame;
+  const hasGamePoints = Boolean(cg && ((cg.player1 || 0) > 0 || (cg.player2 || 0) > 0 || cg.advantage || cg.secondServe));
+  const hasTbPoints = (state.sets ?? []).some((s) => s.tiebreakScore && ((s.tiebreakScore.player1 || 0) > 0 || (s.tiebreakScore.player2 || 0) > 0));
+  return totalGames === 0 && !hasGamePoints && !hasTbPoints;
+}
+
+function normalizeDisplayServer(state: ScoringState, match: NonNullable<ScoringPageState["match"]>): "player1" | "player2" {
+  if (isVirginScoreState(state) && match.initialServerId) {
+    return resolveInitialServerSide(match) === "player2" ? "player2" : "player1";
+  }
+  const sideFromId = resolveServerSideFromId(state.server, match);
+  if (sideFromId) return sideFromId === "player2" ? "player2" : "player1";
+  if (state.server === "player1" || state.server === "player2") return state.server;
+  return resolveInitialServerSide(match) === "player2" ? "player2" : "player1";
+}
+
 export function resolveDisplayState({
-  activeModal,
-  scoreState,
-  pendingEditScore,
-  suspendedSession,
-  match,
+  activeModal, scoreState, pendingEditScore, suspendedSession, match,
 }: ResolveDisplayStateOptions): ScoringState | null {
-  let effectiveScoreState = resolveDisplayScore(
-    activeModal,
-    scoreState,
-    pendingEditScore,
-    suspendedSession,
-  );
+  let effective = resolveDisplayScore(activeModal, scoreState, pendingEditScore, suspendedSession);
+  if (!effective) return null;
 
-  if (effectiveScoreState && effectiveScoreState.sets.length === 0 && match?.format) {
+  if (effective.sets.length === 0 && match?.format) {
     const initGames = getInitialGames(match.format as TennisFormat);
-    effectiveScoreState = {
-      ...effectiveScoreState,
-      sets: [
-        {
-          player1: initGames,
-          player2: initGames,
-          isTiebreak: false,
-          tiebreakScore: null,
-        },
-      ],
-    };
+    effective = { ...effective, sets: [{ player1: initGames, player2: initGames, isTiebreak: false, tiebreakScore: null }] };
   }
+  if (!match) return effective;
 
-  if (effectiveScoreState && match) {
-    // O `server` pode chegar como id de jogador (persistido) ou como lado.
-    let resolvedServer: string = effectiveScoreState.server;
-    const sideFromId = resolveServerSideFromId(resolvedServer, match);
-    if (sideFromId) {
-      resolvedServer = sideFromId;
-    } else if (resolvedServer !== "player1" && resolvedServer !== "player2") {
-      resolvedServer = resolveInitialServerSide(match);
-    }
-
-    const totalGames = (effectiveScoreState.sets ?? []).reduce(
-      (acc, s) => acc + (s.player1 || 0) + (s.player2 || 0),
-      0
-    );
-    const hasCurrentGamePoints = Boolean(
-      effectiveScoreState.currentGame && (
-        (effectiveScoreState.currentGame.player1 || 0) > 0 ||
-        (effectiveScoreState.currentGame.player2 || 0) > 0 ||
-        Boolean(effectiveScoreState.currentGame.advantage) ||
-        effectiveScoreState.currentGame.secondServe
-      )
-    );
-    const hasTiebreakPoints = Boolean(
-      (effectiveScoreState.sets ?? []).some(
-        (s) => s.tiebreakScore && (
-          (s.tiebreakScore.player1 || 0) > 0 ||
-          (s.tiebreakScore.player2 || 0) > 0
-        )
-      )
-    );
-
-    const isVirginState =
-      totalGames === 0 &&
-      !hasCurrentGamePoints &&
-      !hasTiebreakPoints;
-
-    if (isVirginState && match.initialServerId) {
-      resolvedServer = resolveInitialServerSide(match);
-    }
-
-    const serverSide: "player1" | "player2" = resolvedServer === "player2" ? "player2" : "player1";
-    if (effectiveScoreState.server !== serverSide) {
-      effectiveScoreState = {
-        ...effectiveScoreState,
-        server: serverSide,
-      };
-    }
-  }
-
-  return effectiveScoreState;
+  const serverSide = normalizeDisplayServer(effective, match);
+  return effective.server === serverSide ? effective : { ...effective, server: serverSide };
 }

@@ -22,6 +22,23 @@ interface AthleteRowActionsProps {
   loadingLink?: boolean;
 }
 
+function EditActionButton({ label, disabledReason, athleteName, btnPad, onEdit }: {
+  label: string; disabledReason: string | null; athleteName: string; btnPad: string; onEdit: () => void;
+}) {
+  if (disabledReason) {
+    return (
+      <button type="button" disabled aria-disabled="true" title={disabledReason} className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-elevated/50 border border-white/5 text-telemetry-text-muted/40 font-medium rounded-lg cursor-not-allowed opacity-50 shadow-sm`}>
+        {label}
+      </button>
+    );
+  }
+  return (
+    <button type="button" onClick={onEdit} aria-label={label === 'Editar' ? undefined : `Ver ficha de ${athleteName}`} className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-blue text-white font-medium rounded-lg hover:opacity-90 transition-colors shadow-sm cursor-pointer`}>
+      {label === 'Ver Ficha' && <span aria-hidden="true">👁️</span>}<span>{label}</span>
+    </button>
+  );
+}
+
 export function AthleteRowActions({
   athlete, canDelete, isClubCoach, isUnder18, isMinorConsented,
   editLabel, editDisabledReason, hasAccount, layout = 'inline',
@@ -41,31 +58,18 @@ export function AthleteRowActions({
         hasAccount={hasAccount} btnPad={btnPad} loadingLink={loadingLink}
         onGenerateLink={onGenerateLink} onEcaConsent={onEcaConsent}
       />
-
-      {disabledReason ? (
-        <button type="button" disabled aria-disabled="true" title={disabledReason} className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-elevated/50 border border-white/5 text-telemetry-text-muted/40 font-medium rounded-lg cursor-not-allowed opacity-50 shadow-sm`}>
-          {label}
-        </button>
-      ) : (
-        <button type="button" onClick={onEdit} aria-label={label === 'Editar' ? undefined : `Ver ficha de ${athlete.name}`} className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-blue text-white font-medium rounded-lg hover:opacity-90 transition-colors shadow-sm cursor-pointer`}>
-          {label === 'Ver Ficha' && <span aria-hidden="true">👁️</span>}<span>{label}</span>
-        </button>
-      )}
-
+      <EditActionButton label={label} disabledReason={disabledReason} athleteName={athlete.name} btnPad={btnPad} onEdit={onEdit} />
       {onToggleActive && (
         <button
           type="button" onClick={onToggleActive} disabled={togglingActive} aria-busy={togglingActive}
           aria-label={isInactive ? `Reativar atleta ${athlete.name}` : `Inativar atleta ${athlete.name}`}
           className={`inline-flex items-center gap-1 ${btnPad} rounded-lg border font-medium transition-colors cursor-pointer disabled:opacity-50 ${
-            isInactive
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
-              : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
+            isInactive ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20' : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
           }`}
         >
           {togglingActive ? 'Salvando...' : (isInactive ? 'Reativar' : 'Inativar')}
         </button>
       )}
-
       {canDelete && (
         <button type="button" onClick={onDelete} aria-label={`Excluir atleta ${athlete.name}`} className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert font-medium rounded-lg hover:bg-telemetry-alert/20 transition-colors cursor-pointer`}>
           Excluir

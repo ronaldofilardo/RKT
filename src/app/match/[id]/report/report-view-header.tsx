@@ -13,27 +13,31 @@ interface ReportHeaderProps {
   showTourBadge?: boolean;
 }
 
-export function ReportHeader({ report, onContinue, onDashboard, onExport: _onExport, onStartTour, showTourBadge }: ReportHeaderProps) {
+const COURT_TYPE_LABELS: Record<string, string> = {
+  GRASS: 'Grama', CLAY: 'Saibro', HARD: 'Piso duro', CARPET: 'Carpete', INDOOR: 'Indoor',
+};
+
+const STATE_LABELS: Record<string, string> = {
+  FINISHED: 'Finalizada', IN_PROGRESS: 'Em andamento',
+};
+
+function buildHeaderMetaLine(report: ReportData): string {
+  const items = [report.tournamentName, report.round, report.category]
+    .filter(Boolean)
+    .filter((v, i, arr) => i === 0 || v !== arr[i - 1]);
+  if (report.courtType) items.push(COURT_TYPE_LABELS[report.courtType.toUpperCase()] ?? report.courtType);
+  const base = items.length > 0 ? items.join(' · ') : 'Sem metadados adicionais';
+  const temp = report.temperature != null ? ` · ${report.temperature}°` : '';
+  const hum = report.humidity != null ? ` · ${report.humidity}% umidade` : '';
+  return `${base}${temp}${hum}`;
+}
+
+export function ReportHeader({ report, onContinue, onDashboard, onStartTour, showTourBadge }: ReportHeaderProps) {
   const colors = usePlayerColors();
-  const stateLabel = report.state === 'FINISHED' ? 'Finalizada' : report.state === 'IN_PROGRESS' ? 'Em andamento' : 'Aguardando';
   const isDoubles = report.matchType === 'DOUBLES';
   const p1Name = isDoubles && report.player1Partner ? `${report.player1.name} / ${report.player1Partner.name}` : report.player1.name;
   const p2Name = isDoubles && report.player2Partner ? `${report.player2.name} / ${report.player2Partner.name}` : report.player2.name;
-
-  const courtTypeMap: Record<string, string> = {
-    GRASS: 'Grama',
-    CLAY: 'Saibro',
-    HARD: 'Piso duro',
-    CARPET: 'Carpete',
-    INDOOR: 'Indoor',
-  };
-
-  const metaItems = [report.tournamentName, report.round, report.category]
-    .filter(Boolean)
-    .filter((v, i, arr) => i === 0 || v !== arr[i - 1]);
-
-  const courtLabel = report.courtType ? courtTypeMap[report.courtType.toUpperCase()] ?? report.courtType : null;
-  if (courtLabel) metaItems.push(courtLabel);
+  const stateLabel = STATE_LABELS[report.state] ?? 'Aguardando';
 
   return (
     <header className="sticky top-0 z-30 bg-telemetry-card/95 backdrop-blur-md border-b border-white/10 px-6 py-4 shadow-md">
@@ -51,27 +55,15 @@ export function ReportHeader({ report, onContinue, onDashboard, onExport: _onExp
             <p className="text-xs text-telemetry-text-muted/70 mt-1">
               Criada: {formatDate(report.createdAt ?? null)} · Início: {formatDate(report.startedAt)} · Fim: {formatDate(report.finishedAt)}
             </p>
-            <p className="text-xs text-telemetry-text-muted/70 mt-1">
-              {metaItems.length > 0 ? metaItems.join(' · ') : 'Sem metadados adicionais'}
-              {report.temperature != null ? ` · ${report.temperature}°` : ''}
-              {report.humidity != null ? ` · ${report.humidity}% umidade` : ''}
-            </p>
+            <p className="text-xs text-telemetry-text-muted/70 mt-1">{buildHeaderMetaLine(report)}</p>
             {report.finishNote ? <p className="text-xs text-telemetry-alert mt-1">Nota de encerramento: {report.finishNote}</p> : null}
           </div>
         </div>
         <div className="flex flex-wrap justify-end gap-3">
           {onStartTour && (
-            <button
-              type="button"
-              onClick={onStartTour}
-              className="relative px-3.5 py-2 bg-telemetry-blue/10 border border-telemetry-blue/40 hover:bg-telemetry-blue/20 text-telemetry-blue-light font-semibold rounded-xl text-sm transition-colors cursor-pointer"
-            >
+            <button type="button" onClick={onStartTour} className="relative px-3.5 py-2 bg-telemetry-blue/10 border border-telemetry-blue/40 hover:bg-telemetry-blue/20 text-telemetry-blue-light font-semibold rounded-xl text-sm transition-colors cursor-pointer">
               ? Tour do relatório
-              {showTourBadge && (
-                <span className="absolute -top-2 -right-2 rounded-full bg-telemetry-volt px-1.5 py-0.5 text-[10px] font-bold text-black">
-                  Novo
-                </span>
-              )}
+              {showTourBadge && <span className="absolute -top-2 -right-2 rounded-full bg-telemetry-volt px-1.5 py-0.5 text-[10px] font-bold text-black">Novo</span>}
             </button>
           )}
           {report.state !== 'FINISHED' && <button onClick={onContinue} className="px-4 py-2 bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-xl text-sm transition-opacity shadow-sm cursor-pointer">Continuar Anotação</button>}

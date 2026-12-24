@@ -10,35 +10,17 @@ import { isValidCep } from '@/lib/validators/cep.validator';
 import { isValidUf } from '@/lib/validators/uf.validator';
 
 export interface AddressForm {
-  rua: string;
-  numero: string;
-  complemento: string;
-  bairro: string;
-  cidade: string;
-  estado: string;
-  cep: string;
+  rua: string; numero: string; complemento: string; bairro: string; cidade: string; estado: string; cep: string;
 }
 
 export interface GestorFormStep1 {
-  cnpj: string;
-  razaoSocial: string;
-  nomeFantasia: string;
-  telefone: string;
-  email: string;
+  cnpj: string; razaoSocial: string; nomeFantasia: string; telefone: string; email: string;
   endereco: AddressForm;
-  legalRepName: string;
-  legalRepCpf: string;
-  legalRepEmail: string;
-  legalRepPhone: string;
+  legalRepName: string; legalRepCpf: string; legalRepEmail: string; legalRepPhone: string;
 }
 
 export interface GestorFormStep2 {
-  sameAsLegalRep: boolean;
-  name: string;
-  cpf: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
+  sameAsLegalRep: boolean; name: string; cpf: string; email: string; password: string; confirmPassword: string;
 }
 
 export const initialStep1: GestorFormStep1 = {
@@ -51,23 +33,26 @@ export const initialStep2: GestorFormStep2 = {
   sameAsLegalRep: false, name: '', cpf: '', email: '', password: '', confirmPassword: '',
 };
 
+const STEP1_CHECKS: Array<[check: (f: GestorFormStep1) => boolean, message: string]> = [
+  [(f) => isValidCnpj(f.cnpj), 'CNPJ inválido'],
+  [(f) => Boolean(f.razaoSocial.trim()), 'Razão Social é obrigatória'],
+  [(f) => Boolean(f.nomeFantasia.trim()), 'Nome Fantasia é obrigatório'],
+  [(f) => isValidPhone(f.telefone), 'Telefone institucional inválido'],
+  [(f) => isValidEmail(f.email), 'E-mail institucional inválido'],
+  [(f) => Boolean(f.endereco.rua.trim()), 'Rua é obrigatória'],
+  [(f) => Boolean(f.endereco.numero.trim()), 'Número é obrigatório'],
+  [(f) => Boolean(f.endereco.bairro.trim()), 'Bairro é obrigatório'],
+  [(f) => Boolean(f.endereco.cidade.trim()), 'Cidade é obrigatória'],
+  [(f) => isValidUf(f.endereco.estado), 'Estado (UF) inválido'],
+  [(f) => isValidCep(f.endereco.cep), 'CEP inválido'],
+  [(f) => Boolean(f.legalRepName.trim()), 'Nome do representante legal é obrigatório'],
+  [(f) => isValidCpf(f.legalRepCpf), 'CPF do representante legal inválido'],
+  [(f) => isValidEmail(f.legalRepEmail), 'E-mail do representante legal inválido'],
+  [(f) => isValidPhone(f.legalRepPhone), 'Telefone do representante legal inválido'],
+];
+
 export function validateStep1(form: GestorFormStep1): string | null {
-  if (!isValidCnpj(form.cnpj)) return 'CNPJ inválido';
-  if (!form.razaoSocial.trim()) return 'Razão Social é obrigatória';
-  if (!form.nomeFantasia.trim()) return 'Nome Fantasia é obrigatório';
-  if (!isValidPhone(form.telefone)) return 'Telefone institucional inválido';
-  if (!isValidEmail(form.email)) return 'E-mail institucional inválido';
-  if (!form.endereco.rua.trim()) return 'Rua é obrigatória';
-  if (!form.endereco.numero.trim()) return 'Número é obrigatório';
-  if (!form.endereco.bairro.trim()) return 'Bairro é obrigatório';
-  if (!form.endereco.cidade.trim()) return 'Cidade é obrigatória';
-  if (!isValidUf(form.endereco.estado)) return 'Estado (UF) inválido';
-  if (!isValidCep(form.endereco.cep)) return 'CEP inválido';
-  if (!form.legalRepName.trim()) return 'Nome do representante legal é obrigatório';
-  if (!isValidCpf(form.legalRepCpf)) return 'CPF do representante legal inválido';
-  if (!isValidEmail(form.legalRepEmail)) return 'E-mail do representante legal inválido';
-  if (!isValidPhone(form.legalRepPhone)) return 'Telefone do representante legal inválido';
-  return null;
+  return STEP1_CHECKS.find(([check]) => !check(form))?.[1] ?? null;
 }
 
 export function validateStep2(step2: GestorFormStep2): string | null {

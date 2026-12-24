@@ -5,18 +5,28 @@ import { formatBirthDate } from '@/lib/athlete-labels.logic';
 import { formatCpf } from '@/lib/validators/cpf.validator';
 
 interface PersonalDataSectionProps {
-  name: string;
-  cpf: string;
-  birthDate: string | null;
-  minor?: boolean;
-  readOnlyReason?: 'MINOR' | 'CLUB_ONLY' | null;
-  saving?: boolean;
-  message?: string | null;
-  error?: string | null;
-  onSaveName?: (name: string) => void;
+  name: string; cpf: string; birthDate: string | null; minor?: boolean;
+  readOnlyReason?: 'MINOR' | 'CLUB_ONLY' | null; saving?: boolean;
+  message?: string | null; error?: string | null; onSaveName?: (name: string) => void;
 }
 
 const isPlaceholderCpf = (cpf: string) => cpf.startsWith('PLACEHOLDER_');
+
+function resolvePersonalDataSubtitle(isMinorLocked: boolean, isClubOnly: boolean): string {
+  if (isMinorLocked) return 'Atletas menores de 18 anos não podem alterar dados cadastrais diretamente.';
+  if (isClubOnly) return 'Seus dados cadastrais são gerenciados pelo clube/CT. Solicite alterações ao gestor.';
+  return 'Usuários maiores de 18 anos podem alterar seus dados cadastrais (CPF não editável).';
+}
+
+function ReadOnlyPersonalGrid({ name, cpfLabel, birthDateLabel }: { name: string; cpfLabel: string; birthDateLabel: string }) {
+  return (
+    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+      <div><dt className="text-xs font-medium text-telemetry-text-muted uppercase tracking-wider">Nome</dt><dd className="mt-1 text-telemetry-text-primary font-medium">{name || '—'}</dd></div>
+      <div><dt className="text-xs font-medium text-telemetry-text-muted uppercase tracking-wider">CPF</dt><dd className="mt-1 text-telemetry-text-primary font-sans tabular-nums">{cpfLabel}</dd></div>
+      <div><dt className="text-xs font-medium text-telemetry-text-muted uppercase tracking-wider">Data de nascimento</dt><dd className="mt-1 text-telemetry-text-primary">{birthDateLabel}</dd></div>
+    </dl>
+  );
+}
 
 export function PersonalDataSection({
   name, cpf, birthDate, minor = false, readOnlyReason = null, saving = false, message = null, error = null, onSaveName,
@@ -27,14 +37,8 @@ export function PersonalDataSection({
   const isMinorLocked = minor || readOnlyReason === 'MINOR';
   const isClubOnly = !isMinorLocked && readOnlyReason === 'CLUB_ONLY';
   const isReadOnly = isMinorLocked || isClubOnly;
-  const subtitle = isMinorLocked
-    ? 'Atletas menores de 18 anos não podem alterar dados cadastrais diretamente.'
-    : isClubOnly
-      ? 'Seus dados cadastrais são gerenciados pelo clube/CT. Solicite alterações ao gestor.'
-      : 'Usuários maiores de 18 anos podem alterar seus dados cadastrais (CPF não editável).';
 
   useEffect(() => { setEditingName(name); }, [name]);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingName.trim().length >= 2) onSaveName?.(editingName.trim());
@@ -44,15 +48,10 @@ export function PersonalDataSection({
     <section className="rounded-xl border border-white/10 bg-telemetry-card p-4 space-y-4">
       <div>
         <h2 className="text-base font-semibold text-telemetry-text-primary">Dados Pessoais</h2>
-        <p className="text-xs text-telemetry-text-muted">{subtitle}</p>
+        <p className="text-xs text-telemetry-text-muted">{resolvePersonalDataSubtitle(isMinorLocked, isClubOnly)}</p>
       </div>
-
       {isReadOnly ? (
-        <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-          <div><dt className="text-xs font-medium text-telemetry-text-muted uppercase tracking-wider">Nome</dt><dd className="mt-1 text-telemetry-text-primary font-medium">{name || '—'}</dd></div>
-          <div><dt className="text-xs font-medium text-telemetry-text-muted uppercase tracking-wider">CPF</dt><dd className="mt-1 text-telemetry-text-primary font-sans tabular-nums">{cpfLabel}</dd></div>
-          <div><dt className="text-xs font-medium text-telemetry-text-muted uppercase tracking-wider">Data de nascimento</dt><dd className="mt-1 text-telemetry-text-primary">{birthDateLabel}</dd></div>
-        </dl>
+        <ReadOnlyPersonalGrid name={name} cpfLabel={cpfLabel} birthDateLabel={birthDateLabel} />
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -78,7 +77,6 @@ export function PersonalDataSection({
           )}
         </form>
       )}
-
       {message && <p role="status" className="text-sm text-emerald-800 dark:text-telemetry-volt">{message}</p>}
       {error && <p role="alert" className="text-sm text-telemetry-alert">{error}</p>}
     </section>

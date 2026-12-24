@@ -2,39 +2,36 @@ import type { TimelinePoint } from '@/core/scoring/types';
 import type { SpectatorPoint } from '@/core/spectate';
 import { formatAceOrDf } from '@/components/scoring/timeline-format-ace-df';
 import {
-  situacaoLabel,
-  tipoLabel,
-  golpeLabel,
-  efeitoLabel,
-  direcaoLabel,
-  golpeEspLabel,
-  subtipo1Label,
-  subtipo2Label,
-  duracaoLabel,
+  situacaoLabel, tipoLabel, golpeLabel, efeitoLabel, direcaoLabel,
+  golpeEspLabel, subtipo1Label, subtipo2Label, duracaoLabel,
 } from '@/components/scoring/timeline-format-labels';
 
 export type DetailTone = 'green' | 'red' | 'amber' | 'gray';
-export interface DetailChip {
-  text: string;
-  tone: DetailTone;
-}
+export interface DetailChip { text: string; tone: DetailTone }
 
 const TIPO_TONE: Record<string, DetailTone> = {
-  winner: 'green',
-  erro_nao_forcado: 'red',
-  erro_forcado: 'amber',
-  dupla_falta: 'red',
+  winner: 'green', erro_nao_forcado: 'red', erro_forcado: 'amber', dupla_falta: 'red',
 };
 
+type SpectatorDetails = NonNullable<SpectatorPoint['details']>;
+
+const DETAIL_CHIP_SPECS: Array<{ key: keyof SpectatorDetails; format: (v: string) => string | undefined; tone?: (v: string) => DetailTone }> = [
+  { key: 'situacao', format: situacaoLabel },
+  { key: 'tipo', format: tipoLabel, tone: (v) => TIPO_TONE[v] ?? 'gray' },
+  { key: 'golpe', format: golpeLabel },
+  { key: 'subtipo1', format: subtipo1Label },
+  { key: 'subtipo2', format: subtipo2Label },
+  { key: 'efeito', format: efeitoLabel },
+  { key: 'direcao', format: direcaoLabel },
+  { key: 'golpeEsp', format: golpeEspLabel },
+  { key: 'duracao', format: duracaoLabel },
+];
+
 /**
- * Chips da cascata do ponto com as MESMAS abreviações da timeline do anotador
- * (timeline-format-labels / timeline-format-ace-df). Ordem da cascata:
- * situação › resultado › golpe › efeito › direção › especial › duração.
- * Sem detalhes registrados → lista vazia.
+ * Chips da cascata do ponto com as mesmas abreviações da timeline do anotador.
  */
 export function buildSpectatorDetailChips(point: SpectatorPoint): DetailChip[] {
   const d = point.details;
-
   if (point.type === 'ACE' || point.type === 'DOUBLE_FAULT' || point.type === 'FAULT_SECOND') {
     const text = formatAceOrDf({
       type: point.type,
@@ -44,22 +41,14 @@ export function buildSpectatorDetailChips(point: SpectatorPoint): DetailChip[] {
     } as unknown as TimelinePoint);
     return text === '–' ? [] : [{ text, tone: point.type === 'ACE' ? 'green' : 'red' }];
   }
-
   if (!d) return [];
 
   const chips: DetailChip[] = [];
-  const push = (text: string | undefined, tone: DetailTone = 'gray') => {
-    if (text && text !== '–') chips.push({ text, tone });
-  };
-
-  if (d.situacao) push(situacaoLabel(d.situacao));
-  if (d.tipo) push(tipoLabel(d.tipo), TIPO_TONE[d.tipo] ?? 'gray');
-  if (d.golpe) push(golpeLabel(d.golpe));
-  if (d.subtipo1) push(subtipo1Label(d.subtipo1));
-  if (d.subtipo2) push(subtipo2Label(d.subtipo2));
-  if (d.efeito) push(efeitoLabel(d.efeito));
-  if (d.direcao) push(direcaoLabel(d.direcao));
-  if (d.golpeEsp) push(golpeEspLabel(d.golpeEsp));
-  if (d.duracao) push(duracaoLabel(d.duracao));
+  for (const spec of DETAIL_CHIP_SPECS) {
+    const raw = d[spec.key];
+    if (typeof raw !== 'string' || !raw) continue;
+    const text = spec.format(raw);
+    if (text && text !== '–') chips.push({ text, tone: spec.tone ? spec.tone(raw) : 'gray' });
+  }
   return chips;
 }
