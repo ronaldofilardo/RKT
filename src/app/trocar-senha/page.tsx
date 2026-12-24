@@ -4,6 +4,7 @@ import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { clearAuthState } from '@/lib/auth-client';
+import { submitPasswordChange } from '@/lib/auth-password.api';
 import { TrocarSenhaForm } from './components';
 
 function TrocarSenhaContent() {
@@ -24,22 +25,14 @@ function TrocarSenhaContent() {
     setError(null);
     setLoading(true);
     try {
-      const endpoint = token ? '/api/auth/reset-password' : '/api/auth/change-password';
-      const payload = token ? { token, password: newPassword } : { currentPassword, newPassword, confirmPassword };
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      const result = await submitPasswordChange({
+        token,
+        currentPassword,
+        newPassword,
+        confirmPassword,
       });
-      const data = await res.json().catch(() => ({})) as { error?: string; message?: string };
-      if (!res.ok) {
-        const isExpiredSession = res.status === 401 && !token && data.error === 'UNAUTHORIZED';
-        setError(
-          isExpiredSession
-            ? 'Sessão expirada. Faça login novamente para trocar a senha.'
-            : data.message || data.error || 'Erro ao alterar senha',
-        );
+      if (!result.ok) {
+        setError(result.message);
       } else {
         clearAuthState();
         if (typeof window !== 'undefined') window.location.href = '/login?exit=1';

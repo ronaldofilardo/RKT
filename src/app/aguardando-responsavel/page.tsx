@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { generateMinorGuardianInvite } from './guardian-invite.api';
 
 export default function AguardandoResponsavelPage() {
   const [loading, setLoading] = useState(false);
@@ -12,11 +13,9 @@ export default function AguardandoResponsavelPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/minors/me/guardian-invite', { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Falha ao gerar convite.');
+      const token = await generateMinorGuardianInvite();
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      setInviteUrl(`${origin}/responsavel/convite/${data.token}`);
+      setInviteUrl(`${origin}/responsavel/convite/${token}`);
     } catch (err: any) {
       setError(err.message || 'Erro inesperado.');
     } finally {

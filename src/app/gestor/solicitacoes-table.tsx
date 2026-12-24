@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToast } from '@/components/Toast';
 import type { PendingRequestItem } from './types';
 import { SolicitacaoCard } from './solicitacao-card';
+import { decideGestorRequest } from './solicitacoes.api';
 
 interface SolicitacoesTableProps {
   requests: PendingRequestItem[];
@@ -17,17 +18,9 @@ export function SolicitacoesTable({ requests, onRefresh }: SolicitacoesTableProp
   const handleDecision = async (id: string, decision: 'ACCEPT' | 'REJECT') => {
     try {
       setSubmittingId(id);
-      const res = await fetch(`/api/gestor/requests/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision }),
-      });
-      if (res.ok) {
-        onRefresh();
-      } else {
-        const data = await res.json().catch(() => ({}));
-        toast({ type: 'error', message: data?.message || 'Erro ao processar solicitação.' });
-      }
+      const result = await decideGestorRequest(id, decision);
+      if (result.ok) onRefresh();
+      else toast({ type: 'error', message: result.message });
     } catch {
       toast({ type: 'error', message: 'Erro de conexão ao processar solicitação.' });
     } finally {

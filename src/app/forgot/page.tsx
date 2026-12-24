@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { requestPasswordRecovery } from '@/lib/auth-password.api';
 
 export default function ForgotPasswordPage() {
   const [identifier, setIdentifier] = useState('');
@@ -16,17 +17,9 @@ export default function ForgotPasswordPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/forgot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, contact: contact || undefined }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.message || data.error || 'Erro ao solicitar recuperação');
-      } else {
-        setSuccess(true);
-      }
+      const result = await requestPasswordRecovery(identifier, contact || undefined);
+      if (!result.ok) setError(result.message);
+      else setSuccess(true);
     } catch {
       setError('Sem conexão. Verifique sua internet e tente novamente.');
     } finally {

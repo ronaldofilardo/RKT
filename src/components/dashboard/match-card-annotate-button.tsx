@@ -4,13 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAreaPath } from '@/hooks/use-area-path';
 import type { DashboardMatchPayload } from './match-card-types';
-
-interface AnnotateResponse {
-  matchId?: string;
-  state?: string;
-  message?: string;
-  details?: { matchId?: string } | null;
-}
+import { resolveTemplateMatchForAnnotation } from './match-card-annotate.api';
 
 /**
  * Ação principal de um cartaz (`isTemplate`/`isPublicTemplate`).
@@ -31,18 +25,12 @@ export function MatchCardAnnotateButton({ match }: { match: DashboardMatchPayloa
     setPending(true);
     setErrorMessage(null);
     try {
-      const res = await fetch(`/api/matches/${match.id}/annotate`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ mode: 'resolve' }),
-      });
-      const json = (await res.json().catch(() => ({}))) as AnnotateResponse;
-      const targetId = json.matchId ?? json.details?.matchId;
-      if (!res.ok || !targetId) {
-        setErrorMessage(json.message ?? 'Não foi possível iniciar a anotação.');
+      const result = await resolveTemplateMatchForAnnotation(match.id);
+      if (!result.ok) {
+        setErrorMessage(result.message);
         return;
       }
-      const target = json.state === 'FINISHED' ? `/match/${targetId}/report` : `/match/${targetId}/scoring`;
+      const target = result.state === 'FINISHED' ? `/match/${result.matchId}/report` : `/match/${result.matchId}/scoring`;
       router.push(toAreaPath(target) as never);
     } catch {
       setErrorMessage('Não foi possível iniciar a anotação.');

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ClosureOrigin, ClosureEntityKind } from '@/domain/account-closure-audit-rules';
 import type { ClosureAuditResponse } from './encerramentos-types';
 import { EncerramentoEntityCard } from './encerramento-entity-card';
+import { fetchEncerramentosAudit } from './encerramentos.api';
 
 export function EncerramentosSection() {
   const [data, setData] = useState<ClosureAuditResponse | null>(null);
@@ -13,9 +14,8 @@ export function EncerramentosSection() {
   const [kindFilter, setKindFilter] = useState<'ALL' | ClosureEntityKind>('ALL');
 
   useEffect(() => {
-    fetch('/api/suporte/encerramentos')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => setData(payload))
+    void fetchEncerramentosAudit()
+      .then(setData)
       .finally(() => setLoading(false));
   }, []);
 
