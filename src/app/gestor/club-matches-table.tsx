@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { ClubMatchItem } from './types';
 import { ExternalScheduledMatchesSection } from './external-scheduled-matches-section';
 import { groupClubMatches } from './group-club-matches.logic';
-import { filterByAnnotator, listAnnotators } from './club-matches-filter.logic';
+import { filterByAnnotator, filterMatchesByAthleteName, listAnnotators } from './club-matches-filter.logic';
 import { useFloatingSpectatorOptional } from '@/contexts/FloatingSpectatorContext';
 import { TabErrorBanner } from '@/components/ui/tab-error-banner';
 import { ClubMatchesSubTabs } from './club-matches-sub-tabs';
@@ -43,11 +43,13 @@ export function ClubMatchesTable({
   const floating = useFloatingSpectatorOptional();
   const [subTab, setSubTab] = useState<MatchSubTab>('my_club');
   const [annotator, setAnnotator] = useState('');
+  const [athleteSearch, setAthleteSearch] = useState('');
   const [onlyDesignated, setOnlyDesignated] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
 
   const annotators = listAnnotators(matches);
-  const groups = groupClubMatches(filterByAnnotator(matches, annotator || null, onlyDesignated, onlyMine, currentUserId));
+  const byAnnotator = filterByAnnotator(matches, annotator || null, onlyDesignated, onlyMine, currentUserId);
+  const groups = groupClubMatches(filterMatchesByAthleteName(byAnnotator, athleteSearch));
 
   if (error && matches.length === 0) return <TabErrorBanner message={error} onRetry={onRetry} />;
   if (loading) {
@@ -65,9 +67,11 @@ export function ClubMatchesTable({
       {subTab === 'my_club' ? (
         <div className="space-y-4">
           <ClubMatchesMyClubPanel
-            groups={groups} annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} onlyMine={onlyMine}
+            groups={groups} annotators={annotators} annotator={annotator} athleteSearch={athleteSearch}
+            onlyDesignated={onlyDesignated} onlyMine={onlyMine}
             isReadOnly={isReadOnly} headCells={HEAD_CELLS} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating}
-            onAnnotatorChange={setAnnotator} onOnlyDesignatedChange={setOnlyDesignated} onOnlyMineChange={setOnlyMine}
+            onAnnotatorChange={setAnnotator} onAthleteSearchChange={setAthleteSearch}
+            onOnlyDesignatedChange={setOnlyDesignated} onOnlyMineChange={setOnlyMine}
             onCreateMatch={onCreateMatch} onAssignCoach={onAssignCoach} onFinishMatch={onFinishMatch} onDeleteMatch={onDeleteMatch}
             onRequestDeleteMatch={onRequestDeleteMatch} onAnnotateMatch={onAnnotateMatch} onEditMatchInfo={onEditMatchInfo}
             hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore}

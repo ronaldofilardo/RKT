@@ -11,6 +11,7 @@ const mockPrisma = {
   linkInvite: { create: jest.fn() },
   passwordResetRequest: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
   guardianInvite: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
+  guardianLink: { findFirst: jest.fn() },
   $transaction: jest.fn(),
 };
 

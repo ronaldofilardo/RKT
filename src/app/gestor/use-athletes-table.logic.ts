@@ -39,6 +39,8 @@ export async function fetchAthleteLinkModalData(
     expiresAt: data.expiresAt,
     isMinor: data.isMinor,
     isConsented: data.isConsented,
+    athleteActive: data.athleteActive,
+    guardianActive: data.guardianActive,
     mode,
     guardianNoticeToken: data.guardianNoticeToken,
     guardianName: data.guardianName,

@@ -28,7 +28,7 @@ export function AthletesTableModals({
   athleteToDelete, onDeleteChange, deleting, onConfirmDelete,
   linkData, onLinkOpenChange,
 }: AthletesTableModalsProps) {
-  const isMinorDoubleLink = Boolean(linkData.isMinor && linkData.guardianNoticeToken);
+  const isMinorDoubleLink = Boolean(linkData.isMinor);
 
   return (
     <>
@@ -70,15 +70,11 @@ export function AthletesTableModals({
 
       {isMinorDoubleLink ? (
         <AthletesMinorLinksModal
-          open={linkData.open}
-          onOpenChange={onLinkOpenChange}
-          minorName={linkData.name}
-          token={linkData.token}
-          guardianNoticeToken={linkData.guardianNoticeToken!}
-          guardianName={linkData.guardianName}
-          expiresAt={linkData.expiresAt}
-          isConsented={linkData.isConsented}
-          mode={linkData.mode}
+          open={linkData.open} onOpenChange={onLinkOpenChange} minorName={linkData.name}
+          token={linkData.token} guardianNoticeToken={linkData.guardianNoticeToken}
+          guardianName={linkData.guardianName} expiresAt={linkData.expiresAt}
+          isConsented={linkData.isConsented} athleteActive={linkData.athleteActive}
+          guardianActive={linkData.guardianActive} mode={linkData.mode}
         />
       ) : (
         <LinkCopyModal

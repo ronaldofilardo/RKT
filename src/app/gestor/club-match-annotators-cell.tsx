@@ -37,7 +37,10 @@ export function ClubMatchAnnotatorsCell({
     <td className="px-3 py-2 text-xs">
       <div className="flex flex-col items-start gap-1.5">
         {group.matches.map((m) => {
-          const name = m.createdByUser?.name || m.assignedCoach?.name || 'Anotador';
+          const isSelfGestor = Boolean(currentUserId && m.createdByUserId === currentUserId);
+          const name = isSelfGestor
+            ? 'Gestor'
+            : m.createdByUser?.name || m.assignedCoach?.name || 'Anotador';
           const scoreText = formatClubMatchScore(m.scoreState, m.format, m.state);
           return (
             <div

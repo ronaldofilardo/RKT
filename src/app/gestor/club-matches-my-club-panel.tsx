@@ -6,12 +6,13 @@ import type { ClubMatchGroup } from './group-club-matches.logic';
 import type { ClubAnnotatorOption } from './club-matches-filter.logic';
 import { ClubMatchesFilterBar } from './club-matches-filter-bar';
 import { ClubMatchesGroupsTable } from './club-matches-groups-table';
-import { sortGroupsByDate, sortMatches, type SortDirection } from './club-matches-sort.logic';
+import { sortGroups, sortMatches, type SortDirection, type SortField } from './club-matches-sort.logic';
 
 interface MyClubPanelProps {
   groups: ClubMatchGroup[];
   annotators: ClubAnnotatorOption[];
   annotator: string;
+  athleteSearch?: string;
   onlyDesignated: boolean;
   onlyMine?: boolean;
   isReadOnly?: boolean;
@@ -20,6 +21,7 @@ interface MyClubPanelProps {
   currentUserRole?: string;
   floating?: { open: (matchId: string, title: string) => void } | null;
   onAnnotatorChange: (a: string) => void;
+  onAthleteSearchChange?: (v: string) => void;
   onOnlyDesignatedChange: (v: boolean) => void;
   onOnlyMineChange?: (v: boolean) => void;
   onCreateMatch?: () => void;
@@ -35,25 +37,33 @@ interface MyClubPanelProps {
 }
 
 export function ClubMatchesMyClubPanel({
-  groups, annotators, annotator, onlyDesignated, onlyMine = false, isReadOnly = false, headCells,
-  currentUserId, currentUserRole, floating, onAnnotatorChange, onOnlyDesignatedChange, onOnlyMineChange,
+  groups, annotators, annotator, athleteSearch = '', onlyDesignated, onlyMine = false, isReadOnly = false, headCells,
+  currentUserId, currentUserRole, floating, onAnnotatorChange, onAthleteSearchChange, onOnlyDesignatedChange, onOnlyMineChange,
   onCreateMatch, onAssignCoach, onFinishMatch, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
   hasMore, loadingMore, onLoadMore,
 }: MyClubPanelProps) {
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [sortField, setSortField] = useState<SortField>('createdAt');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
   const sortedGroups = useMemo(() => {
     const withSortedMatches = groups.map((group) => ({ ...group, matches: sortMatches(group.matches, sortDirection) }));
-    return sortGroupsByDate(withSortedMatches, sortDirection);
-  }, [groups, sortDirection]);
+    return sortGroups(withSortedMatches, sortField, sortDirection);
+  }, [groups, sortField, sortDirection]);
 
-  const toggleSortDirection = () => setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+  const toggleSortDirection = () => {
+    if (sortField !== 'scheduledAt') {
+      setSortField('scheduledAt');
+      setSortDirection('asc');
+      return;
+    }
+    setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+  };
 
   return (
     <div id="subtab-panel-my-club" role="tabpanel" aria-labelledby="subtab-my-club" className="space-y-6">
       <ClubMatchesFilterBar
-        annotators={annotators} annotator={annotator} onlyDesignated={onlyDesignated} onlyMine={onlyMine} isReadOnly={isReadOnly}
-        onAnnotatorChange={onAnnotatorChange} onOnlyDesignatedChange={onOnlyDesignatedChange}
+        annotators={annotators} annotator={annotator} athleteSearch={athleteSearch} onlyDesignated={onlyDesignated} onlyMine={onlyMine} isReadOnly={isReadOnly}
+        onAnnotatorChange={onAnnotatorChange} onAthleteSearchChange={onAthleteSearchChange} onOnlyDesignatedChange={onOnlyDesignatedChange}
         onOnlyMineChange={currentUserId ? onOnlyMineChange : undefined} onCreateMatch={onCreateMatch}
         hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore}
       />

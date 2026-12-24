@@ -7,6 +7,8 @@ export interface AthleteLinkModalState {
   expiresAt?: string;
   isMinor?: boolean;
   isConsented?: boolean;
+  athleteActive?: boolean;
+  guardianActive?: boolean;
   guardianNoticeToken?: string;
   guardianName?: string;
 }

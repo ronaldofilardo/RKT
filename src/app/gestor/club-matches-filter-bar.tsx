@@ -1,15 +1,18 @@
 'use client';
 
 import type { ClubAnnotatorOption } from './club-matches-filter.logic';
+import { ClubMatchesAthleteSearch } from './club-matches-athlete-search';
 import { LoadMoreButton } from './load-more-button';
 
 interface ClubMatchesFilterBarProps {
   annotators: ClubAnnotatorOption[];
   annotator: string;
+  athleteSearch?: string;
   onlyDesignated: boolean;
   onlyMine?: boolean;
   isReadOnly?: boolean;
   onAnnotatorChange: (val: string) => void;
+  onAthleteSearchChange?: (val: string) => void;
   onOnlyDesignatedChange: (val: boolean) => void;
   onOnlyMineChange?: (val: boolean) => void;
   onCreateMatch?: () => void;
@@ -19,18 +22,9 @@ interface ClubMatchesFilterBarProps {
 }
 
 export function ClubMatchesFilterBar({
-  annotators,
-  annotator,
-  onlyDesignated,
-  onlyMine = false,
-  isReadOnly = false,
-  onAnnotatorChange,
-  onOnlyDesignatedChange,
-  onOnlyMineChange,
-  onCreateMatch,
-  hasMore,
-  loadingMore,
-  onLoadMore,
+  annotators, annotator, athleteSearch = '', onlyDesignated, onlyMine = false, isReadOnly = false,
+  onAnnotatorChange, onAthleteSearchChange, onOnlyDesignatedChange, onOnlyMineChange,
+  onCreateMatch, hasMore, loadingMore, onLoadMore,
 }: ClubMatchesFilterBarProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -39,6 +33,9 @@ export function ClubMatchesFilterBar({
         <p className="text-xs text-telemetry-text-muted">Todas as anotações agrupadas pela partida de origem; privadas ao final</p>
       </div>
       <div className="flex items-center gap-3 flex-wrap">
+        {onAthleteSearchChange && (
+          <ClubMatchesAthleteSearch value={athleteSearch} onChange={onAthleteSearchChange} />
+        )}
         {onOnlyMineChange && (
           <label className="flex items-center gap-1.5 text-xs text-telemetry-text-muted cursor-pointer">
             <input

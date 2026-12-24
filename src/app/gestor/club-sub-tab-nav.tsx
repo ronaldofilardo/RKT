@@ -17,7 +17,7 @@ const SUB_TABS: Array<{ key: ClubSubTab; label: string }> = [
 /** Sub-navegação interna da aba Clube no painel do Gestor. */
 export function ClubSubTabNav({ subTab, onSubTabChange }: ClubSubTabNavProps) {
   return (
-    <div className="flex gap-1 mb-6 border-b border-telemetry-border/20 pb-0 overflow-x-auto">
+    <div className="flex gap-1 mb-6 border-b border-telemetry-border/20 pb-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
       {SUB_TABS.map((t) => {
         const isActive = subTab === t.key;
         return (
@@ -25,7 +25,7 @@ export function ClubSubTabNav({ subTab, onSubTabChange }: ClubSubTabNavProps) {
             key={t.key}
             type="button"
             onClick={() => onSubTabChange(t.key)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 whitespace-nowrap transition-colors -mb-px ${
+            className={`px-4 py-2 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
               isActive
                 ? 'border-telemetry-blue-light text-telemetry-text-primary font-semibold'
                 : 'border-transparent text-telemetry-text-muted hover:text-telemetry-text-primary'

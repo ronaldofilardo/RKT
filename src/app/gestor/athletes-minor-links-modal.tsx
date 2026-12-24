@@ -8,16 +8,18 @@ interface AthletesMinorLinksModalProps {
   onOpenChange: (open: boolean) => void;
   minorName: string;
   token: string;
-  guardianNoticeToken: string;
+  guardianNoticeToken?: string;
   guardianName?: string;
   expiresAt?: string;
   isConsented?: boolean;
+  athleteActive?: boolean;
+  guardianActive?: boolean;
   mode?: 'LINK' | 'ECA';
 }
 
 export function AthletesMinorLinksModal({
   open, onOpenChange, minorName, token, guardianNoticeToken,
-  guardianName, expiresAt, isConsented = false, mode = 'LINK',
+  guardianName, expiresAt, isConsented = false, athleteActive = false, guardianActive = false, mode = 'LINK',
 }: AthletesMinorLinksModalProps) {
   if (!open) return null;
   const showActiveLinks = isConsented && mode !== 'ECA';
@@ -44,19 +46,15 @@ export function AthletesMinorLinksModal({
 
         {showActiveLinks ? (
           <AthletesMinorLinksActive
-            minorName={minorName}
-            token={token}
-            guardianNoticeToken={guardianNoticeToken}
-            guardianName={guardianName}
-            expiresAt={expiresAt}
+            minorName={minorName} token={token} guardianNoticeToken={guardianNoticeToken}
+            guardianName={guardianName} expiresAt={expiresAt}
+            athleteActive={athleteActive} guardianActive={guardianActive}
             onClose={() => onOpenChange(false)}
           />
         ) : (
           <AthletesMinorConsentPending
-            guardianName={guardianName}
-            guardianNoticeToken={guardianNoticeToken}
-            expiresAt={expiresAt}
-            onClose={() => onOpenChange(false)}
+            guardianName={guardianName} guardianNoticeToken={guardianNoticeToken ?? ''}
+            expiresAt={expiresAt} onClose={() => onOpenChange(false)}
           />
         )}
       </div>

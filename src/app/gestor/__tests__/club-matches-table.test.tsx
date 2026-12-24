@@ -143,14 +143,20 @@ describe('ClubMatchesTable — Ver Partida', () => {
     expect(screen.getByText('Treinadora Maria')).toBeInTheDocument();
   });
 
-  it('ordena partidas por data agendada ao clicar na coluna Data e exibe "Sem data" quando null', () => {
-    const mOlder = { ...match('m-old', 'SCHEDULED'), scheduledAt: '2026-11-10T10:00:00Z', player1: { id: 'p1', name: 'Primeiro' } };
-    const mNewer = { ...match('m-new', 'SCHEDULED'), scheduledAt: '2026-12-10T10:00:00Z', player1: { id: 'p3', name: 'Segundo' } };
-    const mNoDate = { ...match('m-nodate', 'SCHEDULED'), scheduledAt: null, player1: { id: 'p4', name: 'SemAgenda' } };
+  it('ordena por createdAt desc por padrão e por scheduledAt ao clicar na coluna Data', () => {
+    const mOlder = { ...match('m-old', 'SCHEDULED'), createdAt: '2026-10-01T10:00:00Z', scheduledAt: '2026-11-10T10:00:00Z', player1: { id: 'p1', name: 'Primeiro' } };
+    const mNewer = { ...match('m-new', 'SCHEDULED'), createdAt: '2026-10-05T10:00:00Z', scheduledAt: '2026-12-10T10:00:00Z', player1: { id: 'p3', name: 'Segundo' } };
+    const mNoDate = { ...match('m-nodate', 'SCHEDULED'), createdAt: '2026-10-02T10:00:00Z', scheduledAt: null, player1: { id: 'p4', name: 'SemAgenda' } };
 
-    render(<ClubMatchesTable matches={[mNewer, mNoDate, mOlder]} />);
+    render(<ClubMatchesTable matches={[mOlder, mNoDate, mNewer]} />);
     expect(screen.getByText('Sem data')).toBeInTheDocument();
 
+    const rowsInitial = screen.getAllByRole('row');
+    expect(rowsInitial[1]).toHaveTextContent('Segundo');
+    expect(rowsInitial[2]).toHaveTextContent('SemAgenda');
+    expect(rowsInitial[3]).toHaveTextContent('Primeiro');
+
+    fireEvent.click(screen.getByLabelText('Ordenar por data'));
     const rowsAsc = screen.getAllByRole('row');
     expect(rowsAsc[1]).toHaveTextContent('Primeiro');
     expect(rowsAsc[2]).toHaveTextContent('Segundo');
@@ -160,6 +166,16 @@ describe('ClubMatchesTable — Ver Partida', () => {
     const rowsDesc = screen.getAllByRole('row');
     expect(rowsDesc[1]).toHaveTextContent('Segundo');
     expect(rowsDesc[2]).toHaveTextContent('Primeiro');
+  });
+
+  it('filtra partidas por nome de atleta (sem diferenciar maiúsculas ou acentos)', () => {
+    const m1 = { ...match('m-1', 'SCHEDULED'), player1: { id: 'p1', name: 'João Silva' } };
+    const m2 = { ...match('m-2', 'SCHEDULED'), player1: { id: 'p2', name: 'Maria Costa' } };
+    render(<ClubMatchesTable matches={[m1, m2]} />);
+
+    fireEvent.change(screen.getByLabelText('Filtrar partidas por nome de atleta'), { target: { value: 'joao' } });
+    expect(screen.getByText(/João Silva/)).toBeInTheDocument();
+    expect(screen.queryByText(/Maria Costa/)).toBeNull();
   });
 
   it('exibe botão de exclusão apenas para gestor', () => {

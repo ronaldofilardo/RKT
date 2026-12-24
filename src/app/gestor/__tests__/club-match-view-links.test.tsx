@@ -54,7 +54,7 @@ describe('ClubMatchesTable — controles por anotação', () => {
 
     expect(screen.queryByRole('button', { name: 'Ao vivo' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Ao vivo' })).toBeNull();
-    expect(screen.getByTitle('Ver estatísticas (Ronaldo)')).toHaveAttribute('href', '/match/m2/report');
+    expect(screen.getByTitle('Ver estatísticas (Gestor)')).toHaveAttribute('href', '/match/m2/report');
     expect(screen.queryByRole('link', { name: /Ver timeline/i })).toBeNull();
   });
 
@@ -68,7 +68,7 @@ describe('ClubMatchesTable — controles por anotação', () => {
     fireEvent.click(screen.getByTitle('Acompanhar ao vivo (Coach)'));
     expect(open).toHaveBeenCalledWith('m-coach', 'Ana × Bia');
     expect(screen.getByTitle('Ver estatísticas (Coach)')).toHaveAttribute('href', '/match/m-coach/report');
-    expect(screen.getByTitle('Ver estatísticas (Ronaldo)')).toHaveAttribute('href', '/match/m-ronaldo/report');
+    expect(screen.getByTitle('Ver estatísticas (Gestor)')).toHaveAttribute('href', '/match/m-ronaldo/report');
     expect(screen.queryByRole('link', { name: /Ver timeline/i })).toBeNull();
   });
 
