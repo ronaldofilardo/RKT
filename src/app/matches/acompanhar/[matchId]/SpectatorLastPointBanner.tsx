@@ -24,7 +24,13 @@ export function SpectatorLastPointBanner({
     );
   }
 
-  const desc = describeSpectatorPoint(lastPoint.type);
+  const baseDesc = describeSpectatorPoint(lastPoint.type);
+  const isOpponentFault =
+    lastPoint.type === 'DOUBLE_FAULT' ||
+    lastPoint.type === 'FAULT_SECOND' ||
+    lastPoint.type === 'UNFORCED_ERROR' ||
+    lastPoint.type === 'FORCED_ERROR';
+  const desc = isOpponentFault ? `${baseDesc} do adv.` : baseDesc;
   const rhythmNotice = rhythm?.label ? ` · ${rhythm.label}` : '';
 
   return (
@@ -34,7 +40,7 @@ export function SpectatorLastPointBanner({
       </span>
       <p className="flex min-w-0 items-center justify-end gap-1.5 font-sans tabular-nums text-sm text-telemetry-text-primary">
         <span className="truncate">
-          {winnerName || 'Atleta'} · {desc}{rhythmNotice}
+          Ponto de {winnerName || 'Atleta'} · {desc}{rhythmNotice}
         </span>
         <span
           className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-telemetry-volt"

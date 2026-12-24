@@ -34,18 +34,18 @@ const TIPO_TONE: Record<string, DetailTone> = {
  */
 export function buildSpectatorDetailChips(point: SpectatorPoint): DetailChip[] {
   const d = point.details;
-  if (!d) return [];
 
   if (point.type === 'ACE' || point.type === 'DOUBLE_FAULT' || point.type === 'FAULT_SECOND') {
-    // formatAceOrDf só lê type, isSecondServe, rallyDetails.efeito/direcao e firstFault.
     const text = formatAceOrDf({
       type: point.type,
-      isSecondServe: Boolean(d.isSecondServe),
-      rallyDetails: { efeito: d.efeito, direcao: d.direcao },
-      firstFault: d.firstFault ?? null,
+      isSecondServe: Boolean(d?.isSecondServe),
+      rallyDetails: d ? { efeito: d.efeito, direcao: d.direcao } : undefined,
+      firstFault: d?.firstFault ?? null,
     } as unknown as TimelinePoint);
     return text === '–' ? [] : [{ text, tone: point.type === 'ACE' ? 'green' : 'red' }];
   }
+
+  if (!d) return [];
 
   const chips: DetailChip[] = [];
   const push = (text: string | undefined, tone: DetailTone = 'gray') => {

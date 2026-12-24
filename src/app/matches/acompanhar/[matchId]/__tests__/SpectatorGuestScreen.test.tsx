@@ -107,10 +107,10 @@ it('SpectatorLastPointBanner renders single-line accent banner', () => {
     expect(screen.getByRole('button', { name: 'Resumo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Estatísticas' })).toBeInTheDocument();
 
-    // Timeline is shown on Pontos tab - now shows initials
+    // Timeline is shown on Pontos tab - 3-column header + ACE chip without duplication
     expect(screen.getByText('G4 · 40-30')).toBeInTheDocument();
-    expect(screen.getByText('A.S.')).toBeInTheDocument();
-    expect(screen.getByText('ace')).toBeInTheDocument();
+    expect(screen.getByText('Ponto de: A.S.')).toBeInTheDocument();
+    expect(screen.getByText('1º ACE')).toBeInTheDocument();
 
     // Click Resumo
     fireEvent.click(screen.getByRole('button', { name: 'Resumo' }));
