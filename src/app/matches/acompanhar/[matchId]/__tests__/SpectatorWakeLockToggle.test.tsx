@@ -25,15 +25,18 @@ describe('SpectatorWakeLockToggle', () => {
     });
   });
 
-  it('não renderiza se wakeLock não for suportado no navegador', () => {
+  it('exibe switch desabilitado com aviso HTTPS se wakeLock não for suportado', () => {
     Object.defineProperty(navigator, 'wakeLock', {
       value: undefined,
       configurable: true,
       writable: true,
     });
 
-    const { container } = render(<SpectatorWakeLockToggle isActive={true} onToggle={jest.fn()} />);
-    expect(container.firstChild).toBeNull();
+    render(<SpectatorWakeLockToggle isActive={true} onToggle={jest.fn()} />);
+    expect(screen.getByText('Tela sempre acesa (requer HTTPS)')).toBeInTheDocument();
+    const btn = screen.getByRole('switch');
+    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('aria-checked', 'false');
   });
 
   it('renderiza quando wakeLock é suportado e exibe estado ativo', () => {

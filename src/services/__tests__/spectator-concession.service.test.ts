@@ -4,6 +4,7 @@ import { hashSpectateToken } from '@/lib/spectate-token';
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    match: { findUnique: jest.fn().mockResolvedValue(null) },
     matchShareLink: { findUnique: jest.fn(), update: jest.fn() },
     matchSpectator: { findFirst: jest.fn(), findUnique: jest.fn(), count: jest.fn(), upsert: jest.fn() },
     $transaction: jest.fn((promises) => Promise.all(promises)),
