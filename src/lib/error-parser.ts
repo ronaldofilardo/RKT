@@ -9,46 +9,34 @@ function extractFieldError(details: unknown): string | null {
 }
 
 function resolveCodeMessage(code: unknown): string | null {
-  if (typeof code !== 'string') return null;
-  return ERROR_CODES_PT[code] ?? null;
+  return typeof code === 'string' ? (ERROR_CODES_PT[code] ?? null) : null;
+}
+
+function extractObjectErrorMessage(rec: Record<string, unknown>, fallback: string): string | null {
+  if (typeof rec.message === 'string' && rec.message !== rec.code && rec.message !== rec.error) {
+    return sanitizeTechnicalMessage(rec.message, fallback);
+  }
+  const nestedData = rec.data && typeof rec.data === 'object' ? (rec.data as Record<string, unknown>) : null;
+  if (nestedData && typeof nestedData.message === 'string') {
+    return sanitizeTechnicalMessage(nestedData.message, fallback);
+  }
+  return extractFieldError(rec.details)
+    ?? resolveCodeMessage(rec.code)
+    ?? resolveCodeMessage(rec.error)
+    ?? (typeof rec.error === 'string' && !/^[A-Z0-9_]+$/.test(rec.error) ? sanitizeTechnicalMessage(rec.error, fallback) : null);
 }
 
 /**
  * Traduz qualquer resposta/exceção de API em texto claro, acionável e acolhedor em português.
- * Puro: sem efeitos colaterais, < 100 linhas (R-03).
  */
 export function extractErrorMessage(
   error: unknown,
   fallback = 'Ocorreu um erro inesperado. Tente novamente.',
 ): string {
   if (typeof error === 'string') return sanitizeTechnicalMessage(error, fallback);
-
-  if (error instanceof Error) {
-    return sanitizeTechnicalMessage(error.message, fallback);
-  }
-
+  if (error instanceof Error) return sanitizeTechnicalMessage(error.message, fallback);
   if (error && typeof error === 'object') {
-    const rec = error as Record<string, unknown>;
-    const nestedData = rec.data && typeof rec.data === 'object' ? (rec.data as Record<string, unknown>) : null;
-
-    if (typeof rec.message === 'string' && rec.message !== rec.code && rec.message !== rec.error) {
-      return sanitizeTechnicalMessage(rec.message, fallback);
-    }
-
-    if (nestedData && typeof nestedData.message === 'string') {
-      return sanitizeTechnicalMessage(nestedData.message, fallback);
-    }
-
-    const fieldMsg = extractFieldError(rec.details);
-    if (fieldMsg) return fieldMsg;
-
-    const byCode = resolveCodeMessage(rec.code) ?? resolveCodeMessage(rec.error);
-    if (byCode) return byCode;
-
-    if (typeof rec.error === 'string' && !/^[A-Z0-9_]+$/.test(rec.error)) {
-      return sanitizeTechnicalMessage(rec.error, fallback);
-    }
+    return extractObjectErrorMessage(error as Record<string, unknown>, fallback) ?? fallback;
   }
-
   return fallback;
 }

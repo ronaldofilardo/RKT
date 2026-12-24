@@ -28,24 +28,27 @@ export interface OfficialCategoryInfo {
   ageLabel: string;
 }
 
+const OFFICIAL_CATEGORY_BANDS: Array<{ maxAge: number; info: OfficialCategoryInfo }> = [
+  { maxAge: 12, info: { label: 'Infanto-juvenil', ageLabel: '11/12 anos (até 12 anos)' } },
+  { maxAge: 14, info: { label: 'Infanto-juvenil', ageLabel: '13/14 anos (até 14 anos)' } },
+  { maxAge: 16, info: { label: 'Infanto-juvenil', ageLabel: '15/16 anos (até 16 anos)' } },
+  { maxAge: 18, info: { label: 'Infanto-juvenil', ageLabel: '17/18 anos (até 18 anos)' } },
+  { maxAge: 34, info: { label: 'Adulto', ageLabel: '19 a 34 anos' } },
+  { maxAge: 39, info: { label: 'Veterano', ageLabel: '35 a 39 anos' } },
+  { maxAge: 44, info: { label: 'Veterano', ageLabel: '40 a 44 anos' } },
+  { maxAge: 49, info: { label: 'Veterano', ageLabel: '45 a 49 anos' } },
+  { maxAge: 54, info: { label: 'Veterano', ageLabel: '50 a 54 anos' } },
+  { maxAge: 59, info: { label: 'Veterano', ageLabel: '55 a 59 anos' } },
+  { maxAge: 64, info: { label: 'Veterano', ageLabel: '60 a 64 anos' } },
+  { maxAge: 69, info: { label: 'Veterano', ageLabel: '65 a 69 anos' } },
+  { maxAge: 74, info: { label: 'Veterano', ageLabel: '70 a 74 anos' } },
+];
+
 /**
- * Retorna a categoria oficial estrita do atleta com base na idade/ano de nascimento,
- * sem amplitudes amplas de participação de partidas e sem incluir Adulto para juvenis.
+ * Retorna a categoria oficial estrita do atleta com base na idade/ano de nascimento.
  */
 export function getOfficialCategoryForAge(age: number): OfficialCategoryInfo | null {
   if (age < 11 || age > 90) return null;
-  if (age <= 12) return { label: 'Infanto-juvenil', ageLabel: '11/12 anos (até 12 anos)' };
-  if (age <= 14) return { label: 'Infanto-juvenil', ageLabel: '13/14 anos (até 14 anos)' };
-  if (age <= 16) return { label: 'Infanto-juvenil', ageLabel: '15/16 anos (até 16 anos)' };
-  if (age <= 18) return { label: 'Infanto-juvenil', ageLabel: '17/18 anos (até 18 anos)' };
-  if (age < 35) return { label: 'Adulto', ageLabel: '19 a 34 anos' };
-  if (age <= 39) return { label: 'Veterano', ageLabel: '35 a 39 anos' };
-  if (age <= 44) return { label: 'Veterano', ageLabel: '40 a 44 anos' };
-  if (age <= 49) return { label: 'Veterano', ageLabel: '45 a 49 anos' };
-  if (age <= 54) return { label: 'Veterano', ageLabel: '50 a 54 anos' };
-  if (age <= 59) return { label: 'Veterano', ageLabel: '55 a 59 anos' };
-  if (age <= 64) return { label: 'Veterano', ageLabel: '60 a 64 anos' };
-  if (age <= 69) return { label: 'Veterano', ageLabel: '65 a 69 anos' };
-  if (age <= 74) return { label: 'Veterano', ageLabel: '70 a 74 anos' };
-  return { label: 'Veterano', ageLabel: '75+ anos' };
+  return OFFICIAL_CATEGORY_BANDS.find((band) => age <= band.maxAge)?.info
+    ?? { label: 'Veterano', ageLabel: '75+ anos' };
 }

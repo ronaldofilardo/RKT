@@ -11,15 +11,19 @@ export function isRole(value: string): value is Role {
 }
 
 type Accept = (role: string) => boolean;
-interface Found {
-  user: RLSUser;
-  sv?: number;
-}
+interface Found { user: RLSUser; sv?: number }
 
 function parseSv(raw: string | null): number | undefined {
   if (!raw) return undefined;
   const n = Number(raw);
   return Number.isInteger(n) && n >= 0 ? n : undefined;
+}
+
+function extractToken(request: NextRequest): string | null {
+  const authHeader = request.headers.get('authorization');
+  const rawBearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+  const bearer = rawBearer && rawBearer !== 'null' && rawBearer !== 'undefined' ? rawBearer : null;
+  return bearer ?? request.cookies.get('rkt_access_token')?.value ?? request.cookies.get('access_token')?.value ?? null;
 }
 
 function fromHeaders(request: NextRequest, accept: Accept): Found | null {
@@ -32,21 +36,12 @@ function fromHeaders(request: NextRequest, accept: Accept): Found | null {
 }
 
 async function fromJwt(request: NextRequest, accept: Accept): Promise<Found | null> {
-  const authHeader = request.headers.get('authorization');
-  const rawBearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
-  const bearerToken =
-    rawBearer && rawBearer !== 'null' && rawBearer !== 'undefined' ? rawBearer : null;
-  const cookieToken =
-    request.cookies.get('rkt_access_token')?.value ??
-    request.cookies.get('access_token')?.value ??
-    null;
-  const token = bearerToken ?? cookieToken ?? null;
+  const token = extractToken(request);
   if (!token) return null;
   const payload = await decodeJwtPayload(token);
   if (!payload || !accept(payload.role)) return null;
   const contextId = payload.ct ?? payload.cx ?? (payload.ax === 'TREINADOR_AVULSO' ? 'PARTICULAR' : undefined);
-  const activeArea = payload.ax ?? undefined;
-  return { user: { id: payload.sub, role: payload.role, contextId, activeArea }, sv: payload.sv };
+  return { user: { id: payload.sub, role: payload.role, contextId, activeArea: payload.ax ?? undefined }, sv: payload.sv };
 }
 
 async function resolveUser(request: NextRequest, accept: Accept): Promise<RLSUser | null> {
@@ -55,17 +50,11 @@ async function resolveUser(request: NextRequest, accept: Accept): Promise<RLSUse
   return (await isSessionCurrent(found.user.id, found.sv)) ? found.user : null;
 }
 
-/** Guarda legado: só roles ADMIN|ANNOTATOR; confere também a versão de sessão (`sv`). */
-export async function getUserFromRequestScoped(
-  request: NextRequest,
-): Promise<RLSUser | null> {
+export async function getUserFromRequestScoped(request: NextRequest): Promise<RLSUser | null> {
   return resolveUser(request, isRole);
 }
 
-/** Extrator das rotas novas (§6.4): aceita qualquer role não vazia, ex.: `NONE`. */
-export async function getAccessUserFromRequest(
-  request: NextRequest,
-): Promise<RLSUser | null> {
+export async function getAccessUserFromRequest(request: NextRequest): Promise<RLSUser | null> {
   return resolveUser(request, (role) => role.length > 0);
 }
 

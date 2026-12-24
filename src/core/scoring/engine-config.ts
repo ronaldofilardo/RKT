@@ -16,65 +16,52 @@ export interface MatchLikeForEngine {
   scoreState?: unknown;
 }
 
-/**
- * Constrói a configuração ScoringEngineConfig unificada a partir de qualquer objeto
- * de partida (Match do Prisma, MatchData do cliente, ou parâmetros de rota).
- * Garante que parâmetros de duplas sejam uniformemente extraídos e repassados ao engine.
- */
-export function buildEngineConfig(match: MatchLikeForEngine): ScoringEngineConfig {
-  const p1Id = match.player1Id ?? match.player1?.id ?? '';
-  const p2Id = match.player2Id ?? match.player2?.id ?? '';
-  const initialServerId = match.initialServerId || p1Id;
-  const format = match.format as TennisFormat;
+type DoublesSetupShape = { serveOrder?: Record<Side, [string, string]>; receiveDeuce?: Record<Side, string> };
 
-  const p1PartnerId = match.player1PartnerId ?? match.player1Partner?.id ?? null;
-  const p2PartnerId = match.player2PartnerId ?? match.player2Partner?.id ?? null;
-
-  const isDoubles = match.matchType === 'DOUBLES' || Boolean(p1PartnerId && p2PartnerId);
-
-  let doubles: DoublesConfig | undefined = undefined;
-
-  if (isDoubles && p1PartnerId && p2PartnerId) {
-    const rawSetup = (typeof match.doublesSetup === 'object' && match.doublesSetup !== null
-      ? match.doublesSetup
-      : undefined) as {
-        serveOrder?: Record<Side, [string, string]>;
-        receiveDeuce?: Record<Side, string>;
-      } | undefined;
-    const scoreStateObj = match.scoreState as Record<string, unknown> | null;
-    const nestedScoreState = scoreStateObj?.state as Record<string, unknown> | undefined;
-    const scoreStateDoubles = (scoreStateObj?.doubles ?? nestedScoreState?.doubles) as {
-      serveOrder?: Record<Side, [string, string]>;
-      receiveDeuce?: Record<Side, string>;
-    } | undefined;
-
-    const serveOrder = scoreStateDoubles?.serveOrder ?? rawSetup?.serveOrder ?? {
-      player1: [p1Id, p1PartnerId] as [string, string],
-      player2: [p2Id, p2PartnerId] as [string, string],
-    };
-
-    const receiveDeuce = scoreStateDoubles?.receiveDeuce ?? rawSetup?.receiveDeuce ?? {
-      player1: p1Id,
-      player2: p2Id,
-    };
-
-    doubles = {
-      members: {
-        player1: [p1Id, p1PartnerId],
-        player2: [p2Id, p2PartnerId],
-      },
-      initial: {
-        serveOrder,
-        receiveDeuce,
-      },
-    };
-  }
+function resolveDoublesConfig(
+  match: MatchLikeForEngine,
+  p1Id: string,
+  p2Id: string,
+  p1PartnerId: string,
+  p2PartnerId: string,
+): DoublesConfig {
+  const rawSetup = (typeof match.doublesSetup === 'object' && match.doublesSetup !== null ? match.doublesSetup : undefined) as DoublesSetupShape | undefined;
+  const scoreStateObj = match.scoreState as Record<string, unknown> | null;
+  const nestedState = scoreStateObj?.state as Record<string, unknown> | undefined;
+  const stateDoubles = (scoreStateObj?.doubles ?? nestedState?.doubles) as DoublesSetupShape | undefined;
 
   return {
-    format,
+    members: { player1: [p1Id, p1PartnerId], player2: [p2Id, p2PartnerId] },
+    initial: {
+      serveOrder: stateDoubles?.serveOrder ?? rawSetup?.serveOrder ?? { player1: [p1Id, p1PartnerId], player2: [p2Id, p2PartnerId] },
+      receiveDeuce: stateDoubles?.receiveDeuce ?? rawSetup?.receiveDeuce ?? { player1: p1Id, player2: p2Id },
+    },
+  };
+}
+
+function resolveMatchSideIds(match: MatchLikeForEngine) {
+  const p1Id = match.player1Id ?? match.player1?.id ?? '';
+  const p2Id = match.player2Id ?? match.player2?.id ?? '';
+  const p1PartnerId = match.player1PartnerId ?? match.player1Partner?.id ?? null;
+  const p2PartnerId = match.player2PartnerId ?? match.player2Partner?.id ?? null;
+  return { p1Id, p2Id, p1PartnerId, p2PartnerId };
+}
+
+/**
+ * Constrói a configuração ScoringEngineConfig unificada a partir de qualquer objeto de partida.
+ */
+export function buildEngineConfig(match: MatchLikeForEngine): ScoringEngineConfig {
+  const { p1Id, p2Id, p1PartnerId, p2PartnerId } = resolveMatchSideIds(match);
+  const isDoubles = match.matchType === 'DOUBLES' || Boolean(p1PartnerId && p2PartnerId);
+  const doubles = isDoubles && p1PartnerId && p2PartnerId
+    ? resolveDoublesConfig(match, p1Id, p2Id, p1PartnerId, p2PartnerId)
+    : undefined;
+
+  return {
+    format: match.format as TennisFormat,
     player1Id: p1Id,
     player2Id: p2Id,
-    initialServerId,
+    initialServerId: match.initialServerId || p1Id,
     ...(doubles ? { doubles } : {}),
   };
 }

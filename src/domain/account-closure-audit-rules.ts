@@ -13,36 +13,27 @@ export interface ClosureClassificationInput {
   now?: Date;
 }
 
-/**
- * Classifica se uma conta (clube ou treinador particular) está encerrada por solicitação,
- * encerrada por falta de pagamento ou em atraso recente (modo consulta D+5..D+29).
- */
-export function classifySubscriptionClosureOrigin(
-  input: ClosureClassificationInput,
-): ClosureOrigin | null {
-  const { closureStatus, isUserActive, subscriptionStatus, rescissionReason, pastDueSince, now } = input;
+function classifyPastDueStage(subscriptionStatus?: string | null, pastDueSince?: Date | string | null, now?: Date): ClosureOrigin | null {
+  if (subscriptionStatus !== 'PAST_DUE' && pastDueSince == null) return null;
+  const { stage } = evaluateDelinquencyStage(pastDueSince, now);
+  if (stage === 'GRACE_D0_D5') return null;
+  if (stage === 'CANCELED_D30_D60' || stage === 'INACTIVE_D60_PLUS') return 'NON_PAYMENT_CLOSED';
+  if (stage === 'READ_ONLY_D5_D30' || subscriptionStatus === 'PAST_DUE') return 'NON_PAYMENT_PAST_DUE';
+  return null;
+}
 
-  if (
-    closureStatus === 'APPROVED' ||
-    isUserActive === false ||
-    (subscriptionStatus === 'CANCELED' && Boolean(rescissionReason))
-  ) {
+/**
+ * Classifica se uma conta está encerrada por solicitação, por falta de pagamento
+ * ou em atraso recente (modo consulta D+5..D+29).
+ */
+export function classifySubscriptionClosureOrigin(input: ClosureClassificationInput): ClosureOrigin | null {
+  const { closureStatus, isUserActive, subscriptionStatus, rescissionReason, pastDueSince, now } = input;
+  if (closureStatus === 'APPROVED' || isUserActive === false || (subscriptionStatus === 'CANCELED' && Boolean(rescissionReason))) {
     return 'REQUESTED';
   }
-
   if (subscriptionStatus === 'ACTIVE') return null;
-
   if (subscriptionStatus === 'INACTIVE' || (subscriptionStatus === 'CANCELED' && !rescissionReason)) {
     return 'NON_PAYMENT_CLOSED';
   }
-
-  if (subscriptionStatus === 'PAST_DUE' || pastDueSince != null) {
-    const { stage } = evaluateDelinquencyStage(pastDueSince, now);
-    if (stage === 'GRACE_D0_D5') return null;
-    if (stage === 'CANCELED_D30_D60' || stage === 'INACTIVE_D60_PLUS') return 'NON_PAYMENT_CLOSED';
-    if (stage === 'READ_ONLY_D5_D30') return 'NON_PAYMENT_PAST_DUE';
-    if (subscriptionStatus === 'PAST_DUE') return 'NON_PAYMENT_PAST_DUE';
-  }
-
-  return null;
+  return classifyPastDueStage(subscriptionStatus, pastDueSince, now);
 }

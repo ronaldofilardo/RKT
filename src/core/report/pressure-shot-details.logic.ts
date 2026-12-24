@@ -8,64 +8,38 @@ export interface PointShotDetails {
   situacao?: string;
 }
 
+const EXCLUDED_POINT_TYPES = new Set<string>(['ACE', 'SERVICE_ACE', 'DOUBLE_FAULT']);
+const POINT_TYPE_TO_TIPO: Record<string, string> = {
+  WINNER: 'winner',
+  UNFORCED_ERROR: 'erro_nao_forcado',
+  FORCED_ERROR: 'erro_forcado',
+};
+const FOREHAND_STROKES = new Set(['fh', 'vfh', 'approach_fh']);
+const BACKHAND_STROKES = new Set(['bh', 'vbh', 'approach_bh']);
+
+function resolveStrokeSide(stroke?: string): 'forehand' | 'backhand' | undefined {
+  if (!stroke) return undefined;
+  if (FOREHAND_STROKES.has(stroke)) return 'forehand';
+  return BACKHAND_STROKES.has(stroke) ? 'backhand' : undefined;
+}
+
 /**
- * Atribui a autoria de golpes e desfechos de pontos (Fundo, Rede, Passada)
- * de acordo com o plano estabelecido em REFACTOR_QUEUE.md:
- * - Em fundo e devolução: o golpe é de quem errou (em caso de erro) ou de quem venceu (winner).
- * - Vencedor do ponto: winner pertence ao vencedor; EF/ENF pertencem ao adversário.
- * - Vencedor > rede: winner pertence ao vencedor; EF/ENF pertencem ao adversário.
- * - Vencedor > passada: winner pertence ao vencedor; EF/ENF pertencem ao adversário.
+ * Atribui a autoria de golpes e desfechos de pontos (Fundo, Rede, Passada).
+ * Exclui ACE e DOUBLE_FAULT da classificação de lances.
  */
 export function getPointShotDetails(p: TimelinePoint): PointShotDetails | null {
-  // Item 1.2: Excluir type ACE e DOUBLE_FAULT (e tipo dupla_falta) da classificação de lances
-  if (
-    p.type === 'ACE' ||
-    p.type === 'SERVICE_ACE' ||
-    p.type === 'DOUBLE_FAULT' ||
-    p.rallyDetails?.tipo === 'dupla_falta'
-  ) {
-    return null;
-  }
+  if (EXCLUDED_POINT_TYPES.has(p.type) || p.rallyDetails?.tipo === 'dupla_falta') return null;
 
-  const tipo = p.rallyDetails?.tipo ?? (
-    p.type === 'WINNER' ? 'winner' :
-    p.type === 'UNFORCED_ERROR' ? 'erro_nao_forcado' :
-    p.type === 'FORCED_ERROR' ? 'erro_forcado' :
-    undefined
-  );
-
+  const tipo = p.rallyDetails?.tipo ?? POINT_TYPE_TO_TIPO[p.type];
   if (!tipo) return null;
 
   const stroke = p.stroke || p.rallyDetails?.golpe || undefined;
   const situacao = p.rallyDetails?.situacao || undefined;
+  const strokeSide = resolveStrokeSide(stroke);
 
-  let strokeSide: 'forehand' | 'backhand' | undefined;
-  if (stroke === 'fh' || stroke === 'vfh' || stroke === 'approach_fh') {
-    strokeSide = 'forehand';
-  } else if (stroke === 'bh' || stroke === 'vbh' || stroke === 'approach_bh') {
-    strokeSide = 'backhand';
-  }
+  if (tipo === 'winner') return { executor: p.winner, outcome: 'winner', stroke, strokeSide, situacao };
 
-  // Winner: executado pelo vencedor do ponto
-  if (tipo === 'winner') {
-    return {
-      executor: p.winner,
-      outcome: 'winner',
-      stroke,
-      strokeSide,
-      situacao,
-    };
-  }
-
-  // Erros (Forçado ou Não Forçado): executado pelo adversário do vencedor do ponto
   const errorExecutor = p.winner === 'PLAYER_1' ? 'PLAYER_2' : 'PLAYER_1';
   const outcome = tipo === 'erro_forcado' ? 'forced_error' : 'unforced_error';
-
-  return {
-    executor: errorExecutor,
-    outcome,
-    stroke,
-    strokeSide,
-    situacao,
-  };
+  return { executor: errorExecutor, outcome, stroke, strokeSide, situacao };
 }

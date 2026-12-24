@@ -18,20 +18,8 @@ export interface WriteAuditLogInput {
   requestId?: string | null;
 }
 
-async function appendChainedAudit(client: Prisma.TransactionClient, input: WriteAuditLogInput) {
-  await client.$executeRaw`SELECT pg_advisory_xact_lock(${AUDIT_CHAIN_LOCK_ID})`;
-  const last = await client.auditLog.findFirst({
-    where: { chainSeq: { not: null } },
-    orderBy: { chainSeq: 'desc' },
-    select: { chainSeq: true, hash: true },
-  });
-
-  const chainSeq = (last?.chainSeq ?? 0) + 1;
-  const prevHash = last?.hash ?? GENESIS_HASH;
-  const createdAt = new Date();
-  const hash = computeAuditHash({
-    chainSeq,
-    prevHash,
+function normalizeAuditFields(input: WriteAuditLogInput) {
+  return {
     actorUserId: input.actorUserId ?? null,
     actorProfile: input.actorProfile ?? null,
     actorCtId: input.actorCtId ?? null,
@@ -43,28 +31,26 @@ async function appendChainedAudit(client: Prisma.TransactionClient, input: Write
     userAgent: input.userAgent ?? null,
     requestId: input.requestId ?? null,
     meta: input.meta ?? null,
-    createdAt,
+  };
+}
+
+async function appendChainedAudit(client: Prisma.TransactionClient, input: WriteAuditLogInput) {
+  await client.$executeRaw`SELECT pg_advisory_xact_lock(${AUDIT_CHAIN_LOCK_ID})`;
+  const last = await client.auditLog.findFirst({
+    where: { chainSeq: { not: null } },
+    orderBy: { chainSeq: 'desc' },
+    select: { chainSeq: true, hash: true },
   });
 
-  const metaData = input.meta === null ? Prisma.JsonNull : (input.meta as Prisma.InputJsonValue | undefined);
+  const chainSeq = (last?.chainSeq ?? 0) + 1;
+  const prevHash = last?.hash ?? GENESIS_HASH;
+  const createdAt = new Date();
+  const base = normalizeAuditFields(input);
+  const hash = computeAuditHash({ chainSeq, prevHash, ...base, createdAt });
+  const metaData = base.meta === null ? Prisma.JsonNull : (base.meta as Prisma.InputJsonValue);
+
   return client.auditLog.create({
-    data: {
-      actorUserId: input.actorUserId ?? null,
-      actorProfile: input.actorProfile ?? null,
-      actorCtId: input.actorCtId ?? null,
-      action: input.action,
-      resourceType: input.resourceType,
-      resourceId: input.resourceId ?? null,
-      ctId: input.ctId ?? null,
-      meta: metaData,
-      ipHash: input.ipHash ?? null,
-      userAgent: input.userAgent ?? null,
-      requestId: input.requestId ?? null,
-      chainSeq,
-      prevHash,
-      hash,
-      createdAt,
-    },
+    data: { ...base, meta: metaData, chainSeq, prevHash, hash, createdAt },
   });
 }
 
