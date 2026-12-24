@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError, validatedRequest } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { isProtectedTarget } from '@/app/api/support/access-requests/support-access.logic';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,11 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  return withAccessHandler(request, 'platform:users:manage', null, async ({ user }) => {
+  return withAccessHandler(
+    request,
+    'platform:users:manage',
+    async () => ({ targetsPlatform: await isProtectedTarget((await context.params).id) }),
+    async ({ user }) => {
     try {
       const { id } = await context.params;
       const body = await validatedRequest(request, BodySchema);

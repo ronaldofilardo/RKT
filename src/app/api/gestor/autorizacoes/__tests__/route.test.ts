@@ -4,12 +4,17 @@ jest.mock('../../_logic', () => ({
 }));
 
 jest.mock('@/lib/access-handler', () => ({
-  withAccessHandler: jest.fn((_req: unknown, _perm: string, _ctx: unknown, handler: () => Promise<Response>) => handler()),
+  withAccessHandler: jest.fn((_req: unknown, _perm: string, _ctx: unknown, handler: (ctx: { user: { id: string } }) => Promise<Response>) => handler({ user: { id: 'gestor-1' } })),
 }));
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: { guardianLink: { findMany: jest.fn() } },
-}));
+jest.mock('@/lib/prisma', () => {
+  const prismaMock = {
+    guardianLink: { findMany: jest.fn() },
+    $executeRaw: jest.fn().mockResolvedValue(1),
+    $transaction: jest.fn((cb: (tx: typeof prismaMock) => unknown) => cb(prismaMock)),
+  };
+  return { prisma: prismaMock };
+});
 
 jest.mock('@/lib/logger', () => ({ logger: { error: jest.fn() } }));
 

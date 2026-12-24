@@ -10,11 +10,15 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  return withAccessHandler(request, 'platform:users:manage', null, async ({ actor }) => {
-    try {
-      const { id } = await params;
-      const isCallerAdmin = getProfiles(actor).includes('ADMIN');
-      if (!isCallerAdmin && (await isProtectedTarget(id))) {
+  return withAccessHandler(
+    request,
+    'platform:users:manage',
+    async () => ({ targetsPlatform: await isProtectedTarget((await params).id) }),
+    async ({ actor }) => {
+      try {
+        const { id } = await params;
+        const isCallerAdmin = getProfiles(actor).includes('ADMIN');
+        if (!isCallerAdmin && (await isProtectedTarget(id))) {
         return NextResponse.json(
           { error: 'TARGET_NOT_ELIGIBLE', message: 'Suporte não pode editar contas protegidas' },
           { status: 403 }
@@ -64,10 +68,14 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  return withAccessHandler(request, 'platform:users:manage', null, async ({ actor }) => {
-    try {
-      const { id } = await params;
-      if (!getProfiles(actor).includes('ADMIN') && (await isProtectedTarget(id))) {
+  return withAccessHandler(
+    request,
+    'platform:users:manage',
+    async () => ({ targetsPlatform: await isProtectedTarget((await params).id) }),
+    async ({ actor }) => {
+      try {
+        const { id } = await params;
+        if (!getProfiles(actor).includes('ADMIN') && (await isProtectedTarget(id))) {
         return NextResponse.json(
           { error: 'TARGET_NOT_ELIGIBLE', message: 'Suporte não pode excluir contas protegidas' },
           { status: 403 }

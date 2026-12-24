@@ -1,6 +1,7 @@
 'use client';
 
 import { getShortcuts, getGreeting } from './dashboard-shortcuts.logic';
+import { markNotificationsReadByType } from './dashboard-notifications.api';
 import { ShortcutCard } from './dashboard-shortcut-card';
 import { AssignedNotifSection } from '@/components/dashboard/assigned-notif-section';
 import { ScheduledNotifSection } from '@/components/dashboard/scheduled-notif-section';
@@ -44,9 +45,9 @@ export function DashboardHomeSection({
 
   const handleShortcutClick = (shortcutKey: string) => {
     if (shortcutKey === 'atletas' && poolWithAthlete > 0) {
-      fetch('/api/notifications/read-all', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'POOL_MATCH_WITH_MY_ATHLETE' }) }).catch(() => {});
+      void markNotificationsReadByType('POOL_MATCH_WITH_MY_ATHLETE').catch(() => {});
     } else if (shortcutKey === 'nova' && poolAvailable > 0) {
-      fetch('/api/notifications/read-all', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'POOL_MATCH_AVAILABLE' }) }).catch(() => {});
+      void markNotificationsReadByType('POOL_MATCH_AVAILABLE').catch(() => {});
     }
   };
 

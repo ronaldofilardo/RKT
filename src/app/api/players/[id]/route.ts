@@ -6,6 +6,7 @@ import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { getRLSUser, withRLSHandler } from '@/lib/auth';
 import { getPlayerById } from '@/services/playerService';
+import { getAuthorizedPlayerById } from '@/services/player-read-access.logic';
 import { versionConflictResponse } from '@/lib/optimistic-lock.logic';
 import { putPlayerResponse } from './player-put.logic';
 import { checkPlayerEditPermission } from './player-put-validation.logic';
@@ -14,14 +15,13 @@ import { getUserPersonalDataReadOnlyReason } from '@/services/user-personal-data
 import { deletePlayerResponse } from './player-delete.logic';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  return withAccessHandler(request, 'athlete:search', null, async () => {
+  return withAccessHandler(request, 'athlete:search', null, async ({ actor }) => {
     try {
       const { id } = await params;
-      const player = await getPlayerById(id);
-      if (!player) {
-        return NextResponse.json({ error: 'NOT_FOUND', message: 'Atleta não encontrado' }, { status: 404 });
-      }
-      return NextResponse.json(player, { status: 200 });
+      const result = await getAuthorizedPlayerById(id, actor);
+      if (result.status === 'NOT_FOUND') return NextResponse.json({ error: 'NOT_FOUND', message: 'Atleta não encontrado' }, { status: 404 });
+      if (result.status === 'FORBIDDEN') return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para acessar este atleta' }, { status: 403 });
+      return NextResponse.json(result.player, { status: 200 });
     } catch (error) {
       logger.error('[PLAYERS GET BY ID]', error);
       return NextResponse.json({ error: 'INTERNAL_ERROR' }, { status: 500 });
@@ -73,20 +73,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       }
       const { version, ...fields } = parsed.data;
       const data = { ...fields, version: { increment: 1 } };
-      if (version !== undefined) {
-        const res = await prisma.player.updateMany({ where: { id, version }, data });
-        if (res.count === 0) return versionConflictResponse();
-        if (existing.userId && fields.name !== undefined) {
-          await prisma.user.update({ where: { id: existing.userId }, data: { name: fields.name.trim() } });
-        }
-        const refreshed = await getPlayerById(id);
-        return NextResponse.json(refreshed, { status: 200 });
-      }
-      const player = await prisma.player.update({ where: { id }, data });
+      const expectedVersion = version ?? existing.version;
+      const res = await prisma.player.updateMany({ where: { id, version: expectedVersion }, data });
+      if (res.count === 0) return versionConflictResponse();
       if (existing.userId && fields.name !== undefined) {
         await prisma.user.update({ where: { id: existing.userId }, data: { name: fields.name.trim() } });
       }
-      return NextResponse.json(player, { status: 200 });
+      const refreshed = await getPlayerById(id);
+      return NextResponse.json(refreshed, { status: 200 });
     } catch (error) {
       logger.error('[PLAYER PATCH]', error);
       return reportApiError(error);

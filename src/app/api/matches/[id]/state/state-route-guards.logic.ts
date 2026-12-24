@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { emitMatchEvent } from '@/lib/match-events';
 
 export async function checkCanModifyMatchState(
   match: {
@@ -43,11 +42,4 @@ export async function reportTransitionFailure(
     );
   }
   return NextResponse.json({ error: resultError || 'TRANSITION_ERROR' }, { status: 422 });
-}
-
-export function emitStateEvents(id: string, voidPointLogId?: string, scoreState?: unknown): void {
-  if (voidPointLogId) {
-    emitMatchEvent(id, 'state_changed', { action: 'point_voided', pointId: voidPointLogId });
-  }
-  emitMatchEvent(id, 'state_changed', { action: 'state_patch', scoreState });
 }

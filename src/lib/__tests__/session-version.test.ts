@@ -20,8 +20,8 @@ describe('isSessionCurrent', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   });
 
-  it('token legado (sem sv) vale e não consulta o banco', async () => {
-    await expect(isSessionCurrent('u1', undefined, T0)).resolves.toBe(true);
+  it('token sem sv é rejeitado (fail-closed) e não consulta o banco', async () => {
+    await expect(isSessionCurrent('u1', undefined, T0)).resolves.toBe(false);
     expect(findUnique).not.toHaveBeenCalled();
   });
 
@@ -58,8 +58,9 @@ describe('isSessionCurrent', () => {
     await expect(isSessionCurrent('u1', 3, T0)).resolves.toBe(false);
   });
 
-  it('falha de leitura é fail-open (como antes do recurso existir)', async () => {
+  it('falha de leitura é fail-closed (rejeita sessão em erro de banco)', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
     findUnique.mockRejectedValue(new Error('db down'));
-    await expect(isSessionCurrent('u1', 3, T0)).resolves.toBe(true);
+    await expect(isSessionCurrent('u1', 3, T0)).resolves.toBe(false);
   });
 });

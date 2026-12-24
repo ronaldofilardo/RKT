@@ -60,30 +60,34 @@ export async function fetchCenterStatusByName(): Promise<Map<string, string>> {
   return centerStatusByName;
 }
 
-// Para cidades/estados, buscar jogadores por clube para preencher cidade/estado
+// Para cidades/estados, buscar jogadores em lote por clube para preencher cidade/estado
 export async function fetchClubsWithLocation(
   clubs: string[],
   centerStatusByName: Map<string, string>,
 ) {
-  return Promise.all(
-    clubs.map(async (club) => {
-      let city: string | null = null;
-      let state: string | null = null;
-      try {
-        const sample = await prisma.player.findFirst({
-          where: {
-            club,
-            OR: [{ userId: null }, { userId: '' }],
-          },
-          select: { city: true, state: true },
-        } as any) as { city: string | null; state: string | null } | null;
-        city = sample?.city ?? null;
-        state = sample?.state ?? null;
-      } catch {
-        // city/state podem não existir no cliente Prisma gerado ainda
+  const locationByClub = new Map<string, { city: string | null; state: string | null }>();
+  if (clubs.length > 0) {
+    try {
+      const samples = await prisma.player.findMany({
+        where: {
+          club: { in: clubs },
+          OR: [{ userId: null }, { userId: '' }],
+        },
+        select: { club: true, city: true, state: true },
+        distinct: ['club'],
+      } as any) as Array<{ club: string | null; city: string | null; state: string | null }>;
+      for (const sample of samples) {
+        if (sample.club && !locationByClub.has(sample.club)) {
+          locationByClub.set(sample.club, { city: sample.city ?? null, state: sample.state ?? null });
+        }
       }
-      const status = centerStatusByName.get(club) ?? null;
-      return { club, city: city ?? '', state: state ?? '', status, inSystem: Boolean(status) };
-    }),
-  );
+    } catch {
+      // city/state podem não existir no cliente Prisma gerado ainda
+    }
+  }
+  return clubs.map((club) => {
+    const loc = locationByClub.get(club);
+    const status = centerStatusByName.get(club) ?? null;
+    return { club, city: loc?.city ?? '', state: loc?.state ?? '', status, inSystem: Boolean(status) };
+  });
 }

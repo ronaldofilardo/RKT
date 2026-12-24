@@ -78,6 +78,7 @@ export async function POST(request: NextRequest) {
     const accessToken = await generateLoginToken(
       user.id, effectiveRole, user.sessionVersion, user.mustChangePassword,
       platformPreset, membershipKind, sessionContextId, areaForContext, ctIdForToken,
+      availableAreas.map((a) => a.code),
     );
 
     const response = buildLoginSuccessResponse({

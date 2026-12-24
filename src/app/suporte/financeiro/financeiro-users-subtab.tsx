@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import type { FinancialUserItem } from './financeiro-types';
 import { FinanceiroUserRow } from './financeiro-user-row';
+import { fetchFinancialUsers } from './financeiro.api';
 import {
   FinanceiroUsersFilters,
   matchesFinancialUserFilter,
@@ -16,9 +17,8 @@ export function FinanceiroUsersSubtab() {
   const [statusFilter, setStatusFilter] = useState<FinancialUserFilterStatus>('TODOS');
 
   useEffect(() => {
-    fetch('/api/suporte/financeiro/users')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setUsers(data?.items || []))
+    void fetchFinancialUsers()
+      .then(setUsers)
       .finally(() => setLoading(false));
   }, []);
 

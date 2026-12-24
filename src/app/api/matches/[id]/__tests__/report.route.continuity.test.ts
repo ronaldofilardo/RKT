@@ -7,6 +7,7 @@
  * que é CUMULATIVO desde o início da partida (não um delta do trecho). A
  * correção usa uma única simulação contínua sobre TODOS os PointLog.
  */
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     pointLog: {

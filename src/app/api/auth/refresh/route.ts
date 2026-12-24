@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthToken } from '@/middleware';
 import { logger } from '@/lib/logger';
-import { isSessionCurrent } from '@/lib/session-version.logic';
-import { verifyRefreshToken, generateRefreshToken } from './refresh-token.logic';
+import { verifyRefreshToken } from './refresh-token.logic';
+import { refreshAccessTokenFromDb } from './refresh-claims.logic';
 
 function clearAuthCookies(res: NextResponse): NextResponse {
   const opts = { path: '/', maxAge: 0, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production' };
@@ -24,11 +24,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Token inválido ou expirado' }, { status: 401 });
     }
 
-    if (!(await isSessionCurrent(decoded.sub, decoded.sv))) {
+    const accessToken = await refreshAccessTokenFromDb(decoded);
+    if (!accessToken) {
       return clearAuthCookies(NextResponse.json({ error: 'UNAUTHORIZED', message: 'Sessão encerrada' }, { status: 401 }));
     }
-
-    const accessToken = await generateRefreshToken(decoded);
     const response = NextResponse.json({ ok: true });
 
     const cookieOpts = {

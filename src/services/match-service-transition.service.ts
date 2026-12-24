@@ -24,7 +24,7 @@ export async function transitionMatchState(
     select: {
       id: true, format: true, matchType: true, player1Id: true, player2Id: true,
       player1PartnerId: true, player2PartnerId: true, initialServerId: true,
-      scoreState: true, state: true, doublesSetup: true, startedAt: true, scheduledAt: true,
+      scoreState: true, state: true, doublesSetup: true, startedAt: true, scheduledAt: true, version: true,
     },
   });
   if (!match) return null;
@@ -41,7 +41,8 @@ export async function transitionMatchState(
   );
   if (!validation.valid) return { error: validation.error } as const;
 
-  const whereClause = options?.expectedVersion !== undefined ? { id, version: options.expectedVersion } : { id };
+  const expectedVersion = options?.expectedVersion ?? match.version;
+  const whereClause = expectedVersion !== undefined ? { id, version: expectedVersion } : { id };
   let editedSeq: number | null = null;
 
   try {

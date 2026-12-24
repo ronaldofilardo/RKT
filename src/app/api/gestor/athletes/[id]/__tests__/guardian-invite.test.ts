@@ -4,6 +4,7 @@ jest.mock('@/lib/prisma', () => {
     guardianInvite: { updateMany: jest.fn(), create: jest.fn() },
     auditLog: { create: jest.fn() },
     user: { findUnique: jest.fn() },
+    $executeRaw: jest.fn().mockResolvedValue(1),
     $transaction: jest.fn((cb: (tx: typeof prismaMock) => unknown) => cb(prismaMock)),
   };
   return { prisma: prismaMock };

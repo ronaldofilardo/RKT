@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import type { DoublesSetup } from '@/schemas/contracts';
 import type { DoublesArrangement } from '@/core/scoring/types';
-import { emitMatchEvent } from '@/lib/match-events';
 import { getPrismaErrorCode } from '@/lib/errors';
 
 type ArrangementMatch = {
@@ -67,10 +66,6 @@ export async function updateArrangementTransaction(
         include: { player1: true, player2: true, player1Partner: true, player2Partner: true },
       });
     });
-
-    emitMatchEvent(id, 'arrangement_updated', { arrangement: newArrangement, afterSet: payload.afterSet, version: updatedMatch.version });
-
-    emitMatchEvent(id, 'state_changed', { scoreState: updatedMatch.scoreState, version: updatedMatch.version });
 
     return NextResponse.json(updatedMatch);
   } catch (err) {

@@ -7,7 +7,7 @@ import { GET } from '../route';
  * devem continuar verdes sem edição.
  */
 jest.mock('@/lib/auth', () => ({
-  getUserFromRequestScoped: jest.fn(),
+  getAccessUserFromRequest: jest.fn(),
 }));
 
 jest.mock('@/lib/prisma', () => ({
@@ -17,7 +17,7 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
-const { getUserFromRequestScoped } = jest.requireMock('@/lib/auth');
+const { getAccessUserFromRequest } = jest.requireMock('@/lib/auth');
 const { prisma } = jest.requireMock('@/lib/prisma');
 
 const baseUser = {
@@ -31,7 +31,7 @@ const baseUser = {
 
 /** Sessão definida em cada chamada: `restoreMocks` do Jest zera implementações entre testes. */
 async function callMe(session: unknown = { id: 'u1', role: 'ANNOTATOR' }) {
-  getUserFromRequestScoped.mockResolvedValueOnce(session);
+  getAccessUserFromRequest.mockResolvedValueOnce(session);
   return GET(new NextRequest('http://localhost:3000/api/auth/me'));
 }
 

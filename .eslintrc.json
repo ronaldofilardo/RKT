@@ -26,6 +26,14 @@
   },
   "overrides": [
     {
+      "files": ["src/**/*.{ts,tsx}"],
+      "excludedFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/*.d.ts"],
+      "rules": {
+        "complexity": ["warn", { "max": 15 }],
+        "max-lines": ["warn", { "max": 100, "skipBlankLines": true, "skipComments": true }]
+      }
+    },
+    {
       "files": [
         "src/lib/validators/phone.validator.ts",
         "src/app/api/auth/forgot/*.ts",

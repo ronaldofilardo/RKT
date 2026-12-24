@@ -1,5 +1,6 @@
 const mockGetMatchAccess = jest.fn();
 
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/services/match-access-service', () => ({
   getMatchAccess: (...args: unknown[]) => mockGetMatchAccess(...args),
 }));

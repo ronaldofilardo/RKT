@@ -28,7 +28,7 @@ export function inScope(
     case 'P':
       return true;
     case 'NON_PLATFORM_TARGET':
-      return resource?.targetsPlatform !== true;
+      return resource?.targetsPlatform === false;
     case 'CT':
       return inCt(actor, profile, resource);
     case 'PROP':

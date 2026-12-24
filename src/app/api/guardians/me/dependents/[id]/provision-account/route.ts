@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { withAccessHandler } from '@/lib/access-handler';
-import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
 import { provisionDependentUserTx } from './provision-account.logic';
@@ -18,10 +18,14 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
   const { id: playerId } = await params;
   return withAccessHandler(request, 'guardian:link', () => ({ playerId }), async ({ user }) => {
     try {
-      const link = await prisma.guardianLink.findFirst({
-        where: { guardianUserId: user.id, playerId, status: 'ACTIVE', revokedAt: null },
-        include: { player: true },
-      });
+      const link = await withMinorTenantTx(
+        { userId: user.id, activeArea: 'RESPONSAVEL' },
+        (tx) =>
+          tx.guardianLink.findFirst({
+            where: { guardianUserId: user.id, playerId, status: 'ACTIVE', revokedAt: null },
+            include: { player: true },
+          }),
+      );
       if (!link) return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem tutela ativa.' }, { status: 403 });
       if (link.player.userId) {
         return NextResponse.json({ error: 'ACCOUNT_ALREADY_EXISTS', message: 'Conta já habilitada.' }, { status: 409 });

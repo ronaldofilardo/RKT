@@ -15,7 +15,6 @@ jest.mock('@/lib/prisma', () => ({
     },
   },
 }));
-jest.mock('@/lib/match-events', () => ({ emitMatchEvent: jest.fn() }));
 jest.mock('@/lib/logger', () => ({ logger: { error: jest.fn(), warn: jest.fn(), log: jest.fn() } }));
 
 import { MatchScoreStateSchema, FinishMatchInputSchema, PointFlowInputSchema } from '@/schemas/contracts';

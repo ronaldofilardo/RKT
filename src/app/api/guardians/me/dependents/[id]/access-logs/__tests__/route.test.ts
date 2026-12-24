@@ -3,16 +3,15 @@ import { GET } from '../route';
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequest } from '@/lib/auth-credentials.logic';
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
-    guardianLink: {
-      findFirst: jest.fn(),
-    },
-    auditLog: {
-      findMany: jest.fn(),
-    },
-  },
-}));
+jest.mock('@/lib/prisma', () => {
+  const prismaMock = {
+    guardianLink: { findFirst: jest.fn() },
+    auditLog: { findMany: jest.fn() },
+    $executeRaw: jest.fn().mockResolvedValue(1),
+    $transaction: jest.fn((cb: (tx: typeof prismaMock) => unknown) => cb(prismaMock)),
+  };
+  return { prisma: prismaMock };
+});
 
 jest.mock('@/lib/auth-credentials.logic', () => ({
   getUserFromRequest: jest.fn(),

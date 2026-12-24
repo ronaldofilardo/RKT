@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { createToken } from '@tests/helpers/auth';
 import { getActor } from '@/services/accessService';
 
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => {
   const txMock = {
     match: {

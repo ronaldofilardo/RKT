@@ -18,7 +18,7 @@ interface EditAthletePersonalTabProps {
 export function EditAthletePersonalTab({
   form, setForm, saving, age, isCivilMinor, showCpf = true, cpfRequired = false, guardianImmutable = false,
 }: EditAthletePersonalTabProps) {
-  const isMinorAthlete = isCivilMinor ?? (age != null && age < 18);
+  const isMinorAthlete = isCivilMinor ?? true;
 
   return (
     <div className="space-y-3">

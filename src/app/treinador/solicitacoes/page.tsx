@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { CoachRequestCard, type CoachPendingRequest } from './coach-request-card';
+import { decideCoachRequest, fetchCoachPendingRequests } from './coach-requests.api';
 
 export default function TreinadorSolicitacoesPage() {
   const [requests, setRequests] = useState<CoachPendingRequest[]>([]);
@@ -13,10 +14,9 @@ export default function TreinadorSolicitacoesPage() {
   const loadRequests = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/coach/requests', { cache: 'no-store' });
-      const data = await res.json();
-      setRequests(Array.isArray(data.items) ? data.items : []);
-      if (!res.ok) setFeedback(data.message ?? 'Não foi possível carregar solicitações.');
+      const result = await fetchCoachPendingRequests();
+      setRequests(result.items);
+      if (!result.ok) setFeedback(result.message ?? 'Não foi possível carregar solicitações.');
     } finally {
       setLoading(false);
     }
@@ -30,18 +30,9 @@ export default function TreinadorSolicitacoesPage() {
     setSubmittingId(id);
     setFeedback(null);
     try {
-      const res = await fetch(`/api/coach/requests/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setFeedback(decision === 'ACCEPT' ? 'Vínculo aceito com sucesso.' : 'Solicitação recusada.');
-        await loadRequests();
-      } else {
-        setFeedback(data.message ?? 'Erro ao processar solicitação.');
-      }
+      const result = await decideCoachRequest(id, decision);
+      setFeedback(result.message);
+      if (result.ok) await loadRequests();
     } finally {
       setSubmittingId(null);
     }

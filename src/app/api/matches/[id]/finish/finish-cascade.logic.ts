@@ -1,5 +1,4 @@
 import { prisma } from '@/lib/prisma';
-import { emitMatchEvent } from '@/lib/match-events';
 import type { MatchFinishReason } from '@prisma/client';
 import { markAllAssignedNotificationsRead } from './finish-notify.logic';
 import type { FinishTargetMatch } from './finish-authority.logic';
@@ -46,9 +45,6 @@ export async function cascadeFinishMatchGroup(params: {
     data: { status: 'COMPLETED', isActive: false, endedAt: now },
   });
 
-  for (const mid of siblingIds) {
-    emitMatchEvent(mid, 'state_changed', { action: 'match_finished' });
-  }
   await markAllAssignedNotificationsRead(allIds);
   return siblingIds;
 }
@@ -70,7 +66,6 @@ export async function finishRootOrTemplateAndCascade(params: {
         finishNote: note ?? 'Encerrada pelo gestor/criador',
       },
     });
-    emitMatchEvent(match.id, 'state_changed', { action: 'match_finished' });
   }
   return cascadeFinishMatchGroup({ rootId, finishedMatchId: match.id, reason, note });
 }

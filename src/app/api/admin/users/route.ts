@@ -8,11 +8,10 @@ import { validatedRequest, reportApiError } from '@/lib/api.logic';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
-  return withAccessHandler(request, 'platform:users:manage', null, async () => {
+  return withAccessHandler(request, 'platform:users:manage', () => ({ targetsPlatform: false }), async () => {
     try {
       const { searchParams } = request.nextUrl;
 
-      // Validar query params com Zod
       const parsed = ListUsersInputSchema.safeParse({
         cursor: searchParams.get('cursor') ?? undefined,
         limit: searchParams.get('limit') ?? '20',
@@ -39,9 +38,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  return withAccessHandler(request, 'platform:users:manage', null, async () => {
+  const resolveTarget = async () => {
+    const raw = (await request.clone().json().catch(() => null)) as { role?: string; preset?: string | null } | null;
+    return { targetsPlatform: raw?.role === 'ADMIN' || Boolean(raw?.preset) };
+  };
+  return withAccessHandler(request, 'platform:users:manage', resolveTarget, async () => {
     try {
-      // Validar body com Zod
       const body = await validatedRequest(request, CreateUserInputSchema);
 
       const result = await createUser(body);

@@ -24,13 +24,7 @@
   display: none;
 }
 
-/* Prevent text overflow on very small screens */
-@media (max-width: 374px) {
-  .text-4xl {
-    font-size: 1.75rem;
-    line-height: 2rem;
-  }
-}
+/* Prevent text overflow on very small screens (override movido para @layer utilities em globals.css) */
 
 /* /scoring — sem scroll interno: com o painel de detalhes do saque aberto,
    blocos secundários recolhem em telas baixas para liberar altura. */

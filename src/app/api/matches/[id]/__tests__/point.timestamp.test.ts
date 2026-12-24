@@ -14,6 +14,7 @@ const mockTx = {
   },
 };
 
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     $transaction: jest.fn((cb: Function) => cb(mockTx)),

@@ -1,36 +1,53 @@
 import { logger } from './logger';
 
-function clearExistingDbStores(dbName: string, storeNames: string[]): void {
-  try {
-    const req = indexedDB.open(dbName);
-    req.onupgradeneeded = (event) => {
-      // Nunca cria um banco vazio sem object stores caso ele ainda não exista.
-      if (event.oldVersion === 0) {
-        req.transaction?.abort();
-      }
-    };
-    req.onerror = () => {};
-    req.onsuccess = () => {
-      const db = req.result;
-      for (const storeName of storeNames) {
-        if (db.objectStoreNames.contains(storeName)) {
-          const tx = db.transaction(storeName, 'readwrite');
-          tx.objectStore(storeName).clear();
+function clearExistingDbStores(dbName: string, storeNames: string[]): Promise<void> {
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(dbName);
+      req.onupgradeneeded = (event) => {
+        if (event.oldVersion === 0) {
+          req.transaction?.abort();
+          resolve();
         }
-      }
-      db.close();
-    };
-  } catch (err) {
-    logger.warn(`[purgeOfflineCaches] Erro ao limpar ${dbName}:`, err);
-  }
+      };
+      req.onerror = () => resolve();
+      req.onsuccess = () => {
+        const db = req.result;
+        const clears = storeNames
+          .filter((name) => db.objectStoreNames.contains(name))
+          .map(
+            (name) =>
+              new Promise<void>((done) => {
+                const tx = db.transaction(name, 'readwrite');
+                tx.oncomplete = () => done();
+                tx.onerror = () => done();
+                tx.onabort = () => done();
+                tx.objectStore(name).clear();
+              }),
+          );
+        void Promise.all(clears).finally(() => {
+          db.close();
+          resolve();
+        });
+      };
+    } catch (err) {
+      logger.warn(`[purgeOfflineCaches] Erro ao limpar ${dbName}:`, err);
+      resolve();
+    }
+  });
 }
 
 export async function purgeOfflineCaches(): Promise<void> {
   if (typeof window === 'undefined' || typeof indexedDB === 'undefined') {
     return;
   }
-
-  clearExistingDbStores('racket_pending_matches', ['pending_matches']);
-  clearExistingDbStores('racket-offline-db', ['optimistic-queue', 'optimistic-comment-queue']);
+  try {
+    localStorage.removeItem('pendingMatchSyncs');
+  } catch (err) {
+    logger.warn('[purgeOfflineCaches] Erro ao limpar pendingMatchSyncs:', err);
+  }
+  await Promise.all([
+    clearExistingDbStores('racket_pending_matches', ['pending_matches']),
+    clearExistingDbStores('racket-offline-db', ['optimistic-queue', 'optimistic-comment-queue']),
+  ]);
 }
-

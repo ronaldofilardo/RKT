@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getRLSUser } from '@/lib/rls-context';
 import { reportApiError } from '@/lib/api.logic';
-import { emitMatchEvent } from '@/lib/match-events';
 import { logger } from '@/lib/logger';
 import { recordMatchAudit } from '@/services/match-audit.service';
 
@@ -48,7 +47,6 @@ export async function deleteCommentResponse(
       },
     });
 
-    emitMatchEvent(id, 'comment_deleted', { commentId });
     await recordMatchAudit({
       action: 'COMMENT_DELETED',
       matchId: id,

@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { GET } from '../route';
 
-jest.mock('@/lib/auth', () => ({ getUserFromRequestScoped: jest.fn() }));
+jest.mock('@/lib/auth', () => ({ getAccessUserFromRequest: jest.fn() }));
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     user: { findUnique: jest.fn() },
@@ -9,7 +9,7 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
-const { getUserFromRequestScoped } = jest.requireMock('@/lib/auth');
+const { getAccessUserFromRequest } = jest.requireMock('@/lib/auth');
 const { prisma } = jest.requireMock('@/lib/prisma');
 
 const row = {
@@ -23,7 +23,7 @@ const row = {
 
 /** Sessão definida em cada chamada: `restoreMocks` do Jest zera implementações entre testes. */
 async function callMe() {
-  getUserFromRequestScoped.mockResolvedValueOnce({ id: 'u1', role: 'ANNOTATOR' });
+  getAccessUserFromRequest.mockResolvedValueOnce({ id: 'u1', role: 'ANNOTATOR' });
   return GET(new NextRequest('http://localhost:3000/api/auth/me'));
 }
 

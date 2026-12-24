@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/prisma', () => {
   const mock: Record<string, any> = {
-    asaasWebhookEvent: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
+    asaasWebhookEvent: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
     subscription: { findUnique: jest.fn(), update: jest.fn() },
     invoice: { findUnique: jest.fn(), update: jest.fn(), create: jest.fn() },
   };
@@ -27,7 +27,8 @@ describe('Asaas Webhook Hardening (B-02 & B-07)', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('reprocessa evento existente se processedAt ainda for null (retry após erro)', async () => {
-    (mockPrisma.asaasWebhookEvent.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'evt_db_1', processedAt: null });
+    (mockPrisma.asaasWebhookEvent.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'evt_db_1', processedAt: null, error: 'boom' });
+    (mockPrisma.asaasWebhookEvent.updateMany as jest.Mock).mockResolvedValueOnce({ count: 1 });
     (mockPrisma.subscription.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'sub_1', cycle: 'MONTHLY', status: 'TRIAL' });
     (mockPrisma.invoice.findUnique as jest.Mock).mockResolvedValueOnce({ id: 'inv_1', status: 'PENDING' });
     const res = await postWebhook({

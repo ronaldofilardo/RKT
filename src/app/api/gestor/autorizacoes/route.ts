@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
@@ -12,29 +12,33 @@ export async function GET(request: NextRequest) {
   const ctId = await getGestorCtId(request);
   if (!ctId) return denyGestor('Gestor não encontrado');
 
-  return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async () => {
+  return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
-      const links = await prisma.guardianLink.findMany({
-        where: {
-          status: 'ACTIVE',
-          revokedAt: null,
-          player: { playerCts: { some: { ctId, status: 'ACTIVE' } } },
-        },
-        orderBy: { createdAt: 'desc' },
-        select: {
-          id: true,
-          relation: true,
-          confirmedAt: true,
-          createdAt: true,
-          guardian: { select: { name: true } },
-          player: {
-            select: {
-              name: true,
-              consentRecords: { where: { revokedAt: null }, select: { purpose: true } },
+      const links = await withMinorTenantTx(
+        { userId: user.id, ctId, activeArea: 'GESTOR' },
+        (tx) =>
+          tx.guardianLink.findMany({
+            where: {
+              status: 'ACTIVE',
+              revokedAt: null,
+              player: { playerCts: { some: { ctId, status: 'ACTIVE' } } },
             },
-          },
-        },
-      });
+            orderBy: { createdAt: 'desc' },
+            select: {
+              id: true,
+              relation: true,
+              confirmedAt: true,
+              createdAt: true,
+              guardian: { select: { name: true } },
+              player: {
+                select: {
+                  name: true,
+                  consentRecords: { where: { revokedAt: null }, select: { purpose: true } },
+                },
+              },
+            },
+          }),
+      );
 
       const items = links.map((link) => {
         const purposes = new Set(link.player.consentRecords.map((c) => c.purpose));

@@ -1,9 +1,4 @@
 @import './design-system.css';
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @import './css/tokens/dark-theme.css';
 @import './css/tokens/light-theme-media.css';
 @import './css/tokens/light-theme-class.css';
@@ -20,3 +15,21 @@
 @import './css/components/form-inputs-light.css';
 @import './css/components/form-inputs-calendar.css';
 @import './css/components/scoring.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "cv01" 1;
+  }
+
+  @media (max-width: 374px) {
+    .text-4xl {
+      font-size: 1.75rem;
+      line-height: 2rem;
+    }
+  }
+}

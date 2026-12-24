@@ -79,6 +79,7 @@ describe('switchUserContext', () => {
       'PARTICULAR',
       'TREINADOR_AVULSO',
       undefined,
+      ['TREINADOR_AVULSO'],
     );
   });
 
@@ -118,6 +119,7 @@ describe('switchUserContext', () => {
       'ct-1',
       'TREINADOR_CLUBE',
       'ct-1',
+      ['TREINADOR_CLUBE'],
     );
   });
 });

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { emitMatchEvent } from '@/lib/match-events';
 import { recordMatchAudit } from '@/services/match-audit.service';
 
 const VoidReasonSchema = z.string().trim().min(1).max(200);
@@ -54,7 +53,6 @@ export async function deletePointLog(
       return NextResponse.json({ error: 'POINT_NOT_FOUND' }, { status: 404 });
     }
 
-    emitMatchEvent(id, 'state_changed', { action: 'point_voided', pointId });
     await recordMatchAudit({
       action: 'POINT_VOIDED',
       matchId: id,

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import type { FinancialUserItem } from './financeiro-types';
+import { markSubscriptionReajusteNotified } from './financeiro.api';
 
 interface FinanceiroReajusteBadgeProps {
   user: FinancialUserItem;
@@ -21,13 +22,8 @@ export function FinanceiroReajusteBadge({ user, onNotified }: FinanceiroReajuste
     if (!user.subscriptionId || saving) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/suporte/financeiro/subscriptions/${user.subscriptionId}/notify-reajuste`, {
-        method: 'POST',
-      });
-      if (res.ok) {
-        const data = await res.json();
-        onNotified?.(user.subscriptionId, data.item?.reajusteNotifiedAt ?? new Date().toISOString());
-      }
+      const notifiedAt = await markSubscriptionReajusteNotified(user.subscriptionId);
+      if (notifiedAt) onNotified?.(user.subscriptionId, notifiedAt);
     } finally {
       setSaving(false);
     }

@@ -1,17 +1,28 @@
 import type { Prisma } from '@prisma/client';
 
-async function hasOtherActiveLink(tx: Prisma.TransactionClient, userId: string): Promise<boolean> {
-  const [membership, playerProfile, coachLink, guardianLink] = await Promise.all([
-    tx.membership.findFirst({ where: { userId, status: 'ACTIVE' }, select: { id: true } }),
-    tx.player?.findFirst ? tx.player.findFirst({ where: { userId }, select: { id: true } }) : Promise.resolve(null),
-    tx.coachAthleteLink?.findFirst
-      ? tx.coachAthleteLink.findFirst({ where: { coachUserId: userId, status: 'ACTIVE' }, select: { id: true } })
-      : Promise.resolve(null),
-    tx.guardianLink?.findFirst
-      ? tx.guardianLink.findFirst({ where: { guardianUserId: userId, status: 'ACTIVE' }, select: { id: true } })
-      : Promise.resolve(null),
+async function findUsersWithOtherActiveLinks(
+  tx: Prisma.TransactionClient,
+  userIds: string[],
+): Promise<Set<string>> {
+  if (userIds.length === 0) return new Set();
+  const [memberships, players, coachLinks, guardianLinks] = await Promise.all([
+    tx.membership.findMany({ where: { userId: { in: userIds }, status: 'ACTIVE' }, select: { userId: true } }),
+    tx.player?.findMany
+      ? tx.player.findMany({ where: { userId: { in: userIds } }, select: { userId: true } })
+      : Promise.resolve([]),
+    tx.coachAthleteLink?.findMany
+      ? tx.coachAthleteLink.findMany({ where: { coachUserId: { in: userIds }, status: 'ACTIVE' }, select: { coachUserId: true } })
+      : Promise.resolve([]),
+    tx.guardianLink?.findMany
+      ? tx.guardianLink.findMany({ where: { guardianUserId: { in: userIds }, status: 'ACTIVE' }, select: { guardianUserId: true } })
+      : Promise.resolve([]),
   ]);
-  return Boolean(membership || playerProfile || coachLink || guardianLink);
+  return new Set([
+    ...memberships.map((m) => m.userId),
+    ...players.map((p) => p.userId).filter((uid): uid is string => Boolean(uid)),
+    ...coachLinks.map((c) => c.coachUserId),
+    ...guardianLinks.map((g) => g.guardianUserId),
+  ]);
 }
 
 /**
@@ -59,12 +70,8 @@ export async function executeCloseClubCascade(
     .map((pc) => pc.player.userId)
     .filter((uid): uid is string => Boolean(uid));
 
-  const deactivatedUserIds: string[] = [];
-  for (const uid of staffUserIds) {
-    if (!(await hasOtherActiveLink(tx, uid))) {
-      deactivatedUserIds.push(uid);
-    }
-  }
+  const usersWithLinks = await findUsersWithOtherActiveLinks(tx, staffUserIds);
+  const deactivatedUserIds = staffUserIds.filter((uid) => !usersWithLinks.has(uid));
 
   if (deactivatedUserIds.length > 0) {
     await tx.user.updateMany({

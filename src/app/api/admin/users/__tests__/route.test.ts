@@ -6,6 +6,10 @@ jest.mock('@/services/adminService', () => ({
 jest.mock('@/services/accessService', () => ({
   getActor: jest.fn(),
 }));
+jest.mock('@/lib/session-version.logic', () => ({
+  isSessionCurrent: jest.fn().mockResolvedValue(true),
+  invalidateSessionCache: jest.fn(),
+}));
 
 import { NextRequest } from 'next/server';
 import { listAllUsers, createUser } from '@/services/adminService';

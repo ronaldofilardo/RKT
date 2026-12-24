@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { ClubRequestItem, type ClubOption } from './club-request-item';
+import { fetchClubRequestTargets, submitClubRequest } from './club-requests.api';
 
 export default function AtletaClubesPage() {
   const [items, setItems] = useState<ClubOption[]>([]);
@@ -17,11 +18,12 @@ export default function AtletaClubesPage() {
   const loadTargets = useCallback(async (q: string) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/atletas/me/club-requests?q=${encodeURIComponent(q)}`, { cache: 'no-store' });
-      const data = await res.json();
-      setIsMinor(Boolean(data.isMinor));
-      setActiveLink(data.activeLink ?? null);
-      setItems([...(Array.isArray(data.items) ? data.items : []), ...(Array.isArray(data.coaches) ? data.coaches : [])]);
+      const data = await fetchClubRequestTargets(q);
+      setIsMinor(data.isMinor);
+      setActiveLink(data.activeLink);
+      setItems(data.items);
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Erro ao carregar opções.');
     } finally {
       setLoading(false);
     }
@@ -33,11 +35,9 @@ export default function AtletaClubesPage() {
     setSubmittingId(targetId);
     setFeedback(null);
     try {
-      const payload = kind === 'COACH' ? { kind: 'COACH', coachUserId: targetId } : { kind: 'CT', ctId: targetId };
-      const res = await fetch('/api/atletas/me/club-requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      const data = await res.json();
-      setFeedback(res.ok ? 'Solicitação enviada com sucesso.' : data.message ?? 'Erro ao solicitar vínculo.');
-      if (res.ok) await loadTargets(query);
+      const result = await submitClubRequest(targetId, kind);
+      setFeedback(result.message);
+      if (result.ok) await loadTargets(query);
     } finally {
       setSubmittingId(null);
     }

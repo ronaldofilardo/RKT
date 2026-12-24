@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { isProtectedTarget } from '@/app/api/support/access-requests/support-access.logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 const BodySchema = z.object({ canOperate: z.boolean() });
@@ -15,7 +16,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'ID de usuário inválido', details: parsedParams.error.flatten() }, { status: 400 });
   }
   const { id } = parsedParams.data;
-  return withAccessHandler(request, 'platform:users:manage', null, async () => {
+  return withAccessHandler(request, 'platform:users:manage', async () => ({ targetsPlatform: await isProtectedTarget(id) }), async () => {
     try {
       const body = await request.json();
       const parsed = BodySchema.safeParse(body);

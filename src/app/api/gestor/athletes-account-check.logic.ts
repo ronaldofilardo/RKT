@@ -31,7 +31,7 @@ export async function checkAthleteExistingAccount(rawCpf: string): Promise<Accou
       },
     });
 
-    const minor = player?.birthDate ? isMinor(player.birthDate, new Date()) : false;
+    const minor = isMinor(player?.birthDate ?? null, new Date());
     const activeGuardian = player?.guardianLinks?.[0];
 
     if (minor || activeGuardian) {

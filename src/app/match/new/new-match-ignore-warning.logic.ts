@@ -32,8 +32,7 @@ export function resolvePostMatchRedirect(
     const params = new URLSearchParams(window.location.search);
     const isFromGestor =
       params.get('from') === 'gestor' ||
-      sessionStorage.getItem('user_role') === 'GESTOR' ||
-      document.cookie.includes('user_role=GESTOR');
+      sessionStorage.getItem('user_role') === 'GESTOR';
 
     if (isFromGestor) {
       return '/gestor?tab=matches';

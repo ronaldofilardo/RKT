@@ -4,7 +4,7 @@ import { MatchStateInputSchema } from '@/schemas/contracts';
 import { transitionMatchState } from '@/services/matchService';
 import { prisma } from '@/lib/prisma';
 import { assertCtWritable } from '@/services/ct-billing-guard';
-import { checkCanModifyMatchState, reportTransitionFailure, emitStateEvents } from './state-route-guards.logic';
+import { checkCanModifyMatchState, reportTransitionFailure } from './state-route-guards.logic';
 
 type RLSUser = { id: string; role: string } | null | undefined;
 
@@ -64,7 +64,6 @@ export async function patchMatchState(
     if (!result) return NextResponse.json({ error: 'MATCH_NOT_FOUND' }, { status: 404 });
     if ('error' in result) return reportTransitionFailure(result.error, id, parsed.data.version);
 
-    emitStateEvents(id, parsed.data.voidPointLogId, parsed.data.scoreState);
     return NextResponse.json({ ...result, version: result.version });
   } catch (error) {
     logger.error('[MATCH STATE]', error);

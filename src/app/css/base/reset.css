@@ -13,8 +13,4 @@ body {
   font-optical-sizing: auto;
 }
 
-/* Números tabulares esportivos ultra-clean para telas de anotação / scoring */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1, "cv01" 1;
-}
+/* .tabular-nums movido para @layer utilities em globals.css para preservar cascata Tailwind */

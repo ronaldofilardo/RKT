@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { emitMatchEvent } from '@/lib/match-events';
 import { AnnotationUpdateSchema, validateAnnotatorIds } from './point-annotations-schema.logic';
 
 const TIPO_TO_POINT_TYPE = {
@@ -70,8 +69,6 @@ export async function patchPointAnnotations(
       },
       select: { id: true, annotations: true },
     });
-
-    emitMatchEvent(id, 'state_changed', { action: 'point_annotations_updated', pointId });
 
     return NextResponse.json({ success: true, point: updatedPoint });
   } catch (error) {

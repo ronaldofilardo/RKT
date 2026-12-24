@@ -6,7 +6,6 @@ jest.mock('@/lib/access-handler', () => ({
   withAccessHandler: (...args: unknown[]) => mockWithAccessHandler(...args),
   withUserHandler: (...args: unknown[]) => mockWithAccessHandler(...args),
 }));
-jest.mock('@/lib/match-events', () => ({ emitMatchEvent: jest.fn() }));
 jest.mock('../route.logic', () => ({ reportPointRouteFailure: jest.fn() }));
 jest.mock('../route-parse.logic', () => ({ parsePointRequestBody: jest.fn() }));
 jest.mock('../route-transaction.logic', () => ({ runPointTransaction: jest.fn() }));

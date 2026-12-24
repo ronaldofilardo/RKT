@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
-import type { AsaasWebhookPayload } from './webhook-dedup.logic';
+import { invalidateActor } from '@/services/accessService';
+import { recordWebhookEventError, type AsaasWebhookPayload } from './webhook-dedup.logic';
 import { syncSubscriptionFromPayment } from './webhook-payment-sync.logic';
 import {
   isFirstInvoiceUnderpaid,
@@ -50,6 +51,7 @@ async function upsertPaymentInvoice(
 export async function processWebhookPaymentEvent(
   payment: NonNullable<AsaasWebhookPayload['payment']>,
   event: string,
+  eventId?: string | null,
 ) {
   const isPaid = event === 'PAYMENT_CONFIRMED' || event === 'PAYMENT_RECEIVED';
   const isReversal =
@@ -57,27 +59,39 @@ export async function processWebhookPaymentEvent(
     event === 'PAYMENT_DELETED' ||
     event === 'PAYMENT_CHARGEBACK_REQUESTED';
 
-  const invalidateCtId = await prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const existingInvoice = await tx.invoice.findUnique({ where: { asaasPaymentId: payment.id } });
     if (isAlreadyPaidInvoice(existingInvoice?.status) && !isPaid && !isReversal) return null;
     if (existingInvoice && shouldBlockUnderpayment(Number(existingInvoice.value), existingInvoice.id, payment.value, isPaid, event)) {
-      return null;
+      return { rejectedReason: 'UNDERPAYMENT_EXISTING_INVOICE', ctId: null, userId: null };
+    }
+
+    const prefetched = payment.subscription
+      ? await tx.subscription.findUnique({ where: { asaasSubscriptionId: payment.subscription } })
+      : null;
+
+    if (!existingInvoice && isPaid && await isFirstInvoiceUnderpaid(prefetched, payment, event)) {
+      return { rejectedReason: 'UNDERPAYMENT_FIRST_INVOICE', ctId: null, userId: null };
     }
 
     const isLatest = isReversal
       ? await isLatestSubscriptionInvoice(tx, payment.subscription, existingInvoice?.id)
       : true;
     const subscription = payment.subscription
-      ? await syncSubscriptionFromPayment(tx, payment.subscription, event, { isLatestInvoice: isLatest })
+      ? await syncSubscriptionFromPayment(tx, payment.subscription, event, { isLatestInvoice: isLatest, prefetched })
       : null;
 
-    if (!existingInvoice && isPaid && await isFirstInvoiceUnderpaid(subscription, payment, event)) {
-      return null;
-    }
-
     await upsertPaymentInvoice(tx, existingInvoice, subscription, payment, isPaid);
-    return subscription?.shouldInvalidate ? subscription.ctId : null;
+    return {
+      rejectedReason: null,
+      ctId: subscription?.shouldInvalidate ? subscription.ctId : null,
+      userId: subscription?.invalidateUserId ?? null,
+    };
   });
 
-  if (invalidateCtId) invalidateCtAccessCache(invalidateCtId);
+  if (outcome?.rejectedReason && eventId) {
+    await recordWebhookEventError(eventId, `${outcome.rejectedReason}:${payment.id}`);
+  }
+  if (outcome?.userId) invalidateActor(outcome.userId);
+  if (outcome?.ctId) invalidateCtAccessCache(outcome.ctId);
 }

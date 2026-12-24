@@ -1,6 +1,5 @@
 import type { Prisma } from '@prisma/client';
 import { resolvePlanTarget } from '@/core/billing/plan-target-rules';
-import { invalidateActor } from '@/services/accessService';
 
 type TxClient = Pick<Prisma.TransactionClient, 'subscription'> & Partial<Pick<Prisma.TransactionClient, 'user'>>;
 
@@ -22,9 +21,16 @@ export async function syncSubscriptionFromPayment(
   tx: TxClient,
   subscriptionId: string,
   event: string,
-  options?: { isLatestInvoice?: boolean },
-): Promise<{ id: string; ctId: string | null; planTier?: string | null; cycle?: string | null; shouldInvalidate: boolean } | null> {
-  const subscription = await tx.subscription.findUnique({
+  options?: { isLatestInvoice?: boolean; prefetched?: any },
+): Promise<{
+  id: string;
+  ctId: string | null;
+  planTier?: string | null;
+  cycle?: string | null;
+  shouldInvalidate: boolean;
+  invalidateUserId: string | null;
+} | null> {
+  const subscription = options?.prefetched ?? await tx.subscription.findUnique({
     where: { asaasSubscriptionId: subscriptionId },
   });
   if (!subscription) return null;
@@ -32,6 +38,7 @@ export async function syncSubscriptionFromPayment(
   const isPaid = event === 'PAYMENT_CONFIRMED' || event === 'PAYMENT_RECEIVED';
   const isOverdue = event === 'PAYMENT_OVERDUE' || event === 'PAYMENT_CHARGEBACK_REQUESTED';
   const isRefundOrDelete = (event === 'PAYMENT_REFUNDED' || event === 'PAYMENT_DELETED') && (options?.isLatestInvoice !== false);
+  let invalidateUserId: string | null = null;
 
   if (isPaid) {
     await tx.subscription.update({
@@ -51,7 +58,7 @@ export async function syncSubscriptionFromPayment(
       typeof tx.user?.update === 'function'
     ) {
       await tx.user.update({ where: { id: subscription.userId }, data: { canOperate: true } });
-      invalidateActor(subscription.userId);
+      invalidateUserId = subscription.userId;
     }
   } else if (isOverdue) {
     await tx.subscription.update({
@@ -71,5 +78,6 @@ export async function syncSubscriptionFromPayment(
     planTier: subscription.planTier ?? null,
     cycle: subscription.cycle ?? null,
     shouldInvalidate: isPaid || isOverdue || isRefundOrDelete,
+    invalidateUserId,
   };
 }

@@ -36,7 +36,7 @@ async function updateCtWithVersion(id: string, data: Record<string, unknown>, ve
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return withAccessHandler(request, 'platform:memberships:manage', null, async ({ user }) => {
+  return withAccessHandler(request, 'platform:memberships:manage', () => ({ targetsPlatform: false }), async ({ user }) => {
     try {
       const body = await request.json();
       const statusParsed = StatusSchema.safeParse(body);

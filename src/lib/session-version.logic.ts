@@ -32,23 +32,24 @@ async function getState(userId: string, now: number): Promise<SessionState | nul
 }
 
 /**
- * A sessão do token ainda vale? Tokens sem `sv` (legados) sempre valem.
- * Com `sv`: conta existente, ativa e `sv` não anterior à versão do banco.
- * Falha de leitura NÃO derruba o sistema (fail-open + log), como era antes.
+ * A sessão do token ainda vale? Fail-closed:
+ * - Tokens sem `sv` são rejeitados.
+ * - Com `sv`: conta existente, ativa e `sv` não anterior à versão do banco.
+ * - Falha de leitura rejeita a sessão (fail-closed + log).
  */
 export async function isSessionCurrent(
   userId: string,
   sv: number | undefined,
   now: number = Date.now(),
 ): Promise<boolean> {
-  if (sv === undefined) return true;
+  if (sv === undefined) return false;
   try {
     const state = await getState(userId, now);
     if (!state || !state.isActive) return false;
     return sv >= state.sessionVersion;
   } catch (error) {
-    logger.warn('[SESSION] Falha ao conferir sessionVersion; sessão aceita:', error);
-    return true;
+    logger.error('[SESSION] Falha ao conferir sessionVersion; sessão rejeitada (fail-closed):', error);
+    return false;
   }
 }
 

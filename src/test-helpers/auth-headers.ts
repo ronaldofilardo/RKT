@@ -21,11 +21,12 @@ export async function makeAuthHeaders(
   role: string = 'ATHLETE',
   extra: Record<string, string> = {},
 ): Promise<Record<string, string>> {
-  const token = await createToken(userId, role);
+  const token = await createToken(userId, role, 0);
   return {
     authorization: `Bearer ${token}`,
     'x-user-id': userId,
     'x-user-role': role,
+    'x-user-sv': '0',
     ...extra,
   };
 }
@@ -47,6 +48,7 @@ export function makeAuthHeadersSync(
     authorization: 'Bearer fake-token',
     'x-user-id': userId,
     'x-user-role': role,
+    'x-user-sv': '0',
     ...extra,
   };
 }

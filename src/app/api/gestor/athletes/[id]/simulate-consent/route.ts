@@ -14,9 +14,12 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  if (process.env.NODE_ENV === 'production') {
+  const isSimulatorEnabled =
+    process.env.NODE_ENV === 'development' &&
+    process.env.ENABLE_CONSENT_SIMULATOR === 'true';
+  if (!isSimulatorEnabled) {
     return NextResponse.json(
-      { error: 'FORBIDDEN', message: 'Simulação de consentimento indisponível em produção.' },
+      { error: 'FORBIDDEN', message: 'Simulação de consentimento indisponível neste ambiente.' },
       { status: 403 },
     );
   }
@@ -33,7 +36,7 @@ export async function POST(
     () => ({ ctId }),
     async ({ user }) => {
       try {
-        const { id } = await params;
+        const id = parsedParams.data.id;
         const playerCt = await prisma.playerCT.findFirst({
           where: { OR: [{ id }, { playerId: id }, { player: { userId: id } }], ctId },
           include: { player: true },

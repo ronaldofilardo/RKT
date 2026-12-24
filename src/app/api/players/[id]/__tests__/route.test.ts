@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/services/playerService', () => ({
   getPlayerById: jest.fn(),
   updatePlayer: jest.fn(),
@@ -67,7 +68,7 @@ describe('GET /api/players/[id]', () => {
   });
 
   it('deve retornar 200 com dados do atleta', async () => {
-    mockGetPlayer.mockResolvedValue({ id: PLAYER_ID, name: 'João' } as any);
+    mockGetPlayer.mockResolvedValue({ id: PLAYER_ID, name: 'João', userId: PLAYER_ID } as any);
 
     const res = await GET(getReq(), {
       params: Promise.resolve({ id: PLAYER_ID }),

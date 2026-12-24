@@ -1,7 +1,7 @@
 import { POST } from '../route';
 import { NextRequest } from 'next/server';
 import { bumpSessionVersion } from '@/services/accessService';
-import { getUserFromRequest } from '@/lib/auth-credentials.logic';
+import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { writeAuditLog } from '@/services/audit-log.service';
 
 jest.mock('@/services/accessService', () => ({
@@ -9,7 +9,7 @@ jest.mock('@/services/accessService', () => ({
 }));
 
 jest.mock('@/lib/auth-credentials.logic', () => ({
-  getUserFromRequest: jest.fn(),
+  getAccessUserFromRequest: jest.fn(),
 }));
 
 jest.mock('@/services/audit-log.service', () => ({
@@ -22,7 +22,7 @@ describe('POST /api/auth/logout', () => {
   });
 
   it('retorna 200 com sucesso e limpa cookies sem usuário autenticado', async () => {
-    (getUserFromRequest as jest.Mock).mockResolvedValue(null);
+    (getAccessUserFromRequest as jest.Mock).mockResolvedValue(null);
 
     const request = new NextRequest('http://localhost:3000/api/auth/logout', {
       method: 'POST',
@@ -47,7 +47,7 @@ describe('POST /api/auth/logout', () => {
   });
 
   it('revoga a sessão no servidor com bumpSessionVersion quando o usuário está autenticado', async () => {
-    (getUserFromRequest as jest.Mock).mockResolvedValue({ id: 'user-auth-123', role: 'ADMIN' });
+    (getAccessUserFromRequest as jest.Mock).mockResolvedValue({ id: 'user-auth-123', role: 'ADMIN' });
 
     const request = new NextRequest('http://localhost:3000/api/auth/logout', {
       method: 'POST',

@@ -15,6 +15,7 @@ import { prisma } from '@/lib/prisma';
 import { findDuplicateMatch } from '@/services/match-duplicate.service';
 import { createToken } from '@tests/helpers/auth';
 
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => {
   let inFlightRef: { value: number } = { value: 0 };
   const txClient = {

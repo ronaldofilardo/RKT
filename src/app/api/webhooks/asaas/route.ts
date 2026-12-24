@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getAsaasWebhookToken } from '@/lib/asaas/asaas-config';
 import { safeCompareTokens } from '@/lib/asaas/asaas-webhook-auth';
 import {
@@ -9,6 +10,26 @@ import {
 } from './webhook-dedup.logic';
 import { processWebhookPaymentEvent } from './webhook-payment.logic';
 import { processWebhookSubscriptionEvent } from './webhook-subscription.logic';
+
+const WebhookBodySchema = z.object({
+  id: z.string().optional(),
+  event: z.string().min(1),
+  payment: z.object({
+    id: z.string().min(1),
+    subscription: z.string().optional(),
+    status: z.string().min(1),
+    value: z.number(),
+    dueDate: z.string().min(1),
+    billingType: z.string().optional(),
+    invoiceUrl: z.string().optional(),
+    bankSlipUrl: z.string().optional(),
+    externalReference: z.string().optional(),
+  }).optional(),
+  subscription: z.object({
+    id: z.string().min(1),
+    status: z.string().min(1),
+  }).optional(),
+}).passthrough();
 
 export async function POST(req: NextRequest) {
   let eventId: string | null = null;
@@ -28,10 +49,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json().catch(() => null)) as AsaasWebhookPayload | null;
-    if (!body?.event) {
+    const rawBody = await req.json().catch(() => null);
+    const parsed = WebhookBodySchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json({ ok: true });
     }
+    const body = parsed.data as AsaasWebhookPayload;
 
     const acquired = await acquireWebhookEvent(body);
     eventId = acquired.eventId;
@@ -40,7 +63,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.payment) {
-      await processWebhookPaymentEvent(body.payment, body.event);
+      await processWebhookPaymentEvent(body.payment, body.event, eventId);
     } else if (body.subscription) {
       await processWebhookSubscriptionEvent(body.subscription, body.event);
     }

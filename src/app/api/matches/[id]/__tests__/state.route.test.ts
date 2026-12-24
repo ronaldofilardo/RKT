@@ -1,3 +1,4 @@
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => {
   const matchUpdate = jest.fn();
   return {

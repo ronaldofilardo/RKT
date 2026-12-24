@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { isMinor } from '@/core/access/age';
 import { PLACEHOLDER_GUARDIAN_PASSWORD_HASH } from '@/app/api/guardians/invites/[token]/activate/activate-validation.logic';
 
@@ -49,19 +50,22 @@ export async function reissueGuardianInvite(input: ReissueGuardianInviteInput): 
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-  await prisma.$transaction(async (tx) => {
-    await tx.guardianInvite.updateMany({ where: { playerId: playerCt.player.id, usedAt: null, revokedAt: null }, data: { revokedAt: now } });
-    await tx.guardianInvite.create({
-      data: {
-        playerId: playerCt.player.id, ctId: input.ctId, createdByUserId: input.actorUserId, createdByKind: 'GESTOR',
-        preGuardianName: gName, preGuardianCpf: gCpf, preGuardianCpfHash: gCpfHash,
-        preGuardianPhone: gPhone, preGuardianContact: gContact, tokenHash, codeHash, expiresAt,
-      },
-    });
-    await tx.auditLog.create({
-      data: { actorUserId: input.actorUserId, action: 'GUARDIAN_INVITE_REISSUED', resourceType: 'Player', resourceId: playerCt.player.id, ctId: input.ctId, meta: { hasPreCpf: Boolean(gCpf) } },
-    });
-  });
+  await withMinorTenantTx(
+    { userId: input.actorUserId, ctId: input.ctId, activeArea: 'GESTOR' },
+    async (tx) => {
+      await tx.guardianInvite.updateMany({ where: { playerId: playerCt.player.id, usedAt: null, revokedAt: null }, data: { revokedAt: now } });
+      await tx.guardianInvite.create({
+        data: {
+          playerId: playerCt.player.id, ctId: input.ctId, createdByUserId: input.actorUserId, createdByKind: 'GESTOR',
+          preGuardianName: gName, preGuardianCpf: gCpf, preGuardianCpfHash: gCpfHash,
+          preGuardianPhone: gPhone, preGuardianContact: gContact, tokenHash, codeHash, expiresAt,
+        },
+      });
+      await tx.auditLog.create({
+        data: { actorUserId: input.actorUserId, action: 'GUARDIAN_INVITE_REISSUED', resourceType: 'Player', resourceId: playerCt.player.id, ctId: input.ctId, meta: { hasPreCpf: Boolean(gCpf) } },
+      });
+    },
+  );
 
   const existingGuardian = gCpf ? await prisma.user.findUnique({ where: { cpf: gCpf }, select: { passwordHash: true } }) : null;
   const guardianAlreadyHasAccount = Boolean(existingGuardian?.passwordHash && existingGuardian.passwordHash !== PLACEHOLDER_GUARDIAN_PASSWORD_HASH);

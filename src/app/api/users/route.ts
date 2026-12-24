@@ -11,7 +11,7 @@ const UsersQuerySchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  return withAccessHandler(request, 'platform:users:manage', null, async () => {
+  return withAccessHandler(request, 'platform:users:manage', () => ({ targetsPlatform: false }), async () => {
     try {
       const parsed = UsersQuerySchema.safeParse({
         cursor: request.nextUrl.searchParams.get('cursor') ?? undefined,

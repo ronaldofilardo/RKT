@@ -10,6 +10,7 @@
  * 5. A distinção entre 1º e 2º saque é infalível em toda a timeline.
  */
 
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     pointLog: {

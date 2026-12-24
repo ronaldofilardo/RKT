@@ -9,9 +9,8 @@ export function isMinorPlayerInput(
   now: Date = new Date(),
 ): boolean {
   if (input.birthDate) return isMinor(input.birthDate, now);
-  if (input.age !== undefined && input.age !== null) return input.age < 18;
   if (input.birthYear !== undefined && input.birthYear !== null) {
-    return now.getFullYear() - input.birthYear < 18;
+    return now.getUTCFullYear() - input.birthYear <= 18;
   }
   return !input.isAvulso;
 }

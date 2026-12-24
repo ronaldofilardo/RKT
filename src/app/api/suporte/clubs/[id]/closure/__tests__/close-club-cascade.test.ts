@@ -3,12 +3,12 @@ import { executeCloseClubCascade } from '../close-club-cascade.logic';
 
 function createMockTx() {
   return {
-    membership: { findMany: jest.fn(), updateMany: jest.fn(), findFirst: jest.fn() },
+    membership: { findMany: jest.fn(), updateMany: jest.fn() },
     playerCT: { findMany: jest.fn(), updateMany: jest.fn() },
     linkInvite: { updateMany: jest.fn() },
-    player: { findFirst: jest.fn() },
-    coachAthleteLink: { findFirst: jest.fn() },
-    guardianLink: { findFirst: jest.fn() },
+    player: { findMany: jest.fn() },
+    coachAthleteLink: { findMany: jest.fn() },
+    guardianLink: { findMany: jest.fn() },
     user: { updateMany: jest.fn() },
     passwordResetRequest: { updateMany: jest.fn() },
   };
@@ -18,14 +18,13 @@ describe('executeCloseClubCascade', () => {
   it('encerra vínculos do clube, expira convites, desativa gestor exclusivo e mantém atleta ativo', async () => {
     const tx = createMockTx();
     const now = new Date('2026-12-07T00:00:00.000Z');
-    tx.membership.findMany.mockResolvedValue([{ userId: 'u-gestor' }, { userId: 'u-coach-multi' }]);
+    tx.membership.findMany
+      .mockResolvedValueOnce([{ userId: 'u-gestor' }, { userId: 'u-coach-multi' }])
+      .mockResolvedValueOnce([{ userId: 'u-coach-multi' }]);
     tx.playerCT.findMany.mockResolvedValue([{ player: { userId: 'u-atleta' } }]);
-    tx.membership.findFirst
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ id: 'm-other-ct' });
-    tx.player.findFirst.mockResolvedValue(null);
-    tx.coachAthleteLink.findFirst.mockResolvedValue(null);
-    tx.guardianLink.findFirst.mockResolvedValue(null);
+    tx.player.findMany.mockResolvedValue([]);
+    tx.coachAthleteLink.findMany.mockResolvedValue([]);
+    tx.guardianLink.findMany.mockResolvedValue([]);
 
     const res = await executeCloseClubCascade(tx as unknown as Prisma.TransactionClient, 'ct-1', now);
 
@@ -55,12 +54,13 @@ describe('executeCloseClubCascade', () => {
 
   it('não desativa ninguém quando todos têm vínculo particular ou perfil de atleta', async () => {
     const tx = createMockTx();
-    tx.membership.findMany.mockResolvedValue([{ userId: 'u-coach-particular' }]);
+    tx.membership.findMany
+      .mockResolvedValueOnce([{ userId: 'u-coach-particular' }])
+      .mockResolvedValueOnce([]);
     tx.playerCT.findMany.mockResolvedValue([]);
-    tx.membership.findFirst.mockResolvedValue(null);
-    tx.player.findFirst.mockResolvedValue(null);
-    tx.coachAthleteLink.findFirst.mockResolvedValue({ id: 'cal-1' });
-    tx.guardianLink.findFirst.mockResolvedValue(null);
+    tx.player.findMany.mockResolvedValue([]);
+    tx.coachAthleteLink.findMany.mockResolvedValue([{ coachUserId: 'u-coach-particular' }]);
+    tx.guardianLink.findMany.mockResolvedValue([]);
 
     const res = await executeCloseClubCascade(tx as unknown as Prisma.TransactionClient, 'ct-1');
 

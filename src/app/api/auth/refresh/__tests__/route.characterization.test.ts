@@ -1,3 +1,22 @@
+jest.mock('@/lib/prisma', () => ({
+  prisma: {
+    user: {
+      findUnique: jest.fn(({ where }: { where: { id: string } }) =>
+        Promise.resolve({
+          id: where.id,
+          role: where.id === 'user-2' ? 'ADMIN' : 'ANNOTATOR',
+          isActive: true,
+          sessionVersion: 0,
+          mustChangePassword: false,
+        }),
+      ),
+    },
+  },
+}));
+jest.mock('@/services/accessService', () => ({
+  getActor: jest.fn().mockResolvedValue(null),
+}));
+
 import { NextRequest } from 'next/server';
 import { POST } from '../route';
 import { SignJWT } from 'jose';
@@ -14,7 +33,7 @@ async function generateToken(
   if (!secretKey) {
     throw new Error('JWT_SECRET is not defined in environment');
   }
-  return new SignJWT({ sub: userId, role })
+  return new SignJWT({ sub: userId, role, sv: 0 })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('2h')

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { LEGAL_DOCUMENTS } from '@/core/legal/legal-documents';
 import { useLegalGate } from '@/app/components/use-legal-gate';
+import { acceptClubContractA1, fetchGestorClubName } from './club-a1-contract.api';
 
 interface ClubA1ContractAcceptanceProps {
   ctId: string | null;
@@ -19,9 +20,8 @@ export function ClubA1ContractAcceptance({ ctId }: ClubA1ContractAcceptanceProps
 
   useEffect(() => {
     if (!needsAcceptance) return;
-    fetch('/api/gestor/club')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setClubName((d?.data?.name ?? d?.name ?? '').trim() || null))
+    void fetchGestorClubName()
+      .then(setClubName)
       .catch(() => {});
   }, [needsAcceptance]);
 
@@ -36,14 +36,12 @@ export function ClubA1ContractAcceptance({ ctId }: ClubA1ContractAcceptanceProps
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch('/api/legal/accept', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ documentKey: doc.key, documentVersion: doc.version, ctId: ctId ?? undefined }),
+      const accepted = await acceptClubContractA1({
+        documentKey: doc.key,
+        documentVersion: doc.version,
+        ctId,
       });
-      if (!res.ok) throw new Error('Falha ao registrar aceite do contrato');
-      const data = await res.json();
-      if (data.accepted) markAccepted(doc.version);
+      if (accepted) markAccepted(doc.version);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao registrar aceite');
     } finally {

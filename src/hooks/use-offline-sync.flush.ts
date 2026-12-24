@@ -1,4 +1,5 @@
 import type { IDBPDatabase } from "idb";
+import { acquireLocalStorageLockToken, releaseLocalStorageLock } from "@/lib/offlineStorageSync";
 import { STORE_NAME } from "./use-offline-sync.db";
 import {
   ensureMatchSequence,
@@ -12,6 +13,16 @@ import { handleOfflinePointResponse, pauseActionForAuth } from "./offline-sync-r
 export { dispatchStuckEventIfNeeded } from "./use-offline-sync.stuck";
 
 export async function flushOfflineQueue(db: IDBPDatabase): Promise<string[]> {
+  const lockToken = typeof window !== "undefined" ? acquireLocalStorageLockToken() : "ssr";
+  if (typeof window !== "undefined" && !lockToken) return [];
+  try {
+    return await runLockedOfflineFlush(db);
+  } finally {
+    if (typeof window !== "undefined" && lockToken) releaseLocalStorageLock(lockToken);
+  }
+}
+
+async function runLockedOfflineFlush(db: IDBPDatabase): Promise<string[]> {
   const syncedMatchIds = new Set<string>();
 
   // Resgata ações SYNCING que podem ter ficado orfãs em aberturas/fechamentos inesperados

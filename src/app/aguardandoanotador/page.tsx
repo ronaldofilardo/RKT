@@ -9,10 +9,6 @@ import { homeForProfileString } from '@/core/access/home';
 import { AnnotatorB4Acceptance } from './annotator-b4-acceptance';
 
 function readUserRole(): string | null {
-  if (typeof document !== 'undefined') {
-    const match = document.cookie.match(/(?:^|;\s*)user_role=([^;]+)/);
-    if (match?.[1]) return decodeURIComponent(match[1]);
-  }
   return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('user_role') : null;
 }
 

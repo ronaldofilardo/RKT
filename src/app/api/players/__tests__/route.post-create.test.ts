@@ -1,3 +1,4 @@
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => require('./playersRouteTestKit').prismaMock());
 jest.mock('@/services/playerService', () => require('./playersRouteTestKit').playerServiceMock());
 jest.mock('@/services/accessService', () => require('./playersRouteTestKit').accessServiceMock());
@@ -29,6 +30,7 @@ describe('POST /api/players - criação', () => {
       name: 'Novo Jogador',
       gender: 'MALE',
       age: 25,
+      birthDate: '2001-01-01',
       dominance: 'RIGHT',
       backhand: 'ONE_HANDED',
       rankings: { ESTADUAL: { category: '15-16', class: '4ªMA', position: 5 } },

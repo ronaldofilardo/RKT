@@ -520,7 +520,7 @@ model Tournament {
   createdByUserId String
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
-  ct              TrainingCenter @relation(fields: [ctId], references: [id], onDelete: Cascade)
+  ct              TrainingCenter @relation(fields: [ctId], references: [id], onDelete: Restrict)
   matches         Match[]
 
   @@unique([ctId, name])
@@ -1017,7 +1017,7 @@ model Invoice {
   paidAt          DateTime? @map("paid_at")
   createdAt       DateTime  @default(now()) @map("created_at")
 
-  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
 
   @@index([subscriptionId, status])
   @@index([subscriptionId, createdAt(sort: Desc)])

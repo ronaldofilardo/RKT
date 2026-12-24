@@ -11,7 +11,6 @@ export function attachNetworkListeners({
 }: NetworkListenersOptions): () => void {
   const onNetworkOnline = () => {
     setOnline(true);
-    flush();
   };
 
   const onNetworkOffline = () => {

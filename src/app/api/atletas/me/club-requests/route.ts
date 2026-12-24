@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     try {
       const q = request.nextUrl.searchParams.get('q')?.trim() ?? '';
       const result = await listClubAndCoachTargets(user.id, q);
-      const minor = result.player ? isMinor(result.player.birthDate) : false;
+      const minor = isMinor(result.player?.birthDate ?? null);
       if (minor) {
         return NextResponse.json({ items: [], coaches: [], activeLink: null, isMinor: true, hasPersonalPlayer: Boolean(result.player) });
       }

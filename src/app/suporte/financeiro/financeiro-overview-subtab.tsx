@@ -2,15 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import type { FinancialOverviewData } from './financeiro-types';
+import { fetchFinancialOverview } from './financeiro.api';
 
 export function FinanceiroOverviewSubtab() {
   const [data, setData] = useState<FinancialOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/suporte/financeiro/overview')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d) => setData(d))
+    void fetchFinancialOverview()
+      .then(setData)
       .finally(() => setLoading(false));
   }, []);
 

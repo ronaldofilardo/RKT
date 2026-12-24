@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { prisma } from '@/lib/prisma';
 
 const IN_FLIGHT_LEASE_MS = 120_000;
@@ -26,7 +27,8 @@ function resolveAsaasEventId(body: AsaasWebhookPayload): string {
   if (body.id) return body.id;
   if (body.payment?.id) return `${body.event}:${body.payment.id}:${body.payment.status}`;
   if (body.subscription?.id) return `${body.event}:${body.subscription.id}:${body.subscription.status}`;
-  return `${body.event}:${Date.now()}`;
+  const digest = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 24);
+  return `${body.event}:hash:${digest}`;
 }
 
 function isActivelyInFlight(existing: { processedAt?: Date | null; error?: string | null; createdAt?: Date | null }): boolean {
@@ -42,7 +44,19 @@ export async function acquireWebhookEvent(
   if (existing?.processedAt || isActivelyInFlight(existing ?? {})) {
     return { alreadyProcessed: true, eventId: existing?.id ?? null };
   }
-  if (existing) return { alreadyProcessed: false, eventId: existing.id };
+  if (existing) {
+    const leaseCutoff = new Date(Date.now() - IN_FLIGHT_LEASE_MS);
+    const claimed = await prisma.asaasWebhookEvent.updateMany({
+      where: {
+        id: existing.id,
+        processedAt: null,
+        OR: [{ error: { not: null } }, { createdAt: { lt: leaseCutoff } }],
+      },
+      data: { error: null, createdAt: new Date() },
+    });
+    if (claimed.count !== 1) return { alreadyProcessed: true, eventId: existing.id };
+    return { alreadyProcessed: false, eventId: existing.id };
+  }
 
   try {
     const created = await prisma.asaasWebhookEvent.create({

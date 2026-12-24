@@ -44,9 +44,9 @@ describe('buildMenu — combinações do plano (§7)', () => {
     ]);
   });
 
-  it('3. Suporte não gera seção no menu (gerenciado via painel/gestor)', () => {
+  it('3. Suporte gera seção suporte no menu', () => {
     const menu = buildMenu(ctx({ isSuporte: true }));
-    expect(keys(menu)).toEqual([]);
+    expect(keys(menu)).toEqual(['suporte']);
   });
 
   it('4. Gestor com CT ACTIVE: Gestão do Clube (sem Operação)', () => {
@@ -156,7 +156,7 @@ describe('buildMenu — regras gerais', () => {
       gestor: gestorActive, coach: { ctIds: [] }, athlete: adult,
     }));
     expect(menu.map((s) => s.key)).toEqual([
-      'atleta', 'treinador', 'gestao', 'admin', 'rodape',
+      'atleta', 'treinador', 'gestao', 'suporte', 'admin', 'rodape',
     ]);
   });
 

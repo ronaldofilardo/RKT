@@ -5,7 +5,6 @@ const mockMatchUpdateMany = jest.fn();
 const mockSessionUpdateMany = jest.fn();
 const mockNotificationFindMany = jest.fn();
 const mockNotificationUpdateMany = jest.fn();
-const mockEmitMatchEvent = jest.fn();
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -21,10 +20,6 @@ jest.mock('@/lib/prisma', () => ({
       updateMany: (...args: unknown[]) => mockNotificationUpdateMany(...args),
     },
   },
-}));
-
-jest.mock('@/lib/match-events', () => ({
-  emitMatchEvent: (...args: unknown[]) => mockEmitMatchEvent(...args),
 }));
 
 import { cascadeFinishMatchGroup, resolveFinishAuthority, type FinishTargetMatch } from '../finish-cascade.logic';
@@ -70,7 +65,7 @@ describe('cascadeFinishMatchGroup', () => {
     mockNotificationUpdateMany.mockResolvedValue({ count: 2 });
   });
 
-  it('encerra raiz e irmãos em aberto, fecha sessões, emite eventos e limpa avisos', async () => {
+  it('encerra raiz e irmãos em aberto, fecha sessões e limpa avisos', async () => {
     const cascaded = await cascadeFinishMatchGroup({
       rootId: 'tpl-1',
       finishedMatchId: 'tpl-1',
@@ -87,8 +82,6 @@ describe('cascadeFinishMatchGroup', () => {
       where: { matchId: { in: ['tpl-1', 'drv-2', 'drv-3'] }, OR: [{ isActive: true }, { status: 'IN_PROGRESS' }] },
       data: expect.objectContaining({ status: 'COMPLETED', isActive: false }),
     });
-    expect(mockEmitMatchEvent).toHaveBeenCalledWith('drv-2', 'state_changed', { action: 'match_finished' });
-    expect(mockEmitMatchEvent).toHaveBeenCalledWith('drv-3', 'state_changed', { action: 'match_finished' });
     expect(mockNotificationUpdateMany).toHaveBeenCalledWith({
       where: { id: { in: ['n1', 'n2'] } },
       data: { readAt: expect.any(Date) },

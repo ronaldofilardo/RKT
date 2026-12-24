@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from '@jest/globals';
+import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
 import { NextRequest } from 'next/server';
 
 const mockPrisma = {
@@ -22,15 +22,23 @@ jest.mock('../../../../_logic', () => ({
   denyGestor: jest.fn(),
 }));
 
-function makeRequest() {
-  return new NextRequest('http://localhost:3000/api/gestor/athletes/p-1/simulate-consent', {
-    method: 'POST',
-  });
-}
+const envRef = process.env as Record<string, string | undefined>;
+const makeRequest = () =>
+  new NextRequest('http://localhost:3000/api/gestor/athletes/p-1/simulate-consent', { method: 'POST' });
 
 describe('POST /api/gestor/athletes/[id]/simulate-consent', () => {
+  const prevEnv = process.env.NODE_ENV;
+  const prevFlag = process.env.ENABLE_CONSENT_SIMULATOR;
+
   beforeEach(() => {
     jest.clearAllMocks();
+    envRef.NODE_ENV = 'development';
+    envRef.ENABLE_CONSENT_SIMULATOR = 'true';
+  });
+
+  afterEach(() => {
+    envRef.NODE_ENV = prevEnv;
+    envRef.ENABLE_CONSENT_SIMULATOR = prevFlag;
   });
 
   it('retorna 404 se o vínculo do atleta não for encontrado', async () => {
@@ -41,29 +49,28 @@ describe('POST /api/gestor/athletes/[id]/simulate-consent', () => {
   });
 
   it('retorna 403 em produção (NODE_ENV=production)', async () => {
-    const prev = process.env.NODE_ENV;
-    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
-    try {
-      const { POST } = await import('../route');
-      const res = await POST(makeRequest(), { params: Promise.resolve({ id: 'p-1' }) });
-      expect(res.status).toBe(403);
-      expect(mockPrisma.playerCT.findFirst).not.toHaveBeenCalled();
-    } finally {
-      (process.env as Record<string, string | undefined>).NODE_ENV = prev;
-    }
+    envRef.NODE_ENV = 'production';
+    const { POST } = await import('../route');
+    const res = await POST(makeRequest(), { params: Promise.resolve({ id: 'p-1' }) });
+    expect(res.status).toBe(403);
+    expect(mockPrisma.playerCT.findFirst).not.toHaveBeenCalled();
   });
 
-  it('simula o consentimento do responsável com sucesso', async () => {
+  it('retorna 403 em test/preview quando ENABLE_CONSENT_SIMULATOR não está ativa', async () => {
+    envRef.NODE_ENV = 'test';
+    envRef.ENABLE_CONSENT_SIMULATOR = undefined;
+    const { POST } = await import('../route');
+    const res = await POST(makeRequest(), { params: Promise.resolve({ id: 'p-1' }) });
+    expect(res.status).toBe(403);
+    expect(mockPrisma.playerCT.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('simula o consentimento do responsável com sucesso em dev com flag ativa', async () => {
     (mockPrisma.playerCT.findFirst as any).mockResolvedValue({
-      id: 'pct-1',
-      playerId: 'p-1',
-      ctId: 'ct-1',
-      player: { id: 'p-1', name: 'Atleta Menor' },
+      id: 'pct-1', playerId: 'p-1', ctId: 'ct-1', player: { id: 'p-1', name: 'Atleta Menor' },
     });
     (mockPrisma.guardianInvite.findFirst as any).mockResolvedValue({
-      id: 'gi-1',
-      preGuardianName: 'Pai do Atleta',
-      preGuardianCpf: '12345678901',
+      id: 'gi-1', preGuardianName: 'Pai do Atleta', preGuardianCpf: '12345678901',
     });
     (mockPrisma.user.findUnique as any).mockResolvedValue({ id: 'u-guardian' });
     (mockPrisma.guardianLink.findFirst as any).mockResolvedValue(null);

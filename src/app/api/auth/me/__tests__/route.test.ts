@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { GET } from '../route';
 
 jest.mock('@/lib/auth', () => ({
-  getUserFromRequestScoped: jest.fn(),
+  getAccessUserFromRequest: jest.fn(),
 }));
 
 jest.mock('@/lib/prisma', () => ({
@@ -13,7 +13,7 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
-const { getUserFromRequestScoped } = jest.requireMock('@/lib/auth');
+const { getAccessUserFromRequest } = jest.requireMock('@/lib/auth');
 const { prisma } = jest.requireMock('@/lib/prisma');
 
 describe('GET /api/auth/me', () => {
@@ -22,14 +22,14 @@ describe('GET /api/auth/me', () => {
   });
 
   it('retorna 401 se usuário não autenticado', async () => {
-    getUserFromRequestScoped.mockResolvedValueOnce(null);
+    getAccessUserFromRequest.mockResolvedValueOnce(null);
     const req = new NextRequest('http://localhost:3000/api/auth/me');
     const res = await GET(req);
     expect(res.status).toBe(401);
   });
 
   it('retorna dados do usuário autenticado', async () => {
-    getUserFromRequestScoped.mockResolvedValueOnce({ id: 'u1', role: 'ANNOTATOR' });
+    getAccessUserFromRequest.mockResolvedValueOnce({ id: 'u1', role: 'ANNOTATOR' });
     prisma.user.findUnique.mockResolvedValueOnce({
       id: 'u1',
       name: 'Guilherme Igeski Stencel',

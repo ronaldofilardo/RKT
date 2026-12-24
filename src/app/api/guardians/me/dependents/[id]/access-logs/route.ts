@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserFromRequest } from '@/lib/auth-credentials.logic';
 import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 
 interface RouteParams {
@@ -15,19 +16,23 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     }
 
     const { id: playerId } = await params;
-    const link = await prisma.guardianLink.findFirst({
-      where: { guardianUserId: auth.id, playerId, status: 'ACTIVE', revokedAt: null },
-      include: {
-        player: {
-          select: {
-            id: true,
-            name: true,
-            userId: true,
-            user: { select: { id: true, email: true, mustChangePassword: true, createdAt: true } },
+    const link = await withMinorTenantTx(
+      { userId: auth.id, activeArea: 'RESPONSAVEL' },
+      (tx) =>
+        tx.guardianLink.findFirst({
+          where: { guardianUserId: auth.id, playerId, status: 'ACTIVE', revokedAt: null },
+          include: {
+            player: {
+              select: {
+                id: true,
+                name: true,
+                userId: true,
+                user: { select: { id: true, email: true, mustChangePassword: true, createdAt: true } },
+              },
+            },
           },
-        },
-      },
-    });
+        }),
+    );
 
     if (!link) {
       return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem tutela ativa sobre o menor.' }, { status: 403 });

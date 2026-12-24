@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { getActor } from '@/services/accessService';
 import { computeLoginProfile } from '../login/login-profile-logic';
+import { computeAvailableAreas } from '../login/login-available-areas.logic';
 import { generateLoginToken } from '../login/login-token-logic';
 import { resolveAvailableContexts } from '../login/login-contexts.logic';
 import { extractSessionContextId, findContextOption } from '../login/login-context-id.logic';
@@ -34,6 +35,7 @@ export async function switchUserContext(userId: string, targetContextId: string)
       chosenContextId: sessionContextId,
     });
 
+  const availableAreas = computeAvailableAreas(user.role, actor);
   const accessToken = await generateLoginToken(
     user.id,
     effectiveRole,
@@ -44,6 +46,7 @@ export async function switchUserContext(userId: string, targetContextId: string)
     sessionContextId,
     areaForContext,
     match.type === 'CT' ? sessionContextId ?? undefined : undefined,
+    availableAreas.map((a) => a.code),
   );
 
   await prisma.auditLog.create({

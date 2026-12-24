@@ -3,30 +3,34 @@ import { logger } from './logger';
 
 const LOCK_KEY = "pendingMatchSyncs.lock";
 
-export function acquireLocalStorageLock(): boolean {
-  if (typeof window === "undefined") return false;
+export function acquireLocalStorageLockToken(): string | null {
+  if (typeof window === "undefined") return null;
   try {
     const now = Date.now();
     const raw = localStorage.getItem(LOCK_KEY);
     const existing = raw ? Number(raw.includes(":") ? raw.split(":")[0] : raw) : 0;
     if (existing && now - existing < TIMEOUTS.LOCK_TTL_MS) {
-      return false;
+      return null;
     }
     const token = `${now}:${Math.random().toString(36).slice(2)}`;
     localStorage.setItem(LOCK_KEY, token);
-    // Verificação dupla para mitigar colisões concorrentes entre abas
     if (localStorage.getItem(LOCK_KEY) !== token) {
-      return false;
+      return null;
     }
-    return true;
+    return token;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export function releaseLocalStorageLock(): void {
+export function acquireLocalStorageLock(): boolean {
+  return acquireLocalStorageLockToken() !== null;
+}
+
+export function releaseLocalStorageLock(token?: string): void {
   if (typeof window === "undefined") return;
   try {
+    if (token && localStorage.getItem(LOCK_KEY) !== token) return;
     localStorage.removeItem(LOCK_KEY);
   } catch (error) {
     logger.warn('[OFFLINE SYNC] Falha ao liberar lock no localStorage:', error);
@@ -34,10 +38,11 @@ export function releaseLocalStorageLock(): void {
 }
 
 export function withLocalStorageLock<T>(fn: () => Promise<T>): Promise<T> {
-  if (!acquireLocalStorageLock()) {
+  const token = acquireLocalStorageLockToken();
+  if (!token) {
     return Promise.reject(new Error("LOCK_HELD"));
   }
-  return fn().finally(releaseLocalStorageLock);
+  return fn().finally(() => releaseLocalStorageLock(token));
 }
 
 export function readPendingMatchSyncs<T>(): T[] {

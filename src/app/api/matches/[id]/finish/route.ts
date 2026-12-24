@@ -5,7 +5,6 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { prisma } from '@/lib/prisma';
 import { finishMatch } from '@/services/matchService';
 import { FinishMatchInputSchema } from '@/schemas/contracts';
-import { emitMatchEvent } from '@/lib/match-events';
 import { markAssignedNotificationsRead } from './finish-notify.logic';
 import {
   cascadeFinishMatchGroup,
@@ -72,7 +71,6 @@ export async function POST(
         return NextResponse.json({ error: result.error }, { status: result.error === 'VERSION_CONFLICT' ? 409 : 422 });
       }
 
-      emitMatchEvent(id, 'state_changed', { action: 'match_finished', scoreState: parsed.data.scoreState });
       const notifyPromise = authority.shouldCascade
         ? cascadeFinishMatchGroup({ rootId: match.sourceMatchId ?? id, finishedMatchId: id, reason: parsed.data.reason, note: parsed.data.note })
         : markAssignedNotificationsRead(user.id, id, match.sourceMatchId);

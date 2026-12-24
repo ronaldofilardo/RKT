@@ -4,17 +4,12 @@
  */
 
 import { clearAuthMeCache } from './auth-me-client';
+import { purgeOfflineCaches } from './offline-storage-purge';
 
 const USER_ROLE_KEY = 'user_role';
 const USER_ID_KEY = 'user_id';
 const USER_NAME_KEY = 'user_name';
-const COOKIE_MAX_AGE_SECONDS = 2 * 60 * 60; // 2h
 const REDIRECTING_KEY = '__rkt_redirecting_to_login__';
-
-function buildCookie(name: string, value: string): string {
-  const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
-  return `${name}=${value}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; SameSite=Lax${isSecure ? '; Secure' : ''}`;
-}
 
 export function writeToSessionOnly(data: {
   userId: string;
@@ -33,10 +28,7 @@ export function writeToSessionOnly(data: {
 
 export function ensureAuthCookie(): boolean {
   if (typeof window === 'undefined') return false;
-  const userRole = sessionStorage.getItem(USER_ROLE_KEY);
-  if (!userRole) return false;
-  document.cookie = buildCookie('user_role', userRole);
-  return true;
+  return Boolean(sessionStorage.getItem(USER_ROLE_KEY));
 }
 
 export function readAuthState(): {
@@ -64,6 +56,7 @@ export function clearAuthState(): void {
   document.cookie = 'access_token=; path=/; max-age=0; SameSite=Lax';
   document.cookie = 'rkt_access_token=; path=/; max-age=0; SameSite=Lax';
   document.cookie = 'user_role=; path=/; max-age=0; SameSite=Lax';
+  void purgeOfflineCaches();
 }
 
 export function redirectToLogin(_router?: unknown, query?: string): void {

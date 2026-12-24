@@ -1,6 +1,7 @@
 export { getRLSUser } from './rls-context';
 
 export {
+  getAccessUserFromRequest,
   getUserFromRequestScoped,
   isRole,
   VALID_ROLES,

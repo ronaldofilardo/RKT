@@ -15,6 +15,7 @@ import { prisma } from '@/lib/prisma';
 import { transitionMatchState } from '@/services/matchService';
 import { makeAuthHeaders } from '@/test-helpers/auth';
 
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     match: {

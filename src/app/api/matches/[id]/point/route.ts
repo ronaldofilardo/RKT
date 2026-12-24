@@ -1,7 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { withUserHandler } from '@/lib/access-handler';
-import { emitMatchEvent } from '@/lib/match-events';
 import { reportPointRouteFailure } from './route.logic';
 import { parsePointRequestBody } from './route-parse.logic';
 import { runPointTransaction } from './route-transaction.logic';
@@ -40,10 +39,6 @@ export async function POST(
           userId: user?.id,
           userRole: user?.role,
         });
-
-        if (result?.scoreState) {
-          emitMatchEvent(matchId, 'point_scored', result.scoreState);
-        }
 
         return NextResponse.json({
           scoreState: result?.scoreState,

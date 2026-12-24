@@ -33,9 +33,9 @@ describe('guarda legado + versão de sessão (sv)', () => {
     findUnique.mockResolvedValue({ sessionVersion: 1, isActive: true });
   });
 
-  it('headers sem sv: comportamento legado, sem consultar o banco', async () => {
+  it('headers sem sv são rejeitados (fail-closed)', async () => {
     const req = withHeaders({ 'x-user-id': 'u1', 'x-user-role': 'ANNOTATOR' });
-    await expect(getUserFromRequestScoped(req)).resolves.toEqual({ id: 'u1', role: 'ANNOTATOR' });
+    await expect(getUserFromRequestScoped(req)).resolves.toBeNull();
     expect(findUnique).not.toHaveBeenCalled();
   });
 
@@ -47,9 +47,9 @@ describe('guarda legado + versão de sessão (sv)', () => {
     await expect(getUserFromRequestScoped(old)).resolves.toBeNull();
   });
 
-  it('x-user-sv inválido é ignorado (tratado como legado)', async () => {
+  it('x-user-sv inválido é rejeitado (fail-closed)', async () => {
     const req = withHeaders({ 'x-user-id': 'u1', 'x-user-role': 'ADMIN', 'x-user-sv': 'abc' });
-    await expect(getUserFromRequestScoped(req)).resolves.toEqual({ id: 'u1', role: 'ADMIN' });
+    await expect(getUserFromRequestScoped(req)).resolves.toBeNull();
     expect(findUnique).not.toHaveBeenCalled();
   });
 
@@ -63,14 +63,14 @@ describe('guarda legado + versão de sessão (sv)', () => {
     await expect(getUserFromRequestScoped(staleReq)).resolves.toBeNull();
   });
 
-  it('JWT legado (sem sv) continua valendo', async () => {
+  it('JWT sem sv é rejeitado (fail-closed)', async () => {
     const legacy = await token({ sub: 'u1', role: 'ANNOTATOR' });
     const req = withHeaders({ authorization: `Bearer ${legacy}` });
-    await expect(getUserFromRequestScoped(req)).resolves.toEqual({ id: 'u1', role: 'ANNOTATOR' });
+    await expect(getUserFromRequestScoped(req)).resolves.toBeNull();
   });
 
-  it('role NONE: guarda legado rejeita, extrator novo aceita', async () => {
-    const req = withHeaders({ 'x-user-id': 'u2', 'x-user-role': 'NONE' });
+  it('role NONE: guarda legado rejeita, extrator novo aceita com sv válido', async () => {
+    const req = withHeaders({ 'x-user-id': 'u2', 'x-user-role': 'NONE', 'x-user-sv': '1' });
     await expect(getUserFromRequestScoped(req)).resolves.toBeNull();
     await expect(getAccessUserFromRequest(req)).resolves.toEqual({ id: 'u2', role: 'NONE' });
   });

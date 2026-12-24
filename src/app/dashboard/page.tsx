@@ -80,7 +80,7 @@ export default function DashboardPage() {
 
       <DashboardMatchModals
         matchToDelete={model.matchToDelete} onCancelDelete={() => model.setMatchToDelete(null)}
-        onConfirmDelete={() => { model.confirmDeleteMatch("hard"); model.setMatchToDelete(null); }}
+        onConfirmDelete={async () => { await model.confirmDeleteMatch("hard"); }}
         matchToFinish={model.matchToFinish} onCancelFinish={() => model.setMatchToFinish(null)}
         onConfirmFinish={model.confirmFinishMatch} serverMatch={actions.selectedMatchForServer}
         startingMatch={actions.startingMatch} onSelectServer={actions.selectServingPlayer}

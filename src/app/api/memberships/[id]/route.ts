@@ -11,8 +11,12 @@ import {
 } from './memberships-patch.logic';
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  return withAccessHandler(request, 'platform:memberships:manage', null, async ({ user, actor }) => {
-    const { id } = await params;
+  const { id } = await params;
+  const resolveTarget = async () => {
+    const row = await prisma.membership.findUnique({ where: { id }, select: { kind: true, ctId: true } });
+    return { targetsPlatform: row?.kind === 'PLATAFORMA', ctId: row?.ctId ?? undefined };
+  };
+  return withAccessHandler(request, 'platform:memberships:manage', resolveTarget, async ({ user, actor }) => {
     try {
       const body = await request.json();
       const parsed = MembershipStatusBodySchema.safeParse(body);

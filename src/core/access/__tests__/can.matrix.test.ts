@@ -35,7 +35,7 @@ const EXPECTED: Record<Profile, Partial<Record<Permission, Allowed>>> = {
     'finance:plans:manage': { ok: undefined },
   },
   SUPORTE: {
-    'platform:users:manage': { ok: undefined },
+    'platform:users:manage': { ok: { targetsPlatform: false }, ko: { targetsPlatform: true } },
     'platform:memberships:manage': { ok: { targetsPlatform: false }, ko: { targetsPlatform: true } },
     'support:account:assist': { ok: undefined },
     'platform:player:merge': { ok: undefined },

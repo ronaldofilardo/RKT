@@ -15,7 +15,17 @@ describe('offline-storage-purge.ts', () => {
         transaction: { abort },
         result: {
           objectStoreNames: { contains: () => true },
-          transaction: () => ({ objectStore: () => ({ clear }) }),
+          transaction: () => {
+            const tx: Record<string, unknown> = {
+              objectStore: () => ({
+                clear: () => {
+                  clear();
+                  queueMicrotask(() => (tx.oncomplete as (() => void) | undefined)?.());
+                },
+              }),
+            };
+            return tx;
+          },
           close,
         },
       };
@@ -28,14 +38,15 @@ describe('offline-storage-purge.ts', () => {
       value: { open: openMock },
     });
 
-    await purgeOfflineCaches();
+    const pending = purgeOfflineCaches();
     expect(openMock).toHaveBeenCalledWith('racket_pending_matches');
     expect(openMock).toHaveBeenCalledWith('racket-offline-db');
 
     (requests[0].onupgradeneeded as (e: { oldVersion: number }) => void)({ oldVersion: 0 });
-    expect(abort).toHaveBeenCalledTimes(1);
-
     (requests[1].onsuccess as () => void)();
+    await pending;
+
+    expect(abort).toHaveBeenCalledTimes(1);
     expect(clear).toHaveBeenCalledTimes(2);
     expect(close).toHaveBeenCalledTimes(1);
   });

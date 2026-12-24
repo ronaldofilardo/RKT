@@ -8,7 +8,7 @@ async function hasSubscriptionOwnership(
   if (role === 'ADMIN' || sub.userId === userId) return true;
   if (sub.ctId) {
     const member = await prisma.membership.findFirst({
-      where: { userId, ctId: sub.ctId, status: 'ACTIVE' },
+      where: { userId, ctId: sub.ctId, kind: 'GESTOR', status: 'ACTIVE' },
       select: { id: true },
     });
     if (member) return true;

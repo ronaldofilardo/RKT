@@ -14,7 +14,7 @@ const DecisionSchema = z.object({ decision: z.enum(['CONFIRM', 'REJECT']) });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return withAccessHandler(request, 'platform:memberships:manage', null, async ({ user }) => {
+  return withAccessHandler(request, 'platform:memberships:manage', () => ({ targetsPlatform: false }), async ({ user }) => {
     try {
       const body = await validatedRequest(request, DecisionSchema);
       const ct = await prisma.trainingCenter.findUnique({

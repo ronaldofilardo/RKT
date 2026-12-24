@@ -4,7 +4,7 @@ import { reportApiError } from '@/lib/api.logic';
 import { listAccountClosuresLogic } from './encerramentos.logic';
 
 export async function GET(request: NextRequest) {
-  return withAccessHandler(request, 'platform:memberships:manage', null, async () => {
+  return withAccessHandler(request, 'platform:memberships:manage', () => ({ targetsPlatform: false }), async () => {
     try {
       const data = await listAccountClosuresLogic();
       return NextResponse.json(data);

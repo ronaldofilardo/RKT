@@ -87,6 +87,7 @@ export function buildMenu(ctx: MenuContext): MenuSection[] {
   }
   if (ctx.gestor?.ctStatus === 'ACTIVE') sections.push(section('gestao', 'Gestão do Clube', [...GESTAO, TORNEIOS, GESTAO_FINANCEIRO]));
   if (ctx.isGuardian) sections.push(section('responsavel', 'Responsável Legal', RESPONSAVEL_ITEMS));
+  if (ctx.isSuporte) sections.push(section('suporte', 'Suporte', SUPORTE));
   if (ctx.isAdmin) sections.push(section('admin', 'Admin', [ADMIN]));
   sections.push(section('rodape', 'Conta', footerItems(ctx)));
 

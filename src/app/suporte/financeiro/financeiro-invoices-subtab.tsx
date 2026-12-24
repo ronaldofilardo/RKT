@@ -2,15 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import type { FinancialInvoiceItem } from './financeiro-types';
+import { fetchFinancialInvoices } from './financeiro.api';
 
 export function FinanceiroInvoicesSubtab() {
   const [invoices, setInvoices] = useState<FinancialInvoiceItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/suporte/financeiro/invoices')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d) => setInvoices(d?.items || []))
+    void fetchFinancialInvoices()
+      .then(setInvoices)
       .finally(() => setLoading(false));
   }, []);
 

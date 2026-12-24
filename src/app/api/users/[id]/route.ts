@@ -20,7 +20,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
   const { id } = parsedParams.data;
 
-  return withAccessHandler(request, 'platform:users:manage', null, async ({ user, actor }) => {
+  return withAccessHandler(request, 'platform:users:manage', async () => ({ targetsPlatform: await isProtectedTarget(id) }), async ({ user, actor }) => {
     try {
       const isCallerAdmin = getProfiles(actor).includes('ADMIN');
       if (!isCallerAdmin && (await isProtectedTarget(id))) {

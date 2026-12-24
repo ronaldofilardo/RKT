@@ -51,11 +51,6 @@ export async function processLoginSuccess(
     userName: data.user.name,
   });
 
-  if (typeof document !== 'undefined') {
-    const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `user_role=${finalProfile}; path=/; max-age=${2 * 60 * 60}; SameSite=Lax${secureFlag}`;
-  }
-
   if (data.user.mustChangePassword) {
     pushRoute('/trocar-senha');
     return;

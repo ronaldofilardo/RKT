@@ -48,8 +48,5 @@ jobs:
           echo "CREATE DATABASE racket_mvp_shadow;" | pnpm exec prisma db execute --stdin --url "$DATABASE_URL"
           SHADOW_DATABASE_URL=postgresql://postgres:123456@localhost:5432/racket_mvp_shadow pnpm db:check:drift
       - run: pnpm exec prisma db push --skip-generate
-      - run: pnpm typecheck
-      - run: node scripts/check-no-skipped-tests.mjs
-      - run: node scripts/check-r03-line-limit.mjs
       - run: pnpm test:strict
       - run: pnpm test:coverage

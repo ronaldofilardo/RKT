@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUserFromRequest } from '@/lib/auth-credentials.logic';
+import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { logger } from '@/lib/logger';
 import { bumpSessionVersion } from '@/services/accessService';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
@@ -9,7 +9,7 @@ import { recordAccessEvent } from '@/services/access-event.service';
 export async function POST(request: NextRequest) {
   try {
     if (request) {
-      const auth = await getUserFromRequest(request);
+      const auth = await getAccessUserFromRequest(request);
       if (auth?.id) {
         await bumpSessionVersion(auth.id).catch((err) =>
           logger.warn('[LOGOUT REVOKE] Falha ao revogar sessão no servidor:', err),

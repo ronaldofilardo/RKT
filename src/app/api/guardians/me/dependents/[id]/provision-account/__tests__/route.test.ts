@@ -22,6 +22,9 @@ jest.mock('@/lib/prisma', () => ({
     $transaction: jest.fn(),
   },
 }));
+jest.mock('@/lib/db/minor-tenant-dal', () => ({
+  withMinorTenantTx: jest.fn((_ctx: unknown, fn: (tx: unknown) => unknown) => fn(prisma)),
+}));
 
 describe('POST /api/guardians/me/dependents/[id]/provision-account', () => {
   beforeEach(() => {

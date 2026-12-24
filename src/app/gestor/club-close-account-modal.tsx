@@ -6,6 +6,7 @@ import {
   ClubCloseAccountModalBody,
   type CloseAccountPreviewData,
 } from './club-close-account-modal-body';
+import { fetchCloseAccountPreview, submitCloseAccountRequest } from './club-close-account.api';
 
 interface ClubCloseAccountModalProps {
   clubName: string;
@@ -22,9 +23,8 @@ export function ClubCloseAccountModal({ clubName, onClose, onConfirmed }: ClubCl
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/gestor/club/close-account')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setPreview(d?.data ?? null))
+    void fetchCloseAccountPreview()
+      .then(setPreview)
       .catch(() => {});
   }, []);
 
@@ -34,14 +34,12 @@ export function ClubCloseAccountModal({ clubName, onClose, onConfirmed }: ClubCl
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch('/api/gestor/club/close-account', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason, clubNameConfirmation: confirmText }),
+      const result = await submitCloseAccountRequest({
+        reason,
+        clubNameConfirmation: confirmText,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.message || 'Falha ao encerrar conta.');
+      if (!result.ok) {
+        setError(result.message || 'Falha ao encerrar conta.');
         return;
       }
       onConfirmed();

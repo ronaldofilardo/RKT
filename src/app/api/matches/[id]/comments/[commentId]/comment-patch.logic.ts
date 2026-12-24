@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getRLSUser } from '@/lib/rls-context';
 import { reportApiError, validatedRequest } from '@/lib/api.logic';
-import { emitMatchEvent } from '@/lib/match-events';
 import { logger } from '@/lib/logger';
 import { UpdateCommentInputSchema } from '@/schemas/comment';
 
@@ -46,16 +45,6 @@ export async function patchCommentResponse(
         ...(category !== undefined ? { category: category || null } : {}),
       },
       include: { author: { select: { name: true } } },
-    });
-
-    emitMatchEvent(id, 'comment_updated', {
-      comment: {
-        id: updated.id,
-        content: updated.content,
-        category: updated.category,
-        authorName: updated.author.name,
-        updatedAt: updated.updatedAt.toISOString(),
-      },
     });
 
     logger.log(`[COMMENT] Updated ${commentId} by ${user.id}`);

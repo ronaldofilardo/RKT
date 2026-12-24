@@ -9,6 +9,7 @@ import {
   type ContractAcceptance,
 } from './club-contract-acceptance-section';
 import { ClubDadosInfoGrid } from './club-dados-info-grid';
+import { fetchClubContractAcceptance, updateClubData } from './club-dados.api';
 
 interface ClubDadosProps {
   club: TrainingCenter;
@@ -23,15 +24,11 @@ export function ClubDados({ club, onEdit, onReload, editOpen, setEditOpen }: Clu
   const [acceptance, setAcceptance] = useState<ContractAcceptance | null>(null);
 
   useEffect(() => {
-    const fetchAcceptance = async () => {
-      try {
-        const res = await fetch('/api/legal/accept?documentKey=A1_CLUBE_v1');
-        if (res.ok) setAcceptance(await res.json());
-      } catch {
-        // Ignore errors
-      }
-    };
-    fetchAcceptance();
+    void fetchClubContractAcceptance('A1_CLUBE_v1')
+      .then((data) => {
+        if (data) setAcceptance(data);
+      })
+      .catch(() => {});
   }, []);
 
   return (
@@ -76,8 +73,7 @@ export function ClubDados({ club, onEdit, onReload, editOpen, setEditOpen }: Clu
           onOpenChange={setEditOpen}
           ct={club}
           onSave={async (data) => {
-            const res = await fetch('/api/gestor/club', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-            if (!res.ok) throw new Error('Falha ao salvar alterações');
+            await updateClubData(data);
             setEditOpen(false);
             onReload();
           }}

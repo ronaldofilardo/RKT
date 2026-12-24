@@ -14,7 +14,7 @@ const BodySchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  return withAccessHandler(request, 'platform:memberships:manage', null, async ({ actor }) => {
+  return withAccessHandler(request, 'platform:memberships:manage', () => ({ targetsPlatform: false }), async ({ actor }) => {
     try {
       const isPlatform = getProfiles(actor).some((p) => p === 'ADMIN' || p === 'SUPORTE');
       const ctIds = activeCtIds(actor, 'GESTOR');
@@ -29,7 +29,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  return withAccessHandler(request, 'platform:memberships:manage', null, async ({ user, actor }) => {
+  const resolveTarget = async () => {
+    const raw = (await request.clone().json().catch(() => null)) as { kind?: string; ctId?: string } | null;
+    return { targetsPlatform: raw?.kind === 'PLATAFORMA', ctId: raw?.ctId };
+  };
+  return withAccessHandler(request, 'platform:memberships:manage', resolveTarget, async ({ user, actor }) => {
     try {
       const body = await request.json();
       const parsed = BodySchema.safeParse(body);

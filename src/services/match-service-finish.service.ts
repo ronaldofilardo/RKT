@@ -32,6 +32,7 @@ export async function finishMatch(
       initialServerId: true,
       scoreState: true,
       state: true,
+      version: true,
     },
   });
 
@@ -63,7 +64,8 @@ export async function finishMatch(
     options?.winnerId,
   );
 
-  const whereClause = options?.expectedVersion !== undefined ? { id, version: options.expectedVersion } : { id };
+  const expectedVersion = options?.expectedVersion ?? match.version;
+  const whereClause = expectedVersion !== undefined ? { id, version: expectedVersion } : { id };
   let editedSeq: number | null = null;
 
   try {
@@ -79,7 +81,7 @@ export async function finishMatch(
     }
     return updated;
   } catch (error) {
-    if (getPrismaErrorCode(error) === 'P2025' && options?.expectedVersion !== undefined) {
+    if (getPrismaErrorCode(error) === 'P2025' && expectedVersion !== undefined) {
       return { error: 'VERSION_CONFLICT' } as const;
     }
     throw error;

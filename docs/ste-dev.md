@@ -34,12 +34,11 @@ Este documento registra decisões de arquitetura e exceções conscientes tomada
 | `src/app/gestor/use-coaches-table.ts` / `coaches-table.tsx` | Substituído `window.confirm` nativo pelo componente acessível WAI-ARIA `ConfirmAlertDialog` com foco seguro e tratamento de escape. | `coaches-table.tsx` |
 | `src/app/gestor/gestor-match-actions.logic.ts` / `dashboard.tsx` | Substituído `window.confirm` nativo pelo modal `ConfirmDeleteMatchDialog` integrado ao tema e gerenciado no `GestorDashboardModals`. | `dashboard.tsx` |
 
-## RLS (Row Level Security) — Decisão TD-003 (reconciliado)
+## RLS (Row Level Security) — Estratégia Híbrida em 2 Fases (TD-003 atualizado em 2026-12-24)
 
 > [!IMPORTANT]
-> **Isolamento multi-tenant efetivo = camada de aplicação.**
-> As 18 tabelas abaixo possuem `ENABLE ROW LEVEL SECURITY` criado em migrations históricas, mas **sem `FORCE ROW LEVEL SECURITY`** e **sem `set_config('app.current_user_id', ...)`** em `src/lib/prisma.ts` (removido no TD-003 por incompatibilidade com PgBouncer *transaction pooling* no Neon).
-> Com a role dona das tabelas (`neondb_owner`), as policies são **inativas**; todo isolamento multi-tenant é garantido na camada de aplicação (`withAccessHandler`, `getActor`, escopos de `ctId`/posse). Nunca aplicar `FORCE ROW LEVEL SECURITY` nem migrar para role não-dona sem antes encapsular 100% das queries em `$transaction` com `set_config`.
+> **Fase 1 (vigente — Onda 2A):** As policies nativas históricas inativas/quebradas das 19 tabelas foram removidas e o RLS foi explicitamente desativado pela migration `20261224121000_disable_broken_inactive_rls` (eliminando recursão `42P17`, comparação `playerId = user_id` e `USING (true)` em `Player`). O isolamento efetivo atual ocorre na **camada de aplicação** (`withAccessHandler`, `getActor`, `player-read-access.logic.ts`, escopos de `ctId`/posse) + **constraints físicas** (`20261224120000_wave2_integrity_constraints`).
+> **Fase 2 (alvo — defesa em profundidade):** introduzir `executeTenantTransaction(actor, fn)` usando `set_config(..., true)` (compatível com PgBouncer *transaction mode*) e reativar `FORCE ROW LEVEL SECURITY` + `AS RESTRICTIVE` progressivamente, iniciando pelo núcleo de menores e multi-tenant (`guardian_links`, `consent_records`, `consent_events`, `guardian_invites`, `Player`, `Match`), testado no CI com role PostgreSQL não-dona.
 
 ### Tabelas com policies RLS definidas nas migrations (inativas em runtime — TD-003)
 
@@ -244,4 +243,18 @@ Decisões registradas no plano aprovado `docs/archive/PLANO_CENTRAL_DE_AJUDA_202
 - **Drift código×teste corrigido (decisão do usuário):** 11 suítes / 60 testes atualizados ao comportamento dos commits recentes (só testes). Semântica do engine (`b933089`): o canônico vence no game 1 — os2 testes de 17/10 foram atualizados à semântica nova (arquivo de regressão dedicado de 20/11 permanece como cobertura).
 - **Fade global do tema restaurado (decisão do usuário):** o split `d1806c9` perdeu os blocos "Transição suave de tema (0.3s, desde `6ff3f9d`)" e "Overrides de interação"; restaurados em `src/app/css/utilities/transitions.css` — mudança de produção mínima, com `theme-fade-transition.test.ts` atualizado para congelar o 0.3s nos módulos pós-split.
 - **Guard de lint (divergência deliberada da config canônica STE-DEV):** o projeto mantém ESLint 8 + `.eslintrc.json` (`next/core-web-vitals` + `jsx-a11y`) executado via `pnpm lint` (`next lint`), em vez do `assets/eslint.config.mjs` (flat config / typescript-eslint com `complexity`, `max-lines`, `no-explicit-any`) da skill STE-DEV 3.4.1. R-03 segue garantido por `pnpm check:r03` (script próprio com baseline ratchet) e os testes continuam sob `pnpm test:strict`. Motivo: adotar a flat config exigiria migração de todo o lint em uma fatia sem relação com o objetivo — risco/benefício desfavorável, mantido o guard atual conforme decisão do usuário (D4 do plano).
+
+## LGPD `expand/contract` — Eliminação de CPF em Texto Claro (`ADR-0010`) — 2026-12-24
+
+- **Helper canônico de máscara:** reutilizar `formatAthleteCpf(cpf?, cpfLast2?)` em `src/lib/athlete-labels.logic.ts:67` (`***.***.***-XX`). Não criar helpers duplicados.
+- **Fase 1 (executada — Onda 6C):** `updatePlayer` (`src/services/player-service-mutations.logic.ts`) agora garante `cpfHash` + `cpfLast2` sempre que `data.cpf` for fornecido; `buildIdentityUpdate` (`src/app/api/players/[id]/player-put-identity.logic.ts`) já grava ambos.
+- **Fase 2 (pendente — pré-requisito para DROP COLUMN):**
+  1. Refatorar os 4 fluxos de provisionamento que ainda leem `Player.cpf` em texto claro para ler de `User.cpf` ou exigir entrada explícita:
+     - `src/app/api/gestor/athletes-provision.logic.ts:42`
+     - `src/app/api/guardians/me/dependents/[id]/provision-account/route.ts:41`
+     - `src/app/api/coach/athletes/[id]/regenerate-link/route.ts:69`
+     - `src/services/player-create-links.logic.ts:37`
+  2. Executar backfill SQL de `cpfHash`/`cpfLast2` em registros antigos com `cpf IS NOT NULL AND cpfHash IS NULL`.
+- **Fase 3 (pendente — após 1 ciclo de deploy):** migration `DROP COLUMN` para `Player.cpf`, `GuardianInvite.preGuardianCpf` e `LoginAttempt.cpf`.
+
 

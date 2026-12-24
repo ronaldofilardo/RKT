@@ -1,3 +1,4 @@
+jest.mock('@/lib/session-version.logic', () => ({ isSessionCurrent: jest.fn().mockResolvedValue(true), invalidateSessionCache: jest.fn() }));
 jest.mock('@/lib/prisma', () => require('./playersRouteTestKit').prismaMock());
 jest.mock('@/services/playerService', () => require('./playersRouteTestKit').playerServiceMock());
 jest.mock('@/services/accessService', () => require('./playersRouteTestKit').accessServiceMock());

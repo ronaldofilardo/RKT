@@ -12,7 +12,6 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 jest.mock('@/lib/rls-context', () => ({ getRLSUser: () => mockGetRLSUser() }));
-jest.mock('@/lib/match-events', () => ({ emitMatchEvent: jest.fn() }));
 jest.mock('@/lib/logger', () => ({ logger: { log: jest.fn(), warn: jest.fn(), error: jest.fn() } }));
 jest.mock('@/services/match-audit.service', () => ({
   recordMatchAudit: (...args: unknown[]) => mockRecordMatchAudit(...args),
