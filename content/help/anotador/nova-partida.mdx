@@ -6,7 +6,7 @@ Em **Nova Partida** (`/match/new`) você configura uma nova partida do zero e se
 
 <Steps>
   <Step number={1} title="Configure a partida">
-    Selecione participantes, formato de sets, tiebreak/match tiebreak e visibilidade (pública ou fechada).
+    Selecione participantes, formato de sets, tiebreak/match tiebreak e visibilidade (pública ou fechada no círculo).
   </Step>
   <Step number={2} title="Registre cada ponto">
     Informe o vencedor do ponto e, se desejado, o desfecho técnico. Cada ponto aparece na timeline com sua sigla (**ENF**, **EF**, **W**, **DF**, **FH**, **BH**, **Sm**, **Pass**, **FQ**, **Sq**...) e destaques de break point, game ball, set ball e match ball.
@@ -15,6 +15,10 @@ Em **Nova Partida** (`/match/new`) você configura uma nova partida do zero e se
     Se marcar um ponto errado, use a ação de desfazer/corrigir para recalcular automaticamente o placar e a sequência de saque.
   </Step>
 </Steps>
+
+<Callout tone="info" title="Atleta avulso (adversário sem cadastro)">
+Se você cadastrar um adversário como **Atleta avulso**, a partida fica **automaticamente restrita ao círculo** (nunca pública, até 5 espectadores autenticados). Como anotador/criador você vê o nome real na quadra, mas todos os espectadores veem apenas **`Atleta #XXXXXX`**. Menores conhecidos sem autorização `BROADCAST` continuam bloqueados para transmissão.
+</Callout>
 
 <Callout tone="tip" title="Ajuda dentro de /scoring">
 A tela `/scoring` não tem menu lateral. Use o botão **`?`** no rodapé para abrir esta Central rapidamente. Consulte também o [Guia visual de /scoring](/help/guia-scoring) e o [Glossário](/help/glosario).

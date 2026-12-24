@@ -13,9 +13,18 @@ Se você possui vínculo ativo com um clube, o item **Nova Partida** não aparec
     Informe participantes (simples ou duplas), formato de sets e se a partida usará tiebreak ou match tiebreak.
   </Step>
   <Step number={2} title="Configure a visibilidade">
-    Em partidas **públicas**, qualquer pessoa com o link pode acompanhar. Em partidas **fechadas**, apenas quem você convidar acessa.
+    Em partidas **públicas**, qualquer pessoa com o link pode acompanhar. Em partidas **fechadas (círculo)**, apenas envolvidos autenticados acessam (até 5 espectadores).
   </Step>
   <Step number={3} title="Compartilhe o link de convite">
     Envie o link gerado para que o anotador ou os espectadores acompanhem em tempo real.
   </Step>
 </Steps>
+
+## Atleta avulso (adversário sem cadastro)
+
+Ao marcar **Atleta avulso** ao criar o adversário em **Nova Partida**:
+- Dispensa **data de nascimento, apelido, sexo, categoria, habilidades e ranking** (UF, cidade e clube seguem opcionais e são salvos se preenchidos).
+- Não cria conta de acesso nem vincula ao clube.
+- A partida fica **automaticamente restrita ao círculo** (nunca pública, limite de 5 espectadores autenticados).
+- O nome do adversário avulso aparece **sempre anonimizado (`Atleta #XXXXXX`)** para todos os espectadores — apenas criador e anotador veem o nome real.
+- Essa regra **não** se aplica a **menores conhecidos** cadastrados com data de nascimento sem autorização `BROADCAST` do responsável.

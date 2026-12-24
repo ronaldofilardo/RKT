@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { HELP_REFERENCIA_META } from '@content/help/referencia-meta';
+import { HELP_REFERENCIA_META, HELP_DYNAMIC_LINKS } from '@content/help/referencia-meta';
 import { Pill } from './mdx';
 import { AcademyReplayTourLink } from './academy-replay-tour-link';
 
@@ -81,6 +81,13 @@ export function AcademySidebar({ perfilSlug, perfilTitle, articles }: AcademySid
               <li key={ref.slug}>
                 <Link href={ref.href as Route} aria-current={pathname === ref.href ? 'page' : undefined} onClick={close} className={linkClass(pathname === ref.href)}>
                   {ref.shortLabel}
+                </Link>
+              </li>
+            ))}
+            {HELP_DYNAMIC_LINKS.map((item) => (
+              <li key={item.slug}>
+                <Link href={item.href as Route} aria-current={pathname === item.href ? 'page' : undefined} onClick={close} className={linkClass(pathname === item.href)}>
+                  {item.shortLabel}
                 </Link>
               </li>
             ))}

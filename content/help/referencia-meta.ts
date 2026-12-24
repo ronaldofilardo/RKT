@@ -44,3 +44,14 @@ export const HELP_REFERENCIA_META: readonly HelpReferenciaMeta[] = [
     description: 'Dúvidas sobre convites, placar, planos, privacidade e estatísticas.',
   },
 ];
+
+/** Links dinâmicos da seção Referência (rotas TSX fora de `content/help/referencia/*.mdx`). */
+export const HELP_DYNAMIC_LINKS: readonly HelpReferenciaMeta[] = [
+  {
+    slug: 'planos',
+    href: '/help/planos',
+    title: 'Planos por perfil',
+    shortLabel: 'Planos',
+    description: 'Valores, franquias e recursos atualizados diretamente pelo Admin.',
+  },
+];

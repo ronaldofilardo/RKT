@@ -29,6 +29,7 @@ describe('AcademySidebar', () => {
     expect(screen.getByRole('link', { name: 'Timeline' })).toHaveAttribute('href', '/help/timeline');
     expect(screen.getByRole('link', { name: 'Glossário' })).toHaveAttribute('href', '/help/glosario');
     expect(screen.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/help/faq');
+    expect(screen.getByRole('link', { name: 'Planos' })).toHaveAttribute('href', '/help/planos');
   });
 
   it('alterna aria-expanded no botão de menu mobile', () => {
