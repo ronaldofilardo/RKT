@@ -25,6 +25,22 @@ export function PasswordChangeNotice() {
   );
 }
 
+export function LoginLockoutAlert({ countdown }: { countdown: string }) {
+  return (
+    <div
+      role="alert"
+      aria-live="polite"
+      className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg flex items-start gap-2"
+    >
+      <span aria-hidden="true">⏳</span>
+      <span>
+        Muitas tentativas de login. Tente novamente em{' '}
+        <strong className="font-sans tabular-nums">{countdown}</strong>.
+      </span>
+    </div>
+  );
+}
+
 export function ClosedAccountNotice({ clubName }: { clubName: string }) {
   return (
     <div

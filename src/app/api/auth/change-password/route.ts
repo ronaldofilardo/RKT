@@ -10,6 +10,7 @@ import { invalidateSessionCache } from '@/lib/session-version.logic';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
 import { recordAccessEvent } from '@/services/access-event.service';
 import { writeAuditLog } from '@/services/audit-log.service';
+import { checkChangePasswordRateLimit } from './change-password-ratelimit.logic';
 
 const ChangePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Senha atual é obrigatória'),
@@ -28,6 +29,7 @@ export async function POST(request: NextRequest) {
   try {
     const user = await getAccessUserFromRequest(request);
     if (!user) return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Token de acesso requerido' }, { status: 401 });
+    await checkChangePasswordRateLimit(user.id);
 
     const parsed = ChangePasswordSchema.safeParse(await request.json());
     if (!parsed.success) {

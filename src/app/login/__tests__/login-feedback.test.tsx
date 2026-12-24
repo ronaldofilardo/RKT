@@ -75,4 +75,29 @@ describe('LoginPage - senha provisória', () => {
 
     expect(mockPush).toHaveBeenCalledWith('/trocar-senha');
   });
+
+  it('exibe contagem regressiva MM:SS e desabilita Entrar ao receber 429', async () => {
+    const rateErr = Object.assign(new Error('Muitas tentativas.'), {
+      code: 'RATE_LIMIT_EXCEEDED',
+      status: 429,
+      retryAfterSeconds: 65,
+    });
+    (loginRequest as jest.Mock).mockRejectedValueOnce(rateErr);
+
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/E-mail ou CPF/i), { target: { value: 'ana@rkt.com' } });
+    fireEvent.change(screen.getByLabelText(/Senha/i), { target: { value: 'errada123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    await act(async () => {});
+
+    expect(screen.getByRole('alert')).toHaveTextContent('01:05');
+    expect(screen.getByRole('button', { name: 'Aguarde 01:05' })).toBeDisabled();
+
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('01:00');
+  });
 });

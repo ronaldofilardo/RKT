@@ -53,16 +53,23 @@ export async function loginRequest(payload: {
       message?: string;
       error?: string;
       code?: string;
-      data?: { message?: string; error?: string; code?: string };
+      details?: { retryAfterSeconds?: number };
+      data?: { message?: string; error?: string; code?: string; details?: { retryAfterSeconds?: number } };
     };
     const errorMsg =
       data.message ||
       data.data?.message ||
       data.error ||
       'Erro ao fazer login';
-    const err = new Error(errorMsg) as Error & { code?: string; status?: number };
+    const err = new Error(errorMsg) as Error & { code?: string; status?: number; retryAfterSeconds?: number };
     err.code = data.code || data.data?.code || data.error;
     err.status = res.status;
+    const headerRetry = Number(res.headers.get('Retry-After'));
+    const bodyRetry = data.details?.retryAfterSeconds ?? data.data?.details?.retryAfterSeconds;
+    const retryAfter = Number.isFinite(headerRetry) && headerRetry > 0
+      ? Math.ceil(headerRetry)
+      : (typeof bodyRetry === 'number' && bodyRetry > 0 ? Math.ceil(bodyRetry) : undefined);
+    if (retryAfter) err.retryAfterSeconds = retryAfter;
     throw err;
   }
 

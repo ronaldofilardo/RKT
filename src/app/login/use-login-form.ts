@@ -11,7 +11,7 @@ import { useLoginFormReset } from './use-login-form-reset';
 
 export type LoginErrorField = 'identifier' | 'password' | 'both' | null;
 
-export function useLoginForm() {
+export function useLoginForm(onRateLimited?: (seconds: number) => void) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
@@ -55,8 +55,14 @@ export function useLoginForm() {
         const passEl = formRef.current.elements.namedItem('password') as HTMLInputElement | null;
         if (passEl) passEl.value = '';
       }
-      setError(humanizeLoginError(err));
-      setErrorField(err?.code === 'USER_NOT_FOUND' ? 'identifier' : err?.code === 'INVALID_PASSWORD' ? 'password' : 'both');
+      if (err?.status === 429 || err?.code === 'RATE_LIMIT_EXCEEDED') {
+        onRateLimited?.(err?.retryAfterSeconds ?? 300);
+        setError(null);
+        setErrorField(null);
+      } else {
+        setError(humanizeLoginError(err));
+        setErrorField(err?.code === 'USER_NOT_FOUND' ? 'identifier' : err?.code === 'INVALID_PASSWORD' ? 'password' : 'both');
+      }
       setIsLoading(false);
     }
   }
@@ -83,15 +89,8 @@ export function useLoginForm() {
   }
 
   return {
-    formRef,
-    error,
-    errorField,
-    isLoading,
-    pendingContexts,
-    closedContexts,
-    passwordChangeNotice,
-    submitLoginForm,
-    selectContext,
-    cancelContextSelection,
+    formRef, error, errorField, isLoading, pendingContexts,
+    closedContexts, passwordChangeNotice, submitLoginForm,
+    selectContext, cancelContextSelection,
   };
 }

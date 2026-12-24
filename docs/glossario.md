@@ -8,7 +8,7 @@
 > `src/core/spectate/` (transmissão e projeção de partida), `src/core/billing/` (quotas, planos e cobrança),
 > `src/core/legal/` (instrumentos jurídicos) e `src/app/help/` (Central de Ajuda).
 >
-> **Atualizado em:** 2026-12-19 (alinhamento integral ao pacote jurídico v2.1 em `docs/legal/*.md`, cobrança e ECA Digital).
+> **Atualizado em:** 2026-12-24 (alinhamento com ondas EGM/STE-DEV 1–15, remoção da área `ESPECTADOR`, hardening de billing e rate limit atômico de login/troca de senha).
 >
 > **Codificação: UTF-8.** Se você editar este arquivo, mantenha UTF-8 sem BOM.
 
@@ -21,7 +21,7 @@
 | **RKT** | Aplicação web (Next.js App Router) de anotação tática ao vivo de partidas de tênis. |
 | **ANNOTATOR** | Papel padrão do usuário no banco (`enum Role`). Capacidade base de anotar partidas, registrar pontos, comentários e áudio, corrigir placares e ver relatórios. |
 | **ADMIN** | Papel de gestão da plataforma no banco (`enum Role`). Além de tudo do ANNOTATOR, faz gestão global de usuários e entidades em `/admin`. |
-| **Acompanhante da Partida** | Usuário autenticado com concessão temporária (`MatchSpectator`) ou vínculo direto (`canReadMatch`) para assistir ao feed em modo somente-leitura. Distingue-se do perfil cadastral `ESPECTADOR`. |
+| **Acompanhante da Partida** | Usuário ou convidado com concessão temporária (`MatchSpectator`) via link compartilhável (`MatchShareLink`) ou vínculo direto (`canReadMatch`) para assistir ao feed em modo somente-leitura. *(A antiga área/perfil cadastral `ESPECTADOR` foi removida em `ec8e3068`.)* |
 | **Perfis de Exibição (Profile Labels)** | Rótulos de UI para perfis contextuais (não armazenados no banco): `ADMIN`, `Suporte`, `Responsável/gestor de clube`, `Treinador`, **`vinculado`** (para `ATLETA_CLUBE`), `Atleta avulso`, `Anotador`. Definidos em `src/app/admin/admin-profile-options.ts`. |
 | **Scoring Engine** | Motor puro de pontuação (`src/core/scoring/engine.ts`), agnóstico de UI e backend. Processa cada ponto e calcula o estado de game/set/match segundo os formatos oficiais. |
 | **Cartaz de Partida** | Registro template de metadados (`Match.isTemplate` / `isPublicTemplate`) sem `PointLog` próprio, listado no pool para que anotadores criem anotações derivadas (`sourceMatchId`). |
@@ -42,7 +42,8 @@
 | Termo | Tabela | Definição |
 |---|---|---|
 | **User** | `users` | Conta de acesso com credencial, status ativo, onboarding (`onboardedAt`), clube (`club`), isenção de cobrança (`billingExempt`), base operacional (`canOperate`), senha temporária (`mustChangePassword`, `tempPasswordExpiresAt`), último login (`lastLoginAt`) e versão de sessão (`sessionVersion`). |
-| **LoginAttempt** | `login_attempts` | Registro auditável de tentativa de login (IP, CPF, data, sucesso/falha). |
+| **LoginAttempt** | `login_attempts` | Registro auditável de tentativa de login (`ipHash`, `cpfHash`, data, sucesso/falha). |
+| **RateLimitBucket** | `rate_limit_buckets` | Balde atômico em PostgreSQL (`key`, `window_start`, `count`, `expires_at`) para rate limit distribuído sem Redis (`src/lib/db-ratelimit.logic.ts`). |
 | **Player** | `Player` | Atleta cadastrado, contendo dados biográficos, rankings, lateralidade, vínculos a CTs e códigos públicos (`athleteCode`, `nickname`). |
 | **Match** | `Match` | Partida disputada entre atletas (simples ou duplas), composta de sets, games, pontos e estado de pontuação serializado (`scoreState`). |
 | **PointLog** | `PointLog` | Registro imutável e auditável de cada ponto disputado (quem anotou, momento, anotação tática e metadados de áudio). |
@@ -215,7 +216,7 @@
 | **Vínculo (`Membership`)** | Associação de escopo entre uma conta e a plataforma ou um CT: `PLATAFORMA` (`ADMIN`, `SUPORTE`), `GESTOR` ou `TREINADOR`. ATLETA não é linha de Membership, mas sim `Player.userId`. |
 | **Base operacional (`User.canOperate`)** | Flag booleana que habilita a capacidade de cadastrar/buscar atletas, criar partidas e operar a mesa de anotação. |
 | **Perfil (`Profile`)** | Perfil contextual calculado em tempo de execução via `getProfiles(actor)`: `ADMIN`, `SUPORTE`, `GESTOR`, `TREINADOR`, `ATLETA`, `RESPONSAVEL`, `OPERACIONAL`. Não é armazenado no banco. |
-| **Área Ativa (`AreaCode`)** | Os 9 workspaces públicos canônicos (`src/core/access/areas.ts`): `ADMIN` (`/admin`), `SUPORTE` (`/suporte`), `GESTOR` (`/clube/gestor`), `TREINADOR_CLUBE` (`/clube/treinador`), `TREINADOR_AVULSO` (`/treinador`), `ATLETA` (`/atleta`), `ANOTADOR` (`/anotador`), `ESPECTADOR` (`/espectador`), `RESPONSAVEL` (`/responsavel`). |
+| **Área Ativa (`AreaCode`)** | Os 8 workspaces públicos canônicos (`src/core/access/areas.ts`): `ADMIN` (`/admin`), `SUPORTE` (`/suporte`), `GESTOR` (`/clube/gestor`), `TREINADOR_CLUBE` (`/clube/treinador`), `TREINADOR_AVULSO` (`/treinador`), `ATLETA` (`/atleta`), `ANOTADOR` (`/anotador`), `RESPONSAVEL` (`/responsavel`). *(A área `ESPECTADOR` foi removida em `ec8e3068`; links ao vivo seguem via `MatchShareLink`.)* |
 | **Escopos de Acesso (`Scope`)** | Níveis de restrição avaliados pelo motor de permissões: `ANY`, `P` (Plataforma), `CT` (Centro de Treinamento), `PROP` (Próprio/Criador), `SELF` (O próprio atleta), `RESP` (Responsável Legal ativo), `FOLLOW` (Treinador com vínculo ativo), `NON_PLATFORM_TARGET`. |
 | **Papel Avulso** | Treinador, atleta ou espectador cadastrado sem vínculo obrigatório a um CT. Pode criar e anotar partidas no escopo individual ou particular. |
 | **Pool Global de Atletas** | Cadastro consolidado de atletas (`Player`) com busca protegida e identificadores públicos desvinculados de dados sensíveis (`athleteCode`). |
@@ -269,7 +270,7 @@ Conceitos e mecanismos implementados para conformidade rigorosa com a LGPD (Lei 
 | **withRLSHandler / withAccessHandler** | Wrappers de segurança de API routes que injetam contexto do usuário autenticado, executam sanitização de headers e aplicam as matrizes de permissão. |
 | **reportApiError** | Helper canônico de resposta de erro de API (`src/lib/api-response.logic.ts`, re-exportado por `src/lib/api.logic.ts`): envolve `ApiError` no padrão `{ error, message, details, data }` e oculta stack traces em produção. Substituiu o antigo `handleApiError` (`src/lib/api-helpers.ts`, inexistente). |
 | **Limitador de concorrência** | Rate-limit por janela de 60s em memória (`src/lib/concurrency-limiter.ts`): 50 req/min para `POST /api/matches/[id]/point` e 20 para `GET /api/matches/[id]/events` (demais endpoints: 100). |
-| **Rate-limit de autenticação** | Controle de tentativas por IP nas rotas de cadastro (`signup-ratelimit.logic.ts`) e recuperação de senha (`forgot-ratelimit.logic.ts`), com bypass em loopback e flags `ENABLE_SIGNUP_RATELIMIT`/`ENABLE_FORGOT_RATELIMIT`. |
+| **Rate-limit de autenticação** | Controle em duas frentes para `/api/auth/login`: (1) burst atômico por IP em `rate_limit_buckets` (`auth:login-ip`, `30 req / 5 min`, *fail-open*, ignora `'unknown'`) e (2) contagem de **falhas** em `LoginAttempt` (`5` IP / `15` identificador em `5 min`, `retryAfterSeconds` real com fallback `300`, countdown `MM:SS` no front via `useLoginLockout`). Também ativo em `POST /api/auth/change-password` (`auth:change-password`, `5 req / 5 min` por `user.id`), `signup`/`signup-gestor` (`rate_limit_buckets`) e `forgot`/`reset` (`LoginAttempt`). |
 
 ---
 
@@ -295,7 +296,7 @@ Conceitos e mecanismos implementados para conformidade rigorosa com a LGPD (Lei 
 | Termo | Definição |
 |---|---|
 | **Plano (`Plan`)** | Item do catálogo persistido no banco (`plans`, consultado por `GET /api/billing/plans` e checkout) com 5 tiers padrão: `Atleta Pro` (`ATLETA_PRO`), `Coach Start` (`COACH_START`), `Coach Pro` (`COACH_PRO`), `Academia Performance` (`CT_PERFORMANCE`) e `Academia Full` (`CT_FULL`). |
-| **Degustação & Franquia por Perfil** | Regra em `quota-engine.logic.ts`: **30 dias** corridos para `GESTOR_CT` (e `TREINADOR_CLUBE` via CT); **3 partidas** avulsas (`ctId = null`) para `ATLETA_INDEPENDENTE`, `TREINADOR_PARTICULAR` e `ANOTADOR`. `RESPONSAVEL` e `ESPECTADOR` são gratuitos (`EXEMPT`); `ADMIN` e `SUPORTE` são isentos (`ACTIVE`). Durante `FREE_TRIAL`/`LAST_FREE`, é proibido excluir partidas (`403 TRIAL_DELETE_FORBIDDEN`). |
+| **Degustação & Franquia por Perfil** | Regra em `quota-engine.logic.ts`: **30 dias** corridos para `GESTOR_CT` (e `TREINADOR_CLUBE` via CT); **3 partidas** avulsas (`ctId = null`) para `ATLETA_INDEPENDENTE`, `TREINADOR_PARTICULAR` e `ANOTADOR`. `RESPONSAVEL` é gratuito (`EXEMPT`); `ADMIN` e `SUPORTE` são isentos (`ACTIVE`). Durante `FREE_TRIAL`/`LAST_FREE`, é proibido excluir partidas (`403 TRIAL_DELETE_FORBIDDEN`). |
 | **Hierarquia PF de Planos** | Planos `TREINADOR_PARTICULAR` (`COACH_START`/`COACH_PRO`) também liberam a área `ATLETA`; `ATLETA_PRO` não libera `TREINADOR_PARTICULAR` (`plan-target-rules.ts`). Assinatura paga pelo Responsável via `Subscription.playerId` libera apenas o dependente. |
 | **Estados de `BillingAccountState` & `CtAccessLevel`** | Estados de conta (`FREE_TRIAL`, `LAST_FREE`, `EXPIRED`, `ACTIVE`, `EXEMPT`, `PAST_DUE`, `INACTIVE`) e níveis de acesso de CT em `ct-billing-guard.ts` (`FULL`, `EXEMPT`, `READ_ONLY`, `NOT_FOUND`). |
 | **Modo consulta** | Estado de conta expirada (`EXPIRED`), inadimplente pós-carência (`PAST_DUE`) ou inativa (`INACTIVE`): leitura apenas de partidas finalizadas (`FINISHED`) e bloqueio de novas partidas/edições (`402 TRIAL_EXPIRED` ou `403 READ_ONLY_MODE`). **Partidas já em andamento (`IN_PROGRESS`) não são congeladas.** |
@@ -306,4 +307,6 @@ Conceitos e mecanismos implementados para conformidade rigorosa com a LGPD (Lei 
 | **Reajuste IPCA, Reativação e Re-aceite Expresso** | Notificação de reajuste anual pelo Suporte (`notify-reajuste`, aviso prévio de 30 dias com saída sem multa) e reativação administrativa de assinatura cancelada/inadimplente pelo Admin. Alterações contratuais substanciais exigem **re-aceite expresso** (vedado aceite tácito). |
 | **Checkout hospedado Asaas** | Fluxo de assinatura com cartão recorrente redirecionado ao ambiente do Asaas; o app não processa dados de cartão. |
 | **Webhook Asaas** | Endpoint de eventos do gateway (bypass de CSRF/auth por assinatura) que atualiza `Subscription`/`Invoice` com idempotência por `asaasEventId` (`AsaasWebhookEvent`). |
+| **Cancelamento Self-Service PF** | Endpoint `POST /api/billing/subscription/cancel` e UI em `/dados-pessoais` permitindo ao assinante pessoa física cancelar a própria assinatura recorrente sem acionar o suporte (`dc2db03f`). |
+| **Aviso de Soft-Cap (`quotaWarning`)** | Sinalização retornada por `/api/gestor/athletes` e `/api/gestor/coaches` e exibida na UI do Gestor quando o CT se aproxima ou atinge a cota do plano contratado. |
 | **Central de Ajuda** | Seção MDX em `/help` com FAQ, conteúdo por perfil, glosário e busca Fuse.js (ver seção 1). |

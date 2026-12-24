@@ -3,8 +3,40 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-12-16
+**Última Atualização:** 2026-12-24
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+## 2.69 Rate Limit Atômico de Login (Burst + Falhas + `Retry-After` Real + `change-password` + Countdown `MM:SS`) — 2026-12-24
+- **Contexto & Decisões (EGM + Goldfish-Review):**
+  - Diagnóstico constatou que o RKT já possuía `login-ratelimit.logic.ts` (`LoginAttempt`: 5 falhas/IP e 15/id em 5 min, `RETRY_AFTER_SECONDS = 300` fixo) e `db-ratelimit.logic.ts` (`rate_limit_buckets` atômico).
+  - **Camada Edge em memória no `middleware.ts` descartada** (YAGNI em serverless + `src/lib/hash-ip.ts` importa `crypto` do Node).
+- **Implementação (zero migrations Prisma):**
+  1. `src/app/api/auth/login/login-ratelimit.logic.ts`: novo `checkLoginIpBurstLimit(ip)` usando `consumeRateLimitBucket` (`auth:login-ip`, **`30 req / 5 min`**, tolerante a NAT, *fail-open*, ignora `'unknown'` e respeita `isLoginRateLimitEnabled()`/loopback); `checkLoginRateLimit` mantém contagem apenas de falhas (`5` IP / `15` id em `5 min`) e agora calcula `retryAfterSeconds` **real** via `loginAttempt.findFirst` com fallback para `300`.
+  2. `src/app/api/auth/login/route.ts`: chama `checkLoginIpBurstLimit(ip)` **antes** de `validatedRequest`.
+  3. `src/app/api/auth/change-password/change-password-ratelimit.logic.ts` (novo) + `route.ts`: rate limit **`5 req / 5 min` por `user.id`** (`auth:change-password`, *fail-open*, flags `DISABLE_CHANGE_PASSWORD_RATELIMIT`/`ENABLE_CHANGE_PASSWORD_RATELIMIT`).
+  4. Frontend: `src/lib/auth-client-login.ts` preserva `retryAfterSeconds` (header `Retry-After` ou `details.retryAfterSeconds`); novo `src/app/login/use-login-lockout.ts` (`formatCountdown` `MM:SS` + timer 1s com cleanup); `login-errors.logic.ts` mapeia `RATE_LIMIT_EXCEEDED`; `login-alerts.tsx` adiciona `LoginLockoutAlert`; `use-login-form.ts` e `page.tsx` desabilitam o botão `Entrar` (`Aguarde MM:SS`) durante o bloqueio.
+- **Testes & Qualidade:** novos `login-ratelimit-burst.test.ts`, `change-password-ratelimit.test.ts`, `use-login-lockout.test.ts` e caso `429` em `login-feedback.test.tsx`. `pnpm typecheck` 0 erros · `eslint` 0 erros (1 warning pré-existente em `login/route.ts`) · `check:mock-traps` 0 problemas · `75/75` testes Jest verdes · todos os arquivos alterados/criados ≤ 97L (produção) / ≤ 103L (testes), zero bypasses de lint.
+
+## 2.68 Saneamento de 10 Suítes (`sv`/`sessionVersion`) e Cobertura de 7 Grupos de API — 2026-12-24
+- **Commit:** `0f512db5`
+- Corrigidas 10 suítes falhando após endurecimento de `sv`/`sessionVersion` e expectativas desatualizadas (`admin/plans`, `admin/users/[id]`, `gestor/coaches-athletes`, `users/[id]/memberships`, `auth.contract`, `auth.permissions`, `auth`, `rbac-boundaries`, `rls-handler`).
+- Criadas suítes para 7 grupos de API antes com 0% de cobertura: `audit`, `coach-athlete-links` (lista, `[id]`, `[id]/matches`), `coach-invitations/[token]` (e `/redeem`), `consents` (e `[id]`), `cts/[id]/athletes`, `cts/[id]/tournaments`, `guardians/consent`, `link-invites` e `tournaments/[id]` (e `/matches`).
+
+## 2.67 Auditoria EGM/STE-DEV Ondas 1–15 (Segurança, RLS, LGPD, R-03 e R-04) — 2026-12-24
+- **Commits:** `75e45d68` .. `fc066b18`
+- **Ondas 1–7 (`75e45d68`):** regras de lint reforçadas (`.eslintrc.json`), migration `20261224120000_wave2_integrity_constraints`, remoção de policies RLS quebradas/inativas (`20261224121000_disable_broken_inactive_rls` + plano Fase 2 em `docs/rls/phase2-minors.md`), `docs/lgpd/backfill-player-cpf-hash.sql`, hardening de `auth/refresh` (`refresh-claims.logic.ts`), `auth/logout`, `auth/me` e `auth/context`.
+- **Onda 8 (`3e9c238a`):** RLS CI non-owner, DAL de consents, provisioners de CPF e R-03 em Spectator.
+- **Ondas 9–15 (`7e9ff184` .. `fc066b18`):** extração sistemática de DALs (guardians link/consent, minor, dependent/emancipation, requests minor) e extração de chamadas `fetch` para módulos de API (R-04), zerando `fetch` direto em TSX não-admin.
+
+## 2.66 Hardening de Billing, Quotas, Cancelamento Self-Service PF e Combobox do Responsável — 2026-12-24
+- **Commits:** `134003da`, `dc2db03f`, `c77fc833`
+- **Billing (`dc2db03f`):** substituição de assinaturas antigas no checkout (`checkout-replace.logic.ts`), FKs `Restrict` e índices únicos parciais `ACTIVE` no Prisma, hardening de pagamento/estorno no webhook Asaas (`webhook-payment-guards.logic.ts`), aviso soft-cap `quotaWarning` na UI do Gestor, novo endpoint `POST /api/billing/subscription/cancel` (cancelamento self-service PF) + UI em `/dados-pessoais`, catálogo dinâmico de planos no checkout e tratamento de falha terminal no polling Pix.
+- **Responsável (`134003da`):** combobox pesquisável para solicitações de vínculo com clubes/treinadores.
+- **Testes (`c77fc833`):** 20 suítes alinhadas aos novos guards, mocks e copy canônica.
+
+## 2.65 Hardening de Perfis e Remoção da Área/Perfil `ESPECTADOR` — 2026-12-24
+- **Commit:** `ec8e3068`
+- Consolidação das ondas 1–4 de auditoria de perfis (D1–D5): validação mais estrita de `CPF_HASH_PEPPER` e identidade, correções de autorização em clubes/treinadores/atletas/responsáveis, não-revogação do consentimento obrigatório `DATA` e **remoção completa da área/perfil `ESPECTADOR`** (`/espectador`, `content/help/espectador/*`), preservando os links de acompanhamento ao vivo (`MatchShareLink`).
 
 ## 2.64 Multi-filhos ECA + Restrição de Criação por Atleta de Clube + Soft Delete de Partidas Encerradas — 2026-12-16
 - **Contexto & Decisões (Elephant-Goldfish Model / STE-DEV):**

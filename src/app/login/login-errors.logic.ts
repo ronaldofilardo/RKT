@@ -3,6 +3,7 @@ const NETWORK_MESSAGE = 'Serviço temporariamente indisponível. Verifique sua c
 const CODE_MESSAGES: Record<string, string> = {
   USER_NOT_FOUND: 'Não encontramos uma conta com este e-mail ou CPF.',
   INVALID_PASSWORD: 'Senha incorreta. Verifique os dados digitados.',
+  RATE_LIMIT_EXCEEDED: 'Muitas tentativas de login. Aguarde o fim do bloqueio para tentar novamente.',
 };
 
 interface LoginErrorLike {

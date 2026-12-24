@@ -9,7 +9,7 @@ import { computeLoginProfile } from './login-profile-logic';
 import { resolveAvailableContexts, resolveClosedContexts } from './login-contexts.logic';
 import { extractSessionContextId, findContextOption } from './login-context-id.logic';
 import { evaluateClosedLoginGuard } from './login-closed-guard.logic';
-import { checkLoginRateLimit, recordLoginAttempt } from './login-ratelimit.logic';
+import { checkLoginIpBurstLimit, checkLoginRateLimit, recordLoginAttempt } from './login-ratelimit.logic';
 import { applyLoginCookies, buildLoginSuccessResponse, resolveLoginArea } from './login-response.logic';
 import type { ActorMembership } from '@/core/access';
 import { computeAvailableAreas } from './login-available-areas.logic';
@@ -18,9 +18,10 @@ import { extractClientIp } from '@/lib/hash-ip';
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = extractClientIp(request) ?? 'unknown';
+    await checkLoginIpBurstLimit(ip);
     const payload = await validatedRequest(request, LoginPayloadSchema);
     const identifier = (payload.identifier || payload.email || '').trim();
-    const ip = extractClientIp(request) ?? 'unknown';
     await checkLoginRateLimit(ip, identifier);
 
     const authRes = typeof (authModule as any).authenticateUserDetailed === 'function'

@@ -179,7 +179,9 @@ O sistema adota roteamento semântico transparente suportado pelo Next.js App Ro
 | `TREINADOR_AVULSO` | `/treinador` | `/dashboard` |
 | `ATLETA` | `/atleta` | `/dashboard` |
 | `ANOTADOR` | `/anotador` | `/dashboard` |
-| `ESPECTADOR` | `/espectador` | `/dashboard` |
+| `RESPONSAVEL` | `/responsavel` | `/responsavel` |
+
+> *(A antiga área `ESPECTADOR` (`/espectador`) foi removida em `ec8e3068`; o acompanhamento ao vivo permanece via links compartilháveis `MatchShareLink`.)*
 
 - **Subpáginas com prefixo:** `/match/new`, `/match/[id]/scoring`, `/match/[id]/report`, `/partidasaovivo`, `/partidasanotadas`, `/aguardandoanotador`, `/historico`, `/atletas`.
 - **Rotas neutras (sem prefixo):** `/login`, `/signup`, `/forgot`, `/trocar-senha`, `/dados-pessoais`, `/termos`, `/privacidade`, `/escolher-area`, `/matches/*` (públicas), `/api/*`.
@@ -191,8 +193,10 @@ O sistema adota roteamento semântico transparente suportado pelo Next.js App Ro
 ## 5. Segurança Implementada
 
 - **Headers** (global em `next.config.ts`): `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-XSS-Protection`, `Permissions-Policy`.
-- **JWT** assinado com `jose` (`sub`, `role`), lido de header `Authorization` ou cookies `rkt_access_token`/`access_token`.
-- **Higienização de headers** no middleware: remove `x-user-id`/`x-user-role` forjados antes de reinjetar os reais.
+- **JWT** assinado com `jose` (`sub`, `role`, `sv`/`sessionVersion`), lido de header `Authorization` ou cookies `rkt_access_token`/`access_token`.
+- **Higienização de headers** no middleware: remove `x-user-*` forjados antes de reinjetar os reais.
+- **Rate limit de autenticação:** `POST /api/auth/login` aplica burst atômico por IP via `rate_limit_buckets` (`30 req / 5 min`, *fail-open*, ignora `'unknown'`) + limite de **falhas** em `LoginAttempt` (`5` IP / `15` identificador em `5 min`, `retryAfterSeconds` real e countdown `MM:SS` via `useLoginLockout`); `POST /api/auth/change-password` aplica `5 req / 5 min` por `user.id` (`rate_limit_buckets`).
+- **RLS Híbrida:** isolamento vigente na camada de aplicação + constraints (`docs/ste-dev.md` e `docs/rls/phase2-minors.md`).
 - **Build estrito:** `ignoreBuildErrors: false`, `eslint.ignoreDuringBuilds: false`.
 
 ---

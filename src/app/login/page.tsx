@@ -3,23 +3,17 @@
 import { Suspense } from 'react';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { useLoginForm } from './use-login-form';
+import { useLoginLockout } from './use-login-lockout';
 import { LoginFormFields } from './login-form-fields';
 import { LoginContextSelector } from './login-context-selector';
-import { ClosedAccountNotice, LoginErrorAlert, PasswordChangeNotice } from './login-alerts';
+import { ClosedAccountNotice, LoginErrorAlert, LoginLockoutAlert, PasswordChangeNotice } from './login-alerts';
 
 function LoginFormContent() {
+  const { isLockedOut, countdown, startLockout } = useLoginLockout();
   const {
-    formRef,
-    error,
-    errorField,
-    isLoading,
-    pendingContexts,
-    closedContexts,
-    passwordChangeNotice,
-    submitLoginForm,
-    selectContext,
-    cancelContextSelection,
-  } = useLoginForm();
+    formRef, error, errorField, isLoading, pendingContexts, closedContexts,
+    passwordChangeNotice, submitLoginForm, selectContext, cancelContextSelection,
+  } = useLoginForm(startLockout);
 
   return (
     <div className="bg-telemetry-card rounded-2xl shadow-xl border border-telemetry-border/10 p-8 w-full max-w-md">
@@ -28,7 +22,8 @@ function LoginFormContent() {
       </div>
       <h1 className="sr-only">RKT Tennis</h1>
 
-      {error && <LoginErrorAlert message={error} />}
+      {isLockedOut && <LoginLockoutAlert countdown={countdown} />}
+      {!isLockedOut && error && <LoginErrorAlert message={error} />}
 
       {passwordChangeNotice && <PasswordChangeNotice />}
       {closedContexts.length > 0 && <ClosedAccountNotice clubName={closedContexts[0].clubName} />}
@@ -50,10 +45,10 @@ function LoginFormContent() {
 
             <button
               type="submit"
-              disabled={isLoading || passwordChangeNotice}
+              disabled={isLoading || passwordChangeNotice || isLockedOut}
               className="w-full bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-3 rounded-lg disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
             >
-              {passwordChangeNotice ? 'Redirecionando...' : isLoading ? 'Entrando...' : 'Entrar'}
+              {passwordChangeNotice ? 'Redirecionando...' : isLockedOut ? `Aguarde ${countdown}` : isLoading ? 'Entrando...' : 'Entrar'}
             </button>
           </form>
 
