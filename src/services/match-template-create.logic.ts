@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import type { CreateMatchInput, MatchEventScope } from '@/schemas/contracts';
 import { buildCreateMatchData } from './match-create-build.logic';
 import { assertPublicMatchGuards } from './match-template-guards.logic';
+import { assertCreateMatchEcaGuards } from './match-create-eca-guard.logic';
 import { notifyPoolMatchCreated } from './notification-create.logic';
 import { resolveMatchCtId, type MatchCtUser } from './match-ct-id.logic';
 import { writeAuditLog } from './audit-log.service';
@@ -26,6 +27,12 @@ export async function createEventTemplate(
       : data.isPublicTemplate ? 'PUBLIC' : 'PRIVATE_PERSONAL';
   const isPublic = scope === 'PUBLIC';
   if (isPublic) {
+    await assertCreateMatchEcaGuards(prisma, {
+      visibility: 'PUBLIC',
+      eventScope: scope,
+      isPublicTemplate: true,
+      playerIds: [data.player1Id, data.player2Id, data.player1PartnerId, data.player2PartnerId],
+    });
     await assertPublicMatchGuards({
       createdByUserId,
       playerIds: [data.player1Id, data.player2Id, data.player1PartnerId, data.player2PartnerId],

@@ -76,9 +76,10 @@ export function useNewMatchSubmissionActions(
         push: (url) => router.push(url as any),
         toAreaPath,
       });
-    } catch {
-      state.setError('Erro ao criar partida');
-      toast({ type: 'error', message: 'Erro ao criar partida' });
+    } catch (error) {
+      const message = error instanceof Error && error.message ? error.message : 'Erro ao criar partida';
+      state.setError(message);
+      toast({ type: 'error', message });
     } finally {
       state.setLoading(false);
       state.submittingRef.current = false;

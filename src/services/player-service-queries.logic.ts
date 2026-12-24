@@ -17,6 +17,7 @@ export async function listPlayers(
           OR: [
             { userId },
             { createdByUserId: userId },
+            { guardianLinks: { some: { guardianUserId: userId, status: 'ACTIVE', revokedAt: null } } },
             { coachAthleteLinks: { some: { coachUserId: userId, status: 'ACTIVE' } } },
           ],
         }

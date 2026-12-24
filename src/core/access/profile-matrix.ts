@@ -62,6 +62,7 @@ export const PROFILE_MATRIX: Record<Profile, Row> = {
     'coach:athlete:list': ['ANY'],
   },
   RESPONSAVEL: {
+    ...OPERATE,
     'report:view': ['ANY'],
     'coach:athlete:respond': ['RESP'],
     'guardian:link': ['RESP'],

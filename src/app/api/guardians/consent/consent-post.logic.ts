@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { getTermsVersionSpec } from '@/core/legal/terms-catalog';
+import { cascadeRevokeBroadcastForMinor } from './consent-broadcast-revoke.logic';
 
 export interface PersistGuardianConsentInput {
   guardianUserId: string;
@@ -26,6 +27,9 @@ export async function persistGuardianConsent(input: PersistGuardianConsentInput)
         where: { guardianUserId, playerId, purpose, revokedAt: null },
         data: { revokedAt: now },
       });
+      if (purpose === 'BROADCAST') {
+        await cascadeRevokeBroadcastForMinor(tx, playerId, now);
+      }
     } else {
       const existing = await tx.consentRecord.findFirst({
         where: { guardianUserId, playerId, purpose },

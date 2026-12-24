@@ -37,10 +37,12 @@ export async function isMatchReadOnlyExpired(
   const dbUser = await prisma.user.findUnique({
     where: { id: user.id },
     select: hasActorMemberships
-      ? { createdAt: true, billingExempt: true }
+      ? { createdAt: true, billingExempt: true, canOperate: true, athleteProfile: { select: { id: true } } }
       : {
           createdAt: true,
           billingExempt: true,
+          canOperate: true,
+          athleteProfile: { select: { id: true } },
           memberships: { where: { status: 'ACTIVE' }, select: { kind: true, ctId: true, status: true } },
         },
   });
@@ -51,6 +53,8 @@ export async function isMatchReadOnlyExpired(
     role: user.role ?? 'ANNOTATOR',
     createdAt: dbUser.createdAt,
     userBillingExempt: Boolean(dbUser.billingExempt),
+    canOperate: Boolean((dbUser as { canOperate?: boolean }).canOperate),
+    playerId: (dbUser as { athleteProfile?: { id: string } | null }).athleteProfile?.id ?? null,
     activeContextId: user.contextId ?? null,
     activeArea: user.activeArea ?? null,
     memberships: resolveMemberships(actor, dbUser as { memberships?: Array<{ kind: string; ctId: string | null; status: string }> }),

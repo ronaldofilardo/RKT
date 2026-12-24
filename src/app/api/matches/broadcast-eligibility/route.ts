@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
         OR: [
           { userId: user.id },
           { createdByUserId: user.id },
+          { guardianLinks: { some: { guardianUserId: user.id, status: 'ACTIVE', revokedAt: null } } },
           { coachAthleteLinks: { some: { coachUserId: user.id, status: 'ACTIVE' } } },
           ...(activeCtIds.length > 0 ? [{ playerCts: { some: { ctId: { in: activeCtIds }, status: 'ACTIVE' } } }] : []),
           { poolVisible: true },

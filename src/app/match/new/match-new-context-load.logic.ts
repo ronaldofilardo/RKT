@@ -31,7 +31,10 @@ export async function loadActiveContext(setters: ActiveContextSetters): Promise<
       await applyCts().catch(() => undefined);
       return;
     }
-    const particular = (data?.activeContextId ?? null) === 'PARTICULAR' || data?.activeArea === 'TREINADOR_AVULSO';
+    const particular =
+      (data?.activeContextId ?? null) === 'PARTICULAR' ||
+      data?.activeArea === 'TREINADOR_AVULSO' ||
+      data?.activeArea === 'RESPONSAVEL';
     setters.setIsParticular(particular);
     const ids = data?.followedPlayerIds ?? [];
     if (Array.isArray(ids)) setters.setFollowedPlayerIds(ids);

@@ -13,6 +13,13 @@ const CT_OUT: Resource = { ctId: OTHER_CT };
 const OWN: Resource = { ownerUserId: 'u-1' };
 const OTHERS: Resource = { ownerUserId: 'u-9' };
 
+const OPERATE_PERMS: Partial<Record<Permission, Allowed>> = {
+  'athlete:create': { ok: undefined },
+  'athlete:search': { ok: undefined },
+  'match:create': { ok: undefined },
+  'match:annotate': { ok: undefined },
+};
+
 /** Tabela esperada, espelhando `profile-matrix.ts` (matriz §5 como dados). */
 const EXPECTED: Record<Profile, Partial<Record<Permission, Allowed>>> = {
   ADMIN: {
@@ -38,42 +45,34 @@ const EXPECTED: Record<Profile, Partial<Record<Permission, Allowed>>> = {
     'finance:invoices:manage': { ok: undefined },
   },
   GESTOR: {
+    ...OPERATE_PERMS,
     'report:view': { ok: undefined },
     'platform:memberships:manage': { ok: CT_IN, ko: CT_OUT },
     'audit:read': { ok: CT_IN, ko: CT_OUT },
     'ct:members:manage': { ok: CT_IN, ko: CT_OUT },
-    'athlete:create': { ok: undefined },
-    'athlete:search': { ok: undefined },
     'athlete:update': { ok: CT_IN, ko: CT_OUT },
-    'match:create': { ok: undefined },
-    'match:annotate': { ok: undefined },
     'guardian:link': { ok: CT_IN, ko: CT_OUT },
     'ct:tournament:manage': { ok: CT_IN, ko: CT_OUT },
   },
   TREINADOR: {
+    ...OPERATE_PERMS,
     'report:view': { ok: undefined },
-    'athlete:create': { ok: undefined },
-    'athlete:search': { ok: undefined },
     'athlete:update': { ok: CT_IN, ko: { ctId: OTHER_CT, ownerUserId: 'u-9' } },
-    'match:create': { ok: undefined },
-    'match:annotate': { ok: undefined },
     'coach:athlete:follow': { ok: undefined },
     'coach:athlete:view': { ok: { playerId: 'p-1' }, ko: { playerId: 'p-other' } },
     'coach:athlete:list': { ok: undefined },
   },
   ATLETA: {
+    ...OPERATE_PERMS,
     'report:view': { ok: undefined },
-    'athlete:create': { ok: undefined },
-    'athlete:search': { ok: undefined },
     'athlete:update': { ok: { playerId: 'p-self' }, ko: { playerId: 'p-other' } },
-    'match:create': { ok: undefined },
-    'match:annotate': { ok: undefined },
     'guardian:link': { ok: { playerId: 'p-self' }, ko: { playerId: 'p-other' } },
     'coach:athlete:respond': { ok: { playerId: 'p-self' }, ko: { playerId: 'p-other' } },
     'coach:athlete:view': { ok: { playerId: 'p-self' }, ko: { playerId: 'p-other' } },
     'coach:athlete:list': { ok: undefined },
   },
   RESPONSAVEL: {
+    ...OPERATE_PERMS,
     'report:view': { ok: undefined },
     'coach:athlete:respond': { ok: { playerId: 'p-1' }, ko: { playerId: 'p-other' } },
     'coach:athlete:view': { ok: { playerId: 'p-1' }, ko: { playerId: 'p-other' } },
@@ -81,12 +80,9 @@ const EXPECTED: Record<Profile, Partial<Record<Permission, Allowed>>> = {
     'guardian:link': { ok: { playerId: 'p-1' }, ko: { playerId: 'p-other' } },
   },
   OPERACIONAL: {
+    ...OPERATE_PERMS,
     'report:view': { ok: undefined },
-    'athlete:create': { ok: undefined },
-    'athlete:search': { ok: undefined },
     'athlete:update': { ok: OWN, ko: OTHERS },
-    'match:create': { ok: undefined },
-    'match:annotate': { ok: undefined },
   },
 };
 

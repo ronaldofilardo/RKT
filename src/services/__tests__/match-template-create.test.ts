@@ -3,7 +3,7 @@ jest.mock('@/lib/prisma', () => {
   // prisma.$transaction(tx => ...) e notifyPoolMatchCreated acessa tx.<model>.
   const prismaMock: Record<string, any> = {
     player: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
-    consentRecord: { findFirst: jest.fn() },
+    consentRecord: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
     match: { findFirst: jest.fn(), create: jest.fn() },
     auditLog: { create: jest.fn() },
     coachAthleteLink: { findMany: jest.fn().mockResolvedValue([]) },
@@ -32,6 +32,7 @@ import {
 const mockPlayerFindFirst = prisma.player.findFirst as jest.MockedFunction<any>;
 const mockPlayerFindMany = prisma.player.findMany as jest.MockedFunction<any>;
 const mockConsentFindFirst = prisma.consentRecord.findFirst as jest.MockedFunction<any>;
+const mockConsentFindMany = prisma.consentRecord.findMany as jest.MockedFunction<any>;
 const mockMatchFindFirst = prisma.match.findFirst as jest.MockedFunction<any>;
 const mockMatchCreate = prisma.match.create as jest.MockedFunction<any>;
 const mockAuditCreate = writeAuditLog as jest.MockedFunction<any>;
@@ -132,6 +133,7 @@ describe('createPublicTemplate', () => {
       { id: 'p1', name: 'Atleta Menor', birthDate: new Date('2014-05-10'), guardianGate: 'AGUARDANDO_RESPONSAVEL' },
     ]);
     mockConsentFindFirst.mockResolvedValue({ id: 'consent-player-1' });
+    mockConsentFindMany.mockResolvedValue([{ playerId: 'p1' }]);
     mockMatchCreate.mockResolvedValue({ id: 'tpl-approved', format: 'BEST_OF_3', ctId: null });
 
     await expect(createPublicTemplate(baseInput, 'adult-user')).resolves.toMatchObject({ id: 'tpl-approved' });

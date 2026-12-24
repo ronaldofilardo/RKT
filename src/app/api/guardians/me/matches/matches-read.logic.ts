@@ -12,8 +12,24 @@ export interface GuardianDependentMatchItem {
   finishedAt: string | null;
   createdAt: string;
   createdByName: string;
+  createdByUserId: string | null;
   annotatorName: string;
   trainingCenterName: string | null;
+  visibility: string;
+  eventScope: string;
+}
+
+interface MatchRowPlayer {
+  id: string;
+  name: string;
+}
+
+function joinNames(primary: MatchRowPlayer, partner: MatchRowPlayer | null): string {
+  return partner ? `${primary.name} / ${partner.name}` : primary.name;
+}
+
+function toIso(value: Date | null): string | null {
+  return value ? value.toISOString() : null;
 }
 
 export async function getGuardianMatches(guardianUserId: string): Promise<GuardianDependentMatchItem[]> {
@@ -21,12 +37,10 @@ export async function getGuardianMatches(guardianUserId: string): Promise<Guardi
     where: { guardianUserId, status: 'ACTIVE', revokedAt: null },
     select: { playerId: true, player: { select: { id: true, name: true } } },
   });
-
   if (links.length === 0) return [];
 
   const dependentMap = new Map(links.map((l) => [l.playerId, l.player.name]));
   const playerIds = Array.from(dependentMap.keys());
-
   const matches = await prisma.match.findMany({
     where: {
       deletedAt: null,
@@ -38,55 +52,43 @@ export async function getGuardianMatches(guardianUserId: string): Promise<Guardi
       ],
     },
     select: {
-      id: true,
-      state: true,
-      format: true,
-      scheduledAt: true,
-      startedAt: true,
-      finishedAt: true,
-      createdAt: true,
-      player1Id: true,
-      player2Id: true,
-      player1PartnerId: true,
-      player2PartnerId: true,
-      player1: { select: { id: true, name: true } },
-      player2: { select: { id: true, name: true } },
-      player1Partner: { select: { id: true, name: true } },
-      player2Partner: { select: { id: true, name: true } },
-      createdByUser: { select: { id: true, name: true } },
-      assignedCoach: { select: { id: true, name: true } },
+      id: true, state: true, format: true, visibility: true, eventScope: true,
+      scheduledAt: true, startedAt: true, finishedAt: true, createdAt: true,
+      createdByUserId: true, player1Id: true, player2Id: true, player1PartnerId: true, player2PartnerId: true,
+      player1: { select: { id: true, name: true } }, player2: { select: { id: true, name: true } },
+      player1Partner: { select: { id: true, name: true } }, player2Partner: { select: { id: true, name: true } },
+      createdByUser: { select: { id: true, name: true } }, assignedCoach: { select: { id: true, name: true } },
       ct: { select: { id: true, name: true } },
     },
-    orderBy: [
-      { scheduledAt: 'desc' },
-      { createdAt: 'desc' },
-    ],
+    orderBy: [{ scheduledAt: 'desc' }, { createdAt: 'desc' }],
     take: 50,
   });
 
   return matches.map((m) => {
-    const isSide1 = dependentMap.has(m.player1Id) || Boolean(m.player1PartnerId && dependentMap.has(m.player1PartnerId));
+    const isSide1 = dependentMap.has(m.player1Id) || (m.player1PartnerId ? dependentMap.has(m.player1PartnerId) : false);
     const matchedId = [m.player1Id, m.player1PartnerId, m.player2Id, m.player2PartnerId].find(
       (id): id is string => Boolean(id && dependentMap.has(id)),
     ) ?? m.player1Id;
-    const dependentName = dependentMap.get(matchedId) ?? (isSide1 ? m.player1.name : m.player2.name);
-    const dependentPlayerId = matchedId;
-    const opponentName = isSide1 ? m.player2.name : m.player1.name;
-
+    const side1Names = joinNames(m.player1, m.player1Partner);
+    const side2Names = joinNames(m.player2, m.player2Partner);
+    const createdByName = m.createdByUser?.name ?? 'Academia';
     return {
       id: m.id,
-      dependentPlayerId,
-      dependentName,
-      opponentName,
+      dependentPlayerId: matchedId,
+      dependentName: isSide1 ? side1Names : side2Names,
+      opponentName: isSide1 ? side2Names : side1Names,
       format: m.format,
       state: m.state,
-      scheduledAt: m.scheduledAt ? m.scheduledAt.toISOString() : null,
-      startedAt: m.startedAt ? m.startedAt.toISOString() : null,
-      finishedAt: m.finishedAt ? m.finishedAt.toISOString() : null,
+      scheduledAt: toIso(m.scheduledAt),
+      startedAt: toIso(m.startedAt),
+      finishedAt: toIso(m.finishedAt),
       createdAt: m.createdAt.toISOString(),
-      createdByName: m.createdByUser?.name || 'Academia',
-      annotatorName: m.assignedCoach?.name || m.createdByUser?.name || 'Anotador da Academia',
-      trainingCenterName: m.ct?.name || null,
+      createdByName,
+      createdByUserId: m.createdByUserId ?? null,
+      annotatorName: m.assignedCoach?.name ?? createdByName,
+      trainingCenterName: m.ct?.name ?? null,
+      visibility: m.visibility,
+      eventScope: m.eventScope,
     };
   });
 }

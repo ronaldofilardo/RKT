@@ -5,28 +5,17 @@ import { AREA_PREFIXES, prefixForArea, type AreaCode } from '@/core/access/areas
 import { appPath, isNeutralRoute } from '@/core/access/app-path.logic';
 
 export const LEGACY_UNPREFIXED_ROUTES = [
-  '/dashboard',
-  '/painel',
-  '/partidasaovivo',
-  '/partidasanotadas',
-  '/aguardandoanotador',
-  '/historico',
-  '/atletas',
-  '/match',
-  '/relatorios',
+  '/dashboard', '/painel', '/partidasaovivo', '/partidasanotadas',
+  '/aguardandoanotador', '/historico', '/atletas', '/match', '/relatorios',
 ];
 
 export function resolveUserActiveArea(decoded: DecodedJwt): AreaCode {
-  if (decoded.ax && decoded.ax in AREA_PREFIXES) {
-    return decoded.ax as AreaCode;
-  }
+  if (decoded.ax && decoded.ax in AREA_PREFIXES) return decoded.ax as AreaCode;
   if (decoded.role === 'ADMIN' || decoded.pp === 'ADMIN') return 'ADMIN';
   if (decoded.pp === 'SUPORTE') return 'SUPORTE';
   if (decoded.mk === 'GESTOR') return 'GESTOR';
   if (decoded.role === 'RESPONSAVEL' || decoded.pp === 'RESPONSAVEL' || decoded.mk === 'RESPONSAVEL') return 'RESPONSAVEL';
-  if (decoded.mk === 'TREINADOR') {
-    return decoded.cx === 'PARTICULAR' ? 'TREINADOR_AVULSO' : 'TREINADOR_CLUBE';
-  }
+  if (decoded.mk === 'TREINADOR') return decoded.cx === 'PARTICULAR' ? 'TREINADOR_AVULSO' : 'TREINADOR_CLUBE';
   return 'ATLETA';
 }
 
@@ -34,6 +23,8 @@ const NATIVE_PREFIXED_SUBROUTES: Partial<Record<AreaCode, readonly string[]>> = 
   ATLETA: ['/atleta/clubes'],
   TREINADOR_AVULSO: ['/treinador/solicitacoes'],
 };
+
+const RESPONSAVEL_REWRITE_PREFIXES = ['/match', '/matches', '/relatorios', '/historico', '/atletas'];
 
 export function mapPrefixedToInternalRoute(pathname: string, areaCode: AreaCode): string | null {
   const prefix = prefixForArea(areaCode);
@@ -48,7 +39,11 @@ export function mapPrefixedToInternalRoute(pathname: string, areaCode: AreaCode)
   }
   if (pathname.startsWith(`${prefix}/`)) {
     const subpath = pathname.slice(prefix.length);
-    if (areaCode === 'ADMIN' || areaCode === 'SUPORTE' || areaCode === 'RESPONSAVEL') return pathname;
+    if (areaCode === 'ADMIN' || areaCode === 'SUPORTE') return pathname;
+    if (areaCode === 'RESPONSAVEL') {
+      const allowed = RESPONSAVEL_REWRITE_PREFIXES.some((r) => subpath === r || subpath.startsWith(`${r}/`));
+      return allowed ? subpath : pathname;
+    }
     return subpath;
   }
   return null;

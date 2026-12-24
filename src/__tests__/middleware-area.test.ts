@@ -22,6 +22,11 @@ describe('middleware-area.logic.ts', () => {
     expect(mapPrefixedToInternalRoute('/clube/gestor', 'GESTOR')).toBe('/gestor');
     expect(mapPrefixedToInternalRoute('/admin', 'ADMIN')).toBe('/admin');
     expect(mapPrefixedToInternalRoute('/responsavel', 'RESPONSAVEL')).toBe('/responsavel');
+    expect(mapPrefixedToInternalRoute('/responsavel/match/new', 'RESPONSAVEL')).toBe('/match/new');
+    expect(mapPrefixedToInternalRoute('/responsavel/match/m1/scoring', 'RESPONSAVEL')).toBe('/match/m1/scoring');
+    expect(mapPrefixedToInternalRoute('/responsavel/match/m1/report', 'RESPONSAVEL')).toBe('/match/m1/report');
+    expect(mapPrefixedToInternalRoute('/responsavel/convite/tok', 'RESPONSAVEL')).toBe('/responsavel/convite/tok');
+    expect(mapPrefixedToInternalRoute('/responsavel/aviso-ativacao/tok', 'RESPONSAVEL')).toBe('/responsavel/aviso-ativacao/tok');
   });
 
   it('redireciona rota legada /dashboard via 307 para o prefixo da área', () => {
