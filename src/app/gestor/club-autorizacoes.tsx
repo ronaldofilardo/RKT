@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ClubAutorizacoesTable, type AutorizacaoItem } from './club-autorizacoes-table';
+import { fetchGestorAutorizacoes } from './club-panels.api';
 
 type ConsentFilter = 'ALL' | 'COMPLETE' | 'PARTIAL';
 
@@ -23,10 +24,9 @@ export function ClubAutorizacoes() {
   const [filter, setFilter] = useState<ConsentFilter>('ALL');
 
   useEffect(() => {
-    fetch('/api/gestor/autorizacoes')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Falha ao carregar autorizações'))))
-      .then((d) => setItems(d.items ?? []))
-      .catch((e) => setError(e.message))
+    void fetchGestorAutorizacoes()
+      .then(setItems)
+      .catch((e) => setError(e instanceof Error ? e.message : 'Erro ao carregar autorizações'))
       .finally(() => setLoading(false));
   }, []);
 

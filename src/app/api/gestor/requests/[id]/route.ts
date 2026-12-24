@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { flexibleIdValidator } from '@/schemas/common';
 import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { getGestorCtId, denyGestor } from '../../_logic';
 import { withAccessHandler } from '@/lib/access-handler';
@@ -47,7 +48,10 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       const now = new Date();
       if (decision === 'ACCEPT') {
         if (isMinor(existing.player?.birthDate ?? null, now)) {
-          const dataConsent = await prisma.consentRecord.findFirst({ where: { playerId: existing.playerId, purpose: 'DATA', revokedAt: null }, select: { id: true } });
+          const dataConsent = await withMinorTenantTx(
+            { userId: user.id, ctId, activeArea: 'GESTOR' },
+            (tx) => tx.consentRecord.findFirst({ where: { playerId: existing.playerId, purpose: 'DATA', revokedAt: null }, select: { id: true } }),
+          );
           if (!dataConsent) return NextResponse.json({ error: 'DATA_CONSENT_REQUIRED', message: 'Consentimento DATA do responsável é obrigatório.' }, { status: 403 });
         }
         await prisma.$transaction(async (tx) => {

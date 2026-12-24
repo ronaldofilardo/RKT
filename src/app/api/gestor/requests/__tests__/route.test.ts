@@ -16,6 +16,7 @@ jest.mock('@/lib/prisma', () => ({
     auditLog: {
       create: jest.fn(),
     },
+    $executeRaw: jest.fn().mockResolvedValue(1),
     $transaction: jest.fn((cb: any) => cb(prisma)),
   },
 }));

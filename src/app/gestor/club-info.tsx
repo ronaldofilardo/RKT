@@ -8,6 +8,7 @@ import { ClubGestorDados } from './club-gestor-dados';
 import { ClubFinanceiro } from './club-financeiro';
 import { ClubAutorizacoes } from './club-autorizacoes';
 import type { ClubSubTab } from './types';
+import { fetchGestorClub } from './club-panels.api';
 
 /** Aba Clube do Gestor com sub-abas Dados, Meus Dados, Financeiro e Autorizações. */
 export function ClubInfo() {
@@ -23,10 +24,7 @@ export function ClubInfo() {
 
   const load = async () => {
     try {
-      const res = await fetch('/api/gestor/club');
-      if (!res.ok) throw new Error('Falha ao carregar dados do clube');
-      const data = await res.json();
-      setClub(data.data || data);
+      setClub(await fetchGestorClub());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar dados do clube');
     } finally {
