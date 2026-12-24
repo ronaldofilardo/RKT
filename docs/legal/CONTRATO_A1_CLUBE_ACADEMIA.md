@@ -194,7 +194,7 @@ A Operadora compromete-se a manter medidas proporcionais de segurança, incluind
 - Identificadores internos opacos (`cuid()`), minimização do CPF (hash HMAC-SHA256) e senhas em hash irreversível de alta entropia;
 - Isolamento lógico *multi-tenant* entre ambientes de diferentes CTs;
 - Controle de acesso baseado em funções (RBAC) e trilha de auditoria (`AuditLog`, `ConsentEvent`, `SupportAccessRequest`);
-- Criptografia em trânsito (TLS), rate limiting contra força bruta e invalidação remota de sessões (`sessionVersion`);
+- Criptografia em trânsito (TLS), rate limiting contra força bruta (limites contra rajadas por IP, bloqueio temporário por excesso de falhas com contagem regressiva e limitação de tentativas na troca de senha) e invalidação remota de sessões (`sessionVersion`);
 - Pseudonimização obrigatória de atletas menores como `Atleta #XXXXXX` em transmissões externas.
 
 ### I.3 Subprocessadores Autorizados
@@ -238,6 +238,7 @@ Aceite registrado com identificador opaco do representante, versão (`2.1`), has
 
 ## Histórico de Alterações
 
+- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Alinhada a descrição qualitativa dos controles de rate limiting contra força bruta no Anexo I (`I.2`).
 - **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão do **Anexo I — Adendo de Tratamento de Dados (DPA — LGPD)**; correção da fundamentação eletrônica (MP nº 2.200-2/2001 e Lei nº 14.063/2020 em vez de art. 10 MCI); D+5 sem congelar partidas `IN_PROGRESS` e ressalva de falha de faturamento em 4.4; efeito do cancelamento em 5.1.b na data do pedido; inclusão de culpa exclusiva da Contratada em 6.2; isenção expressa do art. 18 LGPD na taxa de R$ 150,00 (7.2); retenção harmonizada sem citação a suspensão prescricional de menores de 16 anos; prazo de menores unificado em 7/30 dias (em vez de 72h) + ECA Digital + `POOL_VISIBILITY` + revogação pós-partida `IN_PROGRESS`; SLA 99% com créditos (5%/10%/20%) e definição de descumprimento reiterado; substituição de referências `4.1–4.4` por links `.md`; re-aceite expresso para alterações substanciais.
 - **Versão 1.0:** Versão inicial comercial.
 

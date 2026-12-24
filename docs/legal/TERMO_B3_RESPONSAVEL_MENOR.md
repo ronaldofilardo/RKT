@@ -27,7 +27,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsá
 
 ## Cláusula 2 — Supervisão Gratuita, Degustação e Planos Opcionais
 
-2.1 A supervisão ECA Digital, gestão das autorizações granulares e consulta ao histórico de partidas do menor vinculado são **gratuitas**. Para **criar, anotar e acompanhar partidas ao vivo**, a conta conta com franquia única de **3 (três) partidas de degustação**; após o término da franquia, tais recursos exigem contratação opcional dos planos **Responsável Pro** ou **Família** (rascunho v2.2 para revisão jurídica).
+2.1 A supervisão ECA Digital, gestão das autorizações granulares e consulta ao histórico de partidas do menor vinculado são **gratuitas**. Para **criar, anotar e acompanhar partidas ao vivo** do dependente menor (sempre sujeitas às travas ECA Digital: visibilidades `PUBLIC` e `CIRCLE` exigem consentimento `BROADCAST` ativo; atletas avulsos nunca podem participar de partidas `PUBLIC`), a conta conta com franquia única de **3 (três) partidas de degustação**; após o término da franquia, tais recursos exigem contratação opcional dos planos **Responsável Pro** ou **Família** (rascunho v2.2 para revisão jurídica).
 
 2.2 **Pós-Degustação sem Assinatura (avisos in-app):** esgotadas as 3 partidas sem assinatura ativa, aplicam-se **30 dias em modo consulta** (avisos em **D+0, D+15, D+23 e D+29**, com exportação gratuita LGPD e sem congelar partidas `IN_PROGRESS`), seguidos de **carência fria (D+30 a D+60)** para recursos pagos. A supervisão ECA e as autorizações do menor permanecem acessíveis gratuitamente.
 
@@ -38,7 +38,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsá
 - d) acessar dados de atletas, treinadores ou partidas que não envolvam o menor vinculado;
 - e) exercer qualquer função administrativa global na Plataforma.
 
-2.3 O Responsável **pode** cadastrar diretamente o atleta menor sob sua tutela legal e **indicar/solicitar vínculo** com CT ou Treinador Particular pelo painel parental (`/responsavel`).
+2.4 O Responsável **pode** cadastrar diretamente o atleta menor sob sua tutela legal, **indicar/solicitar vínculo** com CT ou Treinador Particular pelo painel parental (`/responsavel`) e criar/anotar partidas envolvendo o dependente menor dentro das travas ECA Digital descritas no item 2.1.
 
 ## Cláusula 3 — Vínculo, Prazos e Monotutela Operacional
 
@@ -130,6 +130,7 @@ Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do cont
 
 ## Histórico de Alterações
 
+- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Corrigida a numeração duplicada (`2.3` → `2.4`) e explicitadas as travas ECA Digital aplicáveis à criação/anotação de partidas pelo Responsável para o dependente menor (`PUBLIC`/`CIRCLE` exigem consentimento `BROADCAST` ativo; atleta avulso nunca em `PUBLIC`).
 - **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão de `TERMOS_DE_USO.md` e papéis LGPD; correção da contradição de 2.2(b) (permitindo cadastro do menor pelo Responsável e solicitação de vínculo a CT/Treinador Particular); unificação do prazo de validação em **7/30 dias** (em vez de 72h); protocolo administrativo cautelar de monotutela; inclusão da tríade + `POOL_VISIBILITY`; substituição de iniciais por **`Atleta #XXXXXX`** e regra do Anotador; revogação com efeito pós-partida `IN_PROGRESS`; notas de áudio e `clearAudioNote`; emancipação imediata aos 18 anos com aviso administrativo de 30 dias (sem apagar conta emancipada ativa aos 23 anos); retenção harmonizada; re-aceite expresso (sem aceite tácito); links `.md` reais e evidência de aceite com SHA-256 e IP ofuscado.
 - **Versão 1.0:** Versão inicial.
 

@@ -191,7 +191,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 9.1. Implementamos medidas técnicas e organizacionais rigorosas para proteção dos dados:
 - Identificadores técnicos opacos (`cuid()`), minimização do uso de CPF (hash HMAC-SHA256) e senhas em hash irreversível de alta entropia;
 - Isolamento lógico *multi-tenant* restrito entre clubes e centros de treinamento;
-- Rate limiting e controles contra força bruta em rotas de autenticação;
+- Rate limiting e controles contra força bruta em rotas de autenticação (limites contra rajadas por IP, bloqueio temporário por excesso de falhas com contagem regressiva e limitação de tentativas na troca de senha);
 - Registro auditável de concessão e revogação de consentimentos (`AuditLog`, `ConsentEvent`);
 - Controle de acesso baseado em funções estritas (RBAC).
 
@@ -231,6 +231,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 ## Histórico de Alterações
 
+- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Detalhados qualitativamente os controles de rate limiting contra força bruta na seção `9.1` (rajadas por IP, bloqueio temporário com contagem regressiva e limitação na troca de senha).
 - **Versão 2.1 (19/12/2026):** Correção de CEP para `80610-265`; inclusão de *Omni Sistemas*; remoção de terminologia paralela não prevista na LGPD e atualização da tabela 1.2 de papéis LGPD; padronização de `Atleta #XXXXXX`; esclarecimento de CPF minimizado (`cuid()` + hash); inclusão de **Asaas**, armazenamento de áudio em PostgreSQL/Neon e ausência atual de provedor automático de e-mail; inclusão de `POOL_VISIBILITY`; correção de bases legais de `STATS` e remoção de menção ao regime simplificado da Res. CD/ANPD nº 2/2022; inclusão do fluxo completo da Resolução CD/ANPD nº 15/2024; retenção harmonizada de 5 anos e descarte de áudios na anonimização; protocolo cautelar de monotutela e revogação pós-partida `IN_PROGRESS`; links para toda a família documental.
 - **Versão 2.0 (17/12/2026):** Adequação ao ECA Digital, monotutela e tríade de consentimentos.
 

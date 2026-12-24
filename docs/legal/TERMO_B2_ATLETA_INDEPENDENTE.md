@@ -43,6 +43,8 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Atleta de
 
 3.4 Em caso de cancelamento antecipado de plano anual por iniciativa imotivada do Atleta, será devida **multa rescisória de 10% (dez por cento)** sobre o valor das parcelas vincendas até o término do período contratado. **A multa não se aplica** em caso de falha comprovada do serviço imputável à Plataforma, reajuste (Cláusula 2.2), discordância de alteração unilateral substancial (Cláusula 11.3) ou mútuo acordo.
 
+3.5 **Cancelamento *Self-Service*:** O Atleta pode solicitar o cancelamento da assinatura pessoal diretamente na tela de **Dados Pessoais** (opção exibida na interface para assinaturas com status `ACTIVE` ou `PAST_DUE`), encerrando imediatamente a assinatura e sua renovação automática no gateway de pagamento (`CANCELED`) e **preservando o histórico de partidas**, **ressalvada expressamente a Cláusula 3.4** quanto à multa rescisória de plano anual quando aplicável e sem hipótese de isenção.
+
 ## Cláusula 4 — Acesso, Funcionalidades e Pool Público
 
 4.1 O plano *Atleta Pro* confere ao Atleta as seguintes funcionalidades:
@@ -139,6 +141,7 @@ Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do cont
 
 ## Histórico de Alterações
 
+- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Incluído o item `3.5` descrevendo o cancelamento *self-service* da assinatura pessoal na tela de Dados Pessoais (encerramento imediato no gateway preservando histórico de partidas), com ressalva expressa à Cláusula 3.4.
 - **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão de referência ao fluxo de menor autônomo via B.3 e Termo de Consentimento; inclusão de Pool Público (`poolVisible`) e notas de áudio (`clearAudioNote`); redução da multa moratória para **2%** (art. 52, § 1º CDC) e da multa rescisória anual para **10%** com isenção por falha/alteração unilateral; remoção da taxa indefinida de recuperação de dados (gratuidade art. 18 LGPD); D+5 sem congelar partidas `IN_PROGRESS`; garantia de intermediação do direito de oposição (8.3); retenção harmonizada (anonimização em 30 dias + guarda probatória de 5 anos); re-aceite expresso (sem aceite tácito); remoção de promessa de e-mail automático em D+0; substituição de referências `4.1/4.3` por links `.md`; evidência de aceite com SHA-256 e IP ofuscado.
 - **Versão 1.0:** Versão inicial.
 

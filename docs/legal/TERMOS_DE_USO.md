@@ -5,7 +5,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 ## Resumo em um minuto
 
 - O RKT é uma plataforma para anotação em tempo real, acompanhamento e análise estatística de partidas de tênis, operada por **BE SMART LTDA** (nome fantasia **Omni Sistemas**, CNPJ nº 55.405.487/0001-84).
-- Cada usuário atua com perfis específicos: Gestor de Clube/CT, Treinador de CT, Treinador Particular/Autônomo, Atleta, Anotador, Responsável Legal ou Espectador.
+- Cada usuário atua com perfis específicos: Gestor de Clube/CT, Treinador de CT, Treinador Particular/Autônomo, Atleta, Anotador ou Responsável Legal. O acompanhamento por **Espectador** ocorre em modo leitura via link/QR code autorizado (sem perfil de conta autônoma).
 - **Centros de Treinamento (CTs):** São os **Controladores** dos dados dos atletas e partidas que cadastram institucionalmente. O RKT atua como **Operador** (regido pelo Anexo I — DPA do Contrato A.1) e como **Controlador Autônomo** exclusivamente para contas de acesso, faturamento, segurança/auditoria e estatísticas agregadas e anonimizadas ($N \ge 10$).
 - **Treinadores Particulares / Autônomos:** Não realizam cadastro de atletas menores de 18 anos na plataforma (**bloqueio por design**). Para treinar um menor, o próprio responsável legal realiza o cadastro e solicita o vínculo ao treinador, que apenas aceita o convite.
 - **Proteção Rigorosa de Menores:** Atletas menores de 18 anos operam sob **monotutela operacional** (1 único responsável legal ativo), com protocolo administrativo cautelar em caso de contestação documentada. Para qualquer pessoa fora do grupo diretamente envolvido na partida (espectadores, links públicos e anotadores externos), o nome do menor é **obrigatoriamente pseudonimizado como `Atleta #XXXXXX`** (6 dígitos hexadecimais, estável por partida — nunca iniciais).
@@ -44,7 +44,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 | **Atleta** | Praticante de tênis que disputa partidas registradas na Plataforma, com ou sem conta de acesso individual. |
 | **Anotador** | Usuário com plano próprio credenciado para registrar pontos, games, sets, comentários e notas de áudio durante uma partida. |
 | **Responsável Legal** | Pai, mãe ou tutor legal civilmente responsável por atleta menor de 18 anos. |
-| **Espectador** | Usuário autorizado a acompanhar lances e pontuações de uma partida em modo exclusivo de leitura. |
+| **Espectador** | Modo de acompanhamento em leitura via link ou QR code autorizado de uma partida (não constitui perfil ou área de conta autônoma). |
 | **Pool de Atletas** | Funcionalidade opcional e voluntária (`poolVisible`) que permite a busca e descoberta de perfis de atletas entre clubes por código público (`athleteCode`) ou apelido (`nickname`). |
 
 ---
@@ -83,7 +83,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 | **Atleta** | Acompanha seu próprio histórico desportivo, relatórios de evolução e telemetria de pontos. | Não edita notas técnicas de terceiros; atleta menor opera com proteção parental. |
 | **Anotador** | Registra pontos, comentários lícitos e notas técnicas de áudio em partidas autorizadas (plano pago próprio conforme [B.4](TERMO_B4_ANOTADOR.md)). | Quando integra o grupo diretamente envolvido na partida, vê nome civil completo; fora dele, vê exclusivamente `Atleta #XXXXXX`. |
 | **Responsável Legal** | Fiscaliza partidas do dependente menor, gerencia consentimentos e solicita vínculo com CT ou treinador. | Monotutela operacional: 1 único responsável ativo por menor (sujeito a protocolo cautelar). |
-| **Espectador** | Acompanha telemetria e pontuação de partidas mediante link ou convite autorizado. | Modo estrito de leitura; nomes de menores exibidos compulsoriamente como `Atleta #XXXXXX` (nunca iniciais). |
+| **Espectador** *(modo leitura via link)* | Acompanha telemetria e pontuação de partidas mediante link ou QR code autorizado (não é perfil/área de conta autônoma). | Modo estrito de leitura; nomes de menores exibidos compulsoriamente como `Atleta #XXXXXX` (nunca iniciais). |
 
 ---
 
@@ -209,5 +209,6 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 ## Histórico de Alterações
 
+- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Esclarecido que **Espectador** corresponde ao modo de acompanhamento em leitura via link/QR code autorizado (não constitui perfil ou área de conta autônoma). Eventual promoção para `2.2` aguarda revisão jurídica junto ao rascunho de pós-degustação.
 - **Versão 2.1 (19/12/2026):** Adequação integral ao parecer jurídico e à auditoria EGM: inclusão do endereço completo (CEP 80610-265) e nome fantasia *Omni Sistemas*; alinhamento de links relativos `.md` para toda a família A.1/B.1–B.4; matriz única de papéis LGPD; esclarecimento de que o CPF não é chave primária (`cuid()`); fluxo de vínculo de menor com Treinador Particular; regra de visibilidade do Anotador (grupo vs. fora do grupo); protocolo administrativo cautelar de monotutela; revogação de consentimento com efeito pós-partida para jogos `IN_PROGRESS`; ressalvas LGPD/CDC na licença (8.3) e regresso (6.6); inclusão de `POOL_VISIBILITY`; descarte de áudios na anonimização e vedação a aceite tácito em alterações substanciais.
 - **Versão 2.0 (17/12/2026):** Incorporação do ECA Digital (Lei nº 15.211/2025), monotutela, tríade de consentimentos e pseudonimização `Atleta #XXXXXX`.
