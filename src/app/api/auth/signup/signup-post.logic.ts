@@ -4,11 +4,9 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { cleanCpf, isValidCpf } from '@/core/athlete/cpf';
 import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
-import { ensureAthletePlayer } from './signup-athlete.logic';
 import { registerGuardianSignup } from './signup-guardian.logic';
-import { issueSignupSession } from './signup-session.logic';
 import { validateAthleteSignupAge } from './signup-athlete-validation.logic';
-import { redeemCoachInvitation } from '@/services/coach-invitation-redeem.logic';
+import { handleAthleteSignup, handleCoachSignup } from './signup-role-handlers.logic';
 import type { GuardianProfileInput } from '@/schemas/guardian';
 
 export type SignupInput = {
@@ -69,36 +67,11 @@ export async function registerUserSignup(
   await recordTermsAcceptance({ userId: user.id, kind: 'PRIVACIDADE', origin: acceptOrigin, ipHash, userAgent });
 
   if (role === 'TREINADOR') {
-    await prisma.membership.create({ data: { userId: user.id, kind: 'TREINADOR', status: 'ACTIVE' } });
-    let inviteRedeemed = false;
-    let inviteError: string | null = null;
-    if (input.inviteToken) {
-      const redeemed = await redeemCoachInvitation(input.inviteToken, user.id).catch((err) => {
-        logger.warn('[SIGNUP POST] Falha ao resgatar convite de treinador:', err);
-        return null;
-      });
-      inviteRedeemed = Boolean(redeemed?.ok);
-      if (redeemed && !redeemed.ok) inviteError = redeemed.error;
-    }
-    const response = NextResponse.json({ id: user.id, name: user.name, role, inviteRedeemed, ...(inviteError ? { inviteError } : {}) }, { status: 201 });
-    await issueSignupSession(response, {
-      userId: user.id, sessionVersion: user.sessionVersion,
-      membershipKind: 'TREINADOR', contextId: 'PARTICULAR', activeArea: 'TREINADOR_AVULSO',
-    });
-    return response;
+    return handleCoachSignup({ user, role, inviteToken: input.inviteToken });
   }
 
   if (role === 'ATLETA' || role === 'ATLETA_AVULSO') {
-    const result = await ensureAthletePlayer({
-      userId: user.id, name, email: email ?? null,
-      role: role as 'ATLETA' | 'ATLETA_AVULSO', cpfRaw: resolvedCpf, birthDateRaw,
-    });
-    const response = NextResponse.json({ id: user.id, name: user.name, role, ...result }, { status: 201 });
-    await issueSignupSession(response, {
-      userId: user.id, sessionVersion: user.sessionVersion,
-      contextId: 'ATLETA', activeArea: 'ATLETA',
-    });
-    return response;
+    return handleAthleteSignup({ user, role, email: email ?? null, resolvedCpf, birthDateRaw });
   }
 
   return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });

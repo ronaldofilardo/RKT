@@ -30,20 +30,14 @@ export function useProfilePublic() {
       try {
         const identity = await fetchCurrentIdentity();
         if (!identity || cancelled) return;
-        setUserId(identity.userId);
-        setName(identity.name);
-        setCpf(identity.cpf);
+        setUserId(identity.userId); setName(identity.name); setCpf(identity.cpf);
         setReadOnlyReason(identity.personalDataReadOnlyReason ?? null);
-        setBillingStatus(identity.billingStatus ?? null);
-        setBillingTarget(identity.billingTarget ?? null);
-        setBillingPlanId(identity.billingPlanId ?? null);
+        setBillingStatus(identity.billingStatus ?? null); setBillingTarget(identity.billingTarget ?? null); setBillingPlanId(identity.billingPlanId ?? null);
         if (!identity.playerId) return;
         setPlayerId(identity.playerId);
         const player = await fetchPlayerProfile(identity.playerId);
         if (!player || cancelled) return;
-        setBirthDate(player.birthDate ?? null);
-        setNickname(player.nickname ?? '');
-        setPoolVisible(Boolean(player.poolVisible));
+        setBirthDate(player.birthDate ?? null); setNickname(player.nickname ?? ''); setPoolVisible(Boolean(player.poolVisible));
         setMinor(isMinor(player.birthDate ? new Date(player.birthDate) : null, new Date()));
       } finally {
         if (!cancelled) setLoading(false);

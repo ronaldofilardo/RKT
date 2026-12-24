@@ -35,27 +35,15 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
-      <TourAutoGate
-        userId={auth.userId}
-        activeArea={auth.activeArea}
-        returnTo={auth.activeArea ? homeForArea(auth.activeArea as AreaCode) : '/dashboard'}
-      />
+      <TourAutoGate userId={auth.userId} activeArea={auth.activeArea} returnTo={auth.activeArea ? homeForArea(auth.activeArea as AreaCode) : '/dashboard'} />
       <DashboardChrome
-        user={model.user}
-        navigateToTarget={model.navigateToTarget}
-        onContextSwitched={model.fetchDashboardData}
-        title={VIEW_TITLES[model.view] ?? 'Início'}
-        onBack={() => model.navigateToTarget('dashboard')}
-        showBackButton={model.view !== 'dashboard'}
+        user={model.user} navigateToTarget={model.navigateToTarget} onContextSwitched={model.fetchDashboardData}
+        title={VIEW_TITLES[model.view] ?? 'Início'} onBack={() => model.navigateToTarget('dashboard')} showBackButton={model.view !== 'dashboard'}
       />
 
       <BillingOverlayOrchestrator billing={auth.billing} activeArea={auth.activeArea} initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />
       <DashboardLegalGate activeArea={auth.activeArea} billingTarget={auth.billing?.target ?? null} />
-      <DashboardEmancipationNotice
-        emancipationStatus={auth.emancipationStatus}
-        activeArea={auth.activeArea}
-        userId={auth.userId}
-      />
+      <DashboardEmancipationNotice emancipationStatus={auth.emancipationStatus} activeArea={auth.activeArea} userId={auth.userId} />
 
       <main className="max-w-4xl mx-auto px-4 py-6">
         <DashboardViewRouter
@@ -63,12 +51,8 @@ export default function DashboardPage() {
           ctId={auth.ctId} ctName={auth.ctName} userId={auth.userId} userName={auth.userName}
           followedPlayerIds={auth.followedPlayerIds} activeArea={auth.activeArea} isClubAthlete={auth.isClubAthlete}
           {...model.filters}
-          suspendedFromApi={model.suspendedFromApi}
-          errorMessage={model.errorMessage}
-          onRetry={model.fetchDashboardData}
-          nextCursor={model.nextCursor}
-          onLoadMore={model.loadMore}
-          loadingMore={model.loadingMore}
+          suspendedFromApi={model.suspendedFromApi} errorMessage={model.errorMessage} onRetry={model.fetchDashboardData}
+          nextCursor={model.nextCursor} onLoadMore={model.loadMore} loadingMore={model.loadingMore}
           navigateToTarget={model.navigateToTarget}
           openMatchDetails={actions.openMatchDetails} openMatchReport={actions.openMatchReport}
           finishMatch={actions.finishMatch} deleteMatch={actions.deleteMatch}

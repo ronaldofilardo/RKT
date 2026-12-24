@@ -1,30 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequestScoped } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
-import { LEGAL_DOCUMENTS, isLegalDocumentKey, type LegalDocumentKey } from '@/core/legal/legal-documents';
+import { LEGAL_DOCUMENTS, isLegalDocumentKey } from '@/core/legal/legal-documents';
 import { resolveA1LegalRep } from '@/core/legal/legal-acceptance.logic';
-import type { TermsKind } from '@/core/legal/terms-catalog';
-import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
+import { AcceptSchema, saveLegalAcceptance } from './legal-accept.logic';
 
 export const dynamic = 'force-dynamic';
-
-const DOCUMENT_TO_TERMS_KIND: Record<LegalDocumentKey, TermsKind> = {
-  A1_CLUBE_v1: 'A1_CLUBE',
-  B1_TREINADOR_v1: 'B1_TREINADOR',
-  B2_ATLETA_v1: 'B2_ATLETA',
-  B3_RESPONSAVEL_v1: 'B3_RESPONSAVEL',
-  B4_ANOTADOR_v1: 'B4_ANOTADOR',
-};
-
-const AcceptSchema = z.object({
-  documentKey: z.string().refine(isLegalDocumentKey, 'Documento jurídico inválido'),
-  documentVersion: z.string().min(1).max(20),
-  ctId: z.string().min(1).optional(),
-});
 
 /** Verifica se o usuário autenticado já aceitou a versão vigente do instrumento jurídico. */
 export async function GET(request: NextRequest) {
@@ -90,23 +74,8 @@ export async function POST(request: NextRequest) {
     const ipHash = hashIp(extractClientIp(request));
     const userAgent = request.headers.get('user-agent') ?? null;
 
-    const record = await prisma.legalAcceptance.upsert({
-      where: {
-        userId_documentKey_documentVersion: { userId: user.id, documentKey, documentVersion },
-      },
-      update: { ctId: ctId ?? null, ipHash, userAgent, legalRepName, legalRepCpf, acceptedAt: new Date() },
-      create: { userId: user.id, ctId: ctId ?? null, documentKey, documentVersion, ipHash, userAgent, legalRepName, legalRepCpf },
-      select: { acceptedAt: true },
-    });
-
-    await recordTermsAcceptance({
-      userId: user.id,
-      kind: DOCUMENT_TO_TERMS_KIND[documentKey],
-      version: documentVersion,
-      origin: 'REACCEPT',
-      ipHash,
-      userAgent,
-      ctId: ctId ?? null,
+    const record = await saveLegalAcceptance({
+      userId: user.id, ctId, documentKey, documentVersion, ipHash, userAgent, legalRepName, legalRepCpf,
     });
 
     return NextResponse.json({ accepted: true, acceptedAt: record.acceptedAt.toISOString() });

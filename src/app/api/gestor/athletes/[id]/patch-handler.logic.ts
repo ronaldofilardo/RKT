@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
@@ -7,6 +6,7 @@ import { formatZodMessage } from '@/lib/api-response.logic';
 import { PatchSchema } from './patch-logic';
 import { handleAthleteStatusPatch } from './athletes-status.logic';
 import { assertAthleteUserCpfChangeAllowed } from './patch-identity-guard.logic';
+import { persistAthletePatch } from './patch-persist.logic';
 import { getCpfLast2, hashCpf } from '@/core/athlete/cpf';
 import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import type { RLSUser } from '@/lib/rls-context';
@@ -64,38 +64,18 @@ export async function handleAthletePatch(
         mustChangePassword: Boolean(playerCT.player.user?.mustChangePassword),
       });
       if (cpfGuard) return cpfGuard;
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          name: parsed.data.name,
-          cpf: cpfDigits,
-        },
-      });
     }
 
-    await prisma.player.update({
-      where: { id: playerCT.player.id },
-      data: {
-        name: parsed.data.name,
-        gender: parsed.data.gender,
-        dominance: parsed.data.dominance,
-        backhand: parsed.data.backhand ?? null,
-        rankings: (parsed.data.rankings ?? undefined) as Prisma.InputJsonValue | undefined,
-        birthDate: parsed.data.birthDate ? new Date(parsed.data.birthDate) : null,
-        ...(birthYear ? { age: new Date().getFullYear() - birthYear } : {}),
-        ...cpfData,
-      },
-    });
-
-    await prisma.auditLog.create({
-      data: {
-        actorUserId: user.id,
-        action: 'ATLETA_DADOS_ATUALIZADOS',
-        resourceType: 'Player',
-        resourceId: playerCT.player.id,
-        ctId,
-        meta: { sanitized: true, fieldsUpdated: Object.keys(parsed.data) },
-      },
+    await persistAthletePatch({
+      actorUserId: user.id,
+      ctId,
+      playerId: playerCT.player.id,
+      userId,
+      cpfDigits,
+      cpfData,
+      birthYear,
+      data: parsed.data,
+      fieldsUpdated: Object.keys(parsed.data),
     });
 
     return NextResponse.json({ ok: true }, { status: 200 });

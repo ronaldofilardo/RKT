@@ -1,41 +1,10 @@
-import { prisma } from '@/lib/prisma';
 import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { invalidateActor } from '@/services/accessService';
 import {
   computeMinorRetentionExpiresAt,
   evaluateMinorLifecycle,
 } from '@/domain/guardian-emancipation-rules';
-
-async function ensureMajorityNotice(
-  userId: string,
-  player: { id: string; name: string },
-  daysUntilMajority: number,
-  adultOn: string,
-): Promise<void> {
-  const existing = await prisma.notification.findFirst({
-    where: {
-      recipientId: userId,
-      type: 'GUARDIAN_MAJORITY_NOTICE_30D',
-      payload: { path: ['playerId'], equals: player.id },
-    },
-    select: { id: true },
-  });
-  if (existing) return;
-
-  await prisma.notification.create({
-    data: {
-      recipientId: userId,
-      type: 'GUARDIAN_MAJORITY_NOTICE_30D',
-      payload: {
-        playerId: player.id,
-        playerName: player.name,
-        daysUntilMajority,
-        adultOn,
-        message: `${player.name} completará 18 anos em ${daysUntilMajority} dia(s). O acesso do responsável será encerrado automaticamente (B.3 cl. 7.2).`,
-      },
-    },
-  });
-}
+import { ensureMajorityNotice } from './emancipation-notice.logic';
 
 /** Reconcilia emancipação automática aos 18 anos e dispara aviso prévio de 30 dias (B.3 cl. 7). */
 export async function reconcileGuardianMajority(

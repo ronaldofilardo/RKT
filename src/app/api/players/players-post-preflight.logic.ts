@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import type { Actor } from '@/core/access';
 import { isMinor } from '@/core/access/age';
@@ -45,4 +46,25 @@ export async function fetchClubNameForCt(ctId: string): Promise<string | null> {
   } catch {
     return null; // Fallback silencioso
   }
+}
+
+export function resolvePlayerClubLink(params: {
+  shouldLink: boolean;
+  myClub?: boolean;
+  ctId?: string | null;
+  cts: string[];
+  isAvulsoCoach: boolean;
+}): { resolvedCtId: string | null } | { response: NextResponse } {
+  const { shouldLink, myClub, ctId, cts, isAvulsoCoach } = params;
+  if (!shouldLink) return { resolvedCtId: null };
+  if (myClub && cts.length === 0 && !isAvulsoCoach) {
+    return { response: NextResponse.json({ error: 'FORBIDDEN', message: 'Ator sem Academia vinculada para modo "Meu clube"' }, { status: 403 }) };
+  }
+  if (ctId && !cts.includes(ctId)) {
+    return { response: NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para vincular atleta a esta Academia' }, { status: 403 }) };
+  }
+  if (cts.length > 1 && !ctId) {
+    return { response: NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Academia obrigatória quando o ator tem mais de uma Academia vinculada' }, { status: 400 }) };
+  }
+  return { resolvedCtId: ctId ?? cts[0] ?? null };
 }

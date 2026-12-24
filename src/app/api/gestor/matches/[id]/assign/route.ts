@@ -9,6 +9,7 @@ import { logger } from '@/lib/logger';
 import { getGestorCtId, denyGestor } from '../../../_logic';
 import { executeMatchCoachAssignmentTx } from './match-assign.logic';
 import { canGestorAssignTargetMatch } from './match-assign-scope.logic';
+import { loadActiveCoachMemberships } from './match-assign-loader.logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
@@ -54,18 +55,7 @@ export async function POST(
             sourceMatch: { select: { id: true, ctId: true, createdByUserId: true } },
           },
         }),
-        typeof prisma.membership?.findMany === 'function'
-          ? prisma.membership.findMany({
-              where: { userId: { in: targetCoachIds }, ctId, status: 'ACTIVE' },
-              select: { userId: true },
-            })
-          : (async () => {
-              const single = await prisma.membership?.findFirst?.({
-                where: { userId: targetCoachIds[0], ctId, status: 'ACTIVE' },
-                select: { userId: true },
-              });
-              return single ? [single] : [];
-            })(),
+        loadActiveCoachMemberships(targetCoachIds, ctId),
       ]);
 
       if (!match || match.deletedAt) throw new NotFoundError('Match', matchId);

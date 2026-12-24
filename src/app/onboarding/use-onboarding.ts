@@ -3,21 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { sanitizeNextRedirect } from '@/core/access/safe-redirect.logic';
-import {
-  completeOnboardingOnServer,
-  markOnboardedSession,
-  type OnboardingProfile,
-  type OnboardingVariant,
-} from '@/lib/onboarding';
-import {
-  markAreaTourDismissed,
-  markAreaTourSkippedSession,
-  markGuardianAnnotatorTourDone,
-  saveActiveTourSession,
-} from '@/lib/onboarding-tour-flags';
+import type { OnboardingProfile, OnboardingVariant } from '@/lib/onboarding';
+import { saveActiveTourSession } from '@/lib/onboarding-tour-flags';
 import { fetchAuthMe } from '@/lib/auth-me-client';
 import { getOnboardingContent } from './onboarding-content';
 import { resolveOnboardingFromMe } from './use-onboarding-resolver';
+import { persistOnboardingCompletion } from './onboarding-finish.logic';
 
 export function useOnboarding() {
   const router = useRouter();
@@ -73,17 +64,7 @@ export function useOnboarding() {
   const finish = useCallback(async (_mode: 'complete' | 'skip' = 'complete') => {
     setSaving(true);
     try {
-      if (isMiniTour && userId) {
-        markGuardianAnnotatorTourDone(userId);
-      } else if (userId && area) {
-        if (dontShowAgain) {
-          markAreaTourDismissed(userId, area);
-          await completeOnboardingOnServer(userId);
-        } else if (!isReplay) {
-          markAreaTourSkippedSession(userId, area);
-          markOnboardedSession(userId);
-        }
-      }
+      await persistOnboardingCompletion({ isMiniTour, userId, area, dontShowAgain, isReplay });
       router.replace(destination as any);
     } finally {
       setSaving(false);

@@ -11,6 +11,7 @@ import {
   fetchClubNameForCt,
   isMinorPlayerInput,
   minorCreationForbiddenMessage,
+  resolvePlayerClubLink,
 } from './players-post-preflight.logic';
 
 export async function createPlayerFromPost(
@@ -53,28 +54,9 @@ export async function createPlayerFromPost(
     const isAvulsoCoach = creatingProfile === 'TREINADOR' && cts.length === 0;
     const shouldLink = !isAvulso && Boolean(myClub || ctId);
 
-    let resolvedCtId: string | null = null;
-    if (shouldLink) {
-      if (myClub && cts.length === 0 && !isAvulsoCoach) {
-        return NextResponse.json(
-          { error: 'FORBIDDEN', message: 'Ator sem Academia vinculada para modo "Meu clube"' },
-          { status: 403 },
-        );
-      }
-      if (ctId && !cts.includes(ctId)) {
-        return NextResponse.json(
-          { error: 'FORBIDDEN', message: 'Sem permissão para vincular atleta a esta Academia' },
-          { status: 403 },
-        );
-      }
-      if (cts.length > 1 && !ctId) {
-        return NextResponse.json(
-          { error: 'VALIDATION_ERROR', message: 'Academia obrigatória quando o ator tem mais de uma Academia vinculada' },
-          { status: 400 },
-        );
-      }
-      resolvedCtId = ctId ?? cts[0] ?? null;
-    }
+    const link = resolvePlayerClubLink({ shouldLink, myClub, ctId, cts, isAvulsoCoach });
+    if ('response' in link) return link.response;
+    const resolvedCtId = link.resolvedCtId;
 
     if (!isAvulso && resolvedCtId) {
       const blocked = await assertCtWritable(resolvedCtId);

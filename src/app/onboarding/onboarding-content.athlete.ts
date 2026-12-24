@@ -1,44 +1,37 @@
 import type { OnboardingProfileContent } from './onboarding-content.types';
 
 export const ATLETA_AVULSO_CONTENT: OnboardingProfileContent = {
-  label: 'Atleta',
-  icon: '🎾',
+  label: 'Atleta', icon: '🎾',
   steps: [
     {
-      label: 'Início',
-      title: 'Início e menu',
+      label: 'Início', title: 'Início e menu',
       description: 'Gerencie suas partidas, acompanhe estatísticas e revise sua evolução técnica.',
       highlights: [
         'Atalhos diretos para Nova Partida, Minhas Partidas e Relatórios',
         'Suas partidas pessoais ficam sincronizadas na sua conta',
         'Use o modo demo para testar o fluxo de anotação sem gravar dados',
       ],
-      targetSelector: '[data-tour="home-shortcuts"]',
-      route: '/atleta',
+      targetSelector: '[data-tour="home-shortcuts"]', route: '/atleta',
     },
     {
-      label: 'Nova Partida',
-      title: 'Configurar partida e formato',
+      label: 'Nova Partida', title: 'Configurar partida e formato',
       description: 'Defina regras reais antes de iniciar a marcação.',
       highlights: [
         'Escolha simples ou duplas, número de sets, tiebreak e quadra',
         'O motor offline-first guarda os pontos localmente se a rede cair',
         'Você decide o nível de detalhe: marcação rápida ou completa',
       ],
-      targetSelector: '[data-tour="shortcut-nova"]',
-      route: '/atleta',
+      targetSelector: '[data-tour="shortcut-nova"]', route: '/atleta',
     },
     {
-      label: 'Partidas',
-      title: 'Minhas Partidas e Relatórios',
+      label: 'Partidas', title: 'Minhas Partidas e Relatórios',
       description: 'Transforme pontos anotados em leitura clara de desempenho.',
       highlights: [
         'Retome partidas em andamento em Minhas Partidas',
         'Em Relatórios, analise saque, devolução, Set Lens e Momentum & Score Runs',
         'Compare jogos anteriores para identificar padrões de erro e queda por set',
       ],
-      targetSelector: '[data-tour="shortcut-minhas"]',
-      route: '/atleta',
+      targetSelector: '[data-tour="shortcut-minhas"]', route: '/atleta',
     },
     {
       label: 'Tela /scoring',

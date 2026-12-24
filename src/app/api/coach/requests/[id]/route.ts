@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { flexibleIdValidator } from '@/schemas/common';
 import { withAccessHandler } from '@/lib/access-handler';
 import { invalidateActor } from '@/services/accessService';
-import { isMinor } from '@/core/access/age';
-import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
+import { guardCoachRequestAcceptance } from './coach-request-decision.logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 const DecisionSchema = z.object({ decision: z.enum(['ACCEPT', 'REJECT']) });
@@ -46,38 +44,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       const now = new Date();
       const { decision } = parsedBody.data;
       if (decision === 'ACCEPT') {
-        const dbUser = await prisma.user.findUnique({
-          where: { id: user.id },
-          select: { createdAt: true, role: true, billingExempt: true, canOperate: true },
+        const blocked = await guardCoachRequestAcceptance({
+          coachUserId: user.id,
+          playerId: existing.playerId,
+          birthDate: existing.player?.birthDate ?? null,
+          now,
         });
-        if (dbUser) {
-          const billing = await resolveUserBillingState({
-            userId: user.id, role: dbUser.role, createdAt: dbUser.createdAt,
-            userBillingExempt: dbUser.billingExempt, canOperate: dbUser.canOperate,
-            activeContextId: 'PARTICULAR', activeArea: 'TREINADOR_AVULSO', memberships: [],
-          });
-          if (!billing.canAddAthletes) {
-            return NextResponse.json(
-              { error: 'READ_ONLY_MODE', message: billing.message },
-              { status: 403 },
-            );
-          }
-        }
-      }
-      if (decision === 'ACCEPT' && isMinor(existing.player?.birthDate ?? null, now)) {
-        const dataConsent = await withMinorTenantTx(
-          { userId: user.id, activeArea: 'TREINADOR_AVULSO' },
-          (tx) => tx.consentRecord.findFirst({
-            where: { playerId: existing.playerId, purpose: 'DATA', revokedAt: null },
-            select: { id: true },
-          }),
-        );
-        if (!dataConsent) {
-          return NextResponse.json(
-            { error: 'DATA_CONSENT_REQUIRED', message: 'Consentimento DATA do responsável é obrigatório antes do aceite.' },
-            { status: 403 },
-          );
-        }
+        if (blocked) return blocked;
       }
 
       const nextStatus = decision === 'ACCEPT' ? 'ACTIVE' : 'REJECTED';

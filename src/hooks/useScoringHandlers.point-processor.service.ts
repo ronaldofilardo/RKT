@@ -15,23 +15,11 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
   } = deps;
 
   const applySuccessResult = createApplySuccessResult({
-    engineRef,
-    match,
-    matchVersionRef,
-    lastPointLogIdRef,
-    pointSequenceRef,
-    setScoreState,
-    setMatch,
+    engineRef, match, matchVersionRef, lastPointLogIdRef, pointSequenceRef, setScoreState, setMatch,
   });
 
   const syncPointFlow = createSyncPointFlow({
-    isOnline,
-    pointSync,
-    enqueue,
-    fetchMatch,
-    setError,
-    pointSequenceRef,
-    applySuccessResult,
+    isOnline, pointSync, enqueue, fetchMatch, setError, pointSequenceRef, applySuccessResult,
     // S4b fix: necessário para tratar MATCH_ALREADY_FINISHED sem travar a tela
     setShowFinishedBanner,
   });
@@ -77,12 +65,7 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
       return undefined;
     } finally {
       isProcessingRef.current = false;
-      // BUG FIX (ActionBar travada): isProcessingRef é um ref — mutar para
-      // false NÃO re-renderiza. Nos caminhos sem setState após o await (fila
-      // offline, resposta sem scoreState, tiebreak mismatch), o último render
-      // commitado aconteceu com isProcessing=true e todos os botões ficavam
-      // travados em ⏳. O bump força re-render para recomputar canUndo e
-      // isProcessing a partir dos refs atualizados.
+      // isProcessingRef é ref (não re-renderiza); o bump destrava ActionBar após await sem setState.
       onPointProcessed?.();
     }
   };
