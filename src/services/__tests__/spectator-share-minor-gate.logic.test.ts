@@ -1,4 +1,4 @@
-import { canShareMatchWithMinors } from '../spectator-share-minor-gate.logic';
+import { canShareMatchWithMinors, resolveBlockedMinorPlayerIds } from '../spectator-share-minor-gate.logic';
 import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/prisma', () => ({
@@ -46,5 +46,16 @@ describe('canShareMatchWithMinors', () => {
 
     const allowed = await canShareMatchWithMinors('m1', now);
     expect(allowed).toBe(false);
+  });
+
+  it('resolveBlockedMinorPlayerIds bloqueia atleta sem birthDate sem BROADCAST', async () => {
+    (prisma.consentRecord.findMany as jest.Mock).mockResolvedValue([]);
+
+    const blocked = await resolveBlockedMinorPlayerIds([
+      { id: 'p-adult', birthDate: new Date('1990-01-01') },
+      { id: 'p-null', birthDate: null },
+    ], now);
+
+    expect(blocked).toEqual(['p-null']);
   });
 });

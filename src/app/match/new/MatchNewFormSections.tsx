@@ -9,6 +9,7 @@ import {
 import { TournamentSection } from './TournamentSection';
 import { MatchNewFormFooter } from './match-new-form-footer';
 import { MyClubSelector } from './components/my-club-selector';
+import { BroadcastConsentWarning } from './components/BroadcastConsentWarning';
 import type { useNewMatchController } from './useNewMatchController';
 
 type NewMatchController = ReturnType<typeof useNewMatchController>;
@@ -72,27 +73,16 @@ export function MatchNewFormSections({ c }: { c: NewMatchController }) {
         setRoundName={c.setRoundName}
       />
       <MatchDetailsSection
-        visibility={c.visibility}
-        eventScope={c.eventScope}
-        ctId={c.ctId}
-        isParticular={c.isParticular}
-        anotadorEmail={c.anotadorEmail}
-        venueId={c.venueId}
-        publicMatchCode={c.publicMatchCode}
-        temperature={c.temperature}
-        humidity={c.humidity}
-        tags={c.tags}
-        details={c.details}
-        onVisibilityChange={c.setVisibility}
-        onPublicTemplateChange={c.setIsPublicTemplate}
-        onEventScopeChange={c.setEventScope}
-        onAnotadorChange={c.setAnotadorEmail}
-        onVenueChange={c.setVenueId}
-        onPublicCodeChange={c.setPublicMatchCode}
-        onTemperatureChange={c.setTemperature}
-        onHumidityChange={c.setHumidity}
-        onTagsChange={c.setTags}
-        onDetailsChange={c.setDetails}
+        visibility={c.visibility} eventScope={c.eventScope} ctId={c.ctId} isParticular={c.isParticular}
+        disableSharedOptions={c.broadcastEligibility.hasBlockedMinors}
+        visibilityWarning={<BroadcastConsentWarning blockedNames={c.broadcastEligibility.blockedNames} />}
+        anotadorEmail={c.anotadorEmail} venueId={c.venueId} publicMatchCode={c.publicMatchCode}
+        temperature={c.temperature} humidity={c.humidity} tags={c.tags} details={c.details}
+        onVisibilityChange={c.setVisibility} onPublicTemplateChange={c.setIsPublicTemplate}
+        onEventScopeChange={c.setEventScope} onAnotadorChange={c.setAnotadorEmail}
+        onVenueChange={c.setVenueId} onPublicCodeChange={c.setPublicMatchCode}
+        onTemperatureChange={c.setTemperature} onHumidityChange={c.setHumidity}
+        onTagsChange={c.setTags} onDetailsChange={c.setDetails}
       />
       <MatchNewFormFooter loading={c.loading} />
     </form>

@@ -7,19 +7,15 @@ interface MatchVisibilityFieldProps {
   eventScope?: ScopeValue;
   ctId?: string;
   isParticular?: boolean;
+  disableSharedOptions?: boolean;
   onVisibilityChange: (value: string) => void;
   onPublicTemplateChange?: (value: boolean) => void;
   onEventScopeChange?: (scope: ScopeValue) => void;
 }
 
 export function MatchVisibilityField({
-  visibility,
-  eventScope,
-  ctId,
-  isParticular,
-  onVisibilityChange,
-  onPublicTemplateChange,
-  onEventScopeChange,
+  visibility, eventScope, ctId, isParticular, disableSharedOptions,
+  onVisibilityChange, onPublicTemplateChange, onEventScopeChange,
 }: MatchVisibilityFieldProps) {
   const circleScope: ScopeValue = ctId ? 'PRIVATE_CLUB' : isParticular ? 'PRIVATE_COACH' : 'PRIVATE_PLAYERS';
   const circleDesc = ctId
@@ -57,6 +53,7 @@ export function MatchVisibilityField({
       <legend className="sr-only">Visibilidade da Partida</legend>
       {options.map((option) => {
         const id = `match-visibility-${option.key.toLowerCase()}`;
+        const isDisabled = Boolean(disableSharedOptions && option.key !== 'PRIVATE');
         const checked =
           option.key === 'CIRCLE'
             ? visibility === 'CIRCLE' || isCircle
@@ -67,23 +64,21 @@ export function MatchVisibilityField({
         return (
           <div
             key={option.key}
-            className="flex items-start gap-3 rounded-lg border border-white/10 bg-telemetry-elevated p-3 hover:border-telemetry-volt/50"
+            className={`flex items-start gap-3 rounded-lg border border-white/10 bg-telemetry-elevated p-3 ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-telemetry-volt/50'}`}
           >
             <input
-              id={id}
-              type="radio"
-              name="match-visibility"
-              value={option.key}
-              checked={checked}
+              id={id} type="radio" name="match-visibility" value={option.key}
+              checked={checked} disabled={isDisabled}
               onChange={() => {
+                if (isDisabled) return;
                 onVisibilityChange(option.key);
                 onPublicTemplateChange?.(option.isPublic);
                 onEventScopeChange?.(option.scope);
               }}
-              className="mt-1 accent-telemetry-volt"
+              className="mt-1 accent-telemetry-volt disabled:cursor-not-allowed"
             />
             <div className="flex flex-col">
-              <label htmlFor={id} className="text-sm font-semibold text-telemetry-text-primary cursor-pointer">
+              <label htmlFor={id} className={`text-sm font-semibold text-telemetry-text-primary ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
                 {option.label}
               </label>
               <span className="text-xs text-telemetry-text-muted">{option.description}</span>

@@ -203,6 +203,24 @@ describe('createAnnotationFromTemplate', () => {
     );
   });
 
+  it('cria anotação soberana herdando visibilidade PUBLIC do template sem duplicar no pool', async () => {
+    mockMatchFindFirst
+      .mockResolvedValueOnce({ ...template, visibility: 'PUBLIC' })
+      .mockResolvedValueOnce(null);
+    mockMatchCreate.mockResolvedValue({ id: 'derived-public' });
+
+    const result = await createAnnotationFromTemplate('tpl-1', 'user-9', 'ct-1');
+
+    expect(result.id).toBe('derived-public');
+    expect(mockMatchCreate.mock.calls[0][0].data).toMatchObject({
+      sourceMatchId: 'tpl-1',
+      visibility: 'PUBLIC',
+      isTemplate: false,
+      isPublicTemplate: false,
+      eventScope: 'PRIVATE_PERSONAL',
+    });
+  });
+
   it('lança ApiError tipado para uso em rotas', () => {
     expect(new ApiError('X', {}, 400, 'm')).toBeInstanceOf(ApiError);
   });

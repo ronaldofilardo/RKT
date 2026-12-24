@@ -1,4 +1,5 @@
 import type { CreateMatchInput } from '@/schemas/contracts';
+import { normalizeMatchVisibility } from './spectator-visibility.logic';
 
 /** Campos do template necessários para gerar a anotação derivada. */
 export interface TemplateLike {
@@ -11,6 +12,7 @@ export interface TemplateLike {
   sportType: string;
   courtType: string | null;
   nickname: string | null;
+  visibility?: string | null;
   scheduledAt: Date | null;
   tournamentName: string | null;
   clubName: string | null;
@@ -26,7 +28,8 @@ export interface TemplateLike {
 
 /**
  * Converte o cartaz (template) em input de criação da anotação soberana.
- * A derivada é sempre privada do anotador: copia apenas metadados do confronto.
+ * Herda `visibility` do cartaz (ECA continua soberano no share/redeem), mas
+ * mantém `isTemplate: false` e `eventScope: 'PRIVATE_PERSONAL'` para não duplicar no pool.
  */
 export function buildAnnotationInput(template: TemplateLike): CreateMatchInput {
   return {
@@ -39,7 +42,7 @@ export function buildAnnotationInput(template: TemplateLike): CreateMatchInput {
     sportType: template.sportType,
     courtType: template.courtType,
     nickname: template.nickname,
-    visibility: 'PRIVATE',
+    visibility: normalizeMatchVisibility(template.visibility),
     openForAnnotation: false,
     scheduledAt: template.scheduledAt,
     tournamentName: template.tournamentName,

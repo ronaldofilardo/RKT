@@ -38,7 +38,7 @@ export function useNewMatchState() {
   const [publicMatchCode, setPublicMatchCode] = useState('');
   const [temperature, setTemperature] = useState(''); const [humidity, setHumidity] = useState('');
   const [tags, setTags] = useState(''); const [details, setDetails] = useState('');
-  const [openForAnnotation, setOpenForAnnotation] = useState(false);
+  const [openForAnnotation] = useState(false);
   const [showTournamentDropdown, setShowTournamentDropdown] = useState(false);
   const tournamentSuggestions = useTournamentSuggestions(tournamentName);
   const [showServerModal, setShowServerModal] = useState(false); const [createdMatchId, setCreatedMatchId] = useState<string | null>(null);
@@ -56,8 +56,6 @@ export function useNewMatchState() {
   }, []);
 
   useEffect(() => {
-    const role = sessionStorage.getItem('user_role');
-    if (role === 'ADMIN') { setVisibility('PUBLIC'); setOpenForAnnotation(true); }
     ensureAuthCookie();
   }, []);
 

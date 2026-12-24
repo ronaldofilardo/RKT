@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { hashSpectateToken } from '@/lib/spectate-token';
 import { MAX_SPECTATORS_PER_MATCH } from './spectator-share.service';
+import { canShareMatchWithMinors } from './spectator-share-minor-gate.logic';
 import { canUserAccessCircleMatch, normalizeMatchVisibility } from './spectator-visibility.logic';
 
 export const ACCESS_WINDOW_DAYS = 7;
@@ -31,6 +32,11 @@ export async function redeemShareLink(params: { token: string; userId?: string }
     if (!inCircle) {
       return { ok: false as const, error: 'NOT_IN_CIRCLE', status: 403 };
     }
+  }
+
+  const canShare = await canShareMatchWithMinors(link.matchId);
+  if (!canShare) {
+    return { ok: false as const, error: 'MINOR_BROADCAST_NOT_CONSENTED', status: 403 };
   }
 
   if (link.match.state === 'FINISHED' && link.match.finishedAt) {
