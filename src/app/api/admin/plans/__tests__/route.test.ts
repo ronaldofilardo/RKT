@@ -1,3 +1,7 @@
+jest.mock('@/lib/session-version.logic', () => ({
+  isSessionCurrent: jest.fn().mockResolvedValue(true),
+}));
+
 jest.mock('@/app/api/suporte/financeiro/plans/plans.logic', () => ({
   listAllPlansLogic: jest.fn(),
   updateOrCreatePlanLogic: jest.fn(),

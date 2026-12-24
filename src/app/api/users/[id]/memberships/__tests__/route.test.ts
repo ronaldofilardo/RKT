@@ -3,6 +3,10 @@ import { NextRequest } from 'next/server';
 const mockFindMany = jest.fn();
 const mockGetActor = jest.fn();
 
+jest.mock('@/lib/session-version.logic', () => ({
+  isSessionCurrent: jest.fn().mockResolvedValue(true),
+}));
+
 jest.mock('@/lib/prisma', () => ({
   prisma: { membership: { findMany: (...args: unknown[]) => mockFindMany(...args) } },
 }));

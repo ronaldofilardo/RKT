@@ -11,6 +11,10 @@
  * Atualizado em: 2026-09-13 — Role enum: ADMIN | ANNOTATOR
  */
 
+jest.mock('@/lib/session-version.logic', () => ({
+  isSessionCurrent: jest.fn().mockResolvedValue(true),
+}));
+
 import { describe, it, expect } from '@jest/globals';
 import { NextRequest } from 'next/server';
 import { getUserFromRequestScoped, getUserFromRequest, requireRole } from '@/lib/auth';

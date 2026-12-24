@@ -1,3 +1,7 @@
+jest.mock('@/lib/session-version.logic', () => ({
+  isSessionCurrent: jest.fn().mockResolvedValue(true),
+}));
+
 import { describe, it, expect } from '@jest/globals';
 import { NextRequest } from 'next/server';
 import {

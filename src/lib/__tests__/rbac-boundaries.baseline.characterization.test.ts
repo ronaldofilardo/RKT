@@ -13,7 +13,11 @@
  * (ADMIN ou ANNOTATOR). A verificação de hierarchy é feita por `requireRole`.
  */
 
-import { describe, it, expect, afterEach, jest } from '@jest/globals';
+jest.mock('@/lib/session-version.logic', () => ({
+  isSessionCurrent: jest.fn().mockResolvedValue(true),
+}));
+
+import { describe, it, expect, afterEach } from '@jest/globals';
 import { NextRequest } from 'next/server';
 import { getUserFromRequestScoped, requireRole } from '@/lib/auth';
 import { __setRLSUserForTesting } from '@/lib/rls-context';

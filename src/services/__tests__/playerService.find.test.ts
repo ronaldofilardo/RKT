@@ -43,7 +43,7 @@ describe('getPlayerById', () => {
 
     expect(mockPrisma.player.findUnique).toHaveBeenCalledWith({
       where: { id: 'p1' },
-      select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, clubId: true, createdByUserId: true, userId: true, nickname: true, poolVisible: true, poolVisibleSince: true },
+      select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, clubId: true, createdByUserId: true, userId: true, nickname: true, poolVisible: true, poolVisibleSince: true, version: true },
     });
     expect(result?.name).toBe('Player');
   });

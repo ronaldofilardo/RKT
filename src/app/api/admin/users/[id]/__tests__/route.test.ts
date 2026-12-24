@@ -1,3 +1,7 @@
+jest.mock('@/lib/session-version.logic', () => ({
+  isSessionCurrent: jest.fn().mockResolvedValue(true),
+}));
+
 jest.mock('@/services/adminService', () => ({
   updateUser: jest.fn(),
   deleteUser: jest.fn(),
