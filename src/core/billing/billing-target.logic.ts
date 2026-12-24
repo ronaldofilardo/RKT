@@ -21,7 +21,7 @@ export function resolveBillingTarget(
   input: Pick<QuotaEvaluationInput, 'role' | 'activeContextId' | 'activeArea' | 'canOperate'>,
 ): BillingTarget | null {
   if (input.activeArea === 'RESPONSAVEL') {
-    return input.canOperate ? 'RESPONSAVEL' : null;
+    return 'RESPONSAVEL';
   }
   if (input.activeArea && FREE_OR_INTERNAL_AREAS.has(input.activeArea)) return null;
   if (input.role === 'ADMIN' || input.role === 'SUPORTE') return null;

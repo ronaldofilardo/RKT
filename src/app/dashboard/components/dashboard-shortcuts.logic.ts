@@ -44,6 +44,11 @@ export function getShortcuts(
         { key: 'relatorios', icon: '📊', label: 'Relatórios', sublabel: 'Timelines finalizadas', view: 'reports' },
         { key: 'atletas', icon: '📋', label: 'Atletas', sublabel: 'Cadastros', href: '/atletas' },
       ];
+    case 'RESPONSAVEL':
+      return [
+        { key: 'dependentes', icon: '👪', label: 'Meus Dependentes', sublabel: 'Autorizações e planos', href: '/responsavel', highlight: true },
+        { key: 'minhas', icon: '📋', label: 'Partidas dos Dependentes', sublabel: 'Histórico completo', href: '/historico' },
+      ];
     default:
       return [
         { key: 'nova', icon: '🎾', label: 'Anotar Partida', sublabel: 'Registre um jogo', href: '/match/new', highlight: true },

@@ -7,33 +7,40 @@ import { fetchAuthMe, refreshAuthMe } from '@/lib/auth-me-client';
 import type { BillingAccountState } from '@/types/billing';
 
 interface GuardianBillingSectionProps {
-  canOperate: boolean;
+  openPlansToken?: number;
+  onBillingChange?: (billing: BillingAccountState | null) => void;
 }
 
-export function GuardianBillingSection({ canOperate }: GuardianBillingSectionProps) {
+export function GuardianBillingSection({
+  openPlansToken = 0,
+  onBillingChange,
+}: GuardianBillingSectionProps) {
   const [billing, setBilling] = useState<BillingAccountState | null>(null);
   const checkout = useInitialCheckoutParams(['RESPONSAVEL']);
 
   useEffect(() => {
-    if (!canOperate) return;
     let cancelled = false;
     fetchAuthMe()
       .then((me) => {
-        if (!cancelled && me?.billing) setBilling(me.billing);
+        if (!cancelled && me?.billing) {
+          setBilling(me.billing);
+          onBillingChange?.(me.billing);
+        }
       })
       .catch(() => null);
     return () => { cancelled = true; };
-  }, [canOperate]);
+  }, [onBillingChange]);
 
   const handleRefreshBilling = useCallback(() => {
     refreshAuthMe()
       .then((me) => {
-        if (me?.billing) setBilling(me.billing);
+        if (me?.billing) {
+          setBilling(me.billing);
+          onBillingChange?.(me.billing);
+        }
       })
       .catch(() => null);
-  }, []);
-
-  if (!canOperate) return null;
+  }, [onBillingChange]);
 
   return (
     <BillingOverlayOrchestrator
@@ -43,6 +50,7 @@ export function GuardianBillingSection({ canOperate }: GuardianBillingSectionPro
       initialCheckoutPlan={checkout.initialPlan}
       initialCheckoutCycle={checkout.initialCycle}
       onInitialCheckoutHandled={checkout.clearParams}
+      openPlansToken={openPlansToken}
     />
   );
 }

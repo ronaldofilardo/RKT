@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAccessHandler } from '@/lib/access-handler';
-import { prisma } from '@/lib/prisma';
 import { reportApiError } from '@/lib/api.logic';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
 import { writeAuditLog } from '@/services/audit-log.service';
@@ -8,26 +7,24 @@ import { writeAuditLog } from '@/services/audit-log.service';
 export async function POST(request: NextRequest) {
   return withAccessHandler(request, null, null, async ({ user }) => {
     try {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { canOperate: true },
-      });
-
       const ipHash = hashIp(extractClientIp(request));
       await writeAuditLog({
         actorUserId: user.id,
-        action: 'GUARDIAN_UPGRADED_TO_SPECTATOR',
+        action: 'GUARDIAN_UPGRADE_REQUIRES_PLAN',
         resourceType: 'User',
         resourceId: user.id,
-        meta: { upgradedAt: new Date().toISOString() },
+        meta: { requestedAt: new Date().toISOString() },
         ipHash,
       });
 
-      return NextResponse.json({
-        ok: true,
-        canOperate: true,
-        message: 'Upgrade para Conta de Espectador e Anotador concluído com sucesso.',
-      });
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'PLAN_REQUIRED',
+          message: 'Escolha o plano Responsável Pro ou Família para fazer upgrade da conta.',
+        },
+        { status: 402 },
+      );
     } catch (error) {
       return reportApiError(error);
     }

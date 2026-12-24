@@ -14,7 +14,7 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
       title: 'Seu papel: supervisão pelo ECA',
       description: 'Controle operacional e privacidade do menor sob ECA Digital (Lei 15.211/2025) e LGPD (Art. 14).',
       highlights: [
-        'Acompanhamento ao vivo gratuito para todos os dependentes',
+        'Supervisão ECA, autorizações e histórico gratuitos para todos os dependentes',
         'Monotutela operacional (não afasta o poder familiar civil); disputas têm protocolo cautelar em até 5 dias úteis',
         'Dados cadastrais (CPF, e-mail, nascimento) nunca vazam em links públicos',
       ],
@@ -71,10 +71,10 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
     {
       label: 'Planos',
       title: 'Modo Básico, Responsável Pro e Família',
-      description: 'Supervisão ECA e acompanhamento ao vivo são gratuitos em todas as opções.',
+      description: 'Supervisão ECA, autorizações e histórico são gratuitos. Criar, anotar e acompanhar ao vivo incluem 3 partidas de degustação.',
       highlights: [
-        'Modo Básico (Gratuito): gerencia autorizações, acompanha ao vivo e consulta o histórico (sem criar ou anotar partidas)',
-        `${proPlan.name} (${formatPrice(proPlan.monthlyPrice)}): 3 partidas grátis; depois você cria e anota partidas ilimitadas com relatórios`,
+        'Modo Básico: gerencia autorizações, consulta o histórico e conta com 3 partidas de degustação',
+        `${proPlan.name} (${formatPrice(proPlan.monthlyPrice)}): 3 partidas grátis; depois você cria, anota e acompanha ao vivo partidas ilimitadas`,
         `${familyPlan.name} (${formatPrice(familyPlan.monthlyPrice)}): titular e até ${familyPlan.quotaAthletes ?? 3} dependentes criando, anotando e acompanhando partidas (Atleta Pro incluído para os dependentes)`,
       ],
       targetSelector: '[data-tour="guardian-upgrade-banner"]',

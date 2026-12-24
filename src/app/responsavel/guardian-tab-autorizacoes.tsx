@@ -8,6 +8,7 @@ import type { DependentSummary } from '@/app/api/guardians/me/dependents/depende
 interface TabAutorizacoesProps {
   dependents: DependentSummary[];
   canOperate: boolean;
+  showUpgradeBanner?: boolean;
   upgrading: boolean;
   mutatingId: string | null;
   onUpgrade: () => void;
@@ -17,6 +18,7 @@ interface TabAutorizacoesProps {
 export function GuardianTabAutorizacoes({
   dependents,
   canOperate,
+  showUpgradeBanner = !canOperate,
   upgrading,
   mutatingId,
   onUpgrade,
@@ -24,7 +26,7 @@ export function GuardianTabAutorizacoes({
 }: TabAutorizacoesProps) {
   return (
     <div className="space-y-6">
-      {!canOperate && (
+      {showUpgradeBanner && (
         <GuardianUpgradeBanner upgrading={upgrading} onUpgrade={onUpgrade} />
       )}
 

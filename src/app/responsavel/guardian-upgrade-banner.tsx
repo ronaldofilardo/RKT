@@ -12,11 +12,11 @@ export function GuardianUpgradeBanner({ upgrading, onUpgrade }: GuardianUpgradeB
         <div className="flex items-center gap-2">
           <span className="text-base">🛡️</span>
           <span className="text-xs font-bold uppercase tracking-wider text-telemetry-blue">
-            Modo Básico de Acompanhamento Ativo
+            Supervisão ECA & Planos do Responsável
           </span>
         </div>
         <p className="text-xs text-telemetry-text-muted leading-relaxed max-w-xl">
-          A supervisão ECA e o <strong>acompanhamento ao vivo</strong> são gratuitos. Ative o modo <strong>Anotador</strong> para criar e anotar partidas (3 partidas grátis, depois planos <strong>Responsável Pro</strong> ou <strong>Família</strong>).
+          A supervisão ECA, autorizações e histórico são gratuitos. Criar, anotar e acompanhar ao vivo contam com franquia de <strong>3 partidas de degustação</strong>; depois, faça upgrade para <strong>Responsável Pro</strong> ou <strong>Família</strong>.
         </p>
       </div>
 
@@ -27,7 +27,7 @@ export function GuardianUpgradeBanner({ upgrading, onUpgrade }: GuardianUpgradeB
         className="shrink-0 bg-telemetry-blue hover:bg-telemetry-blue/90 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
       >
         <span>⚡</span>
-        {upgrading ? 'Realizando Upgrade...' : 'Fazer Upgrade para Espectador & Anotador'}
+        {upgrading ? 'Abrindo planos...' : 'Ver Planos (Pro / Família)'}
       </button>
     </div>
   );

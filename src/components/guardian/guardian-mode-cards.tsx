@@ -29,8 +29,8 @@ export function GuardianModeCards({
       value: 'BASIC',
       emoji: '🛡️',
       title: 'Conta Básica',
-      price: 'Gratuita',
-      description: 'Supervisão ECA, consentimentos, acompanhamento ao vivo e histórico de partidas (sem criar/anotar).',
+      price: '3 partidas grátis',
+      description: 'Supervisão ECA, consentimentos e histórico gratuitos. Criar, anotar e acompanhar ao vivo: 3 partidas de degustação.',
     },
     {
       value: 'RESPONSAVEL_PRO',

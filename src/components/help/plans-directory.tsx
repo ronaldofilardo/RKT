@@ -36,7 +36,7 @@ export function PlansDirectory({ plans }: { plans: readonly PlanDefinition[] }) 
           • <strong>Espectador:</strong> acompanhamento ao vivo via convite gratuito.
         </p>
         <p className="text-sm text-telemetry-text-secondary">
-          • <strong>Responsável (Modo Básico):</strong> supervisão ECA Digital, gestão de autorizações e acompanhamento ao vivo dos dependentes gratuitos.
+          • <strong>Responsável (Modo Básico):</strong> supervisão ECA Digital, gestão de autorizações e histórico gratuitos, com franquia de <strong>3 partidas de degustação</strong> para criar, anotar e acompanhar ao vivo (depois, planos <strong>Responsável Pro</strong> ou <strong>Família</strong>).
         </p>
       </section>
 

@@ -7,10 +7,10 @@ import type { GuardianDependentMatchItem } from '@/app/api/guardians/me/matches/
 interface TabPartidasProps {
   matches: GuardianDependentMatchItem[];
   loading: boolean;
-  canOperate: boolean;
+  canCreateMatch: boolean;
 }
 
-export function GuardianTabPartidas({ matches, loading, canOperate }: TabPartidasProps) {
+export function GuardianTabPartidas({ matches, loading, canCreateMatch }: TabPartidasProps) {
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -23,7 +23,7 @@ export function GuardianTabPartidas({ matches, loading, canOperate }: TabPartida
           </p>
         </div>
 
-        {canOperate && (
+        {canCreateMatch && (
           <Link
             href="/match/new"
             className="inline-flex items-center gap-1.5 text-xs font-semibold bg-telemetry-blue text-white px-3 py-2 rounded-lg hover:bg-telemetry-blue/90 shadow transition-all self-start sm:self-auto"

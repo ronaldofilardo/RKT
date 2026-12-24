@@ -3,6 +3,7 @@ import { canWatchMatch, isDirectlyInvolvedInMatch, type MatchAccess } from '@/co
 import { prisma } from '@/lib/prisma';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { getActor } from '@/services/accessService';
+import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
 import { hasActiveSpectatorConcession, isGuestSpectatorAuthorized } from '@/services/spectator-concession.service';
 import { getSpectatorFeed } from '@/services/spectator-feed.service';
 
@@ -67,7 +68,15 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const actor = await getActor(user.id);
   const isSpectatorGranted = await hasActiveSpectatorConcession(matchId, user.id);
-  const authorized = actor && canWatchMatch(actor, matchAccess, isSpectatorGranted);
+  const isParticipantGuardian = Boolean(actor?.guardianOfPlayerIds?.some((id) => matchAccess.participantPlayerIds.includes(id)));
+  const allowGuardianLive = isParticipantGuardian
+    ? await resolveUserBillingState({
+        userId: user.id, role: user.role, activeContextId: user.contextId ?? null,
+        activeArea: 'RESPONSAVEL', canOperate: true,
+        memberships: (actor?.memberships ?? []).map((m) => ({ kind: m.kind, ctId: m.ctId ?? null, status: m.status })), createdAt: new Date(), userBillingExempt: false,
+      }).then((b) => b.status === 'ACTIVE' || b.status === 'FREE_TRIAL' || b.status === 'LAST_FREE' || b.status === 'EXEMPT')
+    : false;
+  const authorized = actor && canWatchMatch(actor, matchAccess, isSpectatorGranted, allowGuardianLive);
   if (!authorized) return NextResponse.json({ error: 'FORBIDDEN', message: 'Você não tem permissão para acompanhar esta partida' }, { status: 403 });
 
   const broadcastConsents = prisma.consentRecord

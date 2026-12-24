@@ -14,6 +14,7 @@ interface BillingOverlayOrchestratorProps {
   initialCheckoutPlan?: PlanTier | null;
   initialCheckoutCycle?: BillingCycle | null;
   onInitialCheckoutHandled?: () => void;
+  openPlansToken?: number;
 }
 
 export function BillingOverlayOrchestrator({
@@ -23,10 +24,15 @@ export function BillingOverlayOrchestrator({
   initialCheckoutPlan,
   initialCheckoutCycle,
   onInitialCheckoutHandled,
+  openPlansToken = 0,
 }: BillingOverlayOrchestratorProps) {
   const [showLastFreeModal, setShowLastFreeModal] = useState(false);
   const [showPaywallModal, setShowPaywallModal] = useState(false);
   const [checkoutTarget, setCheckoutTarget] = useState<{ planId: PlanTier; cycle: BillingCycle } | null>(null);
+
+  useEffect(() => {
+    if (openPlansToken > 0) setShowPaywallModal(true);
+  }, [openPlansToken]);
 
   useEffect(() => {
     if (billing?.status === 'LAST_FREE') {
@@ -45,39 +51,18 @@ export function BillingOverlayOrchestrator({
   }, [initialCheckoutPlan, initialCheckoutCycle, billing, onInitialCheckoutHandled]);
 
   const handleProceedLastFree = () => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('rkt_last_free_ack', 'true');
-    }
+    if (typeof window !== 'undefined') sessionStorage.setItem('rkt_last_free_ack', 'true');
     setShowLastFreeModal(false);
   };
-
   const handleSubscribe = (planId: PlanTier, cycle: BillingCycle) => {
-    setShowLastFreeModal(false);
-    setShowPaywallModal(false);
-    setCheckoutTarget({ planId, cycle });
+    setShowLastFreeModal(false); setShowPaywallModal(false); setCheckoutTarget({ planId, cycle });
   };
 
   return (
     <>
-      <TrialCounterBar
-        billing={billing}
-        activeArea={activeArea}
-        onOpenPlans={() => setShowPaywallModal(true)}
-      />
-
-      <LastFreeAccessModal
-        isOpen={showLastFreeModal}
-        billing={billing}
-        onProceedLastFree={handleProceedLastFree}
-        onSubscribe={handleSubscribe}
-      />
-
-      <PaywallModal
-        isOpen={showPaywallModal}
-        billing={billing}
-        onClose={() => setShowPaywallModal(false)}
-        onSubscribe={handleSubscribe}
-      />
+      <TrialCounterBar billing={billing} activeArea={activeArea} onOpenPlans={() => setShowPaywallModal(true)} />
+      <LastFreeAccessModal isOpen={showLastFreeModal} billing={billing} onProceedLastFree={handleProceedLastFree} onSubscribe={handleSubscribe} />
+      <PaywallModal isOpen={showPaywallModal} billing={billing} onClose={() => setShowPaywallModal(false)} onSubscribe={handleSubscribe} />
 
       {checkoutTarget && (
         <CheckoutModal

@@ -23,20 +23,16 @@ describe('POST /api/guardians/me/upgrade', () => {
     jest.clearAllMocks();
   });
 
-  it('atualiza canOperate para true e registra log de auditoria', async () => {
-    ((prisma as any).user.update as jest.Mock).mockResolvedValue({ id: 'u-guardian', canOperate: true });
-
+  it('retorna 402 PLAN_REQUIRED sem alterar canOperate e registra log de auditoria', async () => {
     const req = new NextRequest('http://localhost/api/guardians/me/upgrade', { method: 'POST' });
     const res = await POST(req);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(402);
     const data = await res.json();
-    expect(data.ok).toBe(true);
-    expect(data.canOperate).toBe(true);
-    expect((prisma as any).user.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'u-guardian' }, data: { canOperate: true } })
-    );
+    expect(data.ok).toBe(false);
+    expect(data.error).toBe('PLAN_REQUIRED');
+    expect((prisma as any).user.update).not.toHaveBeenCalled();
     expect(writeAuditLog).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'GUARDIAN_UPGRADED_TO_SPECTATOR' })
+      expect.objectContaining({ action: 'GUARDIAN_UPGRADE_REQUIRES_PLAN' })
     );
   });
 });

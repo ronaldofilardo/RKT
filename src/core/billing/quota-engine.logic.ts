@@ -16,12 +16,11 @@ function buildExemptOrInternalState(input: QuotaEvaluationInput): BillingAccount
       canCreateMatch: true, canAddAthletes: true, message: 'Clube ou academia isento de cobrança.',
     };
   }
-  if (input.activeArea === 'ESPECTADOR' || (input.activeArea === 'RESPONSAVEL' && !input.canOperate)) {
-    const label = input.activeArea === 'RESPONSAVEL' ? 'Responsável' : 'Espectador';
+  if (input.activeArea === 'ESPECTADOR') {
     return {
       status: 'EXEMPT', target: null, planId: null,
       matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining: null, daysLimit: null,
-      canCreateMatch: false, canAddAthletes: false, message: `Conta gratuita de ${label}.`,
+      canCreateMatch: false, canAddAthletes: false, message: 'Conta gratuita de Espectador.',
     };
   }
   if (input.role === 'ADMIN' || input.role === 'SUPORTE' || input.activeArea === 'ADMIN' || input.activeArea === 'SUPORTE') {
