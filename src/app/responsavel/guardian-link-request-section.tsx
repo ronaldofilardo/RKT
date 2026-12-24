@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
-
-interface EntityHit { id: string; kind: 'CT' | 'COACH'; name: string; city?: string | null; }
+import type { EntitySearchItem } from '@/app/api/entities/search/entities-search.logic';
+import { GuardianEntityCombobox } from './guardian-entity-combobox';
 
 function formatIndicateFeedback(resOk: boolean, json: Record<string, unknown>, dependentName: string, targetName: string): string {
   if (!resOk) return (typeof json.message === 'string' && json.message) || 'Erro ao solicitar vínculo.';
@@ -15,10 +15,8 @@ function formatIndicateFeedback(resOk: boolean, json: Record<string, unknown>, d
 
 export function GuardianLinkRequestSection({ dependents }: { dependents: DependentSummary[] }) {
   const [playerId, setPlayerId] = useState(dependents[0]?.playerId ?? '');
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<EntityHit[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [submittingId, setSubmittingId] = useState<string | null>(null);
+  const [selectedEntity, setSelectedEntity] = useState<EntitySearchItem | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,30 +28,22 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
   const selected = dependents.find((d) => d.playerId === playerId) ?? dependents[0];
   if (!selected) return null;
 
-  const handleSearch = async () => {
-    if (query.trim().length < 2) return setFeedback('Digite ao menos 2 letras para buscar.');
-    setSearching(true);
-    setFeedback(null);
-    try {
-      const res = await fetch(`/api/entities/search?q=${encodeURIComponent(query.trim())}&type=ALL`, { cache: 'no-store' });
-      const json = await res.json();
-      setResults(Array.isArray(json.data?.items) ? json.data.items : []);
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const handleRequest = async (hit: EntityHit) => {
-    setSubmittingId(hit.id);
+  const handleRequest = async () => {
+    if (!selectedEntity) return;
+    setSubmitting(true);
     setFeedback(null);
     try {
       const res = await fetch('/api/guardians/me/indicate-staff', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ playerId: selected.playerId, indication: { kind: hit.kind, targetId: hit.id } }),
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ playerId: selected.playerId, indication: { kind: selectedEntity.kind, targetId: selectedEntity.id } }),
       });
       const json = await res.json();
-      setFeedback(formatIndicateFeedback(res.ok, json, selected.name, hit.name));
-    } finally { setSubmittingId(null); }
+      setFeedback(formatIndicateFeedback(res.ok, json, selected.name, selectedEntity.name));
+      if (res.ok) setSelectedEntity(null);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -70,28 +60,18 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
           {dependents.map((d) => <option key={d.playerId} value={d.playerId}>{d.name}</option>)}
         </select>
       )}
-      <div className="flex gap-2">
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar clube ou treinador particular..." className="flex-1 rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-2 text-xs text-telemetry-text-primary" />
-        <button type="button" onClick={handleSearch} disabled={searching} className="px-3 py-2 rounded-lg bg-telemetry-blue text-white text-xs font-semibold">
-          {searching ? 'Buscando...' : 'Buscar'}
+      <div className="flex flex-col sm:flex-row gap-2">
+        <GuardianEntityCombobox selected={selectedEntity} onSelect={setSelectedEntity} disabled={submitting} />
+        <button
+          type="button"
+          onClick={handleRequest}
+          disabled={!selectedEntity || submitting}
+          className="px-3.5 py-2 rounded-lg bg-telemetry-blue text-white text-xs font-semibold disabled:opacity-50 whitespace-nowrap"
+        >
+          {submitting ? 'Enviando...' : 'Solicitar vínculo'}
         </button>
       </div>
       {feedback && <p className="text-xs text-telemetry-blue-light">{feedback}</p>}
-      {results.length > 0 && (
-        <ul className="space-y-2">
-          {results.map((hit) => (
-            <li key={`${hit.kind}-${hit.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-telemetry-border/20 bg-telemetry-elevated/20 p-3">
-              <div className="text-xs">
-                <span className="font-semibold text-telemetry-text-primary">{hit.name}</span>
-                <span className="ml-2 text-[10px] uppercase text-telemetry-text-muted">{hit.kind === 'COACH' ? 'Treinador' : 'Clube'}</span>
-              </div>
-              <button type="button" disabled={submittingId === hit.id} onClick={() => handleRequest(hit)} className="px-3 py-1 rounded-lg bg-telemetry-blue text-white text-xs font-semibold disabled:opacity-50">
-                {submittingId === hit.id ? 'Enviando...' : 'Solicitar vínculo'}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }
