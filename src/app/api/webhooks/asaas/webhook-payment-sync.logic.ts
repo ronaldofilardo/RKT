@@ -3,18 +3,30 @@ import { resolvePlanTarget } from '@/core/billing/plan-target-rules';
 
 type TxClient = Pick<Prisma.TransactionClient, 'subscription'> & Partial<Pick<Prisma.TransactionClient, 'user'>>;
 
-function computeNextPeriodEnd(
-  cycle?: string | null,
-  currentPeriodEnd?: Date | null,
-  now: Date = new Date(),
-): Date {
+function computeNextPeriodEnd(cycle?: string | null, currentPeriodEnd?: Date | null, now: Date = new Date()): Date {
   // Onda 2.2: preserva dias/meses já pagos em renovação antecipada.
-  const base = currentPeriodEnd && currentPeriodEnd.getTime() > now.getTime()
-    ? new Date(currentPeriodEnd)
-    : new Date(now);
+  const base = currentPeriodEnd && currentPeriodEnd.getTime() > now.getTime() ? new Date(currentPeriodEnd) : new Date(now);
   if (cycle === 'YEARLY') base.setFullYear(base.getFullYear() + 1);
   else base.setMonth(base.getMonth() + 1);
   return base;
+}
+
+function classifyPaymentEvent(event: string, isLatestInvoice?: boolean): 'PAID' | 'OVERDUE' | 'REFUND' | null {
+  if (event === 'PAYMENT_CONFIRMED' || event === 'PAYMENT_RECEIVED') return 'PAID';
+  if (event === 'PAYMENT_OVERDUE' || event === 'PAYMENT_CHARGEBACK_REQUESTED') return 'OVERDUE';
+  if ((event === 'PAYMENT_REFUNDED' || event === 'PAYMENT_DELETED') && isLatestInvoice !== false) return 'REFUND';
+  return null;
+}
+
+async function applyPaidSubscription(tx: TxClient, subscription: any): Promise<string | null> {
+  await tx.subscription.update({
+    where: { id: subscription.id },
+    data: { status: 'ACTIVE', pastDueSince: null, inactivatedAt: null, currentPeriodEnd: computeNextPeriodEnd(subscription.cycle, subscription.currentPeriodEnd) },
+  });
+  const isGuardianPlan = Boolean(subscription.userId && subscription.planTier && resolvePlanTarget(subscription.planTier) === 'RESPONSAVEL');
+  if (!isGuardianPlan || typeof tx.user?.update !== 'function') return null;
+  await tx.user.update({ where: { id: subscription.userId }, data: { canOperate: true } });
+  return subscription.userId;
 }
 
 export async function syncSubscriptionFromPayment(
@@ -22,62 +34,22 @@ export async function syncSubscriptionFromPayment(
   subscriptionId: string,
   event: string,
   options?: { isLatestInvoice?: boolean; prefetched?: any },
-): Promise<{
-  id: string;
-  ctId: string | null;
-  planTier?: string | null;
-  cycle?: string | null;
-  shouldInvalidate: boolean;
-  invalidateUserId: string | null;
-} | null> {
-  const subscription = options?.prefetched ?? await tx.subscription.findUnique({
-    where: { asaasSubscriptionId: subscriptionId },
-  });
+) {
+  const subscription = options?.prefetched ?? await tx.subscription.findUnique({ where: { asaasSubscriptionId: subscriptionId } });
   if (!subscription) return null;
 
-  const isPaid = event === 'PAYMENT_CONFIRMED' || event === 'PAYMENT_RECEIVED';
-  const isOverdue = event === 'PAYMENT_OVERDUE' || event === 'PAYMENT_CHARGEBACK_REQUESTED';
-  const isRefundOrDelete = (event === 'PAYMENT_REFUNDED' || event === 'PAYMENT_DELETED') && (options?.isLatestInvoice !== false);
+  const kind = classifyPaymentEvent(event, options?.isLatestInvoice);
   let invalidateUserId: string | null = null;
-
-  if (isPaid) {
-    await tx.subscription.update({
-      where: { id: subscription.id },
-      data: {
-        status: 'ACTIVE',
-        pastDueSince: null,
-        inactivatedAt: null,
-        currentPeriodEnd: computeNextPeriodEnd(subscription.cycle, subscription.currentPeriodEnd),
-      },
-    });
-    // Onda 1.3: ativa canOperate para RESPONSAVEL que contrata RESPONSAVEL_PRO / FAMILY.
-    if (
-      subscription.userId &&
-      subscription.planTier &&
-      resolvePlanTarget(subscription.planTier) === 'RESPONSAVEL' &&
-      typeof tx.user?.update === 'function'
-    ) {
-      await tx.user.update({ where: { id: subscription.userId }, data: { canOperate: true } });
-      invalidateUserId = subscription.userId;
-    }
-  } else if (isOverdue) {
-    await tx.subscription.update({
-      where: { id: subscription.id },
-      data: { status: 'PAST_DUE', pastDueSince: subscription.pastDueSince ?? new Date() },
-    });
-  } else if (isRefundOrDelete) {
-    await tx.subscription.update({
-      where: { id: subscription.id },
-      data: { status: 'CANCELED', rescissionReason: event },
-    });
+  if (kind === 'PAID') {
+    invalidateUserId = await applyPaidSubscription(tx, subscription);
+  } else if (kind === 'OVERDUE') {
+    await tx.subscription.update({ where: { id: subscription.id }, data: { status: 'PAST_DUE', pastDueSince: subscription.pastDueSince ?? new Date() } });
+  } else if (kind === 'REFUND') {
+    await tx.subscription.update({ where: { id: subscription.id }, data: { status: 'CANCELED', rescissionReason: event } });
   }
 
   return {
-    id: subscription.id,
-    ctId: subscription.ctId ?? null,
-    planTier: subscription.planTier ?? null,
-    cycle: subscription.cycle ?? null,
-    shouldInvalidate: isPaid || isOverdue || isRefundOrDelete,
-    invalidateUserId,
+    id: subscription.id, ctId: subscription.ctId ?? null, planTier: subscription.planTier ?? null,
+    cycle: subscription.cycle ?? null, shouldInvalidate: kind !== null, invalidateUserId,
   };
 }

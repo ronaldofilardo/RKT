@@ -22,34 +22,34 @@ export type SignupInput = {
   guardianProfile?: GuardianProfileInput | null;
 };
 
+function resolveSignupIdentity(identifier: string, emailRaw?: string | null, cpfRaw?: string | null) {
+  const trimmed = identifier.trim();
+  const isEmail = trimmed.includes('@');
+  const email = isEmail ? trimmed.toLowerCase() : (emailRaw?.trim().toLowerCase() || null);
+  const fallbackCpf = !isEmail && isValidCpf(trimmed) ? cleanCpf(trimmed) : null;
+  const resolvedCpf = cpfRaw?.trim() || fallbackCpf;
+  const cpfValue = resolvedCpf ?? `PLACEHOLDER_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  const conflictChecks = [
+    ...(email ? [{ email }] : []),
+    ...(resolvedCpf ? [{ cpf: resolvedCpf }] : []),
+  ];
+  return { email, resolvedCpf, cpfValue, conflictChecks };
+}
+
 export async function registerUserSignup(
   input: SignupInput,
   ipHash: string,
   userAgent: string | null = null,
 ): Promise<NextResponse> {
   const { name, identifier, password, role, cpf: cpfRaw, email: emailRaw, birthDate: birthDateRaw, origem } = input;
-  const trimmed = identifier.trim();
-  const isEmail = trimmed.includes('@');
-  const email = isEmail ? trimmed.toLowerCase() : (emailRaw?.trim().toLowerCase() || null);
+  const { email, resolvedCpf, cpfValue, conflictChecks } = resolveSignupIdentity(identifier, emailRaw, cpfRaw);
 
-  const fallbackCpf = !isEmail && isValidCpf(trimmed) ? cleanCpf(trimmed) : null;
-  const resolvedCpf = cpfRaw?.trim() || fallbackCpf;
-  const cpfValue = resolvedCpf ?? `PLACEHOLDER_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-
-  const conflictChecks = [
-    ...(email ? [{ email }] : []),
-    ...(resolvedCpf ? [{ cpf: resolvedCpf }] : []),
-  ];
-  const existing = conflictChecks.length > 0
-    ? await prisma.user.findFirst({ where: { OR: conflictChecks } })
-    : null;
+  const existing = conflictChecks.length > 0 ? await prisma.user.findFirst({ where: { OR: conflictChecks } }) : null;
   if (existing) {
     return NextResponse.json({ error: 'CONFLICT', message: 'Conta já existe' }, { status: 409 });
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-
-  // Validação etária obrigatória para autocadastro de atleta (ECA Digital)
   const athleteAgeCheck = validateAthleteSignupAge(role, birthDateRaw);
   if (athleteAgeCheck) return athleteAgeCheck;
 
@@ -66,14 +66,10 @@ export async function registerUserSignup(
   await recordTermsAcceptance({ userId: user.id, kind: 'TERMOS', origin: acceptOrigin, ipHash, userAgent });
   await recordTermsAcceptance({ userId: user.id, kind: 'PRIVACIDADE', origin: acceptOrigin, ipHash, userAgent });
 
-  if (role === 'TREINADOR') {
-    return handleCoachSignup({ user, role, inviteToken: input.inviteToken });
-  }
-
+  if (role === 'TREINADOR') return handleCoachSignup({ user, role, inviteToken: input.inviteToken });
   if (role === 'ATLETA' || role === 'ATLETA_AVULSO') {
-    return handleAthleteSignup({ user, role, email: email ?? null, resolvedCpf, birthDateRaw });
+    return handleAthleteSignup({ user, role, email, resolvedCpf, birthDateRaw });
   }
-
   return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });
 }
 

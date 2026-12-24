@@ -37,10 +37,18 @@ function mapActiveOrPastDueSub(base: ReturnType<typeof buildBaseUserItem>, sub: 
   };
 }
 
+function mapCanceledOrInactiveSub(base: ReturnType<typeof buildBaseUserItem>, sub: RawFinancialSubscription) {
+  const plan = BILLING_PLANS.find((p) => p.id === sub.planTier);
+  return {
+    ...base, status: sub.status, subscriptionId: sub.id ?? null, planTier: sub.planTier,
+    planName: plan?.name ?? sub.planTier, cycle: sub.cycle ?? null,
+    billingType: sub.invoices?.[0]?.billingType ?? null, canCreateMatch: false, message: 'Assinatura encerrada.',
+  };
+}
+
 function mapQuotaFallback(base: ReturnType<typeof buildBaseUserItem>, user: RawFinancialUserData) {
   const sub = user.subscription;
   const plan = sub ? BILLING_PLANS.find((p) => p.id === sub.planTier) : null;
-  const lastInvoice = sub?.invoices?.[0];
   const quota = calculateBillingState({
     role: user.role, activeArea: user.activeArea, activeContextId: user.activeContextId,
     isLinkedToPayingEntity: user.isLinkedToPayingEntity, hasActivePaidPlan: false,
@@ -50,15 +58,14 @@ function mapQuotaFallback(base: ReturnType<typeof buildBaseUserItem>, user: RawF
     return {
       ...base, status: 'TRIAL', subscriptionId: sub.id ?? null, planTier: sub.planTier,
       planName: plan?.name ?? sub.planTier, cycle: sub.cycle ?? null,
-      billingType: lastInvoice?.billingType ?? null,
-      dueDate: sub.currentPeriodEnd?.toISOString() ?? lastInvoice?.dueDate?.toISOString() ?? null,
+      billingType: sub.invoices?.[0]?.billingType ?? null,
+      dueDate: sub.currentPeriodEnd?.toISOString() ?? sub.invoices?.[0]?.dueDate?.toISOString() ?? null,
       matchesLimit: quota.matchesLimit, daysRemaining: quota.daysRemaining,
       canCreateMatch: quota.canCreateMatch, message: quota.message,
     };
   }
   return {
-    ...base, status: quota.status,
-    planName: user.role === 'ADMIN' ? 'Administrador' : 'Degustação Gratuita',
+    ...base, status: quota.status, planName: user.role === 'ADMIN' ? 'Administrador' : 'Degustação Gratuita',
     matchesUsed: quota.matchesUsed, matchesLimit: quota.matchesLimit,
     daysRemaining: quota.daysRemaining, canCreateMatch: quota.canCreateMatch, message: quota.message,
   };
@@ -67,23 +74,10 @@ function mapQuotaFallback(base: ReturnType<typeof buildBaseUserItem>, user: RawF
 export function mapUserFinancialStatus(user: RawFinancialUserData) {
   const base = buildBaseUserItem(user);
   const sub = user.subscription;
-  if (user.isActive === false) {
-    return { ...base, status: 'CLOSED', planTier: sub?.planTier ?? null, planName: 'Conta Encerrada', canCreateMatch: false, message: 'Conta encerrada.' };
-  }
-  if (user.isBillingExempt === true) {
-    return { ...base, status: 'EXEMPT', planName: user.clubName ? 'Isento (Clube)' : 'Isento', canCreateMatch: true, message: 'Conta isenta de cobrança.' };
-  }
-  if (sub && (sub.status === 'CANCELED' || sub.status === 'INACTIVE')) {
-    const plan = BILLING_PLANS.find((p) => p.id === sub.planTier);
-    return {
-      ...base, status: sub.status, subscriptionId: sub.id ?? null, planTier: sub.planTier,
-      planName: plan?.name ?? sub.planTier, cycle: sub.cycle ?? null,
-      billingType: sub.invoices?.[0]?.billingType ?? null, canCreateMatch: false, message: 'Assinatura encerrada.',
-    };
-  }
-  if (user.isLinkedToClubPlan === true) {
-    return { ...base, status: 'ACTIVE', planName: 'Via clube', canCreateMatch: true, message: 'Acesso ativo via clube.' };
-  }
-  if (sub && (sub.status === 'ACTIVE' || sub.status === 'PAST_DUE')) return mapActiveOrPastDueSub(base, sub);
+  if (user.isActive === false) return { ...base, status: 'CLOSED', planTier: sub?.planTier ?? null, planName: 'Conta Encerrada', canCreateMatch: false, message: 'Conta encerrada.' };
+  if (user.isBillingExempt === true) return { ...base, status: 'EXEMPT', planName: user.clubName ? 'Isento (Clube)' : 'Isento', canCreateMatch: true, message: 'Conta isenta de cobrança.' };
+  if (sub?.status === 'CANCELED' || sub?.status === 'INACTIVE') return mapCanceledOrInactiveSub(base, sub);
+  if (user.isLinkedToClubPlan === true) return { ...base, status: 'ACTIVE', planName: 'Via clube', canCreateMatch: true, message: 'Acesso ativo via clube.' };
+  if (sub?.status === 'ACTIVE' || sub?.status === 'PAST_DUE') return mapActiveOrPastDueSub(base, sub);
   return mapQuotaFallback(base, user);
 }

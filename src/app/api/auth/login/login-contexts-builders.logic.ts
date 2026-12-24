@@ -24,36 +24,25 @@ export interface ContextSourceRow {
   } | null;
 }
 
-/** Deriva os contextos disponíveis a partir de uma linha de usuário já carregada. */
-export function buildAvailableContexts(row: ContextSourceRow): SessionContextOption[] {
-  const contexts: SessionContextOption[] = [];
+function appendMembershipContexts(contexts: SessionContextOption[], row: ContextSourceRow): void {
   const memberships = row.memberships ?? [];
-
   for (const m of memberships) {
-    if (m.ctId && m.ct) {
-      if (m.ct.status === 'SUSPENDED') continue;
-      contexts.push({
-        id: m.ctId,
-        label: `${m.ct.name} (${m.kind === 'GESTOR' ? 'Gestor' : 'Treinador'})`,
-        role: m.kind,
-        type: 'CT',
-      });
-    }
-  }
-
-  const hasParticular = memberships.some((m) => m.kind === 'TREINADOR' && m.ctId === null);
-  const isCoach = memberships.some((m) => m.kind === 'TREINADOR');
-  const hasLinks = (row.coachAthleteLinks?.length ?? 0) > 0;
-
-  if (hasParticular || (isCoach && hasLinks)) {
+    if (!m.ctId || !m.ct || m.ct.status === 'SUSPENDED') continue;
     contexts.push({
-      id: 'PARTICULAR',
-      label: 'Particular (Atletas Avulsos)',
-      role: 'TREINADOR',
-      type: 'PARTICULAR',
+      id: m.ctId,
+      label: `${m.ct.name} (${m.kind === 'GESTOR' ? 'Gestor' : 'Treinador'})`,
+      role: m.kind,
+      type: 'CT',
     });
   }
+  const hasParticular = memberships.some((m) => m.kind === 'TREINADOR' && m.ctId === null);
+  const isCoach = memberships.some((m) => m.kind === 'TREINADOR');
+  if (hasParticular || (isCoach && (row.coachAthleteLinks?.length ?? 0) > 0)) {
+    contexts.push({ id: 'PARTICULAR', label: 'Particular (Atletas Avulsos)', role: 'TREINADOR', type: 'PARTICULAR' });
+  }
+}
 
+function appendAthleteContexts(contexts: SessionContextOption[], row: ContextSourceRow): void {
   const athleteCts = row.athleteProfile?.playerCts ?? [];
   for (const pc of athleteCts) {
     const ct = pc.ct;
@@ -64,7 +53,13 @@ export function buildAvailableContexts(row: ContextSourceRow): SessionContextOpt
   if ((athleteCts.length > 0 || Boolean(row.athleteProfile)) && !contexts.some((c) => c.id === 'PARTICULAR')) {
     contexts.push({ id: 'PARTICULAR', label: 'Conta Pessoal (Atleta)', role: 'ATLETA', type: 'PARTICULAR' });
   }
+}
 
+/** Deriva os contextos disponíveis a partir de uma linha de usuário já carregada. */
+export function buildAvailableContexts(row: ContextSourceRow): SessionContextOption[] {
+  const contexts: SessionContextOption[] = [];
+  appendMembershipContexts(contexts, row);
+  appendAthleteContexts(contexts, row);
   return contexts;
 }
 

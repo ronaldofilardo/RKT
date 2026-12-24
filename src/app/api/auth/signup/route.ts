@@ -20,6 +20,22 @@ const SignupSchema = z.object({
   guardianProfile: GuardianProfileSchema.optional(),
 });
 
+function validationFail(message: string) {
+  return { ok: false as const, response: NextResponse.json({ error: 'VALIDATION_ERROR', message }, { status: 400 }) };
+}
+
+function parseIdentifiers(identifier: string, cpf?: string, email?: string) {
+  const trimmed = identifier.trim();
+  if (trimmed.includes('@')) {
+    if (cpf && !isValidCpf(cpf)) return validationFail('CPF inválido');
+    return { ok: true as const, trimmed, emailValue: trimmed.toLowerCase(), cpfValue: cpf ? cleanCpf(cpf) : undefined };
+  }
+  if (!isValidCpf(trimmed)) return validationFail('CPF inválido');
+  const trimmedEmail = email?.trim();
+  if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) return validationFail('E-mail inválido');
+  return { ok: true as const, trimmed, cpfValue: cleanCpf(trimmed), emailValue: trimmedEmail?.toLowerCase() };
+}
+
 function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: false; response: NextResponse } {
   const parsed = SignupSchema.safeParse(body);
   if (!parsed.success) {
@@ -29,42 +45,15 @@ function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: f
       const p = err.path.join('.');
       if (p && !fieldMap[p]) fieldMap[p] = err.message;
     }
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: 'VALIDATION_ERROR', message: firstErr, fields: fieldMap, details: parsed.error.flatten() },
-        { status: 400 },
-      ),
-    };
+    return { ok: false, response: NextResponse.json({ error: 'VALIDATION_ERROR', message: firstErr, fields: fieldMap, details: parsed.error.flatten() }, { status: 400 }) };
   }
   const { name, identifier, password, role, cpf, email, birthDate, origem, inviteToken, guardianProfile } = parsed.data;
-  if (role === 'RESPONSAVEL' && !guardianProfile) {
-    return { ok: false, response: NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Informe os dados do menor dependente.' }, { status: 400 }) };
-  }
-  const trimmed = identifier.trim();
-  const isEmail = trimmed.includes('@');
-  const fail = (message: string) => ({ ok: false as const, response: NextResponse.json({ error: 'VALIDATION_ERROR', message }, { status: 400 }) });
-
-  let cpfValue: string | undefined;
-  let emailValue: string | undefined;
-  if (isEmail) {
-    emailValue = trimmed.toLowerCase();
-    if (cpf) {
-      if (!isValidCpf(cpf)) return fail('CPF inválido');
-      cpfValue = cleanCpf(cpf);
-    }
-  } else {
-    if (!isValidCpf(trimmed)) return fail('CPF inválido');
-    cpfValue = cleanCpf(trimmed);
-    if (email?.trim()) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return fail('E-mail inválido');
-      emailValue = email.trim().toLowerCase();
-    }
-  }
-
+  if (role === 'RESPONSAVEL' && !guardianProfile) return validationFail('Informe os dados do menor dependente.');
+  const ids = parseIdentifiers(identifier, cpf, email);
+  if (!ids.ok) return ids;
   return {
     ok: true,
-    data: { name, identifier: trimmed, password, role, cpf: cpfValue ?? null, email: emailValue ?? null, birthDate, origem, inviteToken, guardianProfile },
+    data: { name, identifier: ids.trimmed, password, role, cpf: ids.cpfValue ?? null, email: ids.emailValue ?? null, birthDate, origem, inviteToken, guardianProfile },
   };
 }
 
@@ -73,25 +62,12 @@ export async function POST(request: NextRequest) {
   try {
     await checkSignupRateLimit(ip);
   } catch (error) {
-    if (error instanceof RateLimitError) {
-      return NextResponse.json(
-        { error: 'RATE_LIMIT', message: error.message },
-        { status: 429 },
-      );
-    }
+    if (error instanceof RateLimitError) return NextResponse.json({ error: 'RATE_LIMIT', message: error.message }, { status: 429 });
     throw error;
   }
-
-  const body = await request.json().catch(() => null);
-  const validation = validateInput(body);
+  const validation = validateInput(await request.json().catch(() => null));
   if (!validation.ok) return validation.response;
-
   const ipHash = hashIp(extractClientIp(request)) ?? 'v2:unknown';
-  const userAgent = request.headers.get('user-agent') ?? null;
-  const req = new NextRequest(request.url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(validation.data),
-  });
-  return signupPost(req as unknown as Request, ipHash, userAgent);
+  const req = new NextRequest(request.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(validation.data) });
+  return signupPost(req as unknown as Request, ipHash, request.headers.get('user-agent') ?? null);
 }

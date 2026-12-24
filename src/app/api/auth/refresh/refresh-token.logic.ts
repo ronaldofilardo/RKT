@@ -40,28 +40,24 @@ export async function verifyRefreshToken(token: string): Promise<RefreshTokenPay
   }
 }
 
+function buildRefreshClaims(payload: RefreshTokenPayload): Record<string, unknown> {
+  const claims: Record<string, unknown> = { sub: payload.sub, role: payload.role };
+  if (payload.sv !== undefined) claims.sv = payload.sv;
+  if (payload.mcp !== undefined) claims.mcp = payload.mcp;
+  for (const key of ['pp', 'mk', 'cx', 'ax', 'ct'] as const) {
+    if (payload[key] !== undefined && payload[key] !== null) claims[key] = payload[key];
+  }
+  if (payload.ars && payload.ars.length > 0) claims.ars = payload.ars;
+  return claims;
+}
+
 export async function generateRefreshToken(payload: RefreshTokenPayload): Promise<string> {
   if (!secretKey) {
     throw new Error('JWT_SECRET is not defined in environment');
   }
-
-  const claims: Record<string, unknown> = {
-    sub: payload.sub,
-    role: payload.role,
-  };
-  if (payload.sv !== undefined) claims.sv = payload.sv;
-  if (payload.mcp !== undefined) claims.mcp = payload.mcp;
-  if (payload.pp !== undefined && payload.pp !== null) claims.pp = payload.pp;
-  if (payload.mk !== undefined && payload.mk !== null) claims.mk = payload.mk;
-  if (payload.cx !== undefined && payload.cx !== null) claims.cx = payload.cx;
-  if (payload.ax !== undefined && payload.ax !== null) claims.ax = payload.ax;
-  if (payload.ct !== undefined && payload.ct !== null) claims.ct = payload.ct;
-  if (payload.ars && payload.ars.length > 0) claims.ars = payload.ars;
-
-  return new SignJWT(claims)
+  return new SignJWT(buildRefreshClaims(payload))
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('2h')
     .sign(secretKey);
 }
-

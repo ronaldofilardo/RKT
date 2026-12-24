@@ -16,67 +16,41 @@ const PoolListQuerySchema = z.object({
 
 export type PoolPlayerListResponse = {
   data: {
-    players: {
-      id: string;
-      name: string;
-      athleteCode: string | null;
-      club: string | null;
-      nickname: string | null;
-      minor: boolean;
-    }[];
+    players: { id: string; name: string; athleteCode: string | null; club: string | null; nickname: string | null; minor: boolean }[];
     nextCursor: string | null;
   };
 };
 
+function parsePoolQuery(searchParams: URLSearchParams) {
+  return PoolListQuerySchema.safeParse({
+    q: searchParams.get('q') ?? undefined,
+    myClub: searchParams.get('myClub') ?? 'false',
+    excludeMyClub: searchParams.get('excludeMyClub') ?? 'false',
+    cursor: searchParams.get('cursor') ?? undefined,
+    limit: searchParams.get('limit') ?? undefined,
+  });
+}
+
 export async function GET(request: NextRequest) {
   return withAccessHandler(request, 'athlete:search', null, async ({ user }) => {
     try {
-      const searchParams = request.nextUrl.searchParams;
-      const parsed = PoolListQuerySchema.safeParse({
-        q: searchParams.get('q') ?? undefined,
-        myClub: searchParams.get('myClub') ?? 'false',
-        excludeMyClub: searchParams.get('excludeMyClub') ?? 'false',
-        cursor: searchParams.get('cursor') ?? undefined,
-        limit: searchParams.get('limit') ?? undefined,
-      });
-      if (!parsed.success) {
-        return NextResponse.json(
-          { error: 'VALIDATION_ERROR', message: 'Parametros invalidos' },
-          { status: 400 },
-        );
-      }
+      const parsed = parsePoolQuery(request.nextUrl.searchParams);
+      if (!parsed.success) return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Parametros invalidos' }, { status: 400 });
 
       const { q, myClub, excludeMyClub, cursor, limit } = parsed.data;
       const myClubEnabled = myClub === 'true';
-
       const actor = await getActor(user.id);
-      if (!actor || !actor.isActive) {
-        return NextResponse.json(
-          { error: 'FORBIDDEN', message: 'Conta inativa ou inexistente' },
-          { status: 403 },
-        );
-      }
+      if (!actor || !actor.isActive) return NextResponse.json({ error: 'FORBIDDEN', message: 'Conta inativa ou inexistente' }, { status: 403 });
 
       const scope = resolvePoolScope(actor, myClubEnabled);
       const ctIds = scope.kind === 'CT' ? scope.ctIds : null;
       const excludeCtIds = !myClubEnabled && excludeMyClub === 'true' ? actorCtIds(actor) : [];
 
-      const rows = await listPoolPlayers({
-        cursor,
-        limit,
-        q,
-        ctIds,
-        ...(excludeCtIds.length > 0 ? { excludeCtIds } : {}),
-      });
+      const rows = await listPoolPlayers({ cursor, limit, q, ctIds, ...(excludeCtIds.length > 0 ? { excludeCtIds } : {}) });
       const now = new Date();
       const players = rows.map((row) => toPoolPlayerView(row, now));
-
       const nextCursor = limit && players.length === limit ? players[players.length - 1].id : null;
-
-      return NextResponse.json(
-        { data: { players, nextCursor } },
-        { status: 200 },
-      );
+      return NextResponse.json({ data: { players, nextCursor } }, { status: 200 });
     } catch (error) {
       logger.error('[PLAYERS POOL GET]', error);
       return NextResponse.json({ error: 'INTERNAL_ERROR' }, { status: 500 });
