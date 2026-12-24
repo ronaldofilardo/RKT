@@ -8,9 +8,34 @@ export type PointRequestParse =
   | { ok: true; data: PointFlowInput };
 
 export async function parsePointRequestBody(request: NextRequest): Promise<PointRequestParse> {
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch (e) {
+    logger.warn('[POINT] Failed to read request body stream:', e);
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'EMPTY_BODY', message: 'Request body stream aborted' },
+        { status: 400 },
+      ),
+    };
+  }
+
+  if (!rawText.trim()) {
+    logger.warn('[POINT] Empty request body received (possible client timeout/abort)');
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'EMPTY_BODY', message: 'Request body is empty' },
+        { status: 400 },
+      ),
+    };
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch (e) {
     logger.point.parseError(e);
     return {

@@ -55,6 +55,27 @@ export function SyncStatusBanner({ syncStatus }: { syncStatus: SyncStatus }) {
   );
 }
 
+/** Faixa dispensável de erro de sincronização/operação (não desmonta a tela de anotação). */
+export function SyncErrorBanner({ message, onDismiss }: { message: string; onDismiss: () => void }) {
+  return (
+    <div
+      data-testid="sync-error-banner"
+      role="alert"
+      className="flex items-center justify-between gap-2 bg-telemetry-error/20 border-b border-telemetry-error/40 text-telemetry-text-primary text-xs py-1.5 px-3"
+    >
+      <span className="truncate">{message}</span>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label="Fechar aviso"
+        className="shrink-0 px-2 py-0.5 rounded text-[11px] font-medium bg-telemetry-elevated/60 hover:bg-telemetry-elevated transition-colors"
+      >
+        Fechar
+      </button>
+    </div>
+  );
+}
+
 /** Overlay exibido enquanto o histórico completo da timeline é buscado. */
 export function TimelineLoadingOverlay() {
   return (

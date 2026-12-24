@@ -84,5 +84,5 @@ export function reportFetchFailure(err: unknown, setError: (msg: string) => void
     logger.point.requestError(err);
     setError("Erro de conexão — sincronizando...");
   }
-  return { success: false, needsResync: true };
+  return { success: false, needsResync: true, skipImmediateRetry: true };
 }

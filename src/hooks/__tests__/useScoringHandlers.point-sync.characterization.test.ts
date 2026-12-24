@@ -160,7 +160,7 @@ describe("createPointSyncService", () => {
     (global.fetch as jest.Mock).mockImplementation(() => null);
 
     const result = await service.syncPointToServer(baseFlow, 1);
-    expect(result).toEqual({ success: false, needsResync: true });
+    expect(result).toEqual({ success: false, needsResync: true, skipImmediateRetry: true });
   });
 
   it("usa TIMEOUTS.POINT_REQUEST_ABORT_MS no AbortController", async () => {

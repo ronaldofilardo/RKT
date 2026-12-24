@@ -48,11 +48,7 @@ export function createPointSyncService(config: PointSyncConfig) {
         headers,
         body: JSON.stringify(payload),
         signal: controller.signal,
-      }).catch(() => null);
-
-      if (!res) {
-        return { success: false, needsResync: true };
-      }
+      });
 
       if (res.ok) {
         return await respondWithApiSuccess(res);

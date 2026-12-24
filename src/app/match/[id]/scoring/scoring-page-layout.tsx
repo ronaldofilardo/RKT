@@ -7,7 +7,7 @@ import { useServeInlineControls } from './use-serve-inline-controls';
 import { usePiqueToggle } from './use-pique-toggle';
 import { useScoringAnnotationFlow } from './use-scoring-annotation-flow';
 import { ScoringPagePlayArea } from './scoring-page-play-area';
-import { SyncStatusBanner, TimelineLoadingOverlay } from './scoring-page-screens';
+import { SyncErrorBanner, SyncStatusBanner, TimelineLoadingOverlay } from './scoring-page-screens';
 import {
   useScoringPageChrome,
   type ScoringPageDerived,
@@ -60,6 +60,7 @@ export function ScoringPageLayout({
       <div className="flex-1 flex flex-col min-h-0 select-none touch-manipulation overscroll-none">
         <PortraitOnlyGuard>
         <SyncStatusBanner syncStatus={state.syncStatus} />
+        {state.error && <SyncErrorBanner message={state.error} onDismiss={() => state.setError(null)} />}
 
         {chrome.isTimelineLoading && <TimelineLoadingOverlay />}
 

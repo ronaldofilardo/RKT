@@ -13,6 +13,8 @@ export interface PointSyncResult {
   needsLogin?: boolean;
   sequenceConflict?: boolean;
   isDeterministicError?: boolean;
+  /** Quando true (timeout/abort ou erro de rede), enfileira offline sem retry imediato. */
+  skipImmediateRetry?: boolean;
   /**
    * S4b fix: sinaliza que o servidor rejeitou o ponto com MATCH_ALREADY_FINISHED (422).
    * O cliente deve buscar o estado final e exibir o banner de encerramento,

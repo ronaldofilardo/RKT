@@ -39,7 +39,7 @@ function ScoringPageInner() {
 
   if (state.isLoading) return <LoadingScreen />;
 
-  if (state.error || !state.match) {
+  if (!state.match) {
     return (
       <ErrorScreen
         message={state.error || "Partida não encontrada"}
