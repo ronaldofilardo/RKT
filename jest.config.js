@@ -36,6 +36,7 @@ const customJestConfig = {
     '!src/**/*.{test,spec}.{ts,tsx}',
     '!src/**/node_modules/**',
     '!src/**/types.ts',
+    '!src/**/*.types.ts',
   ],
   coverageThreshold: {
     global: {

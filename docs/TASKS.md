@@ -1,6 +1,6 @@
 # 📋 Tarefas do Projeto RKT
 
-> **Última atualização:** 2026-12-13
+> **Última atualização:** 2026-12-24
 > **Fonte única de verdade para o backlog do projeto.**
 
 ---
@@ -9,7 +9,7 @@
 
 ### C1. Implementar testes de integração para rotas de API ⏳
 - **Prioridade:** Alta
-- **Contexto:** 25 rotas API sem cobertura de integração
+- **Contexto:** 36 rotas API sem cobertura de integração (testes unitários de handler já cobrem `consents`, `consents/[id]`, `audit`, `admin/audit/terms/pending` e `coach-invitations/[token]/redeem`; resta cobertura de integração/Playwright)
 - **DoD:** Suite Playwright rodando em CI com >80% de cobertura das rotas críticas
 
 ### C2. Testes de End-to-End para Offline 🔴

@@ -6,6 +6,28 @@
 **Última Atualização:** 2026-12-24
 **Analisado por:** engenharia reversa e implementação sobre `main`
 
+## 2.71 Hardening de CI, Testes Críticos, Cobertura e Stryker — 2026-12-24
+- **Testes unitários lineares criados (EGM):**
+  - `src/app/api/admin/audit/terms/pending/__tests__/route.test.ts` (`3/3` — `GET` 403, 400 e 200 `{ data }`).
+  - `src/core/legal/__tests__/legal-acceptance.logic.test.ts` (`6/6` — `hashIpAddress` e ramos 400/403/404/200/nulls de `resolveA1LegalRep`).
+- **CI, cobertura e mutação:**
+  - `.github/workflows/quality.yml`: adicionado `- run: pnpm lint` logo após `prisma generate`.
+  - `scripts/run-mutation-diff.js`: filtra apenas arquivos existentes de produção em `src/**/*.ts(x)` (`fs.existsSync`), exclui `.d.ts`, `.types.ts`, `types.ts`, testes e `**/__tests__/**`, remove `mutateArg`, envia `--mutate files.join(',')` e usa `shell: process.platform === 'win32'`.
+  - `jest.config.js`: adicionado `'!src/**/*.types.ts'` em `collectCoverageFrom`.
+  - `stryker.config.json`: expandido de 3 para **13** módulos puros (`scoring`, `access`, `billing` e `legal-acceptance.logic.ts`; removido `scoring/types.ts`).
+- **Backlog:** `docs/TASKS.md §1 C1` atualizado de `25` para `36` rotas API sem cobertura de integração (com nota sobre a cobertura unitária das 5 rotas críticas).
+- **Validação:** `jest` (`PASS 6/6` + `PASS 3/3`), `check:mock-traps` (`1153` arquivos, `0` armadilhas), `check:r03` (`2119` arquivos, `1` no baseline, `4` isentas, `0` regressões), `eslint` (`No issues found`), `pnpm typecheck` (`exit 0`).
+
+## 2.70 Limpeza R-03 e Zeramento Global de Warnings de Complexidade — 2026-12-24
+- **Fatiamento das 17 novas violações R-03 (`eeb0af75`):**
+  - Extraídos **11** helpers coesos (`<= 70L`) e compactados os demais arquivos acima de `100L` cruas sem nenhum bypass de lint ou `ste-exception` (`content/help/search-index.json` regenerado pelo hook de commit).
+- **Bloco 1 — `max-lines` (`3ad64c4e`):**
+  - `.eslintrc.json`: adicionado `"**/__tests__/**"` em `excludedFiles` do override base (elimina 6 warnings de `*TestKit.ts`) e override `"max-lines": "off"` para as 4 exceções já aprovadas (`ste-exception R-03`: `timeline-game-end.ts`, `timeline-table.tsx`, `use-edit-score-calculator.ts`, `src/schemas/match.ts`).
+  - `src/components/dashboard/MatchCard.tsx`: extraído `match-card-view-model.logic.ts` (removeu `max-lines` + `complexity: 20`) e retirado de `scripts/r03-baseline.json` (resta apenas `src/lib/db/db-target.ts`: `102L`).
+- **Bloco 2 — `complexity > 15` (Ondas 2.1–2.5: `5201b717`, `be85678c`, `a270bc9b`, `baa13b8f`, `51b0eb33`):**
+  - **113** funções refatoradas em 5 ondas por criticidade e domínio (2.1: `>= 25`, 21 funções; 2.2: Backend/API & Auth, 28; 2.3: Services/Core/Domain, 28; 2.4: Hooks & Scoring, 8; 2.5: UI & Helpers, 28).
+  - **Resultado global:** `eslint "src/**/*.{ts,tsx}"` → **`0 errors, 0 warnings`** (`rules: {}`), `pnpm typecheck` verde e todas as suítes Jest direcionadas verdes em cada onda.
+
 ## 2.69 Rate Limit Atômico de Login (Burst + Falhas + `Retry-After` Real + `change-password` + Countdown `MM:SS`) — 2026-12-24
 - **Contexto & Decisões (EGM + Goldfish-Review):**
   - Diagnóstico constatou que o RKT já possuía `login-ratelimit.logic.ts` (`LoginAttempt`: 5 falhas/IP e 15/id em 5 min, `RETRY_AFTER_SECONDS = 300` fixo) e `db-ratelimit.logic.ts` (`rate_limit_buckets` atômico).

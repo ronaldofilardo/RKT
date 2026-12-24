@@ -3,7 +3,17 @@
   "mutate": [
     "src/core/scoring/engine.ts",
     "src/core/scoring/scoring-logic.ts",
-    "src/core/scoring/types.ts"
+    "src/core/access/can.ts",
+    "src/core/access/age.ts",
+    "src/core/access/match-event-visibility.ts",
+    "src/core/access/match-involvement.ts",
+    "src/core/access/scope.ts",
+    "src/core/access/safe-redirect.logic.ts",
+    "src/core/billing/quota-engine.logic.ts",
+    "src/core/billing/delinquency-state.logic.ts",
+    "src/core/billing/plan-target-rules.ts",
+    "src/core/billing/seat-quota-rules.ts",
+    "src/core/legal/legal-acceptance.logic.ts"
   ],
   "testRunner": "jest",
   "jest": {

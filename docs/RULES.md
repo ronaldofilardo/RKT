@@ -1,7 +1,7 @@
 # RULES — RKT (RKT App)
 
 > Diretrizes de código do sistema. **Este é um dos 6 arquivos-canônico** (ver `AGENTS.md`).
-> **Data da análise:** 2026-12-06 · **Commit:** `83f276e4`
+> **Data da análise:** 2026-12-24 · **Referência:** pós `51b0eb33` + hardening CI/Stryker
 
 ---
 
@@ -14,7 +14,7 @@
    - `src/lib/` = infraestrutura transversal (auth, RLS, logger, erros, offline).
    - `src/schemas/` = contratos de dados (Zod) isolados da implementação.
 
-2. **Núcleo agnóstico e testável** — o `ScoringEngine` não importa React, Next nem Prisma; é o único alvo de mutation testing (`stryker.config.json`).
+2. **Núcleo agnóstico e testável** — `ScoringEngine`, `access`, `billing` e `legal-acceptance.logic.ts` são os alvos puros de mutation testing (`stryker.config.json`, 13 módulos, sem `types.ts`).
 
 3. **Fail loud com erro tipado** — `ApiError` + `reportApiError` (`src/lib/errors.ts` + `src/lib/api-response.logic.ts`, usados em todas as rotas) centralizam a resposta de erro das APIs.
 
@@ -82,7 +82,7 @@ Comando: `pnpm lint` (`next lint`). O build **não ignora** lint (`eslint.ignore
 | **Testes de design** | `design-pattern.characterization`, `dual-theme.characterization`, `telemetry-integrity`, `tailwind-utilities` | `pnpm test:design` |
 | **Testes de componente** | `jest.components.config.js` — ambiente **jsdom** | `pnpm test:components` |
 | **E2E** | `playwright.config.ts` — 1 worker, retries 2 em CI, axe-core | `pnpm test:e2e` |
-| **Mutation** | `stryker.config.json` — `engine.ts`, `scoring-logic.ts`, `types.ts`; high 80 / low 60 / break 50 | `pnpm test:mutation` |
+| **Mutation** | `stryker.config.json` — 13 módulos puros (`scoring`, `access`, `billing`, `legal-acceptance.logic.ts`); high 80 / low 60 / break 50 | `pnpm test:mutation` |
 | **Testes pulados proibidos** | `scripts/check-no-skipped-tests.mjs` | dentro de `test:strict` |
 | **Armadilhas de teste** | `scripts/check-test-mock-traps.mjs` | `pnpm check:mock-traps` (dentro de `test:strict`) |
 | **Spec drift** | `scripts/validate-spec-drift.mjs` | `pnpm spec:validate` |
@@ -110,10 +110,13 @@ Roda em `push` e `pull_request` (Node 22, pnpm 10, PostgreSQL 16 como service):
 ```
 pnpm install --frozen-lockfile --ignore-scripts
 → pnpm audit --prod --audit-level=high
-→ prisma generate → prisma db push --skip-generate
-→ pnpm typecheck
-→ node scripts/check-no-skipped-tests.mjs
-→ pnpm test:strict
+→ pnpm exec prisma generate
+→ pnpm lint
+→ pnpm db:check:hygiene
+→ criação de racket_mvp_shadow + pnpm db:check:drift
+→ pnpm exec prisma db push --skip-generate
+→ verificação de role non-owner PostgreSQL e contexto RLS transaction-local (`rkt_app_user`)
+→ pnpm test:strict (typecheck + no-skips + check:mock-traps + check:r03 + Jest serializado)
 → pnpm test:coverage
 ```
 
