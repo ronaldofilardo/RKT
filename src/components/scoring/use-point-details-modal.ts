@@ -5,7 +5,6 @@ import { formReducer, initialForm } from './point-details-logic';
 import {
   getPointWinnerDetails,
   buildRallyDetails,
-  usePointDetailsKeyboard,
 } from './point-details-modal.logic';
 import { usePointDetailsSectionRefs } from './use-point-details-section-refs';
 import type { UsePointDetailsModalOptions } from './use-point-details-modal.types';
@@ -29,7 +28,6 @@ export function usePointDetailsModal({
   doubles,
   howEnded,
   whereWinner,
-  disableKeyboard,
 }: UsePointDetailsModalOptions) {
   const [mounted, setMounted] = useState(false);
   const [showNotesModal, setShowNotesModal] = useState(false);
@@ -59,7 +57,6 @@ export function usePointDetailsModal({
 
   const refs = usePointDetailsSectionRefs(form, vencedor, mounted);
   const cancelCurrentAction = useCallback(() => { onCancel(); }, [onCancel]);
-  usePointDetailsKeyboard(mounted && !disableKeyboard, cancelCurrentAction);
 
   const canConfirm = Boolean(form.situacao && form.tipo && form.golpe);
 

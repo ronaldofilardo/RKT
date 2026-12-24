@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 
 interface DoublesModalFrameProps {
   onClose: () => void;
@@ -17,13 +19,15 @@ export function DoublesModalFrame({
   preventClose = false,
   children,
 }: DoublesModalFrameProps) {
+  const dismiss = useDismissConfirm({ onClose, isBusy: preventClose });
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !preventClose) onClose();
+      if (e.key === 'Escape' && !preventClose && !dismiss.isConfirmOpen) dismiss.requestDismiss();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [preventClose, onClose]);
+  }, [preventClose, dismiss.isConfirmOpen, dismiss.requestDismiss]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -32,9 +36,9 @@ export function DoublesModalFrame({
         role="button"
         tabIndex={-1}
         aria-label="Fechar modal"
-        onClick={preventClose ? undefined : onClose}
+        onClick={preventClose ? undefined : dismiss.requestDismiss}
         onKeyDown={(e) => {
-          if (!preventClose && (e.key === 'Escape' || e.key === 'Enter')) onClose();
+          if (!preventClose && (e.key === 'Escape' || e.key === 'Enter')) dismiss.requestDismiss();
         }}
       />
       <div
@@ -51,6 +55,7 @@ export function DoublesModalFrame({
         </p>
         {children}
       </div>
+      <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
     </div>
   );
 }

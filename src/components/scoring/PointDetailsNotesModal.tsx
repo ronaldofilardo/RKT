@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { NoteVoiceControls } from './point-details-notes-voice-controls';
 import { NoteModeTabs, NoteTextarea, NoteFooterButtons } from './point-details-notes-fields';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 
 interface PointDetailsNotesModalProps {
   isOpen: boolean;
@@ -47,6 +49,7 @@ export function PointDetailsNotesModal({
     onClose();
   };
 
+  const dismiss = useDismissConfirm({ onClose: clearNotesInput });
   const hasContent = Boolean(noteText.trim() || voiceRecorder.audioBlob);
 
   if (!isOpen) return null;
@@ -57,8 +60,8 @@ export function PointDetailsNotesModal({
       role="button"
       tabIndex={-1}
       aria-label="Fechar observações"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) dismiss.requestDismiss(); }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}
     >
       <div
         className="bg-telemetry-card rounded-2xl p-6 mx-4 w-[clamp(280px,80vw,420px)] shadow-2xl border border-white/10"
@@ -80,6 +83,7 @@ export function PointDetailsNotesModal({
 
         <NoteFooterButtons hasContent={hasContent} onSave={savePointNotes} onClear={clearNotesInput} />
       </div>
+      <DiscardConfirmDialog open={dismiss.isConfirmOpen} zIndexClass="z-[2200]" onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { createPortal } from 'react-dom';
 import { useCommentModal } from './use-comment-modal';
 import { CommentModalBody } from './comment-modal-body';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
 
 interface CommentModalProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ export function CommentModal({
       role="button"
       tabIndex={-1}
       aria-label="Fechar comentário"
-      onClick={(e) => { if (!modal.isSubmitting && e.target === e.currentTarget) modal.dismissOverlay(); }}
+      onClick={(e) => { if (!modal.isSubmitting && e.target === e.currentTarget) modal.dismiss.requestDismiss(); }}
       onKeyDown={modal.onKeyDownAction}
     >
       <CommentModalBody
@@ -38,7 +39,13 @@ export function CommentModal({
         notes={modal.notes}
         textareaRef={modal.textareaRef}
         onSave={modal.saveComment}
-        onClose={modal.dismissOverlay}
+        onClose={modal.dismiss.requestDismiss}
+      />
+      <DiscardConfirmDialog
+        open={modal.dismiss.isConfirmOpen}
+        zIndexClass="z-[2200]"
+        onConfirm={modal.dismiss.confirmDismiss}
+        onCancel={modal.dismiss.cancelDismiss}
       />
     </div>,
     document.body,

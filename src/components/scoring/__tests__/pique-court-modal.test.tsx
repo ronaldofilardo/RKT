@@ -96,13 +96,22 @@ describe('PiqueCourtModal — popup da quadra após escolha do ponto', () => {
     expect(onRegister).toHaveBeenCalledWith({ x: 50, y: 95, side: 'receiver' });
   });
 
-  it('Escape, botão fechar [x] e clique no backdrop chamam onCancel sem registrar', () => {
+  it('botão fechar [x] chama onCancel direto; Escape e clique no backdrop pedem confirmação', () => {
     const { onCancel, onRegister } = renderModal();
-    fireEvent.keyDown(document, { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar popup de quique' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
 
-    expect(onCancel).toHaveBeenCalledTimes(3);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar preenchendo' }));
+    expect(screen.queryByText('Descartar alterações?')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar popup de quique' }));
+    expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Descartar' }));
+
+    expect(onCancel).toHaveBeenCalledTimes(2);
     expect(onRegister).not.toHaveBeenCalled();
   });
 });

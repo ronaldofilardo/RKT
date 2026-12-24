@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 import type { ClubMatchItem } from './types';
 
 interface ClubMatchDeleteRequestModalProps {
@@ -13,6 +15,7 @@ interface ClubMatchDeleteRequestModalProps {
 /** Modal de solicitação de exclusão da partida, encaminhada ao gestor do clube. */
 export function ClubMatchDeleteRequestModal({ isOpen, match, onClose, onConfirm }: ClubMatchDeleteRequestModalProps) {
   const [deleteReason, setDeleteReason] = useState('');
+  const dismiss = useDismissConfirm({ onClose });
 
   if (!isOpen) return null;
 
@@ -23,8 +26,8 @@ export function ClubMatchDeleteRequestModal({ isOpen, match, onClose, onConfirm 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" role="button" tabIndex={0} aria-label="Fechar" onClick={onClose} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClose(); }} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}>
+      <div className="absolute inset-0 bg-black/60" role="button" tabIndex={0} aria-label="Fechar" onClick={dismiss.requestDismiss} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') dismiss.requestDismiss(); }} />
       <div className="relative bg-telemetry-card border border-white/10 rounded-2xl shadow-2xl max-w-md w-full p-6">
         <h3 className="text-lg font-semibold text-telemetry-text-primary mb-2">Solicitar Exclusão da Partida</h3>
         <p className="text-sm text-telemetry-text-muted mb-4">
@@ -55,6 +58,7 @@ export function ClubMatchDeleteRequestModal({ isOpen, match, onClose, onConfirm 
           </button>
         </div>
       </div>
+      <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
     </div>
   );
 }

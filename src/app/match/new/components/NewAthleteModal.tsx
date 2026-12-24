@@ -6,6 +6,8 @@ import { NewAthleteCoachAlert } from './new-athlete-coach-alert';
 import { evaluateAthleteFormAge } from '@/app/atletas/age-form.logic';
 import { toggleRankingEntry, updateRankingField } from '@/app/atletas/rankingLogic';
 import { useNewAthleteModal } from './use-new-athlete-modal';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 import type { Athlete } from '../types';
 
 interface NewAthleteModalProps {
@@ -23,6 +25,7 @@ export function NewAthleteModal({
     submitting, error, nameInputRef, form, setForm, nickname, setNickname,
     isAvulso, handleToggleAvulso, rankings, setRankings, age, submitNewAthleteForm,
   } = useNewAthleteModal({ isOpen, onClose, onCreated, myClub, ctId });
+  const dismiss = useDismissConfirm({ onClose, isBusy: submitting });
   const isParticular = Boolean(myClub && !ctId);
   const formAge = evaluateAthleteFormAge(form.birthYear, form.birthMonth, form.birthDay);
   const isMinorBlocked = !isAvulso && isParticular && formAge.isCivilMinor;
@@ -32,14 +35,13 @@ export function NewAthleteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      role="presentation"
-      onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
+      className="fixed inset-0 z-50 flex items-center justify-center" role="presentation"
+      onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}
     >
       <div
         className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-        onClick={onClose} role="button" tabIndex={-1} aria-label="Fechar modal"
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClose(); }}
+        onClick={dismiss.requestDismiss} role="button" tabIndex={-1} aria-label="Fechar modal"
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') dismiss.requestDismiss(); }}
       />
       <div
         role="dialog"
@@ -86,6 +88,7 @@ export function NewAthleteModal({
           <NewAthleteModalFooter submitting={submitting} canSubmit={canSubmit} onClose={onClose} />
         </form>
       </div>
+      <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
     </div>
   );
 }

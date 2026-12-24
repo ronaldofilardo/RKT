@@ -16,6 +16,8 @@ export interface ConfirmAlertDialogProps {
   /** Enquanto true, desabilita os botões e mostra `loadingLabel` no confirmar. */
   loading?: boolean;
   loadingLabel?: string;
+  zIndexClass?: string;
+  portalContainer?: HTMLElement | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -37,6 +39,8 @@ export function ConfirmAlertDialog({
   variant = 'default',
   loading = false,
   loadingLabel,
+  zIndexClass = 'z-[60]',
+  portalContainer,
   onConfirm,
   onCancel,
 }: ConfirmAlertDialogProps) {
@@ -59,14 +63,18 @@ export function ConfirmAlertDialog({
   const onKeyDownAction = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
+      e.nativeEvent.stopImmediatePropagation();
       if (!loading) onCancel();
       return;
     }
     trapFocusWithin(e, dialogRef);
   };
 
+  const target = portalContainer ?? document.body;
+  const posClass = portalContainer ? 'absolute inset-0' : 'fixed inset-0';
+
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center px-4" data-testid="confirm-alert-dialog-overlay">
+    <div className={`${posClass} ${zIndexClass} flex items-center justify-center px-4`} data-testid="confirm-alert-dialog-overlay">
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" aria-hidden="true" />
       <ConfirmAlertDialogContent
         dialogRef={dialogRef}
@@ -85,6 +93,6 @@ export function ConfirmAlertDialog({
         onCancel={onCancel}
       />
     </div>,
-    document.body,
+    target,
   );
 }

@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import type { CourtZone } from '@/core/scoring/rally.types';
 import { CourtClickPicker } from './CourtClickPicker';
 import { PiqueCourtActions } from './pique-court-actions';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 
 export interface PiqueCourtModalProps {
   isOpen: boolean;
@@ -24,6 +26,7 @@ export function PiqueCourtModal({
   const [mounted, setMounted] = useState(false);
   const [zone, setZone] = useState<CourtZone | null>(null);
   const [side, setSide] = useState<CourtZone['side']>(initialSide);
+  const dismiss = useDismissConfirm({ onClose: onCancel, isBusy: disabled });
 
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
@@ -35,11 +38,11 @@ export function PiqueCourtModal({
   useEffect(() => {
     if (!mounted || !isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); onCancel(); }
+      if (event.key === 'Escape' && !dismiss.isConfirmOpen) { event.preventDefault(); dismiss.requestDismiss(); }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [mounted, isOpen, onCancel]);
+  }, [mounted, isOpen, dismiss.isConfirmOpen, dismiss.requestDismiss]);
 
   if (!mounted || !isOpen) return null;
 
@@ -54,8 +57,8 @@ export function PiqueCourtModal({
       <div
         className="absolute inset-0 bg-black/80 backdrop-blur-sm"
         role="button" tabIndex={-1} aria-label="Fechar popup de quique"
-        onClick={onCancel}
-        onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'Enter') onCancel(); }}
+        onClick={dismiss.requestDismiss}
+        onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'Enter') dismiss.requestDismiss(); }}
       />
       <div
         role="dialog" aria-modal="true" aria-label="Marcar quique da bola"
@@ -82,6 +85,7 @@ export function PiqueCourtModal({
           onClear={() => { setSide(initialSide); setZone(null); }}
         />
       </div>
+      <DiscardConfirmDialog open={dismiss.isConfirmOpen} zIndexClass="z-[2200]" onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
     </div>,
     document.body,
   );

@@ -8,6 +8,8 @@ import { AthleteEditTabs, type AthleteEditTab } from './components/AthleteEditTa
 import { EditAthletePersonalTab } from './components/EditAthletePersonalTab';
 import { EditAthleteTechnicalTab } from './components/EditAthleteTechnicalTab';
 import { NewAthleteCoachAlert } from '@/app/match/new/components/new-athlete-coach-alert';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 
 export type { EditAthleteSavePayload } from './edit-athlete-modal.types';
 
@@ -19,6 +21,7 @@ export function EditAthleteModal({
     form, setForm, rankings, age, isCivilMinor, hasFullBirthDate, saving, error,
     toggleRankingEntry, updateRankingField, saveEditedAthlete,
   } = useEditAthleteModal({ athlete, isOpen, onSave });
+  const dismiss = useDismissConfirm({ onClose, isBusy: saving, enabled: !readOnly });
 
   if (!isOpen) return null;
   // Bloqueio conservador: sem data completa o ECA/LGPD tratam como menor.
@@ -31,8 +34,8 @@ export function EditAthleteModal({
   const modalSubtitle = athlete?.name || 'Preencha os dados pessoais e técnicos';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} role="button" tabIndex={-1} aria-label="Fechar modal" onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClose(); }} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}>
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={dismiss.requestDismiss} role="button" tabIndex={-1} aria-label="Fechar modal" onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') dismiss.requestDismiss(); }} />
       <div role="dialog" aria-modal="true" aria-labelledby="edit-athlete-title" className="relative bg-telemetry-card border border-white/10 rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-telemetry-elevated">
           <div>
@@ -68,6 +71,7 @@ export function EditAthleteModal({
 
         <EditAthleteModalFooter saving={saving} canSave={Boolean(form.name.trim()) && !isMinorBlocked} readOnly={readOnly} saveLabel={saveLabel ?? (athlete ? 'Salvar Alterações' : 'Salvar Atleta')} onClose={onClose} onSave={saveEditedAthlete} />
       </div>
+      <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
     </div>
   );
 }

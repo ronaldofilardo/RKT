@@ -505,19 +505,27 @@ describe('PointDetailsModal — Characterization Tests', () => {
       expect(mockOnCancel).toHaveBeenCalled();
     });
 
-    it('calls onCancel directly on Escape key without close dialog', async () => {
+    it('asks confirmation on Escape key and calls onCancel only when confirmed', async () => {
       renderModal();
       await waitFor(() => expect(screen.getByText(/Situa\u00e7\u00e3o do Ponto/i)).toBeInTheDocument());
       fireEvent.keyDown(document, { key: 'Escape' });
-      expect(screen.queryByText('Descartar detalhes?')).toBeNull();
+      expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
+      expect(mockOnCancel).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar preenchendo' }));
+      expect(screen.queryByText('Descartar alterações?')).toBeNull();
+      expect(mockOnCancel).not.toHaveBeenCalled();
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.click(screen.getByRole('button', { name: 'Descartar' }));
       expect(mockOnCancel).toHaveBeenCalled();
     });
 
-    it('calls onCancel directly on backdrop click without close dialog', async () => {
+    it('asks confirmation on backdrop click and calls onCancel only when confirmed', async () => {
       renderModal();
       await waitFor(() => expect(screen.getByText(/Situa\u00e7\u00e3o do Ponto/i)).toBeInTheDocument());
       fireEvent.click(screen.getByLabelText('Fechar modal'));
-      expect(screen.queryByText('Descartar detalhes?')).toBeNull();
+      expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
+      expect(mockOnCancel).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Descartar' }));
       expect(mockOnCancel).toHaveBeenCalled();
     });
   });

@@ -12,6 +12,8 @@ import {
 import { CourtSection, WeatherSection } from './edit-match-info-grid-sections';
 import { MatchInfoDates } from './match-info-dates';
 import { useToast } from '@/components/Toast';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 import { matchesClient } from '@/services/matchesClient';
 
 interface EditMatchInfoModalProps {
@@ -24,6 +26,7 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const [values, setValues] = useState<EditMatchInfoFormValues>(() => initialFormValues(match));
+  const dismiss = useDismissConfirm({ onClose, isBusy: saving });
 
   const updateFieldValue = <K extends keyof EditMatchInfoFormValues>(
     key: K,
@@ -56,13 +59,8 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="edit-match-info-title"
-    >
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="edit-match-info-title" onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}>
+      <div className="fixed inset-0" onClick={dismiss.requestDismiss} aria-hidden="true" />
       <div className="relative bg-telemetry-elevated border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col z-10 overflow-hidden">
         <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-telemetry-card">
           <div>
@@ -93,6 +91,7 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
           <FormFooter saving={saving} onClose={onClose} />
         </form>
       </div>
+      <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
     </div>
   );
 }

@@ -7,7 +7,10 @@ import { ModalActions } from './ModalActions';
 import { SectionRenderer } from './SectionRenderer';
 import { PointDetailsNotesModal } from './PointDetailsNotesModal';
 import { usePointDetailsModal, type PointDetailsDoublesInfo } from './use-point-details-modal';
-import { abbreviateDoublesName } from './doubles-name-abbreviation.logic';
+import { usePointDetailsKeyboard } from './point-details-modal.logic';
+import { buildPointDetailsLabels, getPointDetailsContainerClasses } from './point-details-display.logic';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 
 interface PointDetailsModalProps {
   winnerPlayerSide: 'player1' | 'player2';
@@ -31,39 +34,26 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
     vencedor, winnerName, hitterCandidates, receiverCandidates, cancelCurrentAction, canConfirm,
     confirmPointDetails, persistNoteContent,
   } = usePointDetailsModal(modalArgs);
+  const dismiss = useDismissConfirm({ onClose: cancelCurrentAction });
+  usePointDetailsKeyboard(mounted && !props.disableKeyboard && !showNotesModal && !dismiss.isConfirmOpen, dismiss.requestDismiss);
 
   if (!mounted) return null;
 
-  /**
-   * S3 fix: em duplas, o header da cascata ("Como foi o erro de X?" / "Como foi o winner de X?")
-   * não deve exibir o nome individual do jogador — isso confunde o anotador.
-   * Usamos "Dupla 1" / "Dupla 2" (com os nomes abreviados entre parênteses) para identificar
-   * qual equipe ganhou ou errou o ponto, sem nomear um jogador específico.
-   */
-  const isDoubles = Boolean(props.doubles);
-  const p1Pair = abbreviateDoublesName(props.player1Name, props.doubles?.player1Partner?.name);
-  const p2Pair = abbreviateDoublesName(props.player2Name, props.doubles?.player2Partner?.name);
-  const isP1Winner = props.winnerPlayerSide === 'player1';
-  const doublesWinnerName = isDoubles ? `Dupla ${isP1Winner ? '1' : '2'} (${isP1Winner ? p1Pair : p2Pair})` : winnerName;
-  const doublesLoserName = isDoubles ? `Dupla ${isP1Winner ? '2' : '1'} (${isP1Winner ? p2Pair : p1Pair})` : (isP1Winner ? props.player2Name : props.player1Name);
-
-  const isContained = Boolean(props.portalContainer);
-  const overlayClass = isContained
-    ? 'absolute inset-0 z-[2000] flex items-center justify-center bg-black/50 backdrop-blur-sm p-2'
-    : 'fixed inset-0 z-[2000] flex items-center justify-center bg-black/50 backdrop-blur-sm';
-  const dialogClass = isContained
-    ? 'animate-[fadeInSlideUp_0.2s_ease-out] w-full max-w-full rounded-[16px] shadow-2xl flex flex-col max-h-[96%] overflow-y-auto'
-    : 'animate-[fadeInSlideUp_0.2s_ease-out] w-[clamp(280px,90vw,560px)] landscape:w-[clamp(320px,85vw,580px)] modal-max-w-tablet mx-4 rounded-[20px] shadow-2xl flex flex-col max-h-[90vh] landscape:max-h-[96vh]';
+  const { isDoubles, doublesWinnerName, doublesLoserName } = buildPointDetailsLabels(
+    props.winnerPlayerSide, props.player1Name, props.player2Name, winnerName, props.doubles,
+  );
+  const { overlayClass, dialogClass } = getPointDetailsContainerClasses(Boolean(props.portalContainer));
 
   return createPortal(
-    <div
-      className={overlayClass}
-      role="button"
-      tabIndex={-1}
-      aria-label="Fechar modal"
-      onClick={(e) => { if (e.target === e.currentTarget) cancelCurrentAction(); }}
-      onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'Enter') cancelCurrentAction(); }}
-    >
+    <div className={overlayClass}>
+      <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        role="button"
+        tabIndex={-1}
+        aria-label="Fechar modal"
+        onClick={dismiss.requestDismiss}
+        onKeyDown={(e) => { if (e.key === 'Escape') dismiss.requestDismiss(); }}
+      />
       <div
         className={dialogClass}
         style={{
@@ -99,6 +89,10 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
       <PointDetailsNotesModal
         isOpen={showNotesModal} onClose={() => setShowNotesModal(false)}
         onSave={persistNoteContent}
+      />
+      <DiscardConfirmDialog
+        open={dismiss.isConfirmOpen} zIndexClass="z-[2200]" portalContainer={props.portalContainer}
+        onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss}
       />
     </div>,
     props.portalContainer ?? document.body

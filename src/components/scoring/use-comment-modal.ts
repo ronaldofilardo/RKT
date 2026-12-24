@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNotesModal } from '@/hooks/useNotesModal';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 
 interface UseCommentModalOptions {
   isOpen: boolean;
@@ -54,25 +55,27 @@ export function useCommentModal({ isOpen, onClose, onSave, initialText = '' }: U
     }
   }, [notes, onSave, onClose, isSubmitting]);
 
-  const onKeyDownAction = useCallback((e: React.KeyboardEvent) => {
-    if (isSubmitting) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
-    }
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      saveComment();
-    }
-  }, [onClose, saveComment, isSubmitting]);
-
   const dismissOverlay = useCallback(() => {
     if (isSubmitting) return;
     notes.clearNotes();
     onClose();
   }, [notes, onClose, isSubmitting]);
 
+  const dismiss = useDismissConfirm({ onClose: dismissOverlay, isBusy: isSubmitting });
+
+  const onKeyDownAction = useCallback((e: React.KeyboardEvent) => {
+    if (isSubmitting || dismiss.isConfirmOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dismiss.requestDismiss();
+    }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      saveComment();
+    }
+  }, [dismiss, saveComment, isSubmitting]);
+
   if (!isOpen || !mounted) return null;
 
-  return { isSubmitting, notes, textareaRef, saveComment, dismissOverlay, onKeyDownAction };
+  return { isSubmitting, notes, textareaRef, saveComment, dismiss, onKeyDownAction };
 }

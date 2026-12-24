@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import type { TennisFormat } from '@/core/scoring/types';
 import { getFormatLabel } from '@/core/scoring/format-labels';
 import { EditScoreConfirmOverlay } from './edit-score-confirm-overlay';
+import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
+import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 
 interface EditScoreModalShellProps {
   children: ReactNode;
@@ -19,16 +21,18 @@ export function EditScoreModalShell({
   matchFormat,
   onCancel,
 }: EditScoreModalShellProps) {
+  const dismiss = useDismissConfirm({ onClose: onCancel, isBusy: isConfirming });
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}>
       <div
         className="absolute inset-0 bg-black/80 backdrop-blur-sm"
         role="button"
         tabIndex={-1}
         aria-label="Fechar modal"
-        onClick={isConfirming ? undefined : onCancel}
+        onClick={isConfirming ? undefined : dismiss.requestDismiss}
         onKeyDown={(e) => {
-          if (!isConfirming && (e.key === 'Escape' || e.key === 'Enter')) onCancel();
+          if (!isConfirming && (e.key === 'Escape' || e.key === 'Enter')) dismiss.requestDismiss();
         }}
       />
       <div
@@ -50,6 +54,7 @@ export function EditScoreModalShell({
 
         {children}
       </div>
+      <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
     </div>
   );
 }
