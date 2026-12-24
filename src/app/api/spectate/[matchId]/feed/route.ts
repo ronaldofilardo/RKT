@@ -1,98 +1,76 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { canWatchMatch, isDirectlyInvolvedInMatch, type MatchAccess } from '@/core/access';
-import { prisma } from '@/lib/prisma';
+import { canWatchMatch, isDirectlyInvolvedInMatch } from '@/core/access';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { getActor } from '@/services/accessService';
 import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
 import { hasActiveSpectatorConcession, isGuestSpectatorAuthorized } from '@/services/spectator-concession.service';
 import { getSpectatorFeed } from '@/services/spectator-feed.service';
+import { resolveMatchAccess } from './feed-access.logic';
+import { createFeedTimer } from './feed-timing.logic';
 
-async function resolveMatchAccess(matchId: string): Promise<MatchAccess | null> {
-  const match = await prisma.match.findUnique({
-    where: { id: matchId },
-    select: {
-      createdByUserId: true, ctId: true, player1Id: true, player2Id: true,
-      player1PartnerId: true, player2PartnerId: true,
-      isTemplate: true, isOfficialClubAnnotation: true,
-      annotationSessions: { where: { isActive: true }, select: { annotatorUserId: true } },
-      player1: { select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } } } },
-      player2: { select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } } } },
-      player1Partner: { select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } } } },
-      player2Partner: { select: { playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true } } } },
-    },
-  });
-  if (!match) return null;
-
-  const participantPlayerIds = [match.player1Id, match.player2Id, match.player1PartnerId, match.player2PartnerId].filter(
-    (id): id is string => Boolean(id)
-  );
-
-  return {
-    createdByUserId: match.createdByUserId, ctId: match.ctId,
-    isTemplate: Boolean(match.isTemplate),
-    isOfficialClubAnnotation: Boolean(match.isOfficialClubAnnotation),
-    annotatorUserIds: match.annotationSessions.map((s) => s.annotatorUserId),
-    participantPlayerIds,
-    participantCtIds: [match.player1, match.player2, match.player1Partner, match.player2Partner].flatMap(
-      (p) => p?.playerCts?.map(({ ctId }) => ctId) ?? []
-    ),
+function respondFeed(
+  feed: Record<string, unknown>,
+  timer: ReturnType<typeof createFeedTimer>,
+  matchId: string,
+  cacheControl: string,
+  etag?: string,
+) {
+  timer.logIfSlow(matchId);
+  const headers: Record<string, string> = {
+    'Cache-Control': cacheControl,
+    'Server-Timing': timer.headerValue(),
   };
+  if (etag) headers.ETag = etag;
+  return NextResponse.json(feed, { headers });
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params;
   const clientRev = request.nextUrl.searchParams.get('rev') || undefined;
+  const timer = createFeedTimer();
 
   const guestToken = request.cookies.get(`rkt_spectator_${matchId}`)?.value || request.nextUrl.searchParams.get('token');
   if (guestToken) {
-    const isGuestAuthorized = await isGuestSpectatorAuthorized(matchId, guestToken);
+    const isGuestAuthorized = await timer.measure('auth', () => isGuestSpectatorAuthorized(matchId, guestToken));
     if (isGuestAuthorized) {
       const feed = await getSpectatorFeed({
-        matchId, clientRev, broadcastConsentPlayerIds: [], isViewerDirectlyInvolved: false,
+        matchId, clientRev, isViewerDirectlyInvolved: false, onMeasure: timer.measure,
       });
       if (!feed.ok) return NextResponse.json({ error: feed.error }, { status: feed.status });
-      return NextResponse.json(feed, {
-        headers: {
-          'Cache-Control': 'private, no-store, no-cache, must-revalidate',
-          ETag: `"${feed.rev}"`,
-        },
-      });
+      return respondFeed(feed, timer, matchId, 'private, no-store, no-cache, must-revalidate', `"${feed.rev}"`);
     }
   }
 
-  const user = await getAccessUserFromRequest(request);
+  const user = await timer.measure('auth', () => getAccessUserFromRequest(request));
   if (!user) return NextResponse.json({ error: 'FORBIDDEN', message: 'Acesso não autorizado' }, { status: 403 });
 
-  const matchAccess = await resolveMatchAccess(matchId);
+  const [matchAccess, actor, isSpectatorGranted] = await timer.measure('auth', () =>
+    Promise.all([
+      resolveMatchAccess(matchId),
+      getActor(user.id),
+      hasActiveSpectatorConcession(matchId, user.id),
+    ]),
+  );
   if (!matchAccess) return NextResponse.json({ error: 'MATCH_NOT_FOUND' }, { status: 404 });
 
-  const actor = await getActor(user.id);
-  const isSpectatorGranted = await hasActiveSpectatorConcession(matchId, user.id);
   const isParticipantGuardian = Boolean(actor?.guardianOfPlayerIds?.some((id) => matchAccess.participantPlayerIds.includes(id)));
   const allowGuardianLive = isParticipantGuardian
-    ? await resolveUserBillingState({
-        userId: user.id, role: user.role, activeContextId: user.contextId ?? null,
-        activeArea: 'RESPONSAVEL', canOperate: true,
-        memberships: (actor?.memberships ?? []).map((m) => ({ kind: m.kind, ctId: m.ctId ?? null, status: m.status })), createdAt: new Date(), userBillingExempt: false,
-      }).then((b) => b.status === 'ACTIVE' || b.status === 'FREE_TRIAL' || b.status === 'LAST_FREE' || b.status === 'EXEMPT')
+    ? await timer.measure('auth', () =>
+        resolveUserBillingState({
+          userId: user.id, role: user.role, activeContextId: user.contextId ?? null,
+          activeArea: 'RESPONSAVEL', canOperate: true,
+          memberships: (actor?.memberships ?? []).map((m) => ({ kind: m.kind, ctId: m.ctId ?? null, status: m.status })),
+          createdAt: new Date(), userBillingExempt: false,
+        }).then((b) => b.status === 'ACTIVE' || b.status === 'FREE_TRIAL' || b.status === 'LAST_FREE' || b.status === 'EXEMPT'),
+      )
     : false;
   const authorized = actor && canWatchMatch(actor, matchAccess, isSpectatorGranted, allowGuardianLive);
   if (!authorized) return NextResponse.json({ error: 'FORBIDDEN', message: 'Você não tem permissão para acompanhar esta partida' }, { status: 403 });
 
-  const broadcastConsents = prisma.consentRecord
-    ? await prisma.consentRecord.findMany({
-        where: { playerId: { in: [...matchAccess.participantPlayerIds] as string[] }, purpose: 'BROADCAST', revokedAt: null },
-        select: { playerId: true },
-      })
-    : [];
-  const broadcastConsentPlayerIds = broadcastConsents.map((c) => c.playerId);
-
   const isDirectlyInvolved = actor ? isDirectlyInvolvedInMatch(actor, matchAccess) : false;
   const feed = await getSpectatorFeed({
-    matchId, clientRev,
-    broadcastConsentPlayerIds: isDirectlyInvolved ? [...broadcastConsentPlayerIds] : [],
-    isViewerDirectlyInvolved: isDirectlyInvolved,
+    matchId, clientRev, isViewerDirectlyInvolved: isDirectlyInvolved, onMeasure: timer.measure,
   });
   if (!feed.ok) return NextResponse.json({ error: feed.error }, { status: feed.status });
-  return NextResponse.json(feed, { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } });
+  return respondFeed(feed, timer, matchId, 'no-store, no-cache, must-revalidate');
 }

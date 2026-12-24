@@ -1,21 +1,22 @@
 import { getFeedAggregation, computeFeedFingerprint } from './spectator-feed.fingerprint';
 import { buildFullSpectatorView } from './spectator-feed.builder';
+import { getOrBuildSpectatorView } from './spectator-feed.view-cache';
 import { calculateSignalStatus, deriveMatchRhythm } from '@/core/spectate';
 
 export interface GetSpectatorFeedParams {
   matchId: string;
   clientRev?: string;
-  /** IDs dos atletas menores com consentimento ativo de BROADCAST (nomes reais podem ser exibidos). */
-  broadcastConsentPlayerIds?: readonly string[];
   isViewerDirectlyInvolved?: boolean;
   nowMs?: number;
+  onMeasure?: <T>(stage: 'agg' | 'view', fn: () => Promise<T>) => Promise<T>;
 }
 
 export async function getSpectatorFeed(params: GetSpectatorFeedParams) {
-  const { matchId, clientRev, broadcastConsentPlayerIds, isViewerDirectlyInvolved, nowMs = Date.now() } = params;
+  const { matchId, clientRev, isViewerDirectlyInvolved, nowMs = Date.now(), onMeasure } = params;
+  const measure = onMeasure ?? (<T>(_s: 'agg' | 'view', fn: () => Promise<T>) => fn());
 
   // 1. Passo 0: Agregação barata de escalares (< 150 bytes no banco)
-  const agg = await getFeedAggregation(matchId);
+  const agg = await measure('agg', () => getFeedAggregation(matchId));
   if (!agg || !agg.match) return { ok: false as const, error: 'NOT_FOUND', status: 404 };
 
   const rev = computeFeedFingerprint(agg);
@@ -49,13 +50,16 @@ export async function getSpectatorFeed(params: GetSpectatorFeedParams) {
     };
   }
 
-  // 3. Se houve alteração: carrega dados completos projetados
-  const view = await buildFullSpectatorView({
-    matchId,
-    annotatorName: agg.annotatorName,
-    broadcastConsentPlayerIds,
-    isViewerDirectlyInvolved,
-  });
+  // 3. Se houve alteração: carrega dados completos com cache curto e coalescência
+  const view = await measure('view', () =>
+    getOrBuildSpectatorView({
+      matchId,
+      rev,
+      isViewerDirectlyInvolved,
+      nowMs,
+      build: () => buildFullSpectatorView({ matchId, annotatorName: agg.annotatorName, isViewerDirectlyInvolved }),
+    }),
+  );
 
   return {
     ok: true as const,

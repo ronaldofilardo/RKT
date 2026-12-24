@@ -62,7 +62,9 @@ export async function getFeedAggregation(matchId: string): Promise<FeedAggregati
 
 export function computeFeedFingerprint(agg: FeedAggregation): string {
   const matchUpdMs = new Date(agg.match!.updatedAt).getTime();
-  const hbMs = agg.lastHeartbeatAt ? new Date(agg.lastHeartbeatAt).getTime() : 0;
-  return `${agg.match!.version}_${agg.match!.state}_${agg.pointCount}_${agg.maxSeq}_${agg.maxPtUpdMs}_${matchUpdMs}_${agg.scoreEditCount}_${hbMs}`;
+  // `lastHeartbeatAt` e `lastSessionChangeAt` (`session.updatedAt`) NÃO podem entrar no `rev`:
+  // o heartbeat altera ambos a cada ~20 s sem mudar a `view` e forçaria rebuild completo.
+  const annotatorKey = encodeURIComponent(agg.annotatorName ?? '');
+  return `${agg.match!.version}_${agg.match!.state}_${agg.pointCount}_${agg.maxSeq}_${agg.maxPtUpdMs}_${matchUpdMs}_${agg.scoreEditCount}_${annotatorKey}`;
 }
 
