@@ -67,7 +67,7 @@ describe('filterActiveAssignedNotifications', () => {
         { id: 'm1', state: 'IN_PROGRESS' },
       ])
       .mockResolvedValueOnce([
-        { sourceMatchId: 'm1' },
+        { sourceMatchId: 'm1', state: 'FINISHED' },
       ]);
 
     const result = await filterActiveAssignedNotifications(notifs, 'user-coach-1');

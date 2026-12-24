@@ -8,8 +8,6 @@ import {
 } from './match-resolve-payload.logic';
 import { writeAuditLog } from './audit-log.service';
 
-const ANNOTATION_INCLUDE = { player1: true, player2: true } as const;
-
 async function findActiveDerived(templateId: string, userId: string) {
   return prisma.match.findFirst({
     where: {
@@ -42,12 +40,14 @@ export async function resolveOrCreateAnnotation(
   mode: 'resolve' | 'create' = 'resolve',
   ctId?: string | null,
 ) {
-  const template = (await prisma.match.findFirst({
-    where: { id: templateId, deletedAt: null },
-    include: {
-      assignedCoaches: { select: { coachId: true } },
-    },
-  })) as TemplateRecord | null;
+  const [templateRaw, existingRaw] = await Promise.all([
+    prisma.match.findFirst({
+      where: { id: templateId, deletedAt: null },
+      include: { assignedCoaches: { select: { coachId: true } } },
+    }),
+    findActiveDerived(templateId, actor.userId),
+  ]);
+  const template = templateRaw as TemplateRecord | null;
 
   if (!template) throw new NotFoundError('MatchTemplate', templateId);
   const canResolve = await canResolveTargetMatch(template, actor);
@@ -61,8 +61,7 @@ export async function resolveOrCreateAnnotation(
     return alreadyAnnotatingResponse(template.id, template.state, mode);
   }
 
-  const existing = await findActiveDerived(templateId, actor.userId);
-  if (existing) return alreadyAnnotatingResponse(existing.id, existing.state, mode);
+  if (existingRaw) return alreadyAnnotatingResponse(existingRaw.id, existingRaw.state, mode);
 
   if (template.state === 'FINISHED' || template.state === 'CANCELLED') {
     throw new ConflictError('Esta partida já foi encerrada');
@@ -71,7 +70,7 @@ export async function resolveOrCreateAnnotation(
   const { data, resolvedCtId } = buildDerivedAnnotationData(template, actor, ctId);
 
   try {
-    const derived = await prisma.match.create({ data, include: ANNOTATION_INCLUDE });
+    const derived = await prisma.match.create({ data, select: { id: true, state: true } });
 
     await writeAuditLog({
       actorUserId: actor.userId,

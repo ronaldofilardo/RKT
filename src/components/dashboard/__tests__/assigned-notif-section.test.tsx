@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { AssignedNotifSection } from '../assigned-notif-section';
 
 const mockUseAssigned = jest.fn();
@@ -12,8 +12,10 @@ jest.mock('@/components/Toast', () => ({
   useToast: () => ({ toast: jest.fn() }),
 }));
 
+const mockPush = jest.fn();
+const mockPrefetch = jest.fn();
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockPush, prefetch: mockPrefetch }),
 }));
 
 describe('AssignedNotifSection', () => {
@@ -61,6 +63,38 @@ describe('AssignedNotifSection', () => {
     render(<AssignedNotifSection />);
     expect(screen.getByText(/Avisos de Designação/i)).toBeInTheDocument();
     expect(screen.getByText('P1 × P2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Anotar partida' })).toBeInTheDocument();
+  });
+
+  it('exibe Continuar anotando com parciais e navega direto quando há derivada ativa', () => {
+    mockPush.mockClear();
+    mockPrefetch.mockClear();
+    mockUseAssigned.mockReturnValue({
+      notifications: [
+        {
+          id: 'n2',
+          derivedMatchId: 'derived-1',
+          derivedState: 'IN_PROGRESS',
+          derivedScoreSummary: '6/4 3/2',
+          payload: {
+            matchId: 'm2',
+            templateId: 't2',
+            player1Name: 'Ana',
+            player2Name: 'Bia',
+            assignedByName: 'Gestor',
+          },
+          createdAt: new Date(),
+        },
+      ],
+      isLoading: false,
+      markAsRead: jest.fn(),
+    });
+
+    render(<AssignedNotifSection />);
+    expect(screen.getByText(/6\/4 3\/2/)).toBeInTheDocument();
+    expect(mockPrefetch).toHaveBeenCalledWith('/match/derived-1/scoring');
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar anotando' }));
+    expect(mockPush).toHaveBeenCalledWith('/match/derived-1/scoring');
   });
 });
 

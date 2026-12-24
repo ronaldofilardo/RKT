@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback } from 'react';
 
 export interface AssignedNotificationItem {
   id: string;
+  derivedMatchId?: string;
+  derivedState?: 'SCHEDULED' | 'IN_PROGRESS' | 'FINISHED' | 'CANCELLED';
+  derivedScoreSummary?: string;
   payload: {
     matchId: string;
     templateId: string;

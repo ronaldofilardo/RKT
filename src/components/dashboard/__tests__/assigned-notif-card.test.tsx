@@ -52,7 +52,7 @@ describe('AssignedNotifCard', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('clique em "Ver Partida" não descarta o aviso, cria a anotação e redireciona para o scoring', async () => {
+  it('clique em "Anotar partida" não descarta o aviso, cria a anotação e redireciona para o scoring', async () => {
     const onDismiss = jest.fn();
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
@@ -62,7 +62,7 @@ describe('AssignedNotifCard', () => {
 
     render(<AssignedNotifCard notification={notif} onDismiss={onDismiss} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Partida' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Anotar partida' }));
 
     await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith('/match/match-derivado-1/scoring');
@@ -82,7 +82,7 @@ describe('AssignedNotifCard', () => {
 
     render(<AssignedNotifCard notification={notif} onDismiss={onDismiss} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Partida' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Anotar partida' }));
 
     await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith('/match/match-existente-9/scoring');
@@ -101,7 +101,7 @@ describe('AssignedNotifCard', () => {
 
     render(<AssignedNotifCard notification={notif} onDismiss={onDismiss} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Partida' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Anotar partida' }));
 
     await waitFor(() => {
       expect(mockPush).not.toHaveBeenCalled();
