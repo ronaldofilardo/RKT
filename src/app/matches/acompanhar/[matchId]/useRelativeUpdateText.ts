@@ -23,7 +23,7 @@ export function useRelativeUpdateText(
   if (status === 'NOT_STARTED') return 'Aguardando início dos pontos';
   if (status === 'NO_SIGNAL') return `Sem sinal do anotador há ${elapsed} s`;
   if (status === 'FINISHED') return 'Partida encerrada';
-  if (status === 'PAUSED') return 'Anotação pausada';
+  if (status === 'PAUSED') return 'Pausada';
 
   return `Atualizado há ${elapsed || 1} s`;
 }

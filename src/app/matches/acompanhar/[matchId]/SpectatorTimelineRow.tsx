@@ -2,8 +2,10 @@
 
 import React from 'react';
 import { describeSpectatorPoint, type SpectatorPoint } from '@/core/spectate';
+import { Tooltip } from '@/components/ui/tooltip';
 import { buildSpectatorDetailChips } from './spectator-point-detail.logic';
 import { badgeClass } from './spectator-timeline-badge.logic';
+import { getSpectatorChipTooltip } from './spectator-chip-tooltip.logic';
 
 const OPPONENT_FAULT_TYPES = new Set(['DOUBLE_FAULT', 'FAULT_SECOND', 'UNFORCED_ERROR', 'FORCED_ERROR']);
 
@@ -15,9 +17,11 @@ function buildPointFallbackText(type: string): string {
 export function SpectatorTimelineRow({
   point,
   showGame,
+  showLegendTooltips = true,
 }: {
   point: SpectatorPoint;
   showGame: boolean;
+  showLegendTooltips?: boolean;
 }) {
   const isSide1 = point.winnerSide === 'side1';
   const isServeChip = point.type === 'ACE' || point.type === 'DOUBLE_FAULT' || point.type === 'FAULT_SECOND';
@@ -31,13 +35,18 @@ export function SpectatorTimelineRow({
       <div className={`flex flex-wrap items-center gap-1 ${isSide1 ? 'justify-end' : 'justify-start'}`}>
         {chips.length > 0 ? (
           chips.map((c, i) => (
-            <span
+            <Tooltip
               key={`${c.text}-${i}`}
-              className={`inline-flex items-center rounded border px-1.5 py-0.5 font-sans tabular-nums text-[10px] font-medium leading-none ${badgeClass(c.tone)}`}
-              data-testid={i === 0 ? 'point-detail-chip' : undefined}
+              content={showLegendTooltips ? getSpectatorChipTooltip(c.text) : ''}
+              align={isSide1 ? 'end' : 'start'}
             >
-              {c.text}
-            </span>
+              <span
+                className={`inline-flex items-center rounded border px-1.5 py-0.5 font-sans tabular-nums text-[10px] font-medium leading-none ${badgeClass(c.tone)}`}
+                data-testid={i === 0 ? 'point-detail-chip' : undefined}
+              >
+                {c.text}
+              </span>
+            </Tooltip>
           ))
         ) : (
           !isServeChip && (
@@ -62,7 +71,7 @@ export function SpectatorTimelineRow({
         {isSide1 ? content : null}
       </div>
       <span
-        className={`w-[72px] shrink-0 text-center font-sans tabular-nums text-xs ${
+        className={`w-[88px] shrink-0 whitespace-nowrap text-center font-sans tabular-nums text-xs ${
           showGame ? 'font-semibold text-telemetry-text-primary' : 'text-telemetry-text-muted'
         }`}
       >

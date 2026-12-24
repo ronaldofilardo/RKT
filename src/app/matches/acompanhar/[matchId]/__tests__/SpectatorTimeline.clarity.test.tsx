@@ -23,7 +23,7 @@ describe('SpectatorTimeline — clareza, sem duplicação e iniciais anonimizada
       makePoint({ id: 'p2', seq: 2, gameNumber: 1, scoreAfter: '15-15', winnerSide: 'side1', type: 'DOUBLE_FAULT' }),
       makePoint({ id: 'p3', seq: 3, gameNumber: 1, scoreAfter: '30-15', winnerSide: 'side1', type: 'ACE' }),
     ];
-    render(<SpectatorTimeline points={points} side1Label="Lucas Pereira" side2Label="Atleta #123456" />);
+    render(<SpectatorTimeline points={points} side1Label="Lucas Pereira" side2Label="Atleta #123456" viewMode="list" />);
 
     expect(screen.getByText('Ponto de: L.P.')).toBeInTheDocument();
     expect(screen.getByText('Ponto de: #123456')).toBeInTheDocument();

@@ -9,9 +9,18 @@ import type { FloatingSpectatorItem } from '@/contexts/floating-spectator.logic'
 import { FloatingSpectatorPanel } from './FloatingSpectatorPanel';
 import { FloatingSpectatorPill } from './FloatingSpectatorPill';
 import { summarizeScore } from './floating-spectator-summary.logic';
+import { getMatchFormatDisplayLabel } from '@/app/gestor/club-matches.logic';
 import { useDraggablePosition } from './use-floating-window';
 
-const AUTO_MIN_POLL_MS = 15_000;
+const AUTO_POLL_MS = 10_000;
+
+function formatCompactMatchLabel(format?: string): string {
+  const full = format ? getMatchFormatDisplayLabel(format) : '';
+  return full
+    .replace(' com vantagem', ' c/ vant.')
+    .replace(' sem vantagem', ' s/ vant.')
+    .replace(' sets ', ' ');
+}
 
 interface Props {
   item: FloatingSpectatorItem;
@@ -31,12 +40,14 @@ interface Props {
  */
 export function FloatingSpectatorWindow({ item, index, expanded, isDesktop, zIndex, dock, onToggle, onClose, onFocus }: Props) {
   const [auto, setAuto] = useState(false);
-  const feed = useSpectatorFeed(item.matchId, { autoPoll: auto, minPollMs: AUTO_MIN_POLL_MS });
+  const feed = useSpectatorFeed(item.matchId, { autoPoll: auto, pollIntervalMs: AUTO_POLL_MS });
   const { pos, handlers } = useDraggablePosition(index);
   const updateText = useRelativeUpdateText(feed.lastUpdated, feed.status, feed.isClientOffline);
   const { view } = feed;
 
   const title = view ? view.match.sides.map((s) => s.label).join(' × ') : item.title;
+  const formatLabel = view ? formatCompactMatchLabel(view.match.format) : undefined;
+  const formatTitle = view ? getMatchFormatDisplayLabel(view.match.format) : undefined;
   const summary = view ? summarizeScore(view.score, feed.status === 'FINISHED') : '';
 
   let body;
@@ -53,6 +64,8 @@ export function FloatingSpectatorWindow({ item, index, expanded, isDesktop, zInd
       {expanded && (
         <FloatingSpectatorPanel
           title={title}
+          formatLabel={formatLabel}
+          formatTitle={formatTitle}
           updateText={updateText}
           isDesktop={isDesktop}
           pos={pos}

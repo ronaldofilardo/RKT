@@ -35,7 +35,7 @@ describe('SpectatorTimeline — aviso de ajuste de placar no momento exato', () 
 
   it('intercala o aviso entre o ponto 2 e o ponto 3 (lista do mais novo para o mais antigo)', () => {
     render(
-      <SpectatorTimeline points={[point(1), point(2), point(3)]} side1Label="Ana" side2Label="Bia" markers={[marker]} />,
+      <SpectatorTimeline points={[point(1), point(2), point(3)]} side1Label="Ana" side2Label="Bia" markers={[marker]} viewMode="list" />,
     );
     const items = Array.from(screen.getByLabelText('Linha do tempo de pontos').children);
     // ordem exibida: ponto 3, AVISO, ponto 2, ponto 1

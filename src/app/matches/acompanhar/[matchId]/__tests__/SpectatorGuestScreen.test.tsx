@@ -78,7 +78,7 @@ describe('Spectator Guest Screen Components', () => {
     expect(screen.getByText('B. L.')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument(); // p1 sets won
     expect(screen.getByText('2')).toBeInTheDocument(); // p2 sets won
-    expect(screen.getByText('Atualizado há poucos segundos')).toBeInTheDocument();
+    expect(screen.queryByText('Atualizado há poucos segundos')).not.toBeInTheDocument();
     expect(screen.getByText('40')).toBeInTheDocument();
     expect(screen.getByText('30')).toBeInTheDocument();
     expect(screen.getByText('Pts')).toBeInTheDocument();
@@ -107,14 +107,17 @@ it('SpectatorLastPointBanner renders single-line accent banner', () => {
     expect(screen.getByRole('button', { name: 'Resumo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Estatísticas' })).toBeInTheDocument();
 
-    // Timeline is shown on Pontos tab - 3-column header + ACE chip without duplication
+    // Timeline opens in Fita mode; switch to Lista to verify detailed row view
+    expect(screen.getByRole('button', { name: 'Fita' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('G4 · 40-30')).toBeInTheDocument();
     expect(screen.getByText('Ponto de: A.S.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Lista' }));
     expect(screen.getByText('1º ACE')).toBeInTheDocument();
 
-    // Click Resumo
+    // Click Resumo — Fita/Lista toggle hides when leaving Pontos
     fireEvent.click(screen.getByRole('button', { name: 'Resumo' }));
     expect(screen.getByText('Total de Pontos')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Modo de visualização dos pontos' })).not.toBeInTheDocument();
 
     // Click Estatísticas
     fireEvent.click(screen.getByRole('button', { name: 'Estatísticas' }));

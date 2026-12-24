@@ -30,59 +30,52 @@ export function SpectatorScoreboard({
   const p2DisplayName = displayNames?.player2 ?? player2.name;
 
   return (
-    <div className={`sticky top-0 z-20 bg-telemetry-card/95 backdrop-blur-sm py-2 transition-opacity ${isDimmed ? 'opacity-70' : 'opacity-100'}`}>
-      {isDimmed && (
-        <div className="flex justify-end mb-1">
-          <span className="px-1.5 py-0.5 text-[9px] uppercase font-bold bg-telemetry-alert/20 text-telemetry-alert rounded border border-telemetry-alert/30">
-            Último recebido
-          </span>
-        </div>
-      )}
-      <div className="border-b border-telemetry-border/10 px-4 py-3">
-        <div className="flex items-center justify-between">
-          <div className="text-left">
-            <p className="font-sans tabular-nums text-sm text-telemetry-text-muted">{p1DisplayName}</p>
-            <p className={`font-sans tabular-nums text-2xl font-bold tabular-nums ${isFinished && winner === 'player1' ? 'text-telemetry-volt' : 'text-telemetry-text-primary'}`}>
+    <div className="shrink-0 bg-telemetry-card">
+      <div className={`border-b border-telemetry-border/10 px-4 py-2 transition-opacity ${isDimmed ? 'opacity-70' : 'opacity-100'}`}>
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-left min-w-0">
+            <p className="font-sans tabular-nums text-sm text-telemetry-text-muted truncate">{p1DisplayName}</p>
+            <p className={`font-sans tabular-nums text-2xl font-bold ${isFinished && winner === 'player1' ? 'text-telemetry-volt' : 'text-telemetry-text-primary'}`}>
               {p1Score}
             </p>
           </div>
 
-          <div className="text-center">
-            <p className="font-sans tabular-nums text-sm text-telemetry-text-muted">
-              {isFinished ? 'Final' : isDimmed ? 'Sem conexão — último recebido' : 'Atualizado há poucos segundos'}
-            </p>
-            <p className="font-sans tabular-nums text-lg text-telemetry-text-muted">–</p>
+          <div className="flex flex-col items-center justify-center shrink-0">
+            {isFinished ? (
+              <>
+                <p className="font-sans tabular-nums text-sm text-telemetry-text-muted">Final</p>
+                {winner && (
+                  <p className="font-sans tabular-nums text-[11px] text-telemetry-volt">
+                    {winner === 'player1' ? p1DisplayName : p2DisplayName} venceu
+                  </p>
+                )}
+              </>
+            ) : gamePoints ? (
+              <div className="flex items-center justify-center gap-1.5">
+                <span className={`px-2 py-0.5 rounded text-[11px] font-sans tabular-nums font-semibold ${
+                  serverSide === 'player1' ? 'bg-telemetry-text-primary text-telemetry-base' : 'bg-telemetry-volt/20 text-telemetry-volt'
+                }`}>
+                  {gamePoints.player1}
+                </span>
+                <span className="font-sans tabular-nums text-xs text-telemetry-text-muted">{gamePoints.title ?? 'Pts'}</span>
+                <span className={`px-2 py-0.5 rounded text-[11px] font-sans tabular-nums font-semibold ${
+                  serverSide === 'player2' ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-volt/20 text-telemetry-volt'
+                }`}>
+                  {gamePoints.player2}
+                </span>
+              </div>
+            ) : (
+              <p className="font-sans tabular-nums text-lg text-telemetry-text-muted">–</p>
+            )}
           </div>
 
-          <div className="text-right">
-            <p className="font-sans tabular-nums text-sm text-telemetry-text-muted">{p2DisplayName}</p>
-            <p className={`font-sans tabular-nums text-2xl font-bold tabular-nums ${isFinished && winner === 'player2' ? 'text-telemetry-volt' : 'text-telemetry-text-primary'}`}>
+          <div className="text-right min-w-0">
+            <p className="font-sans tabular-nums text-sm text-telemetry-text-muted truncate">{p2DisplayName}</p>
+            <p className={`font-sans tabular-nums text-2xl font-bold ${isFinished && winner === 'player2' ? 'text-telemetry-volt' : 'text-telemetry-text-primary'}`}>
               {p2Score}
             </p>
           </div>
         </div>
-
-        {isFinished && winner && (
-          <p className="mt-2 text-center font-sans tabular-nums text-xs text-telemetry-volt">
-            {winner === 'player1' ? p1DisplayName : p2DisplayName} venceu
-          </p>
-        )}
-
-        {!isFinished && gamePoints && (
-          <div className="mt-2 flex items-center justify-center gap-2">
-            <span className={`px-2 py-0.5 rounded text-[10px] font-sans tabular-nums font-medium ${
-              serverSide === 'player1' ? 'bg-telemetry-text-primary text-telemetry-base' : 'bg-telemetry-volt/20 text-telemetry-volt'
-            }`}>
-              {gamePoints.player1}
-            </span>
-            <span className="font-sans tabular-nums text-xs text-telemetry-text-muted">{gamePoints.title ?? 'Pts'}</span>
-            <span className={`px-2 py-0.5 rounded text-[10px] font-sans tabular-nums font-medium ${
-              serverSide === 'player2' ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-volt/20 text-telemetry-volt'
-            }`}>
-              {gamePoints.player2}
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );

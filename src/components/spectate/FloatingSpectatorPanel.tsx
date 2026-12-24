@@ -5,6 +5,8 @@ import { PANEL_WIDTH } from './use-floating-window';
 
 interface Props {
   title: string;
+  formatLabel?: string;
+  formatTitle?: string;
   updateText: string;
   isDesktop: boolean;
   pos: { x: number; y: number };
@@ -51,13 +53,15 @@ export function FloatingSpectatorPanel(p: Props) {
       >
         <div className="flex-1 min-w-0">
           <p className="m-0 text-[13px] font-medium truncate">{p.title}</p>
-          <p className="m-0 text-[11px] text-telemetry-text-muted truncate">{p.updateText}</p>
+          <p className="m-0 text-[11px] text-telemetry-text-muted truncate" title={p.formatTitle}>
+            {p.formatLabel ? `${p.formatLabel} · ${p.updateText}` : p.updateText}
+          </p>
         </div>
         <button
           type="button"
           onClick={p.onToggleAuto}
           aria-pressed={p.auto}
-          title="Atualização automática (a cada 15 s ou mais)"
+          title="Atualização automática (a cada 10 s a partir da última atualização)"
           className={`px-2 py-1 text-[11px] rounded-md border transition-colors ${p.auto ? 'border-telemetry-blue text-telemetry-blue' : 'border-telemetry-border/30 text-telemetry-text-muted'}`}
         >
           Auto
@@ -74,7 +78,7 @@ export function FloatingSpectatorPanel(p: Props) {
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeWidth={2} d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </header>
-      <div className="flex flex-col gap-3 p-3 min-h-0 overflow-y-auto overflow-x-auto">{p.children}</div>
+      <div className="flex flex-col flex-1 min-h-0 overflow-hidden">{p.children}</div>
     </section>
   );
 }

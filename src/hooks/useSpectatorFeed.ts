@@ -12,10 +12,12 @@ export interface SpectatorFeedOptions {
   autoPoll?: boolean;
   /** Piso (ms) para o intervalo de polling automático. Padrão 0 = respeita o ritmo do servidor. */
   minPollMs?: number;
+  /** Intervalo fixo (ms) quando `autoPoll` está ativo; reinicia a partir da última atualização (manual ou automática). */
+  pollIntervalMs?: number;
 }
 
 export function useSpectatorFeed(matchId: string, options: SpectatorFeedOptions = {}) {
-  const { autoPoll = true, minPollMs = 0 } = options;
+  const { autoPoll = true, minPollMs = 0, pollIntervalMs } = options;
   const [view, setView] = useState<SpectatorView | null>(null);
   const [status, setStatus] = useState<SpectatorFeedStatus>('LIVE');
   const [ageSeconds, setAgeSeconds] = useState<number | null>(null);
@@ -32,7 +34,7 @@ export function useSpectatorFeed(matchId: string, options: SpectatorFeedOptions 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fetchFeed = useCallback(async () => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (!navigator.onLine) { setIsClientOffline(true); if (autoPoll) timerRef.current = setTimeout(fetchFeed, 10_000); return; }
+    if (!navigator.onLine) { setIsClientOffline(true); if (autoPoll) timerRef.current = setTimeout(fetchFeed, pollIntervalMs ?? 10_000); return; }
     if (autoPoll && Date.now() - startTimeRef.current > MAX_SESSION_DURATION_MS) return setIsSessionExpired(true);
 
     try {
@@ -53,13 +55,14 @@ export function useSpectatorFeed(matchId: string, options: SpectatorFeedOptions 
       revRef.current = data.rev;
 
       if (autoPoll && data.status !== 'FINISHED') {
-        timerRef.current = setTimeout(fetchFeed, Math.max(data.nextPollInMs || 15_000, minPollMs));
+        const delay = pollIntervalMs ?? Math.max(data.nextPollInMs || 15_000, minPollMs);
+        timerRef.current = setTimeout(fetchFeed, delay);
       }
     } catch {
       setIsClientOffline(true);
-      if (autoPoll) timerRef.current = setTimeout(fetchFeed, 20_000);
+      if (autoPoll) timerRef.current = setTimeout(fetchFeed, pollIntervalMs ?? 20_000);
     }
-  }, [matchId, autoPoll, minPollMs]);
+  }, [matchId, autoPoll, minPollMs, pollIntervalMs]);
 
   /** Atualização manual (botão "Atualizar"). Usa `rev`, então se nada mudou o servidor não reenvia os pontos. */
   const refresh = useCallback(async () => {
