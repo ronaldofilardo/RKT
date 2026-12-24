@@ -34,4 +34,12 @@ describe('HelpSearch (busca full-text da Central de Ajuda)', () => {
     fireEvent.change(input(), { target: { value: '' } });
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
+
+  it('exibe trecho contextual com destaque do termo buscado abaixo do título', () => {
+    render(<HelpSearch />);
+    fireEvent.change(input(), { target: { value: 'dupla' } });
+    const marks = document.querySelectorAll('mark');
+    expect(marks.length).toBeGreaterThan(0);
+    expect(marks[0].textContent?.toLowerCase()).toContain('dupla');
+  });
 });
