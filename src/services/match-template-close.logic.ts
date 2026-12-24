@@ -32,7 +32,14 @@ export async function closePublicTemplate(
     };
   }
 
-  const isGestorOwner = Boolean(match.ctId && gestorCtIds.includes(match.ctId));
+  let isGestorOwner = Boolean(match.ctId && gestorCtIds.includes(match.ctId));
+  if (!isGestorOwner && match.ctId === null && match.createdByUserId && gestorCtIds.length > 0 && prisma.membership?.findFirst) {
+    const creatorMember = await prisma.membership.findFirst({
+      where: { userId: match.createdByUserId, ctId: { in: [...gestorCtIds] }, status: 'ACTIVE' },
+      select: { id: true },
+    });
+    isGestorOwner = Boolean(creatorMember);
+  }
   if (match.createdByUserId !== actorUserId && !isGestorOwner) {
     return {
       ok: false,

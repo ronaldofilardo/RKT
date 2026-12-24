@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect } from 'react';
+
 interface ConfirmDeleteMatchDialogProps {
   onCancel: () => void;
   onConfirm: () => void;
@@ -20,6 +22,14 @@ export function ConfirmDeleteMatchDialog({
   loading = false,
   error = null,
 }: ConfirmDeleteMatchDialogProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loading) onCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [loading, onCancel]);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div

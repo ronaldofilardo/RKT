@@ -34,15 +34,21 @@ export function useGestorDeleteMatch({
     setDeleting(true);
     setDeleteError(null);
     const target = matchToDelete;
-    const result = await executeDeleteMatch(target);
-    setDeleting(false);
+    let result: Awaited<ReturnType<typeof executeDeleteMatch>>;
+    try {
+      result = await executeDeleteMatch(target);
+    } catch {
+      result = { ok: false, error: 'Erro de conexão ao excluir a partida.' };
+    } finally {
+      setDeleting(false);
+    }
 
     if (result.ok) {
       setMatchToDelete(null);
       onRemoveMatch?.(target.id);
       const msg = target.state === 'FINISHED' ? 'Partida encerrada arquivada com sucesso.' : 'Partida excluída com sucesso.';
       toast({ type: 'success', message: msg });
-      await fetchMatchesData();
+      await fetchMatchesData().catch(() => undefined);
       return;
     }
 

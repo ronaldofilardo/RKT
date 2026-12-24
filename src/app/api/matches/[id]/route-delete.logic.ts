@@ -5,7 +5,7 @@ import { deleteMatch } from '@/services/matchService';
 import { DeleteMatchInputSchema } from '@/schemas/contracts';
 import { assertCtWritable } from '@/services/ct-billing-guard';
 import { assertNotTrialOnDelete } from './match-delete-trial-guard.logic';
-import { isGestorOfMatch } from './match-delete-access.logic';
+import { resolveGestorCtIdForMatch } from './match-delete-access.logic';
 import type { Actor } from '@/core/access';
 
 /**
@@ -42,7 +42,8 @@ export async function handleMatchDelete(
     if (!match) return NextResponse.json({ error: 'MATCH_NOT_FOUND' }, { status: 404 });
 
     const isCreator = match.createdByUserId === currentUserId;
-    const isGestor = await isGestorOfMatch(actor, match);
+    const gestorCtId = await resolveGestorCtIdForMatch(actor, match);
+    const isGestor = Boolean(gestorCtId);
     if (!isCreator && !isGestor) {
       return NextResponse.json(
         { error: 'FORBIDDEN', message: 'Apenas o anotador criador pode excluir sua partida' },
@@ -50,7 +51,7 @@ export async function handleMatchDelete(
       );
     }
 
-    const effectiveCtId = match.ctId ?? match.sourceMatch?.ctId;
+    const effectiveCtId = match.ctId ?? match.sourceMatch?.ctId ?? gestorCtId;
     const blocked = await assertCtWritable(effectiveCtId);
     if (blocked) return blocked;
 

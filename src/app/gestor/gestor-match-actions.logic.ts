@@ -37,11 +37,15 @@ export interface DeleteMatchActionResult { ok: boolean; error?: string }
 
 export async function executeDeleteMatch(match: ClubMatchItem): Promise<DeleteMatchActionResult> {
   const url = match.isTemplate || match.isPublicTemplate ? `/api/matches/${match.id}/template` : `/api/matches/${match.id}`;
-  const res = await fetch(url, { method: 'DELETE', credentials: 'same-origin' });
-  if (res.ok) return { ok: true };
+  try {
+    const res = await fetch(url, { method: 'DELETE', credentials: 'same-origin' });
+    if (res.ok) return { ok: true };
 
-  const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-  return { ok: false, error: body.message || body.error || 'Não foi possível excluir a partida.' };
+    const body = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+    return { ok: false, error: body.message || body.error || 'Não foi possível excluir a partida.' };
+  } catch {
+    return { ok: false, error: 'Erro de conexão ao excluir a partida.' };
+  }
 }
 
 export async function requestDeleteMatch(match: ClubMatchItem): Promise<boolean> {
