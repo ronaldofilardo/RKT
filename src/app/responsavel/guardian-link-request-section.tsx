@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
 import type { EntitySearchItem } from '@/app/api/entities/search/entities-search.logic';
 import { GuardianEntityCombobox } from './guardian-entity-combobox';
+import { indicateStaffForDependent } from './guardian-actions.api';
 
 function formatIndicateFeedback(resOk: boolean, json: Record<string, unknown>, dependentName: string, targetName: string): string {
   if (!resOk) return (typeof json.message === 'string' && json.message) || 'Erro ao solicitar vínculo.';
@@ -33,14 +34,12 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
     setSubmitting(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/guardians/me/indicate-staff', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ playerId: selected.playerId, indication: { kind: selectedEntity.kind, targetId: selectedEntity.id } }),
+      const result = await indicateStaffForDependent({
+        playerId: selected.playerId,
+        indication: { kind: selectedEntity.kind, targetId: selectedEntity.id },
       });
-      const json = await res.json();
-      setFeedback(formatIndicateFeedback(res.ok, json, selected.name, selectedEntity.name));
-      if (res.ok) setSelectedEntity(null);
+      setFeedback(formatIndicateFeedback(result.ok, result.json, selected.name, selectedEntity.name));
+      if (result.ok) setSelectedEntity(null);
     } finally {
       setSubmitting(false);
     }

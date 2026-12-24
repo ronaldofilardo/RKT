@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { formatNotificationMatchup } from '@/components/scoring/doubles-name-abbreviation.logic';
 import type { ScheduledNotificationItem } from '@/hooks/useScheduledNotifications';
+import { openPoolMatchForAnnotation } from './pool-annotate.api';
 
 export interface ScheduledNotifCardProps {
   notification: ScheduledNotificationItem;
@@ -22,19 +23,9 @@ export function ScheduledNotifCard({ notification, onDismiss }: ScheduledNotifCa
     if (!templateId || viewing) return;
     setViewing(true);
     try {
-      const res = await fetch(`/api/matches/pool/${templateId}/annotate`, { method: 'POST' });
-      if (res.status === 201 || res.status === 200) {
-        const json = await res.json();
-        const targetId = (json as { matchId?: string }).matchId;
-        if (targetId) return router.push(`/match/${targetId}/scoring`);
-      }
-      if (res.status === 409) {
-        const json = await res.json();
-        const matchId = (json as { details?: { matchId?: string } | null })?.details?.matchId;
-        if (matchId) return router.push(`/match/${matchId}/scoring`);
-      }
-      const json = await res.json().catch(() => ({}));
-      toast({ type: 'error', message: json.message || 'Não foi possível abrir a partida.' });
+      const result = await openPoolMatchForAnnotation(templateId, 'Não foi possível abrir a partida.');
+      if (result.ok) return router.push(`/match/${result.matchId}/scoring`);
+      toast({ type: 'error', message: result.message });
     } catch {
       toast({ type: 'error', message: 'Não foi possível abrir a partida.' });
     } finally {

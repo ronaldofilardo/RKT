@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useGuardianIndications } from './use-guardian-indications';
 import { GuardianAvisosCtCard } from './guardian-avisos-ct-card';
+import { decideGuardianClubRequest } from './guardian-actions.api';
 
 export function GuardianTabAvisos({ playerId, onClubLinked }: { playerId?: string; onClubLinked?: () => void }) {
   const { data, loading, refetch } = useGuardianIndications(playerId);
@@ -29,14 +30,9 @@ export function GuardianTabAvisos({ playerId, onClubLinked }: { playerId?: strin
     setBusyId(linkId);
     setActionError(null);
     try {
-      const res = await fetch(`/api/guardians/me/club-requests/${linkId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setActionError(json.message || 'Não foi possível processar sua resposta.');
+      const result = await decideGuardianClubRequest(linkId, decision);
+      if (!result.ok) {
+        setActionError(result.message);
         return;
       }
       await refetch();

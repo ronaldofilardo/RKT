@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { provisionDependentAccount } from './guardian-actions.api';
 
 interface ProvisionAccountModalProps {
   open: boolean;
@@ -22,12 +23,7 @@ export function ProvisionAccountModal({ open, playerId, onClose, onSuccess }: Pr
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/guardians/me/dependents/${playerId}/provision-account`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() || undefined }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Falha ao habilitar conta');
+      const data = await provisionDependentAccount(playerId, email.trim() || undefined);
       setCreated(data);
       onSuccess();
     } catch (err: any) {

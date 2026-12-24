@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ConviteConsentBoxes } from './convite/[token]/convite-consent-boxes';
 import { AddDependentFields } from './add-dependent-fields';
+import { createGuardianDependent } from './guardian-actions.api';
 
 interface AddDependentModalProps {
   open: boolean;
@@ -30,20 +31,15 @@ export function AddDependentModal({ open, onClose, onCreated }: AddDependentModa
     setError(null);
     setSubmitting(true);
     try {
-      const purposes = ['DATA', broadcastConsent && 'BROADCAST', statsConsent && 'STATS'].filter(Boolean);
-      const res = await fetch('/api/guardians/me/dependents', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          minorName, minorBirthDate, minorCpf: minorCpf || undefined,
-          relationship, purposes, declaration, termsVersion: '2.0',
-        }),
+      const purposes = ['DATA', broadcastConsent && 'BROADCAST', statsConsent && 'STATS'].filter(Boolean) as string[];
+      const result = await createGuardianDependent({
+        minorName, minorBirthDate, minorCpf: minorCpf || undefined,
+        relationship, purposes, declaration, termsVersion: '2.0',
       });
-      const json = await res.json();
-      if (!res.ok) { setError(json.message || 'Não foi possível cadastrar o dependente.'); return; }
+      if (!result.ok) { setError(result.message); return; }
       setMinorName(''); setMinorBirthDate(''); setMinorCpf('');
       setDataConsent(false); setBroadcastConsent(false); setStatsConsent(false); setDeclaration(false);
-      onCreated(json.playerId);
+      onCreated(result.playerId);
     } catch {
       setError('Erro de conexão ao cadastrar dependente.');
     } finally {
