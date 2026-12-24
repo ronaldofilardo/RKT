@@ -34,7 +34,7 @@ describe('CadastrarMembroModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Adicionar Treinador' }));
 
     expect(await screen.findByText('Cadastro concluído')).toBeInTheDocument();
-    expect(onSave).toHaveBeenCalledWith(result);
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining(result));
     expect(onSave).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));

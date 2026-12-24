@@ -17,6 +17,9 @@ jest.mock('@/lib/access-handler', () => ({
   withAccessHandler: (_req: unknown, _cap: unknown, _res: unknown, handler: (ctx: unknown) => unknown) =>
     handler({ user: { id: 'u-gestor-a' } }),
 }));
+jest.mock('@/services/ct-billing-guard', () => ({
+  assertCtWritable: jest.fn().mockResolvedValue(null),
+}));
 jest.mock('../../../_logic', () => ({
   getGestorCtId: jest.fn().mockResolvedValue('ct-a'),
   denyGestor: jest.fn(),

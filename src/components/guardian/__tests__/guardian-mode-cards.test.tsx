@@ -12,7 +12,7 @@ describe('GuardianModeCards', () => {
     expect(screen.getByText(/Conta Básica/)).toBeInTheDocument();
     expect(screen.getByText(/Responsável Pro/)).toBeInTheDocument();
     expect(screen.getByText(/Família/)).toBeInTheDocument();
-    expect(screen.getByText(/Gratuita/)).toBeInTheDocument();
+    expect(screen.getByText('3 partidas grátis')).toBeInTheDocument();
     expect(screen.getByText(/R\$ 19,99\/mês/)).toBeInTheDocument();
     expect(screen.getByText(/R\$ 29,99\/mês/)).toBeInTheDocument();
   });

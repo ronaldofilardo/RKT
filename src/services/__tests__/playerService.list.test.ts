@@ -53,6 +53,7 @@ describe('listPlayers', () => {
           OR: [
             { userId: 'user-123' },
             { createdByUserId: 'user-123' },
+            { guardianLinks: { some: { guardianUserId: 'user-123', revokedAt: null, status: 'ACTIVE' } } },
             { coachAthleteLinks: { some: { coachUserId: 'user-123', status: 'ACTIVE' } } },
           ],
         },

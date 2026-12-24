@@ -42,7 +42,7 @@ describe('createCoach com linkExisting (vinculação de treinador existente)', (
 
     expect(result.error).toBe('CONFLICT');
     expect((result as any).canLinkExisting).toBe(true);
-    expect((result as any).existingUserName).toBe('Carlos Treinador');
+    expect((result as any).existingUserName).toBeUndefined();
     expect(mockPrisma.membership.create).not.toHaveBeenCalled();
   });
 

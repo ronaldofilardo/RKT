@@ -19,7 +19,7 @@ describe('GuardianTabAjuda', () => {
     expect(screen.getByText('Mapa visual do Responsável')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Ver fluxograma do perfil/i })).toBeInTheDocument();
     expect(screen.getByText(/Destaque: Proteção em Partidas Compartilhadas/i)).toBeInTheDocument();
-    expect(screen.getByText(/Bloqueio por BROADCAST/i)).toBeInTheDocument();
+    expect(screen.getByText(/Bloqueio por transmissão/i)).toBeInTheDocument();
   });
 
   it('renderiza diretrizes de ECA Digital e LGPD para menores', () => {

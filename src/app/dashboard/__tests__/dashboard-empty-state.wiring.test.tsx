@@ -57,7 +57,7 @@ describe('DashboardPage — empty state contextual', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     clearAuthMeCache();
-    (useRouter as jest.Mock).mockReturnValue({ push: jest.fn() });
+    (useRouter as jest.Mock).mockReturnValue({ push: jest.fn(), replace: jest.fn() });
     (usePathname as jest.Mock).mockReturnValue('/historico');
     setupAuth();
   });

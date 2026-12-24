@@ -70,15 +70,13 @@ let POST: any, GET: any, DELETE: any;
 beforeEach(async () => {
   jest.clearAllMocks();
   const mockArrayBuffer = async function (this: any) {
-    return this._buffer ?? new ArrayBuffer(0);
+    return this._buffer ?? new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08]).buffer;
   };
-  if (!(File.prototype as any)._patched) {
-    const origFile = File;
-    const OrigFileProto = File.prototype;
-    if (!OrigFileProto.arrayBuffer) {
-      (OrigFileProto as any).arrayBuffer = mockArrayBuffer;
+  if (!(Blob.prototype as any)._patched) {
+    if (!Blob.prototype.arrayBuffer) {
+      (Blob.prototype as any).arrayBuffer = mockArrayBuffer;
     }
-    (OrigFileProto as any)._patched = true;
+    (Blob.prototype as any)._patched = true;
   }
   const mod = await import('../route');
   POST = mod.POST;
@@ -113,7 +111,7 @@ describe('POST /api/matches/[id]/point/[pointId]/audio', () => {
   });
 
   it('uploads audio successfully', async () => {
-    const file = new File([new Uint8Array([1, 2, 3])], 'audio.webm', { type: 'audio/webm' });
+    const file = new File([new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02])], 'audio.webm', { type: 'audio/webm' });
     const fd = makeFormData(file, '5000');
     const res = await POST(makeReq('POST', fd), defaultParams);
     const body = await res.json();
@@ -151,7 +149,7 @@ describe('POST /api/matches/[id]/point/[pointId]/audio', () => {
 
   it('returns 404 when point not found', async () => {
     mockPointLog.findFirst.mockResolvedValue(null);
-    const file = new File([new Uint8Array([1])], 'audio.webm', { type: 'audio/webm' });
+    const file = new File([new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02])], 'audio.webm', { type: 'audio/webm' });
     const fd = makeFormData(file, '5000');
     const res = await POST(makeReq('POST', fd), { params: Promise.resolve({ id: 'match1', pointId: 'nonexistent' }) });
     const body = await res.json();

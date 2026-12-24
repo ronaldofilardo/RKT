@@ -58,13 +58,16 @@ describe('POST /api/guardians/invites/[token]/accept — multi-filhos & DATA obr
       guardianLink: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
       consentRecord: { create: jest.fn() },
       consentEvent: { create: jest.fn() },
-      auditLog: { create: jest.fn() },
+      termsVersion: { upsert: jest.fn().mockResolvedValue({ id: 'tv-1' }) },
+      termsAcceptance: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn(), upsert: jest.fn() },
+      auditLog: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
+      $executeRaw: jest.fn().mockResolvedValue(1),
     };
     (prisma.$transaction as jest.Mock).mockImplementation(async (cb: (tx: typeof txMock) => unknown) => cb(txMock));
 
     const req = new NextRequest('http://localhost/api/guardians/invites/tok-2/accept', {
       method: 'POST',
-      body: JSON.stringify({ relationship: 'MAE', purposes: ['DATA'] }),
+      body: JSON.stringify({ relationship: 'MAE', purposes: ['DATA'], declaration: true }),
     });
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-2' }) });
     expect(res.status).toBe(200);

@@ -59,7 +59,13 @@ describe('POST /api/admin/subscriptions/[id]/reactivate', () => {
     expect(mockPrisma.subscription.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'sub-1' },
-        data: { status: 'ACTIVE', pastDueSince: null, inactivatedAt: null, rescissionReason: null },
+        data: {
+          status: 'ACTIVE',
+          pastDueSince: null,
+          inactivatedAt: null,
+          rescissionReason: null,
+          currentPeriodEnd: expect.any(Date),
+        },
       }),
     );
     expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(

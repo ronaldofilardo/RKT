@@ -70,7 +70,7 @@ describe('checkMatchCreationQuota', () => {
 
     expect(res.allowed).toBe(true);
     expect(mockPrisma.match.count).toHaveBeenCalledWith({
-      where: { ctId: 'cmgr-context-1', deletedAt: null },
+      where: { ctId: 'cmgr-context-1', deletedAt: null, isPublicTemplate: false, isTemplate: false },
     });
   });
 });

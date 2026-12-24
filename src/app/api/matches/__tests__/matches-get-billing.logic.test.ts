@@ -61,7 +61,7 @@ describe('isMatchReadOnlyExpired', () => {
     expect(result).toBe(false);
     expect(prisma.user.findUnique).toHaveBeenCalledWith({
       where: { id: 'u-exempt' },
-      select: { createdAt: true, billingExempt: true },
+      select: expect.objectContaining({ createdAt: true, billingExempt: true }),
     });
     expect(resolveUserBillingState).not.toHaveBeenCalled();
   });

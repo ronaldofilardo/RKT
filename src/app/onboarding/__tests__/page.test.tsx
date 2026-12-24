@@ -89,6 +89,6 @@ describe('OnboardingPage', () => {
 
     expect(await screen.findByText('Seu papel: supervisão pelo ECA')).toBeInTheDocument();
     advanceTimes(5);
-    expect(screen.getByText('Modo Básico × Anotador')).toBeInTheDocument();
+    expect(screen.getByText('Modo Básico, Responsável Pro e Família')).toBeInTheDocument();
   });
 });

@@ -13,6 +13,9 @@ jest.mock('@/lib/access-handler', () => ({
   withAccessHandler: (_req: any, _act: any, _res: any, handler: any) =>
     handler({ user: { id: 'u-gestor-1' } }),
 }));
+jest.mock('../patch-identity-guard.logic', () => ({
+  assertAthleteUserCpfChangeAllowed: jest.fn().mockResolvedValue(null),
+}));
 jest.mock('../../../_logic', () => ({
   getGestorCtId: jest.fn().mockResolvedValue('ct-1'),
   denyGestor: jest.fn(),

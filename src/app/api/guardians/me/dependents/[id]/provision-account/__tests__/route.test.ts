@@ -1,9 +1,18 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { POST } from '../route';
+import { withAccessHandler } from '@/lib/access-handler';
 import * as authCredentials from '@/lib/auth-credentials.logic';
 import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/auth-credentials.logic');
+jest.mock('@/lib/access-handler', () => ({
+  withAccessHandler: jest.fn(
+    async (req: NextRequest, _perm: unknown, _ctx: unknown, handler: (ctx: { user: unknown }) => Promise<Response>) => {
+      const user = await authCredentials.getUserFromRequest(req);
+      return handler({ user });
+    },
+  ),
+}));
 jest.mock('bcryptjs', () => ({
   hash: jest.fn().mockResolvedValue('hash-123'),
 }));
@@ -20,7 +29,9 @@ describe('POST /api/guardians/me/dependents/[id]/provision-account', () => {
   });
 
   it('retorna 401 se não autenticado', async () => {
-    (authCredentials.getUserFromRequest as jest.Mock).mockResolvedValue(null);
+    (withAccessHandler as jest.Mock).mockResolvedValueOnce(
+      NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 }),
+    );
     const req = new NextRequest('http://localhost:3000/api/guardians/me/dependents/p1/provision-account', { method: 'POST' });
     const res = await POST(req, { params: Promise.resolve({ id: 'p1' }) });
     expect(res.status).toBe(401);

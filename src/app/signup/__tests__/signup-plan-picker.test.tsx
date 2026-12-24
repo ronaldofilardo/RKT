@@ -80,7 +80,7 @@ describe('SignupPage — Picker de planos por perfil', () => {
     fireEvent.click(screen.getByRole('button', { name: /Anual/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta e assinar Coach Pro' }));
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/login?next=%2Ftreinador%3Fplano%3DCOACH_PRO%26ciclo%3DYEARLY');
+      expect(mockPush).toHaveBeenCalledWith('/treinador?plano=COACH_PRO&ciclo=YEARLY');
     });
   });
 

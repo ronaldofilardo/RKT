@@ -27,7 +27,8 @@ describe('GestorHelpTab', () => {
     'renderiza link para o artigo $title (/help/gestor/$slug)',
     (article) => {
       render(<GestorHelpTab />);
-      const link = screen.getByRole('link', { name: new RegExp(article.title, 'i') });
+      const escaped = article.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const link = screen.getByRole('link', { name: new RegExp(escaped, 'i') });
       expect(link).toHaveAttribute('href', `/help/gestor/${article.slug}`);
     },
   );

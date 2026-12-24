@@ -39,7 +39,6 @@ describe('buildPlanFranchiseLines', () => {
 
     expect(lines).toEqual([
       'Responsável + até 3 dependentes (Atleta Pro)',
-      'Criação e anotação ilimitada pelo responsável',
       'Supervisão ECA e acompanhamento ao vivo',
     ]);
   });

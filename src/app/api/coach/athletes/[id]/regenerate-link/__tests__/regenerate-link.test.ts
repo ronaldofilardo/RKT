@@ -17,6 +17,12 @@ jest.mock('@/lib/prisma', () => ({ prisma: mockPrisma }));
 jest.mock('@/lib/auth-credentials.logic', () => ({
   getAccessUserFromRequest: (...args: any[]) => mockGetAccessUser(...args),
 }));
+jest.mock('@/services/ct-billing-guard', () => ({
+  assertCtWritable: jest.fn().mockResolvedValue(null),
+}));
+jest.mock('../minor-consent-guard.logic', () => ({
+  assertMinorHasGuardianConsent: jest.fn().mockResolvedValue(null),
+}));
 
 describe('POST /api/coach/athletes/[id]/regenerate-link', () => {
   beforeEach(() => {

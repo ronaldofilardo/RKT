@@ -78,7 +78,7 @@ describe('AthleteTable — 7 colunas padrão (gestor e treinador)', () => {
     const birthDate = table.getByText('01/10/2009');
     expect(birthDate.className).toContain('text-telemetry-text-primary');
 
-    expect(table.getByText('Masculino · 17 anos')).toBeInTheDocument();
+    expect(table.getByText('Masc. · 17 anos')).toBeInTheDocument();
     expect(table.getByText('CBT #5 (17-18)')).toBeInTheDocument();
     expect(table.getByText('Ativo')).toBeInTheDocument();
   });
