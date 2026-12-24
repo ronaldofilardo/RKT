@@ -103,24 +103,6 @@
       "text": "Responsáveis Em breve A tela Responsáveis (/atleta/responsaveis) é exibida apenas para atletas menores de 18 anos e está em desenvolvimento. Como funciona a proteção de menores hoje Mesmo com este painel dedicado em breve, sua conta já segue integralmente a LGPD (Art. 14) e o ECA Digital (Lei nº 15.211/2025): Um único responsável legal ativo (monotutela operacional, sem afastar o poder familiar civil e com protocolo administrativo cautelar em caso de contestação documentada) gerencia suas 4 autorizações granulares: DATA, BROADCAST, STATS (mínimo de 10 jogos/atletas) e POOL_VISIBILITY (opcional, oculto por padrão). Sua identidade é obrigatoriamente exibida com pseudônimo (Atleta #XXXXXX, nunca nome real nem iniciais) para espectadores, links públicos e anotadores fora do grupo diretamente envolvido na partida. Nos 30 dias anteriores aos 18 anos a plataforma exibe um aviso administrativo, e ao completar 18 anos ocorre a emancipação imediata da conta para gestão própria. Para detalhes do lado do responsável, consulte Meus Dependentes — Autorizações."
     },
     {
-      "url": "/help/espectador/ao-vivo",
-      "title": "Ao Vivo",
-      "perfil": "espectador",
-      "text": "Ao Vivo A tela Ao Vivo (/partidasaovivo) exibe as partidas em andamento que você pode acompanhar ponto a ponto em qualquer dispositivo. Acompanhamento por link de convite Quem criou a partida envia um link direto de acompanhamento. Em jogos públicos, qualquer pessoa com o link acessa; em jogos fechados, apenas convidados. O placar e a sequência de pontos são atualizados conforme o anotador registra cada jogada na quadra. Ao final da partida, o status muda para encerrada e você pode rever a evolução dos games e sets. Relacionado Partidas Públicas — lista de jogos abertos para acompanhamento. Glossário — termos de pontuação, tiebreak e siglas da timeline."
-    },
-    {
-      "url": "/help/espectador/minhas-anotacoes",
-      "title": "Minhas Anotações",
-      "perfil": "espectador",
-      "text": "Minhas Anotações Em Minhas Anotações (/partidasanotadas) ficam reunidas as partidas nas quais você registrou pontos ou comentários durante o acompanhamento. Como usar esta tela Localize rapidamente jogos já encerrados ou em aberto em que você atuou. Revise o placar final e confira as anotações registradas ao longo dos sets. Caso precise entender como funcionam as permissões de acompanhamento e convites, acesse Ao Vivo. Relacionado Partidas Públicas — descubra novos jogos abertos. Perguntas frequentes — dúvidas comuns sobre acesso e acompanhamento."
-    },
-    {
-      "url": "/help/espectador/partidas-publicas",
-      "title": "Partidas Públicas",
-      "perfil": "espectador",
-      "text": "Partidas Públicas Em Partidas Públicas (/partidas-publicas) você encontra jogos abertos para acompanhamento pela comunidade, sem precisar de convite direto. O que aparece nesta lista Jogos marcados como públicos pelo criador ou pelo clube. Partidas em andamento e encerradas, com acesso ao placar atualizado. Nomes de menores de idade protegidos por pseudonimização (Atleta #XXXXXX) quando aplicável. Se alguma sigla da timeline não for familiar (como ENF, EF, W ou DF), consulte o Glossário para conferir o significado de cada desfecho. Relacionado Ao Vivo — acompanhamento em tempo real e uso de convites por link. Minhas Anotações — partidas registradas na sua conta."
-    },
-    {
       "url": "/help/estatisticas-avancadas",
       "title": "Estatísticas Avançadas",
       "perfil": "referencia",
@@ -209,6 +191,12 @@
       "title": "Partidas dos Dependentes",
       "perfil": "responsavel",
       "text": "Partidas dos Dependentes Em Partidas dos Dependentes você vê, com calma, a lista de todos os jogos em que seu filho (ou filha) entrou em quadra. O que aparece nesta tela Situação do jogo: você vê se a partida está em andamento, finalizada ou aguardando anotador (esperando alguém para marcar os pontos). Placar e resumo: quando o jogo termina, dá para ver o resultado dos sets e abrir o resumo de como foi a partida. Privacidade protegida: mesmo quando o jogo aparece para outras pessoas, o nome real de menores de idade fica protegido por um código (como Atleta #123456). Se a opção Transmissão e Compartilhamento estiver desligada (✕ Desativado) na aba Autorizações, o jogo fica protegido e não aparece em telas abertas ao público. Você continua vendo normalmente na sua área de responsável. Dúvidas comuns Preciso deixar o jogo aberto para todo mundo ver? Não! Essa escolha é 100% sua. Só ligue Transmissão e Compartilhamento se você quiser compartilhar o acompanhamento ao vivo com familiares ou amigos. Não entendi uma sigla no placar ou no resumo. Sem problema: abra o Glossário para ver o significado de cada termo do tênis em linguagem simples. Veja também Meus Dependentes — autorizações, avisos de clubes/treinadores e acesso do menor."
+    },
+    {
+      "url": "/help/responsavel/planos",
+      "title": "Planos para Responsáveis",
+      "perfil": "responsavel",
+      "text": "Planos para Responsáveis A conta básica de Responsável Legal é gratuita para acompanhar autorizações, vínculos e partidas dos dependentes menores. Planos disponíveis Você pode consultar os planos e contratar cobertura opcional para liberar recursos adicionais para a família ou para um dependente independente: Responsável Pro e Família: recursos ampliados e cobertura de dependentes independentes conforme a cota do plano. Atleta Pro (por dependente): cobertura individual quando o dependente não está vinculado a um clube ou treinador com plano ativo. Acesse /help/planos para comparar valores e ciclos de cobrança (mensal ou anual)."
     },
     {
       "url": "/help/timeline",

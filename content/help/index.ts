@@ -4,7 +4,6 @@ import { atletaContent } from './atleta';
 import { treinadorContent } from './treinador';
 import { gestorContent } from './gestor';
 import { responsavelContent } from './responsavel';
-import { espectadorContent } from './espectador';
 import { anotadorContent } from './anotador';
 import guiaScoring from './referencia/guia-scoring.mdx';
 import estatisticasAvancadas from './referencia/estatisticas-avancadas.mdx';
@@ -22,7 +21,6 @@ export const HELP_PERFIL_CONTENT: HelpPerfilContent[] = [
   treinadorContent,
   gestorContent,
   responsavelContent,
-  espectadorContent,
   anotadorContent,
 ];
 

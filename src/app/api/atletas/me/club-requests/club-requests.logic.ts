@@ -55,6 +55,14 @@ export async function hasAnyActiveLink(playerId: string): Promise<boolean> {
   return Boolean(activeCt || activeCoach);
 }
 
+export async function hasAnyPendingLink(playerId: string): Promise<boolean> {
+  const [pendingCt, pendingCoach] = await Promise.all([
+    prisma.playerCT.findFirst({ where: { playerId, status: 'PENDING' }, select: { id: true } }),
+    prisma.coachAthleteLink.findFirst({ where: { playerId, status: 'PENDING' }, select: { id: true } }),
+  ]);
+  return Boolean(pendingCt || pendingCoach);
+}
+
 export async function createCoachLinkRequest(coachUserId: string, playerId: string, now: Date) {
   const coach = await prisma.membership.findFirst({
     where: { userId: coachUserId, kind: 'TREINADOR', ctId: null, status: 'ACTIVE' },

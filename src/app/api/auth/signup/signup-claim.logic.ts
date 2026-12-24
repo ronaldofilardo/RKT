@@ -1,13 +1,20 @@
 import { prisma } from '@/lib/prisma';
-import { hashCpf } from '@/core/athlete/cpf';
+import { cleanCpf, getCpfLast2, hashCpf } from '@/core/athlete/cpf';
+import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import { isMinor } from '@/core/access/age';
-
-const PEPPER = process.env.CPF_HASH_PEPPER ?? '';
 
 export type ClaimResult =
   | { kind: 'claimed'; playerId: string }
   | { kind: 'blocked-minor'; playerId: string }
   | { kind: 'created'; playerId: string };
+
+function buildPlayerIdentityFields(cpfRaw?: string | null, birthDate?: Date | null) {
+  const digits = cpfRaw ? cleanCpf(cpfRaw) : '';
+  return {
+    ...(birthDate ? { birthDate } : {}),
+    ...(digits ? { cpf: digits, cpfHash: hashCpf(digits, getCpfHashPepper()), cpfLast2: getCpfLast2(digits) } : {}),
+  };
+}
 
 export async function handleSignupPlayerClaim({
   userId,
@@ -30,13 +37,14 @@ export async function handleSignupPlayerClaim({
         userId,
         createdByUserId: userId,
         identityStatus: 'CONFIRMED',
+        ...buildPlayerIdentityFields(cpfRaw, birthDate),
       },
       select: { id: true },
     });
     return { kind: 'created', playerId: player.id };
   }
 
-  const cpfHash = hashCpf(cpfRaw, PEPPER);
+  const cpfHash = hashCpf(cpfRaw, getCpfHashPepper());
   const provisional = await prisma.player.findFirst({
     where: {
       identityStatus: 'PROVISIONAL',
@@ -66,14 +74,20 @@ export async function handleSignupPlayerClaim({
 
   if (provisional && isMinor(birthDate, new Date())) {
     const player = await prisma.player.create({
-      data: { name, email, userId, createdByUserId: userId, identityStatus: 'CONFIRMED' },
+      data: {
+        name, email, userId, createdByUserId: userId, identityStatus: 'CONFIRMED',
+        ...buildPlayerIdentityFields(cpfRaw, birthDate),
+      },
       select: { id: true },
     });
     return { kind: 'blocked-minor', playerId: player.id };
   }
 
   const player = await prisma.player.create({
-    data: { name, email, userId, createdByUserId: userId, identityStatus: 'CONFIRMED' },
+    data: {
+      name, email, userId, createdByUserId: userId, identityStatus: 'CONFIRMED',
+      ...buildPlayerIdentityFields(cpfRaw, birthDate),
+    },
     select: { id: true },
   });
   return { kind: 'created', playerId: player.id };

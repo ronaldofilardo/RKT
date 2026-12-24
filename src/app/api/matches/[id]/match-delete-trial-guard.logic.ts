@@ -67,6 +67,7 @@ export async function assertNotTrialOnDelete(
       createdAt: true,
       role: true,
       billingExempt: true,
+      canOperate: true,
       athleteProfile: { select: { id: true } },
       memberships: { where: { status: 'ACTIVE' }, select: { kind: true, ctId: true, status: true } },
     },
@@ -78,10 +79,15 @@ export async function assertNotTrialOnDelete(
     role: dbUser.role ?? 'ANNOTATOR',
     createdAt: dbUser.createdAt,
     userBillingExempt: Boolean(dbUser.billingExempt),
+    canOperate: Boolean(dbUser.canOperate),
     playerId: dbUser.athleteProfile?.id ?? null,
-    activeContextId: 'PARTICULAR',
-    activeArea: null,
+    activeContextId: actor?.activeContextId ?? null,
+    activeArea: actor?.activeArea ?? null,
     memberships: dbUser.memberships ?? [],
   });
-  return billing.status === 'FREE_TRIAL' || billing.status === 'LAST_FREE' ? denyTrialDelete() : null;
+  if (billing.status === 'FREE_TRIAL' || billing.status === 'LAST_FREE') return denyTrialDelete();
+  if (billing.status === 'PAST_DUE' || billing.status === 'INACTIVE' || billing.status === 'EXPIRED') {
+    return NextResponse.json({ error: 'READ_ONLY_MODE', message: billing.message }, { status: 403 });
+  }
+  return null;
 }

@@ -53,6 +53,8 @@ const EXPECTED: Record<Profile, Partial<Record<Permission, Allowed>>> = {
     'athlete:update': { ok: CT_IN, ko: CT_OUT },
     'guardian:link': { ok: CT_IN, ko: CT_OUT },
     'ct:tournament:manage': { ok: CT_IN, ko: CT_OUT },
+    'finance:subscriptions:read': { ok: CT_IN, ko: CT_OUT },
+    'finance:invoices:manage': { ok: CT_IN, ko: CT_OUT },
   },
   TREINADOR: {
     ...OPERATE_PERMS,
@@ -72,7 +74,6 @@ const EXPECTED: Record<Profile, Partial<Record<Permission, Allowed>>> = {
     'coach:athlete:list': { ok: undefined },
   },
   RESPONSAVEL: {
-    ...OPERATE_PERMS,
     'report:view': { ok: undefined },
     'coach:athlete:respond': { ok: { playerId: 'p-1' }, ko: { playerId: 'p-other' } },
     'coach:athlete:view': { ok: { playerId: 'p-1' }, ko: { playerId: 'p-other' } },

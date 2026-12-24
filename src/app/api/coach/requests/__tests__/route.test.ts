@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    user: { findUnique: jest.fn().mockResolvedValue({ createdAt: new Date(), role: 'ANNOTATOR', billingExempt: true, canOperate: true }) },
     membership: { findFirst: jest.fn() },
     coachAthleteLink: { findMany: jest.fn(), findFirst: jest.fn(), update: jest.fn() },
     consentRecord: { findFirst: jest.fn() },

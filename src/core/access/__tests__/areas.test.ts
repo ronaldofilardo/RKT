@@ -1,7 +1,7 @@
 import { listAreas, prefixForArea, homeForArea, AREA_PREFIXES } from '../areas';
 
 describe('areas.ts', () => {
-  it('mapeia prefixos canônicos de todas as 8 áreas', () => {
+  it('mapeia prefixos canônicos de todas as 7 áreas', () => {
     expect(prefixForArea('ADMIN')).toBe('/admin');
     expect(prefixForArea('SUPORTE')).toBe('/suporte');
     expect(prefixForArea('GESTOR')).toBe('/clube/gestor');
@@ -9,7 +9,6 @@ describe('areas.ts', () => {
     expect(prefixForArea('TREINADOR_AVULSO')).toBe('/treinador');
     expect(prefixForArea('ATLETA')).toBe('/atleta');
     expect(prefixForArea('ANOTADOR')).toBe('/anotador');
-    expect(prefixForArea('ESPECTADOR')).toBe('/espectador');
     expect(homeForArea('TREINADOR_AVULSO')).toBe('/treinador');
   });
 
@@ -44,10 +43,9 @@ describe('areas.ts', () => {
     expect(codes).toContain('ANOTADOR');
   });
 
-  it('cai em ESPECTADOR se o usuário não possuir vínculos operacionais', () => {
+  it('retorna lista vazia se o usuário não possuir vínculos operacionais', () => {
     const areas = listAreas({});
-    expect(areas).toHaveLength(1);
-    expect(areas[0].code).toBe('ESPECTADOR');
+    expect(areas).toEqual([]);
   });
 
   it('não duplica área ANOTADOR para responsável com canOperate', () => {

@@ -11,7 +11,7 @@ const SignupSchema = z.object({
   name: z.string().min(2).max(120),
   identifier: z.string().min(3).max(120),
   password: z.string().min(8).max(128),
-  role: z.enum(['ATLETA', 'TREINADOR', 'ESPECTADOR', 'RESPONSAVEL']),
+  role: z.enum(['ATLETA', 'TREINADOR', 'RESPONSAVEL']),
   cpf: z.string().optional(),
   email: z.string().optional(),
   birthDate: z.string().optional(),

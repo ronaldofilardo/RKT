@@ -14,7 +14,6 @@ const SwitchAreaSchema = z.object({
     'TREINADOR_AVULSO',
     'ATLETA',
     'ANOTADOR',
-    'ESPECTADOR',
     'RESPONSAVEL',
   ]),
   ctId: z.string().optional().nullable(),

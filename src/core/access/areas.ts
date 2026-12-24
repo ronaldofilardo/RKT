@@ -6,7 +6,6 @@ export type AreaCode =
   | 'TREINADOR_AVULSO'
   | 'ATLETA'
   | 'ANOTADOR'
-  | 'ESPECTADOR'
   | 'RESPONSAVEL';
 
 export interface AreaOption {
@@ -44,7 +43,6 @@ export const AREA_PREFIXES: Record<AreaCode, string> = {
   TREINADOR_AVULSO: '/treinador',
   ATLETA: '/atleta',
   ANOTADOR: '/anotador',
-  ESPECTADOR: '/espectador',
   RESPONSAVEL: '/responsavel',
 };
 
@@ -85,7 +83,6 @@ export function listAreas(input: UserAreaDiscoveryInput): AreaOption[] {
   if (input.athlete) areas.push(createOption('ATLETA', 'Painel do Atleta'));
   if (input.isGuardian) areas.push(createOption('RESPONSAVEL', 'Responsável Legal'));
   if (input.canOperate && !input.isGuardian && !hasAdmin && !hasSuporte) areas.push(createOption('ANOTADOR', 'Anotador de Partidas'));
-  if (areas.length === 0) areas.push(createOption('ESPECTADOR', 'Espectador'));
 
   return areas;
 }

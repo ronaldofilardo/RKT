@@ -5,7 +5,6 @@
 export const HELP_PERFIL_SLUGS: Readonly<Record<string, string>> = {
   ATLETA: 'atleta',
   ANOTADOR: 'anotador',
-  ESPECTADOR: 'espectador',
   GESTOR: 'gestor',
   TREINADOR_CLUBE: 'treinador',
   TREINADOR_AVULSO: 'treinador',

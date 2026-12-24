@@ -43,11 +43,7 @@ export async function listCoaches(ctIds: string[] | string, filter: CoachListFil
 }
 
 export async function updateCoachPermissions(membershipId: string, data: { canInsertAthletes: boolean }) {
-  try {
-    await prisma.$executeRaw`UPDATE "memberships" SET "canInsertAthletes" = ${data.canInsertAthletes} WHERE "id" = ${membershipId}`;
-  } catch {
-    // Coluna ainda não existe no banco; ignora silenciosamente.
-  }
+  await prisma.$executeRaw`UPDATE "memberships" SET "canInsertAthletes" = ${data.canInsertAthletes} WHERE "id" = ${membershipId}`;
   return prisma.membership.findUnique({
     where: { id: membershipId },
     select: { id: true },

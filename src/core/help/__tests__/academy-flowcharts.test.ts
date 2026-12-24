@@ -1,6 +1,5 @@
 import { ANOTADOR_META } from '@content/help/anotador/meta';
 import { ATLETA_META } from '@content/help/atleta/meta';
-import { ESPECTADOR_META } from '@content/help/espectador/meta';
 import type { DiagramNode } from '@content/help/flowchart-types';
 import { HELP_FLOWCHARTS } from '@content/help/flowcharts';
 import { GESTOR_META } from '@content/help/gestor/meta';
@@ -16,7 +15,6 @@ const PERFIS: ReadonlyArray<{ name: string; meta: HelpPerfilMeta }> = [
   { name: 'treinador', meta: TREINADOR_META },
   { name: 'atleta', meta: ATLETA_META },
   { name: 'anotador', meta: ANOTADOR_META },
-  { name: 'espectador', meta: ESPECTADOR_META },
 ];
 
 const isClean = (value?: string) => !FORBIDDEN_PATTERN.test(value ?? '');

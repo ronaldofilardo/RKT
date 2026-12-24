@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 jest.mock('@/lib/auth-credentials.logic');
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    auditLog: { findFirst: jest.fn() },
+    termsAcceptance: { findFirst: jest.fn() },
   },
 }));
 
@@ -22,9 +22,9 @@ describe('GET /api/coach/particular/onboarding-status', () => {
     expect(res.status).toBe(401);
   });
 
-  it('retorna accepted: false se não tiver registro de auditoria', async () => {
+  it('retorna accepted: false se não tiver aceite na versão atual', async () => {
     (authCredentials.getUserFromRequest as jest.Mock).mockResolvedValue({ id: 'u1' });
-    (prisma.auditLog.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.termsAcceptance.findFirst as jest.Mock).mockResolvedValue(null);
 
     const req = new NextRequest('http://localhost:3000/api/coach/particular/onboarding-status');
     const res = await GET(req);
@@ -33,9 +33,9 @@ describe('GET /api/coach/particular/onboarding-status', () => {
     expect(json.accepted).toBe(false);
   });
 
-  it('retorna accepted: true se já aceitou', async () => {
+  it('retorna accepted: true se já aceitou na versão atual', async () => {
     (authCredentials.getUserFromRequest as jest.Mock).mockResolvedValue({ id: 'u1' });
-    (prisma.auditLog.findFirst as jest.Mock).mockResolvedValue({ id: 'log-1', createdAt: new Date() });
+    (prisma.termsAcceptance.findFirst as jest.Mock).mockResolvedValue({ id: 'ta-1', acceptedAt: new Date() });
 
     const req = new NextRequest('http://localhost:3000/api/coach/particular/onboarding-status');
     const res = await GET(req);

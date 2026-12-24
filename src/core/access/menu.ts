@@ -1,4 +1,4 @@
-import { ADMIN, AJUDA, DADOS_PESSOAIS, ESPECTADOR, FINANCEIRO, GESTAO, GESTAO_FINANCEIRO, OPERACAO, RESPONSAVEL_ITEMS, SAIR, SUPORTE, TORNEIOS, TREINADOR, atletaItems } from './menu-items';
+import { ADMIN, AJUDA, DADOS_PESSOAIS, FINANCEIRO, GESTAO, GESTAO_FINANCEIRO, OPERACAO, RESPONSAVEL_ITEMS, SAIR, SUPORTE, TORNEIOS, TREINADOR, atletaItems } from './menu-items';
 import { hasHelpContent } from '@/core/help/help-perfil.logic';
 import type { MenuContext, MenuItem, MenuSection, MenuSectionKey } from './menu-types';
 
@@ -69,8 +69,6 @@ function buildMenuForArea(ctx: MenuContext, area: string): MenuSection[] {
     sections.push(section('suporte', 'Suporte', SUPORTE));
   } else if (area === 'RESPONSAVEL' && ctx.isGuardian) {
     sections.push(section('responsavel', 'Responsável Legal', RESPONSAVEL_ITEMS));
-  } else if (area === 'ESPECTADOR') {
-    sections.push(section('operacao', 'Partidas', ESPECTADOR));
   }
   sections.push(section('rodape', 'Conta', footerItems(ctx, area)));
   return dedupeKeepLast(sections);

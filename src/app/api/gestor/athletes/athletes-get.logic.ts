@@ -42,7 +42,11 @@ export async function getGestorAthletesList(
             orderBy: { createdAt: 'desc' },
             take: 1,
           },
-          consentRecords: { select: { id: true }, take: 1 },
+          consentRecords: {
+            where: { purpose: 'DATA', revokedAt: null },
+            select: { id: true },
+            take: 1,
+          },
           user: { select: { id: true, name: true, cpf: true, email: true, mustChangePassword: true } },
         },
       },

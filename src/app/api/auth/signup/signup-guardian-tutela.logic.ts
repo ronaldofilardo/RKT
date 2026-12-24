@@ -1,9 +1,8 @@
 import type { Prisma } from '@prisma/client';
 import { hashCpf } from '@/core/athlete/cpf';
+import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import type { GuardianProfileInput } from '@/schemas/guardian';
 import { recordGuardianConsents } from './signup-guardian-consent.logic';
-
-const PEPPER = process.env.CPF_HASH_PEPPER ?? '';
 
 type Tx = Prisma.TransactionClient;
 
@@ -23,7 +22,7 @@ async function resolveMinorPlayer(
   birthDate: Date,
 ): Promise<string> {
   const cpf = profile.minorCpf;
-  const cpfHash = cpf ? hashCpf(cpf, PEPPER) : null;
+  const cpfHash = cpf ? hashCpf(cpf, getCpfHashPepper()) : null;
   const match: Prisma.PlayerWhereInput = {
     birthDate,
     userId: null,

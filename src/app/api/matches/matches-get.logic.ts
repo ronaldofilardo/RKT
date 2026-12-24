@@ -24,7 +24,7 @@ async function resolveScope(user: RLSUser, actor?: Actor | null): Promise<MatchL
     ctMemberUserIds = await loadCtMemberUserIds(user.contextId);
   }
 
-  const includeAnnotatedByUser = actor?.activeArea === 'ESPECTADOR' || actor?.activeArea === 'ANOTADOR';
+  const includeAnnotatedByUser = actor?.activeArea === 'ANOTADOR';
   return { unrestricted: isPlatform, ctMemberUserIds, includeAnnotatedByUser };
 }
 

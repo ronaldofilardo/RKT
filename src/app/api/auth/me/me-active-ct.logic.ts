@@ -8,7 +8,6 @@ const NON_CT_AREAS = new Set([
   'TREINADOR_AVULSO',
   'ATLETA',
   'RESPONSAVEL',
-  'ESPECTADOR',
   'ANOTADOR',
   'SUPORTE',
   'ADMIN',

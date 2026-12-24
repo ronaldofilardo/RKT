@@ -10,7 +10,6 @@ export function useGuardianDependents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mutatingId, setMutatingId] = useState<string | null>(null);
-  const [upgrading, setUpgrading] = useState(false);
 
   const fetchDependents = useCallback(async () => {
     setLoading(true);
@@ -54,20 +53,5 @@ export function useGuardianDependents() {
     }
   };
 
-  const upgradeAccount = async () => {
-    setUpgrading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/guardians/me/upgrade', { method: 'POST' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Falha ao realizar upgrade.');
-      setCanOperate(true);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao realizar upgrade.');
-    } finally {
-      setUpgrading(false);
-    }
-  };
-
-  return { dependents, canOperate, accountClosedByMajority, loading, error, mutatingId, upgrading, toggleConsent, upgradeAccount, refetch: fetchDependents };
+  return { dependents, canOperate, accountClosedByMajority, loading, error, mutatingId, toggleConsent, refetch: fetchDependents };
 }

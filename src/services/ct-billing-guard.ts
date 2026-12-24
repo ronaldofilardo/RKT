@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
+import { EFFECTIVE_CT_SUBSCRIPTION_STATUSES } from './ct-subscription-select.logic';
 import { getCachedCtAccess, invalidateCtAccessCache, setCachedCtAccess } from './ct-billing-cache.logic';
 
 export { invalidateCtAccessCache };
@@ -25,7 +26,7 @@ export async function resolveCtAccessLevel(ctId: string, db: CtLookupDb = prisma
       billingExemptRevokedAt: true,
       createdAt: true,
       subscriptions: {
-        where: { status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
+        where: { status: { in: EFFECTIVE_CT_SUBSCRIPTION_STATUSES } },
         orderBy: { updatedAt: 'desc' },
         select: { id: true, status: true, pastDueSince: true },
         take: 1,
@@ -76,12 +77,14 @@ export async function assertCtWritable(
   return level === 'READ_ONLY' ? denyReadOnly(message) : null;
 }
 
-/** Verifica se algum CT vinculado como TREINADOR possui acesso operacional ativo. */
+/** Verifica se algum CT vinculado como TREINADOR (ou o `activeCtId` informado) possui acesso operacional ativo. */
 export async function hasActiveLinkedCtAccess(
   memberships: Array<{ kind: string; ctId: string | null; status: string }>,
+  activeCtId?: string | null,
 ): Promise<boolean> {
   const coachCtIds = memberships
     .filter((m) => m.kind === 'TREINADOR' && m.status === 'ACTIVE' && m.ctId)
+    .filter((m) => !activeCtId || m.ctId === activeCtId)
     .map((m) => m.ctId as string);
 
   if (coachCtIds.length === 0) return false;

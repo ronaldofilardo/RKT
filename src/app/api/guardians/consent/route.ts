@@ -27,9 +27,17 @@ export async function POST(request: NextRequest) {
 
       const { playerId, purpose, action, termsVersion } = parsed.data;
 
+      // D3: DATA é autorização mínima e não pode ser revogada sem encerrar a conta.
+      if (purpose === 'DATA' && action === 'revoke') {
+        return NextResponse.json(
+          { error: 'DATA_REVOCATION_NOT_ALLOWED', message: 'O consentimento DATA é obrigatório e não pode ser revogado. Para revogar dados, encerre a conta.' },
+          { status: 400 },
+        );
+      }
+
       // O responsável deve ter vínculo ativo confirmado com o atleta
       const link = await prisma.guardianLink.findFirst({
-        where: { guardianUserId: user.id, playerId, confirmedAt: { not: null }, revokedAt: null },
+        where: { guardianUserId: user.id, playerId, status: 'ACTIVE', confirmedAt: { not: null }, revokedAt: null },
         include: { player: { select: { birthDate: true, userId: true } } },
       });
       if (!link) {

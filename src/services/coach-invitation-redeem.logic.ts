@@ -34,7 +34,7 @@ export async function inspectCoachInvitation(token: string): Promise<InspectCoac
 
 export type RedeemCoachInviteResult =
   | { ok: true; linkId: string; playerId: string; status: 'ACTIVE' }
-  | { ok: false; status: 404 | 410; error: 'INVITE_NOT_FOUND' | 'INVITE_INVALID_OR_USED' };
+  | { ok: false; status: 404 | 410; error: 'INVITE_NOT_FOUND' | 'INVITE_USED' | 'INVITE_REVOKED' | 'INVITE_EXPIRED' | 'INVITE_INVALID_OR_USED' };
 
 async function runRedeem(
   tx: Prisma.TransactionClient,
@@ -43,9 +43,12 @@ async function runRedeem(
 ): Promise<RedeemCoachInviteResult> {
   const invite = await tx.coachInvitationToken.findUnique({
     where: { tokenHash },
-    select: { id: true, playerId: true, guardianUserId: true },
+    select: { id: true, playerId: true, guardianUserId: true, usedAt: true, revokedAt: true, expiresAt: true },
   });
   if (!invite) return { ok: false, status: 404, error: 'INVITE_NOT_FOUND' };
+  if (invite.usedAt) return { ok: false, status: 410, error: 'INVITE_USED' };
+  if (invite.revokedAt) return { ok: false, status: 410, error: 'INVITE_REVOKED' };
+  if (invite.expiresAt && invite.expiresAt.getTime() <= Date.now()) return { ok: false, status: 410, error: 'INVITE_EXPIRED' };
 
   const now = new Date();
   const claimed = await tx.coachInvitationToken.updateMany({

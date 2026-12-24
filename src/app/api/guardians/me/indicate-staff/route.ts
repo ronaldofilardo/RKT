@@ -43,6 +43,12 @@ export async function POST(request: NextRequest) {
         .catch(() => null);
       return NextResponse.json({ data: result }, { status: 201 });
     } catch (error) {
+      if (error instanceof Error && (error.message === 'CT_NOT_ACTIVE' || error.message === 'COACH_NOT_ACTIVE')) {
+        return NextResponse.json({ error: 'NOT_FOUND', message: 'Clube ou treinador indicado não encontrado ou inativo.' }, { status: 404 });
+      }
+      if (error instanceof Error && error.message === 'ACTIVE_LINK_EXISTS') {
+        return NextResponse.json({ error: 'CONFLICT', message: 'Este dependente já possui vínculo ativo com um clube ou treinador.' }, { status: 409 });
+      }
       logger.error('[GUARDIAN INDICATE STAFF POST]', error);
       return reportApiError(error);
     }

@@ -4,7 +4,6 @@ describe('help-perfil.logic.ts', () => {
   it('mapeia cada área com conteúdo para o slug canônico', () => {
     expect(perfilSlugForArea('ATLETA')).toBe('atleta');
     expect(perfilSlugForArea('ANOTADOR')).toBe('anotador');
-    expect(perfilSlugForArea('ESPECTADOR')).toBe('espectador');
     expect(perfilSlugForArea('GESTOR')).toBe('gestor');
     expect(perfilSlugForArea('TREINADOR_CLUBE')).toBe('treinador');
     expect(perfilSlugForArea('TREINADOR_AVULSO')).toBe('treinador');

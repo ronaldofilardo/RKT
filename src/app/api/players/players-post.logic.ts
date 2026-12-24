@@ -61,6 +61,12 @@ export async function createPlayerFromPost(
           { status: 403 },
         );
       }
+      if (ctId && !cts.includes(ctId)) {
+        return NextResponse.json(
+          { error: 'FORBIDDEN', message: 'Sem permissão para vincular atleta a esta Academia' },
+          { status: 403 },
+        );
+      }
       if (cts.length > 1 && !ctId) {
         return NextResponse.json(
           { error: 'VALIDATION_ERROR', message: 'Academia obrigatória quando o ator tem mais de uma Academia vinculada' },

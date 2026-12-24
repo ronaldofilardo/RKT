@@ -6,7 +6,7 @@ import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { flexibleIdValidator } from '@/schemas/common';
 import { isMinor } from '@/core/access/age';
-import { createCoachLinkRequest, hasAnyActiveLink, listClubAndCoachTargets } from './club-requests.logic';
+import { createCoachLinkRequest, hasAnyActiveLink, hasAnyPendingLink, listClubAndCoachTargets } from './club-requests.logic';
 
 const RequestSchema = z.union([
   z.object({ kind: z.literal('CT').optional(), ctId: flexibleIdValidator }),
@@ -51,6 +51,9 @@ export async function POST(request: NextRequest) {
       if (await hasAnyActiveLink(player.id)) {
         return NextResponse.json({ error: 'CONFLICT', message: 'Você já possui um vínculo ativo com um clube ou treinador particular.' }, { status: 409 });
       }
+      if (await hasAnyPendingLink(player.id)) {
+        return NextResponse.json({ error: 'CONFLICT', message: 'Você já possui uma solicitação pendente aguardando aprovação.' }, { status: 409 });
+      }
 
       const now = new Date();
       if ('coachUserId' in parsed.data) {
@@ -63,12 +66,12 @@ export async function POST(request: NextRequest) {
       const { ctId } = parsed.data;
       const ct = await prisma.trainingCenter.findFirst({ where: { id: ctId, status: 'ACTIVE' }, select: { id: true } });
       if (!ct) return NextResponse.json({ error: 'NOT_FOUND', message: 'Clube não encontrado ou inativo.' }, { status: 404 });
-      const existing = await prisma.playerCT.findFirst({ where: { playerId: player.id, ctId }, select: { status: true } });
+      const existing = await prisma.playerCT.findFirst({ where: { playerId: player.id, ctId }, select: { status: true, since: true } });
       if (existing?.status === 'PENDING') return NextResponse.json({ error: 'CONFLICT', message: 'Solicitação já enviada e aguardando aprovação.' }, { status: 409 });
       await prisma.playerCT.upsert({
         where: { playerId_ctId: { playerId: player.id, ctId } },
-        create: { playerId: player.id, ctId, status: 'PENDING', since: now },
-        update: { status: 'PENDING', since: now, endedAt: null },
+        create: { playerId: player.id, ctId, status: 'PENDING', initiatedBy: 'ATHLETE', since: now },
+        update: { status: 'PENDING', initiatedBy: 'ATHLETE', endedAt: null, ...(existing?.since ? {} : { since: now }) },
       });
       return NextResponse.json({ success: true, status: 'PENDING' }, { status: 201 });
     } catch (error) {

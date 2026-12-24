@@ -71,14 +71,16 @@ export async function registerUserSignup(
   if (role === 'TREINADOR') {
     await prisma.membership.create({ data: { userId: user.id, kind: 'TREINADOR', status: 'ACTIVE' } });
     let inviteRedeemed = false;
+    let inviteError: string | null = null;
     if (input.inviteToken) {
       const redeemed = await redeemCoachInvitation(input.inviteToken, user.id).catch((err) => {
         logger.warn('[SIGNUP POST] Falha ao resgatar convite de treinador:', err);
         return null;
       });
       inviteRedeemed = Boolean(redeemed?.ok);
+      if (redeemed && !redeemed.ok) inviteError = redeemed.error;
     }
-    const response = NextResponse.json({ id: user.id, name: user.name, role, inviteRedeemed }, { status: 201 });
+    const response = NextResponse.json({ id: user.id, name: user.name, role, inviteRedeemed, ...(inviteError ? { inviteError } : {}) }, { status: 201 });
     await issueSignupSession(response, {
       userId: user.id, sessionVersion: user.sessionVersion,
       membershipKind: 'TREINADOR', contextId: 'PARTICULAR', activeArea: 'TREINADOR_AVULSO',
@@ -86,10 +88,10 @@ export async function registerUserSignup(
     return response;
   }
 
-  if (role === 'ATLETA' || role === 'ATLETA_AVULSO' || role === 'ATLETA_CLUBE') {
+  if (role === 'ATLETA' || role === 'ATLETA_AVULSO') {
     const result = await ensureAthletePlayer({
       userId: user.id, name, email: email ?? null,
-      role: role as 'ATLETA' | 'ATLETA_AVULSO' | 'ATLETA_CLUBE', cpfRaw: resolvedCpf, birthDateRaw,
+      role: role as 'ATLETA' | 'ATLETA_AVULSO', cpfRaw: resolvedCpf, birthDateRaw,
     });
     const response = NextResponse.json({ id: user.id, name: user.name, role, ...result }, { status: 201 });
     await issueSignupSession(response, {

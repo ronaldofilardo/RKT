@@ -4,7 +4,6 @@ export type OnboardingProfile =
   | 'ATLETA'
   | 'TREINADOR'
   | 'GESTOR'
-  | 'ESPECTADOR'
   | 'RESPONSAVEL'
   | 'ANOTADOR';
 
@@ -17,8 +16,7 @@ export type OnboardingVariant =
   | 'GESTOR'
   | 'RESPONSAVEL'
   | 'RESPONSAVEL_ANOTADOR'
-  | 'ANOTADOR'
-  | 'ESPECTADOR';
+  | 'ANOTADOR';
 
 const STORAGE_PREFIX = 'rkt_onboarded_';
 const SESSION_PREFIX = 'rkt_onboarded_session_';
@@ -26,7 +24,6 @@ const ROLE_PROFILES: Record<string, OnboardingProfile> = {
   ATLETA: 'ATLETA', ATHLETE: 'ATLETA',
   TREINADOR: 'TREINADOR', COACH: 'TREINADOR',
   GESTOR: 'GESTOR', MANAGER: 'GESTOR',
-  ESPECTADOR: 'ESPECTADOR', SPECTATOR: 'ESPECTADOR',
   RESPONSAVEL: 'RESPONSAVEL', GUARDIAN: 'RESPONSAVEL',
   ANOTADOR: 'ANOTADOR', ANNOTATOR: 'ANOTADOR',
 };
@@ -71,7 +68,6 @@ export function onboardingProfileForArea(area?: string | null): OnboardingProfil
   if (area === 'GESTOR') return 'GESTOR';
   if (area === 'RESPONSAVEL') return 'RESPONSAVEL';
   if (area === 'ANOTADOR') return 'ANOTADOR';
-  if (area === 'ESPECTADOR') return 'ESPECTADOR';
   return null;
 }
 

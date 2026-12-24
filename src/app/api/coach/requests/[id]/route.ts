@@ -6,6 +6,7 @@ import { flexibleIdValidator } from '@/schemas/common';
 import { withAccessHandler } from '@/lib/access-handler';
 import { invalidateActor } from '@/services/accessService';
 import { isMinor } from '@/core/access/age';
+import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
 const DecisionSchema = z.object({ decision: z.enum(['ACCEPT', 'REJECT']) });
@@ -43,6 +44,25 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
       const now = new Date();
       const { decision } = parsedBody.data;
+      if (decision === 'ACCEPT') {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { createdAt: true, role: true, billingExempt: true, canOperate: true },
+        });
+        if (dbUser) {
+          const billing = await resolveUserBillingState({
+            userId: user.id, role: dbUser.role, createdAt: dbUser.createdAt,
+            userBillingExempt: dbUser.billingExempt, canOperate: dbUser.canOperate,
+            activeContextId: 'PARTICULAR', activeArea: 'TREINADOR_AVULSO', memberships: [],
+          });
+          if (!billing.canAddAthletes) {
+            return NextResponse.json(
+              { error: 'READ_ONLY_MODE', message: billing.message },
+              { status: 403 },
+            );
+          }
+        }
+      }
       if (decision === 'ACCEPT' && isMinor(existing.player?.birthDate ?? null, now)) {
         const dataConsent = await prisma.consentRecord.findFirst({
           where: { playerId: existing.playerId, purpose: 'DATA', revokedAt: null },

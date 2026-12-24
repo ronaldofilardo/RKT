@@ -140,12 +140,12 @@ describe('buildMenu — combinações do plano (§7)', () => {
     expect(buildMenu(ctx({ canOperate: true, isActive: false }))).toEqual([]);
   });
 
-  it('15. Responsável legal: seção responsavel com links para /responsavel e /historico', () => {
+  it('15. Responsável legal: seção responsavel com links para /responsavel, /historico e /help/planos', () => {
     const menu = buildMenu(ctx({ isGuardian: true }));
     expect(keys(menu)).toContain('responsavel');
     const resp = find(menu, 'responsavel')!;
-    expect(resp.items.map((i) => i.label)).toEqual(['Meus Dependentes', 'Partidas dos Dependentes']);
-    expect(resp.items.map((i) => i.href)).toEqual(['/responsavel', '/historico']);
+    expect(resp.items.map((i) => i.label)).toEqual(['Meus Dependentes', 'Partidas dos Dependentes', 'Planos']);
+    expect(resp.items.map((i) => i.href)).toEqual(['/responsavel', '/historico', '/help/planos']);
   });
 });
 
@@ -233,14 +233,6 @@ describe('buildMenu — regras gerais', () => {
     expect(keys(menu)).toEqual(['suporte']);
     expect(find(menu, 'suporte')!.items.map((i) => i.key)).toEqual([
       'suporte-clubes', 'suporte-gestores', 'suporte-avulsos', 'suporte-externos',
-    ]);
-  });
-
-  it('gera seção de espectador quando activeArea é ESPECTADOR', () => {
-    const menu = buildMenu(ctx({ activeArea: 'ESPECTADOR' }));
-    expect(keys(menu)).toEqual(['operacao']);
-    expect(find(menu, 'operacao')!.items.map((i) => i.key)).toEqual([
-      'espectador-publicas', 'espectador-aovivo', 'espectador-anotadas',
     ]);
   });
 

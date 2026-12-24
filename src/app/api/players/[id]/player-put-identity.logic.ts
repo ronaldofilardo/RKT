@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { cleanCpf, getCpfLast2, hashCpf } from '@/core/athlete/cpf';
+import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 
 interface IdentityUpdateParams {
   /** Conta de acesso ligada ao atleta (null quando o Player não tem User). */
@@ -28,7 +29,7 @@ export async function buildIdentityUpdate({ userId, name, cpf }: IdentityUpdateP
   if (!digits) return {};
   return {
     cpf: digits,
-    cpfHash: hashCpf(digits, process.env.CPF_HASH_PEPPER ?? ''),
+    cpfHash: hashCpf(digits, getCpfHashPepper()),
     cpfLast2: getCpfLast2(digits),
   };
 }

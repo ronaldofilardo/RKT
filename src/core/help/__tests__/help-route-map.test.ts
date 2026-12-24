@@ -9,7 +9,6 @@ describe('resolveHelpHref (rota → artigo da Academy)', () => {
     ['/responsavel', 'RESPONSAVEL', '/help/responsavel/meus-dependentes'],
     ['/atleta/clubes', 'ATLETA', '/help/atleta/clubes'],
     ['/treinador/solicitacoes', 'TREINADOR_AVULSO', '/help/treinador/solicitacoes'],
-    ['/partidas-publicas', 'ESPECTADOR', '/help/espectador/partidas-publicas'],
     ['/rota-desconhecida', 'GESTOR', '/help'],
     ['/dashboard', 'ADMIN', '/help'],
     ['/dashboard', null, '/help'],

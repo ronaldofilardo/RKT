@@ -8,7 +8,7 @@ export async function activateParticularCoach(userId: string) {
     return { success: false, error: 'UNAUTHORIZED', status: 401 } as const;
   }
 
-  const isCoach = getProfiles(actor).includes('TREINADOR') || actor.canOperate;
+  const isCoach = getProfiles(actor).includes('TREINADOR');
   if (!isCoach) {
     return { success: false, error: 'ONLY_COACHES_ALLOWED', status: 403 } as const;
   }

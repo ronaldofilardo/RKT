@@ -1,6 +1,5 @@
 import { ANOTADOR_META } from '@content/help/anotador/meta';
 import { ATLETA_META } from '@content/help/atleta/meta';
-import { ESPECTADOR_META } from '@content/help/espectador/meta';
 import { GESTOR_META } from '@content/help/gestor/meta';
 import { RESPONSAVEL_META } from '@content/help/responsavel/meta';
 import { TREINADOR_META } from '@content/help/treinador/meta';
@@ -58,11 +57,6 @@ const PERFIL_CASES: readonly PerfilCase[] = [
     contexts: [ctx({ activeArea: 'RESPONSAVEL', isGuardian: true })],
   },
   {
-    name: 'espectador',
-    meta: ESPECTADOR_META,
-    contexts: [ctx({ activeArea: 'ESPECTADOR' })],
-  },
-  {
     name: 'anotador',
     meta: ANOTADOR_META,
     contexts: [ctx({ activeArea: 'ANOTADOR', canOperate: true })],
@@ -74,7 +68,7 @@ const ALL_ROADMAP_STEPS = PERFIL_CASES.flatMap(({ name, meta }) => {
   return (meta.roadmap ?? []).map((step) => ({ name, slug: step.slug, step: step.step, valid: slugs.has(step.slug) }));
 });
 
-describe('cobertura Academy × buildMenu (todos os 6 perfis)', () => {
+describe('cobertura Academy × buildMenu (todos os 5 perfis)', () => {
   it.each(PERFIL_CASES)('$name cobre 100% do menu sem lacunas, órfãos ou divergência de soon', ({ meta, contexts }) => {
     const gaps = findCoverageGaps(extractMenuCoverage(contexts), meta.articles);
     expect(gaps).toEqual({ missingKeys: [], orphanKeys: [], soonMismatch: [] });

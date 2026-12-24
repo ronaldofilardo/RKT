@@ -28,7 +28,7 @@ async function resolvePersonalFallback(
   const target = resolveBillingTarget({
     role: opts.role, activeContextId: opts.activeContextId, activeArea: opts.activeArea, canOperate: opts.canOperate,
   });
-  const isAutonomous = opts.activeArea === 'ATLETA' || opts.activeArea === 'ESPECTADOR' || opts.activeArea === 'ANOTADOR' || opts.activeArea === 'RESPONSAVEL';
+  const isAutonomous = opts.activeArea === 'ATLETA' || opts.activeArea === 'ANOTADOR' || opts.activeArea === 'RESPONSAVEL';
   const [isLinkedToPayingEntity, hasActivePaidPlan] = await Promise.all([
     isParticular || isAutonomous ? Promise.resolve(false) : hasActiveLinkedCtAccess(opts.memberships),
     hasPersonalActiveSubscription(opts.userId, target, opts.playerId),

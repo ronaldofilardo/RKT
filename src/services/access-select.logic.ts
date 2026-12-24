@@ -10,9 +10,14 @@ export const ACTOR_USER_SELECT = {
     where: { status: 'ACTIVE' as const },
     select: { kind: true, preset: true, ctId: true, status: true },
   },
-  athleteProfile: { select: { id: true, playerCts: { where: { status: 'ACTIVE' as const }, select: { ctId: true } } } },
+  athleteProfile: {
+    select: {
+      id: true,
+      playerCts: { where: { status: 'ACTIVE' as const, ct: { status: 'ACTIVE' as const } }, select: { ctId: true } },
+    },
+  },
   guardianLinks: {
-    where: { revokedAt: null, confirmedAt: { not: null } },
+    where: { status: 'ACTIVE' as const, revokedAt: null, confirmedAt: { not: null } },
     select: {
       confirmedAt: true,
       revokedAt: true,

@@ -119,7 +119,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
           return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Payload inválido' }, { status: 400 });
         }
         const target = await prisma.membership.findFirst({
-          where: { id, ctId, kind: 'TREINADOR' },
+          where: { OR: [{ id }, { userId: id }], ctId, kind: 'TREINADOR' },
           select: { id: true },
         });
         if (!target) {
@@ -128,7 +128,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
             { status: 404 },
           );
         }
-        await updateCoachPermissions(id, { canInsertAthletes: parsed.data.canInsertAthletes });
+        await updateCoachPermissions(target.id, { canInsertAthletes: parsed.data.canInsertAthletes });
         return NextResponse.json({ ok: true }, { status: 200 });
       }
 

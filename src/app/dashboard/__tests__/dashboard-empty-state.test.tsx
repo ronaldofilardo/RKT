@@ -14,7 +14,6 @@ describe('resolveDashboardEmptyProfile', () => {
     ['TREINADOR_CLUBE', 'COACH'],
     ['TREINADOR_AVULSO', 'COACH'],
     ['GESTOR', 'MANAGER'],
-    ['ESPECTADOR', 'SPECTATOR'],
   ])('mapeia a área %s para o perfil %s', (area, profile) => {
     expect(resolveDashboardEmptyProfile(area)).toBe(profile);
   });
@@ -83,17 +82,6 @@ describe('DashboardEmptyState', () => {
       'href',
       '/clube/gestor?tab=athletes',
     );
-  });
-
-  it('renderiza o conteúdo do espectador', () => {
-    render(<DashboardEmptyState activeArea="ESPECTADOR" />);
-
-    expect(screen.getByText('Acompanhe seus jogos favoritos')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Anotar uma Partida/ })).toHaveAttribute(
-      'href',
-      '/espectador/match/new',
-    );
-    expect(screen.getByText(/link de transmissão de uma partida ao vivo/)).toBeInTheDocument();
   });
 
   it('mantém a mensagem genérica quando não há perfil dedicado', () => {

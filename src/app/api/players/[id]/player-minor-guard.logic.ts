@@ -40,7 +40,7 @@ export function assertPlayerSelfEditAllowed(
     };
   }
 
-  if (existing.userId && cpf !== undefined && cpf !== '') {
+  if (existing.userId && user?.role !== 'ADMIN' && cpf !== undefined && cpf !== '') {
     return {
       allowed: false,
       status: 403,

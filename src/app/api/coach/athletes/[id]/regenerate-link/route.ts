@@ -3,8 +3,10 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import { ensureAthleteUserAccount } from '@/services/athlete-provision.logic';
 import { issueAthleteFirstAccessLink } from '@/services/athlete-first-access-link.logic';
+import { assertMinorHasGuardianConsent } from './minor-consent-guard.logic';
 
 export async function POST(
   request: NextRequest,
@@ -14,6 +16,10 @@ export async function POST(
     const user = await getAccessUserFromRequest(request);
     if (!user) {
       return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Token requerido' }, { status: 401 });
+    }
+    const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { isActive: true } });
+    if (dbUser && !dbUser.isActive) {
+      return NextResponse.json({ error: 'FORBIDDEN', message: 'Conta inativa' }, { status: 403 });
     }
 
     const { id } = await params;
@@ -27,11 +33,12 @@ export async function POST(
     }
 
     const coachMemberships = await prisma.membership.findMany({
-      where: { userId: user.id, status: 'ACTIVE' },
+      where: { userId: user.id, status: 'ACTIVE', kind: { in: ['TREINADOR', 'GESTOR'] } },
       select: { ctId: true },
     });
     const coachCtIds = coachMemberships.map((m) => m.ctId).filter((c): c is string => Boolean(c));
-    const sharesCt = player.playerCts.some((pct) => pct.status === 'ACTIVE' && coachCtIds.includes(pct.ctId));
+    const activePlayerCts = player.playerCts.filter((pct) => pct.status === 'ACTIVE');
+    const sharesCt = activePlayerCts.some((pct) => coachCtIds.includes(pct.ctId));
     const isCreator = player.createdByUserId === user.id;
     const hasCoachLink = player.coachAthleteLinks.some((l) => l.coachUserId === user.id && l.status === 'ACTIVE');
 
@@ -39,7 +46,12 @@ export async function POST(
       return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para este atleta' }, { status: 403 });
     }
 
-    const athleteCtId = player.playerCts[0]?.ctId ?? coachCtIds[0] ?? null;
+    const athleteCtId = activePlayerCts[0]?.ctId ?? coachCtIds[0] ?? null;
+    const blocked = await assertCtWritable(athleteCtId);
+    if (blocked) return blocked;
+    const minorBlocked = await assertMinorHasGuardianConsent(player);
+    if (minorBlocked) return minorBlocked;
+
     let userId = player.userId;
     let userEmail = player.user?.email ?? player.email ?? null;
 

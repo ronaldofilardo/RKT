@@ -43,12 +43,6 @@ export const SUPORTE: readonly MenuItem[] = [
   link('suporte-externos', 'Atletas Externos', '/suporte?tab=externos', '🌍'),
 ];
 
-export const ESPECTADOR: readonly MenuItem[] = [
-  link('espectador-publicas', 'Partidas Públicas', '/partidas-publicas', '📡'),
-  link('espectador-aovivo', 'Ao Vivo', '/partidasaovivo', '🔴'),
-  link('espectador-anotadas', 'Minhas Anotações', '/partidasanotadas', '📝'),
-];
-
 export const RESPONSAVEL_ITEMS: readonly MenuItem[] = [
   link('responsavel-dependentes', 'Meus Dependentes', '/responsavel', '👪'),
   link('responsavel-historico', 'Partidas dos Dependentes', '/historico', '📜'),

@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { versionConflictResponse } from '@/lib/optimistic-lock.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import { getGestorCtId, denyGestor } from '../../_logic';
 
 const ParamsSchema = z.object({ id: flexibleIdValidator });
@@ -29,6 +30,8 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
       const body = await request.json().catch(() => null);
       const parsedBody = ClubStatusSchema.safeParse(body);
       if (!parsedBody.success) {
@@ -37,6 +40,9 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       const { status, version } = parsedBody.data;
       const club = await prisma.trainingCenter.findUnique({ where: { id } });
       if (!club) return NextResponse.json({ error: 'Club not found' }, { status: 404 });
+      if (club.closureStatus === 'PENDING') {
+        return NextResponse.json({ error: 'CLOSURE_PENDING', message: 'Há um pedido de encerramento em análise para este clube.' }, { status: 409 });
+      }
       if (club.closureStatus === 'APPROVED' && status === 'ACTIVE') {
         return NextResponse.json({ error: 'CLUB_CLOSED', message: 'Clube encerrado permanentemente não pode ser reativado.' }, { status: 409 });
       }

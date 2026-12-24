@@ -63,8 +63,8 @@ export async function PUT(
   }
   const { id } = parsedParams.data;
 
-  return withAccessHandler(request, 'match:annotate', null, async ({ user }) => {
-    return handleMatchPut(request, user.id, id);
+  return withAccessHandler(request, 'match:annotate', null, async ({ user, actor }) => {
+    return handleMatchPut(request, user.id, id, actor);
   });
 }
 

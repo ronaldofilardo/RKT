@@ -17,12 +17,13 @@ export type PoolVisibilityResult =
  */
 export function evaluatePoolVisibility(input: {
   isOwner: boolean;
+  isGuardian?: boolean;
   isPlatformStaff: boolean;
   visible: boolean;
   minor: boolean;
   hasConsent: boolean;
 }): { allowed: boolean; error?: PoolVisibilityErrorCode } {
-  if (!input.isOwner && !input.isPlatformStaff) return { allowed: false, error: 'FORBIDDEN' };
+  if (!input.isOwner && !input.isGuardian && !input.isPlatformStaff) return { allowed: false, error: 'FORBIDDEN' };
   if (input.visible && input.minor && !input.hasConsent) {
     return { allowed: false, error: 'CONSENT_REQUIRED' };
   }
@@ -38,12 +39,14 @@ const MESSAGES: Record<PoolVisibilityErrorCode, string> = {
 export async function setPlayerPoolVisibility({
   playerId,
   actorUserId,
+  isGuardian = false,
   isPlatformStaff,
   visible,
   now = new Date(),
 }: {
   playerId: string;
   actorUserId: string;
+  isGuardian?: boolean;
   isPlatformStaff: boolean;
   visible: boolean;
   now?: Date;
@@ -65,6 +68,7 @@ export async function setPlayerPoolVisibility({
 
   const decision = evaluatePoolVisibility({
     isOwner: player.userId === actorUserId,
+    isGuardian,
     isPlatformStaff,
     visible,
     minor,

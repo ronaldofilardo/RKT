@@ -70,7 +70,6 @@ export const config = {
     '/treinador/:path*',
     '/atleta/:path*',
     '/anotador/:path*',
-    '/espectador/:path*',
     '/responsavel/:path*',
     '/aguardando-responsavel/:path*',
     '/escolher-area',

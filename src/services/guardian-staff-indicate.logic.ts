@@ -35,7 +35,17 @@ export async function indicateStaff(tx: Tx, input: StaffIndicateInput): Promise<
   return issueCoachInvite(tx, { guardianUserId, playerId, indication });
 }
 
+async function hasActiveStaffLink(tx: Tx, playerId: string): Promise<boolean> {
+  const [ct, coach] = await Promise.all([
+    tx.playerCT.findFirst({ where: { playerId, status: 'ACTIVE' }, select: { id: true } }),
+    tx.coachAthleteLink.findFirst({ where: { playerId, status: 'ACTIVE' }, select: { id: true } }),
+  ]);
+  return Boolean(ct || coach);
+}
+
 async function pendingCtLink(tx: Tx, playerId: string, ctId: string): Promise<StaffIndicateResult> {
+  const ct = await tx.trainingCenter.findFirst({ where: { id: ctId, status: 'ACTIVE' }, select: { id: true } });
+  if (!ct) throw new Error('CT_NOT_ACTIVE');
   const existing = await tx.playerCT.findUnique({
     where: { playerId_ctId: { playerId, ctId } },
     select: { id: true, status: true },
@@ -43,6 +53,7 @@ async function pendingCtLink(tx: Tx, playerId: string, ctId: string): Promise<St
   if (existing && (existing.status === 'ACTIVE' || existing.status === 'PENDING')) {
     return { kind: 'CT', id: existing.id, status: existing.status, alreadyExists: true };
   }
+  if (await hasActiveStaffLink(tx, playerId)) throw new Error('ACTIVE_LINK_EXISTS');
   const link = await tx.playerCT.upsert({
     where: { playerId_ctId: { playerId, ctId } },
     create: { playerId, ctId, status: 'PENDING', initiatedBy: 'GUARDIAN' },
@@ -53,11 +64,17 @@ async function pendingCtLink(tx: Tx, playerId: string, ctId: string): Promise<St
 }
 
 async function pendingCoachLink(tx: Tx, coachUserId: string, playerId: string): Promise<StaffIndicateResult> {
+  const coach = await tx.membership.findFirst({
+    where: { userId: coachUserId, kind: 'TREINADOR', ctId: null, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  if (!coach) throw new Error('COACH_NOT_ACTIVE');
   const key = { coachUserId_playerId: { coachUserId, playerId } };
   const existing = await tx.coachAthleteLink.findUnique({ where: key, select: { id: true, status: true } });
   if (existing && !['REJECTED', 'ENDED'].includes(existing.status)) {
     return { kind: 'COACH', id: existing.id, status: existing.status };
   }
+  if (await hasActiveStaffLink(tx, playerId)) throw new Error('ACTIVE_LINK_EXISTS');
   const link = await tx.coachAthleteLink.upsert({
     where: key,
     create: { coachUserId, playerId, status: 'PENDING', initiatedBy: 'GUARDIAN' },

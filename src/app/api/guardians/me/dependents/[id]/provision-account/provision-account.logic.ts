@@ -26,6 +26,7 @@ export async function provisionDependentUserTx(input: {
         cpf: clean || `DEP_${Date.now()}_${randomBytes(4).toString('hex')}`,
         passwordHash,
         mustChangePassword: true,
+        tempPasswordExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         role: 'ANNOTATOR',
         canOperate: true,
       },

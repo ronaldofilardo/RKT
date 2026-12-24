@@ -22,7 +22,7 @@ export const MatchPutBodySchema = z.object({
 }).passthrough();
 
 export async function canEditMatch(
-  match: { createdByUserId: string | null; ctId: string | null },
+  match: { createdByUserId: string | null; ctId: string | null; sourceMatch?: { ctId: string | null } | null },
   currentUserId: string,
   matchId: string,
 ): Promise<boolean> {
@@ -33,19 +33,24 @@ export async function canEditMatch(
   });
   const gestorCtIds = gestorMemberships.map((m) => m.ctId).filter((cid): cid is string => Boolean(cid));
   if (gestorCtIds.length === 0) return false;
-  if (match.ctId) return gestorCtIds.includes(match.ctId);
+  const directCtId = match.ctId ?? match.sourceMatch?.ctId ?? null;
+  if (directCtId) return gestorCtIds.includes(directCtId);
 
   const matchWithPlayers = await prisma.match.findFirst({
     where: { id: matchId },
     select: {
       player1: { select: { playerCts: { where: { ctId: { in: gestorCtIds }, status: 'ACTIVE' }, select: { id: true } } } },
       player2: { select: { playerCts: { where: { ctId: { in: gestorCtIds }, status: 'ACTIVE' }, select: { id: true } } } },
+      player1Partner: { select: { playerCts: { where: { ctId: { in: gestorCtIds }, status: 'ACTIVE' }, select: { id: true } } } },
+      player2Partner: { select: { playerCts: { where: { ctId: { in: gestorCtIds }, status: 'ACTIVE' }, select: { id: true } } } },
     },
   });
   if (!matchWithPlayers) return false;
   return (
     (matchWithPlayers.player1?.playerCts?.length ?? 0) > 0 ||
-    (matchWithPlayers.player2?.playerCts?.length ?? 0) > 0
+    (matchWithPlayers.player2?.playerCts?.length ?? 0) > 0 ||
+    (matchWithPlayers.player1Partner?.playerCts?.length ?? 0) > 0 ||
+    (matchWithPlayers.player2Partner?.playerCts?.length ?? 0) > 0
   );
 }
 

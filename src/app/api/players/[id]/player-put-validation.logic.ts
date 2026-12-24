@@ -3,9 +3,12 @@ import { isRankingCategoryAllowed, isRankingTypeAllowedForProfile } from '@/lib/
 
 function isClubCoachOfAthlete(
   user: { role?: string; activeArea?: string | null } | null,
-  existing: { clubId?: string | null; club?: unknown },
+  existing: { clubId?: string | null; club?: unknown; playerCts?: Array<{ status?: string }> },
 ): boolean {
   if (user?.activeArea !== 'TREINADOR_CLUBE' && user?.role !== 'TREINADOR') return false;
+  if (Array.isArray(existing.playerCts)) {
+    return existing.playerCts.some((pct) => pct.status === 'ACTIVE');
+  }
   return Boolean(existing.clubId || existing.club);
 }
 

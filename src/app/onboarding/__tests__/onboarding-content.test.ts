@@ -1,9 +1,9 @@
 import { ONBOARDING_CONTENT, ONBOARDING_VARIANT_CONTENT } from '../onboarding-content';
 
 describe('ONBOARDING_CONTENT', () => {
-  it('cobre os seis perfis principais (exceto admin e suporte)', () => {
+  it('cobre os cinco perfis principais (exceto admin e suporte)', () => {
     expect(Object.keys(ONBOARDING_CONTENT).sort()).toEqual(
-      ['ANOTADOR', 'ATLETA', 'ESPECTADOR', 'GESTOR', 'RESPONSAVEL', 'TREINADOR'].sort(),
+      ['ANOTADOR', 'ATLETA', 'GESTOR', 'RESPONSAVEL', 'TREINADOR'].sort(),
     );
   });
 
@@ -17,7 +17,6 @@ describe('ONBOARDING_CONTENT', () => {
     ['RESPONSAVEL', 6],
     ['RESPONSAVEL_ANOTADOR', 2],
     ['ANOTADOR', 5],
-    ['ESPECTADOR', 3],
   ] as const)('tem a quantidade correta de etapas para %s', (variant, expected) => {
     const content = ONBOARDING_VARIANT_CONTENT[variant];
     expect(content.steps).toHaveLength(expected);
@@ -26,7 +25,7 @@ describe('ONBOARDING_CONTENT', () => {
   it('mantém pseudonimização sem iniciais para menor no tour do responsável', () => {
     const text = ONBOARDING_CONTENT.RESPONSAVEL.steps[3].highlights.join(' ');
     expect(text).toContain('Atleta #8F2A7B');
-    expect(text).toContain('nunca iniciais');
+    expect(text).toContain('nunca por iniciais');
   });
 
   it('diferencia rótulo e rota de TREINADOR_CLUBE', () => {

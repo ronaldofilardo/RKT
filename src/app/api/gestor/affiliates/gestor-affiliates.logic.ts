@@ -3,7 +3,7 @@ import type { AffiliateAthleteItem } from '@/app/gestor/affiliates.types';
 
 const AFFILIATE_SELECT = {
   id: true, name: true, nickname: true, club: true, city: true, state: true,
-  gender: true, age: true, dominance: true, backhand: true, rankings: true,
+  gender: true, age: true, birthDate: true, dominance: true, backhand: true, rankings: true,
   playerCts: {
     where: { status: 'ACTIVE' },
     select: { ct: { select: { name: true, address: true } } },
@@ -18,15 +18,24 @@ const AFFILIATE_SELECT = {
 } as const;
 
 function buildAffiliateWhere(searchQuery?: string) {
+  const now = new Date();
+  const adultCutoff = new Date(Date.UTC(now.getUTCFullYear() - 18, now.getUTCMonth(), now.getUTCDate()));
+  const filters: Record<string, unknown>[] = [
+    { poolVisible: true },
+    { OR: [{ birthDate: null }, { birthDate: { lte: adultCutoff } }] },
+    { OR: [{ age: null }, { age: { gte: 18 } }] },
+  ];
   const q = searchQuery?.trim();
-  if (!q) return undefined;
-  return {
-    OR: [
-      { name: { contains: q, mode: 'insensitive' as const } },
-      { nickname: { contains: q, mode: 'insensitive' as const } },
-      { club: { contains: q, mode: 'insensitive' as const } },
-    ],
-  };
+  if (q) {
+    filters.push({
+      OR: [
+        { name: { contains: q, mode: 'insensitive' as const } },
+        { nickname: { contains: q, mode: 'insensitive' as const } },
+        { club: { contains: q, mode: 'insensitive' as const } },
+      ],
+    });
+  }
+  return { AND: filters };
 }
 
 function mapAffiliateRow(p: any): AffiliateAthleteItem {

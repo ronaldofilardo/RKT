@@ -29,5 +29,11 @@ export const RESPONSAVEL_META: HelpPerfilMeta = {
       title: 'Partidas dos Dependentes',
       description: 'Lista de jogos dos dependentes, placares e como funciona a transmissão ao vivo.',
     },
+    {
+      slug: 'planos',
+      menuKey: 'responsavel-planos',
+      title: 'Planos',
+      description: 'Comparativo de planos e opções de assinatura para responsáveis e dependentes.',
+    },
   ],
 };

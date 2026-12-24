@@ -1,7 +1,7 @@
 import { appPath } from '@/core/access/app-path.logic';
 import { prefixForArea } from '@/core/access/areas';
 
-export type DashboardEmptyProfile = 'ATHLETE' | 'COACH' | 'MANAGER' | 'SPECTATOR';
+export type DashboardEmptyProfile = 'ATHLETE' | 'COACH' | 'MANAGER';
 
 export interface DashboardEmptyCta {
   label: string;
@@ -41,13 +41,6 @@ export const DASHBOARD_EMPTY_STATES: Record<DashboardEmptyProfile, DashboardEmpt
     secondaryCta: { label: '+ Cadastrar Atletas', href: '/gestor?tab=athletes' },
     tip: 'Gere links com senha provisória de 7 dias para que sua equipe acesse o sistema rapidamente.',
   },
-  SPECTATOR: {
-    icon: '👀',
-    title: 'Acompanhe seus jogos favoritos',
-    description: 'Você ainda não criou nem acompanha nenhuma partida ativa.',
-    primaryCta: { label: '+ Anotar uma Partida', href: '/match/new' },
-    tip: 'Você também pode solicitar o link de transmissão de uma partida ao vivo para assistir aos pontos em tempo real.',
-  },
 };
 
 const AREA_TO_PROFILE: Record<string, DashboardEmptyProfile> = {
@@ -55,7 +48,6 @@ const AREA_TO_PROFILE: Record<string, DashboardEmptyProfile> = {
   TREINADOR_CLUBE: 'COACH',
   TREINADOR_AVULSO: 'COACH',
   GESTOR: 'MANAGER',
-  ESPECTADOR: 'SPECTATOR',
 };
 
 export function resolveDashboardEmptyProfile(activeArea?: string | null): DashboardEmptyProfile | null {

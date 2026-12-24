@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { formatZodMessage } from '@/lib/api-response.logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import { getGestorCtId, denyGestor } from '../_logic';
 import { ClubPatchSchema, mapClubPatchData } from './club-patch.logic';
 
@@ -37,6 +38,8 @@ export async function PATCH(request: NextRequest) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async ({ user }) => {
     try {
+      const blocked = await assertCtWritable(ctId);
+      if (blocked) return blocked;
       const body = await request.json().catch(() => null);
       if (!body) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Corpo inválido' }, { status: 400 });

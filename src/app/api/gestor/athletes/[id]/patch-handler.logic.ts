@@ -6,7 +6,9 @@ import { reportApiError } from '@/lib/api.logic';
 import { formatZodMessage } from '@/lib/api-response.logic';
 import { PatchSchema } from './patch-logic';
 import { handleAthleteStatusPatch } from './athletes-status.logic';
+import { assertAthleteUserCpfChangeAllowed } from './patch-identity-guard.logic';
 import { getCpfLast2, hashCpf } from '@/core/athlete/cpf';
+import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import type { RLSUser } from '@/lib/rls-context';
 
 export async function handleAthletePatch(
@@ -48,17 +50,25 @@ export async function handleAthletePatch(
 
     let cpfData: { cpf: string; cpfHash: string; cpfLast2: string } | Record<string, never> = {};
     if (!userId && cpfDigits) {
-      cpfData = { cpf: cpfDigits, cpfHash: hashCpf(cpfDigits, process.env.CPF_HASH_PEPPER ?? ''), cpfLast2: getCpfLast2(cpfDigits) };
+      cpfData = { cpf: cpfDigits, cpfHash: hashCpf(cpfDigits, getCpfHashPepper()), cpfLast2: getCpfLast2(cpfDigits) };
     }
 
     const birthYear = Number(/^(\d{4})/.exec(parsed.data.birthDate)?.[1]) || null;
 
     if (userId) {
+      const cpfGuard = await assertAthleteUserCpfChangeAllowed({
+        userId,
+        ctId,
+        currentCpf: playerCT.player.user?.cpf,
+        nextCpf: cpfDigits,
+        mustChangePassword: Boolean(playerCT.player.user?.mustChangePassword),
+      });
+      if (cpfGuard) return cpfGuard;
       await prisma.user.update({
         where: { id: userId },
         data: {
           name: parsed.data.name,
-          cpf: parsed.data.cpf.replace(/\D/g, ''),
+          cpf: cpfDigits,
         },
       });
     }

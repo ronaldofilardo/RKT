@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { invalidateActor } from '@/services/accessService';
 import {
   computeMinorRetentionExpiresAt,
   evaluateMinorLifecycle,
@@ -82,6 +83,7 @@ export async function reconcileGuardianMajority(
           },
         });
       });
+      invalidateActor(userId);
       continue;
     }
 

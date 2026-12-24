@@ -15,7 +15,18 @@ jest.mock('@/lib/access-handler', () => ({
     _action: string,
     _resolveResource: any,
     handler: any,
-  ) => handler({ user: { id: 'u-admin', role: 'ADMIN' } as any, actor: { id: 'u-admin', role: 'ADMIN', isActive: true, canOperate: true, memberships: [], athleteProfile: null, guardianLinks: [], coachAthleteLinks: [] } as any }),
+  ) => handler({
+    user: { id: 'u-admin', role: 'ADMIN' } as any,
+    actor: {
+      userId: 'u-admin',
+      isActive: true,
+      canOperate: true,
+      memberships: [{ kind: 'PLATAFORMA', preset: 'ADMIN', status: 'ACTIVE' }],
+      athleteCtIds: [],
+      guardianOfPlayerIds: [],
+      followedPlayerIds: [],
+    } as any,
+  }),
 }));
 
 describe('POST /api/clubs — Fase 6 (vínculo Clube ↔ TrainingCenter via ctId)', () => {

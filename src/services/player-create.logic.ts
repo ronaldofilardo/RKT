@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import { getAutoCategoryForAge } from '@/lib/ranking/rankingConstants';
 import { hashCpf } from '@/core/athlete/cpf';
+import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import { generateUniqueAthleteCode } from '@/core/athlete/athlete-code';
 import { normalizeNickname } from '@/core/athlete/nickname';
 import { isMinor } from '@/core/access/age';
@@ -12,7 +13,7 @@ import { tryResolveExistingPlayer } from './player-create-existing.logic';
 export type { CreatePlayerData };
 
 export async function createPlayer(data: CreatePlayerData) {
-  const pepper = process.env.CPF_HASH_PEPPER ?? '';
+  const pepper = getCpfHashPepper();
   const cpfHash = data.cpf ? hashCpf(data.cpf, pepper) : null;
   const cpfLast2 = data.cpf ? data.cpf.replace(/\D/g, '').slice(-2) : null;
 

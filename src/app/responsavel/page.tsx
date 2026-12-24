@@ -30,7 +30,7 @@ export default function ResponsavelPage() {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [openPlansToken, setOpenPlansToken] = useState(0);
   const [billing, setBilling] = useState<BillingAccountState | null>(null);
-  const { dependents, canOperate, accountClosedByMajority, loading, error, mutatingId, upgrading, toggleConsent, refetch } = useGuardianDependents();
+  const { dependents, canOperate, accountClosedByMajority, loading, error, mutatingId, toggleConsent, refetch } = useGuardianDependents();
   const { matches, loading: matchesLoading } = useGuardianMatches();
   const hasActivePaidPlan = isPaidBilling(billing);
   const canCreateMatch = Boolean(billing?.canCreateMatch);
@@ -81,7 +81,7 @@ export default function ResponsavelPage() {
             ) : (
               <>
                 {tab === 'autorizacoes' && (
-                  <GuardianTabAutorizacoes dependents={dependents} canOperate={canOperate} showUpgradeBanner={!hasActivePaidPlan} upgrading={upgrading} mutatingId={mutatingId} onUpgrade={() => setOpenPlansToken((n) => n + 1)} onToggleConsent={toggleConsent} />
+                  <GuardianTabAutorizacoes dependents={dependents} canOperate={canOperate} showUpgradeBanner={!hasActivePaidPlan} upgrading={false} mutatingId={mutatingId} onUpgrade={() => setOpenPlansToken((n) => n + 1)} onToggleConsent={toggleConsent} />
                 )}
                 {tab === 'partidas' && <GuardianTabPartidas matches={matches} loading={matchesLoading} canCreateMatch={canCreateMatch} />}
                 {(tab === 'avisos' || tab === 'acessos') && (

@@ -15,7 +15,7 @@ export interface QuotaEvaluationInput {
   now?: Date;
 }
 
-const FREE_OR_INTERNAL_AREAS = new Set(['ADMIN', 'SUPORTE', 'ESPECTADOR']);
+const FREE_OR_INTERNAL_AREAS = new Set(['ADMIN', 'SUPORTE']);
 
 export function resolveBillingTarget(
   input: Pick<QuotaEvaluationInput, 'role' | 'activeContextId' | 'activeArea' | 'canOperate'>,

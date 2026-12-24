@@ -22,10 +22,10 @@
 - Proteção de menores (LGPD Art. 14 / ECA Digital): monotutela estrita, tríade/quatro finalidades de consentimentos (`DATA`, `BROADCAST`, `POOL_VISIBILITY`, `STATS`), pseudonimização em transmissões, emancipação aos 18 anos, reemissão de convites ECA e distinção entre idade esportiva e maioridade civil.
 - Central de Auditoria com hash-chain imutável (`AuditLog`), eventos de partida, acessos e aceites de termos versionados.
 - Administração de usuários e papéis (página `/admin` somente ADMIN; Suporte gerencia contas-alvo não-plataforma, auditoria e encerramentos via `/suporte`).
-- Roteamento semântico por perfil/área (`ADMIN`, `SUPORTE`, `GESTOR`, `TREINADOR_CLUBE`, `TREINADOR_AVULSO`, `ATLETA`, `ANOTADOR`, `ESPECTADOR`, `RESPONSAVEL`) e Central de Ajuda (`/help`).
+- Roteamento semântico por perfil/área (`ADMIN`, `SUPORTE`, `GESTOR`, `TREINADOR_CLUBE`, `TREINADOR_AVULSO`, `ATLETA`, `ANOTADOR`, `RESPONSAVEL`) e Central de Ajuda (`/help`).
 - **Cobrança, Degustação e Assinaturas (Asaas):**
   - Catálogo dinâmico persistido no banco (`Plan`) com 5 planos (`Atleta Pro`, `Coach Start`, `Coach Pro`, `Academia Performance`, `Academia Full`) em ciclos mensal e anual.
-  - **Degustação diferenciada:** **30 dias** para Clubes/Academias (`GESTOR_CT`) e **3 partidas** para contas pessoais (`ATLETA_INDEPENDENTE`, `TREINADOR_PARTICULAR`, `ANOTADOR`). Contas `RESPONSAVEL` e `ESPECTADOR` são gratuitas; `ADMIN` e `SUPORTE` são isentos.
+  - **Degustação diferenciada:** **30 dias** para Clubes/Academias (`GESTOR_CT`) e **3 partidas** para contas pessoais (`ATLETA_INDEPENDENTE`, `TREINADOR_PARTICULAR`, `ANOTADOR`). Contas `RESPONSAVEL` (modo básico) são gratuitas; `ADMIN` e `SUPORTE` são isentos.
   - **Bloqueio de exclusão em degustação:** partidas não podem ser excluídas (`DELETE`) durante o período de degustação (`FREE_TRIAL`/`LAST_FREE`).
   - **Hierarquia PF e tutela:** planos de Treinador Particular (`COACH_START`/`COACH_PRO`) também liberam a área `ATLETA` (o inverso não se aplica); Responsáveis podem assinar por dependentes menores (`Subscription.playerId`).
   - **Atletas vinculados:** herdam acesso enquanto o clube ou treinador particular estiver ativo/isento (ou em carência D0–D5); caso o clube/treinador expire ou encerre, o atleta retorna à sua franquia pessoal de 3 partidas.
@@ -46,11 +46,10 @@
 | **Anotador** (`ANOTADOR`) | Cria/gerencia partidas avulsas, anota pontos e pique na quadra, edita placar, grava áudio, vê relatórios (franquia de 3 partidas ou `Atleta Pro`) |
 | **Treinador de Clube** (`TREINADOR_CLUBE`) | Acompanha atletas do CT, cria/anota partidas do clube e vê relatórios (coberto pelo plano/trial do CT) |
 | **Treinador Particular** (`TREINADOR_AVULSO`) | Acompanha atletas vinculados, cria/anota partidas particulares e vê relatórios (franquia de 3 partidas ou `Coach Start`/`Coach Pro`, que também libera uso como Atleta) |
-| **Gestor (Clube/Academia)** (`GESTOR`) | Cadastra treinadores e atletas, gerencia logins, vê/anota/arquiva partidas do clube e gerencia assinatura da Academia (trial de 30 dias ou `Academia Performance`/`Full`) |
+| **Gestor (Clube/Academia)** (`GESTOR`) | Criação exclusiva via `ADMIN`/`SUPORTE` (sem autocadastro público). Cadastra treinadores e atletas, gerencia logins, vê/anota/arquiva partidas do clube e gerencia assinatura da Academia (trial de 30 dias ou `Academia Performance`/`Full`) |
 | **Atleta Independente** (`ATLETA` sem CT) | Cria partidas próprias, cadastra adversários e acompanha seu histórico esportivo (franquia de 3 partidas ou `Atleta Pro`) |
 | **Atleta Vinculado a Clube** (`ATLETA` com `PlayerCT`) | Acompanha seu histórico, relatórios e **anota cartazes do pool** (`sourceMatchId`); na área `ATLETA`, **não cria novas partidas** (`403 CLUB_ATHLETE_CANNOT_CREATE_MATCH`), podendo alternar para área de Treinador/Gestor se possuir vínculo |
-| **Responsável Legal** (`RESPONSAVEL`) | Conta gratuita; cadastra dependentes menores, decide solicitações bilaterais de clube, indica equipe técnica, gerencia consentimentos, pode contratar `Atleta Pro` para o dependente e fazer upgrade opcional para `canOperate` |
-| **Espectador** (`ESPECTADOR`) | Conta gratuita de acompanhamento ao vivo em modo somente-leitura via link compartilhado ou partidas públicas |
+| **Responsável Legal** (`RESPONSAVEL`) | Conta gratuita; cadastra dependentes menores, decide solicitações bilaterais de clube, indica equipe técnica, gerencia consentimentos (`DATA` é obrigatório e não revogável sem encerrar a conta), pode contratar `Atleta Pro` para o dependente e fazer upgrade opcional para `canOperate` |
 | **Admin / Suporte** (`ADMIN` / `SUPORTE`) | Gerencia usuários e papéis (`/admin`), opera a Central de Auditoria, decide encerramentos de clube/conta, gerencia financeiro/isenções/reativações e atende solicitações (`/suporte`) |
 
 ## 5. Como medir sucesso

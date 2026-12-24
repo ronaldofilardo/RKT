@@ -46,11 +46,16 @@ describe('gestor-affiliates.logic', () => {
     expect(mockPrisma.player.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          OR: [
-            { name: { contains: 'alcaraz', mode: 'insensitive' } },
-            { nickname: { contains: 'alcaraz', mode: 'insensitive' } },
-            { club: { contains: 'alcaraz', mode: 'insensitive' } },
-          ],
+          AND: expect.arrayContaining([
+            { poolVisible: true },
+            {
+              OR: [
+                { name: { contains: 'alcaraz', mode: 'insensitive' } },
+                { nickname: { contains: 'alcaraz', mode: 'insensitive' } },
+                { club: { contains: 'alcaraz', mode: 'insensitive' } },
+              ],
+            },
+          ]),
         },
       }),
     );

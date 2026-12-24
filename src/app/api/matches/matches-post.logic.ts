@@ -6,10 +6,7 @@ import { logger } from '@/lib/logger';
 import { assertCtMembership } from './match-ct-access.logic';
 import { assertCanCreateMatch } from './match-create-guard.logic';
 import { createMatchWithDuplicateCheck } from './match-create-with-duplicate-check.logic';
-import {
-  createAnnotationFromTemplate,
-  createEventTemplate,
-} from '@/services/match-template-create.logic';
+import { createEventTemplate } from '@/services/match-template-create.logic';
 import { resolveOrCreateAnnotation } from '@/services/match-resolve-annotation.logic';
 import { resolveMatchCtId } from '@/services/match-ct-id.logic';
 import { findDuplicateMatch } from '@/services/match-duplicate.service';
@@ -59,8 +56,9 @@ async function createMatchRecord(
   }
   if (input.sourceMatchId) {
     const actor = typeof getActor === 'function' ? await getActor(currentUserId).catch(() => null) : null;
-    const result = actor ? await resolveOrCreateAnnotation(input.sourceMatchId, actor, 'create', input.ctId ?? null) : null;
-    return result?.match ?? createAnnotationFromTemplate(input.sourceMatchId, currentUserId, input.ctId ?? null, user);
+    if (!actor) throw new Error('FORBIDDEN');
+    const result = await resolveOrCreateAnnotation(input.sourceMatchId, actor, 'create', input.ctId ?? null);
+    return result.match;
   }
   return force ? createMatch(input, currentUserId) : createMatchWithDuplicateCheck(input, currentUserId);
 }
@@ -89,7 +87,7 @@ export async function postMatchResponse(
     }
 
     const record = await createMatchRecord(input, currentUserId, user, force);
-    return NextResponse.json({ data: record, ...record }, { status: 201 });
+    return NextResponse.json({ data: record, ...(record && typeof record === 'object' ? record : {}) }, { status: 201 });
   } catch (error) {
     return handlePostMatchError(error);
   }

@@ -29,7 +29,6 @@ export async function createCoach(ctId: string, issuedByUserId: string, input: C
         message: 'CPF ou e-mail já cadastrado',
         status: 409,
         canLinkExisting: true,
-        existingUserName: existingUser.name,
       } as const;
     }
     return linkExistingCoach(ctId, issuedByUserId, existingUser);

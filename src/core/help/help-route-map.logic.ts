@@ -35,11 +35,6 @@ const ROUTE_TO_ARTICLE: Readonly<Record<string, Readonly<Record<string, string>>
   },
   gestor: { '/gestor': 'visao-geral' },
   responsavel: { '/responsavel': 'meus-dependentes', '/historico': 'partidas-dos-dependentes' },
-  espectador: {
-    '/partidas-publicas': 'partidas-publicas',
-    '/partidasaovivo': 'ao-vivo',
-    '/partidasanotadas': 'minhas-anotacoes',
-  },
 };
 
 const SCORING_PATH_RE = /^\/match\/[^/]+\/scoring(?:\/|$)/;
