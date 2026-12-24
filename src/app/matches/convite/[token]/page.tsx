@@ -4,7 +4,8 @@ import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { InviteCard, type InvitePreviewData } from './InviteCard';
 import { InviteErrorView } from './invite-error-view';
-import { ERROR_STATES, type InviteErrorCode } from './invite-error-states';
+import type { InviteErrorCode } from './invite-error-states';
+import { fetchSpectatorInvitePreview, redeemSpectatorInvite } from './spectate-invite.api';
 
 export default function SpectatorInviteRedeemPage({
   params,
@@ -21,32 +22,23 @@ export default function SpectatorInviteRedeemPage({
   useEffect(() => {
     async function fetchPreview() {
       try {
-        const res = await fetch(`/api/spectate/invite/${token}`);
-        const data = await res.json();
-        if (res.ok && data.ok) setPreview(data);
-        else if (data?.error && data.error in ERROR_STATES) setErrorCode(data.error as InviteErrorCode);
-        else setErrorCode('INVITE_INVALID');
+        const result = await fetchSpectatorInvitePreview(token);
+        if (result.ok) setPreview(result.preview);
+        else setErrorCode(result.errorCode);
       } catch {
         setErrorCode('INVITE_INVALID');
       } finally { setLoading(false); }
     }
-    if (token) fetchPreview();
+    if (token) void fetchPreview();
   }, [token]);
 
   async function handleRedeem() {
     setRedeeming(true);
     setErrorCode(null);
     try {
-      const res = await fetch('/api/spectate/redeem', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
-      });
-      const data = await res.json();
-      if (res.ok && data.matchId) router.replace(`/matches/acompanhar/${data.matchId}?token=${encodeURIComponent(token)}` as any);
-      else if (data?.error === 'SPECTATOR_LIMIT') setErrorCode('SPECTATOR_LIMIT');
-      else if (data?.error && data.error in ERROR_STATES) setErrorCode(data.error as InviteErrorCode);
-      else setErrorCode('INVITE_INVALID');
+      const result = await redeemSpectatorInvite(token);
+      if (result.ok) router.replace(`/matches/acompanhar/${result.matchId}?token=${encodeURIComponent(token)}` as any);
+      else setErrorCode(result.errorCode);
     } catch {
       setErrorCode('INVITE_INVALID');
     } finally { setRedeeming(false); }

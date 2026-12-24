@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserFromRequest } from '@/lib/auth-credentials.logic';
 import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 
 interface RouteParams {
@@ -13,10 +14,14 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     if (!auth?.id) return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
 
     const { id: playerId } = await params;
-    const link = await prisma.guardianLink.findFirst({
-      where: { guardianUserId: auth.id, playerId, status: 'ACTIVE', revokedAt: null },
-      select: { id: true },
-    });
+    const link = await withMinorTenantTx(
+      { userId: auth.id, activeArea: 'RESPONSAVEL' },
+      (tx) =>
+        tx.guardianLink.findFirst({
+          where: { guardianUserId: auth.id, playerId, status: 'ACTIVE', revokedAt: null },
+          select: { id: true },
+        }),
+    );
     if (!link) return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem tutela ativa.' }, { status: 403 });
 
     const [playerCts, coachLinks, invites] = await Promise.all([

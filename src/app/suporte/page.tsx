@@ -1,33 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import type { SuporteData, ExternosData, PendingPasswordResetItem } from './types';
-import { fetchClubs, fetchMemberships, fetchUsers } from './data-logic';
+import type { SuporteData } from './types';
+import { loadSuporteData } from './suporte-page.api';
 import SuportePageContent from './suporte-page-content';
-
-async function apiFetchExternos(): Promise<ExternosData | null> {
-  const res = await fetch('/api/suporte/externos');
-  if (!res.ok) throw new Error('Falha ao carregar usuários externos');
-  return res.json();
-}
-
-async function apiFetchPasswordResets(): Promise<PendingPasswordResetItem[]> {
-  const res = await fetch('/api/support/password-resets');
-  if (!res.ok) throw new Error('Falha ao carregar redefinições de senha');
-  const data = await res.json();
-  return data.items || [];
-}
-
-async function loadSuporteData(): Promise<SuporteData> {
-  const [clubs, users, memberships, externos, passwordResets] = await Promise.all([
-    fetchClubs(),
-    fetchUsers(),
-    fetchMemberships(),
-    apiFetchExternos(),
-    apiFetchPasswordResets(),
-  ]);
-  return { clubs, users, memberships, externos, passwordResets };
-}
 
 export default function SuportePage() {
   const [data, setData] = useState<SuporteData | null>(null);

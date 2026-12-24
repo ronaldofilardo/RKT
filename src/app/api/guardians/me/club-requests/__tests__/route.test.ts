@@ -6,6 +6,7 @@ jest.mock('@/lib/prisma', () => {
     membership: { findMany: jest.fn().mockResolvedValue([]) },
     coachAthleteLink: { createMany: jest.fn() },
     auditLog: { create: jest.fn() },
+    $executeRaw: jest.fn().mockResolvedValue(1),
     $transaction: jest.fn((cb: (tx: typeof prismaMock) => unknown) => cb(prismaMock)),
   };
   return { prisma: prismaMock };
