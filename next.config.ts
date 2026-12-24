@@ -38,6 +38,10 @@ const securityHeaders = [
  * públicas (`/login`, `/signup`, `/termos`, `/privacidade`) ficam de fora.
  */
 const noindexHeaders = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+const staticAssetCacheHeaders = [
+  { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+];
+const staticAssetSources = ['/icons/:path*', '/status/:path*', '/images/:path*', '/brand/:path*'];
 
 const noindexSources = [
   '/app', '/admin', '/dashboard', '/painel', '/match', '/matches',
@@ -75,6 +79,10 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      ...staticAssetSources.map((source) => ({
+        source,
+        headers: staticAssetCacheHeaders,
+      })),
       ...noindexSources.flatMap((source) => [
         { source, headers: noindexHeaders },
         { source: `${source}/:path*`, headers: noindexHeaders },

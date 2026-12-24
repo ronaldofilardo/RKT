@@ -27,7 +27,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const user = await getAccessUserFromRequest(request);
     if (!user) return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Token de acesso requerido' }, { status: 401 });
     if (!(await resolveAccess(user.id, id))) return NextResponse.json({ error: 'FORBIDDEN', message: 'Ação não permitida' }, { status: 403 });
-    const items = await prisma.playerCT.findMany({ where: { ctId: id } });
+    const items = await prisma.playerCT.findMany({
+      where: { ctId: id },
+      take: 100,
+      select: { id: true, playerId: true, ctId: true, status: true, initiatedBy: true, since: true, endedAt: true },
+    });
     return NextResponse.json({ items }, { status: 200 });
   } catch (error) {
     logger.error('[CT ATHLETES GET]', error);

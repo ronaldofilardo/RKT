@@ -4,6 +4,7 @@ import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 import { ToastProvider } from '@/components/Toast';
 import { Providers } from '@/contexts/Providers';
+import { WebVitalsReporter } from '@/components/telemetry/web-vitals-reporter';
 
 export const metadata: Metadata = {
   title: 'RKT app',
@@ -55,6 +56,7 @@ export default function RootLayout({
       </head>
       <body className="font-geist antialiased bg-telemetry-base text-telemetry-text-primary">
         <ToastProvider>
+          <WebVitalsReporter />
           <Providers>{children}</Providers>
         </ToastProvider>
       </body>

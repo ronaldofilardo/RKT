@@ -16,7 +16,11 @@ const BodySchema = z.object({
 export async function GET(request: NextRequest) {
   return withAccessHandler(request, 'report:view', null, async () => {
     try {
-      const items = await prisma.club.findMany({ orderBy: { name: 'asc' } });
+      const items = await prisma.club.findMany({
+        orderBy: { name: 'asc' },
+        take: 100,
+        select: { id: true, name: true, city: true, ctId: true, createdAt: true },
+      });
       return NextResponse.json({ items }, { status: 200 });
     } catch (error) {
       logger.error('[CLUBS GET]', error);

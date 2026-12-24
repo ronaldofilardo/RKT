@@ -120,8 +120,13 @@ Migradas de `withRLSHandler` para `withAccessHandler`:
 ## Banco de dados e Pooler (R-40, V-06)
 
 - **Configuração de Conexão no Neon (Serverless Postgres):**
-  - `DATABASE_URL`: Utiliza o host do Pooler do Neon (PgBouncer em modo transaction, porta 5432) com parâmetro explícito `connection_limit=1` para funções serverless (Vercel Lambdas), prevenindo esgotamento de conexões sob concorrência.
+  - `DATABASE_URL`: Utiliza o host do Pooler do Neon (`-pooler.sa-east-1.aws.neon.tech`, PgBouncer em modo transaction, porta 5432). Em runtime, `src/lib/db/normalize-neon-url.ts` remove `channel_binding`, injeta `pgbouncer=true`, `connect_timeout=15` e garante `connection_limit=5` (evita deadlock em `$transaction` concorrentes na mesma instância serverless).
   - `DIRECT_URL`: Conexão direta com o nó computacional primário do Neon (`directUrl` no `schema.prisma`), necessária para operações que exigem prepared statements de sessão, comandos DDL e migrações estruturais via `prisma migrate deploy` ou `prisma db push`. Validada por `src/lib/db/db-direct-url.logic.ts` (exigindo host `*.neon.tech` sem `-pooler`, com fallback `POSTGRES_URL_NON_POOLING`).
+- **Co-localização & Plano Vercel Hobby (R-51):**
+  - **Região:** Vercel Functions em `gru1` (São Paulo) ↔ Neon em `sa-east-1` (São Paulo) — co-localização confirmada. Plano Hobby permite no máximo 1 região.
+  - **Assets & Compressão:** `/_next/static/*` servido com hash/cache imutável e compressão Brotli/Gzip pela Vercel Edge Network (`[INFERIDO]`); assets sem hash em `public/` (`/icons/*`, `/status/*`, `/images/*`, `/brand/*`) recebem `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` em `next.config.ts`.
+  - **Imagens:** WebP priorizado (sem forçar AVIF em `next.config.ts` para preservar a cota mensal de Image Optimization do plano Hobby).
+  - **Observabilidade:** OpenTelemetry e Redis permanecem **N/A** no estágio atual (Log Drains/OTel nativo exigem Vercel Pro; rate limit e tempo real operam sem Redis).
 - **Gate de Deploy & Drift (Prevenção de `P2022`):**
   - **Produção (`scripts/db/deploy-migrate.ts`):** Executado no `pnpm build` exclusivamente quando `VERCEL_ENV=production` (ou `APP_ENV=production` sem `VERCEL_ENV`). Roda `prisma migrate deploy` e `prisma migrate status`, abortando o build em qualquer erro/pendência antes de subir o novo `PrismaClient`.
   - **CI (`.github/workflows/quality.yml`):** `pnpm db:check:hygiene` exige nova migration em alterações estruturais de `prisma/schema.prisma`, e `pnpm db:check:drift` valida incrementalmente em banco shadow (`racket_mvp_shadow`) via `prisma migrate diff --exit-code`.

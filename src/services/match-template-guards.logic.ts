@@ -63,28 +63,30 @@ export async function assertPublicMatchGuards(
     select: { id: true, name: true, birthDate: true, guardianGate: true, identityStatus: true },
   });
 
-  for (const player of players) {
-    if (player.identityStatus === 'PROVISIONAL' && !player.birthDate) continue;
-    const under18 = isMinor(player.birthDate ?? null, now);
-    const gatePending = player.guardianGate === 'AGUARDANDO_RESPONSAVEL';
-    if (!under18 && !gatePending) continue;
+  const protectedPlayers = players.filter((player) => {
+    if (player.identityStatus === 'PROVISIONAL' && !player.birthDate) return false;
+    return isMinor(player.birthDate ?? null, now) || player.guardianGate === 'AGUARDANDO_RESPONSAVEL';
+  });
+  if (protectedPlayers.length === 0) return;
 
-    const consent = await prisma.consentRecord.findFirst({
-      where: {
-        playerId: player.id,
-        purpose: { in: ['DATA', 'BROADCAST'] },
-        revokedAt: null,
-      },
-      select: { id: true },
-    });
+  const needConsentIds = protectedPlayers
+    .filter((p) => p.guardianGate !== 'LIBERADO')
+    .map((p) => p.id);
+  if (needConsentIds.length === 0) return;
 
-    if (!consent && player.guardianGate !== 'LIBERADO') {
-      throw new ApiError(
-        'CONSENT_REQUIRED',
-        { playerId: player.id, purpose: 'DATA' },
-        403,
-        `Atleta protegido (${player.name || 'Menor'}) exige consentimento ativo do responsável para publicação em escopo público`,
-      );
-    }
+  const consents = await prisma.consentRecord.findMany({
+    where: { playerId: { in: needConsentIds }, purpose: { in: ['DATA', 'BROADCAST'] }, revokedAt: null },
+    select: { playerId: true },
+  });
+  const consentedIds = new Set(consents.map((c) => c.playerId));
+
+  for (const player of protectedPlayers) {
+    if (player.guardianGate === 'LIBERADO' || consentedIds.has(player.id)) continue;
+    throw new ApiError(
+      'CONSENT_REQUIRED',
+      { playerId: player.id, purpose: 'DATA' },
+      403,
+      `Atleta protegido (${player.name || 'Menor'}) exige consentimento ativo do responsável para publicação em escopo público`,
+    );
   }
 }

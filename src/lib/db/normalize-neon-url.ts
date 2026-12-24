@@ -1,7 +1,7 @@
 import { NEON_HOST_SUFFIX } from './db-target';
 
 /**
- * Normaliza URL do pooler Neon (`-pooler`) para compatibilidade com Prisma 5.22
+ * Normaliza URL do pooler Neon (`-pooler`) para compatibilidade com Prisma 5.17+
  * em ambiente serverless: remove `channel_binding` e garante `pgbouncer=true`,
  * `connect_timeout=15` e `connection_limit >= 5` (evita deadlock em `$transaction`).
  */

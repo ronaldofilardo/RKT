@@ -10,19 +10,26 @@ export function useTournamentSuggestions(tournamentName: string) {
       setSuggestions([]);
       return;
     }
-    let cancelled = false;
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(`/api/matches/tournament-suggestions?tournamentName=${encodeURIComponent(tournamentName)}`);
-        if (response.ok && !cancelled) {
+        const response = await fetch(
+          `/api/matches/tournament-suggestions?tournamentName=${encodeURIComponent(tournamentName)}`,
+          { signal: controller.signal },
+        );
+        if (response.ok && !controller.signal.aborted) {
           const data = await response.json();
           setSuggestions(data.tournaments ?? []);
         }
-      } catch {
-        setSuggestions([]);
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        if (!controller.signal.aborted) setSuggestions([]);
       }
     }, 300);
-    return () => { cancelled = true; clearTimeout(timer); };
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [tournamentName]);
 
   return suggestions;
