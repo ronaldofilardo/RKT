@@ -54,7 +54,7 @@ export function SpectatorWakeLockToggle({ isActive, onToggle }: Props) {
         aria-checked={checked}
         aria-label="Alternar manter tela acesa"
         onClick={onToggle}
-        className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-volt ${
+        className={`relative inline-flex h-5 !min-h-0 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-volt ${
           !isSupported ? 'bg-telemetry-active cursor-not-allowed' : checked ? 'bg-telemetry-volt cursor-pointer' : 'bg-telemetry-active cursor-pointer'
         }`}
         title={!isSupported ? 'Disponível apenas em conexão segura (HTTPS)' : checked ? 'Clique para economizar bateria' : 'Clique para manter a tela ligada'}

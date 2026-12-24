@@ -28,5 +28,5 @@ export function beadClasses(isSide1: boolean, isBreakPoint: boolean, isSelected:
     : 'bg-telemetry-volt text-telemetry-base';
   const bp = isBreakPoint ? 'ring-1 ring-telemetry-orange' : '';
   const sel = isSelected ? 'ring-2 ring-white scale-110 shadow-md' : 'hover:scale-105';
-  return `inline-flex h-6 min-w-[26px] items-center justify-center rounded-md px-1 font-sans text-[10px] font-bold leading-none transition-transform cursor-pointer ${base} ${bp} ${sel}`;
+  return `inline-flex h-6 !min-h-0 min-w-[26px] items-center justify-center rounded-md px-1 font-sans text-[10px] font-bold leading-none transition-transform cursor-pointer ${base} ${bp} ${sel}`;
 }

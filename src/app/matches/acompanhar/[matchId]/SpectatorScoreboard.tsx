@@ -8,9 +8,11 @@ import { buildSpectatorScoreboardProps, countWonSetsForSpectator } from './spect
 export function SpectatorScoreboard({
   view,
   isDimmed,
+  showServerIcon = false,
 }: {
   view: SpectatorView;
   isDimmed?: boolean;
+  showServerIcon?: boolean;
 }) {
   const props = useMemo(() => buildSpectatorScoreboardProps(view), [view]);
   const { player1, player2, scoreState, gamePoints, displayNames } = props;
@@ -34,7 +36,12 @@ export function SpectatorScoreboard({
       <div className={`border-b border-telemetry-border/10 px-4 py-2 transition-opacity ${isDimmed ? 'opacity-70' : 'opacity-100'}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="text-left min-w-0">
-            <p className="font-sans tabular-nums text-sm text-telemetry-text-muted truncate">{p1DisplayName}</p>
+            <p className="flex items-center gap-1 font-sans tabular-nums text-sm text-telemetry-text-muted truncate">
+              {!isFinished && showServerIcon && serverSide === 'player1' && (
+                <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-telemetry-volt" aria-label="Sacando" title="Sacando" />
+              )}
+              <span className="truncate">{p1DisplayName}</span>
+            </p>
             <p className={`font-sans tabular-nums text-2xl font-bold ${isFinished && winner === 'player1' ? 'text-telemetry-volt' : 'text-telemetry-text-primary'}`}>
               {p1Score}
             </p>
@@ -70,7 +77,12 @@ export function SpectatorScoreboard({
           </div>
 
           <div className="text-right min-w-0">
-            <p className="font-sans tabular-nums text-sm text-telemetry-text-muted truncate">{p2DisplayName}</p>
+            <p className="flex items-center justify-end gap-1 font-sans tabular-nums text-sm text-telemetry-text-muted truncate">
+              <span className="truncate">{p2DisplayName}</span>
+              {!isFinished && showServerIcon && serverSide === 'player2' && (
+                <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-telemetry-volt" aria-label="Sacando" title="Sacando" />
+              )}
+            </p>
             <p className={`font-sans tabular-nums text-2xl font-bold ${isFinished && winner === 'player2' ? 'text-telemetry-volt' : 'text-telemetry-text-primary'}`}>
               {p2Score}
             </p>

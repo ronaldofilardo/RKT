@@ -25,7 +25,7 @@ export function SpectatorRibbonInspect({
 }: SpectatorRibbonInspectProps) {
   if (!point) {
     return (
-      <p className="mt-2 rounded-lg border border-telemetry-border/15 bg-telemetry-base/40 px-3 py-2 text-center font-sans text-[11px] text-telemetry-text-muted">
+      <p className="rounded-lg border border-telemetry-border/15 bg-telemetry-base/40 px-3 py-2 text-center font-sans text-[11px] text-telemetry-text-muted">
         Toque ou passe o mouse em um ponto para inspecionar os detalhes.
       </p>
     );
@@ -40,7 +40,7 @@ export function SpectatorRibbonInspect({
   return (
     <div
       data-testid="ribbon-inspect-panel"
-      className="mt-2 rounded-lg border border-telemetry-border/20 bg-telemetry-base/60 px-3 py-2 space-y-1.5"
+      className="rounded-lg border border-telemetry-border/20 bg-telemetry-base/60 px-3 py-2 space-y-1.5"
     >
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans tabular-nums text-[11px]">
         <span className="font-bold text-telemetry-volt">{`Ponto #${point.seq}`}</span>

@@ -47,7 +47,7 @@ export function SpectatorLiveContent({ view, feed, updateText, hideBack = false 
         <SpectatorCorrectionBanner alert={correctionAlert} onDismiss={clearCorrectionAlert} />
         {showBanner && <SpectatorStatusBanner kind={bannerKind} ageSeconds={ageSeconds} lastUpdated={lastUpdated} />}
       </div>
-      {status !== 'NOT_STARTED' && <SpectatorScoreboard view={view} isDimmed={isClientOffline || status === 'NO_SIGNAL'} />}
+      {status !== 'NOT_STARTED' && <SpectatorScoreboard view={view} isDimmed={isClientOffline || status === 'NO_SIGNAL'} showServerIcon={!hideBack} />}
       {status === 'FINISHED' && (
         <p className="shrink-0 bg-telemetry-card px-3 py-1 text-xs text-telemetry-text-muted m-0 text-center">
           Encerrada. Você acompanha até 7 dias após o término.
@@ -58,7 +58,7 @@ export function SpectatorLiveContent({ view, feed, updateText, hideBack = false 
           <SpectatorEmptyState icon="hourglass" title="A partida ainda não começou" description="Os pontos aparecem aqui assim que o anotador registrar o primeiro." />
         </div>
       ) : (
-        <SpectatorTabs view={view} showLegendTooltips={showLegendTooltips} />
+        <SpectatorTabs view={view} showLegendTooltips={showLegendTooltips} isGuestView={!hideBack} />
       )}
       {isSessionExpired && (
         <div className="shrink-0 mx-3 mb-2 p-2.5 rounded-lg bg-telemetry-base/80 border border-telemetry-border/20 text-center space-y-1.5">

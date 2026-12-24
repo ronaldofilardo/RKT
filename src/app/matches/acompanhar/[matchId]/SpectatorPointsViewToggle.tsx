@@ -10,7 +10,7 @@ export function SpectatorPointsViewToggle({
   onChange: (mode: 'ribbon' | 'list') => void;
 }) {
   const cls = (active: boolean) =>
-    `px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
+    `!min-h-0 px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
       active
         ? 'bg-telemetry-volt text-telemetry-base font-semibold'
         : 'text-telemetry-text-muted hover:text-telemetry-text-primary'

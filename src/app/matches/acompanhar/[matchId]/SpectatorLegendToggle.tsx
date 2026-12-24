@@ -40,7 +40,7 @@ export function SpectatorLegendToggle({ isActive, onToggle }: Props) {
         aria-checked={isActive}
         aria-label="Alternar dicas nas siglas"
         onClick={onToggle}
-        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-volt ${
+        className={`relative inline-flex h-5 !min-h-0 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-volt ${
           isActive ? 'bg-telemetry-volt' : 'bg-telemetry-active'
         }`}
         title={isActive ? 'Clique para ocultar o significado ao passar o mouse' : 'Clique para mostrar o significado ao passar o mouse'}

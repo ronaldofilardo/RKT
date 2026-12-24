@@ -5,7 +5,6 @@ import type { SpectatorMarker, SpectatorPoint } from '@/core/spectate';
 import { buildTimelineItems } from './spectator-timeline-items.logic';
 import { Tooltip } from '@/components/ui/tooltip';
 import { SpectatorScoreEditMarker } from './SpectatorScoreEditMarker';
-import { SpectatorRibbonInspect } from './SpectatorRibbonInspect';
 import { beadClasses, resolveSpectatorBeadLabel } from './spectator-ribbon.logic';
 import { getSpectatorChipTooltip } from './spectator-chip-tooltip.logic';
 
@@ -15,15 +14,26 @@ export function SpectatorVerticalRibbon({
   side1Initials,
   side2Initials,
   showLegendTooltips = true,
+  selectedSeq: controlledSeq,
+  onSelectSeq,
+  isGuestView = false,
 }: {
   points: SpectatorPoint[];
   markers: SpectatorMarker[];
   side1Initials: string;
   side2Initials: string;
   showLegendTooltips?: boolean;
+  selectedSeq?: number | null;
+  onSelectSeq?: (seq: number) => void;
+  isGuestView?: boolean;
 }) {
-  const [selectedSeq, setSelectedSeq] = useState<number | null>(() => points[points.length - 1]?.seq ?? null);
-  const inspected = points.find((p) => p.seq === selectedSeq) ?? points[points.length - 1] ?? null;
+  const [internalSeq, setInternalSeq] = useState<number | null>(() => points[points.length - 1]?.seq ?? null);
+  const activeSeq = controlledSeq !== undefined ? controlledSeq : internalSeq;
+  const selectSeq = (seq: number) => {
+    setInternalSeq(seq);
+    onSelectSeq?.(seq);
+  };
+  const inspected = points.find((p) => p.seq === activeSeq) ?? points[points.length - 1] ?? null;
   const reversed = buildTimelineItems(points, markers).reverse();
 
   let lastGameKey = '';
@@ -42,15 +52,20 @@ export function SpectatorVerticalRibbon({
     const showGame = gameKey !== lastGameKey;
     const isGameBreak = idx > 0 && showGame;
     lastGameKey = gameKey;
+    const winnerName = isSide1 ? side1Initials : side2Initials;
+    const prevSet = idx > 0 && reversed[idx - 1].type === 'point' ? (reversed[idx - 1] as { point: SpectatorPoint }).point.setNumber : p.setNumber;
+    const closeLabel = isGuestView && isGameBreak
+      ? (prevSet !== p.setNumber ? `Set ${p.setNumber} encerrado · ${winnerName}` : `${winnerName} fechou o game ${p.gameNumber}`)
+      : null;
     const centerLabel = showGame ? `G${p.gameNumber}${p.scoreAfter ? ` · ${p.scoreAfter}` : ''}` : (p.scoreAfter || '–');
     const beadLabel = resolveSpectatorBeadLabel(p.type);
     const bead = (
       <Tooltip content={showLegendTooltips ? getSpectatorChipTooltip(beadLabel) : ''} align={isSide1 ? 'end' : 'start'}>
         <button
           type="button"
-          onClick={() => setSelectedSeq(p.seq)}
-          onMouseEnter={() => setSelectedSeq(p.seq)}
-          aria-label={`Ponto ${p.seq}: ${isSide1 ? side1Initials : side2Initials}`}
+          onClick={() => selectSeq(p.seq)}
+          onMouseEnter={() => selectSeq(p.seq)}
+          aria-label={`Ponto ${p.seq}: ${winnerName}`}
           className={beadClasses(isSide1, Boolean(p.isBreakPoint), inspected?.seq === p.seq)}
         >
           {beadLabel}
@@ -59,22 +74,20 @@ export function SpectatorVerticalRibbon({
     );
 
     return (
-      <div
-        key={p.id}
-        className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-1 ${
-          isGameBreak ? 'mt-1 border-t border-telemetry-border/25 pt-2' : ''
-        }`}
-      >
-        <div className="flex justify-end">{isSide1 ? bead : null}</div>
-        <span
-          className={`w-[88px] shrink-0 text-center font-sans tabular-nums text-[11px] whitespace-nowrap ${
-            showGame ? 'font-semibold text-telemetry-text-primary' : 'text-telemetry-text-muted'
-          }`}
-        >
-          {centerLabel}
-        </span>
-        <div className="flex justify-start">{!isSide1 ? bead : null}</div>
-      </div>
+      <React.Fragment key={p.id}>
+        {isGameBreak && (
+          <div className="mt-1 border-t border-telemetry-border/25 pt-1.5 text-center">
+            {closeLabel && <span className="text-[10px] font-medium text-telemetry-text-muted">{closeLabel}</span>}
+          </div>
+        )}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-1">
+          <div className="flex justify-end">{isSide1 ? bead : null}</div>
+          <span className={`w-[88px] shrink-0 text-center font-sans tabular-nums text-[11px] whitespace-nowrap ${showGame ? 'font-semibold text-telemetry-text-primary' : 'text-telemetry-text-muted'}`}>
+            {centerLabel}
+          </span>
+          <div className="flex justify-start">{!isSide1 ? bead : null}</div>
+        </div>
+      </React.Fragment>
     );
   });
 
@@ -88,13 +101,6 @@ export function SpectatorVerticalRibbon({
       <div className="py-1" aria-label="Fita vertical ponto a ponto">
         {rows}
       </div>
-      <SpectatorRibbonInspect
-        point={inspected}
-        allPoints={points}
-        side1Initials={side1Initials}
-        side2Initials={side2Initials}
-        showLegendTooltips={showLegendTooltips}
-      />
     </div>
   );
 }

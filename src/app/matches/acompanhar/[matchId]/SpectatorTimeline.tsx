@@ -16,6 +16,9 @@ export function SpectatorTimeline({
   markers = [],
   viewMode = 'ribbon',
   showLegendTooltips = true,
+  selectedSeq,
+  onSelectSeq,
+  isGuestView = false,
 }: {
   points: SpectatorPoint[];
   side1Label: string;
@@ -23,6 +26,9 @@ export function SpectatorTimeline({
   markers?: SpectatorMarker[];
   viewMode?: 'ribbon' | 'list';
   showLegendTooltips?: boolean;
+  selectedSeq?: number | null;
+  onSelectSeq?: (seq: number) => void;
+  isGuestView?: boolean;
 }) {
   if (points.length === 0 && markers.length === 0) {
     return (
@@ -69,6 +75,9 @@ export function SpectatorTimeline({
           side1Initials={side1Initials}
           side2Initials={side2Initials}
           showLegendTooltips={showLegendTooltips}
+          selectedSeq={selectedSeq}
+          onSelectSeq={onSelectSeq}
+          isGuestView={isGuestView}
         />
       ) : (
         <>

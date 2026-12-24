@@ -48,7 +48,7 @@ export function SpectatorHeader({ match, status, updateText, hideBack = false, o
             onClick={onRefresh}
             disabled={isRefreshing}
             aria-label="Atualizar"
-            className="p-1.5 rounded-md text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60 transition-colors"
+            className="!min-h-0 p-1.5 rounded-md text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60 transition-colors"
           >
             <svg className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h5M20 20v-5h-5M5.6 9A8 8 0 0119 11M18.4 15A8 8 0 015 13" />
@@ -60,7 +60,7 @@ export function SpectatorHeader({ match, status, updateText, hideBack = false, o
           <Link
             href="/dashboard"
             aria-label="Voltar ao dashboard"
-            className="flex shrink-0 items-center gap-1 rounded-md border border-telemetry-border/30 px-2 py-1 font-sans text-[11px] font-medium text-telemetry-text-muted transition-colors hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-telemetry-blue"
+            className="!min-h-0 flex shrink-0 items-center gap-1 rounded-md border border-telemetry-border/30 px-2 py-1 font-sans text-[11px] font-medium text-telemetry-text-muted transition-colors hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-telemetry-blue"
           >
             Voltar
           </Link>
