@@ -28,6 +28,8 @@ export const MatchFormatSchema = z.enum([
   "BEST_OF_5",
   "BEST_OF_5_MATCH_TB",
   "SHORT_SET_2V2_NO_AD",
+  "SINGLE_SET",
+  "SINGLE_SET_NO_AD",
   "MATCH_TB_10",
   "PRO_SET_8",
 ]);

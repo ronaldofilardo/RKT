@@ -1,12 +1,11 @@
 import type { TimelinePoint, TennisFormat } from '@/core/scoring/types';
 import { isMatchTiebreakSet } from '@/core/scoring/set-completion-rules.logic';
+import { isNoAdFormat } from '@/core/scoring/format-rules';
 
-export function isNoAdFormat(format?: TennisFormat): boolean {
-  return format === 'BEST_OF_3_NO_AD' || format === 'SHORT_SET_2V2_NO_AD';
-}
+export { isNoAdFormat };
 
 export function isDecisivePoint(p: TimelinePoint, format?: TennisFormat): boolean {
-  if (!isNoAdFormat(format)) return false;
+  if (!format || !isNoAdFormat(format)) return false;
   if (p.isTiebreak) return false;
   const p1 = p.gameScore?.player1 ?? 0;
   const p2 = p.gameScore?.player2 ?? 0;

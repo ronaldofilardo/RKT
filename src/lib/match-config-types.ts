@@ -4,6 +4,8 @@ export type TennisFormat =
   | "BEST_OF_3_MATCH_TB"
   | "BEST_OF_5_MATCH_TB"
   | "SHORT_SET_2V2_NO_AD"
+  | "SINGLE_SET"
+  | "SINGLE_SET_NO_AD"
   | "PRO_SET_8"
   | "MATCH_TB_10"
   | "BEST_OF_3_NO_AD";

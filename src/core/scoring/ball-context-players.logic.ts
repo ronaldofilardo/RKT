@@ -1,11 +1,11 @@
 import type { ScoringState, TennisFormat } from './types';
+import { isNoAdFormat } from './format-rules';
 
 export function isPointDecisiveDeuce(
   game: { player1: number; player2: number; isDeuce?: boolean },
   format?: TennisFormat,
 ): boolean {
-  const isNoAd = format === 'BEST_OF_3_NO_AD' || format === 'SHORT_SET_2V2_NO_AD' ||
-    (typeof format === 'string' && (format as string).includes('NO_AD'));
+  const isNoAd = Boolean(format && isNoAdFormat(format));
   return isNoAd && Boolean(game.isDeuce || (game.player1 >= 3 && game.player2 >= 3 && game.player1 === game.player2));
 }
 

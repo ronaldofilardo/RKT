@@ -72,7 +72,7 @@ export function getColumnTitles(
   if (tennisFormat === 'BEST_OF_5') {
     return ['Set 1', 'Set 2', 'Set 3', 'Set 4', 'Set 5'];
   }
-  if (tennisFormat === 'PRO_SET_8') {
+  if (tennisFormat === 'PRO_SET_8' || tennisFormat === 'SINGLE_SET' || tennisFormat === 'SINGLE_SET_NO_AD') {
     return ['Set 1'];
   }
   if (tennisFormat === 'BEST_OF_3') {

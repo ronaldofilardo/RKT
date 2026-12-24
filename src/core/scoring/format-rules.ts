@@ -24,6 +24,8 @@ export function setsToWinForFormat(format: TennisFormat): number {
       return 2;
     case 'MATCH_TB_10':
     case 'PRO_SET_8':
+    case 'SINGLE_SET':
+    case 'SINGLE_SET_NO_AD':
       return 1;
     default:
       return 1;
@@ -42,6 +44,8 @@ export function totalSetsForFormat(format: TennisFormat): number {
       return 3;
     case 'MATCH_TB_10':
     case 'PRO_SET_8':
+    case 'SINGLE_SET':
+    case 'SINGLE_SET_NO_AD':
       return 1;
     default:
       return 1;
@@ -49,7 +53,7 @@ export function totalSetsForFormat(format: TennisFormat): number {
 }
 
 export function isNoAdFormat(format: TennisFormat | string): boolean {
-  return format === 'SHORT_SET_2V2_NO_AD' || format === 'BEST_OF_3_NO_AD';
+  return format === 'SHORT_SET_2V2_NO_AD' || format === 'BEST_OF_3_NO_AD' || format === 'SINGLE_SET_NO_AD';
 }
 
 export function usesNoAd(config: ScoringEngineConfig): boolean {

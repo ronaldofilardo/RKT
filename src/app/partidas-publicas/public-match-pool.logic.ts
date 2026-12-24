@@ -76,6 +76,8 @@ export function poolFormatLabel(format: string): string {
     BEST_OF_3_NO_AD: 'Melhor de 3 No-Ad',
     BEST_OF_5: 'Melhor de 5',
     SHORT_SET_2V2_NO_AD: 'Sets curtos 2/2 No-Ad',
+    SINGLE_SET: 'Set único',
+    SINGLE_SET_NO_AD: 'Set único No-Ad',
     MATCH_TB_10: 'Match Tiebreak 10',
     PRO_SET_8: 'Set Pro até 8',
   };
