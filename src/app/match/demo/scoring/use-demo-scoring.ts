@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getOnboardingContent } from '@/app/onboarding/onboarding-content';
 import { clearActiveTourSession, readActiveTourSession, type ActiveTourState } from '@/lib/onboarding-tour-flags';
@@ -25,6 +25,8 @@ export function useDemoScoring() {
   const [aceDetails, setAceDetails] = useState(false);
   const [dfDetails, setDfDetails] = useState(false);
   const [pique, setPique] = useState(false);
+  const [piqueConfirmOpen, setPiqueConfirmOpen] = useState(false);
+  const detailsSnapshotRef = useRef<{ ace: boolean; df: boolean } | null>(null);
   const [tour, setTour] = useState<ActiveTourState | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -49,17 +51,10 @@ export function useDemoScoring() {
     if (dfDetails) setOpenServe(kind);
     else { setDemo((s) => recordDemoServeFault(s, kind)); resetFlow(); }
   };
-  const onSelectHowEnded = (opt: HowPointEnded) => {
-    if (pique) { setPendingPique({ kind: 'how-ended', option: opt }); return; }
-    applyHowEnded(opt);
-  };
-  const onSelectFault = (kind: 'out' | 'net') => {
-    if (pique) { setPendingPique({ kind: 'fault', faultType: kind }); return; }
-    applyFault(kind);
-  };
+  const onSelectHowEnded = (opt: HowPointEnded) => { if (pique) { setPendingPique({ kind: 'how-ended', option: opt }); return; } applyHowEnded(opt); };
+  const onSelectFault = (kind: 'out' | 'net') => { if (pique) { setPendingPique({ kind: 'fault', faultType: kind }); return; } applyFault(kind); };
   const onPiqueRegister = (_zone: CourtZone) => {
-    const current = pendingPique;
-    setPendingPique(null);
+    const current = pendingPique; setPendingPique(null);
     flash('Demo: quique registrado na quadra (em memória).');
     if (current?.kind === 'how-ended') applyHowEnded(current.option);
     if (current?.kind === 'fault') applyFault(current.faultType);
@@ -70,18 +65,30 @@ export function useDemoScoring() {
   };
   const piqueSide = deriveCourtSide({
     howEnded: pendingPique?.kind === 'fault' ? 'SERVE_FAULT' : (pendingPique?.option ?? null),
-    whereWinner: null,
-    step: 'how-ended',
-    winner: 'player1',
-    currentServer: scoreState.server,
+    whereWinner: null, step: 'how-ended', winner: 'player1', currentServer: scoreState.server,
   });
+
+  const togglePique = () => {
+    if (!pique) { setPiqueConfirmOpen(true); return; }
+    setPique(false);
+    const snap = detailsSnapshotRef.current; detailsSnapshotRef.current = null;
+    if (snap) { setAceDetails(snap.ace); setDfDetails(snap.df); }
+    flash('Demo: modo Quique desativado.');
+  };
+  const confirmEnablePique = () => {
+    setPiqueConfirmOpen(false);
+    detailsSnapshotRef.current = { ace: aceDetails, df: dfDetails };
+    setOpenServe(null); setAceDetails(false); setDfDetails(false); setPique(true);
+    flash('Demo: Quique ativo — escolha um desfecho.');
+  };
 
   return {
     demo, scoreState, howEnded, whereWinner, openServe, pendingWinner, pendingPique, piqueSide,
-    aceDetails, dfDetails, pique, tour, tourContent, tourStep, notice, flash, resetFlow, closeDemo,
-    moveTour, award, undo: () => setDemo(undoDemoState),
-    togglePique: () => { setPique((v) => !v); flash(pique ? 'Demo: modo Quique desativado.' : 'Demo: Quique ativo — escolha um desfecho.'); },
-    setWhereWinner, setPendingWinner, setAceDetails, setDfDetails, onSelectHowEnded, onSelectFault,
-    onPiqueRegister, onPiqueCancel: () => setPendingPique(null), onConfirmServe,
+    aceDetails, dfDetails, pique, piqueConfirmOpen, tour, tourContent, tourStep, notice, flash, resetFlow, closeDemo,
+    moveTour, award, undo: () => setDemo(undoDemoState), togglePique, confirmEnablePique,
+    cancelEnablePique: () => setPiqueConfirmOpen(false), setWhereWinner, setPendingWinner,
+    setAceDetails: (fn: (v: boolean) => boolean) => { if (!pique) setAceDetails(fn); },
+    setDfDetails: (fn: (v: boolean) => boolean) => { if (!pique) setDfDetails(fn); },
+    onSelectHowEnded, onSelectFault, onPiqueRegister, onPiqueCancel: () => setPendingPique(null), onConfirmServe,
   };
 }

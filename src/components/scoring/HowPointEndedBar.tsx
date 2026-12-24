@@ -12,6 +12,7 @@ interface HowPointEndedBarProps {
   activeFault?: 'out' | 'net' | null;
   aceDetailsEnabled?: boolean;
   dfDetailsEnabled?: boolean;
+  detailsDisabled?: boolean;
   onAceDetailsToggle?: () => void;
   onDfDetailsToggle?: () => void;
 }
@@ -43,6 +44,7 @@ export function HowPointEndedBar({
   activeFault,
   aceDetailsEnabled,
   dfDetailsEnabled,
+  detailsDisabled,
   onAceDetailsToggle,
   onDfDetailsToggle,
 }: HowPointEndedBarProps) {
@@ -62,6 +64,7 @@ export function HowPointEndedBar({
         activeFault={activeFault}
         aceDetailsEnabled={aceDetailsEnabled}
         dfDetailsEnabled={dfDetailsEnabled}
+        detailsDisabled={detailsDisabled}
         onSelectAce={() => onSelect('ACE')}
         onSelectFault={onSelectFault}
         onAceDetailsToggle={onAceDetailsToggle}

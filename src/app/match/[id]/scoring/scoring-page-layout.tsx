@@ -16,6 +16,7 @@ import {
 } from './use-scoring-page-chrome';
 import { homeForProfileString } from '@/core/access/home';
 import { PortraitOnlyGuard } from '@/components/scoring/PortraitOnlyGuard';
+import { PiqueConfirmDialog } from '@/components/scoring/PiqueConfirmDialog';
 
 type AppRouter = ReturnType<typeof useRouter>;
 
@@ -38,7 +39,7 @@ export function ScoringPageLayout({
   const { abandonCurrentSession } = handlers;
 
   const serve = useServeInlineControls(state, handlers, derived);
-  const pique = usePiqueToggle();
+  const pique = usePiqueToggle({ onEnable: serve.disableDetailsForPique, onDisable: serve.restoreDetailsFromPique });
   const annotation = useScoringAnnotationFlow(state, handlers, derived, {
     onServeAction: serve.controls.onAction,
     dfDetailsEnabled: serve.options.dfDetailsEnabled,
@@ -85,6 +86,7 @@ export function ScoringPageLayout({
           onCloseShareModal={() => chrome.setIsShareModalOpen(false)}
           onNavigateDashboard={navigateDashboard} onNavigateReport={navigateReport}
         />
+        <PiqueConfirmDialog open={pique.isConfirmOpen} onConfirm={pique.confirmEnable} onCancel={pique.cancelEnable} />
         </PortraitOnlyGuard>
       </div>
     </div>

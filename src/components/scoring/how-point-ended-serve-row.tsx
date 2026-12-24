@@ -7,6 +7,7 @@ interface HowPointEndedServeRowProps {
   activeFault?: 'out' | 'net' | null;
   aceDetailsEnabled?: boolean;
   dfDetailsEnabled?: boolean;
+  detailsDisabled?: boolean;
   onSelectAce: () => void;
   onSelectFault: (type: 'out' | 'net') => void;
   onAceDetailsToggle?: () => void;
@@ -17,9 +18,11 @@ const checkboxInput = 'h-3.5 w-3.5 accent-telemetry-volt bg-telemetry-card curso
 
 export function HowPointEndedServeRow({
   isAceSelected, firstServeErrorRegistered, disabled, activeFault,
-  aceDetailsEnabled = false, dfDetailsEnabled = false,
+  aceDetailsEnabled = false, dfDetailsEnabled = false, detailsDisabled = false,
   onSelectAce, onSelectFault, onAceDetailsToggle, onDfDetailsToggle,
 }: HowPointEndedServeRowProps) {
+  const cbDisabled = disabled || detailsDisabled;
+  const cbLabelCls = cbDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer';
   const faultBtn = (type: 'out' | 'net') => {
     const isActive = activeFault === type;
     const activeCls = 'bg-telemetry-alert/40 border-telemetry-alert text-white shadow-[0_0_8px_rgba(var(--telemetry-alert)/0.3)]';
@@ -53,15 +56,8 @@ export function HowPointEndedServeRow({
           ACE
         </button>
         {onAceDetailsToggle && (
-          <label className="flex items-center justify-center gap-1.5 py-1 px-2 border-t border-white/10 bg-black/20 text-[10px] sm:text-[11px] font-medium text-telemetry-text-muted cursor-pointer select-none">
-            <input
-              type="checkbox"
-              aria-label="Detalhes do ACE"
-              checked={aceDetailsEnabled}
-              onChange={onAceDetailsToggle}
-              disabled={disabled}
-              className={checkboxInput}
-            />
+          <label className={`flex items-center justify-center gap-1.5 py-1 px-2 border-t border-white/10 bg-black/20 text-[10px] sm:text-[11px] font-medium text-telemetry-text-muted select-none ${cbLabelCls}`}>
+            <input type="checkbox" aria-label="Detalhes do ACE" checked={aceDetailsEnabled} onChange={onAceDetailsToggle} disabled={cbDisabled} className={checkboxInput} />
             <span>Detalhes</span>
           </label>
         )}
@@ -76,15 +72,8 @@ export function HowPointEndedServeRow({
           {faultBtn('net')}
         </div>
         {onDfDetailsToggle && (
-          <label className="flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-telemetry-text-muted cursor-pointer select-none">
-            <input
-              type="checkbox"
-              aria-label="Detalhes da DF"
-              checked={dfDetailsEnabled}
-              onChange={onDfDetailsToggle}
-              disabled={disabled}
-              className={checkboxInput}
-            />
+          <label className={`flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-telemetry-text-muted select-none ${cbLabelCls}`}>
+            <input type="checkbox" aria-label="Detalhes da DF" checked={dfDetailsEnabled} onChange={onDfDetailsToggle} disabled={cbDisabled} className={checkboxInput} />
             <span>Detalhes da Falta</span>
           </label>
         )}

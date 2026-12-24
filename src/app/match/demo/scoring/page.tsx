@@ -5,6 +5,7 @@ import { ScoringPlayArea } from '@/app/match/[id]/scoring/ScoringPlayArea';
 import { PointAnnotationBars } from '@/components/scoring/PointAnnotationBars';
 import { PointDetailsModal } from '@/components/scoring/PointDetailsModal';
 import { PiqueCourtModal } from '@/components/scoring/pique-court-modal';
+import { PiqueConfirmDialog } from '@/components/scoring/PiqueConfirmDialog';
 import { ActionBarView } from '@/components/scoring/ActionBar.view';
 import { TourOverlay } from '@/components/tour/tour-overlay';
 import { DEMO_LIVE_COUNTERS, DEMO_MATCH, toDemoRallySituacao, toDemoRallyTipo } from './demo-scoring.fixtures';
@@ -46,7 +47,7 @@ export default function DemoScoringPage() {
             <PointAnnotationBars
               isSelectWinner={Boolean(s.howEnded && s.whereWinner)} howEnded={s.howEnded} whereWinner={s.whereWinner}
               hasFirstServeError={s.demo.serveStep === 'second'} openServeAction={s.openServe}
-              aceDetailsEnabled={s.aceDetails} dfDetailsEnabled={s.dfDetails}
+              aceDetailsEnabled={s.aceDetails} dfDetailsEnabled={s.dfDetails} detailsDisabled={s.pique}
               onAceDetailsToggle={() => s.setAceDetails((v) => !v)} onDfDetailsToggle={() => s.setDfDetails((v) => !v)}
               onSelectHowEnded={s.onSelectHowEnded} onSelectFault={s.onSelectFault}
               onConfirmServe={s.onConfirmServe} onCancelServe={s.resetFlow}
@@ -75,10 +76,8 @@ export default function DemoScoringPage() {
           />
         </div>
       </div>
-      <PiqueCourtModal
-        isOpen={Boolean(s.pendingPique)} courtType={DEMO_MATCH.courtType} initialSide={s.piqueSide}
-        onRegister={s.onPiqueRegister} onCancel={s.onPiqueCancel}
-      />
+      <PiqueCourtModal isOpen={Boolean(s.pendingPique)} courtType={DEMO_MATCH.courtType} initialSide={s.piqueSide} onRegister={s.onPiqueRegister} onCancel={s.onPiqueCancel} />
+      <PiqueConfirmDialog open={s.piqueConfirmOpen} onConfirm={s.confirmEnablePique} onCancel={s.cancelEnablePique} portalContainer={hostRef.current} />
       {s.pendingWinner && (
         <PointDetailsModal
           winnerPlayerSide={s.pendingWinner} currentServer={s.scoreState.server}

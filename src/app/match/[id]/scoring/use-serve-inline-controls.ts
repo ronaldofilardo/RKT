@@ -20,6 +20,7 @@ export function useServeInlineControls(
   const [aceDetails, setAceDetails] = useState(false);
   const [dfDetails, setDfDetails] = useState(false);
   const [openAction, setOpenAction] = useState<ServeAction | null>(null);
+  const detailsSnapshotRef = useRef<{ ace: boolean; df: boolean } | null>(null);
   const step = state.serveErrorState?.serveStep === 'second' ? 'second' : 'first';
   const disabled = Boolean(derived.isFinished || derived.isProcessingPoint || derived.isSetupNeeded);
   const { dismissServeErrorDetails } = handlers;
@@ -64,20 +65,30 @@ export function useServeInlineControls(
     if (openRef.current) closeRef.current();
   }, [resetKey]);
 
-  const toggle = (set: (fn: (v: boolean) => boolean) => void) => () => { close(); set((v) => !v); };
+  const toggle = (set: (fn: (v: boolean) => boolean) => void) => () => {
+    if (detailsSnapshotRef.current) return;
+    close(); set((v) => !v);
+  };
+  const disableDetailsForPique = useCallback(() => {
+    detailsSnapshotRef.current = { ace: aceDetails, df: dfDetails };
+    close();
+    setAceDetails(false);
+    setDfDetails(false);
+  }, [aceDetails, dfDetails, close]);
+  const restoreDetailsFromPique = useCallback(() => {
+    const snap = detailsSnapshotRef.current;
+    detailsSnapshotRef.current = null;
+    if (snap) { setAceDetails(snap.ace); setDfDetails(snap.df); }
+  }, []);
 
   const controls: ServeInlineControlsProps = {
     step, disabled, processing: Boolean(derived.isProcessingPoint), openAction, onAction, onConfirm, onCancel: close,
   };
   return {
-    controls,
-    serveMatchPointModal,
-    requestConfirm,
+    controls, serveMatchPointModal, requestConfirm, disableDetailsForPique, restoreDetailsFromPique,
     options: {
-      aceDetailsEnabled: aceDetails,
-      dfDetailsEnabled: dfDetails,
-      onAceDetailsToggle: toggle(setAceDetails),
-      onDfDetailsToggle: toggle(setDfDetails),
+      aceDetailsEnabled: aceDetails, dfDetailsEnabled: dfDetails,
+      onAceDetailsToggle: toggle(setAceDetails), onDfDetailsToggle: toggle(setDfDetails),
     },
   };
 }

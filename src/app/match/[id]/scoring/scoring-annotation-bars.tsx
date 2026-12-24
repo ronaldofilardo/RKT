@@ -58,6 +58,7 @@ export function ScoringAnnotationBarsBlock({
         openServeAction={serveControls?.openAction}
         aceDetailsEnabled={serveOptions?.aceDetailsEnabled}
         dfDetailsEnabled={serveOptions?.dfDetailsEnabled}
+        detailsDisabled={Boolean(piqueOptions?.piqueEnabled)}
         onAceDetailsToggle={serveOptions?.onAceDetailsToggle}
         onDfDetailsToggle={serveOptions?.onDfDetailsToggle}
         onSelectHowEnded={piqueFlow.onSelectHowEnded}
