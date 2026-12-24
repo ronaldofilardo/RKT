@@ -34,8 +34,9 @@ export async function getInvitePreview(token: string) {
           deletedAt: true,
           finishedAt: true,
           scoreState: true,
-          player1: { select: { id: true, name: true, birthDate: true } },
-          player2: { select: { id: true, name: true, birthDate: true } },
+          visibility: true,
+          player1: { select: { id: true, name: true, birthDate: true, identityStatus: true } },
+          player2: { select: { id: true, name: true, birthDate: true, identityStatus: true } },
         },
       },
     },
@@ -45,7 +46,7 @@ export async function getInvitePreview(token: string) {
     return { ok: false as const, error: 'INVITE_INVALID', status: 404 };
   }
 
-  const canShare = await canShareMatchWithMinors(link.matchId);
+  const canShare = await canShareMatchWithMinors(link.matchId, new Date(), link.match.visibility);
   if (!canShare) {
     return { ok: false as const, error: 'MINOR_BROADCAST_NOT_CONSENTED', status: 403 };
   }

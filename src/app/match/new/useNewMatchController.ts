@@ -27,12 +27,22 @@ export function useNewMatchController() {
   } = state;
 
   useEffect(() => {
-    if (!broadcastEligibility.hasBlockedMinors) return;
-    if (visibility !== 'PRIVATE') setVisibility('PRIVATE');
-    if (isPublicTemplate) setIsPublicTemplate(false);
-    if (eventScope !== 'PRIVATE_PERSONAL') setEventScope('PRIVATE_PERSONAL');
+    if (broadcastEligibility.hasBlockedMinors) {
+      if (visibility !== 'PRIVATE') setVisibility('PRIVATE');
+      if (isPublicTemplate) setIsPublicTemplate(false);
+      if (eventScope !== 'PRIVATE_PERSONAL') setEventScope('PRIVATE_PERSONAL');
+      return;
+    }
+    if (broadcastEligibility.hasAvulso) {
+      const circleScope = state.ctId ? 'PRIVATE_CLUB' : state.isParticular ? 'PRIVATE_COACH' : 'PRIVATE_PLAYERS';
+      if (visibility === 'PUBLIC' || visibility === 'PRIVATE') setVisibility('CIRCLE');
+      if (isPublicTemplate) setIsPublicTemplate(false);
+      if (eventScope === 'PUBLIC' || eventScope === 'PRIVATE_PERSONAL') setEventScope(circleScope);
+    }
   }, [
     broadcastEligibility.hasBlockedMinors,
+    broadcastEligibility.hasAvulso,
+    state.ctId, state.isParticular,
     visibility, isPublicTemplate, eventScope,
     setVisibility, setIsPublicTemplate, setEventScope,
   ]);

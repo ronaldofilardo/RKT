@@ -75,7 +75,13 @@ export function MatchNewFormSections({ c }: { c: NewMatchController }) {
       <MatchDetailsSection
         visibility={c.visibility} eventScope={c.eventScope} ctId={c.ctId} isParticular={c.isParticular}
         disableSharedOptions={c.broadcastEligibility.hasBlockedMinors}
-        visibilityWarning={<BroadcastConsentWarning blockedNames={c.broadcastEligibility.blockedNames} />}
+        disablePublicOption={c.broadcastEligibility.hasAvulso}
+        visibilityWarning={
+          <BroadcastConsentWarning
+            blockedNames={c.broadcastEligibility.blockedNames}
+            avulsoNames={c.broadcastEligibility.avulsoNames}
+          />
+        }
         anotadorEmail={c.anotadorEmail} venueId={c.venueId} publicMatchCode={c.publicMatchCode}
         temperature={c.temperature} humidity={c.humidity} tags={c.tags} details={c.details}
         onVisibilityChange={c.setVisibility} onPublicTemplateChange={c.setIsPublicTemplate}

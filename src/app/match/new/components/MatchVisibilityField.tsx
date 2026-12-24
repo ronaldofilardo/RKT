@@ -8,13 +8,14 @@ interface MatchVisibilityFieldProps {
   ctId?: string;
   isParticular?: boolean;
   disableSharedOptions?: boolean;
+  disablePublicOption?: boolean;
   onVisibilityChange: (value: string) => void;
   onPublicTemplateChange?: (value: boolean) => void;
   onEventScopeChange?: (scope: ScopeValue) => void;
 }
 
 export function MatchVisibilityField({
-  visibility, eventScope, ctId, isParticular, disableSharedOptions,
+  visibility, eventScope, ctId, isParticular, disableSharedOptions, disablePublicOption,
   onVisibilityChange, onPublicTemplateChange, onEventScopeChange,
 }: MatchVisibilityFieldProps) {
   const circleScope: ScopeValue = ctId ? 'PRIVATE_CLUB' : isParticular ? 'PRIVATE_COACH' : 'PRIVATE_PLAYERS';
@@ -53,7 +54,10 @@ export function MatchVisibilityField({
       <legend className="sr-only">Visibilidade da Partida</legend>
       {options.map((option) => {
         const id = `match-visibility-${option.key.toLowerCase()}`;
-        const isDisabled = Boolean(disableSharedOptions && option.key !== 'PRIVATE');
+        const isDisabled = Boolean(
+          (disableSharedOptions && option.key !== 'PRIVATE') ||
+          (disablePublicOption && option.key === 'PUBLIC'),
+        );
         const checked =
           option.key === 'CIRCLE'
             ? visibility === 'CIRCLE' || isCircle

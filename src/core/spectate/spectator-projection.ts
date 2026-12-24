@@ -5,6 +5,7 @@ export interface RawPlayerInput {
   id: string;
   name: string;
   birthDate?: Date | string | null;
+  identityStatus?: string | null;
 }
 
 export interface ToSpectatorViewParams {
@@ -48,7 +49,13 @@ export function toSpectatorView(params: ToSpectatorViewParams): SpectatorView {
 
   const isInvolved = (pId: string) => isViewerDirectlyInvolved || guardianPlayerIds.includes(pId);
   const getPlayerName = (p: RawPlayerInput) =>
-    resolvePlayerDisplayName({ player: p, matchId: match.id, isDirectlyInvolved: isInvolved(p.id), now: nowDate });
+    resolvePlayerDisplayName({
+      player: p,
+      matchId: match.id,
+      isDirectlyInvolved: isInvolved(p.id),
+      isSpectator: true,
+      now: nowDate,
+    });
 
   const side1Members = [{ id: player1.id, name: getPlayerName(player1) }];
   if (player1Partner) side1Members.push({ id: player1Partner.id, name: getPlayerName(player1Partner) });

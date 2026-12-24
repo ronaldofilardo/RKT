@@ -9,7 +9,7 @@ interface MatchDetailsSectionProps {
   visibility: string;
   eventScope?: 'PUBLIC' | 'PRIVATE_CLUB' | 'PRIVATE_COACH' | 'PRIVATE_PLAYERS' | 'PRIVATE_PERSONAL';
   ctId?: string; isParticular?: boolean;
-  disableSharedOptions?: boolean; visibilityWarning?: ReactNode;
+  disableSharedOptions?: boolean; disablePublicOption?: boolean; visibilityWarning?: ReactNode;
   anotadorEmail: string; venueId: string; publicMatchCode: string;
   temperature: string; humidity: string; tags: string; details: string;
   onVisibilityChange: (value: string) => void;
@@ -22,7 +22,7 @@ interface MatchDetailsSectionProps {
 }
 
 export function MatchDetailsSection({
-  visibility, eventScope, ctId, isParticular, disableSharedOptions, visibilityWarning,
+  visibility, eventScope, ctId, isParticular, disableSharedOptions, disablePublicOption, visibilityWarning,
   anotadorEmail, venueId, publicMatchCode, temperature, humidity, tags, details,
   onVisibilityChange, onPublicTemplateChange, onEventScopeChange,
   onAnotadorChange, onVenueChange, onPublicCodeChange,
@@ -35,6 +35,7 @@ export function MatchDetailsSection({
           <MatchVisibilityField
             visibility={visibility} eventScope={eventScope} ctId={ctId}
             isParticular={isParticular} disableSharedOptions={disableSharedOptions}
+            disablePublicOption={disablePublicOption}
             onVisibilityChange={onVisibilityChange} onPublicTemplateChange={onPublicTemplateChange}
             onEventScopeChange={onEventScopeChange}
           />

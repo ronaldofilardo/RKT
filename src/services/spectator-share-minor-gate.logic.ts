@@ -4,17 +4,27 @@ import { isMinor } from '@/core/access/age';
 export interface PlayerBirthDateRef {
   id: string;
   birthDate: Date | string | null;
+  identityStatus?: string | null;
+}
+
+export function isAvulsoPlayer(player: Pick<PlayerBirthDateRef, 'birthDate' | 'identityStatus'>): boolean {
+  return player.identityStatus === 'PROVISIONAL' && !player.birthDate;
 }
 
 /**
  * Retorna os IDs dos atletas menores (ou sem data de nascimento válida)
  * que NÃO possuem consentimento ativo de transmissão (BROADCAST).
+ * Em partidas no modo `CIRCLE`, atletas avulsos (`PROVISIONAL` sem `birthDate`)
+ * são permitidos pois aparecem anonimizados para todos os espectadores.
  */
 export async function resolveBlockedMinorPlayerIds(
   players: readonly PlayerBirthDateRef[],
   now = new Date(),
+  visibility?: string | null,
 ): Promise<string[]> {
+  const allowAvulso = visibility === 'CIRCLE';
   const minorIds = players
+    .filter((p) => !(allowAvulso && isAvulsoPlayer(p)))
     .filter((p) => isMinor(p.birthDate ? new Date(p.birthDate) : null, now))
     .map((p) => p.id);
 
@@ -39,34 +49,42 @@ export async function resolveBlockedMinorPlayerIds(
 export async function getBlockedMinorPlayerIds(
   playerIds: readonly string[],
   now = new Date(),
+  visibility?: string | null,
 ): Promise<string[]> {
   if (playerIds.length === 0) return [];
   const players = await prisma.player.findMany({
     where: { id: { in: [...playerIds] } },
-    select: { id: true, birthDate: true },
+    select: { id: true, birthDate: true, identityStatus: true },
   });
-  return resolveBlockedMinorPlayerIds(players, now);
+  return resolveBlockedMinorPlayerIds(players, now, visibility);
 }
 
 /**
  * Valida se todos os atletas menores participantes de uma partida possuem
  * consentimento ativo para transmissão/compartilhamento (BROADCAST).
+ * Em `CIRCLE`, atletas avulsos (`PROVISIONAL` sem `birthDate`) não bloqueiam.
  */
-export async function canShareMatchWithMinors(matchId: string, now = new Date()): Promise<boolean> {
+export async function canShareMatchWithMinors(
+  matchId: string,
+  now = new Date(),
+  visibility?: string | null,
+): Promise<boolean> {
   const match = await prisma.match.findUnique({
     where: { id: matchId },
     select: {
-      player1: { select: { id: true, birthDate: true } },
-      player2: { select: { id: true, birthDate: true } },
-      player1Partner: { select: { id: true, birthDate: true } },
-      player2Partner: { select: { id: true, birthDate: true } },
+      visibility: true,
+      player1: { select: { id: true, birthDate: true, identityStatus: true } },
+      player2: { select: { id: true, birthDate: true, identityStatus: true } },
+      player1Partner: { select: { id: true, birthDate: true, identityStatus: true } },
+      player2Partner: { select: { id: true, birthDate: true, identityStatus: true } },
     },
   });
   if (!match) return true;
 
+  const effectiveVisibility = visibility ?? match.visibility;
   const players = [match.player1, match.player2, match.player1Partner, match.player2Partner].filter(
     (p): p is NonNullable<typeof p> => Boolean(p),
   );
-  const blockedIds = await resolveBlockedMinorPlayerIds(players, now);
+  const blockedIds = await resolveBlockedMinorPlayerIds(players, now, effectiveVisibility);
   return blockedIds.length === 0;
 }

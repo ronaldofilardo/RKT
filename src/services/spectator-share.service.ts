@@ -49,7 +49,7 @@ export async function createShareLink(params: {
     return { ok: false as const, error: 'MATCH_PRIVATE' };
   }
 
-  const canShare = await canShareMatchWithMinors(matchId);
+  const canShare = await canShareMatchWithMinors(matchId, new Date(), match?.visibility);
   if (!canShare) return { ok: false as const, error: 'MINOR_BROADCAST_NOT_CONSENTED' };
 
   const { token, tokenHash } = generateSpectateToken();

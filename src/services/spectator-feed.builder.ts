@@ -17,10 +17,10 @@ export async function buildFullSpectatorView(params: {
   const match = await prisma.match.findFirst({
     where: { id: matchId, deletedAt: null },
     include: {
-      player1: { select: { id: true, name: true, birthDate: true } },
-      player2: { select: { id: true, name: true, birthDate: true } },
-      player1Partner: { select: { id: true, name: true, birthDate: true } },
-      player2Partner: { select: { id: true, name: true, birthDate: true } },
+      player1: { select: { id: true, name: true, birthDate: true, identityStatus: true } },
+      player2: { select: { id: true, name: true, birthDate: true, identityStatus: true } },
+      player1Partner: { select: { id: true, name: true, birthDate: true, identityStatus: true } },
+      player2Partner: { select: { id: true, name: true, birthDate: true, identityStatus: true } },
       pointLog: {
         where: { voidedAt: null }, orderBy: { sequenceNumber: 'asc' },
         select: { id: true, clientEventId: true, sequenceNumber: true, type: true, serverId: true, winnerId: true, timestamp: true, receivedAt: true, annotations: true },

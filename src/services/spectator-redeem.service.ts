@@ -34,7 +34,7 @@ export async function redeemShareLink(params: { token: string; userId?: string }
     }
   }
 
-  const canShare = await canShareMatchWithMinors(link.matchId);
+  const canShare = await canShareMatchWithMinors(link.matchId, new Date(), visibility);
   if (!canShare) {
     return { ok: false as const, error: 'MINOR_BROADCAST_NOT_CONSENTED', status: 403 };
   }

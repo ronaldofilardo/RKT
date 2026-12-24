@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { withAccessHandler } from '@/lib/access-handler';
 import { flexibleIdValidator } from '@/schemas/common';
-import { resolveBlockedMinorPlayerIds } from '@/services/spectator-share-minor-gate.logic';
+import { isAvulsoPlayer, resolveBlockedMinorPlayerIds } from '@/services/spectator-share-minor-gate.logic';
 
 const PlayerIdsSchema = z.array(flexibleIdValidator).max(4);
 
@@ -18,7 +18,12 @@ export async function GET(request: NextRequest) {
     const raw = request.nextUrl.searchParams.get('playerIds') ?? '';
     const candidateIds = Array.from(new Set(raw.split(',').map((s) => s.trim()).filter(Boolean)));
     if (candidateIds.length === 0) {
-      return NextResponse.json({ blockedPlayerIds: [], hasBlockedMinors: false });
+      return NextResponse.json({
+        blockedPlayerIds: [],
+        avulsoPlayerIds: [],
+        hasBlockedMinors: false,
+        hasAvulso: false,
+      });
     }
 
     const parsed = PlayerIdsSchema.safeParse(candidateIds);
@@ -41,13 +46,16 @@ export async function GET(request: NextRequest) {
           { poolVisible: true },
         ],
       },
-      select: { id: true, birthDate: true },
+      select: { id: true, birthDate: true, identityStatus: true },
     });
 
-    const blockedPlayerIds = await resolveBlockedMinorPlayerIds(players);
+    const avulsoPlayerIds = players.filter((p) => isAvulsoPlayer(p)).map((p) => p.id);
+    const blockedPlayerIds = await resolveBlockedMinorPlayerIds(players, new Date(), 'CIRCLE');
     return NextResponse.json({
       blockedPlayerIds,
+      avulsoPlayerIds,
       hasBlockedMinors: blockedPlayerIds.length > 0,
+      hasAvulso: avulsoPlayerIds.length > 0,
     });
   });
 }
