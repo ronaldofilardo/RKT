@@ -6,6 +6,7 @@ import { useGestorOnboarding } from './use-gestor-onboarding';
 import { ModalHeader, ModalError } from './modal-header';
 import { GestorOnboardingStep1 } from './gestor-onboarding-step1';
 import { GestorOnboardingStep2 } from './gestor-onboarding-step2';
+import { signupGestorClub } from './signup-gestor.api';
 
 interface GestorOnboardingModalProps {
   open: boolean;
@@ -44,14 +45,9 @@ export function GestorOnboardingModal({ open, onOpenChange, onSuccess }: GestorO
         password: step2.password,
       };
 
-      const res = await fetch('/api/auth/signup-gestor', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.message || data.error || data.data?.message || data.data?.error || 'Erro ao cadastrar clube');
+      const result = await signupGestorClub(payload);
+      if (!result.ok) {
+        setError(result.message);
         setSubmitting(false);
         return;
       }

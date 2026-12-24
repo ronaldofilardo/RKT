@@ -6,12 +6,7 @@ import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { useAreaPath } from '@/hooks/use-area-path';
 import { usePublicMatchPool, type PoolTabScope, type PublicPoolMatch } from './usePublicMatchPool';
 import { PublicPoolList } from './public-pool-list';
-
-interface AnnotateResponse {
-  matchId?: string;
-  message?: string;
-  details?: { matchId?: string } | null;
-}
+import { resolveTemplateMatchForAnnotation } from '@/components/dashboard/match-card-annotate.api';
 
 export default function PublicMatchesPage() {
   const [scope, setScope] = useState<PoolTabScope>('public');
@@ -29,18 +24,12 @@ export default function PublicMatchesPage() {
     setAnnotatingId(match.id);
     setNotice(null);
     try {
-      const res = await fetch(`/api/matches/${match.id}/annotate`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ mode: 'resolve' }),
-      });
-      const json = (await res.json().catch(() => ({}))) as AnnotateResponse;
-      const targetId = json.matchId ?? json.details?.matchId;
-      if ((res.status === 201 || res.status === 200 || res.status === 409) && targetId) {
-        router.push(toAreaPath(`/match/${targetId}/scoring`) as never);
+      const result = await resolveTemplateMatchForAnnotation(match.id);
+      if (result.ok) {
+        router.push(toAreaPath(`/match/${result.matchId}/scoring`) as never);
         return;
       }
-      setNotice(json.message ?? 'Não foi possível iniciar a anotação.');
+      setNotice(result.message);
     } catch {
       setNotice('Não foi possível iniciar a anotação.');
     } finally {

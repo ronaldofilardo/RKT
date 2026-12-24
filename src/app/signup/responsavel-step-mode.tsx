@@ -5,6 +5,7 @@ import type { PlanDefinition } from '@/types/billing';
 import { GUARDIAN_BILLING_PLANS } from '@/core/billing/billing-plans-guardian';
 import { GuardianModeCards } from '@/components/guardian/guardian-mode-cards';
 import type { ResponsavelAccessMode } from './responsavel-onboarding-logic';
+import { fetchBillingPlansCatalog } from '@/components/billing/billing.api';
 
 interface ResponsavelStepModeProps {
   accessMode: ResponsavelAccessMode;
@@ -17,16 +18,10 @@ export function ResponsavelStepMode({ accessMode, onSelect, onNext }: Responsave
   const [plans, setPlans] = useState<PlanDefinition[]>(GUARDIAN_BILLING_PLANS);
 
   useEffect(() => {
-    if (typeof fetch !== 'function') return;
     let active = true;
-    const req = fetch('/api/billing/plans');
-    if (!req || typeof req.then !== 'function') return;
-    req
-      .then((r) => (r && r.ok ? r.json() : null))
-      .then((json) => {
-        const filtered = Array.isArray(json?.items)
-          ? json.items.filter((p: PlanDefinition) => p.target === 'RESPONSAVEL' && p.isActive !== false)
-          : [];
+    void fetchBillingPlansCatalog()
+      .then((items) => {
+        const filtered = items.filter((p) => p.target === 'RESPONSAVEL' && p.isActive !== false);
         if (active && filtered.length > 0) setPlans(filtered);
       })
       .catch(() => null);

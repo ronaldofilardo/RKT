@@ -7,6 +7,7 @@ import { useAreaPath } from '@/hooks/use-area-path';
 import { redirectToLogin } from '@/lib/auth-client';
 import { MatchDetailView } from './match-detail.view';
 import type { MatchDetail } from './match-detail.types';
+import { fetchMatchDetail } from './match-detail.api';
 
 /**
  * Detalhe da partida (`/match/[id]`).
@@ -30,20 +31,13 @@ export default function MatchDetailPage({ params }: { params: Promise<{ id: stri
     if (fetchedMatchIdRef.current === matchId) return;
     fetchedMatchIdRef.current = matchId;
 
-    fetch(`/api/matches/${matchId}`)
-      .then(async (response) => {
-        if (response.status === 401) {
+    void fetchMatchDetail(matchId)
+      .then((result) => {
+        if (result.unauthorized) {
           redirectToLogin();
-          return new Promise<never>(() => {});
+          return;
         }
-        if (!response.ok) {
-          const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string };
-          throw new Error(body.message ?? body.error ?? 'Partida não encontrada');
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setMatch(data as MatchDetail);
+        setMatch(result.match);
         setLoading(false);
       })
       .catch((err: unknown) => {

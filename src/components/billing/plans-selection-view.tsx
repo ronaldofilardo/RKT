@@ -5,6 +5,7 @@ import type { PlanDefinition, BillingTarget, PlanTier, BillingCycle } from '@/ty
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
 import { getRecommendedPlanIdForTarget } from '@/core/billing/plan-recommendation.logic';
 import { PlanCardItem } from './plan-card-item';
+import { fetchBillingPlansCatalog } from './billing.api';
 
 interface PlansSelectionViewProps {
   target: BillingTarget | null;
@@ -25,14 +26,12 @@ export function PlansSelectionView({
   const [catalogWarning, setCatalogWarning] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof fetch !== 'function') return;
     let active = true;
-    fetch('/api/billing/plans')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('load_failed'))))
-      .then((json) => {
+    void fetchBillingPlansCatalog()
+      .then((items) => {
         if (!active) return;
-        if (Array.isArray(json?.items) && json.items.length > 0) {
-          setCatalog(json.items);
+        if (items.length > 0) {
+          setCatalog(items);
           setCatalogWarning(null);
         } else {
           setCatalogWarning('Não foi possível confirmar os preços atualizados. Recarregue antes de assinar.');
@@ -41,9 +40,7 @@ export function PlansSelectionView({
       .catch(() => {
         if (active) setCatalogWarning('Falha ao carregar catálogo atualizado. Os valores exibidos podem estar desatualizados.');
       });
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
   const plans = target ? catalog.filter((p) => p.target === target) : catalog;

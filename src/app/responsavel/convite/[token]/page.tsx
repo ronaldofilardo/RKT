@@ -7,6 +7,7 @@ import { ConviteMinorCard } from './convite-minor-card';
 import { ConviteGuardianFields } from './convite-guardian-fields';
 import { ConviteConsentBoxes } from './convite-consent-boxes';
 import { ConviteSuccessCard } from './convite-success-card';
+import { acceptGuardianInvite } from '../../guardian-invites.api';
 
 export default function ResponsavelConvitePage({ params: paramsPromise }: { params: Promise<{ token: string }> }) {
   const { token } = use(paramsPromise);
@@ -35,14 +36,9 @@ export default function ResponsavelConvitePage({ params: paramsPromise }: { para
     if (!declaration) return setError('A declaração de responsabilidade legal é obrigatória.');
     setSubmitting(true); setError(null);
     try {
-      const purposes = ['DATA', broadcastConsent && 'BROADCAST', statsConsent && 'STATS'].filter(Boolean);
-      const res = await fetch(`/api/guardians/invites/${token}/accept`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guardianName, guardianCpf, relationship, purposes, declaration: true }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || data.error || 'Falha ao confirmar autorização.');
-      setAlreadyHasActiveAccount(Boolean(data.alreadyHasActiveAccount));
+      const purposes = ['DATA', broadcastConsent && 'BROADCAST', statsConsent && 'STATS'].filter(Boolean) as string[];
+      const data = await acceptGuardianInvite(token, { guardianName, guardianCpf, relationship, purposes, declaration: true });
+      setAlreadyHasActiveAccount(data.alreadyHasActiveAccount);
       setSuccess(true);
     } catch (err: any) { setError(err.message || 'Erro inesperado.'); }
     finally { setSubmitting(false); }

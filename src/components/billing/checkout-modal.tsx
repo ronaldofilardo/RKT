@@ -7,6 +7,7 @@ import { CheckoutPixView } from './checkout-pix-view';
 import { CheckoutCardHostedView } from './checkout-card-hosted-view';
 import { CheckoutCpfPrompt } from './checkout-cpf-prompt';
 import { useCheckoutPolling } from './use-checkout-polling';
+import { createCheckoutSession, fetchBillingPlansCatalog } from './billing.api';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -28,13 +29,10 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
   const [catalog, setCatalog] = useState<PlanDefinition[]>(BILLING_PLANS);
 
   useEffect(() => {
-    if (!isOpen || typeof fetch !== 'function') return;
+    if (!isOpen) return;
     let active = true;
-    fetch('/api/billing/plans')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (active && Array.isArray(json?.items) && json.items.length > 0) setCatalog(json.items);
-      })
+    void fetchBillingPlansCatalog()
+      .then((items) => { if (active && items.length > 0) setCatalog(items); })
       .catch(() => null);
     return () => { active = false; };
   }, [isOpen]);
@@ -49,32 +47,31 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/checkout/create-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planTier: planId, cycle, billingType, cpf: cpfInput.trim() || undefined }),
+      const result = await createCheckoutSession({
+        planTier: planId,
+        cycle,
+        billingType,
+        cpf: cpfInput.trim() || undefined,
       });
-      const json = await res.json();
-      if (!res.ok) {
-        const code = json.details?.code ?? json.error;
-        if (code === 'CPF_REQUIRED' || code === 'INVALID_CPF') setNeedsCpf(true);
-        setError(json.message || 'Falha na requisição.');
+      if (!result.ok) {
+        if (result.code === 'CPF_REQUIRED' || result.code === 'INVALID_CPF') setNeedsCpf(true);
+        setError(result.message || 'Falha na requisição.');
         return;
       }
       setNeedsCpf(false);
-      if (json.data?.pix) {
-        setPixData({ qrCode: json.data.pix.qrCodeBase64, copiaECola: json.data.pix.copiaECola, subId: json.data.subscriptionId });
+      if (result.pix && result.subscriptionId) {
+        setPixData({ qrCode: result.pix.qrCodeBase64, copiaECola: result.pix.copiaECola, subId: result.subscriptionId });
       } else if (billingType === 'PIX') {
-        setError(json.data?.invoiceUrl
+        setError(result.invoiceUrl
           ? 'QR Code Pix indisponível no momento. Use o link da fatura para concluir o pagamento.'
           : 'Não foi possível gerar o QR Code Pix agora. Tente novamente em instantes.');
-        if (json.data?.invoiceUrl) {
-          setCardData({ invoiceUrl: json.data.invoiceUrl, subId: json.data.subscriptionId });
+        if (result.invoiceUrl && result.subscriptionId) {
+          setCardData({ invoiceUrl: result.invoiceUrl, subId: result.subscriptionId });
         }
       }
-      if (billingType === 'CREDIT_CARD' && json.data?.invoiceUrl) {
-        setCardData({ invoiceUrl: json.data.invoiceUrl, subId: json.data.subscriptionId });
-        window.open(json.data.invoiceUrl, '_blank', 'noopener,noreferrer');
+      if (billingType === 'CREDIT_CARD' && result.invoiceUrl && result.subscriptionId) {
+        setCardData({ invoiceUrl: result.invoiceUrl, subId: result.subscriptionId });
+        window.open(result.invoiceUrl, '_blank', 'noopener,noreferrer');
       }
     } catch {
       setError('Sem conexão. Verifique sua internet e tente novamente.');

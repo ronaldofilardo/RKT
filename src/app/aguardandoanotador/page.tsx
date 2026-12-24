@@ -7,6 +7,7 @@ import type { AppRouteInput } from '@/lib/app-router';
 import { logger } from '@/lib/logger';
 import { homeForProfileString } from '@/core/access/home';
 import { AnnotatorB4Acceptance } from './annotator-b4-acceptance';
+import { fetchMatchStatus } from './match-status.api';
 
 function readUserRole(): string | null {
   return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('user_role') : null;
@@ -35,10 +36,7 @@ export default function AguardandoAnotadorPage() {
       if (inFlight || document.visibilityState === 'hidden') return;
       inFlight = true;
       try {
-        const res = await fetch(`/api/matches/${matchId}/status`, { credentials: 'include' });
-        if (!res.ok) throw new Error('Falha ao verificar status');
-        const json = await res.json();
-        const match = (json?.data ?? json) as { openForAnnotation?: boolean; state?: string };
+        const match = await fetchMatchStatus(matchId);
         if (match.openForAnnotation || match.state === 'IN_PROGRESS') {
           const isScorerOrStaff = readUserRole() === 'ADMIN';
           router.push((isScorerOrStaff ? `/match/${matchId}/scoring` : `/match/${matchId}`) as AppRouteInput);

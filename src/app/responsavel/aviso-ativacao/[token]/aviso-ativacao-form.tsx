@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { PlanDefinition } from '@/types/billing';
 import { GuardianModeCards, type GuardianAccessMode } from '@/components/guardian/guardian-mode-cards';
+import { activateGuardianInvite } from '../../guardian-invites.api';
 
 interface AvisoAtivacaoFormProps {
   token: string;
@@ -32,12 +33,7 @@ export function AvisoAtivacaoForm({ token, minorName, guardianName, plans }: Avi
     if (password !== confirmPassword) return setError('As senhas digitadas não coincidem.');
     setSubmitting(true); setError(null);
     try {
-      const res = await fetch(`/api/guardians/invites/${token}/activate`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password, accessMode }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || data.error || 'Falha ao ativar conta.');
+      await activateGuardianInvite(token, { password, accessMode });
       setSuccess(true);
     } catch (err: any) { setError(err.message || 'Erro inesperado.'); }
     finally { setSubmitting(false); }
