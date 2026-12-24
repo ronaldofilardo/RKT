@@ -44,10 +44,10 @@ describe('PlansSelectionView e PaywallModal (paridade com /signup)', () => {
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledWith('/api/billing/plans'));
     expect(await screen.findByText('Responsável + até 3 dependentes (Atleta Pro)')).toBeInTheDocument();
-    expect(screen.getByText('Criação e anotação ilimitada pelo responsável')).toBeInTheDocument();
+    expect(screen.getByText('Anotação ilimitada pelo responsável · Supervisão ECA')).toBeInTheDocument();
     expect(screen.getByText('Recomendado')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Detalhes do plano Família' }));
-    expect(screen.getByText(/3 dependentes independentes/i)).toBeInTheDocument();
+    expect(screen.getByText(/3 dependentes criando, anotando e acompanhando partidas/i)).toBeInTheDocument();
   });
 
   it('pré-seleciona Coach Pro e exibe copy de degustação quando billing chega assincronamente', () => {

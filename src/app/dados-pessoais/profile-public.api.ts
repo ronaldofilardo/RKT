@@ -19,6 +19,9 @@ export interface CurrentIdentity {
   name: string;
   cpf: string;
   personalDataReadOnlyReason: 'MINOR' | 'CLUB_ONLY' | null;
+  billingStatus: string | null;
+  billingTarget: string | null;
+  billingPlanId: string | null;
 }
 
 /** Dados cadastrais da conta autenticada e ID do Player ligado a ela (se atleta). */
@@ -31,6 +34,9 @@ export async function fetchCurrentIdentity(): Promise<CurrentIdentity | null> {
     name: me?.user?.name ?? '',
     cpf: me?.user?.cpf ?? '',
     personalDataReadOnlyReason: me?.personalDataReadOnlyReason ?? null,
+    billingStatus: me?.billing?.status ?? null,
+    billingTarget: me?.billing?.target ?? null,
+    billingPlanId: me?.billing?.planId ?? null,
   };
 }
 

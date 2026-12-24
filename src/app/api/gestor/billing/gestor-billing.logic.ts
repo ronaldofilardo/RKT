@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
+import { EFFECTIVE_CT_SUBSCRIPTION_STATUSES } from '@/services/ct-subscription-select.logic';
 
 export async function loadGestorBillingPayload(ctId: string) {
   const ct = await prisma.trainingCenter.findUnique({
@@ -10,6 +11,7 @@ export async function loadGestorBillingPayload(ctId: string) {
       billingExempt: true,
       billingExemptRevokedAt: true,
       subscriptions: {
+        where: { status: { in: EFFECTIVE_CT_SUBSCRIPTION_STATUSES } },
         orderBy: { updatedAt: 'desc' },
         take: 1,
         select: {

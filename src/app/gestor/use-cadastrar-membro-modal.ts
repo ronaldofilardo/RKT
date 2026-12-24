@@ -55,6 +55,7 @@ export function useCadastrarMembroModal(
       const result: CadastroResult = {
         userId: data.userId, tempPassword: data.tempPassword, linkExpiresAt: data.linkExpiresAt,
         type, isExistingUser: data.isExistingUser, isMinor: data.isMinor, guardianName: data.guardianName,
+        quotaWarning: data.quotaWarning ?? null,
       };
       setConfirmResult(result);
       onSave(result);

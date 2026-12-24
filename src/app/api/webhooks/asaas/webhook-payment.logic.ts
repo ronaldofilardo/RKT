@@ -1,27 +1,50 @@
 import { prisma } from '@/lib/prisma';
-import { logger } from '@/lib/logger';
 import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import type { AsaasWebhookPayload } from './webhook-dedup.logic';
 import { syncSubscriptionFromPayment } from './webhook-payment-sync.logic';
+import {
+  isFirstInvoiceUnderpaid,
+  isLatestSubscriptionInvoice,
+  shouldBlockUnderpayment,
+} from './webhook-payment-guards.logic';
 
-function shouldBlockUnderpayment(
-  existingInvoice: { id: string; value: unknown } | null,
-  rawPaymentValue: unknown,
+function isAlreadyPaidInvoice(status?: string | null): boolean {
+  return status === 'CONFIRMED' || status === 'RECEIVED';
+}
+
+async function upsertPaymentInvoice(
+  tx: any,
+  existingInvoice: any,
+  subscription: { id: string } | null,
+  payment: NonNullable<AsaasWebhookPayload['payment']>,
   isPaid: boolean,
-  event: string,
-): boolean {
-  if (!existingInvoice) return false;
-  const expectedValue = Number(existingInvoice.value);
-  const receivedValue = Number(rawPaymentValue);
-  const hasMismatch =
-    Number.isFinite(expectedValue) &&
-    Number.isFinite(receivedValue) &&
-    Math.abs(receivedValue - expectedValue) > 0.01;
-  if (!hasMismatch) return false;
-  logger.warn(
-    `[ASAAS WEBHOOK] Divergência de valor na fatura ${existingInvoice.id}: esperado=${expectedValue}, recebido=${receivedValue}, evento=${event}`,
-  );
-  return isPaid && receivedValue + 0.01 < expectedValue;
+) {
+  if (existingInvoice) {
+    await tx.invoice.update({
+      where: { id: existingInvoice.id },
+      data: {
+        status: payment.status,
+        invoiceUrl: payment.invoiceUrl ?? existingInvoice.invoiceUrl,
+        bankSlipUrl: payment.bankSlipUrl ?? existingInvoice.bankSlipUrl,
+        ...(isPaid ? { paidAt: new Date() } : {}),
+      },
+    });
+    return;
+  }
+  if (!subscription) return;
+  await tx.invoice.create({
+    data: {
+      subscriptionId: subscription.id,
+      asaasPaymentId: payment.id,
+      value: payment.value,
+      dueDate: new Date(payment.dueDate),
+      status: payment.status,
+      billingType: payment.billingType,
+      invoiceUrl: payment.invoiceUrl,
+      bankSlipUrl: payment.bankSlipUrl,
+      ...(isPaid ? { paidAt: new Date() } : {}),
+    },
+  });
 }
 
 export async function processWebhookPaymentEvent(
@@ -35,45 +58,24 @@ export async function processWebhookPaymentEvent(
     event === 'PAYMENT_CHARGEBACK_REQUESTED';
 
   const invalidateCtId = await prisma.$transaction(async (tx) => {
-    const existingInvoice = await tx.invoice.findUnique({
-      where: { asaasPaymentId: payment.id },
-    });
-
-    const alreadyPaid =
-      existingInvoice?.status === 'CONFIRMED' || existingInvoice?.status === 'RECEIVED';
-    if (alreadyPaid && !isPaid && !isReversal) return null;
-    if (shouldBlockUnderpayment(existingInvoice, payment.value, isPaid, event)) return null;
-
-    const subscription = payment.subscription
-      ? await syncSubscriptionFromPayment(tx, payment.subscription, event)
-      : null;
-
-    if (existingInvoice) {
-      await tx.invoice.update({
-        where: { id: existingInvoice.id },
-        data: {
-          status: payment.status,
-          invoiceUrl: payment.invoiceUrl ?? existingInvoice.invoiceUrl,
-          bankSlipUrl: payment.bankSlipUrl ?? existingInvoice.bankSlipUrl,
-          ...(isPaid ? { paidAt: new Date() } : {}),
-        },
-      });
-    } else if (subscription) {
-      await tx.invoice.create({
-        data: {
-          subscriptionId: subscription.id,
-          asaasPaymentId: payment.id,
-          value: payment.value,
-          dueDate: new Date(payment.dueDate),
-          status: payment.status,
-          billingType: payment.billingType,
-          invoiceUrl: payment.invoiceUrl,
-          bankSlipUrl: payment.bankSlipUrl,
-          ...(isPaid ? { paidAt: new Date() } : {}),
-        },
-      });
+    const existingInvoice = await tx.invoice.findUnique({ where: { asaasPaymentId: payment.id } });
+    if (isAlreadyPaidInvoice(existingInvoice?.status) && !isPaid && !isReversal) return null;
+    if (existingInvoice && shouldBlockUnderpayment(Number(existingInvoice.value), existingInvoice.id, payment.value, isPaid, event)) {
+      return null;
     }
 
+    const isLatest = isReversal
+      ? await isLatestSubscriptionInvoice(tx, payment.subscription, existingInvoice?.id)
+      : true;
+    const subscription = payment.subscription
+      ? await syncSubscriptionFromPayment(tx, payment.subscription, event, { isLatestInvoice: isLatest })
+      : null;
+
+    if (!existingInvoice && isPaid && await isFirstInvoiceUnderpaid(subscription, payment, event)) {
+      return null;
+    }
+
+    await upsertPaymentInvoice(tx, existingInvoice, subscription, payment, isPaid);
     return subscription?.shouldInvalidate ? subscription.ctId : null;
   });
 

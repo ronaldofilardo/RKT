@@ -47,7 +47,19 @@ export function GestorDashboardModals({
 
   return (
     <>
-      <CadastrarMembroModal open={cadastroOpen} onOpenChange={setCadastroOpen} initialType={cadastroType} fixedType={cadastroType} onSave={() => { fetchCoachesData(); fetchAthletesData(); }} />
+      <CadastrarMembroModal
+        open={cadastroOpen}
+        onOpenChange={setCadastroOpen}
+        initialType={cadastroType}
+        fixedType={cadastroType}
+        onSave={(result) => {
+          fetchCoachesData();
+          fetchAthletesData();
+          if (result.quotaWarning?.exceeded) {
+            toast({ type: 'warning', message: result.quotaWarning.message });
+          }
+        }}
+      />
       <EditAthleteModal
         isOpen={newAthleteOpen} athlete={null} showCpf={true} onClose={() => setNewAthleteOpen(false)}
         onSave={async (payload) => {

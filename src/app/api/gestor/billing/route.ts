@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const ctId = await getGestorCtId(request);
   if (!ctId) return denyGestor('Gestor não encontrado');
 
-  return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async () => {
+  return withAccessHandler(request, 'finance:subscriptions:read', () => ({ ctId }), async () => {
     try {
       const payload = await loadGestorBillingPayload(ctId);
       if (!payload) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });

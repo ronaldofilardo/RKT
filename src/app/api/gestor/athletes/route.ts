@@ -8,6 +8,7 @@ import { getGestorCtId, denyGestor } from '../_logic';
 import { createAthleteByGestor } from '../athletes-logic';
 import { getGestorAthletesList, type AthleteListFilter } from './athletes-get.logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
+import { checkCtSeatQuotaWarning } from '@/services/ct-seat-quota.logic';
 
 export async function GET(request: NextRequest) {
   const ctId = await getGestorCtId(request);
@@ -57,10 +58,12 @@ export async function POST(request: NextRequest) {
         }, { status: 409 });
       }
 
+      const quotaWarning = await checkCtSeatQuotaWarning(ctId, 'ATHLETE');
       if ('isExistingUser' in result && result.isExistingUser) {
         return NextResponse.json({
           message: 'Atleta vinculado com sucesso ao clube. Como já possui conta no RKT, o acesso permanece com a senha atual.',
           userId: result.userId, playerId: result.playerId, isExistingUser: true,
+          ...(quotaWarning ? { quotaWarning } : {}),
         }, { status: 201 });
       }
 
@@ -74,6 +77,7 @@ export async function POST(request: NextRequest) {
         isMinor: result.isMinor,
         guardianNoticeToken: result.guardianNoticeToken,
         guardianName: result.guardianName,
+        ...(quotaWarning ? { quotaWarning } : {}),
       }, { status: 201 });
     } catch (error) {
       logger.error('[GESTOR ATHLETES POST]', error);

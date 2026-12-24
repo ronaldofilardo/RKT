@@ -6,21 +6,9 @@ import {
   obterPrimeiraCobrancaAssinatura,
   obterQrCodePixAsaas,
 } from '@/lib/asaas/asaas-subscription.service';
-import { resolveCheckoutPayer, type PayerInfo } from './checkout-payer.logic';
+import { resolveCheckoutPayer } from './checkout-payer.logic';
+import { formatBrtDate, replaceExistingSubscriptions } from './checkout-replace.logic';
 import type { CheckoutSessionInput } from '@/schemas/checkout';
-
-async function cancelStaleTrialSubscriptions(userId: string, payer: PayerInfo) {
-  if (typeof prisma.subscription?.updateMany !== 'function') return;
-  const scope = payer.isCt
-    ? { ctId: payer.ctId }
-    : payer.playerId
-      ? { playerId: payer.playerId }
-      : { userId, ctId: null, playerId: null };
-  await prisma.subscription.updateMany({
-    where: { ...scope, status: 'TRIAL' },
-    data: { status: 'CANCELED', rescissionReason: 'REPLACED_BY_NEW_CHECKOUT' },
-  });
-}
 
 export async function processCheckoutSession(
   userId: string,
@@ -43,7 +31,7 @@ export async function processCheckoutSession(
     phone: payer.phone, externalReference: payer.externalReference,
   });
 
-  const nextDueDate = new Date().toISOString().slice(0, 10);
+  const nextDueDate = formatBrtDate(new Date());
   const asaasSub = await criarAssinaturaAsaas({
     customer: customer.id,
     billingType: input.billingType,
@@ -60,7 +48,7 @@ export async function processCheckoutSession(
     try { pixData = await obterQrCodePixAsaas(cobranca.id); } catch {}
   }
 
-  await cancelStaleTrialSubscriptions(userId, payer);
+  await replaceExistingSubscriptions(userId, payer);
 
   const invoiceCreate = cobranca
     ? {

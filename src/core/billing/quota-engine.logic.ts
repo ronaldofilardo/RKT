@@ -16,18 +16,18 @@ function buildExemptOrInternalState(input: QuotaEvaluationInput): BillingAccount
       canCreateMatch: true, canAddAthletes: true, message: 'Clube ou academia isento de cobrança.',
     };
   }
-  if (input.activeArea === 'ESPECTADOR') {
-    return {
-      status: 'EXEMPT', target: null, planId: null,
-      matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining: null, daysLimit: null,
-      canCreateMatch: false, canAddAthletes: false, message: 'Conta gratuita de Espectador.',
-    };
-  }
   if (input.role === 'ADMIN' || input.role === 'SUPORTE' || input.activeArea === 'ADMIN' || input.activeArea === 'SUPORTE') {
     return {
       status: 'ACTIVE', target: null, planId: null,
       matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining: null, daysLimit: null,
       canCreateMatch: true, canAddAthletes: true, message: 'Acesso administrativo ilimitado.',
+    };
+  }
+  if (input.activeArea === 'RESPONSAVEL' && input.canOperate === false && !input.hasActivePaidPlan) {
+    return {
+      status: 'EXEMPT', target: 'RESPONSAVEL', planId: null,
+      matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining: null, daysLimit: null,
+      canCreateMatch: false, canAddAthletes: false, message: 'Conta gratuita de Responsável Legal.',
     };
   }
   return null;

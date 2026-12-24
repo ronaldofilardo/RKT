@@ -38,18 +38,23 @@ describe('CheckoutModal', () => {
   });
 
   it('chama API de create-session e exibe QR code do Pix', async () => {
-    global.fetch = jest.fn().mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        data: {
-          subscriptionId: 'sub_123',
-          pix: {
-            qrCodeBase64: 'mock_qr_image',
-            copiaECola: '00020126580014br.gov.bcb.pix...',
+    global.fetch = jest.fn((url: RequestInfo | URL) => {
+      if (String(url).includes('/api/billing/plans')) {
+        return Promise.resolve({ ok: true, json: async () => ({ items: [] }) } as Response);
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({
+          data: {
+            subscriptionId: 'sub_123',
+            pix: {
+              qrCodeBase64: 'mock_qr_image',
+              copiaECola: '00020126580014br.gov.bcb.pix...',
+            },
           },
-        },
-      }),
-    } as any);
+        }),
+      } as Response);
+    }) as any;
 
     render(
       <CheckoutModal
@@ -71,12 +76,17 @@ describe('CheckoutModal', () => {
 
   it('permite alternar para aba de Cartão Recorrente e direcionar para checkout Asaas', async () => {
     const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
-    global.fetch = jest.fn().mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        data: { subscriptionId: 'sub_card_ok', invoiceUrl: 'https://asaas.com/i/test-card' },
-      }),
-    } as any);
+    global.fetch = jest.fn((url: RequestInfo | URL) => {
+      if (String(url).includes('/api/billing/plans')) {
+        return Promise.resolve({ ok: true, json: async () => ({ items: [] }) } as Response);
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({
+          data: { subscriptionId: 'sub_card_ok', invoiceUrl: 'https://asaas.com/i/test-card' },
+        }),
+      } as Response);
+    }) as any;
 
     render(
       <CheckoutModal isOpen={true} planId="ATLETA_PRO" cycle="MONTHLY" onClose={jest.fn()} onSuccess={jest.fn()} />

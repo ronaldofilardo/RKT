@@ -54,14 +54,25 @@ export async function checkPixPaymentStatus(
   if (!allowed) return 'FORBIDDEN' as const;
 
   const invoice = subscription.invoices[0];
+  const invoiceStatus = invoice?.status ?? 'PENDING';
   const isPaid =
     subscription.status === 'ACTIVE' ||
-    invoice?.status === 'CONFIRMED' ||
-    invoice?.status === 'RECEIVED';
+    invoiceStatus === 'CONFIRMED' ||
+    invoiceStatus === 'RECEIVED';
+  const isTerminalFailure =
+    !isPaid && (
+      subscription.status === 'CANCELED' ||
+      subscription.status === 'INACTIVE' ||
+      invoiceStatus === 'OVERDUE' ||
+      invoiceStatus === 'REFUNDED' ||
+      invoiceStatus === 'DELETED'
+    );
 
   return {
     subscriptionStatus: subscription.status,
-    invoiceStatus: invoice?.status ?? 'PENDING',
+    invoiceStatus,
     isPaid,
+    isTerminalFailure,
+    terminalReason: isTerminalFailure ? (subscription.status === 'CANCELED' ? 'CANCELED' : invoiceStatus) : null,
   };
 }

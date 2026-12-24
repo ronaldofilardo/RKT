@@ -17,6 +17,9 @@ export function useProfilePublic() {
   const [poolVisible, setPoolVisible] = useState(false);
   const [minor, setMinor] = useState(false);
   const [readOnlyReason, setReadOnlyReason] = useState<'MINOR' | 'CLUB_ONLY' | null>(null);
+  const [billingStatus, setBillingStatus] = useState<string | null>(null);
+  const [billingTarget, setBillingTarget] = useState<string | null>(null);
+  const [billingPlanId, setBillingPlanId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { personalMessage, personalError, setPersonalMessage, setPersonalError, clearPersonal, publicMessage, publicError, setPublicMessage, setPublicError, clearPublic } = useProfileFeedback();
@@ -31,6 +34,9 @@ export function useProfilePublic() {
         setName(identity.name);
         setCpf(identity.cpf);
         setReadOnlyReason(identity.personalDataReadOnlyReason ?? null);
+        setBillingStatus(identity.billingStatus ?? null);
+        setBillingTarget(identity.billingTarget ?? null);
+        setBillingPlanId(identity.billingPlanId ?? null);
         if (!identity.playerId) return;
         setPlayerId(identity.playerId);
         const player = await fetchPlayerProfile(identity.playerId);
@@ -89,6 +95,7 @@ export function useProfilePublic() {
   return {
     userId, playerId, name, cpf, birthDate, nickname, poolVisible, minor, loading, saving,
     readOnlyReason, clubOnly: readOnlyReason === 'CLUB_ONLY',
+    billingStatus, billingTarget, billingPlanId,
     personalMessage, personalError, publicMessage, publicError,
     savePersonalData, saveNickname, toggleVisibility,
   };

@@ -11,7 +11,7 @@ export async function getClubClosurePreview(ctId: string) {
   ]);
   if (!ct) return null;
 
-  const { fee, ipcaExemptEligible } = computeClosureFee(sub, 'NOT_USING');
+  const { fee, ipcaExemptEligible } = await computeClosureFee(sub, 'NOT_USING');
   return {
     clubName: ct.name,
     coachesCount,
@@ -51,7 +51,7 @@ export async function executeClubClosure(opts: {
     };
   }
 
-  const { fee } = computeClosureFee(sub, opts.reason);
+  const { fee } = await computeClosureFee(sub, opts.reason);
   const requester = prisma.user?.findUnique
     ? await prisma.user.findUnique({ where: { id: opts.userId }, select: { id: true, name: true, email: true } })
     : null;

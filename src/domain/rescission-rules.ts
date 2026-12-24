@@ -33,7 +33,8 @@ export function calculateAnnualRescissionFee(opts: {
     return { feeAmount: 0, exempt: true, remainingMonths: 0 };
   }
   const endMs = opts.currentPeriodEnd ? new Date(opts.currentPeriodEnd).getTime() : now.getTime();
-  const remainingMonths = Math.max(0, Math.ceil((endMs - now.getTime()) / MS_PER_MONTH));
+  const rawMonths = Math.max(0, Math.ceil((endMs - now.getTime()) / MS_PER_MONTH));
+  const remainingMonths = Math.min(12, rawMonths);
   const feeAmount = Math.round(remainingMonths * opts.monthlyEquivalent * RESCISSION_PENALTY_RATE * 100) / 100;
   return { feeAmount, exempt: feeAmount === 0, remainingMonths };
 }

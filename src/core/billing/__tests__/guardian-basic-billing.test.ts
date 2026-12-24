@@ -9,20 +9,14 @@ describe('Responsável conta básica — billing, ao vivo e atalhos', () => {
     expect(resolveBillingTarget({ activeArea: 'RESPONSAVEL', canOperate: true })).toBe('RESPONSAVEL');
   });
 
-  it('concede degustação de 3 partidas e bloqueia ao esgotar sem plano pago', () => {
-    const trial = calculateBillingState({
+  it('trata RESPONSAVEL com canOperate=false como EXEMPT sem criação de partidas', () => {
+    const basic = calculateBillingState({
       activeArea: 'RESPONSAVEL', canOperate: false, matchesCount: 0, accountCreatedAt: new Date(),
     });
-    expect(trial.status).toBe('FREE_TRIAL');
-    expect(trial.target).toBe('RESPONSAVEL');
-    expect(trial.canCreateMatch).toBe(true);
-    expect(trial.matchesLimit).toBe(3);
-
-    const expired = calculateBillingState({
-      activeArea: 'RESPONSAVEL', canOperate: false, matchesCount: 3, accountCreatedAt: new Date(),
-    });
-    expect(expired.status).toBe('EXPIRED');
-    expect(expired.canCreateMatch).toBe(false);
+    expect(basic.status).toBe('EXEMPT');
+    expect(basic.target).toBe('RESPONSAVEL');
+    expect(basic.canCreateMatch).toBe(false);
+    expect(basic.canAddAthletes).toBe(false);
   });
 
   it('canWatchMatch exige allowGuardianLive=true para responsável assistir ao vivo', () => {

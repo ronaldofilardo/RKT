@@ -5,6 +5,7 @@ import { useProfilePublic } from './useProfilePublic';
 import { PersonalDataSection } from './personal-data-section';
 import { PublicProfileSection } from './public-profile-section';
 import { AccountDeletionSection } from './account-deletion-section';
+import { SubscriptionCancelSection } from './subscription-cancel-section';
 
 export default function DadosPessoaisPage() {
   const profile = useProfilePublic();
@@ -38,6 +39,13 @@ export default function DadosPessoaisPage() {
           error={profile.publicError}
           saveNickname={profile.saveNickname}
           toggleVisibility={profile.toggleVisibility}
+        />
+        <SubscriptionCancelSection
+          billingStatus={profile.billingStatus}
+          billingTarget={profile.billingTarget}
+          billingPlanId={profile.billingPlanId}
+          minor={profile.minor}
+          clubOnly={profile.clubOnly}
         />
         <AccountDeletionSection userId={profile.userId} minor={profile.minor} clubOnly={profile.clubOnly} />
       </main>

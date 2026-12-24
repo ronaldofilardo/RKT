@@ -7,6 +7,7 @@ import { CoachCreateSchema } from '@/lib/validators/coach-create.schema';
 import { getGestorCtIds, getGestorCtId, denyGestor } from '../_logic';
 import { listCoaches, createCoach, type CoachListFilter } from '../coaches-logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
+import { checkCtSeatQuotaWarning } from '@/services/ct-seat-quota.logic';
 
 export async function GET(request: NextRequest) {
   const ctIds = await getGestorCtIds(request);
@@ -53,11 +54,13 @@ export async function POST(request: NextRequest) {
         }, { status: result.status });
       }
 
+      const quotaWarning = await checkCtSeatQuotaWarning(ctId, 'COACH');
       if (result.isExistingUser) {
         return NextResponse.json({
           message: `Treinador vinculado com sucesso ao clube. Como ${result.name} já possui conta no RKT, o acesso permanece com sua senha atual.`,
           userId: result.userId,
           isExistingUser: true,
+          ...(quotaWarning ? { quotaWarning } : {}),
         }, { status: 201 });
       }
 
@@ -67,6 +70,7 @@ export async function POST(request: NextRequest) {
         tempPassword: result.tempPassword,
         linkExpiresAt: result.linkExpiresAt,
         isExistingUser: false,
+        ...(quotaWarning ? { quotaWarning } : {}),
       }, { status: 201 });
     } catch (error) {
       logger.error('[GESTOR COACHES POST]', error);

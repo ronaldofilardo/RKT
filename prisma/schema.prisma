@@ -990,9 +990,9 @@ model Subscription {
   createdAt           DateTime           @default(now()) @map("created_at")
   updatedAt           DateTime           @updatedAt @map("updated_at")
 
-  user     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ct       TrainingCenter? @relation(fields: [ctId], references: [id], onDelete: Cascade)
-  player   Player?         @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  user     User?           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  ct       TrainingCenter? @relation(fields: [ctId], references: [id], onDelete: Restrict)
+  player   Player?         @relation(fields: [playerId], references: [id], onDelete: Restrict)
   invoices Invoice[]
 
   @@index([userId, status])

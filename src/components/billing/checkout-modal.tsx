@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import type { PlanTier, BillingCycle } from '@/types/billing';
+import React, { useEffect, useState } from 'react';
+import type { PlanDefinition, PlanTier, BillingCycle } from '@/types/billing';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
 import { CheckoutPixView } from './checkout-pix-view';
 import { CheckoutCardHostedView } from './checkout-card-hosted-view';
@@ -25,12 +25,25 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
   const [error, setError] = useState<string | null>(null);
   const [needsCpf, setNeedsCpf] = useState(false);
   const [cpfInput, setCpfInput] = useState('');
+  const [catalog, setCatalog] = useState<PlanDefinition[]>(BILLING_PLANS);
 
-  const plan = BILLING_PLANS.find((p) => p.id === planId);
+  useEffect(() => {
+    if (!isOpen || typeof fetch !== 'function') return;
+    let active = true;
+    fetch('/api/billing/plans')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (active && Array.isArray(json?.items) && json.items.length > 0) setCatalog(json.items);
+      })
+      .catch(() => null);
+    return () => { active = false; };
+  }, [isOpen]);
+
+  const plan = catalog.find((p) => p.id === planId);
   const value = plan ? (cycle === 'MONTHLY' ? plan.monthlyPrice : plan.yearlyPrice) : 0;
   const activeSubId = pixData?.subId || cardData?.subId;
 
-  useCheckoutPolling(activeSubId, paid, () => setPaid(true), onSuccess);
+  useCheckoutPolling(activeSubId, paid, () => setPaid(true), onSuccess, (msg) => setError(msg));
 
   const handleCreateSession = async (billingType: 'PIX' | 'CREDIT_CARD') => {
     setLoading(true);
@@ -51,6 +64,13 @@ export function CheckoutModal({ isOpen, planId, cycle, onClose, onSuccess }: Che
       setNeedsCpf(false);
       if (json.data?.pix) {
         setPixData({ qrCode: json.data.pix.qrCodeBase64, copiaECola: json.data.pix.copiaECola, subId: json.data.subscriptionId });
+      } else if (billingType === 'PIX') {
+        setError(json.data?.invoiceUrl
+          ? 'QR Code Pix indisponível no momento. Use o link da fatura para concluir o pagamento.'
+          : 'Não foi possível gerar o QR Code Pix agora. Tente novamente em instantes.');
+        if (json.data?.invoiceUrl) {
+          setCardData({ invoiceUrl: json.data.invoiceUrl, subId: json.data.subscriptionId });
+        }
       }
       if (billingType === 'CREDIT_CARD' && json.data?.invoiceUrl) {
         setCardData({ invoiceUrl: json.data.invoiceUrl, subId: json.data.subscriptionId });

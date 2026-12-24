@@ -21,14 +21,5 @@ export async function processWebhookSubscriptionEvent(
     return;
   }
 
-  const canActivate =
-    subscription.status !== 'PAST_DUE' && subscription.status !== 'INACTIVE';
-
-  if (event === 'SUBSCRIPTION_UPDATED' && subscriptionData.status === 'ACTIVE' && canActivate) {
-    await prisma.subscription.update({
-      where: { id: subscription.id },
-      data: { status: 'ACTIVE', pastDueSince: null },
-    });
-    if (subscription.ctId) invalidateCtAccessCache(subscription.ctId);
-  }
+  // Onda 1.1: SUBSCRIPTION_UPDATED nunca promove TRIAL/CANCELED para ACTIVE sem pagamento confirmado.
 }

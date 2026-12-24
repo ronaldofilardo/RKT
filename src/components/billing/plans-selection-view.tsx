@@ -22,18 +22,25 @@ export function PlansSelectionView({
   onCycleChange,
 }: PlansSelectionViewProps) {
   const [catalog, setCatalog] = useState<PlanDefinition[]>(BILLING_PLANS);
+  const [catalogWarning, setCatalogWarning] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof fetch !== 'function') return;
     let active = true;
     fetch('/api/billing/plans')
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('load_failed'))))
       .then((json) => {
-        if (active && Array.isArray(json?.items) && json.items.length > 0) {
+        if (!active) return;
+        if (Array.isArray(json?.items) && json.items.length > 0) {
           setCatalog(json.items);
+          setCatalogWarning(null);
+        } else {
+          setCatalogWarning('Não foi possível confirmar os preços atualizados. Recarregue antes de assinar.');
         }
       })
-      .catch(() => null);
+      .catch(() => {
+        if (active) setCatalogWarning('Falha ao carregar catálogo atualizado. Os valores exibidos podem estar desatualizados.');
+      });
     return () => {
       active = false;
     };
@@ -72,6 +79,11 @@ export function PlansSelectionView({
         </button>
       </div>
 
+      {catalogWarning && (
+        <p className="text-[11px] text-amber-400 text-center bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1">
+          {catalogWarning}
+        </p>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
         {plans.map((plan) => (
           <PlanCardItem

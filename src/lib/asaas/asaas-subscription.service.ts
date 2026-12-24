@@ -62,3 +62,9 @@ export async function obterPrimeiraCobrancaAssinatura(
   );
   return res.data && res.data.length > 0 ? res.data[0] : null;
 }
+
+export async function cancelarAssinaturaAsaas(subscriptionId: string): Promise<{ deleted: boolean; id: string }> {
+  return asaasFetch<{ deleted: boolean; id: string }>(`/subscriptions/${subscriptionId}`, {
+    method: 'DELETE',
+  });
+}

@@ -38,15 +38,11 @@ describe('quota-engine.logic', () => {
     expect(during.canCreateMatch).toBe(true);
   });
 
-  it('trata RESPONSAVEL com trial de 3 partidas, ESPECTADOR como EXEMPT e SUPORTE como ACTIVE', () => {
+  it('trata RESPONSAVEL com trial de 3 partidas e SUPORTE como ACTIVE', () => {
     const resp = calculateBillingState({ activeArea: 'RESPONSAVEL', matchesCount: 0, accountCreatedAt: baseDate });
     expect(resp.status).toBe('FREE_TRIAL');
     expect(resp.target).toBe('RESPONSAVEL');
     expect(resp.canCreateMatch).toBe(true);
-
-    const spec = calculateBillingState({ activeArea: 'ESPECTADOR', matchesCount: 0, accountCreatedAt: baseDate });
-    expect(spec.status).toBe('EXEMPT');
-    expect(spec.canCreateMatch).toBe(false);
 
     const sup = calculateBillingState({ activeArea: 'SUPORTE', matchesCount: 0, accountCreatedAt: baseDate });
     expect(sup.status).toBe('ACTIVE');
@@ -55,7 +51,6 @@ describe('quota-engine.logic', () => {
 
   it('resolveBillingTarget mapeia ANOTADOR para ATLETA_INDEPENDENTE e RESPONSAVEL sempre para RESPONSAVEL', () => {
     expect(resolveBillingTarget({ activeArea: 'ANOTADOR', activeContextId: null })).toBe('ATLETA_INDEPENDENTE');
-    expect(resolveBillingTarget({ activeArea: 'ESPECTADOR', activeContextId: 'PARTICULAR' })).toBeNull();
     expect(resolveBillingTarget({ activeArea: 'RESPONSAVEL', activeContextId: null })).toBe('RESPONSAVEL');
     expect(resolveBillingTarget({ activeArea: 'RESPONSAVEL', activeContextId: null, canOperate: true })).toBe('RESPONSAVEL');
   });
