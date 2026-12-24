@@ -25,11 +25,13 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsá
 
 1.2 **Papéis LGPD:** Quando o menor está vinculado a um CT, o CT é Controlador e a BE SMART LTDA atua como Operadora (sob o Anexo I — DPA do [Contrato A.1](CONTRATO_A1_CLUBE_ACADEMIA.md)). Quando o menor é cadastrado de forma autônoma pelo Responsável (sem CT), a **BE SMART LTDA** atua como **Controladora**.
 
-## Cláusula 2 — Natureza Gratuita e Limitações
+## Cláusula 2 — Supervisão Gratuita, Degustação e Planos Opcionais
 
-2.1 A conta do Responsável é **gratuita** e não está sujeita a planos pagos ou cobranças de qualquer natureza.
+2.1 A supervisão ECA Digital, gestão das autorizações granulares e consulta ao histórico de partidas do menor vinculado são **gratuitas**. Para **criar, anotar e acompanhar partidas ao vivo**, a conta conta com franquia única de **3 (três) partidas de degustação**; após o término da franquia, tais recursos exigem contratação opcional dos planos **Responsável Pro** ou **Família** (rascunho v2.2 para revisão jurídica).
 
-2.2 São vedadas ao Responsável as seguintes ações administrativas ou técnicas de arbitragem:
+2.2 **Pós-Degustação sem Assinatura (avisos in-app):** esgotadas as 3 partidas sem assinatura ativa, aplicam-se **30 dias em modo consulta** (avisos em **D+0, D+15, D+23 e D+29**, com exportação gratuita LGPD e sem congelar partidas `IN_PROGRESS`), seguidos de **carência fria (D+30 a D+60)** para recursos pagos. A supervisão ECA e as autorizações do menor permanecem acessíveis gratuitamente.
+
+2.3 São vedadas ao Responsável as seguintes ações administrativas ou técnicas de arbitragem:
 - a) criar, editar placares ou encerrar partidas oficiais em nome de terceiros;
 - b) cadastrar outros atletas que não estejam sob sua tutela legal comprovada, ou cadastrar perfis administrativos de treinadores/CTs;
 - c) anotar pontos ou eventos em partidas para as quais não esteja habilitado;

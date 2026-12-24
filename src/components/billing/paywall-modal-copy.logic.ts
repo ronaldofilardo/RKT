@@ -9,7 +9,7 @@ export interface PaywallModalCopy {
 
 const TRIAL_COPY: PaywallModalCopy = {
   title: 'Escolha o seu plano',
-  subtitle: 'Compare os planos indicados para o seu perfil e assine quando quiser.',
+  subtitle: 'Após o fim da degustação (3 partidas ou 30 dias no CT): 30 dias em modo consulta com exportação gratuita, carência fria até D+60 e anonimização dos dados civis com descarte de áudios.',
   cancelLabel: 'Continuar na degustação',
   confirmLabel: 'Assinar plano escolhido',
 };
@@ -23,7 +23,7 @@ const DELINQUENT_COPY: PaywallModalCopy = {
 
 const EXPIRED_COPY: PaywallModalCopy = {
   title: 'Modo Consulta: Degustação Finalizada',
-  subtitle: 'Seu histórico e estatísticas estão seguros. Para criar novas partidas e gerenciar atletas, escolha o seu plano abaixo:',
+  subtitle: 'Você tem 30 dias em modo consulta (com exportação gratuita). Sem assinatura, de D+30 a D+60 a conta fica em carência fria e depois ocorre anonimização irreversível dos dados civis e descarte de áudios.',
   cancelLabel: 'Continuar no Modo Consulta',
   confirmLabel: 'Assinar e Desbloquear',
 };

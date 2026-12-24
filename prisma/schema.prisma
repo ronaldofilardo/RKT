@@ -29,6 +29,8 @@ model User {
   version               Int       @default(0)
   lastLoginAt           DateTime?
   onboardedAt           DateTime?
+  /// Data em que a degustação gratuita foi encerrada (início da régua D+0..D+30..D+60).
+  trialExpiredAt        DateTime? @map("trial_expired_at")
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 

@@ -52,5 +52,10 @@ export interface BillingAccountState {
   lateFeeRate?: number | null;
   linkedEntityNotice?: 'CLUB_CLOSED' | 'CLUB_SUSPENDED' | 'CLUB_EXPIRED' | 'COACH_ACTIVE' | 'COACH_CANCELED' | 'COACH_EXPIRED' | null;
   linkedEntityName?: string | null;
+  trialStage?: 'NONE' | 'READ_ONLY_D0_D30' | 'GRACE_COLD_D30_D60' | 'ELIGIBLE_ANONYMIZATION';
+  daysSinceTrialEnd?: number | null;
+  trialNoticeMilestone?: 'D+0' | 'D+15' | 'D+23' | 'D+29' | null;
+  trialReadOnlyEndsAt?: string | null;
+  trialRetentionEndsAt?: string | null;
   message: string;
 }

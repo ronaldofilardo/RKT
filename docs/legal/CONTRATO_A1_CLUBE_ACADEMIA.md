@@ -242,3 +242,10 @@ Aceite registrado com identificador opaco do representante, versão (`2.1`), has
 - **Versão 1.0:** Versão inicial comercial.
 
 *Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
+
+
+---
+
+### Adendo — Pós-Degustação B2B (Rascunho v2.2 para revisão jurídica)
+
+Encerrado o período de degustação de **30 dias** sem contratação de plano ativo, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29): **D+0 a D+30** em modo consulta (**sem congelar `IN_PROGRESS`**, com exportação comercial e LGPD gratuitas); **D+30 a D+60** carência fria (reativação mediante assinatura; taxa comercial de R$ 150,00 aplica-se somente a extração comercial em lote pós-30d, nunca a direitos do Art. 18 LGPD); **após D+60 (+ até 30d técnicos)** anonimização irreversível dos dados civis e **descarte das notas de áudio**, preservando histórico técnico anonimizado, logs Marco Civil (6 meses) e `AuditLog`/aceites (5 anos; menores: 5 anos pós-maioridade).

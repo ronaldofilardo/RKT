@@ -35,8 +35,7 @@ export function LastFreeAccessModal({
               Atenção: Este é o seu último acesso com anotação livre
             </h2>
             <p className="text-xs text-telemetry-text-secondary mt-0.5">
-              Você está prestes a usar sua última partida livre. Ao concluir, novas criações
-              serão pausadas para modo consulta. Seu histórico permanece 100% seguro.
+              Após esta última partida livre, sua conta entra em <strong>modo consulta por 30 dias</strong> (com exportação gratuita e avisos em D+0, D+15, D+23 e D+29). Sem assinatura, de D+30 a D+60 fica em carência fria e depois os dados civis são anonimizados com descarte de áudios.
             </p>
           </div>
         </div>

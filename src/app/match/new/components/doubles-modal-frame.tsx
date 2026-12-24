@@ -20,14 +20,15 @@ export function DoublesModalFrame({
   children,
 }: DoublesModalFrameProps) {
   const dismiss = useDismissConfirm({ onClose, isBusy: preventClose });
+  const { isConfirmOpen, requestDismiss } = dismiss;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !preventClose && !dismiss.isConfirmOpen) dismiss.requestDismiss();
+      if (e.key === 'Escape' && !preventClose && !isConfirmOpen) requestDismiss();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [preventClose, dismiss.isConfirmOpen, dismiss.requestDismiss]);
+  }, [preventClose, isConfirmOpen, requestDismiss]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

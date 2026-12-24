@@ -181,6 +181,11 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 13.2. O RKT reserva-se o direito de suspender ou rescindir preventivamente o acesso de qualquer usuário ou CT em caso de suspeita fundada de fraude, violação das normas do ECA Digital, quebra de segurança ou inadimplemento contratual grave. Em caso de inadimplência financeira nos planos pagos, o modo consulta (D+5) impede novas partidas e novos cadastros **sem congelar partidas já em andamento (`IN_PROGRESS`)**.
 
+13.3. **Pós-Degustação sem Assinatura (aviso prévio e retenção harmonizada — rascunho v2.2 para revisão jurídica):** encerrada a degustação gratuita (**3 partidas** nos planos individuais B2C/Responsável ou **30 dias** no B2B/CT), sem contratação de plano ativo, aplica-se a seguinte régua com **avisos in-app**:
+- **D+0 a D+30 (Modo Consulta):** bloqueio de novas criações, anotações e acompanhamento ao vivo (**sem congelar partidas `IN_PROGRESS`**), com exportação gratuita dos dados pessoais (LGPD Arts. 18 e 19, § 2º) e avisos nos marcos **D+0, D+15, D+23 e D+29**;
+- **D+30 a D+60 (Carência Fria):** sem acesso operacional ao aplicativo; reativação mediante assinatura e exercício gratuito dos direitos LGPD via `suporte@omni-sistemas.com`;
+- **Após D+60 (execução técnica em até 30 dias):** anonimização irreversível dos dados civis e **descarte das notas de áudio**, preservando-se apenas histórico técnico neutro/anonimizado, registros de acesso do Marco Civil (**6 meses**, art. 15) e `AuditLog`/aceites (**5 anos**; tutela de menor: **5 anos pós-maioridade**). Usuários existentes serão avisados com **15 dias de antecedência**.
+
 ---
 
 ## 14. Atualizações deste Termo

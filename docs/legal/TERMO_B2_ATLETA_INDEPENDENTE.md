@@ -143,3 +143,10 @@ Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do cont
 - **Versão 1.0:** Versão inicial.
 
 *Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
+
+
+---
+
+### Adendo — Pós-Degustação (Rascunho v2.2 para revisão jurídica)
+
+Encerrada a degustação de **3 partidas** sem assinatura ativa, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29): **D+0 a D+30** em modo consulta (**sem congelar `IN_PROGRESS`**, exportação gratuita LGPD); **D+30 a D+60** carência fria (reativação via plano e direitos LGPD gratuitos via `suporte@omni-sistemas.com`); **após D+60 (+ até 30d técnicos)** anonimização irreversível dos dados civis e **descarte das notas de áudio**, mantendo histórico técnico anonimizado, logs Marco Civil (6 meses) e `AuditLog`/aceites (5 anos).

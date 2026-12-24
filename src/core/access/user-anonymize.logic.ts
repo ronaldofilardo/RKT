@@ -51,6 +51,22 @@ export async function anonymizeUserAndPlayer(userId: string): Promise<AnonymizeR
       where: { userId, status: 'ACTIVE' },
       data: { status: 'ENDED', endedAt: now },
     }),
+    ...(prisma.matchComment?.updateMany
+      ? [
+          prisma.matchComment.updateMany({
+            where: { authorId: userId, audioNote: { not: null } },
+            data: { audioNote: null, audioNoteMime: null, audioNoteDuration: null },
+          }),
+        ]
+      : []),
+    ...(prisma.pointLog?.updateMany
+      ? [
+          prisma.pointLog.updateMany({
+            where: { match: { createdByUserId: userId }, audioNote: { not: null } },
+            data: { audioNote: null, audioNoteMime: null, audioNoteDuration: null },
+          }),
+        ]
+      : []),
     ...(playerId
       ? [
           prisma.player.update({

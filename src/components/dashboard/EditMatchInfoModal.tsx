@@ -59,9 +59,9 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="edit-match-info-title" onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}>
       <div className="fixed inset-0" onClick={dismiss.requestDismiss} aria-hidden="true" />
-      <div className="relative bg-telemetry-elevated border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col z-10 overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-labelledby="edit-match-info-title" className="relative bg-telemetry-elevated border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col z-10 overflow-hidden">
         <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-telemetry-card">
           <div>
             <h2 id="edit-match-info-title" className="text-base font-bold text-telemetry-text-primary">

@@ -9,6 +9,19 @@ export interface BillingBarCopy {
   tone: 'red' | 'amber' | 'neutral';
 }
 
+function resolveExpiredCopy(billing: BillingAccountState, prefix: string, isClubCoach: boolean): BillingBarCopy {
+  const milestone = billing.trialNoticeMilestone ? ` (${billing.trialNoticeMilestone})` : '';
+  const daysHint = billing.daysSinceTrialEnd != null
+    ? ` Restam ${Math.max(0, 30 - billing.daysSinceTrialEnd)} dias de modo consulta com exportação gratuita; depois, carência fria até D+60 e anonimização com descarte de áudios.`
+    : ' Você tem 30 dias em modo consulta com exportação gratuita; depois, carência fria até D+60 e anonimização com descarte de áudios.';
+  const message = isClubCoach
+    ? `${prefix}A degustação do clube encerrou. Fale com o gestor para assinar e liberar novas partidas.`
+    : billing.target === 'TREINADOR_PARTICULAR'
+      ? `${prefix}Franquia de treinador particular encerrada.${daysHint}`
+      : `${prefix}Degustação encerrada.${daysHint}`;
+  return { badgeText: `Modo Consulta${milestone}`, message, ctaLabel: 'Assinar Agora', showCta: !isClubCoach, tone: 'red' };
+}
+
 export function resolveBillingBarCopy(
   billing: BillingAccountState,
   activeArea?: string | null,
@@ -38,27 +51,15 @@ export function resolveBillingBarCopy(
     };
   }
 
-  if (billing.status === 'EXPIRED') {
-    return {
-      badgeText: 'Modo Consulta',
-      message: isClubCoach
-        ? `${prefix}A degustação do clube encerrou. Fale com o gestor para assinar e liberar novas partidas.`
-        : billing.target === 'TREINADOR_PARTICULAR'
-          ? `${prefix}Sua franquia gratuita de treinador particular encerrou. Assine para continuar criando partidas.`
-          : `${prefix}Degustação encerrada. Você pode consultar partidas finalizadas ou assinar um plano pessoal.`,
-      ctaLabel: 'Assinar Agora',
-      showCta: !isClubCoach,
-      tone: 'red',
-    };
-  }
+  if (billing.status === 'EXPIRED') return resolveExpiredCopy(billing, prefix, isClubCoach);
 
   if (billing.status === 'LAST_FREE') {
     const isCtDays = billing.daysRemaining !== null;
     const message = isCtDays
-      ? `${prefix}Último dia de degustação gratuita. Ao encerrar, a conta migra para modo consulta.`
+      ? `${prefix}Último dia de degustação gratuita. Após o prazo: 30 dias em modo consulta (exportação gratuita), carência fria até D+60 e anonimização com descarte de áudios.`
       : billing.target === 'TREINADOR_PARTICULAR'
-        ? `${prefix}Você está na última partida gratuita como treinador particular. Ao concluir, a conta migra para modo consulta.`
-        : `${prefix}Você está na última partida livre. Ao concluir, novas criações serão restritas a assinantes.`;
+        ? `${prefix}Última partida gratuita de treinador particular. Após as 3 partidas: 30 dias em modo consulta, carência fria até D+60 e anonimização com descarte de áudios.`
+        : `${prefix}Última partida livre. Após as 3 partidas: 30 dias em modo consulta (exportação gratuita), carência fria até D+60 e anonimização com descarte de áudios.`;
     return {
       badgeText: isCtDays ? 'Último Dia de Teste' : 'Último Acesso Livre',
       message,
@@ -73,7 +74,7 @@ export function resolveBillingBarCopy(
       badgeText: `${billing.daysRemaining} dias de teste`,
       message: isClubCoach
         ? `${prefix}Degustação do clube: restam ${billing.daysRemaining} de 30 dias.`
-        : `${prefix}Degustação Academia: restam ${billing.daysRemaining} de 30 dias. Contrate a qualquer momento; após o prazo, a conta migra para modo consulta.`,
+        : `${prefix}Degustação: restam ${billing.daysRemaining} de 30 dias. Após esse prazo: 30 dias em modo consulta (exportação gratuita), carência fria até D+60 e anonimização com descarte de áudios.`,
       ctaLabel: 'Ver Planos',
       showCta: !isClubCoach,
       tone: 'neutral',
@@ -84,7 +85,7 @@ export function resolveBillingBarCopy(
   const targetLabel = billing.target === 'TREINADOR_PARTICULAR' ? 'Treinador Particular' : 'gratuita';
   return {
     badgeText: `${billing.matchesUsed}/${limit} partidas`,
-    message: `${prefix}Franquia ${targetLabel}: ${billing.matchesUsed} de ${limit} usadas. Ao final, a conta migra para modo consulta.`,
+    message: `${prefix}Franquia ${targetLabel}: ${billing.matchesUsed} de ${limit} usadas. Após as ${limit} partidas: 30 dias em modo consulta (exportação gratuita), carência fria até D+60 e anonimização com descarte de áudios.`,
     ctaLabel: 'Ver Planos',
     showCta: !isClubCoach,
     tone: 'neutral',

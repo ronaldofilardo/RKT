@@ -233,3 +233,13 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 - **Versão 2.1 (19/12/2026):** Correção de CEP para `80610-265`; inclusão de *Omni Sistemas*; remoção de terminologia paralela não prevista na LGPD e atualização da tabela 1.2 de papéis LGPD; padronização de `Atleta #XXXXXX`; esclarecimento de CPF minimizado (`cuid()` + hash); inclusão de **Asaas**, armazenamento de áudio em PostgreSQL/Neon e ausência atual de provedor automático de e-mail; inclusão de `POOL_VISIBILITY`; correção de bases legais de `STATS` e remoção de menção ao regime simplificado da Res. CD/ANPD nº 2/2022; inclusão do fluxo completo da Resolução CD/ANPD nº 15/2024; retenção harmonizada de 5 anos e descarte de áudios na anonimização; protocolo cautelar de monotutela e revogação pós-partida `IN_PROGRESS`; links para toda a família documental.
 - **Versão 2.0 (17/12/2026):** Adequação ao ECA Digital, monotutela e tríade de consentimentos.
+
+
+---
+
+### Adendo — Pós-Degustação sem Assinatura (Rascunho v2.2 para revisão jurídica)
+
+Encerrada a degustação gratuita (**3 partidas** nos planos individuais B2C/Responsável ou **30 dias** para Clubes/CTs) sem contratação de plano ativo, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29) conforme a seguinte régua:
+- **D+0 a D+30 (Modo Consulta):** bloqueio de novas criações, anotações e acompanhamento ao vivo (**sem congelar partidas `IN_PROGRESS`**), com exportação gratuita de dados pessoais (LGPD Arts. 18 e 19, § 2º).
+- **D+30 a D+60 (Carência Fria):** sem acesso operacional; reativação mediante contratação de plano e exercício gratuito dos direitos LGPD via `suporte@omni-sistemas.com`.
+- **Após D+60 (+ até 30 dias técnicos):** anonimização irreversível dos dados civis e **descarte das notas de áudio**, mantendo-se histórico técnico neutro/anonimizado, registros de acesso Marco Civil (**6 meses**, art. 15) e `AuditLog`/aceites (**5 anos**; tutela de menor: **5 anos pós-maioridade**). Usuários existentes recebem aviso prévio de **15 dias**.

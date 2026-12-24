@@ -27,6 +27,7 @@ export function PiqueCourtModal({
   const [zone, setZone] = useState<CourtZone | null>(null);
   const [side, setSide] = useState<CourtZone['side']>(initialSide);
   const dismiss = useDismissConfirm({ onClose: onCancel, isBusy: disabled });
+  const { isConfirmOpen, requestDismiss } = dismiss;
 
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
@@ -38,11 +39,11 @@ export function PiqueCourtModal({
   useEffect(() => {
     if (!mounted || !isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !dismiss.isConfirmOpen) { event.preventDefault(); dismiss.requestDismiss(); }
+      if (event.key === 'Escape' && !isConfirmOpen) { event.preventDefault(); requestDismiss(); }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [mounted, isOpen, dismiss.isConfirmOpen, dismiss.requestDismiss]);
+  }, [mounted, isOpen, isConfirmOpen, requestDismiss]);
 
   if (!mounted || !isOpen) return null;
 
