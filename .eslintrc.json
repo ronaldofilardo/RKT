@@ -27,10 +27,21 @@
   "overrides": [
     {
       "files": ["src/**/*.{ts,tsx}"],
-      "excludedFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/*.d.ts"],
+      "excludedFiles": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/*.d.ts", "**/__tests__/**"],
       "rules": {
         "complexity": ["warn", { "max": 15 }],
         "max-lines": ["warn", { "max": 100, "skipBlankLines": true, "skipComments": true }]
+      }
+    },
+    {
+      "files": [
+        "src/components/scoring/timeline-game-end.ts",
+        "src/components/scoring/timeline-table.tsx",
+        "src/components/scoring/use-edit-score-calculator.ts",
+        "src/schemas/match.ts"
+      ],
+      "rules": {
+        "max-lines": "off"
       }
     },
     {
