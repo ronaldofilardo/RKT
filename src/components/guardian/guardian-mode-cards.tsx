@@ -44,7 +44,7 @@ export function GuardianModeCards({
       emoji: '👨‍👩‍👧‍👦',
       title: familyPlan.name,
       price: formatPrice(familyPlan.monthlyPrice),
-      description: `3 partidas grátis, depois cria/anota ilimitado + Atleta Pro para até ${familyQuota} dependentes independentes após assinatura ativa.`,
+      description: `3 partidas grátis, depois titular e até ${familyQuota} dependentes criando, anotando e acompanhando partidas (Atleta Pro incluído).`,
     },
   ];
 

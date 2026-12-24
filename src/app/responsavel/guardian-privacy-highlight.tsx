@@ -15,7 +15,7 @@ export function GuardianPrivacyHighlight() {
         </p>
         <ul className="space-y-1.5 text-xs text-telemetry-text-secondary list-disc pl-5">
           <li>
-            <strong className="text-telemetry-text-primary">Bloqueio por BROADCAST:</strong> sem a sua autorização ativa para transmissão, a partida não é listada publicamente nem transmitida. Em partida já em andamento, a revogação corta a transmissão após o término do jogo.
+            <strong className="text-telemetry-text-primary">Bloqueio por transmissão:</strong> sem a sua autorização ativa para transmissão de jogos, a partida não é listada publicamente nem transmitida. Em partida já em andamento, a revogação corta a transmissão após o término do jogo.
           </li>
           <li>
             <strong className="text-telemetry-text-primary">Links seguros e revogáveis:</strong> links de acompanhamento usam tokens criptográficos (armazenados em hash SHA-256) com validade e possibilidade de revogação.
@@ -46,7 +46,7 @@ export function GuardianPrivacyHighlight() {
           </div>
           <div className="rounded-lg border border-telemetry-border/20 bg-telemetry-surface/30 p-3">
             <p className="font-semibold text-telemetry-text-primary mb-1">4 Autorizações Granulares</p>
-            <p className="text-telemetry-text-muted"><strong>DATA</strong> (operação), <strong>BROADCAST</strong> (transmissão), <strong>STATS</strong> (médias coletivas, N ≥ 10) e <strong>POOL_VISIBILITY</strong> (Pool Público, oculto por padrão) são independentes e revogáveis.</p>
+            <p className="text-telemetry-text-muted"><strong>Dados no clube</strong> (operação), <strong>Transmissão</strong> (ao vivo e links), <strong>Estatísticas coletivas</strong> (médias, N ≥ 10) e <strong>Pool público</strong> (oculto por padrão) são independentes e revogáveis.</p>
           </div>
           <div className="rounded-lg border border-telemetry-border/20 bg-telemetry-surface/30 p-3">
             <p className="font-semibold text-telemetry-text-primary mb-1">Pseudonimização (Atleta #XXXXXX)</p>

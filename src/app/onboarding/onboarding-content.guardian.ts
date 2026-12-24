@@ -1,4 +1,9 @@
 import type { OnboardingProfileContent } from './onboarding-content.types';
+import { GUARDIAN_BILLING_PLANS } from '@/core/billing/billing-plans-guardian';
+
+const formatPrice = (price: number) => `R$ ${price.toFixed(2).replace('.', ',')}/mês`;
+const proPlan = GUARDIAN_BILLING_PLANS[0];
+const familyPlan = GUARDIAN_BILLING_PLANS[1];
 
 export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
   label: 'Responsável Legal',
@@ -28,9 +33,9 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
       route: '/responsavel',
     },
     {
-      label: 'Dados (DATA)',
-      title: 'Autorização DATA (operação no CT)',
-      description: 'Base obrigatória para registro de partidas pelo gestor e treinador anotador.',
+      label: 'Dados',
+      title: 'Autorização de dados no clube',
+      description: 'Base obrigatória para o registro de partidas pelo gestor e treinador anotador.',
       highlights: [
         'Habilita o registro esportivo e o histórico técnico do dependente',
         'Auditoria nominal completa disponível na aba Acessos',
@@ -41,12 +46,12 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
     },
     {
       label: 'Autorizações',
-      title: 'BROADCAST, STATS e POOL_VISIBILITY',
-      description: 'O RKT tem 4 autorizações granulares (todas independentes de DATA).',
+      title: 'Transmissão, estatísticas e visibilidade',
+      description: 'Além dos dados no clube, você controla 3 autorizações opcionais e independentes.',
       highlights: [
-        'BROADCAST: revogável (efeito imediato em jogos futuros; em andamento corta ao término). Menor aparece como Atleta #8F2A7B, nunca iniciais',
-        'STATS: apenas médias agregadas anônimas (mínimo de 10 jogos/atletas)',
-        'POOL_VISIBILITY: Pool Público opcional e oculto por padrão (sem CPF ou contatos)',
+        'Transmissão de jogos: revogável (efeito imediato em jogos futuros; em andamento corta ao término). Em partidas abertas, o menor aparece como Atleta #8F2A7B, nunca por iniciais',
+        'Estatísticas coletivas: apenas médias agregadas e anônimas (mínimo de 10 jogos/atletas)',
+        'Pool público: opcional e oculto por padrão (sem CPF ou contatos)',
       ],
       targetSelector: '[data-tour="guardian-tab-autorizacoes"]',
       route: '/responsavel',
@@ -64,13 +69,13 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
       route: '/responsavel',
     },
     {
-      label: 'Básico × Anotador',
-      title: 'Modo Básico × Anotador',
-      description: 'Supervisão e acompanhamento ao vivo são gratuitos no Modo Básico.',
+      label: 'Planos',
+      title: 'Modo Básico, Responsável Pro e Família',
+      description: 'Supervisão ECA e acompanhamento ao vivo são gratuitos em todas as opções.',
       highlights: [
-        'Ative o modo Anotador quando quiser criar e anotar suas próprias partidas',
-        'Inclui 3 partidas grátis; depois planos Responsável Pro ou Família',
-        'Ao ativar, um mini tour prático da tela /scoring e do footer é exibido uma vez',
+        'Modo Básico (Gratuito): gerencia autorizações, acompanha ao vivo e consulta o histórico (sem criar ou anotar partidas)',
+        `${proPlan.name} (${formatPrice(proPlan.monthlyPrice)}): 3 partidas grátis; depois você cria e anota partidas ilimitadas com relatórios`,
+        `${familyPlan.name} (${formatPrice(familyPlan.monthlyPrice)}): titular e até ${familyPlan.quotaAthletes ?? 3} dependentes criando, anotando e acompanhando partidas (Atleta Pro incluído para os dependentes)`,
       ],
       targetSelector: '[data-tour="guardian-upgrade-banner"]',
       route: '/responsavel',

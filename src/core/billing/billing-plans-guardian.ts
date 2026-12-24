@@ -26,10 +26,10 @@ export const GUARDIAN_BILLING_PLANS: PlanDefinition[] = [
     quotaAthletes: 3,
     quotaCoaches: 0,
     quotaMatches: null,
-    tooltip: 'Responsável + até 3 dependentes independentes com acesso completo (Atleta Pro).',
+    tooltip: 'Titular e até 3 dependentes criando, anotando e acompanhando partidas (Atleta Pro incluído para os dependentes).',
     features: [
-      { title: 'Criação e anotação ilimitada pelo responsável', included: true },
-      { title: 'Até 3 dependentes independentes com Atleta Pro', included: true },
+      { title: 'Titular e até 3 dependentes criando e anotando partidas', included: true },
+      { title: 'Atleta Pro incluído para até 3 dependentes', included: true },
       { title: 'Supervisão ECA e acompanhamento ao vivo', included: true },
     ],
   },
