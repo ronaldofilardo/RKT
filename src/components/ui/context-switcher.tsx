@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { SessionContextOption } from '@/lib/auth-client-login';
 import { purgeOfflineCaches } from '@/lib/offline-storage-purge';
 import { ContextSwitcherMenu } from './context-switcher-menu';
+import { activateCoachParticularContext, switchSessionContext } from './context-switcher.api';
 
 interface ContextSwitcherProps {
   activeContextId?: string | null;
@@ -33,17 +34,12 @@ export function ContextSwitcher({
     if (contextId === activeContextId) { setIsOpen(false); return; }
     setIsSwitching(true);
     try {
-      const res = await fetch('/api/auth/context', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contextId }),
-      });
-      if (res.ok) {
-        const data = await res.json().catch(() => null);
+      const result = await switchSessionContext(contextId);
+      if (result.ok) {
         setIsOpen(false);
         await purgeOfflineCaches();
-        if (data?.targetUrl && typeof window !== 'undefined') {
-          window.location.href = data.targetUrl;
+        if (result.targetUrl && typeof window !== 'undefined') {
+          window.location.href = result.targetUrl;
         } else if (onContextSwitched) {
           onContextSwitched();
         } else {
@@ -58,8 +54,7 @@ export function ContextSwitcher({
   async function handleActivateParticular() {
     setIsSwitching(true);
     try {
-      const res = await fetch('/api/coach/particular', { method: 'POST' });
-      if (res.ok) await handleSwitch('PARTICULAR');
+      if (await activateCoachParticularContext()) await handleSwitch('PARTICULAR');
     } finally {
       setIsSwitching(false);
     }

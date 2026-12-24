@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
@@ -28,26 +29,30 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'O atleta não pode ser responsável por si mesmo' }, { status: 403 });
       }
 
-      const activeLink = await prisma.guardianLink.findFirst({
-        where: { playerId: parsed.data.playerId, status: 'ACTIVE', revokedAt: null },
-        select: { id: true },
-      });
-      if (activeLink) {
-        return NextResponse.json({ error: 'MONOTUTELA_CONFLICT', message: 'O atleta já possui um responsável legal ativo.' }, { status: 409 });
-      }
-
-      // Vínculo nasce sempre pendente de confirmação pelo responsável legal
-      const link = await prisma.guardianLink.create({
-        data: {
-          guardianUserId,
-          playerId: parsed.data.playerId,
-          relation: parsed.data.relation ?? null,
-          status: 'INVITED',
-          confirmedAt: null,
+      const result = await withMinorTenantTx(
+        { userId: user.id, activeArea: user.activeArea ?? null },
+        async (tx) => {
+          const activeLink = await tx.guardianLink.findFirst({
+            where: { playerId: parsed.data.playerId, status: 'ACTIVE', revokedAt: null },
+            select: { id: true },
+          });
+          if (activeLink) {
+            return { status: 409 as const, body: { error: 'MONOTUTELA_CONFLICT', message: 'O atleta já possui um responsável legal ativo.' } };
+          }
+          // Vínculo nasce sempre pendente de confirmação pelo responsável legal
+          const link = await tx.guardianLink.create({
+            data: {
+              guardianUserId,
+              playerId: parsed.data.playerId,
+              relation: parsed.data.relation ?? null,
+              status: 'INVITED',
+              confirmedAt: null,
+            },
+          });
+          return { status: 201 as const, body: link };
         },
-      });
-
-      return NextResponse.json(link, { status: 201 });
+      );
+      return NextResponse.json(result.body, { status: result.status });
     } catch (error) {
       logger.error('[GUARDIAN LINK POST]', error);
       return reportApiError(error);

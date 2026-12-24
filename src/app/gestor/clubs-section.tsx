@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ClubsTable, type Club } from './clubs-table';
 import { useToast } from '@/components/Toast';
+import { fetchGestorClubs, updateGestorClubStatus } from './clubs.api';
 
 export function ClubsSection() {
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -12,10 +13,7 @@ export function ClubsSection() {
 
   const loadClubs = async () => {
     try {
-      const res = await fetch('/api/gestor/clubs');
-      if (!res.ok) throw new Error('Falha ao carregar clubes');
-      const data = await res.json();
-      setClubs(data.items || []);
+      setClubs(await fetchGestorClubs());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar clubes');
     } finally {
@@ -27,12 +25,7 @@ export function ClubsSection() {
 
   const handleStatusChange = async (clubId: string, newStatus: 'ACTIVE' | 'SUSPENDED') => {
     try {
-      const res = await fetch(`/api/gestor/clubs/${clubId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (!res.ok) throw new Error('Falha ao atualizar status');
+      await updateGestorClubStatus(clubId, newStatus);
       setClubs((prev) => prev.map((c) => (c.id === clubId ? { ...c, status: newStatus } : c)));
     } catch (err) {
       toast({ type: 'error', message: err instanceof Error ? err.message : 'Erro ao atualizar status' });

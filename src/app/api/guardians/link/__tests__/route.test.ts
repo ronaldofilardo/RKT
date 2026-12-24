@@ -4,15 +4,18 @@ const mockPlayerFindUnique = jest.fn();
 const mockLinkFindFirst = jest.fn();
 const mockLinkCreate = jest.fn();
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+jest.mock('@/lib/prisma', () => {
+  const prismaMock = {
     player: { findUnique: (...args: unknown[]) => mockPlayerFindUnique(...args) },
     guardianLink: {
       findFirst: (...args: unknown[]) => mockLinkFindFirst(...args),
       create: (...args: unknown[]) => mockLinkCreate(...args),
     },
-  },
-}));
+    $executeRaw: jest.fn().mockResolvedValue(1),
+    $transaction: jest.fn((cb: (tx: typeof prismaMock) => unknown) => cb(prismaMock)),
+  };
+  return { prisma: prismaMock };
+});
 jest.mock('@/lib/access-handler', () => ({
   withAccessHandler: (_req: unknown, _cap: unknown, _res: unknown, handler: (ctx: unknown) => unknown) =>
     handler({

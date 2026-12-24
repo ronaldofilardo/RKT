@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
@@ -12,31 +12,29 @@ export async function PATCH(
   const { id } = await params;
   return withAccessHandler(request, 'report:view', null, async ({ user, actor }) => {
     try {
-      const link = await prisma.guardianLink.findUnique({
-        where: { id },
-        include: { player: { select: { userId: true, birthDate: true } } },
-      });
-      if (!link) {
-        return NextResponse.json({ error: 'NOT_FOUND', message: 'Vínculo não encontrado' }, { status: 404 });
-      }
-
-      const isGuardian = link.guardianUserId === user.id;
-      const isAdultPlayerSelf =
-        link.player.userId === user.id &&
-        !isMinor(link.player.birthDate ? new Date(link.player.birthDate) : null);
       const isPlatformStaff = actor.memberships.some(
         (m) => m.kind === 'PLATAFORMA' && m.status === 'ACTIVE' && (m.preset === 'ADMIN' || m.preset === 'SUPORTE'),
       );
-
-      if (!isGuardian && !isAdultPlayerSelf && !isPlatformStaff) {
-        return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para revogar este vínculo' }, { status: 403 });
-      }
-
-      const updated = await prisma.guardianLink.update({
-        where: { id },
-        data: { revokedAt: new Date() },
-      });
-      return NextResponse.json(updated, { status: 200 });
+      const result = await withMinorTenantTx(
+        { userId: user.id, isPlatform: isPlatformStaff, activeArea: user.activeArea ?? null },
+        async (tx) => {
+          const link = await tx.guardianLink.findUnique({
+            where: { id },
+            include: { player: { select: { userId: true, birthDate: true } } },
+          });
+          if (!link) return { status: 404 as const, body: { error: 'NOT_FOUND', message: 'Vínculo não encontrado' } };
+          const isGuardian = link.guardianUserId === user.id;
+          const isAdultPlayerSelf =
+            link.player.userId === user.id &&
+            !isMinor(link.player.birthDate ? new Date(link.player.birthDate) : null);
+          if (!isGuardian && !isAdultPlayerSelf && !isPlatformStaff) {
+            return { status: 403 as const, body: { error: 'FORBIDDEN', message: 'Sem permissão para revogar este vínculo' } };
+          }
+          const updated = await tx.guardianLink.update({ where: { id }, data: { revokedAt: new Date() } });
+          return { status: 200 as const, body: updated };
+        },
+      );
+      return NextResponse.json(result.body, { status: result.status });
     } catch (error) {
       logger.error('[GUARDIAN LINK PATCH]', error);
       return reportApiError(error);

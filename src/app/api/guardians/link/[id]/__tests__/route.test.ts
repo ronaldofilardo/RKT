@@ -3,14 +3,17 @@ import { NextRequest } from 'next/server';
 const mockFindUnique = jest.fn();
 const mockUpdate = jest.fn();
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+jest.mock('@/lib/prisma', () => {
+  const prismaMock = {
     guardianLink: {
       findUnique: (...args: unknown[]) => mockFindUnique(...args),
       update: (...args: unknown[]) => mockUpdate(...args),
     },
-  },
-}));
+    $executeRaw: jest.fn().mockResolvedValue(1),
+    $transaction: jest.fn((cb: (tx: typeof prismaMock) => unknown) => cb(prismaMock)),
+  };
+  return { prisma: prismaMock };
+});
 jest.mock('@/lib/access-handler', () => ({
   withAccessHandler: (_req: unknown, _cap: unknown, _res: unknown, handler: (ctx: unknown) => unknown) =>
     handler({

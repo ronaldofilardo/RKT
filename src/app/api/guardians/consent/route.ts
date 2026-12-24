@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
@@ -36,10 +36,14 @@ export async function POST(request: NextRequest) {
       }
 
       // O responsável deve ter vínculo ativo confirmado com o atleta
-      const link = await prisma.guardianLink.findFirst({
-        where: { guardianUserId: user.id, playerId, status: 'ACTIVE', confirmedAt: { not: null }, revokedAt: null },
-        include: { player: { select: { birthDate: true, userId: true } } },
-      });
+      const link = await withMinorTenantTx(
+        { userId: user.id, activeArea: 'RESPONSAVEL' },
+        (tx) =>
+          tx.guardianLink.findFirst({
+            where: { guardianUserId: user.id, playerId, status: 'ACTIVE', confirmedAt: { not: null }, revokedAt: null },
+            include: { player: { select: { birthDate: true, userId: true } } },
+          }),
+      );
       if (!link) {
         return NextResponse.json({ error: 'FORBIDDEN', message: 'Vínculo de tutela não confirmado ou inexistente' }, { status: 403 });
       }

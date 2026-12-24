@@ -8,6 +8,7 @@ import { GestorRow } from './gestor-row';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 import { useToast } from '@/components/Toast';
 import { extractErrorMessage } from '@/lib/error-parser';
+import { createSupportPasswordReset, revokeUserSessions } from './gestores.api';
 
 interface GestoresSectionProps {
   memberships: MembershipItem[];
@@ -27,9 +28,7 @@ export function GestoresSection({ memberships, users, clubs, onEdit, onRefresh }
   const handleGenerateLink = async (user?: UserItem) => {
     if (!user) return;
     try {
-      const res = await fetch('/api/support/password-resets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || data.error || 'Erro ao gerar link');
+      const data = await createSupportPasswordReset(user.id);
       setLinkData({ open: true, name: user.name, token: data.token, expiresAt: data.expiresAt });
       onRefresh?.();
     } catch (err) { toast({ type: 'error', message: extractErrorMessage(err, 'Erro ao gerar link de senha') }); }
@@ -39,8 +38,7 @@ export function GestoresSection({ memberships, users, clubs, onEdit, onRefresh }
     if (!revokeTarget) return;
     setRevoking(true);
     try {
-      const res = await fetch(`/api/users/${revokeTarget.id}/revoke-sessions`, { method: 'POST' });
-      if (!res.ok) throw new Error('Falha ao revogar sessões');
+      await revokeUserSessions(revokeTarget.id);
       toast({ type: 'success', message: `Sessões de ${revokeTarget.name} foram revogadas com sucesso.` });
       setRevokeTarget(null);
     } catch (err) {
