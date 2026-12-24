@@ -13,62 +13,45 @@ interface CleanupCtx {
   setSuspendedSession: (state: SuspendedSessionState | null) => void;
 }
 
+function floorFromIncompleteSet(
+  sets: Array<{ player1: number; player2: number; isTiebreak?: boolean; tiebreakScore?: { player1: number; player2: number } | null }> | undefined,
+  setsWon: { player1: number; player2: number } | undefined,
+  format: TennisFormat | undefined,
+  useTiebreakScore: boolean,
+): { player1: number; player2: number } | null {
+  if (!sets || sets.length === 0) return null;
+  const lastSet = sets[sets.length - 1];
+  if (isSetCompleted(lastSet, format, sets.length - 1, setsWon)) return null;
+  if (useTiebreakScore && lastSet.isTiebreak && lastSet.tiebreakScore) {
+    return { player1: lastSet.tiebreakScore.player1, player2: lastSet.tiebreakScore.player2 };
+  }
+  return { player1: lastSet.player1, player2: lastSet.player2 };
+}
+
+function floorFromBankScoreState(raw: unknown, format: TennisFormat | undefined): { player1: number; player2: number } | null {
+  if (!raw) return null;
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const floor = floorFromIncompleteSet(parsed?.sets, parsed?.setsWon, format, false);
+    if (floor) logger.log('[useSuspendedSession] Floor fallback from bank:', floor);
+    return floor;
+  } catch (err) {
+    logger.error('[useSuspendedSession] Failed to parse bank scoreState:', err);
+    return null;
+  }
+}
+
 /**
- * Encerra o retomar: calcula o piso de games (engine > snapshot > scoreState
- * do banco) e limpa o suspendedSession.
- * Se o último set já estiver concluído, o piso do próximo set é nulo.
+ * Encerra o retomar: calcula o piso de games (engine > snapshot > scoreState do banco)
+ * e limpa o suspendedSession.
  */
 export function cleanupAfterResume(ctx: CleanupCtx): void {
-  const { engineRef, suspendedSession, match, setFloorCurrentSets, setSuspendedSession } = ctx;
-  const format = match?.format as TennisFormat | undefined;
+  const format = ctx.match?.format as TennisFormat | undefined;
+  const engineState: ScoringState | null = ctx.engineRef.current?.getState() ?? null;
+  const fromEngine = floorFromIncompleteSet(engineState?.sets, engineState?.setsWon, format, true);
+  const fromSnapshot = floorFromIncompleteSet(ctx.suspendedSession?.bankScoreState?.sets, ctx.suspendedSession?.bankScoreState?.setsWon, format, false);
+  const currentFloorSets = fromEngine ?? fromSnapshot ?? floorFromBankScoreState(ctx.match?.scoreState, format);
 
-  const engineState: ScoringState | null = engineRef.current?.getState() ?? null;
-  const lastSet = engineState?.sets?.[engineState.sets.length - 1];
-  const lastSetIndex = (engineState?.sets?.length ?? 1) - 1;
-  const isEngineLastSetCompleted = Boolean(
-    lastSet && isSetCompleted(lastSet, format, lastSetIndex, engineState?.setsWon)
-  );
-
-  let currentFloorSets = (lastSet && !isEngineLastSetCompleted)
-    ? (lastSet.isTiebreak && lastSet.tiebreakScore
-        ? { player1: lastSet.tiebreakScore.player1, player2: lastSet.tiebreakScore.player2 }
-        : { player1: lastSet.player1, player2: lastSet.player2 })
-    : null;
-
-  if (!currentFloorSets && suspendedSession?.bankScoreState?.sets) {
-    const bankSets = suspendedSession.bankScoreState.sets;
-    const bankLast = bankSets[bankSets.length - 1];
-    const isBankCompleted = Boolean(
-      bankLast && isSetCompleted(bankLast, format, bankSets.length - 1, suspendedSession.bankScoreState.setsWon)
-    );
-    if (bankLast && !isBankCompleted) {
-      currentFloorSets = { player1: bankLast.player1, player2: bankLast.player2 };
-    }
-  }
-
-  if (!currentFloorSets && match?.scoreState) {
-    try {
-      const bankState = typeof match.scoreState === 'string'
-        ? JSON.parse(match.scoreState)
-        : match.scoreState;
-
-      const bankSets = bankState?.sets;
-      const bankLastSet = bankSets?.[bankSets.length - 1];
-      const isBankCompleted = Boolean(
-        bankLastSet && isSetCompleted(bankLastSet, format, (bankSets?.length ?? 1) - 1, bankState?.setsWon)
-      );
-      if (bankLastSet && !isBankCompleted) {
-        currentFloorSets = {
-          player1: bankLastSet.player1,
-          player2: bankLastSet.player2,
-        };
-        logger.log('[useSuspendedSession] Floor fallback from bank:', currentFloorSets);
-      }
-    } catch (err) {
-      logger.error('[useSuspendedSession] Failed to parse bank scoreState:', err);
-    }
-  }
-
-  setFloorCurrentSets(currentFloorSets);
-  setSuspendedSession(null);
+  ctx.setFloorCurrentSets(currentFloorSets);
+  ctx.setSuspendedSession(null);
 }

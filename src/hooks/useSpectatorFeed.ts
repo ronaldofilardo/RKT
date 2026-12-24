@@ -5,16 +5,22 @@ import type { SpectatorView, SpectatorFeedStatus, SpectatorRhythmState, Spectato
 import { diffFeedViews } from '@/core/spectate/correction-diff';
 import { fetchSpectatorFeedOnce, isAbortError } from './spectator-feed-request.logic';
 
-const MAX_SESSION_DURATION_MS = 3 * 60 * 60 * 1000; // 3 horas
+const MAX_SESSION_DURATION_MS = 3 * 60 * 60 * 1000;
 
 export interface SpectatorFeedOptions {
-  /** true (padrão): polling automático. false: só busca ao montar e quando `refresh()` é chamado. */
   autoPoll?: boolean;
-  /** Piso (ms) para o intervalo de polling automático. Padrão 0 = respeita o ritmo do servidor. */
   minPollMs?: number;
-  /** Intervalo fixo (ms) quando `autoPoll` está ativo; reinicia a partir da última atualização (manual ou automática). */
   pollIntervalMs?: number;
 }
+
+type FeedPayload = {
+  status: SpectatorFeedStatus;
+  signal?: { ageSeconds?: number | null };
+  rhythm: SpectatorRhythmState;
+  view?: SpectatorView;
+  rev: string;
+  nextPollInMs?: number;
+};
 
 export function useSpectatorFeed(matchId: string, options: SpectatorFeedOptions = {}) {
   const { autoPoll = true, minPollMs = 0, pollIntervalMs } = options;
@@ -30,6 +36,17 @@ export function useSpectatorFeed(matchId: string, options: SpectatorFeedOptions 
   const startTimeRef = useRef(Date.now()); const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlightRef = useRef<Promise<void> | null>(null); const abortRef = useRef<AbortController | null>(null);
 
+  const applyFeedPayload = useCallback((d: FeedPayload, schedule: (ms: number) => void) => {
+    setIsClientOffline(false); setStatus(d.status); setAgeSeconds(d.signal?.ageSeconds ?? null); setRhythm(d.rhythm); setLastUpdated(new Date());
+    if (d.view) {
+      const diff = diffFeedViews(viewRef.current, d.view);
+      if (diff.alert) setCorrectionAlert(diff.alert);
+      viewRef.current = d.view; setView(d.view);
+    }
+    revRef.current = d.rev;
+    if (d.status !== 'FINISHED') schedule(pollIntervalMs ?? Math.max(d.nextPollInMs || 15_000, minPollMs));
+  }, [pollIntervalMs, minPollMs]);
+
   const fetchFeed = useCallback((): Promise<void> => {
     if (inFlightRef.current) return inFlightRef.current;
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -37,30 +54,20 @@ export function useSpectatorFeed(matchId: string, options: SpectatorFeedOptions 
     if (!navigator.onLine) { setIsClientOffline(true); schedule(pollIntervalMs ?? 10_000); return Promise.resolve(); }
     if (autoPoll && Date.now() - startTimeRef.current > MAX_SESSION_DURATION_MS) { setIsSessionExpired(true); return Promise.resolve(); }
     const controller = new AbortController(); abortRef.current = controller;
-    const run = (async () => {
-      try {
-        const res = await fetchSpectatorFeedOnce(matchId, revRef.current, controller.signal);
+    const run = fetchSpectatorFeedOnce(matchId, revRef.current, controller.signal)
+      .then((res) => {
         if (controller.signal.aborted) return;
         if (res.status === 403) return setIsRevoked(true);
         if (res.status === 404) return setIsNotFound(true);
-        const d = res.data as { status: SpectatorFeedStatus; signal?: { ageSeconds?: number | null }; rhythm: SpectatorRhythmState; view?: SpectatorView; rev: string; nextPollInMs?: number };
-        setIsClientOffline(false); setStatus(d.status); setAgeSeconds(d.signal?.ageSeconds ?? null); setRhythm(d.rhythm); setLastUpdated(new Date());
-        if (d.view) {
-          const diff = diffFeedViews(viewRef.current, d.view);
-          if (diff.alert) setCorrectionAlert(diff.alert);
-          viewRef.current = d.view; setView(d.view);
-        }
-        revRef.current = d.rev;
-        if (d.status !== 'FINISHED') schedule(pollIntervalMs ?? Math.max(d.nextPollInMs || 15_000, minPollMs));
-      } catch (err) {
-        if (controller.signal.aborted || (isAbortError(err) && controller.signal.aborted)) return;
+        applyFeedPayload(res.data as FeedPayload, schedule);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || isAbortError(err)) return;
         setIsClientOffline(true); schedule(pollIntervalMs ?? 20_000);
-      } finally {
-        if (abortRef.current === controller) { inFlightRef.current = null; abortRef.current = null; }
-      }
-    })();
+      })
+      .finally(() => { if (abortRef.current === controller) { inFlightRef.current = null; abortRef.current = null; } });
     inFlightRef.current = run; return run;
-  }, [matchId, autoPoll, minPollMs, pollIntervalMs]);
+  }, [matchId, autoPoll, pollIntervalMs, applyFeedPayload]);
 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -73,11 +80,9 @@ export function useSpectatorFeed(matchId: string, options: SpectatorFeedOptions 
     void fetchFeed();
     const onVis = () => { if (autoPoll && !document.hidden && !isSessionExpired) void fetchFeed(); };
     const onOnline = () => { if (autoPoll && !isSessionExpired) void fetchFeed(); };
-    document.addEventListener('visibilitychange', onVis);
-    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVis); window.addEventListener('online', onOnline);
     return () => {
-      document.removeEventListener('visibilitychange', onVis);
-      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVis); window.removeEventListener('online', onOnline);
       if (timerRef.current) clearTimeout(timerRef.current);
       abortRef.current?.abort();
     };
