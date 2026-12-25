@@ -15,11 +15,14 @@ export async function GET(request: NextRequest) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId: ctIds[0] }), async () => {
     try {
-      const rawStatus = request.nextUrl.searchParams.get('status');
+      const sp = request.nextUrl.searchParams;
+      const rawStatus = sp.get('status');
       const filter: CoachListFilter = rawStatus === 'INACTIVE' || rawStatus === 'ALL' ? rawStatus : 'ACTIVE';
-      const memberships = await listCoaches(ctIds, filter);
+      const limit = Number(sp.get('limit') ?? '100');
+      const cursor = sp.get('cursor')?.trim() || undefined;
+      const { items, nextCursor } = await listCoaches(ctIds, filter, { limit, cursor });
       return NextResponse.json(
-        { items: memberships },
+        { items, nextCursor },
         { status: 200, headers: { 'Cache-Control': 'no-store' } },
       );
     } catch (error) {

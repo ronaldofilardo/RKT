@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PERF_PORT = 3100;
-const PERF_URL = `http://127.0.0.1:${PERF_PORT}`;
+const PERF_URL = `http://localhost:${PERF_PORT}`;
 
 /**
  * Config isolada para medir performance mobile e rede lenta contra build de produção.

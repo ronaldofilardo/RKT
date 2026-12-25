@@ -38,12 +38,23 @@ export function generateSlug(name: string): string {
 
 export async function resolveUniqueSlug(prisma: any, name: string): Promise<string> {
   const base = generateSlug(name);
+  if (typeof prisma.trainingCenter.findMany === 'function') {
+    const existing: Array<{ slug: string }> = await prisma.trainingCenter.findMany({
+      where: { slug: { startsWith: base } },
+      select: { slug: true },
+    });
+    const taken = new Set(existing.map((row) => row.slug));
+    if (!taken.has(base)) return base;
+    let counter = 1;
+    while (taken.has(`${base}-${counter}`)) counter++;
+    return `${base}-${counter}`;
+  }
   let slug = base;
-  let exists = await prisma.trainingCenter.findUnique({ where: { slug } });
+  let exists = await prisma.trainingCenter.findUnique({ where: { slug }, select: { id: true } });
   let counter = 1;
   while (exists) {
     slug = `${base}-${counter}`;
-    exists = await prisma.trainingCenter.findUnique({ where: { slug } });
+    exists = await prisma.trainingCenter.findUnique({ where: { slug }, select: { id: true } });
     counter++;
   }
   return slug;

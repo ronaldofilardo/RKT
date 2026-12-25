@@ -10,8 +10,14 @@ export async function GET(request: NextRequest) {
 
   return withAccessHandler(request, 'platform:memberships:manage', () => ({ ctId }), async () => {
     try {
-      const items = await prisma.playerCT.findMany({
+      const rawLimit = Number(request.nextUrl.searchParams.get('limit') ?? '100');
+      const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 100) : 100;
+      const cursor = request.nextUrl.searchParams.get('cursor')?.trim() || undefined;
+
+      const rows = await prisma.playerCT.findMany({
         where: { ctId, status: 'PENDING', initiatedBy: { not: 'GESTOR' } },
+        take: limit + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         include: {
           player: {
             select: {
@@ -35,8 +41,12 @@ export async function GET(request: NextRequest) {
             },
           },
         },
-        orderBy: { since: 'desc' },
+        orderBy: [{ since: 'desc' }, { id: 'desc' }],
       });
+
+      const hasMore = rows.length > limit;
+      const items = hasMore ? rows.slice(0, limit) : rows;
+      const nextCursor = hasMore ? items[items.length - 1]?.id ?? null : null;
 
       const formatted = items.map((pct) => ({
         id: pct.id,
@@ -57,7 +67,7 @@ export async function GET(request: NextRequest) {
         requestedAt: pct.since.toISOString(),
       }));
 
-      return NextResponse.json({ count: formatted.length, items: formatted }, { status: 200 });
+      return NextResponse.json({ count: formatted.length, items: formatted, nextCursor }, { status: 200 });
     } catch (error) {
       logger.error('[GESTOR REQUESTS GET]', error);
       return NextResponse.json({ error: 'INTERNAL_ERROR' }, { status: 500 });

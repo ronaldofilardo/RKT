@@ -53,7 +53,7 @@ export function buildContractHtml(ct: ContractClubData, acceptance?: ContractAcc
     <span style="margin-left:12px;font-size:12px;color:#666;">Use Ctrl+P → Salvar como PDF para gerar o arquivo.</span>
   </div>
   <div class="header">
-    <img src="/brand/logo.png" alt="Logo RKT" class="header-logo" />
+    <img src="/brand/logo.webp" alt="Logo RKT" class="header-logo" />
     <div class="header-text">
       <h1>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE PLATAFORMA</h1>
       <p>Instrumento A.1 — Versão 1.0</p>

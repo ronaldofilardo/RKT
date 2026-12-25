@@ -3,7 +3,14 @@ import { existsSync } from 'node:fs';
 
 const mode = process.argv[2] ?? 'start';
 const port = process.argv[3] ?? '3100';
-const env = { ...process.env, NODE_ENV: 'production', DB_TARGET: 'test' };
+const perfOrigins = [`http://127.0.0.1:${port}`, `http://localhost:${port}`].join(',');
+const existingOrigins = process.env.ALLOWED_ORIGINS ? `${process.env.ALLOWED_ORIGINS},` : '';
+const env = {
+  ...process.env,
+  NODE_ENV: 'production',
+  DB_TARGET: 'test',
+  ALLOWED_ORIGINS: `${existingOrigins}${perfOrigins}`,
+};
 
 if (mode === '--build') {
   const builder = spawn(
@@ -18,9 +25,11 @@ if (mode === '--build') {
     process.exit(1);
   }
 
+  // `-H localhost` (e não 127.0.0.1): o Next monta `request.url` com `localhost`; se o bind
+  // divergir, a rewrite de área (`/treinador` → `/dashboard`) vira proxy externo e entra em loop 307.
   const server = spawn(
     process.execPath,
-    ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', port],
+    ['node_modules/next/dist/bin/next', 'start', '-H', 'localhost', '-p', port],
     { stdio: 'inherit', env },
   );
 

@@ -23,7 +23,7 @@ export function BrandLogo({ size = 'sm', href, className = '', priority }: Brand
   const imageElement = (
     <div className={`inline-flex items-center select-none ${className}`}>
       <Image
-        src="/brand/logo.png"
+        src="/brand/logo.webp"
         alt="RKT Tennis"
         width={config.width}
         height={config.height}

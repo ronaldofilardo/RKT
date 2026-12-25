@@ -11,11 +11,21 @@ function resolveStatusFilter(filter: CoachListFilter): string[] {
   return ['ACTIVE'];
 }
 
-export async function listCoaches(ctIds: string[] | string, filter: CoachListFilter = 'ACTIVE') {
+export interface CoachListOptions {
+  limit?: number;
+  cursor?: string;
+}
+
+export async function listCoaches(ctIds: string[] | string, filter: CoachListFilter = 'ACTIVE', options?: CoachListOptions) {
   const ids = Array.isArray(ctIds) ? ctIds : [ctIds];
   const statuses = resolveStatusFilter(filter);
-  const rows = await prisma.membership.findMany({
+  const rawLimit = options?.limit ?? 100;
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 100) : 100;
+  const cursor = options?.cursor?.trim() || undefined;
+  const fetched = await prisma.membership.findMany({
     where: { ctId: { in: ids }, kind: 'TREINADOR', status: { in: statuses as any } },
+    take: limit + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     select: {
       id: true,
       status: true,
@@ -31,15 +41,18 @@ export async function listCoaches(ctIds: string[] | string, filter: CoachListFil
         },
       },
     },
-    orderBy: { createdAt: 'desc' },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   });
-  return rows.map((r) => ({
+  const hasMore = fetched.length > limit;
+  const rows = hasMore ? fetched.slice(0, limit) : fetched;
+  const items = rows.map((r) => ({
     id: r.id,
     status: r.status,
     endedAt: r.endedAt,
     canInsertAthletes: (r as any).canInsertAthletes ?? true,
     user: r.user,
   }));
+  return { items, nextCursor: hasMore ? rows[rows.length - 1]?.id ?? null : null };
 }
 
 export async function updateCoachPermissions(membershipId: string, data: { canInsertAthletes: boolean }) {

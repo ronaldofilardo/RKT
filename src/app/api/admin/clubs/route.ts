@@ -11,8 +11,14 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   return withAccessHandler(request, 'platform:ct:manage', null, async () => {
     try {
-      const cts = await prisma.trainingCenter.findMany({
-        orderBy: { name: 'asc' },
+      const rawLimit = Number(request.nextUrl.searchParams.get('limit') ?? '100');
+      const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 100) : 100;
+      const cursor = request.nextUrl.searchParams.get('cursor')?.trim() || undefined;
+
+      const rows = await prisma.trainingCenter.findMany({
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        take: limit + 1,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         select: {
           id: true,
           name: true,
@@ -40,6 +46,10 @@ export async function GET(request: NextRequest) {
         },
       });
 
+      const hasMore = rows.length > limit;
+      const cts = hasMore ? rows.slice(0, limit) : rows;
+      const nextCursor = hasMore ? cts[cts.length - 1]?.id ?? null : null;
+
       const items = cts.map(({ createdAt, subscriptions, ...rest }) => ({
         ...rest,
         billingState: buildAdminClubBillingState({
@@ -50,7 +60,7 @@ export async function GET(request: NextRequest) {
         }),
       }));
 
-      return NextResponse.json({ items }, { status: 200 });
+      return NextResponse.json({ items, nextCursor }, { status: 200 });
     } catch (error) {
       logger.error('[ADMIN CLUBS GET]', error);
       return reportApiError(error);

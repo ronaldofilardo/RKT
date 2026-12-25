@@ -64,7 +64,7 @@ describe('GET /api/gestor/contract', () => {
     const res = await GET(makeReq());
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('/brand/logo.png');
+    expect(html).toContain('/brand/logo.webp');
     expect(html).toContain('BE SMART LTDA');
     expect(html).toContain('55.405.487/0001-84');
     expect(html).not.toContain('00.000.000/0000-00');
