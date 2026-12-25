@@ -1,13 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import type { ScoringPageState } from "./useScoringPageState";
 import type { ScoringPageHandlers } from "./useScoringPageEffects";
 import type { ScoringPageDerived } from "./useScoringPageDerived";
 import type { ScoringAnnotationFlow } from "./use-scoring-annotation-flow";
-import { ScoringEditScoreModal } from "./scoring-edit-score-modal";
-import { ScoringSessionModals } from "./scoring-session-modals";
-import { PointDetailsModalBlock } from "./scoring-point-modals";
-import { MatchFlowModals } from "./scoring-match-flow-modals";
+
+const ScoringEditScoreModal = dynamic(() => import("./scoring-edit-score-modal").then((m) => m.ScoringEditScoreModal));
+const ScoringSessionModals = dynamic(() => import("./scoring-session-modals").then((m) => m.ScoringSessionModals));
+const PointDetailsModalBlock = dynamic(() => import("./scoring-point-modals").then((m) => m.PointDetailsModalBlock));
+const MatchFlowModals = dynamic(() => import("./scoring-match-flow-modals").then((m) => m.MatchFlowModals));
 
 interface ServeMatchPointModalProps {
   isOpen: boolean;

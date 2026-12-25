@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { describeSpectatorPoint, type SpectatorPoint } from '@/core/spectate';
+import { describeSpectatorPoint } from '@/core/spectate/point-labels';
+import type { SpectatorPoint } from '@/core/spectate/types';
 import { Tooltip } from '@/components/ui/tooltip';
 import { buildSpectatorDetailChips, type DetailChip } from './spectator-point-detail.logic';
 import { badgeClass } from './spectator-timeline-badge.logic';
