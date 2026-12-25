@@ -7,6 +7,7 @@ import type { ReportData } from './report.types';
 import { matchesClient, UnauthorizedError } from '@/services/matchesClient';
 import { redirectToLogin } from '@/lib/auth-client';
 import { useAreaPath } from '@/hooks/use-area-path';
+import { RouteSkeleton } from '@/components/ui/route-skeleton';
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: matchId } = use(params);
@@ -38,11 +39,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
   }, [matchId, router]);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-telemetry-base">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-telemetry-blue" />
-      </div>
-    );
+    return <RouteSkeleton label="Carregando relatório da partida..." />;
   }
 
   if (error || !report) {

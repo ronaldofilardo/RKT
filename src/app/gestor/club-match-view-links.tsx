@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useAreaPath } from '@/hooks/use-area-path';
 import type { ClubMatchItem } from './types';
 import { resolveAnnotationViewControls } from './club-match-formatters';
 
@@ -16,6 +17,7 @@ interface ClubMatchViewLinksProps {
 export function ClubMatchViewLinks({
   match: m, matchTitle, annotatorName, currentUserId, floating,
 }: ClubMatchViewLinksProps) {
+  const toAreaPath = useAreaPath();
   const { showLive, showStats } = resolveAnnotationViewControls(m, currentUserId);
   if (!showLive && !showStats) return null;
 
@@ -46,7 +48,7 @@ export function ClubMatchViewLinks({
         </Link>
       ))}
       {showStats && (
-        <Link href={`/match/${m.id}/report`} title={statsTitle} className={statsClassName}>
+        <Link href={toAreaPath(`/match/${m.id}/report`) as any} title={statsTitle} className={statsClassName}>
           Stats
         </Link>
       )}

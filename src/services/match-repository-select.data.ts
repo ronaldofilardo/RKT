@@ -45,9 +45,31 @@ export const BASE_MATCH_SELECT = {
   sourceMatchId: true,
 } as const;
 
-// getMatch inclui os campos de encerramento não expostos na listagem.
+const HISTORICAL_PLAYER_CT_SELECT = {
+  select: { ctId: true, status: true, since: true, endedAt: true },
+} as const;
+
+const FULL_PLAYER_SELECT = {
+  select: {
+    id: true,
+    name: true,
+    club: true,
+    state: true,
+    clubId: true,
+    createdByUserId: true,
+    playerCts: HISTORICAL_PLAYER_CT_SELECT,
+    createdByUser: { select: { name: true } },
+  },
+} as const;
+
+// getMatch inclui os campos de encerramento e acesso não expostos na listagem.
 export const FULL_MATCH_SELECT = {
   ...BASE_MATCH_SELECT,
+  player1: FULL_PLAYER_SELECT,
+  player2: FULL_PLAYER_SELECT,
+  player1Partner: FULL_PLAYER_SELECT,
+  player2Partner: FULL_PLAYER_SELECT,
+  annotationSessions: { select: { annotatorUserId: true } },
   winnerId: true,
   finishReason: true,
   finishNote: true,

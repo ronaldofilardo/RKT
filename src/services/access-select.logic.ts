@@ -1,7 +1,9 @@
 /**
  * Projeção Prisma para carregar o ator de autorização em accessService.ts.
+ * Em áreas que não atuam como treinador (`ATLETA`, `RESPONSAVEL`), omite
+ * `coachAthleteLinks` e `createdPlayers` (e seus joins aninhados em `playerCts`).
  */
-export const ACTOR_USER_SELECT = {
+const BASE_ACTOR_USER_SELECT = {
   id: true,
   role: true,
   isActive: true,
@@ -24,6 +26,9 @@ export const ACTOR_USER_SELECT = {
       player: { select: { id: true, birthDate: true } },
     },
   },
+} as const;
+
+const COACH_LINKS_SELECT = {
   coachAthleteLinks: {
     where: { status: 'ACTIVE' as const },
     select: {
@@ -40,4 +45,16 @@ export const ACTOR_USER_SELECT = {
     },
   },
 } as const;
+
+export const ACTOR_USER_SELECT = {
+  ...BASE_ACTOR_USER_SELECT,
+  ...COACH_LINKS_SELECT,
+} as const;
+
+export function buildActorUserSelect(activeArea?: string | null) {
+  if (activeArea === 'ATLETA' || activeArea === 'RESPONSAVEL') {
+    return BASE_ACTOR_USER_SELECT;
+  }
+  return ACTOR_USER_SELECT;
+}
 

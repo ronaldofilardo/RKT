@@ -1,18 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 import type { AdminUser } from '@/services/adminClient';
 import { useAdminPage } from './use-admin-page';
 import { useAdminClubs } from './use-admin-clubs';
 import { AdminUsersTable } from './admin-users-table';
-import { AdminClubsTable } from './admin-clubs-table';
 import { AdminTabNav, type AdminTab } from './admin-tab-nav';
 import { AdminLoadingScreen, AdminBackLink } from './admin-dashboard-chrome';
-import { AdminOperationalSettings } from './configuracoes/admin-operational-settings';
-import { AuditHubPanel } from './auditoria/audit-hub-panel';
 import { DashboardChrome } from '@/app/dashboard/components/DashboardChrome';
 import { homeForProfileString } from '@/core/access/home';
+
+const AdminClubsTable = dynamic(() => import('./admin-clubs-table').then((m) => m.AdminClubsTable));
+const AdminOperationalSettings = dynamic(() => import('./configuracoes/admin-operational-settings').then((m) => m.AdminOperationalSettings));
+const AuditHubPanel = dynamic(() => import('./auditoria/audit-hub-panel').then((m) => m.AuditHubPanel));
 
 export type User = AdminUser;
 

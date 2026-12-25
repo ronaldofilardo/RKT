@@ -10,6 +10,7 @@ import { useAtletasContext } from './hooks/use-atletas-context';
 import { useAthleteLink } from './hooks/use-athlete-link';
 import { playersClient } from '@/services/playersClient';
 import { CoachEcaGuard } from '@/components/coach/coach-eca-guard';
+import { RouteSkeleton } from '@/components/ui/route-skeleton';
 
 export default function AtletasPage() {
   const {
@@ -27,11 +28,7 @@ export default function AtletasPage() {
     : undefined;
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-telemetry-base flex items-center justify-center">
-        <div className="text-telemetry-text-muted text-lg font-medium">Carregando...</div>
-      </div>
-    );
+    return <RouteSkeleton label="Carregando atletas..." />;
   }
 
   const activeError = error || linkError;

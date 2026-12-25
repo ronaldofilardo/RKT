@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { TRAINING_CENTER_SELECT } from './training-centers-select.data';
 
 const BodySchema = z.object({
   name: z.string().min(2).max(120),
@@ -28,8 +29,13 @@ export async function GET(request: NextRequest) {
       const fullAccess = isPlatformStaff(actor);
       const myCtIds = gestorCtIds(actor);
 
+      const rawLimit = Number(request.nextUrl.searchParams.get('limit'));
+      const take = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.trunc(rawLimit), 200) : 200;
+
       const items = await prisma.trainingCenter.findMany({
+        select: TRAINING_CENTER_SELECT,
         orderBy: { name: 'asc' },
+        take,
       });
 
       const payload = items.map((ct) => {

@@ -4,7 +4,7 @@ import { logger } from '@/lib/logger';
 import { withAccessHandler } from '@/lib/access-handler';
 import { getMatch } from '@/services/matchService';
 import { canReadMatchComments } from '@/core/access';
-import { getMatchAccess } from '@/services/match-access-service';
+import { resolveReportMatchAccess } from './report-match-access.logic';
 import { buildReportIntegrity } from './report.integrity';
 import { computeAdvancedStats } from '@/core/report/compute-stats';
 import { buildEngineConfig } from '@/core/scoring/engine-config';
@@ -27,8 +27,10 @@ export async function GET(
       if (!parsedParams.success) return NextResponse.json({ error: 'INVALID_PARAMS' }, { status: 400 });
       const { id } = parsedParams.data;
 
-      const [match, directAccess] = await Promise.all([getMatch(id), getMatchAccess(id)]);
-      const matchAccess = directAccess ?? (match ? await getMatchAccess(id, match) : null);
+      const t0 = performance.now();
+      const match = await getMatch(id);
+      const matchAccess = match ? await resolveReportMatchAccess(id, match) : null;
+      const dbMatchMs = Math.round((performance.now() - t0) * 10) / 10;
 
       const accessError = checkReportAccess(actor, match, matchAccess);
       if (accessError) return accessError;
@@ -38,22 +40,26 @@ export async function GET(
 
       const canViewComments = canReadMatchComments(actor, matchAccess);
       const engineConfig = buildEngineConfig(match);
+      const tTimeline = performance.now();
       const [{ pointLogs, scoreEdits, timelinePoints }, comments, initialScoreState] = await Promise.all([
         loadReportTimeline(id, engineConfig),
         fetchReportComments(id, canViewComments),
         resolveReportScoreState(id, match.scoreState ?? null),
       ]);
+      const timelineLoadMs = Math.round((performance.now() - tTimeline) * 10) / 10;
 
+      const tStats = performance.now();
       const summary = buildReportSummary(timelinePoints, match.format as any);
       const integrity = buildReportIntegrity(pointLogs, timelinePoints);
       const advancedStats = computeAdvancedStats(timelinePoints, match.format as any);
+      const statsMs = Math.round((performance.now() - tStats) * 10) / 10;
 
       const visibleTimeline = canViewComments
         ? timelinePoints
         : timelinePoints.map(({ note: _note, hasAudioNote: _hasAudioNote, audioNoteMime: _audioNoteMime, audioNoteDuration: _audioNoteDuration, ...point }) => point);
       const responseScoreState = canViewComments ? initialScoreState : null;
 
-      return NextResponse.json(buildReportResponse({
+      const payload = buildReportResponse({
         match,
         id,
         responseScoreState,
@@ -63,7 +69,20 @@ export async function GET(
         integrity,
         advancedStats,
         scoreEdits,
-      }));
+      });
+      const body = JSON.stringify(payload);
+      const totalMs = Math.round((performance.now() - t0) * 10) / 10;
+      const payloadBytes = Buffer.byteLength(body, 'utf8');
+      logger.debug('[MATCH REPORT PERF]', {
+        matchId: id, pointCount: pointLogs.length, dbMatchMs, timelineLoadMs, statsMs, totalMs, payloadBytes,
+      });
+
+      return new NextResponse(body, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Server-Timing': `db;dur=${dbMatchMs}, timeline;dur=${timelineLoadMs}, stats;dur=${statsMs}, total;dur=${totalMs}`,
+        },
+      });
     } catch (error) {
       logger.error('[MATCH REPORT]', error);
       return NextResponse.json({ error: 'INTERNAL_ERROR' }, { status: 500 });

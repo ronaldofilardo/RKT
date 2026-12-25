@@ -4,6 +4,10 @@ import createMDX from '@next/mdx';
 import remarkGfm from 'remark-gfm';
 
 const isProd = process.env.NODE_ENV === 'production';
+const isHttpsProd = isProd && (
+  process.env.VERCEL === '1' ||
+  Boolean(process.env.NEXT_PUBLIC_APP_URL?.startsWith('https://'))
+);
 
 const cspHeader = [
   "default-src 'self'",
@@ -16,7 +20,7 @@ const cspHeader = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   "connect-src 'self'",
-  ...(isProd ? ['upgrade-insecure-requests'] : []),
+  ...(isHttpsProd ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 
 const securityHeaders = [
@@ -25,7 +29,7 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' },
   { key: 'Content-Security-Policy', value: cspHeader },
-  ...(isProd
+  ...(isHttpsProd
     ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
     : []),
 ];

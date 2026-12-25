@@ -19,7 +19,21 @@ export async function GET(request: NextRequest) {
       const isPlatform = getProfiles(actor).some((p) => p === 'ADMIN' || p === 'SUPORTE');
       const ctIds = activeCtIds(actor, 'GESTOR');
       const where = isPlatform ? {} : { ctId: { in: ctIds } };
-      const items = await prisma.membership.findMany({ where, orderBy: { createdAt: 'desc' }, take: 200 });
+      const items = await prisma.membership.findMany({
+        where,
+        select: {
+          id: true,
+          userId: true,
+          kind: true,
+          ctId: true,
+          preset: true,
+          status: true,
+          createdAt: true,
+          endedAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+      });
       return NextResponse.json({ items }, { status: 200 });
     } catch (error) {
       logger.error('[MEMBERSHIPS GET]', error);
