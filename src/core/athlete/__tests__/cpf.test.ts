@@ -1,4 +1,5 @@
-import { cleanCpf, isValidCpf, getCpfLast2, maskCpf, hashCpf } from '../cpf';
+import { cleanCpf, isValidCpf, getCpfLast2, maskCpf } from '../cpf';
+import { hashCpf } from '../cpf-hash';
 
 describe('Athlete Core: CPF logic', () => {
   const VALID_CPF = '52998224725';

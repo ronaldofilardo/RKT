@@ -3,7 +3,8 @@ import { Prisma } from '@prisma/client';
 import { Rankings } from '@/schemas/contracts';
 import { ConflictError, getPrismaErrorCode } from '@/lib/errors';
 import { normalizeNickname } from '@/core/athlete/nickname';
-import { cleanCpf, getCpfLast2, hashCpf } from '@/core/athlete/cpf';
+import { cleanCpf, getCpfLast2 } from '@/core/athlete/cpf';
+import { hashCpf } from '@/core/athlete/cpf-hash';
 import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 
 export { createPlayer } from './player-create.logic';

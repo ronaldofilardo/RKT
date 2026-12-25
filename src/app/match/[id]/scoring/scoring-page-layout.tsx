@@ -15,6 +15,7 @@ import {
   type ScoringPageState,
 } from './use-scoring-page-chrome';
 import { homeForProfileString } from '@/core/access/home';
+import { useAreaPath } from '@/hooks/use-area-path';
 import { PortraitOnlyGuard } from '@/components/scoring/PortraitOnlyGuard';
 import { PiqueConfirmDialog } from '@/components/scoring/PiqueConfirmDialog';
 
@@ -37,6 +38,7 @@ export function ScoringPageLayout({
 }: ScoringPageLayoutProps) {
   const { fontScale } = state;
   const { abandonCurrentSession } = handlers;
+  const toAreaPath = useAreaPath();
 
   const serve = useServeInlineControls(state, handlers, derived);
   const pique = usePiqueToggle({ onEnable: serve.disableDetailsForPique, onDisable: serve.restoreDetailsFromPique });
@@ -45,7 +47,7 @@ export function ScoringPageLayout({
     dfDetailsEnabled: serve.options.dfDetailsEnabled,
     requestServeConfirm: serve.requestConfirm,
   });
-  const navigateReport = () => router.push(`/match/${matchId}/report`);
+  const navigateReport = () => router.push(toAreaPath(`/match/${matchId}/report`) as any);
   const navigateDashboard = () => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any);
   const handleClose = async () => { await abandonCurrentSession(); navigateDashboard(); };
   const handleShare = () => chrome.setIsShareModalOpen(true);

@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import DashboardPage from '@/app/dashboard/page';
+import dynamic from 'next/dynamic';
 import type { AppRouteInput } from '@/lib/app-router';
 import { logger } from '@/lib/logger';
 import { homeForProfileString } from '@/core/access/home';
 import { AnnotatorB4Acceptance } from './annotator-b4-acceptance';
 import { fetchMatchStatus } from './match-status.api';
+
+const DashboardPage = dynamic(() => import('@/app/dashboard/page'));
 
 function readUserRole(): string | null {
   return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('user_role') : null;

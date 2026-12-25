@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import { hashCpf } from '@/core/athlete/cpf';
+import { hashCpf } from '@/core/athlete/cpf-hash';
 import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import type { GuardianProfileInput } from '@/schemas/guardian';
 import { recordGuardianConsents } from './signup-guardian-consent.logic';

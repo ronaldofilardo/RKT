@@ -1,4 +1,4 @@
-import { LoginPayloadSchema } from '@/schemas/contracts';
+import { LoginPayloadSchema } from '@/schemas/user';
 
 export type ParsedLoginPayload =
   | { ok: true; data: { identifier: string; password: string } }

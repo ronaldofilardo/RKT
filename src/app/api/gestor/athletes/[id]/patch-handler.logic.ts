@@ -7,7 +7,8 @@ import { PatchSchema } from './patch-logic';
 import { handleAthleteStatusPatch } from './athletes-status.logic';
 import { assertAthleteUserCpfChangeAllowed } from './patch-identity-guard.logic';
 import { persistAthletePatch } from './patch-persist.logic';
-import { getCpfLast2, hashCpf } from '@/core/athlete/cpf';
+import { getCpfLast2 } from '@/core/athlete/cpf';
+import { hashCpf } from '@/core/athlete/cpf-hash';
 import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import type { RLSUser } from '@/lib/rls-context';
 

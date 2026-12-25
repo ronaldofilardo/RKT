@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { isMinor } from '@/core/access/age';
-import { cleanCpf, hashCpf } from '@/core/athlete/cpf';
+import { cleanCpf } from '@/core/athlete/cpf';
+import { hashCpf } from '@/core/athlete/cpf-hash';
 import type { AccountCheckResult } from './athletes-account-check.types';
 
 export async function checkAthleteExistingAccount(rawCpf: string): Promise<AccountCheckResult> {

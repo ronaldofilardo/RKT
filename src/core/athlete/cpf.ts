@@ -1,5 +1,3 @@
-import { createHmac } from 'crypto';
-
 /** Remove qualquer caractere que não seja dígito numérico. */
 export function cleanCpf(raw: string): string {
   return raw.replace(/\D/g, '');
@@ -41,11 +39,5 @@ export function maskCpf(raw: string): string {
   const last2 = digits.slice(-2);
   const penultimo = digits.length >= 3 ? digits[digits.length - 3] : '*';
   return `***.***.**${penultimo}-${last2}`;
-}
-
-/** Gera hash HMAC-SHA256 determinístico usando o pepper secreto da plataforma. */
-export function hashCpf(cpf: string, pepper: string): string {
-  const normalized = cleanCpf(cpf);
-  return createHmac('sha256', pepper).update(normalized).digest('hex');
 }
 

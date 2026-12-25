@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import { getAutoCategoryForAge } from '@/lib/ranking/rankingConstants';
-import { hashCpf } from '@/core/athlete/cpf';
+import { hashCpf } from '@/core/athlete/cpf-hash';
 import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import { generateUniqueAthleteCode } from '@/core/athlete/athlete-code';
 import { normalizeNickname } from '@/core/athlete/nickname';
