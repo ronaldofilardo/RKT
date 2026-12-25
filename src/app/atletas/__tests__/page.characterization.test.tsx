@@ -245,7 +245,7 @@ describe('AtletasPage (characterization)', () => {
 
       render(<AtletasPage />);
 
-      expect(screen.getByText('Carregando...')).toBeInTheDocument();
+      expect(screen.getByRole('status', { name: 'Carregando atletas...' })).toBeInTheDocument();
     });
 
     it('deve esconder loading após carregar atletas', async () => {
