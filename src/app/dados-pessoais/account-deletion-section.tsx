@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
-import { anonymizeUserAccount } from './account-actions.api';
+import { GuardianHandoffModal, type DependentHandoffTarget } from '@/app/responsavel/guardian-handoff-modal';
 
 interface AccountDeletionSectionProps {
   userId: string | null;
@@ -11,20 +11,40 @@ interface AccountDeletionSectionProps {
   clubOnly?: boolean;
 }
 
-/** Seção de encerramento de conta e anonimização seletiva (LGPD Art. 18 e B.2 cl. 7.2-7.3). */
+/** Seção de encerramento self-service com carência de 7 dias e handoff de dependentes. */
 export function AccountDeletionSection({ userId, minor = false, clubOnly = false }: AccountDeletionSectionProps) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [handoffDeps, setHandoffDeps] = useState<DependentHandoffTarget[]>([]);
+  const [handoffOpen, setHandoffOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (minor || clubOnly || !userId) return null;
+  if (minor || !userId) return null;
+
+  const openFlow = async () => {
+    setError(null);
+    const res = await fetch(`/api/users/${encodeURIComponent(userId)}/closure-preflight`).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (Array.isArray(data.dependents) && data.dependents.length > 0) {
+      setHandoffDeps(data.dependents);
+      setHandoffOpen(true);
+      return;
+    }
+    if (res && res.ok && data.canRequest === false && data.blockMessage) {
+      setError(data.blockMessage);
+      return;
+    }
+    setConfirmOpen(true);
+  };
 
   const handleConfirm = async () => {
     setSubmitting(true);
     setError(null);
     try {
-      await anonymizeUserAccount(userId);
+      const res = await fetch(`/api/users/${encodeURIComponent(userId)}/closure-request`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Erro ao agendar encerramento.');
       setConfirmOpen(false);
       if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
         window.location.replace('/login?exit=1');
@@ -43,30 +63,33 @@ export function AccountDeletionSection({ userId, minor = false, clubOnly = false
       <div>
         <h2 className="text-base font-semibold text-telemetry-error">Encerramento de Conta</h2>
         <p className="text-xs text-telemetry-text-muted mt-1">
-          Ao encerrar sua conta, você perde o acesso imediatamente. Partidas registradas por outros usuários são preservadas com seu nome anonimizado (B.2 cl. 7.3).
+          {clubOnly
+            ? 'Contas vinculadas somente a academia devem solicitar desvinculação ao gestor antes do encerramento.'
+            : 'Ao solicitar o encerramento, você tem 7 dias de carência para cancelar. Após esse prazo, seus dados civis são anonimizados e o histórico de terceiros é preservado.'}
         </p>
       </div>
-
       {error && <p className="text-xs text-telemetry-error">{error}</p>}
-
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => setConfirmOpen(true)}
-          className="rounded-lg border border-telemetry-error/40 bg-telemetry-error/10 px-4 py-1.5 text-xs font-semibold text-telemetry-error hover:bg-telemetry-error/20 transition-colors"
-        >
-          Encerrar minha conta
-        </button>
-      </div>
-
+      {!clubOnly && (
+        <div className="flex justify-end">
+          <button type="button" onClick={openFlow} className="rounded-lg border border-telemetry-error/40 bg-telemetry-error/10 px-4 py-1.5 text-xs font-semibold text-telemetry-error hover:bg-telemetry-error/20 transition-colors">
+            Encerrar minha conta
+          </button>
+        </div>
+      )}
+      <GuardianHandoffModal
+        open={handoffOpen}
+        dependents={handoffDeps}
+        onClose={() => setHandoffOpen(false)}
+        onAllResolved={() => { setHandoffOpen(false); setConfirmOpen(true); }}
+      />
       <ConfirmAlertDialog
         open={confirmOpen}
-        title="Encerrar conta permanentemente?"
-        description="Seu acesso será revogado imediatamente e seus dados civis serão anonimizados. Partidas criadas por outros usuários permanecerão no histórico deles com o nome 'Atleta Anonimizado' (B.2 cl. 7.3)."
+        title="Agendar encerramento da conta?"
+        description="Sua assinatura (se houver) será cancelada e sua conta entrará em carência de 7 dias para arrependimento. Após esse prazo, os dados civis serão anonimizados."
         confirmLabel="Confirmar encerramento"
         variant="danger"
         loading={submitting}
-        loadingLabel="Encerrando..."
+        loadingLabel="Agendando..."
         onCancel={() => setConfirmOpen(false)}
         onConfirm={handleConfirm}
       />

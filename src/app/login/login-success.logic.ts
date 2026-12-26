@@ -74,5 +74,12 @@ export async function processLoginSuccess(
     return;
   }
 
+  const removalRes = await fetch('/api/auth/club-removal-notice').catch(() => null);
+  const removalData = removalRes?.ok ? await removalRes.json().catch(() => null) : null;
+  if (removalData?.notice?.notice === 'REMOVED_BY_GESTOR') {
+    pushRoute('/vinculo-encerrado');
+    return;
+  }
+
   pushRoute(destination);
 }

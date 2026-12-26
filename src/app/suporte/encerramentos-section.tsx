@@ -5,6 +5,7 @@ import type { ClosureOrigin, ClosureEntityKind } from '@/domain/account-closure-
 import type { ClosureAuditResponse } from './encerramentos-types';
 import { EncerramentoEntityCard } from './encerramento-entity-card';
 import { fetchEncerramentosAudit } from './encerramentos.api';
+import { OverdueAnonymizePanel } from './overdue-anonymize-panel';
 
 export function EncerramentosSection() {
   const [data, setData] = useState<ClosureAuditResponse | null>(null);
@@ -50,6 +51,8 @@ export function EncerramentosSection() {
           Clubes e treinadores particulares encerrados por solicitação, falta de pagamento ou em atraso recente, com os usuários afetados ({summary?.totalImpactedUsers ?? 0} no total).
         </p>
       </div>
+
+      <OverdueAnonymizePanel />
 
       <div className="flex flex-col lg:flex-row gap-3 justify-between bg-telemetry-card p-3 rounded-xl border border-telemetry-border/20">
         <input

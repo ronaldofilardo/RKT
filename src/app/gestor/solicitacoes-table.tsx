@@ -5,6 +5,7 @@ import { useToast } from '@/components/Toast';
 import type { PendingRequestItem } from './types';
 import { SolicitacaoCard } from './solicitacao-card';
 import { decideGestorRequest } from './solicitacoes.api';
+import { UnlinkRequestsPanel } from './unlink-requests-panel';
 
 interface SolicitacoesTableProps {
   requests: PendingRequestItem[];
@@ -13,6 +14,8 @@ interface SolicitacoesTableProps {
 
 export function SolicitacoesTable({ requests, onRefresh }: SolicitacoesTableProps) {
   const [submittingId, setSubmittingId] = useState<string | null>(null);
+  const [kind, setKind] = useState<'LINK' | 'UNLINK'>('LINK');
+  const [unlinkCount, setUnlinkCount] = useState(0);
   const { toast } = useToast();
 
   const handleDecision = async (id: string, decision: 'ACCEPT' | 'REJECT') => {
@@ -30,16 +33,33 @@ export function SolicitacoesTable({ requests, onRefresh }: SolicitacoesTableProp
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold text-telemetry-text-primary flex items-center gap-2">
-          <span>📩</span> Solicitações de Ingresso ({requests.length})
+          <span>📩</span> Solicitações ({requests.length + unlinkCount})
         </h2>
-        <span className="text-xs text-telemetry-text-muted">Solicitações de atletas e indicações de responsáveis</span>
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => setKind('LINK')}
+            className={`px-3 py-1 rounded-md text-xs font-medium ${kind === 'LINK' ? 'bg-telemetry-blue text-white' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}
+          >
+            Vinculação ({requests.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setKind('UNLINK')}
+            className={`px-3 py-1 rounded-md text-xs font-medium ${kind === 'UNLINK' ? 'bg-telemetry-blue text-white' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}
+          >
+            Desvinculação ({unlinkCount})
+          </button>
+        </div>
       </div>
 
-      {requests.length === 0 ? (
+      {kind === 'UNLINK' ? (
+        <UnlinkRequestsPanel onCountChange={setUnlinkCount} />
+      ) : requests.length === 0 ? (
         <div className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-8 text-center text-telemetry-text-muted text-sm">
-          Nenhuma solicitação pendente no momento.
+          Nenhuma solicitação de vinculação pendente no momento.
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">

@@ -26,7 +26,12 @@ export async function handleCoachDelete(
 
   await prisma.membership.update({
     where: { id: membership.id },
-    data: { status: 'ENDED', endedAt: new Date() },
+    data: {
+      status: 'ENDED',
+      endedAt: new Date(),
+      endedReason: 'GESTOR_REMOVED',
+      endedByUserId: actorUserId,
+    },
   });
 
   await cleanupCoachClubDeactivation(membership.userId, ctId, actorUserId);

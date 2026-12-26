@@ -15,6 +15,15 @@ export const AUTH_USER_SELECT = {
   mustChangePassword: true,
   sessionVersion: true,
   onboardedAt: true,
+  deletionRequestedAt: true,
+  deletionScheduledFor: true,
+  athleteProfile: {
+    select: {
+      id: true,
+      birthDate: true,
+      guardianGate: true,
+    },
+  },
 } satisfies Prisma.UserSelect;
 
 export type AuthUser = Prisma.UserGetPayload<{ select: typeof AUTH_USER_SELECT }>;

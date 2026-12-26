@@ -31,6 +31,9 @@ model User {
   onboardedAt           DateTime?
   /// Data em que a degustação gratuita foi encerrada (início da régua D+0..D+30..D+60).
   trialExpiredAt        DateTime? @map("trial_expired_at")
+  /// Carência de arrependimento de 7 dias para encerramento self-service (sem cron).
+  deletionRequestedAt   DateTime? @map("deletion_requested_at")
+  deletionScheduledFor  DateTime? @map("deletion_scheduled_for")
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
@@ -61,6 +64,8 @@ model User {
   notifications           Notification[]
   subscriptions           Subscription[]
   legalAcceptances        LegalAcceptance[]
+  unlinkRequestsRequested ClubUnlinkRequest[]      @relation("UnlinkRequestedBy")
+  unlinkRequestsResolved  ClubUnlinkRequest[]      @relation("UnlinkResolvedBy")
 
   @@map("users")
 }
@@ -135,6 +140,7 @@ model Player {
   coachInvitations   CoachInvitationToken[]
   retentionExpiresAt DateTime?              @map("retention_expires_at")
   subscriptions      Subscription[]
+  clubUnlinkRequests ClubUnlinkRequest[]
 
   matchesAsPlayer1        Match[] @relation("Player1")
   matchesAsPlayer2        Match[] @relation("Player2")
@@ -507,6 +513,7 @@ model TrainingCenter {
   tournaments             Tournament[]
   clubs                   Club[]           @relation("ClubCt")
   subscriptions           Subscription[]
+  clubUnlinkRequests      ClubUnlinkRequest[]
 
   @@index([closureStatus])
   @@map("training_centers")
@@ -556,10 +563,13 @@ model Membership {
   canInsertAthletes Boolean          @default(true)
   version           Int              @default(0)
   createdByUserId   String?
-  createdAt         DateTime         @default(now())
-  endedAt           DateTime?
-  user              User             @relation("UserMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime            @default(now())
+  endedAt            DateTime?
+  endedReason        String?             @map("ended_reason")
+  endedByUserId      String?             @map("ended_by_user_id")
+  user               User                @relation("UserMemberships", fields: [userId], references: [id], onDelete: Cascade)
   ct                TrainingCenter?  @relation(fields: [ctId], references: [id], onDelete: Cascade)
+  clubUnlinkRequests ClubUnlinkRequest[]
 
   @@unique([userId, kind, ctId])
   @@index([userId, status])
@@ -577,6 +587,8 @@ model PlayerCT {
   initiatedBy String         @default("GUARDIAN") @map("initiated_by")
   since       DateTime       @default(now())
   endedAt     DateTime?
+  endedReason String?        @map("ended_reason")
+  endedByUserId String?      @map("ended_by_user_id")
   player   Player         @relation(fields: [playerId], references: [id], onDelete: Cascade)
   ct       TrainingCenter @relation(fields: [ctId], references: [id], onDelete: Cascade)
 
@@ -863,6 +875,7 @@ enum ConsentPurpose {
 enum InviteCreatorKind {
   GESTOR
   MENOR
+  RESPONSAVEL
 }
 
 enum GuardianInviteStatus {
@@ -924,6 +937,45 @@ enum NotificationType {
   ASSIGNED_TO_ANNOTATE
   GUARDIAN_MAJORITY_NOTICE_30D
   BILLING_EXEMPT_REVOKED
+  MINOR_WITHOUT_GUARDIAN
+}
+
+enum ClubUnlinkTargetType {
+  ATHLETE
+  COACH
+}
+
+enum ClubUnlinkRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  AUTO_APPROVED
+}
+
+model ClubUnlinkRequest {
+  id                String                  @id @default(cuid())
+  ctId              String                  @map("ct_id")
+  targetType        ClubUnlinkTargetType    @map("target_type")
+  playerId          String?                 @map("player_id")
+  membershipId      String?                 @map("membership_id")
+  requestedByUserId String                  @map("requested_by_user_id")
+  resolvedByUserId  String?                 @map("resolved_by_user_id")
+  reason            String?
+  status            ClubUnlinkRequestStatus @default(PENDING)
+  slaExpiresAt      DateTime                @map("sla_expires_at")
+  createdAt         DateTime                @default(now()) @map("created_at")
+  resolvedAt        DateTime?               @map("resolved_at")
+
+  ct          TrainingCenter @relation(fields: [ctId], references: [id], onDelete: Cascade)
+  player      Player?        @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  membership  Membership?    @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  requestedBy User           @relation("UnlinkRequestedBy", fields: [requestedByUserId], references: [id], onDelete: Cascade)
+  resolvedBy  User?          @relation("UnlinkResolvedBy", fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([ctId, status])
+  @@index([requestedByUserId, status])
+  @@index([status, slaExpiresAt])
+  @@map("club_unlink_requests")
 }
 
 model Notification {

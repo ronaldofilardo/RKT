@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import type { RLSUser } from '@/lib/rls-context';
+import { bumpSessionVersion, invalidateActor } from '@/services/accessService';
 
 /**
  * Encerra o vínculo do atleta com o clube (soft delete em PlayerCT, R-33).
@@ -20,7 +21,7 @@ export async function removeAthleteFromClub(
         status: { in: ['ACTIVE', 'INACTIVE', 'PENDING'] },
         OR: [{ id }, { playerId: id }, { player: { userId: id } }],
       },
-      include: { player: { select: { id: true, name: true } } },
+      include: { player: { select: { id: true, name: true, userId: true } } },
     });
     if (!playerCT) {
       return NextResponse.json(
@@ -31,8 +32,23 @@ export async function removeAthleteFromClub(
 
     await prisma.playerCT.update({
       where: { id: playerCT.id },
-      data: { status: 'ENDED', endedAt: new Date() },
+      data: {
+        status: 'ENDED',
+        endedAt: new Date(),
+        endedReason: 'GESTOR_REMOVED',
+        endedByUserId: user.id,
+      },
     });
+
+    if (playerCT.player.userId) {
+      if (typeof invalidateActor === 'function') invalidateActor(playerCT.player.userId);
+      const otherActive = await prisma.playerCT.count({
+        where: { playerId: playerCT.player.id, status: 'ACTIVE' },
+      });
+      if (otherActive === 0 && typeof bumpSessionVersion === 'function') {
+        await bumpSessionVersion(playerCT.player.userId, { actorUserId: user.id, reason: 'ATHLETE_CLUB_REMOVED' });
+      }
+    }
 
     await prisma.auditLog.create({
       data: {

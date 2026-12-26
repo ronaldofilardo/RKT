@@ -17,10 +17,8 @@ export function AthletesSubTabNav({
   const tabs: Array<{ key: AthletesSubTab; label: string }> = [
     { key: 'meus-atletas', label: 'Meus atletas' },
     { key: 'geral', label: 'Geral' },
+    { key: 'solicitacoes', label: requestsCount > 0 ? `Solicitações (${requestsCount})` : 'Solicitações' },
   ];
-  if (requestsCount > 0) {
-    tabs.push({ key: 'solicitacoes', label: 'Solicitações' });
-  }
 
   return (
     <div className="flex gap-1 mb-6 border-b border-telemetry-border/20 pb-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">

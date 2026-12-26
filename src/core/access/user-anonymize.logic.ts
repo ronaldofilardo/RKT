@@ -1,26 +1,70 @@
 import { prisma } from '@/lib/prisma';
+import {
+  buildLoginAttemptCleanupWhere,
+  buildPlayerAnonymizeData,
+  buildUserAnonymizeData,
+} from './user-anonymize-fields.logic';
+import { buildUserAnonymizeLinkOps } from './user-anonymize-links.logic';
 
 export interface AnonymizeResult {
   userId: string;
   playerId?: string | null;
   thirdPartyMatchesCount: number;
+  deferredInProgress?: boolean;
+}
+
+export async function hasUserInProgressMatch(
+  userId: string,
+  playerId: string | null,
+): Promise<boolean> {
+  const playerClause = playerId
+    ? [
+        { player1Id: playerId },
+        { player2Id: playerId },
+        { player1PartnerId: playerId },
+        { player2PartnerId: playerId },
+      ]
+    : [];
+  const count = await prisma.match.count({
+    where: {
+      deletedAt: null,
+      state: 'IN_PROGRESS',
+      OR: [{ createdByUserId: userId }, ...playerClause],
+    },
+  });
+  return count > 0;
 }
 
 /**
  * Anonimiza dados civis de User e Player vinculado (Art. 18 LGPD e B.2 cl. 7.2-7.3).
- * Preserva registros de partidas de terceiros: apenas ofusca os dados pessoais
- * do titular, encerrando seus acessos e vínculos ativos.
+ * Preserva registros de partidas de terceiros e não sobrescreve birthDate de menores.
  */
-export async function anonymizeUserAndPlayer(userId: string): Promise<AnonymizeResult> {
+export async function anonymizeUserAndPlayer(
+  userId: string,
+  options?: { deferIfInProgress?: boolean },
+): Promise<AnonymizeResult> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, athleteProfile: { select: { id: true } } },
+    select: {
+      id: true,
+      email: true,
+      cpf: true,
+      isActive: true,
+      athleteProfile: { select: { id: true, birthDate: true } },
+    },
   });
   if (!user) throw new Error('USER_NOT_FOUND');
 
   const playerId = user.athleteProfile?.id ?? null;
-  const now = new Date();
+  if (!user.isActive && user.email.startsWith(`anonymized_${userId}@`)) {
+    return { userId, playerId, thirdPartyMatchesCount: 0 };
+  }
 
+  if (options?.deferIfInProgress && await hasUserInProgressMatch(userId, playerId)) {
+    return { userId, playerId, thirdPartyMatchesCount: 0, deferredInProgress: true };
+  }
+
+  const now = new Date();
   const thirdPartyMatchesCount = playerId
     ? await prisma.match.count({
         where: {
@@ -36,51 +80,18 @@ export async function anonymizeUserAndPlayer(userId: string): Promise<AnonymizeR
       })
     : 0;
 
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: userId },
-      data: {
-        name: 'Atleta Anonimizado',
-        email: `anonymized_${userId}@rkt.internal`,
-        cpf: null,
-        isActive: false,
-        canOperate: false,
-      },
-    }),
-    prisma.membership.updateMany({
-      where: { userId, status: 'ACTIVE' },
-      data: { status: 'ENDED', endedAt: now },
-    }),
-    ...(prisma.matchComment?.updateMany
-      ? [
-          prisma.matchComment.updateMany({
-            where: { authorId: userId, audioNote: { not: null } },
-            data: { audioNote: null, audioNoteMime: null, audioNoteDuration: null },
-          }),
-        ]
-      : []),
-    ...(prisma.pointLog?.updateMany
-      ? [
-          prisma.pointLog.updateMany({
-            where: { match: { createdByUserId: userId }, audioNote: { not: null } },
-            data: { audioNote: null, audioNoteMime: null, audioNoteDuration: null },
-          }),
-        ]
-      : []),
+  const loginWhere = buildLoginAttemptCleanupWhere(user.email, user.cpf);
+  const ops = [
+    prisma.user.update({ where: { id: userId }, data: buildUserAnonymizeData(userId) }),
+    ...buildUserAnonymizeLinkOps(userId, playerId, now),
     ...(playerId
-      ? [
-          prisma.player.update({
-            where: { id: playerId },
-            data: {
-              name: 'Atleta Anonimizado',
-              email: null,
-              cpf: null,
-              birthDate: new Date(1900, 0, 1),
-            },
-          }),
-        ]
+      ? [prisma.player.update({ where: { id: playerId }, data: buildPlayerAnonymizeData(user.athleteProfile?.birthDate ?? null, now) })]
       : []),
-  ]);
+    ...(typeof prisma.loginAttempt?.deleteMany === 'function' && Array.isArray(loginWhere.OR) && loginWhere.OR.length > 0
+      ? [prisma.loginAttempt.deleteMany({ where: loginWhere })]
+      : []),
+  ];
 
+  await prisma.$transaction(ops);
   return { userId, playerId, thirdPartyMatchesCount };
 }

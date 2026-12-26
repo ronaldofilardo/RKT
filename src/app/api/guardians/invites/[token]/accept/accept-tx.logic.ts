@@ -47,6 +47,10 @@ export async function runAcceptGuardianInviteTx(input: AcceptGuardianInviteTxInp
           status: 'ACTIVE', confirmedAt: input.now, verificationLevel: input.verificationLevel,
         },
       });
+      await tx.player.update({
+        where: { id: input.playerId },
+        data: { guardianGate: 'LIBERADO' },
+      });
       await recordTermsAcceptance(
         {
           userId: input.userId,

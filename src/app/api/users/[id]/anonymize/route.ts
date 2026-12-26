@@ -28,6 +28,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (isSelf) {
       const blocked = await checkSelfAnonymizeAllowed(id);
       if (blocked) return blocked;
+      return NextResponse.json(
+        {
+          error: 'USE_CLOSURE_REQUEST',
+          message: 'Use o fluxo de encerramento com carência de 7 dias (/api/users/[id]/closure-request).',
+        },
+        { status: 409 },
+      );
     } else {
       const actor = await getActor(user.id);
       if (!actor || !(await canManageTargetUser(actor, id))) {

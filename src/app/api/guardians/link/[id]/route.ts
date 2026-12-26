@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { isMinor } from '@/core/access/age';
+import { executeGuardianHandoff } from '@/services/guardian-handoff.logic';
 
 export async function PATCH(
   request: NextRequest,
@@ -30,7 +31,11 @@ export async function PATCH(
           if (!isGuardian && !isAdultPlayerSelf && !isPlatformStaff) {
             return { status: 403 as const, body: { error: 'FORBIDDEN', message: 'Sem permissão para revogar este vínculo' } };
           }
-          const updated = await tx.guardianLink.update({ where: { id }, data: { revokedAt: new Date() } });
+          const updated = await executeGuardianHandoff(tx, {
+            linkId: id,
+            actorUserId: user.id,
+            successor: null,
+          });
           return { status: 200 as const, body: updated };
         },
       );

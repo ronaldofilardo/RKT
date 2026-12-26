@@ -1,12 +1,13 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { AUTH_USER_SELECT, type AuthUser } from './authenticate-select.logic';
+import { checkLoginClosureGuard } from './login-closure-guard.logic';
 
 export type AuthResult =
-  | { success: true; user: AuthUser }
+  | { success: true; user: AuthUser; inClosureGrace?: boolean }
   | {
       success: false;
-      reason: 'USER_NOT_FOUND' | 'INVALID_PASSWORD' | 'USER_INACTIVE';
+      reason: 'USER_NOT_FOUND' | 'INVALID_PASSWORD' | 'USER_INACTIVE' | 'MINOR_AWAITING_GUARDIAN';
       message: string;
     };
 
@@ -63,7 +64,16 @@ export async function authenticateUserDetailed(
     };
   }
 
-  return { success: true, user };
+  const closureCheck = await checkLoginClosureGuard(user);
+  if (closureCheck.blocked) {
+    return {
+      success: false,
+      reason: closureCheck.reason,
+      message: closureCheck.message,
+    };
+  }
+
+  return { success: true, user, inClosureGrace: closureCheck.inClosureGrace };
 }
 
 export async function authenticateUser(

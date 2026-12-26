@@ -3,6 +3,7 @@
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
 import { useProfilePublic } from '@/app/dados-pessoais/useProfilePublic';
 import { PersonalDataSection } from '@/app/dados-pessoais/personal-data-section';
+import { AccountDeletionSection } from '@/app/dados-pessoais/account-deletion-section';
 import { GuardianDependentsDataList } from './guardian-dependents-data-list';
 
 interface GuardianTabDadosPessoaisProps {
@@ -31,6 +32,7 @@ export function GuardianTabDadosPessoais({ dependents = [], onDependentUpdated }
         onSaveName={profile.savePersonalData}
       />
       <GuardianDependentsDataList dependents={dependents} onDependentUpdated={onDependentUpdated} />
+      <AccountDeletionSection userId={profile.userId} minor={false} clubOnly={false} />
     </div>
   );
 }

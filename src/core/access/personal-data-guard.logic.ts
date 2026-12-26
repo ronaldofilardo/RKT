@@ -28,15 +28,23 @@ export interface SelfAnonymizeCheckInput {
   hasActiveGuardianLink: boolean;
 }
 
+export type SelfAnonymizeBlockReason =
+  | 'ADMIN_OR_SUPORTE'
+  | 'MINOR_ATHLETE'
+  | 'CLUB_ONLY_REQUIRES_UNLINK'
+  | 'GESTOR_HAS_ACTIVE_CT'
+  | 'GUARDIAN_REQUIRES_HANDOFF';
+
 export type SelfAnonymizeDecision =
   | { allowed: true }
-  | { allowed: false; status: 403 | 409; message: string };
+  | { allowed: false; status: 403 | 409; reason: SelfAnonymizeBlockReason; message: string };
 
 export function canSelfAnonymize(input: SelfAnonymizeCheckInput): SelfAnonymizeDecision {
   if (input.isAdminOrSuporte) {
     return {
       allowed: false,
       status: 403,
+      reason: 'ADMIN_OR_SUPORTE',
       message: 'Contas administrativas ou de suporte não podem ser encerradas por aqui.',
     };
   }
@@ -44,6 +52,7 @@ export function canSelfAnonymize(input: SelfAnonymizeCheckInput): SelfAnonymizeD
     return {
       allowed: false,
       status: 403,
+      reason: 'MINOR_ATHLETE',
       message: 'Atletas menores de 18 anos não podem encerrar a conta diretamente.',
     };
   }
@@ -51,21 +60,24 @@ export function canSelfAnonymize(input: SelfAnonymizeCheckInput): SelfAnonymizeD
     return {
       allowed: false,
       status: 403,
-      message: 'Contas vinculadas somente a clube devem solicitar desvinculação ao gestor ou suporte.',
+      reason: 'CLUB_ONLY_REQUIRES_UNLINK',
+      message: 'Contas vinculadas somente a academia devem solicitar desvinculação ao gestor.',
     };
   }
   if (input.hasActiveGestorCt) {
     return {
       allowed: false,
       status: 409,
-      message: 'Gestores com clube ativo devem solicitar o encerramento pela aba Dados do Clube.',
+      reason: 'GESTOR_HAS_ACTIVE_CT',
+      message: 'Gestores com academia ativa devem solicitar o encerramento pela aba Dados do Clube.',
     };
   }
   if (input.hasActiveGuardianLink) {
     return {
       allowed: false,
       status: 409,
-      message: 'Responsáveis com dependentes menores ativos não podem encerrar a conta.',
+      reason: 'GUARDIAN_REQUIRES_HANDOFF',
+      message: 'Responsáveis com dependentes menores ativos devem transferir ou encerrar a tutela antes.',
     };
   }
   return { allowed: true };

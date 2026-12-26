@@ -47,13 +47,13 @@ export function AthletesSection({
     if (typeof window === 'undefined') return 'meus-atletas';
     const params = new URLSearchParams(window.location.search);
     if (params.get('tab') === 'affiliates' || params.get('subtab') === 'geral') return 'geral';
-    if ((params.get('tab') === 'solicitacoes' || params.get('subtab') === 'solicitacoes') && requests.length > 0) {
+    if (params.get('tab') === 'solicitacoes' || params.get('subtab') === 'solicitacoes') {
       return 'solicitacoes';
     }
     return 'meus-atletas';
   });
 
-  const activeSubTab = subTab === 'solicitacoes' && requests.length === 0 ? 'meus-atletas' : subTab;
+  const activeSubTab = subTab;
 
   useEffect(() => {
     if (activeSubTab === 'geral') onLoadAffiliates?.();
