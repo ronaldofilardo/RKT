@@ -31,10 +31,10 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
   const { fontScale: _fontScale, ...modalArgs } = props;
   const {
     mounted, showNotesModal, setShowNotesModal, noteText, hasNoteAudio, form, dispatch, refs,
-    vencedor, winnerName, hitterCandidates, receiverCandidates, cancelCurrentAction, canConfirm,
+    vencedor, winnerName, hitterCandidates, receiverCandidates, cancelCurrentAction, canConfirm, isDirty,
     confirmPointDetails, persistNoteContent,
   } = usePointDetailsModal(modalArgs);
-  const dismiss = useDismissConfirm({ onClose: cancelCurrentAction });
+  const dismiss = useDismissConfirm({ onClose: cancelCurrentAction, enabled: isDirty });
   usePointDetailsKeyboard(mounted && !props.disableKeyboard && !showNotesModal && !dismiss.isConfirmOpen, dismiss.requestDismiss);
 
   if (!mounted) return null;

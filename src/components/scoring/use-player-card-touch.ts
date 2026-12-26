@@ -14,29 +14,26 @@ function triggerHaptic(duration = 20) {
 
 export function usePlayerCardTouch(onPoint: () => void, onSwipeDown?: () => void) {
   const touchStartY = useRef(0);
-  const touchHandledRef = useRef(false);
+  const swipeHandledRef = useRef(false);
 
   const onTouchStartGesture = (e: React.TouchEvent) => {
     touchStartY.current = e.touches[0].clientY;
-    touchHandledRef.current = false;
+    swipeHandledRef.current = false;
   };
 
   const onTouchEndGesture = (e: React.TouchEvent) => {
     const dy = e.changedTouches[0].clientY - touchStartY.current;
     if (dy > 80 && onSwipeDown) {
+      if (e.cancelable) e.preventDefault();
+      swipeHandledRef.current = true;
       triggerHaptic(40);
       onSwipeDown();
-      touchHandledRef.current = true;
-    } else {
-      triggerHaptic(20);
-      onPoint();
-      touchHandledRef.current = true;
     }
   };
 
   const onPrimaryClick = (_e: React.MouseEvent) => {
-    if (touchHandledRef.current) {
-      touchHandledRef.current = false;
+    if (swipeHandledRef.current) {
+      swipeHandledRef.current = false;
       return;
     }
     triggerHaptic(20);

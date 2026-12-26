@@ -505,9 +505,18 @@ describe('PointDetailsModal — Characterization Tests', () => {
       expect(mockOnCancel).toHaveBeenCalled();
     });
 
-    it('asks confirmation on Escape key and calls onCancel only when confirmed', async () => {
+    it('closes directly on Escape or backdrop when form is untouched', async () => {
       renderModal();
       await waitFor(() => expect(screen.getByText(/Situa\u00e7\u00e3o do Ponto/i)).toBeInTheDocument());
+      fireEvent.click(screen.getByLabelText('Fechar modal'));
+      expect(screen.queryByText('Descartar alterações?')).toBeNull();
+      expect(mockOnCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks confirmation on Escape key when form has changes and calls onCancel only when confirmed', async () => {
+      renderModal();
+      await waitFor(() => expect(screen.getByText(/Situa\u00e7\u00e3o do Ponto/i)).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Fundo de Quadra' }));
       fireEvent.keyDown(document, { key: 'Escape' });
       expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
       expect(mockOnCancel).not.toHaveBeenCalled();
@@ -519,9 +528,10 @@ describe('PointDetailsModal — Characterization Tests', () => {
       expect(mockOnCancel).toHaveBeenCalled();
     });
 
-    it('asks confirmation on backdrop click and calls onCancel only when confirmed', async () => {
+    it('asks confirmation on backdrop click when form has changes and calls onCancel only when confirmed', async () => {
       renderModal();
       await waitFor(() => expect(screen.getByText(/Situa\u00e7\u00e3o do Ponto/i)).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Fundo de Quadra' }));
       fireEvent.click(screen.getByLabelText('Fechar modal'));
       expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
       expect(mockOnCancel).not.toHaveBeenCalled();

@@ -229,12 +229,24 @@ describe('PlayerCard — interações', () => {
     expect(props.onSwipeDown).toHaveBeenCalledTimes(1);
   });
 
-  it('chama onPoint quando swipe down < 80px', () => {
+  it('não chama onPoint no touchend curto (evita ghost click no backdrop)', () => {
     const { props, container } = renderPlayerCard();
     const button = container.querySelector('button')!;
     fireEvent.touchStart(button, { touches: [{ clientY: 100 }] });
     fireEvent.touchEnd(button, { changedTouches: [{ clientY: 150 }] });
+    expect(props.onPoint).not.toHaveBeenCalled();
+    fireEvent.click(button);
     expect(props.onPoint).toHaveBeenCalledTimes(1);
+  });
+
+  it('não chama onPoint quando click segue um swipe down > 80px', () => {
+    const { props, container } = renderPlayerCard();
+    const button = container.querySelector('button')!;
+    fireEvent.touchStart(button, { touches: [{ clientY: 100 }] });
+    fireEvent.touchEnd(button, { changedTouches: [{ clientY: 200 }] });
+    fireEvent.click(button);
+    expect(props.onSwipeDown).toHaveBeenCalledTimes(1);
+    expect(props.onPoint).not.toHaveBeenCalled();
   });
 
   it('não duplica ponto quando touch seguido de click', () => {

@@ -18,6 +18,18 @@ import {
 
 export type { PointDetailsDoublesInfo } from './use-point-details-modal.types';
 
+function hasPointDetailsDraft(
+  form: typeof initialForm,
+  whereWinner: UsePointDetailsModalOptions['whereWinner'],
+  howEnded: UsePointDetailsModalOptions['howEnded'],
+  noteText: string,
+  noteAudio: unknown,
+): boolean {
+  const editedBase = form.situacao !== (whereWinner ?? null) || form.tipo !== (howEnded ?? null);
+  const hasDetails = [form.golpe, form.subtipo1, form.subtipo2, form.efeito, form.duracao, form.direcao, form.golpeEsp].some(Boolean);
+  return editedBase || hasDetails || noteText.trim().length > 0 || Boolean(noteAudio);
+}
+
 export function usePointDetailsModal({
   winnerPlayerSide,
   currentServer,
@@ -59,6 +71,7 @@ export function usePointDetailsModal({
   const cancelCurrentAction = useCallback(() => { onCancel(); }, [onCancel]);
 
   const canConfirm = Boolean(form.situacao && form.tipo && form.golpe);
+  const isDirty = hasPointDetailsDraft(form, whereWinner, howEnded, noteText, noteAudio);
 
   const confirmPointDetails = useCallback(() => {
     const details = buildRallyDetails(form, vencedor, noteText);
@@ -85,6 +98,7 @@ export function usePointDetailsModal({
     receiverCandidates,
     cancelCurrentAction,
     canConfirm,
+    isDirty,
     confirmPointDetails,
     discardChanges,
     persistNoteContent,
