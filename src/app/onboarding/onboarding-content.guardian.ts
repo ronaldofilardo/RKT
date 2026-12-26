@@ -62,7 +62,7 @@ export const RESPONSAVEL_CONTENT: OnboardingProfileContent = {
       description: 'Rastreabilidade completa do que acontece com os dados do dependente.',
       highlights: [
         'Aba Partidas centraliza o histórico e acesso aos relatórios do menor',
-        'Aba Avisos reúne notificações operacionais e solicitações do CT',
+        'Aba Avisos reúne notificações operacionais e solicitações da academia',
         'Aba Acessos registra quem visualizou os dados para auditoria',
       ],
       targetSelector: '[data-tour="guardian-tab-partidas"]',

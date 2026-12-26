@@ -15,7 +15,7 @@ const TARGET_GROUPS: readonly { key: BillingTarget; title: string; description: 
   },
   {
     key: 'GESTOR_CT',
-    title: 'Clubes e Academias (CT)',
+    title: 'Clubes e Academias',
     description: 'Para gestores administrarem equipes, treinadores, atletas e histórico institucional.',
   },
   {

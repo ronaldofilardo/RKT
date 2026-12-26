@@ -7,7 +7,7 @@ export const TREINADOR_CLUBE_CONTENT: OnboardingProfileContent = {
     {
       label: 'Início',
       title: 'Início e fila do clube',
-      description: 'Acompanhe partidas designadas pelo gestor, atletas do CT e relatórios.',
+      description: 'Acompanhe partidas designadas pelo gestor, atletas da academia e relatórios.',
       highlights: [
         'Partidas atribuídas a você aparecem prontas para iniciar ou retomar',
         'Dados do clube ficam segregados de eventuais atendimentos particulares',
@@ -18,7 +18,7 @@ export const TREINADOR_CLUBE_CONTENT: OnboardingProfileContent = {
     },
     {
       label: 'Atletas',
-      title: 'Atletas vinculados ao CT',
+      title: 'Atletas vinculados à academia',
       description: 'Consulte fichas, vínculos e histórico consolidado de cada atleta do clube.',
       highlights: [
         'Menores de 18 anos respeitam as autorizações concedidas pelo responsável',
@@ -33,7 +33,7 @@ export const TREINADOR_CLUBE_CONTENT: OnboardingProfileContent = {
       title: 'Criar partida no contexto do clube',
       description: 'Configure formato de sets, tiebreak e quadra antes da anotação.',
       highlights: [
-        'Partidas criadas aqui entram automaticamente no histórico do CT',
+        'Partidas criadas aqui entram automaticamente no histórico da academia',
         'Operação offline-first com sincronização segura ao reconectar',
         'Escolha entre marcação rápida ou detalhada conforme o objetivo do treino',
       ],

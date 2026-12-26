@@ -79,11 +79,11 @@ export const ATLETA_CLUBE_ADULTO_CONTENT: OnboardingProfileContent = {
   label: 'Atleta de Clube',
   icon: '🎾',
   steps: [
-    { label: 'Início', title: 'Início do painel', description: 'Painel de consulta centralizado para atletas vinculados a clube.', highlights: ['A criação própria de partidas fica bloqueada para preservar a integridade do CT', 'Jogos criados pelo clube chegam automaticamente ao seu histórico'], route: '/atleta' },
+    { label: 'Início', title: 'Início do painel', description: 'Painel de consulta centralizado para atletas vinculados a clube.', highlights: ['A criação própria de partidas fica bloqueada para preservar a integridade da academia', 'Jogos criados pelo clube chegam automaticamente ao seu histórico'], route: '/atleta' },
     { label: 'Partidas', title: 'Minhas Partidas', description: 'Histórico consolidado dos jogos vinculados à sua academia.', highlights: ['Filtre e revise placares e status de partidas finalizadas', 'Acompanhe sessões registradas pela comissão técnica'], targetSelector: '[data-tour="shortcut-minhas"]', route: '/atleta' },
     { label: 'Relatórios', title: 'Relatórios e leitura tática', description: 'Explore métricas profundas das partidas encerradas.', highlights: ['Consulte saque, devolução, Set Lens, Momentum & Score Runs e Heatmap', 'Use a Timeline para revisar sequências e pontos decisivos'], targetSelector: '[data-tour="shortcut-relatorios"]', route: '/atleta' },
     { label: 'Públicas', title: 'Partidas Públicas', description: 'Acompanhe transmissões abertas da plataforma.', highlights: ['Placar em tempo real para partidas autorizadas', 'Atletas menores aparecem sempre como Atleta #XXXXXX (nunca iniciais)'], route: '/atleta' },
-    { label: 'Clubes', title: 'Meus Clubes', description: 'Visualize seus vínculos ativos e solicitações.', highlights: ['Confirme em qual CT seu perfil está vinculado', 'Acompanhe pedidos de vínculo ou transferência quando aplicável'], route: '/atleta' },
+    { label: 'Clubes', title: 'Meus Clubes', description: 'Visualize seus vínculos ativos e solicitações.', highlights: ['Confirme em qual academia seu perfil está vinculado', 'Acompanhe pedidos de vínculo ou transferência quando aplicável'], route: '/atleta' },
   ],
 };
 

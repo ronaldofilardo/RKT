@@ -9,7 +9,7 @@ export interface PaywallModalCopy {
 
 const TRIAL_COPY: PaywallModalCopy = {
   title: 'Escolha o seu plano',
-  subtitle: 'Após o fim da degustação (3 partidas ou 30 dias no CT): 30 dias em modo consulta com exportação gratuita, carência fria até D+60 e anonimização dos dados civis com descarte de áudios.',
+  subtitle: 'Após o fim da degustação (3 partidas ou 30 dias na academia): 30 dias em modo consulta com exportação gratuita, carência fria até D+60 e anonimização dos dados civis com descarte de áudios.',
   cancelLabel: 'Continuar na degustação',
   confirmLabel: 'Assinar plano escolhido',
 };

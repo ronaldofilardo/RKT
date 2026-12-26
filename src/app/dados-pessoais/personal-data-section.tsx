@@ -14,7 +14,7 @@ const isPlaceholderCpf = (cpf: string) => cpf.startsWith('PLACEHOLDER_');
 
 function resolvePersonalDataSubtitle(isMinorLocked: boolean, isClubOnly: boolean): string {
   if (isMinorLocked) return 'Atletas menores de 18 anos não podem alterar dados cadastrais diretamente.';
-  if (isClubOnly) return 'Seus dados cadastrais são gerenciados pelo clube/CT. Solicite alterações ao gestor.';
+  if (isClubOnly) return 'Seus dados cadastrais são gerenciados pelo clube/academia. Solicite alterações ao gestor.';
   return 'Usuários maiores de 18 anos podem alterar seus dados cadastrais (CPF não editável).';
 }
 

@@ -58,7 +58,7 @@ export function AuditFilterBar({ filters, showSearch = false, onChange, onApply,
         </select>
       </div>
       <div>
-        <label htmlFor="audit-ct" className="block text-xs text-telemetry-text-muted mb-1">Clube / CT (ID)</label>
+        <label htmlFor="audit-ct" className="block text-xs text-telemetry-text-muted mb-1">Clube / Academia (ID)</label>
         <input id="audit-ct" type="text" placeholder="Opcional" value={filters.ctId} onChange={(e) => setField('ctId', e.target.value)} className={INPUT_CLASS} />
       </div>
       {showSearch && (

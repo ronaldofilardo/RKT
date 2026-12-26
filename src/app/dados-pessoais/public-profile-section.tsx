@@ -73,7 +73,7 @@ export function PublicProfileSection({
       )}
       {!minor && clubOnly && (
         <p className="rounded-lg border border-amber-400/40 bg-telemetry-elevated p-3 text-xs text-telemetry-text-primary">
-          Atleta vinculado somente a clube/CT: apelido e visibilidade no pool são gerenciados pelo gestor.
+          Atleta vinculado somente a clube/academia: apelido e visibilidade no pool são gerenciados pelo gestor.
         </p>
       )}
 

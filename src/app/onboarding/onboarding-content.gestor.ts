@@ -7,10 +7,10 @@ export const GESTOR_CONTENT: OnboardingProfileContent = {
     {
       label: 'Visão Geral',
       title: 'Governança e painel do clube',
-      description: 'Centralize operação, vínculos e auditoria do CT em abas dedicadas.',
+      description: 'Centralize operação, vínculos e auditoria da academia em abas dedicadas.',
       highlights: [
         'Use Treinadores, Atletas, Partidas, Clube e Ajuda para navegar sem perder contexto',
-        'Acompanhe pendências de ativação, vínculos ECA e status de cobrança do CT',
+        'Acompanhe pendências de ativação, vínculos ECA e status de cobrança da academia',
         'Inativar um membro bloqueia o acesso sem apagar histórico nem estatísticas',
       ],
       targetSelector: '[data-tour="gestor-tabs"]',
@@ -19,7 +19,7 @@ export const GESTOR_CONTENT: OnboardingProfileContent = {
     {
       label: 'Treinadores',
       title: 'Treinadores e links de primeiro acesso',
-      description: 'Controle quem pode anotar partidas do CT e audite o status de ativação.',
+      description: 'Controle quem pode anotar partidas da academia e audite o status de ativação.',
       highlights: [
         'Cadastre a comissão e gere o link único de primeiro acesso',
         'Cada treinador define a própria senha ao abrir o link seguro',
