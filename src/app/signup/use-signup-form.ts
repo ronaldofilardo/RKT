@@ -44,7 +44,7 @@ export function useSignupForm(initialRole: SignupRoleSelection) {
   };
   const handleSecondaryBlur = () => setSecondaryError(expectsCpfSecondary ? validateOptionalCpf(secondaryValue) : validateOptionalEmail(secondaryValue));
 
-  async function handleSubmit(e: React.FormEvent, redirectOverride?: string) {
+  async function handleSubmit(e: React.FormEvent, redirectOverride?: string, planSelection?: { planId?: string | null; cycle?: string | null }) {
     e.preventDefault();
     setError(null);
     if (!termsAccepted) return setError('Aceite os Termos de Uso e a Política de Privacidade para continuar');
@@ -58,15 +58,23 @@ export function useSignupForm(initialRole: SignupRoleSelection) {
     if (modal === 'RESPONSAVEL') return setShowResponsavelModal(true);
 
     setLoading(true);
+    let succeeded = false;
     try {
       const result = await postSignupPayload(buildSignupRequestBody({
         name, identifier, secondaryValue, expectsCpfSecondary, password, role, birthDate, origem, inviteToken,
+        planId: planSelection?.planId, cycle: planSelection?.cycle,
       }));
       if (!result.ok) { setError(result.error ?? 'Erro ao criar conta'); return; }
+      succeeded = true;
       const destination = redirectOverride ?? '/login';
-      router.push(destination as any);
-      if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') window.location.href = destination;
-    } catch { setError('Sem conexão. Verifique sua internet e tente novamente.'); } finally { setLoading(false); }
+      if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
+        window.location.assign(destination);
+      } else {
+        router.push(destination as any);
+      }
+    } catch { setError('Sem conexão. Verifique sua internet e tente novamente.'); } finally {
+      if (!succeeded) setLoading(false);
+    }
   }
 
   return {

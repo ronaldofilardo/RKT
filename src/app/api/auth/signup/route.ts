@@ -17,6 +17,8 @@ const SignupSchema = z.object({
   birthDate: z.string().optional(),
   origem: z.string().max(60).optional(),
   inviteToken: z.string().min(10).max(200).optional(),
+  planId: z.string().min(2).max(60).optional(),
+  cycle: z.enum(['MONTHLY', 'YEARLY']).optional(),
   guardianProfile: GuardianProfileSchema.optional(),
 });
 
@@ -47,13 +49,13 @@ function validateInput(body: unknown): { ok: true; data: SignupInput } | { ok: f
     }
     return { ok: false, response: NextResponse.json({ error: 'VALIDATION_ERROR', message: firstErr, fields: fieldMap, details: parsed.error.flatten() }, { status: 400 }) };
   }
-  const { name, identifier, password, role, cpf, email, birthDate, origem, inviteToken, guardianProfile } = parsed.data;
+  const { name, identifier, password, role, cpf, email, birthDate, origem, inviteToken, planId, cycle, guardianProfile } = parsed.data;
   if (role === 'RESPONSAVEL' && !guardianProfile) return validationFail('Informe os dados do menor dependente.');
   const ids = parseIdentifiers(identifier, cpf, email);
   if (!ids.ok) return ids;
   return {
     ok: true,
-    data: { name, identifier: ids.trimmed, password, role, cpf: ids.cpfValue ?? null, email: ids.emailValue ?? null, birthDate, origem, inviteToken, guardianProfile },
+    data: { name, identifier: ids.trimmed, password, role, cpf: ids.cpfValue ?? null, email: ids.emailValue ?? null, birthDate, origem, inviteToken, planId, cycle, guardianProfile },
   };
 }
 

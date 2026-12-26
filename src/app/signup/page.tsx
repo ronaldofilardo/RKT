@@ -65,7 +65,7 @@ export default function SignupPage() {
             {form.error}
           </div>
         )}
-        <form onSubmit={(e) => form.handleSubmit(e, postSignupRedirect)} className="flex flex-col gap-3">
+        <form onSubmit={(e) => form.handleSubmit(e, postSignupRedirect, { planId: plans.selectedPlanId, cycle: plans.cycle })} className="flex flex-col gap-3">
           <SignupFormFields form={form} onOpenTermsModal={setTermsModalTab} planPicker={planPicker} onRoleInteract={plans.openForRole} />
           <button type="submit" disabled={form.loading} className="w-full bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-3 rounded-lg disabled:opacity-50 mt-2 transition-colors cursor-pointer shadow-sm">
             {submitLabel}

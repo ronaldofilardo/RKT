@@ -74,7 +74,7 @@ export function buildSignupSubmitLabel(
   loading: boolean,
   selectedPlan: PlanDefinition | null,
 ): string {
-  if (loading) return 'Criando conta...';
+  if (loading) return selectedPlan ? 'Redirecionando para o pagamento...' : 'Criando conta...';
   if (role === 'GESTOR') return selectedPlan ? 'Avançar: cadastrar clube e assinar' : 'Avançar: cadastrar clube';
   if (role === 'RESPONSAVEL') return 'Avançar: dados do menor';
   if (selectedPlan) return `Criar conta e assinar ${selectedPlan.name}`;

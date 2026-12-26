@@ -19,6 +19,8 @@ export type SignupInput = {
   birthDate?: string | null;
   origem?: string | null;
   inviteToken?: string | null;
+  planId?: string | null;
+  cycle?: 'MONTHLY' | 'YEARLY' | null;
   guardianProfile?: GuardianProfileInput | null;
 };
 
@@ -62,15 +64,23 @@ export async function registerUserSignup(
     data: { name, email: email ?? `${cpfValue}@local`, cpf: cpfValue, passwordHash, canOperate: true, role: 'ANNOTATOR' },
   });
 
-  const acceptOrigin = origem ?? 'SIGNUP';
-  await recordTermsAcceptance({ userId: user.id, kind: 'TERMOS', origin: acceptOrigin, ipHash, userAgent });
-  await recordTermsAcceptance({ userId: user.id, kind: 'PRIVACIDADE', origin: acceptOrigin, ipHash, userAgent });
+  try {
+    const acceptOrigin = origem ?? 'SIGNUP';
+    await recordTermsAcceptance({ userId: user.id, kind: 'TERMOS', origin: acceptOrigin, ipHash, userAgent });
+    await recordTermsAcceptance({ userId: user.id, kind: 'PRIVACIDADE', origin: acceptOrigin, ipHash, userAgent });
 
-  if (role === 'TREINADOR') return handleCoachSignup({ user, role, inviteToken: input.inviteToken });
-  if (role === 'ATLETA' || role === 'ATLETA_AVULSO') {
-    return handleAthleteSignup({ user, role, email, resolvedCpf, birthDateRaw });
+    if (role === 'TREINADOR') return await handleCoachSignup({ user, role, inviteToken: input.inviteToken });
+    if (role === 'ATLETA' || role === 'ATLETA_AVULSO') {
+      return await handleAthleteSignup({ user, role, email, resolvedCpf, birthDateRaw });
+    }
+    return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });
+  } catch (error) {
+    // Evita deixar conta órfã (que geraria 409 "Conta já existe" no retry do usuário).
+    await prisma.user.delete({ where: { id: user.id } }).catch((cleanupErr) => {
+      logger.error('[SIGNUP CLEANUP] Falha ao reverter usuário órfão:', cleanupErr);
+    });
+    throw error;
   }
-  return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });
 }
 
 export async function signupPost(request: Request, ipHash: string, userAgent: string | null = null): Promise<NextResponse> {

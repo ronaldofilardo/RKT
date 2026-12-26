@@ -64,7 +64,8 @@ describe('signup-plan-mapping.logic', () => {
 
   test.each<[SignupRoleSelection, boolean, typeof ATLETA_PRO, string]>([
     ['', false, null, 'Criar conta'],
-    ['ATLETA', true, ATLETA_PRO, 'Criando conta...'],
+    ['ATLETA', true, null, 'Criando conta...'],
+    ['ATLETA', true, ATLETA_PRO, 'Redirecionando para o pagamento...'],
     ['ATLETA', false, null, 'Criar conta'],
     ['ATLETA', false, ATLETA_PRO, 'Criar conta e assinar Atleta Pro'],
     ['GESTOR', false, null, 'Avançar: cadastrar clube'],

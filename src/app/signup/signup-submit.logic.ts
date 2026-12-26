@@ -37,6 +37,8 @@ export function buildSignupRequestBody(params: {
   birthDate: string;
   origem?: string;
   inviteToken?: string;
+  planId?: string | null;
+  cycle?: string | null;
 }): Record<string, unknown> {
   const trimmedSec = params.secondaryValue.trim();
   const extra = trimmedSec ? (params.expectsCpfSecondary ? { cpf: trimmedSec } : { email: trimmedSec }) : {};
@@ -49,6 +51,8 @@ export function buildSignupRequestBody(params: {
     birthDate: params.role === 'ATLETA' ? params.birthDate : undefined,
     origem: params.origem,
     inviteToken: params.role === 'TREINADOR' ? params.inviteToken : undefined,
+    planId: params.planId ?? undefined,
+    cycle: params.cycle ?? undefined,
   };
 }
 
@@ -58,7 +62,7 @@ export async function postSignupPayload(body: Record<string, unknown>): Promise<
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) return { ok: false, error: data.message || data.error || 'Erro ao criar conta' };
   return { ok: true };
 }

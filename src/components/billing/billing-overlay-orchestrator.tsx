@@ -42,13 +42,13 @@ export function BillingOverlayOrchestrator({
   }, [billing?.status]);
 
   useEffect(() => {
-    if (!initialCheckoutPlan || !billing) return;
-    if (billing.status === 'ACTIVE' || billing.status === 'EXEMPT') {
+    if (!initialCheckoutPlan) return;
+    if (billing?.status === 'ACTIVE' || billing?.status === 'EXEMPT') {
       onInitialCheckoutHandled?.();
       return;
     }
     setCheckoutTarget({ planId: initialCheckoutPlan, cycle: initialCheckoutCycle ?? 'MONTHLY' });
-  }, [initialCheckoutPlan, initialCheckoutCycle, billing, onInitialCheckoutHandled]);
+  }, [initialCheckoutPlan, initialCheckoutCycle, billing?.status, onInitialCheckoutHandled]);
 
   const handleProceedLastFree = () => {
     if (typeof window !== 'undefined') sessionStorage.setItem('rkt_last_free_ack', 'true');
