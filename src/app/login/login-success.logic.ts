@@ -8,6 +8,16 @@ import type { LoginResponse } from '@/lib/auth-client-login';
 import { onboardingProfileFor, onboardingProfileForArea } from '@/lib/onboarding';
 import { shouldShowAreaTour } from '@/lib/onboarding-tour-flags';
 
+async function shouldShowClubExitNotice(userId: string): Promise<boolean> {
+  if (typeof fetch !== 'function') return false;
+  const res = await fetch('/api/auth/club-removal-notice').catch(() => null);
+  const body = res?.ok ? await res.json().catch(() => null) : null;
+  const notice = body?.notice;
+  if (!notice?.notice) return false;
+  const ackKey = `rkt_unlink_notice_seen:${userId}:${notice.endedAt ?? 'unknown'}`;
+  return !(typeof window !== 'undefined' && window.localStorage?.getItem(ackKey) === 'true');
+}
+
 function isBlockedNextForArea(candidate: string, activeArea: AreaCode | null): boolean {
   if (candidate.startsWith('/suporte')) return activeArea !== 'SUPORTE' && activeArea !== 'ADMIN';
   if (candidate.startsWith('/admin')) return activeArea !== 'ADMIN';
@@ -67,17 +77,15 @@ export async function processLoginSuccess(
     availableAreaCodes,
   );
 
+  if (await shouldShowClubExitNotice(data.user.id)) {
+    pushRoute('/vinculo-encerrado');
+    return;
+  }
+
   const onboardingProfile = onboardingProfileFor(resolvedArea, finalProfile);
   if (onboardingProfile && shouldShowAreaTour(data.user.id, resolvedArea ?? onboardingProfile)) {
     const query = new URLSearchParams({ next: destination, perfil: onboardingProfile });
     pushRoute(`/onboarding?${query.toString()}`);
-    return;
-  }
-
-  const removalRes = await fetch('/api/auth/club-removal-notice').catch(() => null);
-  const removalData = removalRes?.ok ? await removalRes.json().catch(() => null) : null;
-  if (removalData?.notice?.notice === 'REMOVED_BY_GESTOR') {
-    pushRoute('/vinculo-encerrado');
     return;
   }
 

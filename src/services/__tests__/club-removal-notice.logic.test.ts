@@ -49,13 +49,36 @@ describe('findClubRemovalNotice', () => {
     });
   });
 
-  it('retorna null quando saída foi SELF_UNLINK ou AUTO_APPROVED', async () => {
-    mockPlayerCtFindFirst.mockResolvedValue({
+  it('retorna UNLINKED_APPROVED quando saída foi SELF_UNLINK', async () => {
+    mockPlayerCtFindFirst.mockResolvedValueOnce({
       endedAt: now,
       endedReason: 'SELF_UNLINK',
       ct: { name: 'Academia Central' },
     });
-    expect(await findClubRemovalNotice('u-1', now)).toBeNull();
+    expect(await findClubRemovalNotice('u-1', now)).toEqual({
+      notice: 'UNLINKED_APPROVED',
+      role: 'ATHLETE',
+      ctName: 'Academia Central',
+      endedAt: now.toISOString(),
+      isMinor: false,
+    });
+  });
+
+  it('retorna UNLINKED_AUTO_APPROVED para responsável cujo dependente saiu por SLA', async () => {
+    mockPlayerCtFindFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        endedAt: now,
+        endedReason: 'AUTO_APPROVED',
+        ct: { name: 'Academia Norte' },
+      });
+    expect(await findClubRemovalNotice('u-parent', now)).toEqual({
+      notice: 'UNLINKED_AUTO_APPROVED',
+      role: 'GUARDIAN',
+      ctName: 'Academia Norte',
+      endedAt: now.toISOString(),
+      isMinor: false,
+    });
   });
 
   it('marca isMinor true quando atleta menor é desligado pelo gestor', async () => {
