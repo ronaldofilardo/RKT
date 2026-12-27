@@ -6,9 +6,9 @@ import type { AffiliateAthleteItem } from './affiliates.types';
 import type { ClubStatusFilter } from './status-filter-tabs';
 import type { GestorLoadingTabs, GestorErrorTabs } from './use-gestor-paginated-fetch.logic';
 import { CoachesTable } from './coaches-table';
-import { AthletesSection } from './athletes-section';
-import { ClubMatchesTable } from './club-matches-table';
 
+const AthletesSection = dynamic(() => import('./athletes-section').then((m) => m.AthletesSection));
+const ClubMatchesTable = dynamic(() => import('./club-matches-table').then((m) => m.ClubMatchesTable));
 const ClubInfo = dynamic(() => import('./club-info').then((m) => m.ClubInfo));
 const GestorHelpTab = dynamic(() => import('./gestor-help-tab').then((m) => m.GestorHelpTab));
 

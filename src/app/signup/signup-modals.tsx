@@ -1,10 +1,15 @@
+'use client';
+
+import dynamic from 'next/dynamic';
 import type { BillingCycle } from '@/types/billing';
-import { GestorOnboardingModal } from './gestor-onboarding-modal';
-import { ResponsavelOnboardingModal } from './responsavel-onboarding-modal';
 import type { ResponsavelAccessMode } from './responsavel-onboarding-logic';
-import { SignupMinorWarningModal } from './signup-minor-warning-modal';
-import { TermsPrivacyModal, type TermsTab } from './terms-privacy-modal';
+import type { TermsTab } from './terms-privacy-modal';
 import type { SignupFormController } from './use-signup-form';
+
+const GestorOnboardingModal = dynamic(() => import('./gestor-onboarding-modal').then((m) => m.GestorOnboardingModal));
+const ResponsavelOnboardingModal = dynamic(() => import('./responsavel-onboarding-modal').then((m) => m.ResponsavelOnboardingModal));
+const SignupMinorWarningModal = dynamic(() => import('./signup-minor-warning-modal').then((m) => m.SignupMinorWarningModal));
+const TermsPrivacyModal = dynamic(() => import('./terms-privacy-modal').then((m) => m.TermsPrivacyModal));
 
 interface SignupModalsProps {
   form: SignupFormController;
@@ -32,11 +37,13 @@ export function SignupModals({
 
   return (
     <>
-      <GestorOnboardingModal
-        open={form.showGestorModal}
-        onOpenChange={form.setShowGestorModal}
-        onSuccess={onGestorSuccess}
-      />
+      {form.showGestorModal && (
+        <GestorOnboardingModal
+          open={form.showGestorModal}
+          onOpenChange={form.setShowGestorModal}
+          onSuccess={onGestorSuccess}
+        />
+      )}
       {form.showResponsavelModal && (
         <ResponsavelOnboardingModal
           open={form.showResponsavelModal}
@@ -53,23 +60,27 @@ export function SignupModals({
           }}
         />
       )}
-      <SignupMinorWarningModal
-        isOpen={form.showMinorModal}
-        onClose={() => form.setShowMinorModal(false)}
-        onSelectResponsavel={() => {
-          form.setShowMinorModal(false);
-          form.setRole('RESPONSAVEL');
-        }}
-      />
-      <TermsPrivacyModal
-        open={termsModalTab !== null}
-        initialTab={termsModalTab ?? 'TERMOS'}
-        onClose={onCloseTermsModal}
-        onAccept={() => {
-          form.setTermsAccepted(true);
-          onCloseTermsModal();
-        }}
-      />
+      {form.showMinorModal && (
+        <SignupMinorWarningModal
+          isOpen={form.showMinorModal}
+          onClose={() => form.setShowMinorModal(false)}
+          onSelectResponsavel={() => {
+            form.setShowMinorModal(false);
+            form.setRole('RESPONSAVEL');
+          }}
+        />
+      )}
+      {termsModalTab !== null && (
+        <TermsPrivacyModal
+          open={termsModalTab !== null}
+          initialTab={termsModalTab ?? 'TERMOS'}
+          onClose={onCloseTermsModal}
+          onAccept={() => {
+            form.setTermsAccepted(true);
+            onCloseTermsModal();
+          }}
+        />
+      )}
     </>
   );
 }

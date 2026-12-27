@@ -1,11 +1,13 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { PointAnnotationBars } from '@/components/scoring/PointAnnotationBars';
-import { PiqueCourtModal } from '@/components/scoring/pique-court-modal';
 import type { ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
 import type { ServeInlineControlsState } from './use-serve-inline-controls';
 import { usePiquePopupFlow } from './use-pique-popup-flow';
+
+const PiqueCourtModal = dynamic(() => import('@/components/scoring/pique-court-modal').then((m) => m.PiqueCourtModal));
 
 interface ScoringAnnotationBarsBlockProps {
   annotation: ScoringAnnotationFlow;
@@ -72,14 +74,16 @@ export function ScoringAnnotationBarsBlock({
           annotation.cancelAnnotation();
         }}
       />
-      <PiqueCourtModal
-        isOpen={piqueFlow.isOpen}
-        courtType={courtType ?? null}
-        initialSide={piqueFlow.initialSide}
-        disabled={annotation.disabled}
-        onRegister={piqueFlow.onRegister}
-        onCancel={piqueFlow.onCancel}
-      />
+      {piqueFlow.isOpen && (
+        <PiqueCourtModal
+          isOpen={piqueFlow.isOpen}
+          courtType={courtType ?? null}
+          initialSide={piqueFlow.initialSide}
+          disabled={annotation.disabled}
+          onRegister={piqueFlow.onRegister}
+          onCancel={piqueFlow.onCancel}
+        />
+      )}
     </>
   );
 }

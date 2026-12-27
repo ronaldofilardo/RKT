@@ -1,15 +1,17 @@
+import dynamic from 'next/dynamic';
 import type { MemberType, ClubMatchItem, CoachItem } from './types';
-import { CadastrarMembroModal } from './cadastrar-membro-modal';
-import { EditAthleteModal } from '@/app/atletas/EditAthleteModal';
-import { IndicarAnotadorModal } from './indicar-anotador-modal';
-import { EditMatchInfoModal } from '@/components/dashboard/EditMatchInfoModal';
 import { clubMatchToDashboardPayload } from './gestor-match-actions.logic';
 import { useGestorDeleteMatch } from './use-gestor-delete-match';
 import { useGestorFinishMatch } from './use-gestor-finish-match';
-import { ConfirmDeleteMatchDialog } from '@/app/dashboard/components/ConfirmDeleteMatchDialog';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 import { playersClient } from '@/services/playersClient';
 import { useToast } from '@/components/Toast';
+
+const CadastrarMembroModal = dynamic(() => import('./cadastrar-membro-modal').then((m) => m.CadastrarMembroModal));
+const EditAthleteModal = dynamic(() => import('@/app/atletas/EditAthleteModal').then((m) => m.EditAthleteModal));
+const IndicarAnotadorModal = dynamic(() => import('./indicar-anotador-modal').then((m) => m.IndicarAnotadorModal));
+const EditMatchInfoModal = dynamic(() => import('@/components/dashboard/EditMatchInfoModal').then((m) => m.EditMatchInfoModal));
+const ConfirmDeleteMatchDialog = dynamic(() => import('@/app/dashboard/components/ConfirmDeleteMatchDialog').then((m) => m.ConfirmDeleteMatchDialog));
 
 interface GestorDashboardModalsProps {
   cadastroOpen: boolean; setCadastroOpen: (open: boolean) => void; cadastroType: MemberType;
@@ -37,29 +39,35 @@ export function GestorDashboardModals({
 
   return (
     <>
-      <CadastrarMembroModal
-        open={cadastroOpen}
-        onOpenChange={setCadastroOpen}
-        initialType={cadastroType}
-        fixedType={cadastroType}
-        onSave={(result) => {
-          fetchCoachesData();
-          fetchAthletesData();
-          if (result.quotaWarning?.exceeded) {
-            toast({ type: 'warning', message: result.quotaWarning.message });
-          }
-        }}
-      />
-      <EditAthleteModal
-        isOpen={newAthleteOpen} athlete={null} showCpf={true} onClose={() => setNewAthleteOpen(false)}
-        onSave={async (payload) => {
-          const token = typeof window !== 'undefined' ? sessionStorage.getItem('access_token') : null;
-          await playersClient.create({ ...payload, myClub: true, ctId: gestorCtId }, token);
-          setNewAthleteOpen(false);
-          await fetchAthletesData();
-        }}
-      />
-      <IndicarAnotadorModal open={Boolean(matchToAssign)} onOpenChange={(op) => !op && setMatchToAssign(null)} match={matchToAssign} coaches={coaches} onSuccess={fetchMatchesData} />
+      {cadastroOpen && (
+        <CadastrarMembroModal
+          open={cadastroOpen}
+          onOpenChange={setCadastroOpen}
+          initialType={cadastroType}
+          fixedType={cadastroType}
+          onSave={(result) => {
+            fetchCoachesData();
+            fetchAthletesData();
+            if (result.quotaWarning?.exceeded) {
+              toast({ type: 'warning', message: result.quotaWarning.message });
+            }
+          }}
+        />
+      )}
+      {newAthleteOpen && (
+        <EditAthleteModal
+          isOpen={newAthleteOpen} athlete={null} showCpf={true} onClose={() => setNewAthleteOpen(false)}
+          onSave={async (payload) => {
+            const token = typeof window !== 'undefined' ? sessionStorage.getItem('access_token') : null;
+            await playersClient.create({ ...payload, myClub: true, ctId: gestorCtId }, token);
+            setNewAthleteOpen(false);
+            await fetchAthletesData();
+          }}
+        />
+      )}
+      {matchToAssign && (
+        <IndicarAnotadorModal open={Boolean(matchToAssign)} onOpenChange={(op) => !op && setMatchToAssign(null)} match={matchToAssign} coaches={coaches} onSuccess={fetchMatchesData} />
+      )}
       {matchToEdit && (
         <EditMatchInfoModal
           match={clubMatchToDashboardPayload(matchToEdit)}
