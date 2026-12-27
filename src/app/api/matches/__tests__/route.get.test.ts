@@ -1,0 +1,100 @@
+jest.mock('@/lib/session-version.logic', () => ({
+  isSessionCurrent: jest.fn().mockResolvedValue(true),
+  invalidateSessionCache: jest.fn(),
+}));
+jest.mock('@/lib/prisma', () => jest.requireActual('./matchesRouteUnitTestKit').createPrismaMockModule());
+jest.mock('@/services/matchSuggestionService', () => ({ findDuplicateMatch: jest.fn() }));
+jest.mock('@/services/match-duplicate.service', () => ({ findDuplicateMatch: jest.fn() }));
+
+import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { makeAuthHeaders } from '@/test-helpers/auth';
+import { BASE_MATCH_SELECT } from '@/services/match-repository-select.data';
+
+const mockPrisma = prisma as any;
+let ANNOTATOR_HEADERS: Record<string, string> = {};
+
+beforeAll(async () => {
+  ANNOTATOR_HEADERS = await makeAuthHeaders('user-ath', 'ANNOTATOR');
+});
+
+describe('GET /api/matches', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('deve retornar 403 se usuário não tem permissão', async () => {
+    const req = new NextRequest('http://localhost:3000/api/matches');
+    const { GET } = await import('@/app/api/matches/route');
+    const res = await GET(req);
+    expect([401, 403]).toContain(res.status);
+  });
+
+  it('deve retornar lista de partidas', async () => {
+    const mockMatches = [
+      { id: 'match-1', state: 'IN_PROGRESS', format: 'BEST_OF_3', player1: { id: 'p1', name: 'Player 1' }, player2: { id: 'p2', name: 'Player 2' } },
+      { id: 'match-2', state: 'FINISHED', format: 'BEST_OF_3', player1: { id: 'p3', name: 'Player 3' }, player2: { id: 'p4', name: 'Player 4' } },
+    ];
+    mockPrisma.match.findMany.mockResolvedValue(mockMatches as any);
+    const req = new NextRequest('http://localhost:3000/api/matches', { headers: ANNOTATOR_HEADERS });
+    const { GET } = await import('@/app/api/matches/route');
+    const res = await GET(req);
+    const data = await res.json();
+    expect(res.status).toBe(200);
+    expect(data.data.matches).toHaveLength(2);
+    expect(mockPrisma.match.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: BASE_MATCH_SELECT,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      })
+    );
+  });
+
+  it('deve filtrar por estado quando provided', async () => {
+    mockPrisma.match.findMany.mockResolvedValue([]);
+    const req = new NextRequest('http://localhost:3000/api/matches?state=IN_PROGRESS', { headers: ANNOTATOR_HEADERS });
+    const { GET } = await import('@/app/api/matches/route');
+    await GET(req);
+    expect(mockPrisma.match.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ state: 'IN_PROGRESS' }),
+      })
+    );
+  });
+
+  it('deve retornar nextCursor quando resultados preenchem o limite', async () => {
+    const mockMatches = [
+      { id: 'match-1', state: 'IN_PROGRESS', format: 'BEST_OF_3', player1: { id: 'p1', name: 'P1' }, player2: { id: 'p2', name: 'P2' } },
+      { id: 'match-2', state: 'IN_PROGRESS', format: 'BEST_OF_3', player1: { id: 'p3', name: 'P3' }, player2: { id: 'p4', name: 'P4' } },
+    ];
+    mockPrisma.match.findMany.mockResolvedValue(mockMatches as any);
+    const req = new NextRequest('http://localhost:3000/api/matches?limit=2', { headers: ANNOTATOR_HEADERS });
+    const { GET } = await import('@/app/api/matches/route');
+    const res = await GET(req);
+    const data = await res.json();
+    expect(res.status).toBe(200);
+    expect(data.data.matches).toHaveLength(2);
+    expect(data.data.nextCursor).toBe('match-2');
+  });
+
+  it('deve retornar null nextCursor quando resultados não preenchem o limite', async () => {
+    const mockMatches = [
+      { id: 'match-1', state: 'IN_PROGRESS', format: 'BEST_OF_3', player1: { id: 'p1', name: 'P1' }, player2: { id: 'p2', name: 'P2' } },
+    ];
+    mockPrisma.match.findMany.mockResolvedValue(mockMatches as any);
+    const req = new NextRequest('http://localhost:3000/api/matches?limit=10', { headers: ANNOTATOR_HEADERS });
+    const { GET } = await import('@/app/api/matches/route');
+    const res = await GET(req);
+    const data = await res.json();
+    expect(res.status).toBe(200);
+    expect(data.data.nextCursor).toBeNull();
+  });
+
+  it('deve retornar 500 se ocorrer erro interno no GET', async () => {
+    mockPrisma.match.findMany.mockRejectedValue(new Error('DB Error'));
+    const req = new NextRequest('http://localhost:3000/api/matches', { headers: ANNOTATOR_HEADERS });
+    const { GET } = await import('@/app/api/matches/route');
+    const res = await GET(req);
+    expect(res.status).toBe(500);
+  });
+});
