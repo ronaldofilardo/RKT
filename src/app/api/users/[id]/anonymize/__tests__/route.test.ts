@@ -47,17 +47,16 @@ describe('POST /api/users/[id]/anonymize', () => {
     expect(mockAnonymize).not.toHaveBeenCalled();
   });
 
-  it('limpa cookies de sessão ao anonimizar a própria conta adulta (isSelf)', async () => {
+  it('bloqueia auto-anonimização direta (isSelf) e orienta fluxo de carência 7d', async () => {
     mockGetUser.mockResolvedValue({ id: 'u-self', role: 'ANNOTATOR' });
     mockUserFindUnique.mockResolvedValue({
       role: 'ANNOTATOR', memberships: [], athleteProfile: { birthDate: new Date(1990, 0, 1) }, guardianLinks: [],
     });
-    mockAnonymize.mockResolvedValue({ userId: 'u-self', playerId: 'p-1' });
 
     const res = await POST(postReq('u-self'), params('u-self'));
-    expect(res.status).toBe(200);
-    expect(res.cookies.get('rkt_access_token')?.value).toBe('');
-    expect(res.cookies.get('rkt_access_token')?.maxAge).toBe(0);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('USE_CLOSURE_REQUEST');
+    expect(mockAnonymize).not.toHaveBeenCalled();
   });
 
   it.each([

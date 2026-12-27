@@ -56,6 +56,7 @@ describe('POST /api/guardians/invites/[token]/accept — multi-filhos & DATA obr
     const txMock = {
       guardianInvite: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
       guardianLink: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn() },
+      player: { update: jest.fn() },
       consentRecord: { create: jest.fn() },
       consentEvent: { create: jest.fn() },
       termsVersion: { upsert: jest.fn().mockResolvedValue({ id: 'tv-1' }) },

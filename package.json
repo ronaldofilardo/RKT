@@ -15,7 +15,7 @@
     "check:r03": "node scripts/check-r03-line-limit.mjs",
     "check:mock-traps": "node scripts/check-test-mock-traps.mjs",
     "test:watch": "tsx scripts/db/preflight.ts --mode=test && node -e \"process.env.NODE_ENV='test'; require('dotenv').config({path:'.env.test', override:true}); require('jest').run(['--watch'])\"",
-    "test:coverage": "tsx scripts/db/preflight.ts --mode=test && node scripts/run-tests.js --ci --coverage --runInBand",
+    "test:coverage": "tsx scripts/db/preflight.ts --mode=test && node scripts/run-tests.js --ci --coverage --maxWorkers=50%",
     "test:components": "tsx scripts/db/preflight.ts --mode=test && node scripts/run-tests.js --ci --config jest.components.config.js --runInBand",
     "test:e2e": "pnpm db:test:push && pnpm db:test:seed && playwright test",
     "build:perf": "tsx scripts/db/preflight.ts --mode=test -- node scripts/run-perf-server.mjs --build",
