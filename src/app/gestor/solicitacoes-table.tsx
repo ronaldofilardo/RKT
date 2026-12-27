@@ -5,17 +5,28 @@ import { useToast } from '@/components/Toast';
 import type { PendingRequestItem } from './types';
 import { SolicitacaoCard } from './solicitacao-card';
 import { decideGestorRequest } from './solicitacoes.api';
-import { UnlinkRequestsPanel } from './unlink-requests-panel';
+import { UnlinkRequestsPanel, type UnlinkRequestItem } from './unlink-requests-panel';
 
 interface SolicitacoesTableProps {
   requests: PendingRequestItem[];
+  unlinkRequests?: UnlinkRequestItem[];
+  unlinkLoading?: boolean;
+  unlinkError?: string | null;
   onRefresh: () => void;
+  onRefreshUnlink?: () => void;
 }
 
-export function SolicitacoesTable({ requests, onRefresh }: SolicitacoesTableProps) {
+export function SolicitacoesTable({
+  requests,
+  unlinkRequests = [],
+  unlinkLoading = false,
+  unlinkError = null,
+  onRefresh,
+  onRefreshUnlink = () => {},
+}: SolicitacoesTableProps) {
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const [kind, setKind] = useState<'LINK' | 'UNLINK'>('LINK');
-  const [unlinkCount, setUnlinkCount] = useState(0);
+  const unlinkCount = unlinkRequests.length;
   const { toast } = useToast();
 
   const handleDecision = async (id: string, decision: 'ACCEPT' | 'REJECT') => {
@@ -56,7 +67,12 @@ export function SolicitacoesTable({ requests, onRefresh }: SolicitacoesTableProp
       </div>
 
       {kind === 'UNLINK' ? (
-        <UnlinkRequestsPanel onCountChange={setUnlinkCount} />
+        <UnlinkRequestsPanel
+          items={unlinkRequests}
+          loading={unlinkLoading}
+          error={unlinkError}
+          onRefresh={onRefreshUnlink}
+        />
       ) : requests.length === 0 ? (
         <div className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-8 text-center text-telemetry-text-muted text-sm">
           Nenhuma solicitação de vinculação pendente no momento.

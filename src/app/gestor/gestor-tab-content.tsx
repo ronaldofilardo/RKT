@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import type { CoachItem, AthleteItem, ClubMatchItem, PendingRequestItem, GestorTab } from './types';
+import type { UnlinkRequestItem } from './unlink-requests-panel';
 import type { AffiliateAthleteItem } from './affiliates.types';
 import type { ClubStatusFilter } from './status-filter-tabs';
 import type { GestorLoadingTabs, GestorErrorTabs } from './use-gestor-paginated-fetch.logic';
@@ -15,7 +16,7 @@ const GestorHelpTab = dynamic(() => import('./gestor-help-tab').then((m) => m.Ge
 interface GestorTabContentProps {
   tab: GestorTab; currentUserId: string; isReadOnly: boolean;
   coaches: CoachItem[]; athletes: AthleteItem[]; matches: ClubMatchItem[]; externalMatches: ClubMatchItem[];
-  affiliates: AffiliateAthleteItem[]; requests: PendingRequestItem[];
+  affiliates: AffiliateAthleteItem[]; requests: PendingRequestItem[]; unlinkRequests: UnlinkRequestItem[];
   loadingTabs: GestorLoadingTabs; tabErrors: GestorErrorTabs;
   coachFilter: ClubStatusFilter; athleteFilter: ClubStatusFilter;
   onCoachFilterChange: (next: ClubStatusFilter) => void; onAthleteFilterChange: (next: ClubStatusFilter) => void;
@@ -29,7 +30,7 @@ interface GestorTabContentProps {
   onLoadMoreMatches: () => void; onLoadMoreAffiliates: () => void;
   onLoadAffiliates: () => void; onRetryAffiliates: () => void;
   onRefreshCoaches: () => void; onRefreshAthletes: () => Promise<void>;
-  onRefreshMatches: () => void; onRefreshRequests: () => void;
+  onRefreshMatches: () => void; onRefreshRequests: () => void; onRefreshUnlink: () => void;
 }
 
 export function GestorTabContent(props: GestorTabContentProps) {
@@ -53,7 +54,10 @@ export function GestorTabContent(props: GestorTabContentProps) {
           athleteFilter={props.athleteFilter} onAthleteFilterChange={props.onAthleteFilterChange}
           affiliates={props.affiliates} affiliatesLoading={props.loadingTabs.affiliates} affiliatesError={props.tabErrors.affiliates}
           onRetryAffiliates={props.onRetryAffiliates} affiliatesHasMore={props.affiliatesHasMore} loadingMoreAffiliates={props.loadingMoreAffiliates}
-          onLoadMoreAffiliates={props.onLoadMoreAffiliates} requests={props.requests} isReadOnly={props.isReadOnly}
+          onLoadMoreAffiliates={props.onLoadMoreAffiliates} requests={props.requests}
+          unlinkRequests={props.unlinkRequests} unlinkLoading={props.loadingTabs.unlinkRequests}
+          unlinkError={props.tabErrors.unlinkRequests} onRefreshUnlink={props.onRefreshUnlink}
+          isReadOnly={props.isReadOnly}
           selectedIds={props.athleteSelected}
           onSelectChange={(id, chk) => props.setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))}
           onSelectAll={(chk) => props.setAthleteSelected(chk ? props.athletes.map((a) => a.player.id) : [])}

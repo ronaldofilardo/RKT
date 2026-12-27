@@ -24,10 +24,10 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
   const { toast } = useToast();
   const checkout = useInitialCheckoutParams(['GESTOR_CT']);
   const {
-    coaches, athletes, matches, externalMatches, affiliates, requests, loading, loadingTabs, tabErrors,
+    coaches, athletes, matches, externalMatches, affiliates, requests, unlinkRequests, loading, loadingTabs, tabErrors,
     coachFilter, setCoachFilter, athleteFilter, setAthleteFilter,
     matchesHasMore, loadingMoreMatches, loadMoreMatches, affiliatesHasMore, loadingMoreAffiliates, loadMoreAffiliates,
-    fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchAffiliatesData, fetchRequestsData, removeMatchOptimistic,
+    fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchAffiliatesData, fetchRequestsData, fetchUnlinkRequestsData, removeMatchOptimistic,
   } = useGestorDashboardData(tab);
 
   const [coachSelected, setCoachSelected] = useState<string[]>([]);
@@ -69,7 +69,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
         <GestorTabContent
           tab={tab} currentUserId={me.user.id} isReadOnly={isReadOnly}
           coaches={coaches} athletes={athletes} matches={matches} externalMatches={externalMatches}
-          affiliates={affiliates} requests={requests} loadingTabs={loadingTabs} tabErrors={tabErrors}
+          affiliates={affiliates} requests={requests} unlinkRequests={unlinkRequests} loadingTabs={loadingTabs} tabErrors={tabErrors}
           coachFilter={coachFilter} athleteFilter={athleteFilter} onCoachFilterChange={setCoachFilter} onAthleteFilterChange={setAthleteFilter}
           matchesHasMore={matchesHasMore} loadingMoreMatches={loadingMoreMatches} affiliatesHasMore={affiliatesHasMore} loadingMoreAffiliates={loadingMoreAffiliates}
           coachSelected={coachSelected} athleteSelected={athleteSelected} setCoachSelected={setCoachSelected} setAthleteSelected={setAthleteSelected}
@@ -81,6 +81,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
           onRetryAffiliates={() => { void fetchAffiliatesData(true); }} onRefreshCoaches={() => { void fetchCoachesData(true); }}
           onRefreshAthletes={async () => { await fetchAthletesData(true); }} onRefreshMatches={() => { void fetchMatchesData(true); }}
           onRefreshRequests={() => { void fetchRequestsData(true); void fetchAthletesData(true); }}
+          onRefreshUnlink={() => { void fetchUnlinkRequestsData(true); void fetchAthletesData(true); void fetchCoachesData(true); }}
         />
         <GestorDashboardModals
           cadastroOpen={cadastroOpen} setCadastroOpen={setCadastroOpen} cadastroType={cadastroType} newAthleteOpen={newAthleteOpen} setNewAthleteOpen={setNewAthleteOpen}

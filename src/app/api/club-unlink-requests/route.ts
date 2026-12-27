@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
 import { UNLINK_SLA_BUSINESS_DAYS, addBusinessDays } from '@/domain/account-closure-grace-rules';
 import { resolveExpiredUnlinkRequests } from '@/services/club-unlink-sla.logic';
+import { writeAuditLog } from '@/services/audit-log.service';
 import { validateUnlinkTarget } from './club-unlink-guard.logic';
 
 const CreateUnlinkSchema = z.object({
@@ -50,5 +51,13 @@ export async function POST(request: NextRequest) {
       slaExpiresAt: addBusinessDays(new Date(), UNLINK_SLA_BUSINESS_DAYS),
     },
   });
+  await writeAuditLog({
+    actorUserId: user.id,
+    action: 'CLUB_UNLINK_REQUESTED',
+    resourceType: 'ClubUnlinkRequest',
+    resourceId: created.id,
+    ctId,
+    meta: { targetType, playerId: created.playerId, membershipId: created.membershipId },
+  }).catch(() => null);
   return NextResponse.json({ ok: true, request: created }, { status: 201 });
 }

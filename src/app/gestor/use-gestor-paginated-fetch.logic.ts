@@ -2,7 +2,7 @@ import { extractErrorMessage } from '@/lib/error-parser';
 import type { ClubMatchItem } from './types';
 import type { AffiliateAthleteItem } from './affiliates.types';
 
-export type GestorTabKey = 'coaches' | 'athletes' | 'matches' | 'affiliates' | 'requests';
+export type GestorTabKey = 'coaches' | 'athletes' | 'matches' | 'affiliates' | 'requests' | 'unlinkRequests';
 export type GestorLoadingTabs = Record<GestorTabKey, boolean>;
 export type GestorErrorTabs = Record<GestorTabKey, string | null>;
 
@@ -12,6 +12,7 @@ export const INITIAL_LOADING_TABS: GestorLoadingTabs = {
   matches: false,
   affiliates: false,
   requests: false,
+  unlinkRequests: false,
 };
 
 export const INITIAL_ERROR_TABS: GestorErrorTabs = {
@@ -20,6 +21,7 @@ export const INITIAL_ERROR_TABS: GestorErrorTabs = {
   matches: null,
   affiliates: null,
   requests: null,
+  unlinkRequests: null,
 };
 
 export function mergeUniqueById<T extends { id: string }>(prev: T[], next: T[]): T[] {

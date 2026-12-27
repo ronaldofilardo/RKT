@@ -3,12 +3,14 @@ import { validateUnlinkTarget } from '../club-unlink-guard.logic';
 const mockMembershipFindFirst = jest.fn();
 const mockPlayerFindUnique = jest.fn();
 const mockPlayerCtFindFirst = jest.fn();
+const mockUnlinkFindFirst = jest.fn();
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     membership: { findFirst: (...a: unknown[]) => mockMembershipFindFirst(...a) },
     player: { findUnique: (...a: unknown[]) => mockPlayerFindUnique(...a) },
     playerCT: { findFirst: (...a: unknown[]) => mockPlayerCtFindFirst(...a) },
+    clubUnlinkRequest: { findFirst: (...a: unknown[]) => mockUnlinkFindFirst(...a) },
   },
 }));
 
@@ -45,7 +47,16 @@ describe('validateUnlinkTarget', () => {
       guardianLinks: [{ id: 'gl-1' }],
     });
     mockPlayerCtFindFirst.mockResolvedValue({ id: 'pct-1' });
+    mockUnlinkFindFirst.mockResolvedValue(null);
     const res = await validateUnlinkTarget('u-parent', { ctId: 'ct-1', targetType: 'ATHLETE', playerId: 'p-1' });
     expect(res).toBeNull();
+  });
+
+  it('rejeita com 409 ALREADY_PENDING quando já existe pedido pendente', async () => {
+    mockPlayerFindUnique.mockResolvedValue({ id: 'p-1', userId: 'u-adult', birthDate: new Date('1995-01-01'), guardianLinks: [] });
+    mockPlayerCtFindFirst.mockResolvedValue({ id: 'pct-1' });
+    mockUnlinkFindFirst.mockResolvedValue({ id: 'req-1' });
+    const res = await validateUnlinkTarget('u-adult', { ctId: 'ct-1', targetType: 'ATHLETE', playerId: 'p-1' });
+    expect(res?.status).toBe(409);
   });
 });

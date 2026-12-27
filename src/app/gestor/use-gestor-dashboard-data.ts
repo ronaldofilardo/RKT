@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { extractErrorMessage } from '@/lib/error-parser';
 import type { CoachItem, AthleteItem, PendingRequestItem, GestorTab } from './types';
+import type { UnlinkRequestItem } from './unlink-requests-panel';
 import type { ClubStatusFilter } from './status-filter-tabs';
 import {
   INITIAL_LOADING_TABS, INITIAL_ERROR_TABS, readResponseError,
@@ -12,6 +13,7 @@ export function useGestorDashboardData(tab: GestorTab) {
   const [coaches, setCoaches] = useState<CoachItem[]>([]);
   const [athletes, setAthletes] = useState<AthleteItem[]>([]);
   const [requests, setRequests] = useState<PendingRequestItem[]>([]);
+  const [unlinkRequests, setUnlinkRequests] = useState<UnlinkRequestItem[]>([]);
   const [coachFilter, setCoachFilter] = useState<ClubStatusFilter>('ACTIVE');
   const [athleteFilter, setAthleteFilter] = useState<ClubStatusFilter>('ACTIVE');
   const [loading, setLoading] = useState(true);
@@ -51,6 +53,8 @@ export function useGestorDashboardData(tab: GestorTab) {
     fetchSimple('athletes', `/api/gestor/athletes?status=${nextFilter}`, setAthletes, f), [fetchSimple, athleteFilter]);
   const fetchRequestsData = useCallback((f = false) =>
     fetchSimple('requests', '/api/gestor/requests', setRequests, f), [fetchSimple]);
+  const fetchUnlinkRequestsData = useCallback((f = false) =>
+    fetchSimple('unlinkRequests', '/api/gestor/unlink-requests', setUnlinkRequests, f), [fetchSimple]);
 
   const changeCoachFilter = useCallback((next: ClubStatusFilter) => {
     setCoachFilter(next);
@@ -67,14 +71,14 @@ export function useGestorDashboardData(tab: GestorTab) {
 
   useEffect(() => {
     const loads = tab === 'coaches' ? [fetchCoachesData()]
-      : (tab === 'athletes' || tab === 'solicitacoes') ? [fetchAthletesData(), fetchRequestsData()]
+      : (tab === 'athletes' || tab === 'solicitacoes') ? [fetchAthletesData(), fetchRequestsData(), fetchUnlinkRequestsData()]
       : tab === 'matches' ? [fetchMatchesData()] : [];
     Promise.all(loads).finally(() => setLoading(false));
-  }, [tab, fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchRequestsData]);
+  }, [tab, fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchRequestsData, fetchUnlinkRequestsData]);
 
   return {
-    coaches, athletes, requests, loading, loadingTabs, tabErrors, ...paginated,
+    coaches, athletes, requests, unlinkRequests, loading, loadingTabs, tabErrors, ...paginated,
     coachFilter, setCoachFilter: changeCoachFilter, athleteFilter, setAthleteFilter: changeAthleteFilter,
-    fetchCoachesData, fetchAthletesData, fetchRequestsData,
+    fetchCoachesData, fetchAthletesData, fetchRequestsData, fetchUnlinkRequestsData,
   };
 }

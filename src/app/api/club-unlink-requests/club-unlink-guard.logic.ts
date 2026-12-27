@@ -55,5 +55,12 @@ export async function validateUnlinkTarget(
   if (!link) {
     return NextResponse.json({ error: 'NOT_FOUND', message: 'Vínculo ativo com a academia não encontrado.' }, { status: 404 });
   }
+  const existing = await prisma.clubUnlinkRequest.findFirst({
+    where: { ctId, targetType: 'ATHLETE', playerId, status: 'PENDING' },
+    select: { id: true },
+  });
+  if (existing) {
+    return NextResponse.json({ error: 'ALREADY_PENDING', message: 'Já existe uma solicitação de desvinculação pendente para esta academia.' }, { status: 409 });
+  }
   return null;
 }

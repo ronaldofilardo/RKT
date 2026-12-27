@@ -8,6 +8,7 @@ import { AthletesSubTabNav } from './athletes-sub-tab-nav';
 import { AthletesTable } from './athletes-table';
 import { AffiliatesTable } from './affiliates-table';
 import { SolicitacoesTable } from './solicitacoes-table';
+import type { UnlinkRequestItem } from './unlink-requests-panel';
 
 interface AthletesSectionProps {
   athletes: AthleteItem[];
@@ -24,6 +25,9 @@ interface AthletesSectionProps {
   loadingMoreAffiliates?: boolean;
   onLoadMoreAffiliates?: () => void;
   requests?: PendingRequestItem[];
+  unlinkRequests?: UnlinkRequestItem[];
+  unlinkLoading?: boolean;
+  unlinkError?: string | null;
   selectedIds: string[];
   isReadOnly?: boolean;
   onSelectChange: (id: string, checked: boolean) => void;
@@ -31,6 +35,7 @@ interface AthletesSectionProps {
   onCreateAthlete: () => void;
   onRefresh?: () => void;
   onRefreshRequests?: () => void;
+  onRefreshUnlink?: () => void;
   onLoadAffiliates?: () => void;
 }
 
@@ -40,8 +45,9 @@ export function AthletesSection({
   athleteFilter = 'ACTIVE', onAthleteFilterChange,
   affiliates, affiliatesLoading, affiliatesError = null, onRetryAffiliates,
   affiliatesHasMore, loadingMoreAffiliates, onLoadMoreAffiliates,
-  requests = [], selectedIds, isReadOnly = false,
-  onSelectChange, onSelectAll, onCreateAthlete, onRefresh, onRefreshRequests, onLoadAffiliates,
+  requests = [], unlinkRequests = [], unlinkLoading = false, unlinkError = null,
+  selectedIds, isReadOnly = false,
+  onSelectChange, onSelectAll, onCreateAthlete, onRefresh, onRefreshRequests, onRefreshUnlink, onLoadAffiliates,
 }: AthletesSectionProps) {
   const [subTab, setSubTab] = useState<AthletesSubTab>(() => {
     if (typeof window === 'undefined') return 'meus-atletas';
@@ -64,7 +70,7 @@ export function AthletesSection({
       <AthletesSubTabNav
         subTab={activeSubTab}
         onSubTabChange={setSubTab}
-        requestsCount={requests.length}
+        requestsCount={requests.length + unlinkRequests.length}
       />
       {activeSubTab === 'meus-atletas' && (
         <AthletesTable
@@ -87,7 +93,14 @@ export function AthletesSection({
         />
       )}
       {activeSubTab === 'solicitacoes' && (
-        <SolicitacoesTable requests={requests} onRefresh={onRefreshRequests ?? onRefresh ?? (() => {})} />
+        <SolicitacoesTable
+          requests={requests}
+          unlinkRequests={unlinkRequests}
+          unlinkLoading={unlinkLoading}
+          unlinkError={unlinkError}
+          onRefresh={onRefreshRequests ?? onRefresh ?? (() => {})}
+          onRefreshUnlink={onRefreshUnlink ?? (() => {})}
+        />
       )}
     </div>
   );

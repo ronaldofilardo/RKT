@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useToast } from '@/components/Toast';
 
 export interface UnlinkRequestItem {
@@ -15,26 +15,16 @@ export interface UnlinkRequestItem {
   createdAt: string;
 }
 
-export function UnlinkRequestsPanel({ onCountChange }: { onCountChange?: (n: number) => void }) {
-  const [items, setItems] = useState<UnlinkRequestItem[]>([]);
-  const [loading, setLoading] = useState(true);
+interface UnlinkRequestsPanelProps {
+  items: UnlinkRequestItem[];
+  loading: boolean;
+  error: string | null;
+  onRefresh: () => void;
+}
+
+export function UnlinkRequestsPanel({ items, loading, error, onRefresh }: UnlinkRequestsPanelProps) {
   const [submittingId, setSubmittingId] = useState<string | null>(null);
   const { toast } = useToast();
-
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/gestor/unlink-requests');
-      const data = await res.json().catch(() => ({ items: [] }));
-      const next = Array.isArray(data.items) ? data.items : [];
-      setItems(next);
-      onCountChange?.(next.length);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const decide = async (id: string, decision: 'APPROVE' | 'REJECT') => {
     setSubmittingId(id);
@@ -46,7 +36,7 @@ export function UnlinkRequestsPanel({ onCountChange }: { onCountChange?: (n: num
       });
       if (!res.ok) throw new Error('Falha ao processar solicitação.');
       toast({ type: 'success', message: decision === 'APPROVE' ? 'Desvinculação aprovada.' : 'Solicitação rejeitada.' });
-      await load();
+      onRefresh();
     } catch {
       toast({ type: 'error', message: 'Erro ao processar desvinculação.' });
     } finally {
@@ -55,6 +45,16 @@ export function UnlinkRequestsPanel({ onCountChange }: { onCountChange?: (n: num
   };
 
   if (loading) return <p className="text-xs text-telemetry-text-muted p-4">Carregando pedidos de desvinculação...</p>;
+  if (error) {
+    return (
+      <div className="bg-telemetry-card rounded-xl border border-telemetry-error/30 p-6 text-center space-y-2">
+        <p className="text-sm text-telemetry-error">{error}</p>
+        <button type="button" onClick={onRefresh} className="rounded-lg border border-telemetry-border/30 px-3 py-1 text-xs font-medium text-telemetry-text-primary hover:bg-telemetry-elevated">
+          Tentar novamente
+        </button>
+      </div>
+    );
+  }
   if (items.length === 0) {
     return (
       <div className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-6 text-center text-telemetry-text-muted text-sm">
@@ -69,9 +69,7 @@ export function UnlinkRequestsPanel({ onCountChange }: { onCountChange?: (n: num
         <div key={item.id} className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-4 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-semibold text-telemetry-text-primary">
-                {item.playerName ?? item.requestedByName}
-              </p>
+              <p className="text-sm font-semibold text-telemetry-text-primary">{item.playerName ?? item.requestedByName}</p>
               <p className="text-xs text-telemetry-text-muted">
                 {item.targetType === 'ATHLETE' ? 'Atleta' : 'Treinador'} · solicitado por {item.requestedByName}
               </p>
@@ -82,20 +80,10 @@ export function UnlinkRequestsPanel({ onCountChange }: { onCountChange?: (n: num
           </div>
           {item.reason && <p className="text-xs text-telemetry-text-muted">{item.reason}</p>}
           <div className="flex justify-end gap-2 pt-1">
-            <button
-              type="button"
-              disabled={submittingId === item.id}
-              onClick={() => decide(item.id, 'REJECT')}
-              className="rounded-lg border border-telemetry-border/30 px-3 py-1 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary"
-            >
+            <button type="button" disabled={submittingId === item.id} onClick={() => decide(item.id, 'REJECT')} className="rounded-lg border border-telemetry-border/30 px-3 py-1 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary">
               Rejeitar
             </button>
-            <button
-              type="button"
-              disabled={submittingId === item.id}
-              onClick={() => decide(item.id, 'APPROVE')}
-              className="rounded-lg bg-telemetry-error/90 px-3 py-1 text-xs font-semibold text-white hover:bg-telemetry-error"
-            >
+            <button type="button" disabled={submittingId === item.id} onClick={() => decide(item.id, 'APPROVE')} className="rounded-lg bg-telemetry-error/90 px-3 py-1 text-xs font-semibold text-white hover:bg-telemetry-error">
               Aprovar desvinculação
             </button>
           </div>
