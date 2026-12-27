@@ -1,13 +1,14 @@
 'use client';
 
-import { SetSummaryModal } from '@/components/scoring/SetSummaryModal';
-import { EditMatchInfoModal } from '@/components/dashboard/EditMatchInfoModal';
-import { CommentModal } from '@/components/scoring/CommentModal';
-import { ConfirmDeleteMatchDialog } from './ConfirmDeleteMatchDialog';
-import { ServerSelectionBlock } from './dashboard-server-modal';
+import dynamic from 'next/dynamic';
 import { abbreviateDoublesName } from '@/components/scoring/doubles-name-abbreviation.logic';
-
 import type { DashboardMatchModalsProps } from './dashboard-match-modals.types';
+
+const SetSummaryModal = dynamic(() => import('@/components/scoring/SetSummaryModal').then((m) => m.SetSummaryModal));
+const EditMatchInfoModal = dynamic(() => import('@/components/dashboard/EditMatchInfoModal').then((m) => m.EditMatchInfoModal));
+const CommentModal = dynamic(() => import('@/components/scoring/CommentModal').then((m) => m.CommentModal));
+const ConfirmDeleteMatchDialog = dynamic(() => import('./ConfirmDeleteMatchDialog').then((m) => m.ConfirmDeleteMatchDialog));
+const ServerSelectionBlock = dynamic(() => import('./dashboard-server-modal').then((m) => m.ServerSelectionBlock));
 
 export type { DashboardMatchModalsProps, CompletedSetsData } from './dashboard-match-modals.types';
 
@@ -48,12 +49,14 @@ export function DashboardMatchModals({
         />
       )}
 
-      <ServerSelectionBlock
-        serverMatch={serverMatch}
-        startingMatch={startingMatch}
-        onSelectServer={onSelectServer}
-        onCloseServer={onCloseServer}
-      />
+      {serverMatch && (
+        <ServerSelectionBlock
+          serverMatch={serverMatch}
+          startingMatch={startingMatch}
+          onSelectServer={onSelectServer}
+          onCloseServer={onCloseServer}
+        />
+      )}
 
       {setSummaryMatch && (
         <SetSummaryModal

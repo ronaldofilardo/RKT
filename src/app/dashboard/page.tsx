@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { DashboardChrome } from "./components/DashboardChrome";
 import { DashboardViewRouter } from "./components/DashboardViewRouter";
 import { DashboardMatchModals } from "./components/DashboardMatchModals";
-import { ShareSpectateModal } from "@/components/scoring/ShareSpectateModal";
 import { VIEW_TITLES } from "./dashboard-view.logic";
 import { useDashboardPageModel } from "./use-dashboard-page-model";
 import { useDashboardMatchActions } from "./use-dashboard-match-actions";
@@ -17,6 +17,8 @@ import { DashboardEmancipationNotice } from "./components/DashboardEmancipationN
 import { ClosedAccountStatus, SuspendedStatus } from "@/app/gestor/status-pages";
 import { TourAutoGate } from "@/components/tour/tour-auto-gate";
 import { homeForArea, type AreaCode } from "@/core/access/areas";
+
+const ShareSpectateModal = dynamic(() => import("@/components/scoring/ShareSpectateModal").then((m) => m.ShareSpectateModal));
 
 export default function DashboardPage() {
   const model = useDashboardPageModel();
