@@ -35,9 +35,6 @@
     },
     {
       "files": [
-        "src/components/scoring/timeline-game-end.ts",
-        "src/components/scoring/timeline-table.tsx",
-        "src/components/scoring/use-edit-score-calculator.ts",
         "src/schemas/match.ts"
       ],
       "rules": {
@@ -121,6 +118,13 @@
         "src/components/scoring/point-details-doubles-candidates.logic.ts",
         "src/components/scoring/point-details-reducer.ts",
         "src/components/scoring/timeline-rows.tsx",
+        "src/components/scoring/timeline-game-end.logic.ts",
+        "src/components/scoring/timeline-game-end.ts",
+        "src/components/scoring/timeline-final-result-row.tsx",
+        "src/components/scoring/timeline-table.tsx",
+        "src/components/scoring/use-edit-score-calculator.types.ts",
+        "src/components/scoring/use-edit-score-calculator.ts",
+        "src/core/scoring/edit-score-calculator.floor.ts",
         "src/components/scoring/timeline-set-group-points.tsx",
         "src/components/scoring/timeline-point-row.tsx",
         "src/components/scoring/timeline-row-cells.tsx",
