@@ -10,6 +10,11 @@ jest.mock('bcryptjs', () => ({
   hash: jest.fn().mockResolvedValue('hashed-password-123'),
 }));
 
+jest.mock('@/services/terms-layer1.service', () => ({
+  hasAcceptedLayer1Terms: jest.fn().mockResolvedValue(false),
+  recordLayer1TermsAcceptance: jest.fn().mockResolvedValue(undefined),
+}));
+
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { PLACEHOLDER_GUARDIAN_PASSWORD_HASH } from '../activate-validation.logic';
@@ -49,7 +54,7 @@ describe('POST /api/guardians/invites/[token]/activate', () => {
 
     const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/activate', {
       method: 'POST',
-      body: JSON.stringify({ password: 'SecretPassword123', accessMode: 'BASIC' }),
+      body: JSON.stringify({ password: 'SecretPassword123', accessMode: 'BASIC', acceptTerms: true }),
     });
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
     expect(res.status).toBe(200);
@@ -67,7 +72,7 @@ describe('POST /api/guardians/invites/[token]/activate', () => {
 
     const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/activate', {
       method: 'POST',
-      body: JSON.stringify({ password: 'SecretPassword123', accessMode: 'SPECTATOR' }),
+      body: JSON.stringify({ password: 'SecretPassword123', accessMode: 'SPECTATOR', acceptTerms: true }),
     });
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
     expect(res.status).toBe(200);
@@ -85,7 +90,7 @@ describe('POST /api/guardians/invites/[token]/activate', () => {
 
     const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/activate', {
       method: 'POST',
-      body: JSON.stringify({ password: 'SecretPassword123', accessMode }),
+      body: JSON.stringify({ password: 'SecretPassword123', accessMode, acceptTerms: true }),
     });
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
     expect(res.status).toBe(200);
@@ -101,7 +106,7 @@ describe('POST /api/guardians/invites/[token]/activate', () => {
     });
     const req = new NextRequest('http://localhost/api/guardians/invites/tok-1/activate', {
       method: 'POST',
-      body: JSON.stringify({ password: 'SecretPassword123', accessMode: 'BASIC' }),
+      body: JSON.stringify({ password: 'SecretPassword123', accessMode: 'BASIC', acceptTerms: true }),
     });
     const res = await POST(req, { params: Promise.resolve({ token: 'tok-1' }) });
     expect(res.status).toBe(409);

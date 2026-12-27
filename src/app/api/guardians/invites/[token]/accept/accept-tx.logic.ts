@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
+import { recordLayer1TermsAcceptance } from '@/services/terms-layer1.service';
 
 export interface AcceptGuardianInviteTxInput {
   inviteId: string;
@@ -51,15 +52,12 @@ export async function runAcceptGuardianInviteTx(input: AcceptGuardianInviteTxInp
         where: { id: input.playerId },
         data: { guardianGate: 'LIBERADO' },
       });
+      await recordLayer1TermsAcceptance(
+        { userId: input.userId, version: input.termsVersion, origin: 'INVITE', ipHash: input.ipHash, userAgent: input.userAgent },
+        tx,
+      );
       await recordTermsAcceptance(
-        {
-          userId: input.userId,
-          kind: 'RESPONSAVEL',
-          version: input.termsVersion,
-          origin: 'INVITE',
-          ipHash: input.ipHash,
-          userAgent: input.userAgent,
-        },
+        { userId: input.userId, kind: 'RESPONSAVEL', version: input.termsVersion, origin: 'INVITE', ipHash: input.ipHash, userAgent: input.userAgent },
         tx,
       );
       for (const purpose of input.purposes) {

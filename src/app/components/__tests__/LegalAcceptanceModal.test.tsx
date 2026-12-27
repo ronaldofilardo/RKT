@@ -45,10 +45,12 @@ describe('LegalAcceptanceModal & DashboardLegalGate', () => {
     expect(await screen.findByRole('heading', { name: titleRegex })).toBeInTheDocument();
   });
 
-  it('DashboardLegalGate não exibe modal para treinador vinculado a CT', () => {
-    global.fetch = jest.fn() as unknown as typeof fetch;
+  it('DashboardLegalGate não exibe modal B.1 para treinador vinculado a CT', () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ accepted: true }) });
+    global.fetch = fetchMock as unknown as typeof fetch;
     const { container } = render(<DashboardLegalGate activeArea="TREINADOR_CLUBE" billingTarget="GESTOR_CT" />);
     expect(container.firstChild).toBeNull();
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('/api/legal/accept'), expect.anything());
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('/api/legal/accept'));
   });
 });

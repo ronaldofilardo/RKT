@@ -2,6 +2,7 @@
 
 import { LegalAcceptanceModal } from '@/app/components/LegalAcceptanceModal';
 import { useLegalGate } from '@/app/components/use-legal-gate';
+import { Layer1TermsGate } from '@/components/legal/layer1-terms-gate';
 import type { LegalDocumentKey } from '@/core/legal/legal-documents';
 import type { BillingTarget } from '@/types/billing';
 
@@ -31,6 +32,12 @@ export function DashboardLegalGate({ activeArea, billingTarget }: DashboardLegal
   const documentKey = resolveDashboardDocumentKey(activeArea, billingTarget);
   const { needsAcceptance, markAccepted } = useLegalGate(documentKey);
 
-  if (!documentKey || !needsAcceptance) return null;
-  return <LegalAcceptanceModal documentKey={documentKey} onAccepted={markAccepted} />;
+  return (
+    <>
+      <Layer1TermsGate />
+      {documentKey && needsAcceptance && (
+        <LegalAcceptanceModal documentKey={documentKey} onAccepted={markAccepted} />
+      )}
+    </>
+  );
 }

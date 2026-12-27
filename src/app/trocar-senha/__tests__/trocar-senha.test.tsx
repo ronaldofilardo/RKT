@@ -85,8 +85,9 @@ describe('TrocarSenhaPage - submissão sem sessionStorage (cookie HttpOnly)', ()
         headers: { 'Content-Type': 'application/json' },
       }),
     );
-    const [, reqInit] = fetchMock.mock.calls[0];
-    expect(reqInit.headers).not.toHaveProperty('Authorization');
+    const postCall = fetchMock.mock.calls.find(([url]) => url === '/api/auth/change-password');
+    expect(postCall).toBeDefined();
+    expect(postCall[1].headers).not.toHaveProperty('Authorization');
   });
 
   it('exibe mensagem de sessão expirada quando a API retorna 401 UNAUTHORIZED', async () => {

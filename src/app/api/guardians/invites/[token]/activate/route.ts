@@ -4,11 +4,13 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { hasAcceptedLayer1Terms, recordLayer1TermsAcceptance } from '@/services/terms-layer1.service';
 import { validateInviteActivation } from './activate-validation.logic';
 
 const ActivateSchema = z.object({
   password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres.'),
   accessMode: z.enum(['BASIC', 'RESPONSAVEL_PRO', 'FAMILY', 'SPECTATOR']).default('BASIC'),
+  acceptTerms: z.boolean().optional(),
 });
 
 export async function POST(
@@ -46,7 +48,21 @@ export async function POST(
     return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { password, accessMode } = parsed.data;
+  const { password, accessMode, acceptTerms } = parsed.data;
+  const ipHash = hashIp(extractClientIp(request));
+  const userAgent = request.headers.get('user-agent') ?? null;
+
+  const alreadyAccepted = await hasAcceptedLayer1Terms(targetUser.id).catch(() => false);
+  if (!alreadyAccepted && acceptTerms !== true) {
+    return NextResponse.json(
+      { error: 'TERMS_REQUIRED', message: 'É obrigatório aceitar os Termos de Uso e a Política de Privacidade.' },
+      { status: 400 },
+    );
+  }
+  if (!alreadyAccepted) {
+    await recordLayer1TermsAcceptance({ userId: targetUser.id, origin: 'INVITE', ipHash, userAgent });
+  }
+
   const passwordHash = await bcrypt.hash(password, 10);
   const canOperate = accessMode !== 'BASIC';
 
@@ -55,7 +71,6 @@ export async function POST(
     data: { passwordHash, canOperate, mustChangePassword: false },
   });
 
-  const ipHash = hashIp(extractClientIp(request));
   await prisma.auditLog.create({
     data: {
       actorUserId: targetUser.id,

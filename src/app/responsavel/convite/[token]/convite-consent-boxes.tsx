@@ -61,9 +61,12 @@ export function ConviteConsentBoxes({
 
       <div className="flex items-start gap-2 text-xs border border-telemetry-border/20 p-2.5 rounded-lg bg-telemetry-base/50">
         <input type="checkbox" id="consent-declaration" checked={declaration} onChange={(e) => setDeclaration(e.target.checked)} className="mt-0.5 cursor-pointer shrink-0" />
-        <a href="/termos/responsavel#declaracao-tutela" target="_blank" rel="noopener noreferrer" className="text-telemetry-text-muted hover:text-telemetry-text-primary hover:underline group inline cursor-pointer leading-relaxed" title="Abrir declaração completa em nova aba">
-          Declaro que sou o responsável legal do atleta menor e que li o <span className="text-telemetry-blue font-semibold group-hover:underline">termo completo (versão 2.0)</span> <span className="text-telemetry-blue text-[11px] font-semibold whitespace-nowrap">↗</span>
-        </a>
+        <label htmlFor="consent-declaration" className="text-telemetry-text-muted leading-relaxed cursor-pointer">
+          Declaro que sou o responsável legal do atleta menor, li e aceito os{' '}
+          <a href="/termos" target="_blank" rel="noopener noreferrer" className="text-telemetry-blue font-semibold hover:underline">Termos de Uso</a>, a{' '}
+          <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="text-telemetry-blue font-semibold hover:underline">Política de Privacidade</a> e o{' '}
+          <a href="/termos/responsavel#declaracao-tutela" target="_blank" rel="noopener noreferrer" className="text-telemetry-blue font-semibold hover:underline">termo de responsável (v2.0) ↗</a>.
+        </label>
       </div>
     </div>
   );

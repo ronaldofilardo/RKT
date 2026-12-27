@@ -11,11 +11,13 @@ import { invalidateActor } from '@/services/accessService';
 import { invalidateSessionCache } from '@/lib/session-version.logic';
 import { recordAccessEvent } from '@/services/access-event.service';
 import { writeAuditLog } from '@/services/audit-log.service';
+import { recordLayer1TermsAcceptance } from '@/services/terms-layer1.service';
 import { checkResetRateLimit, recordResetAttempt } from './reset-ratelimit.logic';
 
 const ResetSchema = z.object({
   token: z.string().min(10),
   password: z.string().min(8).max(128),
+  acceptTerms: z.boolean().optional(),
 });
 
 function clearAuthCookies(res: NextResponse): NextResponse {
@@ -47,10 +49,18 @@ export async function POST(request: NextRequest) {
     const tokenHash = createHash('sha256').update(token).digest('hex');
     const req = await prisma.passwordResetRequest.findFirst({
       where: { tokenHash, status: 'LINK_ISSUED', tokenExpiresAt: { gt: new Date() } },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, user: { select: { mustChangePassword: true } } },
     });
     if (!req) return NextResponse.json({ error: 'INVALID_TOKEN' }, { status: 400 });
+    if (req.user?.mustChangePassword && parsed.data.acceptTerms !== true) {
+      return NextResponse.json(
+        { error: 'TERMS_REQUIRED', message: 'É obrigatório aceitar os Termos de Uso e a Política de Privacidade no primeiro acesso.' },
+        { status: 400 },
+      );
+    }
 
+    const ipHash = hashIp(clientIp);
+    const userAgent = request.headers.get('user-agent') ?? null;
     const passwordHash = await bcrypt.hash(password, 12);
     const applied = await prisma.$transaction(async (tx) => {
       const now = new Date();
@@ -63,6 +73,9 @@ export async function POST(request: NextRequest) {
         where: { userId: req.userId, id: { not: req.id }, status: { in: ['PENDING', 'LINK_ISSUED'] } },
         data: { status: 'REJECTED', tokenHash: null, tokenExpiresAt: null },
       });
+      if (parsed.data.acceptTerms === true) {
+        await recordLayer1TermsAcceptance({ userId: req.userId, origin: 'INVITE', ipHash, userAgent }, tx);
+      }
       await tx.user.update({
         where: { id: req.userId },
         data: { passwordHash, mustChangePassword: false, tempPasswordExpiresAt: null, sessionVersion: { increment: 1 } },
@@ -73,8 +86,6 @@ export async function POST(request: NextRequest) {
 
     invalidateActor(req.userId);
     invalidateSessionCache(req.userId);
-    const ipHash = hashIp(clientIp);
-    const userAgent = request.headers.get('user-agent') ?? null;
     await recordAccessEvent({ userId: req.userId, event: 'PASSWORD_CHANGED', method: 'RESET_TOKEN', ipHash, userAgent });
     await recordAccessEvent({ userId: req.userId, event: 'SESSION_REVOKED', reason: 'PASSWORD_RESET', ipHash, userAgent });
     await writeAuditLog({ actorUserId: req.userId, action: 'PASSWORD_CHANGED', resourceType: 'User', resourceId: req.userId, ipHash, userAgent, meta: { method: 'RESET_TOKEN' } }).catch(() => null);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { clearAuthState } from '@/lib/auth-client';
@@ -13,13 +13,29 @@ function TrocarSenhaContent() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [needsLayer1, setNeedsLayer1] = useState(Boolean(token));
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (token) { setNeedsLayer1(true); return; }
+    let active = true;
+    fetch('/api/legal/layer1', { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (active && data && data.accepted === false) setNeedsLayer1(true); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [token]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       setError('As senhas não coincidem.');
+      return;
+    }
+    if (needsLayer1 && !acceptTerms) {
+      setError('Aceite os Termos de Uso e a Política de Privacidade para continuar.');
       return;
     }
     setError(null);
@@ -30,6 +46,7 @@ function TrocarSenhaContent() {
         currentPassword,
         newPassword,
         confirmPassword,
+        acceptTerms: needsLayer1 ? acceptTerms : undefined,
       });
       if (!result.ok) {
         setError(result.message);
@@ -63,6 +80,9 @@ function TrocarSenhaContent() {
         error={error}
         loading={loading}
         hasToken={Boolean(token)}
+        showTermsCheckbox={needsLayer1}
+        acceptTerms={acceptTerms}
+        setAcceptTerms={setAcceptTerms}
         onSubmit={handleSubmit}
       />
     </div>

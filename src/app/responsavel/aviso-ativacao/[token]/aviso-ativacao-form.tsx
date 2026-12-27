@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { PlanDefinition } from '@/types/billing';
 import { GuardianModeCards, type GuardianAccessMode } from '@/components/guardian/guardian-mode-cards';
+import { TermsAcceptanceCheckbox } from '@/components/legal/terms-acceptance-checkbox';
 import { activateGuardianInvite } from '../../guardian-invites.api';
 
 interface AvisoAtivacaoFormProps {
@@ -23,6 +24,7 @@ export function AvisoAtivacaoForm({ token, minorName, guardianName, plans }: Avi
   const [accessMode, setAccessMode] = useState<GuardianAccessMode>('BASIC');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,9 +33,10 @@ export function AvisoAtivacaoForm({ token, minorName, guardianName, plans }: Avi
     e.preventDefault();
     if (password.length < 6) return setError('A senha deve ter no mínimo 6 caracteres.');
     if (password !== confirmPassword) return setError('As senhas digitadas não coincidem.');
+    if (!acceptTerms) return setError('Aceite os Termos de Uso e a Política de Privacidade.');
     setSubmitting(true); setError(null);
     try {
-      await activateGuardianInvite(token, { password, accessMode });
+      await activateGuardianInvite(token, { password, accessMode, acceptTerms: true });
       setSuccess(true);
     } catch (err: any) { setError(err.message || 'Erro inesperado.'); }
     finally { setSubmitting(false); }
@@ -76,7 +79,13 @@ export function AvisoAtivacaoForm({ token, minorName, guardianName, plans }: Avi
           <input id="confirmPassword" type="password" required minLength={6} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" className="w-full bg-telemetry-base border border-telemetry-border/30 rounded-lg p-2 text-xs text-telemetry-text-primary" />
         </div>
       </div>
-      <button type="submit" disabled={submitting || !password} className="w-full bg-telemetry-blue text-white font-semibold py-2.5 rounded-lg text-sm hover:bg-telemetry-blue/90 disabled:opacity-40 cursor-pointer">
+      <TermsAcceptanceCheckbox
+        id="aviso-accept-terms"
+        checked={acceptTerms}
+        onChange={setAcceptTerms}
+        disabled={submitting}
+      />
+      <button type="submit" disabled={submitting || !password || !acceptTerms} className="w-full bg-telemetry-blue text-white font-semibold py-2.5 rounded-lg text-sm hover:bg-telemetry-blue/90 disabled:opacity-40 cursor-pointer">
         {submitting ? 'Ativando...' : 'Ativar Minha Conta de Responsável'}
       </button>
     </form>

@@ -17,14 +17,16 @@ export async function submitPasswordChange(input: {
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
+  acceptTerms?: boolean;
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   const endpoint = input.token ? '/api/auth/reset-password' : '/api/auth/change-password';
   const payload = input.token
-    ? { token: input.token, password: input.newPassword }
+    ? { token: input.token, password: input.newPassword, acceptTerms: input.acceptTerms }
     : {
         currentPassword: input.currentPassword,
         newPassword: input.newPassword,
         confirmPassword: input.confirmPassword,
+        acceptTerms: input.acceptTerms,
       };
   const res = await fetch(endpoint, {
     method: 'POST',

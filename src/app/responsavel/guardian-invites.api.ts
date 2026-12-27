@@ -1,6 +1,6 @@
 export async function activateGuardianInvite(
   token: string,
-  payload: { password: string; accessMode: string },
+  payload: { password: string; accessMode: string; acceptTerms?: boolean },
 ): Promise<void> {
   const res = await fetch(`/api/guardians/invites/${encodeURIComponent(token)}/activate`, {
     method: 'POST',
