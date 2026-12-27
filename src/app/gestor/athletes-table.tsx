@@ -6,6 +6,7 @@ import type { AthleteTableRowData } from '@/components/athlete/athlete-table.typ
 import { AthleteTable } from '@/components/athlete/athlete-table';
 import { TabErrorBanner } from '@/components/ui/tab-error-banner';
 import { StatusFilterTabs, type ClubStatusFilter } from './status-filter-tabs';
+import { EndedAthletesList } from './ended-athletes-list';
 import { AthletesTableModals } from './athletes-table-modals';
 import { toAthleteTableRow } from './athlete-row-data';
 import { useAthletesTableHandlers } from './use-athletes-table';
@@ -50,7 +51,7 @@ export function AthletesTable({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-semibold text-telemetry-text-primary">Atletas do Clube</h2>
-          {onStatusFilterChange && <StatusFilterTabs value={statusFilter} onChange={onStatusFilterChange} />}
+          {onStatusFilterChange && <StatusFilterTabs value={statusFilter} onChange={onStatusFilterChange} includeEnded />}
         </div>
         <button
           type="button" onClick={onCreateAthlete} disabled={isReadOnly} title={isReadOnly ? 'Clube em modo consulta' : undefined}
@@ -64,7 +65,13 @@ export function AthletesTable({
       ) : loading && athletes.length === 0 ? (
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 p-8 text-center"><p className="text-telemetry-text-muted text-sm">Carregando atletas do clube...</p></div>
       ) : athletes.length === 0 ? (
-        <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 p-8 text-center"><p className="text-telemetry-text-muted text-sm">Nenhum atleta cadastrado no clube.</p></div>
+        <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 p-8 text-center">
+          <p className="text-telemetry-text-muted text-sm">
+            {statusFilter === 'ENDED' ? 'Nenhum atleta desvinculado encontrado.' : 'Nenhum atleta cadastrado no clube.'}
+          </p>
+        </div>
+      ) : statusFilter === 'ENDED' ? (
+        <EndedAthletesList athletes={athletes} />
       ) : (
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20">
           <AthleteTable athletes={rows} actions={actions} selectable selectedIds={selectedIds} onSelectChange={onSelectChange} onSelectAll={onSelectAll} />

@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 
-export type AthleteListFilter = 'ACTIVE' | 'INACTIVE' | 'ALL';
+export type AthleteListFilter = 'ACTIVE' | 'INACTIVE' | 'ALL' | 'ENDED';
 type AccountStatus = 'ACTIVE' | 'PASSWORD_PENDING' | 'NO_ACCOUNT';
 
 function accountStatusOf(user?: { mustChangePassword: boolean } | null): AccountStatus {
@@ -9,6 +9,7 @@ function accountStatusOf(user?: { mustChangePassword: boolean } | null): Account
 }
 
 function resolveAthleteStatusWhere(filter: AthleteListFilter) {
+  if (filter === 'ENDED') return 'ENDED';
   if (filter === 'INACTIVE') return 'INACTIVE';
   if (filter === 'ALL') return { in: ['ACTIVE', 'INACTIVE'] };
   return 'ACTIVE';
@@ -20,6 +21,20 @@ function firstTruthy(...values: Array<string | null | undefined>): string | null
 
 function mapGestorAthleteRow(pct: any) {
   const p = pct.player;
+  if (pct.status === 'ENDED') {
+    return {
+      ...pct,
+      clubStatus: 'ENDED',
+      player: {
+        id: p.id, name: p.name, nickname: p.nickname, birthDate: p.birthDate, age: p.age,
+        gender: p.gender, dominance: p.dominance, backhand: p.backhand, rankings: p.rankings,
+        guardianGate: p.guardianGate, createdAt: p.createdAt,
+        cpf: null, cpfLast2: null, email: null, user: null,
+        isConsented: false, guardianStatus: 'NO_ACCOUNT' as AccountStatus,
+        guardianName: null, guardianCpf: null, guardianPhone: null, guardianRelationship: null,
+      },
+    };
+  }
   const activeLink = p.guardianLinks?.[0];
   const invite = p.guardianInvites?.[0];
   const isConsented = Boolean(activeLink?.confirmedAt || invite?.usedAt || (p.consentRecords?.length ?? 0) > 0);

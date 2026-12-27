@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
       const limit = Number(request.nextUrl.searchParams.get('limit') ?? 50);
       const offset = Number(request.nextUrl.searchParams.get('offset') ?? 0);
       const rawStatus = request.nextUrl.searchParams.get('status');
-      const filter: AthleteListFilter = rawStatus === 'INACTIVE' || rawStatus === 'ALL' ? rawStatus : 'ACTIVE';
+      const filter: AthleteListFilter =
+        rawStatus === 'INACTIVE' || rawStatus === 'ALL' || rawStatus === 'ENDED' ? rawStatus : 'ACTIVE';
       const page = await getGestorAthletesList(ctId, limit, offset, filter);
       return NextResponse.json({ items: page.items, hasMore: page.hasMore, nextOffset: page.nextOffset }, { status: 200 });
     } catch (error) {
