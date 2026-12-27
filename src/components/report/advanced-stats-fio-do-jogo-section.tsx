@@ -3,7 +3,8 @@
 import { useMemo } from 'react';
 import { Section } from './advanced-stats-primitives';
 import { usePlayerColors } from '@/components/ui/player-color.context';
-import { tailwindClassToHex, type PremiumVisualProps } from './advanced-stats-premium-shared';
+import { useTheme } from '@/contexts/ThemeContext';
+import { resolvePlayerPairHex, type PremiumVisualProps } from './advanced-stats-premium-shared';
 import { useFioDoJogoModel } from './advanced-stats-fio-do-jogo-model';
 import { buildPlayerNameMap } from './fio-do-jogo-ribbon-inspect.logic';
 import { FioDoJogoFilters } from './advanced-stats-fio-do-jogo-filters';
@@ -14,8 +15,8 @@ import { FioDoJogoStreaksTable } from './advanced-stats-fio-do-jogo-streaks';
 // Momentum & Score Runs (filtros + cards + fita + sequências)
 export function FioDoJogoSection({ stats, player1Name, player2Name, report }: PremiumVisualProps) {
   const colors = usePlayerColors();
-  const p1Hex = tailwindClassToHex(colors.p1, '#CCFF00');
-  const p2Hex = tailwindClassToHex(colors.p2, '#F8FAFC');
+  const { resolvedTheme } = useTheme();
+  const { p1Hex, p2Hex } = resolvePlayerPairHex(colors.p1, colors.p2, resolvedTheme);
   const playerNameById = useMemo(() => buildPlayerNameMap(report), [report]);
 
   const {

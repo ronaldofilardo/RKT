@@ -37,12 +37,12 @@ export function ComparativeBarRow({
         <span className="text-[11px] font-semibold text-telemetry-text-muted px-2 uppercase tracking-wide text-center">{label}</span>
         <span className={`font-sans tabular-nums font-bold text-sm ${p2Class}`} style={{ color: p2Wins ? p2ColorHex : undefined }}>{p2Value}</span>
       </div>
-      <div className="grid grid-cols-2 gap-1 items-center h-2 bg-black/20 rounded-full px-0.5">
-        <div className="flex justify-end h-full">
-          <div className="h-full rounded-l-full transition-all duration-500" style={{ width: `${clampBarPct(p1Num, total)}%`, backgroundColor: resolveBarColor(isErrorTone, p1Wins, p1ColorHex) }} />
+      <div className="grid grid-cols-2 gap-1 items-center h-2 bg-black/20 rounded-full px-0.5 overflow-hidden">
+        <div className="flex justify-end h-full overflow-hidden rounded-l-full">
+          <div className="h-full w-full rounded-l-full origin-right transition-transform duration-500 ease-out" style={{ transform: `scaleX(${clampBarPct(p1Num, total) / 100})`, backgroundColor: resolveBarColor(isErrorTone, p1Wins, p1ColorHex) }} />
         </div>
-        <div className="flex justify-start h-full">
-          <div className="h-full rounded-r-full transition-all duration-500" style={{ width: `${clampBarPct(p2Num, total)}%`, backgroundColor: resolveBarColor(isErrorTone, p2Wins, p2ColorHex) }} />
+        <div className="flex justify-start h-full overflow-hidden rounded-r-full">
+          <div className="h-full w-full rounded-r-full origin-left transition-transform duration-500 ease-out" style={{ transform: `scaleX(${clampBarPct(p2Num, total) / 100})`, backgroundColor: resolveBarColor(isErrorTone, p2Wins, p2ColorHex) }} />
         </div>
       </div>
     </div>

@@ -37,7 +37,7 @@ export function MiniRadarDecor({ axes, numAxes, cx, cy, r }: MiniRadarDecorProps
             key={pct}
             points={ringPoints}
             fill="none"
-            stroke="rgba(255,255,255,0.12)"
+            stroke={pct === 1.0 ? 'rgb(var(--telemetry-text-muted) / 0.42)' : 'rgb(var(--telemetry-text-muted) / 0.24)'}
             strokeWidth={pct === 1.0 ? 1 : 0.6}
           />
         );
@@ -55,7 +55,7 @@ export function MiniRadarDecor({ axes, numAxes, cx, cy, r }: MiniRadarDecorProps
             y1={cy}
             x2={endX}
             y2={endY}
-            stroke="rgba(255,255,255,0.1)"
+            stroke="rgb(var(--telemetry-text-muted) / 0.2)"
             strokeWidth={0.8}
           />
         );
@@ -77,7 +77,7 @@ export function MiniRadarDecor({ axes, numAxes, cx, cy, r }: MiniRadarDecorProps
               dominantBaseline="middle"
               fontSize={7.5}
               fontWeight="bold"
-              fill="rgba(255,255,255,0.85)"
+              fill="rgb(var(--telemetry-text-primary) / 0.88)"
             >
               {axis.label}
             </text>

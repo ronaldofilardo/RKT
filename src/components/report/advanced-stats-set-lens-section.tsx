@@ -2,7 +2,8 @@
 
 import { Section } from './advanced-stats-primitives';
 import { usePlayerColors } from '@/components/ui/player-color.context';
-import { tailwindClassToHex, type PremiumVisualProps } from './advanced-stats-premium-shared';
+import { useTheme } from '@/contexts/ThemeContext';
+import { resolvePlayerPairHex, type PremiumVisualProps } from './advanced-stats-premium-shared';
 import { useSetLensModel } from './advanced-stats-set-lens-model';
 import { SetLensTabs } from './advanced-stats-set-lens-tabs';
 import { SetLensScoreCard } from './set-lens-score-card';
@@ -11,8 +12,8 @@ import { ComparativeBarRow } from './advanced-stats-comparative-bar-row';
 
 export function SetLensSection({ stats, player1Name, player2Name, report }: PremiumVisualProps) {
   const colors = usePlayerColors();
-  const p1Hex = tailwindClassToHex(colors.p1, '#CCFF00');
-  const p2Hex = tailwindClassToHex(colors.p2, '#F8FAFC');
+  const { resolvedTheme } = useTheme();
+  const { p1Hex, p2Hex, p1Highlighted, p2Highlighted } = resolvePlayerPairHex(colors.p1, colors.p2, resolvedTheme);
 
   const { sets, showAllTab, isAllMatch, selectedSet, setSelectedSet, currentSetBreakdown, radarAxes, setWinnerInfo, compBars } =
     useSetLensModel({ stats, player1Name, player2Name, report }, p1Hex, p2Hex);
@@ -46,6 +47,8 @@ export function SetLensSection({ stats, player1Name, player2Name, report }: Prem
               axes={radarAxes}
               p1ColorHex={p1Hex}
               p2ColorHex={p2Hex}
+              p1Highlighted={p1Highlighted}
+              p2Highlighted={p2Highlighted}
               player1Name={player1Name}
               player2Name={player2Name}
             />
@@ -53,10 +56,14 @@ export function SetLensSection({ stats, player1Name, player2Name, report }: Prem
         </div>
 
         <div className="rounded-xl bg-black/20 border border-white/5 p-4 space-y-1">
-          <div className="text-[11px] font-bold text-telemetry-text-muted uppercase tracking-wider mb-2 flex justify-between">
-            <span style={{ color: p1Hex }}>{player1Name}</span>
-            <span>Estatísticas Comparativas ({scopeLabel})</span>
-            <span style={{ color: p2Hex }}>{player2Name}</span>
+          <div className="mb-2 space-y-1.5">
+            <div className="text-[11px] font-bold text-telemetry-text-muted uppercase tracking-wider text-center">
+              Estatísticas Comparativas ({scopeLabel})
+            </div>
+            <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider">
+              <span className="min-w-0 truncate" style={{ color: p1Hex }}>{player1Name}</span>
+              <span className="min-w-0 truncate text-right" style={{ color: p2Hex }}>{player2Name}</span>
+            </div>
           </div>
 
           {compBars.map((bar) => (

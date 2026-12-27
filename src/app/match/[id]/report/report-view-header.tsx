@@ -40,13 +40,13 @@ export function ReportHeader({ report, onContinue, onDashboard, onStartTour, sho
   const stateLabel = STATE_LABELS[report.state] ?? 'Aguardando';
 
   return (
-    <header className="sticky top-0 z-30 bg-telemetry-card/95 backdrop-blur-md border-b border-white/10 px-6 py-4 shadow-md">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        <div className="flex items-center gap-5">
+    <header className="sticky top-0 z-30 bg-telemetry-card/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-3 sm:py-4 shadow-md">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
+        <div className="flex items-start sm:items-center gap-3 sm:gap-5 min-w-0">
           <BrandLogo size="xl" href="/dashboard" priority />
-          <div>
-            <h1 className="text-xl font-bold text-telemetry-text-primary">Relatório da Partida</h1>
-            <p className="text-sm text-telemetry-text-muted mt-1">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold text-telemetry-text-primary">Relatório da Partida</h1>
+            <p className="text-sm text-telemetry-text-muted mt-1 break-words">
               <span className={`font-semibold ${colors.p1}`}>{isDoubles ? 'Dupla 1' : 'P1'}</span>{' '}
               <span className={colors.p1}>{p1Name}</span> vs{' '}
               <span className={`font-semibold ${colors.p2}`}>{isDoubles ? 'Dupla 2' : 'P2'}</span>{' '}
@@ -59,7 +59,7 @@ export function ReportHeader({ report, onContinue, onDashboard, onStartTour, sho
             {report.finishNote ? <p className="text-xs text-telemetry-alert mt-1">Nota de encerramento: {report.finishNote}</p> : null}
           </div>
         </div>
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="flex flex-wrap justify-start md:justify-end gap-2 sm:gap-3 shrink-0">
           {onStartTour && (
             <button type="button" onClick={onStartTour} className="relative px-3.5 py-2 bg-telemetry-blue/10 border border-telemetry-blue/40 hover:bg-telemetry-blue/20 text-telemetry-blue-light font-semibold rounded-xl text-sm transition-colors cursor-pointer">
               ? Tour do relatório
