@@ -75,5 +75,7 @@ export const config = {
     '/escolher-area',
     '/onboarding/:path*',
     '/help/:path*',
+    '/encerramento-agendado/:path*',
+    '/vinculo-encerrado/:path*',
   ],
 };

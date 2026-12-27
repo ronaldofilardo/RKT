@@ -52,6 +52,7 @@ const noindexSources = [
   '/historico', '/dados-pessoais', '/partidasanotadas', '/partidasaovivo',
   '/aguardandoanotador', '/atletas', '/gestor', '/suporte', '/clube',
   '/treinador', '/atleta', '/anotador', '/espectador', '/escolher-area',
+  '/encerramento-agendado', '/vinculo-encerrado',
   '/forgot', '/trocar-senha', '/help',
 ];
 
