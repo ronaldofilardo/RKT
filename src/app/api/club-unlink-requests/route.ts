@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAccessUserFromRequest } from '@/lib/auth-credentials.logic';
-import { isMinor } from '@/core/access/age';
 import { UNLINK_SLA_BUSINESS_DAYS, addBusinessDays } from '@/domain/account-closure-grace-rules';
 import { resolveExpiredUnlinkRequests } from '@/services/club-unlink-sla.logic';
+import { validateUnlinkTarget } from './club-unlink-guard.logic';
 
 const CreateUnlinkSchema = z.object({
   ctId: z.string().min(1),
@@ -39,26 +39,8 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
 
   const { ctId, targetType, playerId, membershipId, reason } = parsed.data;
-  if (targetType === 'ATHLETE') {
-    if (!playerId) return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'playerId é obrigatório.' }, { status: 400 });
-    const player = await prisma.player.findUnique({
-      where: { id: playerId },
-      select: { id: true, userId: true, birthDate: true, guardianLinks: { where: { guardianUserId: user.id, status: 'ACTIVE', revokedAt: null }, select: { id: true } } },
-    });
-    if (!player) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
-    const isSelf = player.userId === user.id;
-    const isGuardian = player.guardianLinks.length > 0;
-    if (!isSelf && !isGuardian) return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
-    if (isSelf && isMinor(player.birthDate ?? null)) {
-      return NextResponse.json({ error: 'FORBIDDEN', message: 'Atletas menores devem solicitar desvinculação pelo responsável.' }, { status: 403 });
-    }
-    const link = await prisma.playerCT.findFirst({ where: { playerId, ctId, status: 'ACTIVE' }, select: { id: true } });
-    if (!link) return NextResponse.json({ error: 'NOT_FOUND', message: 'Vínculo ativo com a academia não encontrado.' }, { status: 404 });
-  } else {
-    if (!membershipId) return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'membershipId é obrigatório.' }, { status: 400 });
-    const membership = await prisma.membership.findFirst({ where: { id: membershipId, userId: user.id, ctId, kind: 'TREINADOR', status: 'ACTIVE' }, select: { id: true } });
-    if (!membership) return NextResponse.json({ error: 'FORBIDDEN', message: 'Vínculo de treinador não encontrado.' }, { status: 403 });
-  }
+  const blocked = await validateUnlinkTarget(user.id, { ctId, targetType, playerId, membershipId });
+  if (blocked) return blocked;
 
   const created = await prisma.clubUnlinkRequest.create({
     data: {
