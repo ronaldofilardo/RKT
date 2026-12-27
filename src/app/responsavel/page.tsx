@@ -11,7 +11,6 @@ import { GuardianTabsNav, type GuardianTab } from './guardian-tabs-nav';
 import { GuardianTabAutorizacoes } from './guardian-tab-autorizacoes';
 import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
 import { DependentSelector } from './dependent-selector';
-import { AddDependentModal } from './add-dependent-modal';
 import { GuardianAnnotatorTourTrigger } from '@/components/tour/guardian-annotator-tour-trigger';
 import { TourReplayButton } from '@/components/tour/tour-replay-button';
 import { TourAutoGate } from '@/components/tour/tour-auto-gate';
@@ -22,6 +21,11 @@ const GuardianTabAvisos = dynamic(() => import('./guardian-tab-avisos').then((m)
 const GuardianTabAcessos = dynamic(() => import('./guardian-tab-acessos').then((m) => m.GuardianTabAcessos));
 const GuardianTabDadosPessoais = dynamic(() => import('./guardian-tab-dados-pessoais').then((m) => m.GuardianTabDadosPessoais));
 const GuardianTabAjuda = dynamic(() => import('./guardian-tab-ajuda').then((m) => m.GuardianTabAjuda));
+const AddDependentModal = dynamic(() => import('./add-dependent-modal').then((m) => m.AddDependentModal));
+
+function LazyAddDependentModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (id: string) => void }) {
+  return open ? <AddDependentModal open={open} onClose={onClose} onCreated={onCreated} /> : null;
+}
 
 const isPaidBilling = (b: BillingAccountState | null) => b?.status === 'ACTIVE' || b?.status === 'EXEMPT';
 export default function ResponsavelPage() {
@@ -94,7 +98,7 @@ export default function ResponsavelPage() {
           </div>
         )}
       </main>
-      <AddDependentModal open={addModalOpen} onClose={() => setAddModalOpen(false)} onCreated={handleDependentCreated} />
+      <LazyAddDependentModal open={addModalOpen} onClose={() => setAddModalOpen(false)} onCreated={handleDependentCreated} />
     </div>
   );
 }

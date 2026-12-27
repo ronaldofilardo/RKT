@@ -4,7 +4,6 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { ReportData } from './report.types';
 import { PlayerColorProvider, resolvePlayerColors } from '@/components/ui/player-color.context';
-import { TourOverlay } from '@/components/tour/tour-overlay';
 import { downloadReportCsv } from './report-export';
 import { TabBar, type ReportViewTab } from './report-view-tab-bar';
 import { ReportHeader } from './report-view-header';
@@ -14,6 +13,7 @@ import { useReportTour } from './use-report-tour';
 
 const AdvancedStats = dynamic(() => import('@/components/report/AdvancedStats').then((m) => m.AdvancedStats));
 const ReportTimeline = dynamic(() => import('./report-view-timeline').then((m) => m.ReportTimeline));
+const TourOverlay = dynamic(() => import('@/components/tour/tour-overlay').then((m) => m.TourOverlay));
 
 type Props = {
   report: ReportData;
