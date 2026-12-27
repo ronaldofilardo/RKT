@@ -1,0 +1,16 @@
+{
+  "ignore": [
+    "jest.components.config.js",
+    "jest.config.stryker.js",
+    "prisma/seed.ts",
+    "public/sw.js",
+    "public/workbox-*.js",
+    "scripts/**",
+    "tests/helpers/**"
+  ],
+  "ignoreDependencies": [
+    "sharp",
+    "@next/env",
+    "@tests/helpers/auth"
+  ]
+}

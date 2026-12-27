@@ -4,6 +4,7 @@ import type { DependentSummary } from '@/app/api/guardians/me/dependents/depende
 import { formatCpf } from '@/lib/validators/cpf.validator';
 import { formatBirthDate, genderLabel, normalizeDominance } from '@/lib/athlete-labels.logic';
 import { useGuardianDependentEdit } from './use-guardian-dependent-edit';
+import { RequestUnlinkButton } from '@/components/account/request-unlink-button';
 
 interface GuardianDependentDataCardProps {
   dependent: DependentSummary;
@@ -72,9 +73,14 @@ export function GuardianDependentDataCard({ dependent, onUpdated }: GuardianDepe
           </div>
         </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-telemetry-text-muted">
           Perfil esportivo: <span className="text-telemetry-text-primary">{formatSportSummary(dependent)}</span>
         </p>
+        {dependent.trainingCenterId && (
+          <RequestUnlinkButton ctId={dependent.trainingCenterId} targetType="ATHLETE" playerId={dependent.playerId} label="Solicitar desvinculação" onRequested={onUpdated} />
+        )}
+      </div>
 
         <div className="flex justify-end">
           <button type="submit" disabled={edit.saving || !edit.hasChanges || edit.name.trim().length < 2} className="rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 px-4 py-1.5 text-xs font-semibold text-white transition-colors disabled:opacity-50">
