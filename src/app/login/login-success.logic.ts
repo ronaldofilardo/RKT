@@ -8,14 +8,11 @@ import type { LoginResponse } from '@/lib/auth-client-login';
 import { onboardingProfileFor, onboardingProfileForArea } from '@/lib/onboarding';
 import { shouldShowAreaTour } from '@/lib/onboarding-tour-flags';
 
-async function shouldShowClubExitNotice(userId: string): Promise<boolean> {
+async function shouldShowClubExitNotice(): Promise<boolean> {
   if (typeof fetch !== 'function') return false;
   const res = await fetch('/api/auth/club-removal-notice').catch(() => null);
   const body = res?.ok ? await res.json().catch(() => null) : null;
-  const notice = body?.notice;
-  if (!notice?.notice) return false;
-  const ackKey = `rkt_unlink_notice_seen:${userId}:${notice.endedAt ?? 'unknown'}`;
-  return !(typeof window !== 'undefined' && window.localStorage?.getItem(ackKey) === 'true');
+  return Boolean(body?.notice?.notice);
 }
 
 function isBlockedNextForArea(candidate: string, activeArea: AreaCode | null): boolean {
@@ -77,7 +74,7 @@ export async function processLoginSuccess(
     availableAreaCodes,
   );
 
-  if (await shouldShowClubExitNotice(data.user.id)) {
+  if (await shouldShowClubExitNotice()) {
     pushRoute('/vinculo-encerrado');
     return;
   }

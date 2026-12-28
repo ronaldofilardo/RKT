@@ -27,13 +27,13 @@ export function PlanCardItem({
 
   return (
     <label
-      className={`relative p-3.5 rounded-lg border transition-all cursor-pointer flex flex-col justify-between ${
+      className={`relative p-4 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between ${
         isSelected
-          ? 'border-telemetry-blue bg-telemetry-blue/10 ring-1 ring-telemetry-blue'
-          : 'border-telemetry-border bg-telemetry-surface hover:border-telemetry-text-secondary/50'
+          ? 'border-telemetry-blue bg-telemetry-blue/10 ring-1 ring-telemetry-blue/60'
+          : 'border-telemetry-border/15 bg-telemetry-elevated hover:border-telemetry-border/35'
       }`}
     >
-      <div className="flex items-center gap-2 mb-1.5">
+      <div className="flex items-center gap-2.5 mb-2">
         <input
           type="radio"
           name="selectedPlan"
@@ -41,10 +41,10 @@ export function PlanCardItem({
           onChange={() => onSelect(plan.id)}
           className="text-telemetry-blue focus:ring-telemetry-blue"
         />
-        <span className="font-medium text-sm text-telemetry-text-primary flex items-center gap-1.5 flex-wrap">
+        <span className="font-semibold text-sm text-telemetry-text-primary flex items-center gap-2 flex-wrap">
           {plan.name}
           {isRecommended && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-volt/15 text-telemetry-volt">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-telemetry-volt text-black">
               Recomendado
             </span>
           )}
@@ -57,26 +57,26 @@ export function PlanCardItem({
               e.stopPropagation();
               setShowTooltip((prev) => !prev);
             }}
-            className="w-5 h-5 rounded-full flex items-center justify-center text-xs bg-telemetry-base text-telemetry-text-secondary hover:text-telemetry-volt border border-telemetry-border"
+            className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] bg-telemetry-base text-telemetry-text-muted hover:text-telemetry-volt border border-telemetry-border/25 cursor-pointer"
           >
             i
           </button>
           {showTooltip && (
-            <div className="absolute right-0 top-6 z-50 w-56 p-2 rounded bg-telemetry-base border border-telemetry-border shadow-xl text-xs text-telemetry-text-secondary">
+            <div className="absolute right-0 top-7 z-50 w-56 p-3 rounded-xl bg-telemetry-base border border-telemetry-border/20 shadow-xl text-xs text-telemetry-text-muted">
               <p className="font-semibold text-telemetry-text-primary mb-1">Franquia do Plano:</p>
               <p>{tooltipText}</p>
             </div>
           )}
         </div>
       </div>
-      <div className="text-lg font-bold text-telemetry-text-primary mb-2">
+      <div className="text-2xl font-bold tabular-nums text-telemetry-text-primary mb-3">
         R$ {price.toFixed(2).replace('.', ',')}
-        <span className="text-xs font-normal text-telemetry-text-secondary ml-1">{periodLabel}</span>
+        <span className="text-xs font-normal text-telemetry-text-muted ml-1.5">{periodLabel}</span>
       </div>
-      <ul className="space-y-1">
+      <ul className="space-y-1.5 border-t border-telemetry-border/10 pt-3">
         {lines.map((line) => (
-          <li key={line} className="text-xs text-telemetry-text-secondary flex items-center gap-1.5">
-            <span className="text-telemetry-blue" aria-hidden="true">✓</span> {line}
+          <li key={line} className="text-xs text-telemetry-text-muted flex items-center gap-2">
+            <span className="text-telemetry-blue font-bold" aria-hidden="true">✓</span> {line}
           </li>
         ))}
       </ul>

@@ -1,4 +1,5 @@
 import type { BillingStatus } from '@/types/billing';
+import { POST_TRIAL_SUMMARY_SHORT, TRIAL_RULE_SHORT } from './trial-copy.constants';
 
 export interface PaywallModalCopy {
   title: string;
@@ -9,22 +10,22 @@ export interface PaywallModalCopy {
 
 const TRIAL_COPY: PaywallModalCopy = {
   title: 'Escolha o seu plano',
-  subtitle: 'Após o fim da degustação (3 partidas ou 30 dias na academia): 30 dias em modo consulta com exportação gratuita, carência fria até D+60 e anonimização dos dados civis com descarte de áudios.',
-  cancelLabel: 'Continuar na degustação',
+  subtitle: `Período de teste gratuito: ${TRIAL_RULE_SHORT}. ${POST_TRIAL_SUMMARY_SHORT}`,
+  cancelLabel: 'Continuar no teste gratuito',
   confirmLabel: 'Assinar plano escolhido',
 };
 
 const DELINQUENT_COPY: PaywallModalCopy = {
   title: 'Regularize sua assinatura',
   subtitle: 'Seu histórico e estatísticas estão seguros. Escolha um plano abaixo para reativar todos os recursos:',
-  cancelLabel: 'Continuar no Modo Consulta',
+  cancelLabel: 'Continuar em somente consulta',
   confirmLabel: 'Assinar e Reativar',
 };
 
 const EXPIRED_COPY: PaywallModalCopy = {
-  title: 'Modo Consulta: Degustação Finalizada',
-  subtitle: 'Você tem 30 dias em modo consulta (com exportação gratuita). Sem assinatura, de D+30 a D+60 a conta fica em carência fria e depois ocorre anonimização irreversível dos dados civis e descarte de áudios.',
-  cancelLabel: 'Continuar no Modo Consulta',
+  title: 'Teste Gratuito Finalizado',
+  subtitle: `Seu período de teste (${TRIAL_RULE_SHORT}) terminou. ${POST_TRIAL_SUMMARY_SHORT}`,
+  cancelLabel: 'Continuar em somente consulta',
   confirmLabel: 'Assinar e Desbloquear',
 };
 

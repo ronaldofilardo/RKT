@@ -25,7 +25,7 @@ describe('TrialCounterBar', () => {
       canCreateMatch: true, canAddAthletes: true, message: '1 de 3',
     };
     render(<TrialCounterBar billing={trialBilling} onOpenPlans={jest.fn()} />);
-    expect(screen.getByText('1/3 partidas')).toBeInTheDocument();
+    expect(screen.getByText('1/3 · 30d')).toBeInTheDocument();
     expect(screen.getByText('Ver Planos')).toBeInTheDocument();
   });
 
@@ -49,7 +49,7 @@ describe('TrialCounterBar', () => {
       canCreateMatch: false, canAddAthletes: false, message: 'Expirado',
     };
     render(<TrialCounterBar billing={expiredBilling} onOpenPlans={jest.fn()} />);
-    expect(screen.getByText('Modo Consulta')).toBeInTheDocument();
+    expect(screen.getByText('Somente Consulta')).toBeInTheDocument();
     expect(screen.getByText('Assinar Agora')).toBeInTheDocument();
   });
 });

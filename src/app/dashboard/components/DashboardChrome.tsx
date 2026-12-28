@@ -54,6 +54,12 @@ export function DashboardChrome({
     });
   }, [meData, currentUser?.role, navigateToTarget, router, endSession, toAreaPath, activeArea]);
 
+  const isParticularCoach = activeArea === 'TREINADOR_AVULSO'
+    || (
+      meData?.activeContextId === 'PARTICULAR'
+      && Boolean(meData?.memberships?.some((m) => m.kind === 'TREINADOR' && m.status === 'ACTIVE'))
+    );
+
   return (
     <>
       <DashboardTopBar
@@ -68,7 +74,7 @@ export function DashboardChrome({
           onContextSwitched={refreshMe}
         />
       )}
-      <CoachEcaGuard isParticular={activeArea === 'TREINADOR_AVULSO' || meData?.activeContextId === 'PARTICULAR'} />
+      <CoachEcaGuard isParticular={isParticularCoach} />
       {!onLogout && (
         <ConfirmAlertDialog
           open={logoutConfirmOpen} title="Sair?" description="Deseja realmente sair?" confirmLabel="Sair"

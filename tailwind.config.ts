@@ -123,6 +123,7 @@ const config: Config = {
         telemetry: {
           base: 'rgb(var(--telemetry-base) / <alpha-value>)',
           card: 'rgb(var(--telemetry-card) / <alpha-value>)',
+          surface: 'rgb(var(--telemetry-card) / <alpha-value>)',
           elevated: 'rgb(var(--telemetry-elevated) / <alpha-value>)',
           active: 'rgb(var(--telemetry-active) / <alpha-value>)',
           border: 'rgb(var(--telemetry-border) / <alpha-value>)',
@@ -143,6 +144,7 @@ const config: Config = {
           purple: 'rgb(var(--telemetry-purple) / <alpha-value>)',
           text: {
             primary: 'rgb(var(--telemetry-text-primary) / <alpha-value>)',
+            secondary: 'rgb(var(--telemetry-text-muted) / <alpha-value>)',
             muted: 'rgb(var(--telemetry-text-muted) / <alpha-value>)',
           },
           /**

@@ -48,40 +48,42 @@ export function PlansSelectionView({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-center gap-3 py-1">
-        <button
-          type="button"
-          onClick={() => onCycleChange('MONTHLY')}
-          className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-            cycle === 'MONTHLY'
-              ? 'bg-telemetry-blue text-white'
-              : 'text-telemetry-text-secondary hover:text-telemetry-text-primary'
-          }`}
-        >
-          Mensal
-        </button>
-        <button
-          type="button"
-          onClick={() => onCycleChange('YEARLY')}
-          className={`px-3 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
-            cycle === 'YEARLY'
-              ? 'bg-telemetry-blue text-white'
-              : 'text-telemetry-text-secondary hover:text-telemetry-text-primary'
-          }`}
-        >
-          <span>Anual</span>
-          <span className="px-1.5 py-0.2 rounded text-[10px] bg-telemetry-volt/20 text-telemetry-volt font-semibold">
-            Pague 10, leve 12
-          </span>
-        </button>
+      <div className="flex justify-center">
+        <div role="group" aria-label="Ciclo de cobrança" className="inline-flex items-center gap-1 p-1 rounded-full bg-telemetry-elevated border border-telemetry-border/15">
+          <button
+            type="button"
+            onClick={() => onCycleChange('MONTHLY')}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+              cycle === 'MONTHLY'
+                ? 'bg-telemetry-blue text-white shadow-sm'
+                : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
+            }`}
+          >
+            Mensal
+          </button>
+          <button
+            type="button"
+            onClick={() => onCycleChange('YEARLY')}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+              cycle === 'YEARLY'
+                ? 'bg-telemetry-blue text-white shadow-sm'
+                : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
+            }`}
+          >
+            <span>Anual</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-telemetry-volt text-black">
+              Pague 10, leve 12
+            </span>
+          </button>
+        </div>
       </div>
 
       {catalogWarning && (
-        <p className="text-[11px] text-amber-400 text-center bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1">
+        <p className="text-[11px] text-amber-400 text-center bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5">
           {catalogWarning}
         </p>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+      <div className={`grid gap-3 max-h-80 overflow-y-auto pr-1 ${plans.length > 1 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
         {plans.map((plan) => (
           <PlanCardItem
             key={plan.id}

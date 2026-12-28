@@ -35,6 +35,15 @@ export function BillingOverlayOrchestrator({
   }, [openPlansToken]);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !billing) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('abrirPlanos') !== '1') return;
+    setShowPaywallModal(true);
+    url.searchParams.delete('abrirPlanos');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [billing]);
+
+  useEffect(() => {
     if (billing?.status === 'LAST_FREE') {
       const ack = typeof window !== 'undefined' ? sessionStorage.getItem('rkt_last_free_ack') : null;
       if (!ack) setShowLastFreeModal(true);

@@ -73,7 +73,7 @@ describe('PlansSelectionView e PaywallModal (paridade com /signup)', () => {
     );
 
     expect(screen.getByText('Escolha o seu plano')).toBeInTheDocument();
-    expect(screen.getByText('Continuar na degustação')).toBeInTheDocument();
+    expect(screen.getByText('Continuar no teste gratuito')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Coach Pro/i })).toBeChecked();
     fireEvent.click(screen.getByText('Assinar plano escolhido'));
     expect(onSubscribe).toHaveBeenCalledWith('COACH_PRO', 'MONTHLY');
@@ -97,7 +97,7 @@ describe('PlansSelectionView e PaywallModal (paridade com /signup)', () => {
       <PaywallModal isOpen={true} billing={expiredBilling} onClose={jest.fn()} onSubscribe={jest.fn()} />,
     );
 
-    expect(screen.getByText('Modo Consulta: Degustação Finalizada')).toBeInTheDocument();
+    expect(screen.getByText('Teste Gratuito Finalizado')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Academia Performance/i })).toBeChecked();
     expect(screen.getByText('Assinar e Desbloquear')).toBeInTheDocument();
   });

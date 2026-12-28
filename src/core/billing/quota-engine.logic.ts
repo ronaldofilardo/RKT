@@ -5,8 +5,8 @@ import { resolveBillingTarget, type QuotaEvaluationInput } from './billing-targe
 export { resolveBillingTarget, type QuotaEvaluationInput };
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
-const CT_TRIAL_DAYS = 30;
-const PERSONAL_TRIAL_MATCHES = 3;
+export const TRIAL_MAX_DAYS = 30;
+export const TRIAL_MAX_MATCHES = 3;
 
 function buildExemptOrInternalState(input: QuotaEvaluationInput): BillingAccountState | null {
   if (input.isBillingExempt) {
@@ -52,37 +52,29 @@ export function calculateBillingState(input: QuotaEvaluationInput): BillingAccou
     };
   }
 
-  if (target === 'GESTOR_CT') {
-    const created = new Date(input.accountCreatedAt).getTime();
-    const current = (input.now || new Date()).getTime();
-    const daysRemaining = Math.max(0, CT_TRIAL_DAYS - Math.floor((current - created) / MS_PER_DAY));
-    if (daysRemaining <= 0) {
-      return {
-        status: 'EXPIRED', target, planId: null, matchesUsed: input.matchesCount,
-        matchesLimit: null, daysRemaining: 0, daysLimit: CT_TRIAL_DAYS, canCreateMatch: false,
-        canAddAthletes: false, message: 'Período de degustação de 30 dias encerrado.',
-      };
-    }
+  const created = new Date(input.accountCreatedAt).getTime();
+  const current = (input.now || new Date()).getTime();
+  const daysRemaining = Math.max(0, TRIAL_MAX_DAYS - Math.floor((current - created) / MS_PER_DAY));
+  const used = input.matchesCount;
+  const expiredByMatches = used >= TRIAL_MAX_MATCHES;
+  const expiredByDays = daysRemaining <= 0;
+
+  if (expiredByMatches || expiredByDays) {
+    const reason = expiredByMatches ? 'limite de 3 partidas atingido' : 'prazo de 30 dias encerrado';
     return {
-      status: daysRemaining === 1 ? 'LAST_FREE' : 'FREE_TRIAL', target, planId: null,
-      matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining, daysLimit: CT_TRIAL_DAYS,
-      canCreateMatch: true, canAddAthletes: true,
-      message: daysRemaining === 1 ? 'Último dia de degustação gratuita.' : `Restam ${daysRemaining} dias de teste.`,
+      status: 'EXPIRED', target, planId: null, matchesUsed: used, matchesLimit: TRIAL_MAX_MATCHES,
+      daysRemaining, daysLimit: TRIAL_MAX_DAYS, canCreateMatch: false, canAddAthletes: false,
+      message: `Período de teste encerrado (${reason}). Você tem 30 dias para consultar e baixar seus dados.`,
     };
   }
 
-  const used = input.matchesCount;
-  if (used >= PERSONAL_TRIAL_MATCHES) {
-    return {
-      status: 'EXPIRED', target, planId: null, matchesUsed: used, matchesLimit: PERSONAL_TRIAL_MATCHES,
-      daysRemaining: null, daysLimit: null, canCreateMatch: false, canAddAthletes: false,
-      message: 'Degustação de 3 partidas encerrada. Modo consulta ativo.',
-    };
-  }
+  const isLastFree = used === TRIAL_MAX_MATCHES - 1 || daysRemaining === 1;
   return {
-    status: used === PERSONAL_TRIAL_MATCHES - 1 ? 'LAST_FREE' : 'FREE_TRIAL',
-    target, planId: null, matchesUsed: used, matchesLimit: PERSONAL_TRIAL_MATCHES,
-    daysRemaining: null, daysLimit: null, canCreateMatch: true, canAddAthletes: true,
-    message: used === PERSONAL_TRIAL_MATCHES - 1 ? 'Atenção: esta é a sua última partida livre.' : `Partidas gratuitas: ${used} de ${PERSONAL_TRIAL_MATCHES} usadas.`,
+    status: isLastFree ? 'LAST_FREE' : 'FREE_TRIAL',
+    target, planId: null, matchesUsed: used, matchesLimit: TRIAL_MAX_MATCHES,
+    daysRemaining, daysLimit: TRIAL_MAX_DAYS, canCreateMatch: true, canAddAthletes: true,
+    message: isLastFree
+      ? `Último acesso gratuito (${used}/${TRIAL_MAX_MATCHES} partidas · ${daysRemaining} dia(s) restante(s)).`
+      : `Teste gratuito: ${used}/${TRIAL_MAX_MATCHES} partidas ou ${daysRemaining}/${TRIAL_MAX_DAYS} dias (o que acontecer primeiro).`,
   };
 }

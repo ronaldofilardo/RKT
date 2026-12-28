@@ -17,15 +17,15 @@ export function CheckoutPixView({ pixData, loading, value, cycle, onGeneratePix 
   if (!pixData) {
     return (
       <div className="space-y-4 py-2">
-        <div className="p-3 bg-telemetry-base rounded border border-telemetry-border text-xs space-y-1">
-          <p className="text-telemetry-text-secondary">Total a pagar ({cycle === 'MONTHLY' ? 'Mensal' : 'Anual'}):</p>
-          <p className="text-xl font-bold text-telemetry-text-primary">R$ {value.toFixed(2).replace('.', ',')}</p>
+        <div className="p-4 bg-telemetry-elevated/70 rounded-xl border border-telemetry-border/15 text-xs space-y-1">
+          <p className="text-telemetry-text-muted">Total a pagar ({cycle === 'MONTHLY' ? 'Mensal' : 'Anual'}):</p>
+          <p className="text-2xl font-bold tabular-nums text-telemetry-text-primary">R$ {value.toFixed(2).replace('.', ',')}</p>
         </div>
         <button
           type="button"
           onClick={onGeneratePix}
           disabled={loading}
-          className="w-full py-2.5 rounded text-xs font-semibold bg-telemetry-blue hover:bg-telemetry-blue/80 text-white transition-colors"
+          className="w-full py-2.5 rounded-xl text-xs font-semibold bg-telemetry-blue hover:opacity-90 text-white shadow-sm transition-opacity disabled:opacity-50 cursor-pointer"
         >
           {loading ? 'Gerando Pix...' : 'Pagar com Pix Instantâneo'}
         </button>
@@ -41,7 +41,7 @@ export function CheckoutPixView({ pixData, loading, value, cycle, onGeneratePix 
         alt="QR Code Pix"
         width={176}
         height={176}
-        className="mx-auto rounded border border-telemetry-border p-1 bg-white"
+        className="mx-auto rounded-xl border border-telemetry-border/20 p-1.5 bg-white"
       />
       <button
         type="button"
@@ -49,7 +49,7 @@ export function CheckoutPixView({ pixData, loading, value, cycle, onGeneratePix 
           navigator.clipboard.writeText(pixData.copiaECola);
           setCopied(true);
         }}
-        className="w-full py-2 rounded text-xs border border-telemetry-border bg-telemetry-base hover:bg-telemetry-border text-telemetry-text-primary transition-colors"
+        className="w-full py-2.5 rounded-xl text-xs font-semibold border border-telemetry-border/20 bg-telemetry-elevated hover:border-telemetry-border/40 text-telemetry-text-primary transition-colors cursor-pointer"
       >
         {copied ? '✓ Código Pix Copiado!' : 'Copiar Código Pix (Copia e Cola)'}
       </button>

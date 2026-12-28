@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ClubRemovalNotice } from '@/services/club-removal-notice.logic';
-import { NOTICE_HEADER_COPY, ROLE_PLAN_COPY, getUnlinkNoticeAckKey } from './vinculo-encerrado-copy';
+import { POST_TRIAL_BULLETS } from '@/components/billing/trial-copy.constants';
+import { NOTICE_HEADER_COPY, ROLE_PLAN_COPY } from './vinculo-encerrado-copy';
 
 export default function VinculoEncerradoPage() {
   const router = useRouter();
@@ -28,17 +29,13 @@ export default function VinculoEncerradoPage() {
   }
 
   const ctName = notice?.ctName ?? 'sua academia';
-  const kind = notice?.notice ?? 'UNLINKED_APPROVED';
-  const role = notice?.role ?? 'ATHLETE';
-  const header = NOTICE_HEADER_COPY[kind];
-  const roleCopy = ROLE_PLAN_COPY[role];
+  const header = NOTICE_HEADER_COPY[notice?.notice ?? 'UNLINKED_APPROVED'];
+  const roleCopy = ROLE_PLAN_COPY[notice?.role ?? 'ATHLETE'];
   const isMinor = Boolean(notice?.isMinor);
 
-  const handleContinue = () => {
-    const userId = typeof window !== 'undefined' ? window.sessionStorage?.getItem('user_id') : null;
-    const ackKey = getUnlinkNoticeAckKey(userId, notice?.endedAt ?? null);
-    if (ackKey && typeof window !== 'undefined') window.localStorage?.setItem(ackKey, 'true');
-    router.push(roleCopy.continueHref as any);
+  const goTo = (href: string) => {
+    if (typeof window !== 'undefined') window.location.assign(href);
+    else router.push(href as any);
   };
 
   return (
@@ -50,12 +47,10 @@ export default function VinculoEncerradoPage() {
         </div>
 
         <div className="rounded-xl border border-telemetry-border/20 bg-telemetry-elevated/60 p-4 space-y-2 text-xs text-telemetry-text-muted">
-          <p className="font-semibold text-telemetry-text-primary">Você agora está em uma conta de degustação</p>
+          <p className="font-semibold text-telemetry-text-primary">Você agora está em uma conta de teste gratuito</p>
           <ul className="list-disc pl-4 space-y-1 leading-relaxed">
             <li>Sua conta não está mais coberta pelo plano de <strong className="text-telemetry-text-primary">{ctName}</strong>.</li>
-            <li>Franquia gratuita: <strong className="text-telemetry-text-primary">3 partidas gratuitas</strong> para testar o uso individual.</li>
-            <li>Após as 3 partidas: <strong className="text-telemetry-text-primary">30 dias em modo consulta</strong> com exportação gratuita.</li>
-            <li>Depois de D+60 sem assinatura ou novo vínculo: carência fria e anonimização dos dados civis com descarte de áudios.</li>
+            {POST_TRIAL_BULLETS.map((item) => <li key={item}>{item}</li>)}
             <li>As partidas disputadas pelo clube permanecem preservadas no histórico do clube (somente leitura).</li>
           </ul>
         </div>
@@ -67,16 +62,16 @@ export default function VinculoEncerradoPage() {
         ) : (
           <div className="space-y-2.5">
             <p className="text-xs text-telemetry-text-muted text-center">{roleCopy.description}</p>
-            <Link href="/help/planos" className="block w-full text-center rounded-xl bg-telemetry-blue px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
+            <button type="button" onClick={() => goTo(roleCopy.planHref)} className="block w-full text-center rounded-xl bg-telemetry-blue px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 cursor-pointer">
               {roleCopy.planLabel}
-            </Link>
+            </button>
             <Link href="/dados-pessoais" className="block w-full text-center rounded-xl border border-telemetry-border/30 px-4 py-2 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary">
               Gerenciar ou encerrar minha conta
             </Link>
           </div>
         )}
 
-        <button type="button" onClick={handleContinue} className="w-full text-center text-xs text-telemetry-text-muted underline cursor-pointer pt-1">
+        <button type="button" onClick={() => goTo(roleCopy.continueHref)} className="w-full text-center text-xs text-telemetry-text-muted underline cursor-pointer pt-1">
           Entendi — continuar para o painel
         </button>
       </div>

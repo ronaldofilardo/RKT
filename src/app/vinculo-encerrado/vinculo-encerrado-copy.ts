@@ -16,28 +16,27 @@ export const NOTICE_HEADER_COPY: Record<ClubExitNoticeKind, NoticeHeaderCopy> = 
   },
   UNLINKED_AUTO_APPROVED: {
     title: 'Desvinculação concluída automaticamente',
-    subtitle: (ctName) => `Após o prazo de 5 dias úteis (SLA), seu vínculo com ${ctName} foi encerrado automaticamente.`,
+    subtitle: (ctName) => `Após o prazo de 5 dias úteis, seu vínculo com ${ctName} foi encerrado automaticamente.`,
   },
 };
 
-export const ROLE_PLAN_COPY: Record<ClubExitRole, { planLabel: string; description: string; continueHref: string }> = {
+export const ROLE_PLAN_COPY: Record<ClubExitRole, { planLabel: string; description: string; planHref: string; continueHref: string }> = {
   ATHLETE: {
-    planLabel: 'Ver Plano Atleta Independente',
-    description: 'Você pode continuar na degustação, contratar o plano individual de atleta ou vincular-se a outro clube.',
-    continueHref: '/dashboard',
+    planLabel: 'Assinar Plano Atleta Independente',
+    description: 'Você pode continuar no teste gratuito, assinar o plano individual de atleta ou vincular-se a outro clube.',
+    planHref: '/atleta?abrirPlanos=1',
+    continueHref: '/atleta',
   },
   COACH: {
-    planLabel: 'Ver Plano Treinador Particular',
-    description: 'Você pode continuar na degustação, assinar o plano de Treinador Particular ou aguardar convite de outro clube.',
-    continueHref: '/dashboard',
+    planLabel: 'Assinar Plano Treinador Particular',
+    description: 'Você pode continuar no teste gratuito, assinar o plano de Treinador Particular ou aguardar convite de outro clube.',
+    planHref: '/treinador?abrirPlanos=1',
+    continueHref: '/treinador',
   },
   GUARDIAN: {
     planLabel: 'Ver Planos para Responsável',
     description: 'Você pode manter o acompanhamento básico, assinar Responsável Pro / Família ou vincular o atleta a outra academia.',
+    planHref: '/responsavel?abrirPlanos=1',
     continueHref: '/responsavel',
   },
 };
-
-export function getUnlinkNoticeAckKey(userId: string | null, endedAt: string | null): string | null {
-  return userId ? `rkt_unlink_notice_seen:${userId}:${endedAt ?? 'unknown'}` : null;
-}

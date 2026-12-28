@@ -30,17 +30,17 @@ describe('resolveBillingBarCopy', () => {
     expect(coachCanceled.message).toContain('Carlos cancelou o plano');
   });
 
-  it('exibe copy de Último Dia de Teste no 30o dia de CT em vez de última partida livre', () => {
+  it('exibe copy unificada no último acesso gratuito de CT', () => {
     const ctLastDay = resolveBillingBarCopy({
       ...base,
       status: 'LAST_FREE',
       target: 'GESTOR_CT',
       daysRemaining: 1,
       daysLimit: 30,
-      matchesLimit: null,
+      matchesLimit: 3,
     });
-    expect(ctLastDay.badgeText).toBe('Último Dia de Teste');
-    expect(ctLastDay.message).toContain('Último dia de degustação gratuita');
-    expect(ctLastDay.message).not.toContain('última partida livre');
+    expect(ctLastDay.badgeText).toBe('Último Acesso Livre');
+    expect(ctLastDay.message).toContain('Último acesso gratuito');
+    expect(ctLastDay.message).toContain('60 dias no total');
   });
 });
