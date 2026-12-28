@@ -39,7 +39,7 @@ describe('AthletesSection - Sub-abas de Atletas', () => {
 
     expect(screen.getByTestId('affiliates-table')).toBeInTheDocument();
     expect(screen.queryByTestId('athletes-table')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Solicitações/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Solicitações' })).toBeInTheDocument();
   });
 
   it('exibe subaba Solicitações quando há solicitações pendentes', () => {
@@ -59,7 +59,7 @@ describe('AthletesSection - Sub-abas de Atletas', () => {
       />,
     );
 
-    const reqBtn = screen.getByRole('button', { name: 'Solicitações' });
+    const reqBtn = screen.getByRole('button', { name: 'Solicitações (1)' });
     expect(reqBtn).toBeInTheDocument();
     fireEvent.click(reqBtn);
     expect(screen.getByText('João')).toBeInTheDocument();
