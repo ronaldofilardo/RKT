@@ -26,6 +26,6 @@ export function trapFocusWithin(
 
 export function resolveConfirmClasses(variant: 'default' | 'danger'): string {
   return variant === 'danger'
-    ? 'bg-telemetry-error hover:opacity-90 text-white'
+    ? 'bg-telemetry-error hover:opacity-90 text-telemetry-base'
     : 'bg-telemetry-volt hover:opacity-90 text-telemetry-base';
 }

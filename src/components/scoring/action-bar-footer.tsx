@@ -65,7 +65,7 @@ export function ActionFooter({
             title={undoTooltip}
             onClick={() => onVoltar(serveStep)}
             disabled={!canUndo || disabled}
-            className="text-[11px] sm:text-xs font-semibold bg-telemetry-elevated border border-white/15 px-2 sm:px-2.5 py-0.5 rounded-lg hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 min-h-[25px] sm:min-h-[27px] flex items-center gap-1 transition-all shadow-sm select-none whitespace-nowrap"
+            className="text-[11px] sm:text-xs font-semibold bg-telemetry-elevated border border-telemetry-border/20 px-2 sm:px-2.5 py-0.5 rounded-lg hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 min-h-[36px] flex items-center gap-1 transition-colors shadow-sm select-none whitespace-nowrap cursor-pointer"
           >
             {processing ? '⏳' : '↩'} Voltar
           </button>

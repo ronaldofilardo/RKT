@@ -23,11 +23,11 @@ export function PiqueToggleButton({ piqueEnabled = false, onPiqueToggle, disable
         aria-label="Marcar quique na quadra"
         onClick={onPiqueToggle}
         disabled={disabled}
-        className={`border min-h-[25px] min-w-[25px] sm:min-h-[27px] sm:min-w-[27px] p-0.5 rounded-md font-bold text-[11px] sm:text-xs flex items-center justify-center transition-all active:scale-[0.97] disabled:opacity-40 select-none ${
+        className={`border min-h-[36px] min-w-[30px] sm:min-h-[36px] sm:min-w-[34px] p-0.5 rounded-md font-bold text-[11px] sm:text-xs flex items-center justify-center transition-colors active:scale-[0.97] disabled:opacity-40 select-none cursor-pointer ${
           piqueEnabled ? active : idle
         }`}
       >
-        📍
+        <span aria-hidden="true">📍</span>
       </button>
     </Tooltip>
   );

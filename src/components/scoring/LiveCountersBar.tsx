@@ -37,15 +37,15 @@ export function LiveCountersBar({
   return (
     <div
       data-testid="live-counters-bar"
-      className="bg-telemetry-card/90 backdrop-blur-sm border border-white/10 rounded-xl px-2.5 py-1 shadow-sm text-xs select-none transition-all relative z-10 antialiased"
+      className="bg-telemetry-card/90 backdrop-blur-sm border border-telemetry-border/15 rounded-xl px-2.5 py-1 shadow-sm text-xs select-none transition-colors relative z-10 antialiased"
     >
-      <div className="flex items-center justify-between gap-1.5 min-h-[24px]">
+      <div className="flex items-center justify-between gap-1.5 min-h-[32px]">
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
           aria-expanded={isExpanded}
           aria-label={isExpanded ? 'Recolher estatísticas ao vivo' : 'Expandir estatísticas ao vivo'}
-          className="flex items-center gap-1.5 text-[11px] font-bold text-telemetry-text-primary hover:text-telemetry-volt transition-colors min-h-[24px]"
+          className="flex items-center gap-1.5 text-[11px] font-bold text-telemetry-text-primary hover:text-telemetry-volt transition-colors min-h-[32px] cursor-pointer"
         >
           <span className="text-telemetry-volt" aria-hidden="true">⚡</span>
           <span>Estatísticas ao Vivo</span>
@@ -56,7 +56,7 @@ export function LiveCountersBar({
             <button
               type="button"
               onClick={onOpenSetSummary}
-              className="text-[10px] bg-telemetry-volt/15 border border-telemetry-volt/40 text-telemetry-volt font-bold px-2 py-0.5 rounded-full hover:bg-telemetry-volt/25 transition-all flex items-center gap-1 min-h-[22px]"
+              className="text-[10px] bg-telemetry-volt/15 border border-telemetry-volt/40 text-telemetry-volt font-bold px-2.5 py-0.5 rounded-full hover:bg-telemetry-volt/25 transition-colors flex items-center gap-1 min-h-[32px] cursor-pointer"
               title="Ver análise gráfica detalhada dos sets finalizados"
             >
               <span aria-hidden="true">📊</span>
@@ -68,9 +68,9 @@ export function LiveCountersBar({
             onClick={() => setIsExpanded((prev) => !prev)}
             aria-expanded={isExpanded}
             aria-label={isExpanded ? 'Recolher estatísticas' : 'Expandir estatísticas'}
-            className="w-6 h-6 rounded-md flex items-center justify-center text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/10 transition-transform"
+            className="w-8 h-8 rounded-md flex items-center justify-center text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors cursor-pointer"
           >
-            <svg className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>

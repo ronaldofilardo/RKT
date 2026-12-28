@@ -24,14 +24,14 @@ describe('LoginPage Characterization', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: /RKT Tennis/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/E-mail ou CPF/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Senha/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('Senha')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Entrar/i })).toBeInTheDocument();
   });
 
   it('alterna visibilidade da senha ao clicar no olhinho', () => {
     render(<LoginPage />);
 
-    const passwordInput = screen.getByLabelText(/Senha/i) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText('Senha') as HTMLInputElement;
     expect(passwordInput.type).toBe('password');
 
     const toggleBtn = screen.getByRole('button', { name: /Visualizar/i });
@@ -51,7 +51,7 @@ describe('LoginPage Characterization', () => {
     render(<LoginPage />);
 
     fireEvent.change(screen.getByLabelText(/E-mail ou CPF/i), { target: { value: 'inexistente@rkt.com' } });
-    fireEvent.change(screen.getByLabelText(/Senha/i), { target: { value: '12345678' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: '12345678' } });
     fireEvent.click(screen.getByRole('button', { name: /Entrar/i }));
 
     await waitFor(() => {

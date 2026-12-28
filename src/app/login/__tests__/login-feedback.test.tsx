@@ -58,7 +58,7 @@ describe('LoginPage - senha provisória', () => {
 
     render(<LoginPage />);
     fireEvent.change(screen.getByLabelText(/E-mail ou CPF/i), { target: { value: 'ana@rkt.com' } });
-    fireEvent.change(screen.getByLabelText(/Senha/i), { target: { value: 'provisoria1' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'provisoria1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
     await act(async () => {});
@@ -86,7 +86,7 @@ describe('LoginPage - senha provisória', () => {
 
     render(<LoginPage />);
     fireEvent.change(screen.getByLabelText(/E-mail ou CPF/i), { target: { value: 'ana@rkt.com' } });
-    fireEvent.change(screen.getByLabelText(/Senha/i), { target: { value: 'errada123' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'errada123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
     await act(async () => {});

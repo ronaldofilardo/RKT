@@ -44,7 +44,7 @@ describe('MatchPointConfirmModal & PointDetailsModalBlock', () => {
       <MatchPointConfirmModal winnerName="Ana" onConfirm={jest.fn()} onCancel={jest.fn()} />,
     );
     expect(container.firstChild).toBeNull();
-    const dialog = screen.getByRole('alertdialog', { name: 'Confirmar Match Point' });
+    const dialog = screen.getByRole('alertdialog', { name: 'Ponto da Partida (Match Point)' });
     expect(dialog.parentElement).toHaveClass('z-[2100]');
     expect(document.body).toContainElement(dialog);
   });
@@ -68,7 +68,7 @@ describe('MatchPointConfirmModal & PointDetailsModalBlock', () => {
     fireEvent.click(screen.getByText('Confirmar Ponto'));
     fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(screen.queryByRole('alertdialog', { name: 'Confirmar Match Point' })).toBeNull();
+    expect(screen.queryByRole('alertdialog', { name: 'Ponto da Partida (Match Point)' })).toBeNull();
     expect(props.state.close).not.toHaveBeenCalled();
     expect(screen.getByTestId('point-details-modal')).toHaveAttribute('data-disable-keyboard', 'false');
   });

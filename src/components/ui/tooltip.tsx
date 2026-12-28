@@ -28,6 +28,15 @@ export function Tooltip({ content, align = 'center', children, className = '' }:
 
   useEffect(() => clearTimers, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
   const handleTouchStart = () => {
     clearTimers();
     longPressTimer.current = setTimeout(() => {

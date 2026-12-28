@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { useLoginForm } from './use-login-form';
 import { useLoginLockout } from './use-login-lockout';
@@ -53,20 +54,20 @@ function LoginFormContent() {
           </form>
 
           <div className="mt-6 flex flex-col gap-2 text-center text-sm text-telemetry-text-muted border-t border-telemetry-border/10 pt-4">
-            <a
+            <Link
               href="/forgot"
-              className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline font-medium text-xs"
+              className="text-telemetry-blue-light hover:underline font-medium text-xs"
             >
               Esqueceu sua senha?
-            </a>
+            </Link>
             <div className="text-telemetry-text-muted text-xs">
               Novo no RKT?{' '}
-              <a
+              <Link
                 href="/signup"
-                className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline font-semibold"
+                className="text-telemetry-blue-light hover:underline font-semibold"
               >
                 Criar conta
-              </a>
+              </Link>
             </div>
           </div>
         </>

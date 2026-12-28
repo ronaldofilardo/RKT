@@ -93,14 +93,11 @@ Mantida por compatibilidade (comentário do próprio arquivo: *"Migrar gradualme
 
 ### 3.1 Famílias
 
-| Token | Stack |
+| Token | Stack (`tailwind.config.ts:173-179`) |
 |---|---|
-| `--font-display` / `font-display` | `'Haas Groot Disp', Haas, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` |
-| `--font-body` / `font-body` | `Haas, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` |
-| `--font-mono` / `font-mono` | `ui-monospace, 'SF Mono', 'Cascadia Code', 'Segoe UI Mono', 'Roboto Mono', monospace` |
-| `font-geist` | `var(--font-geist-sans), sans-serif` (pacote `geist`) |
-| `font-space-grotesk` | `var(--font-space-grotesk), sans-serif` |
-| `--font-main` (`globals.css`) | `Inter, system-ui, -apple-system, sans-serif` |
+| `font-sans` / `font-display` / `font-body` / `font-geist` / `font-space-grotesk` | `var(--font-geist-sans)`, `Geist`, `Segoe UI`, `-apple-system`, `BlinkMacSystemFont`, `Roboto`, `sans-serif` |
+| `font-mono` | `var(--font-geist-mono)`, `GeistMono`, `ui-monospace`, `SF Mono`, `Cascadia Code`, `Segoe UI Mono`, `Roboto Mono`, `monospace` |
+| `--font-main` (`src/app/css/tokens/dark-theme.css:40`) | `Inter, system-ui, -apple-system, sans-serif` (token CSS legado) |
 
 ### 3.2 Escala de tamanhos (mobile-first)
 
@@ -116,7 +113,7 @@ Mantida por compatibilidade (comentário do próprio arquivo: *"Migrar gradualme
 | `text-airtable-4xl` | `--text-4xl` | 48px | 1.15 | — |
 
 Extras: `--leading-body: 1.35`, `--leading-tight: 1.2`, `--tracking-display: 0`.
-Sobrescrita local: `.text-4xl { font-size: 1.75rem; }` em `globals.css:283`.
+Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` escopada em `@media (max-width: 374px)` (`src/app/globals.css:29-34`).
 
 ---
 
@@ -148,7 +145,7 @@ Sobrescrita local: `.text-4xl { font-size: 1.75rem; }` em `globals.css:283`.
 ### 5.2 Scoring — `src/components/scoring/` (130 componentes `.tsx` de produção, +65 testes `.tsx`)
 
 **Placar/arena:** `ScoreboardCard`, `LiveCountersBar`, `CourtBackground`, `PlayerCard`, `MatchHeader`, `WinnerInfo`, `ContextBadges`, `pills-component`.
-**Ações:** `ActionBar` (+ `.view`/`.sections`), `SetupModal`, `ServerEffectModal`, `SetSummaryModal`, `UndoConfirmModal`, `ModalActions`.
+**Ações:** `ActionBar` (+ `.view`/`.sections`), `SetupModal`, `SetSummaryModal`, `UndoConfirmModal`, `ModalActions`.
 **Edição de placar:** `EditScoreModal`, `edit-score-form`, `edit-score-game-points`, `edit-score-summary`, `edit-score-tiebreak-inputs`, `EditScoreModalFooter`.
 **Timeline/detalhes:** `MatchTimelineView`, `timeline-rows`, `timeline-filters`, `PointDetailsModal`, `point-details-section`, `PointDetailsNotesModal`, `PointDetailsCloseDialog`, `SectionRenderer`.
 **Comentário/áudio:** `CommentModal`, `AudioNotePlayer`.
@@ -173,9 +170,9 @@ Sobrescrita local: `.text-4xl { font-size: 1.75rem; }` em `globals.css:283`.
 | `coach/` | 2 | Fluxos do treinador e solicitações de vínculo |
 | `help/` | 2 | Central de Ajuda (`/help`) e busca |
 | `spectate/` | 6 | Transmissão/acompanhamento ao vivo e cartaz |
-| `ui/` | 8 | Primitivos reutilizáveis de interface |
+| `ui/` | 20 (15 `.tsx` + 5 `.ts`) | Primitivos reutilizáveis (`Button`, `Tabs`, `Modal`, `Tooltip`, `BrandLogo`, `FormField`, `PasswordInput`, `RouteSkeleton`, `SegmentError`, `ContextSwitcher`, `NotifBadge`, `TabErrorBanner`, etc.) |
 
-### 5.5 Páginas (componentes locais)
+### 5.6 Páginas (componentes locais)
 
 - **Dashboard:** `DashboardTopBar`, `DashboardSidebar`, `DashboardViewRouter` (views `dashboard|annotated|live|pending|history`).
 - **Atletas:** `AthleteSearchHeader`, `AthleteListTable`, `EditAthletePersonalFields`, `EditAthleteModal`, `RankingForm`.
@@ -189,7 +186,7 @@ Sobrescrita local: `.text-4xl { font-size: 1.75rem; }` em `globals.css:283`.
 ## 6. Guardrails de Design Obrigatórios
 
 ```bash
-pnpm test:design   # design-pattern.characterization + dual-theme.characterization + telemetry-integrity + tailwind-utilities
+pnpm test:design   # design-pattern.characterization + dual-theme.characterization + telemetry-integrity + tailwind-utilities (+ tailwind-utilities-contrast)
 ```
 
 Proibições vigentes (`RULES.md` §10):
