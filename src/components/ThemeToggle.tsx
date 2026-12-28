@@ -45,6 +45,7 @@ export function ThemeToggle({ fullWidth = false, className = '' }: ThemeTogglePr
     <button
       type="button"
       data-testid="theme-toggle-button"
+      data-compact={fullWidth ? undefined : 'true'}
       aria-label={label}
       title={label}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}

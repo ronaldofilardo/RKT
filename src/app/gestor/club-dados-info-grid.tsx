@@ -1,6 +1,7 @@
 'use client';
 
 import type { TrainingCenter } from '../suporte/types';
+import { maskCpf } from '@/core/athlete/cpf';
 
 export function ClubDadosInfoGrid({ club }: { club: TrainingCenter }) {
   const addr = club.address || {};
@@ -22,7 +23,7 @@ export function ClubDadosInfoGrid({ club }: { club: TrainingCenter }) {
         <p className="text-xs font-medium text-telemetry-text-muted uppercase mb-2">Representante Legal</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-telemetry-text-muted">
           <p><span className="font-medium text-telemetry-text-muted">Nome:</span> {club.legalRepName || '-'}</p>
-          <p><span className="font-medium text-telemetry-text-muted">CPF:</span> {club.legalRepCpf || '-'}</p>
+          <p><span className="font-medium text-telemetry-text-muted">CPF:</span> {club.legalRepCpf ? maskCpf(club.legalRepCpf) : '-'}</p>
           <p><span className="font-medium text-telemetry-text-muted">Telefone:</span> {club.legalRepPhone || '-'}</p>
           <p><span className="font-medium text-telemetry-text-muted">E-mail:</span> {club.legalRepEmail || '-'}</p>
         </div>

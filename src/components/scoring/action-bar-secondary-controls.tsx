@@ -19,7 +19,7 @@ interface ActionSecondaryControlsProps {
   canShare?: boolean;
 }
 
-const BTN_CLASS = 'min-h-[36px] min-w-[30px] sm:min-h-[36px] sm:min-w-[34px] flex items-center justify-center bg-telemetry-elevated border border-telemetry-border/15 p-0.5 rounded-md hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 transition-colors text-[11px] sm:text-xs cursor-pointer';
+const BTN_CLASS = 'min-h-[34px] min-w-[29px] sm:min-h-[34px] sm:min-w-[30px] flex items-center justify-center bg-telemetry-elevated border border-telemetry-border/15 p-0.5 rounded-md hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 transition-colors text-[11px] sm:text-xs cursor-pointer';
 
 export function ActionSecondaryControls({
   canEdit, serveStep, commentDisabled, onComment, onEditScore, onStats, onShare, onClose, onTimeline, canOpenTimeline, timelineTooltip, canShare,
@@ -32,9 +32,9 @@ export function ActionSecondaryControls({
     : 'Compartilhar partida';
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 p-0.5 rounded-md bg-white/[0.03] border border-telemetry-border/15 min-w-0">
-      <Tooltip content="Alternar tema claro ou escuro" align="end">
-        <ThemeToggleButton className="!min-h-[36px] !min-w-[30px] sm:!min-h-[36px] sm:!min-w-[34px] !p-0.5 !text-[11px] sm:!text-xs" />
+    <div className="flex flex-wrap items-center justify-end gap-1 p-0.5 rounded-md bg-white/[0.03] border border-telemetry-border/15 min-w-0">
+      <Tooltip content="Alternar tema claro ou escuro" align="start">
+        <ThemeToggleButton className="!min-h-[34px] !min-w-[29px] sm:!min-h-[34px] sm:!min-w-[30px] !p-0.5 !text-[11px] sm:!text-xs" />
       </Tooltip>
       <HelpFloatButton variant="inline" />
       {onComment && (

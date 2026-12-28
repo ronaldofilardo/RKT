@@ -39,6 +39,7 @@ export function HelpFloatButton({ variant = 'floating', className }: HelpFloatBu
   const link = (
     <Link
       href={href as Route}
+      data-compact={variant === 'inline' ? 'true' : undefined}
       aria-label="Abrir a Central de Ajuda"
       title="Central de Ajuda"
       className={className ? `${defaultCls} ${className}` : defaultCls}

@@ -1,5 +1,7 @@
 'use client';
 
+import { maskCpf } from '@/core/athlete/cpf';
+
 export interface ContractAcceptance {
   accepted: boolean;
   acceptedAt: string | null;
@@ -48,7 +50,7 @@ export function ClubContractAcceptanceSection({ acceptance }: { acceptance: Cont
         <div className="sm:col-span-2 lg:col-span-2">
           <p className="text-xs font-medium text-telemetry-text-muted uppercase">Representante que Aceitou</p>
           <p className="text-telemetry-text-primary">
-            {acceptance.legalRepName || '—'} {acceptance.legalRepCpf ? `(${acceptance.legalRepCpf})` : ''}
+            {acceptance.legalRepName || '—'} {acceptance.legalRepCpf ? `(${maskCpf(acceptance.legalRepCpf)})` : ''}
           </p>
         </div>
         <div className="sm:col-span-2 lg:col-span-2">
@@ -59,7 +61,7 @@ export function ClubContractAcceptanceSection({ acceptance }: { acceptance: Cont
           <p className="text-xs font-medium text-telemetry-text-muted uppercase">Usuário que Assinou</p>
           <p className="text-telemetry-text-muted">
             {acceptance.accepted
-              ? `${acceptance.legalRepName || 'Representante registrado'} (CPF registrado no aceite: ${acceptance.legalRepCpf || '—'})`
+              ? `${acceptance.legalRepName || 'Representante registrado'} (CPF registrado no aceite: ${acceptance.legalRepCpf ? maskCpf(acceptance.legalRepCpf) : '—'})`
               : 'Nenhum aceite registrado até o momento.'}
           </p>
         </div>

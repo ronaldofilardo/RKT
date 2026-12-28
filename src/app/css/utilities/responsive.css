@@ -8,9 +8,11 @@
   }
 }
 
-/* Improve touch targets on mobile */
+/* Improve touch targets on mobile (compact header/toolbar controls opt out via data-compact) */
 @media (max-width: 640px) {
-  button, a, [role="button"] {
+  button:not([data-compact]),
+  a:not([data-compact]),
+  [role="button"]:not([data-compact]) {
     min-height: 44px;
   }
 }

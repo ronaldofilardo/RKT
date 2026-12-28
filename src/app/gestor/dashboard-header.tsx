@@ -31,6 +31,7 @@ export function DashboardHeader({ me }: DashboardHeaderProps) {
         )}
         <Link
           href={'/onboarding?replay=1&perfil=GESTOR&next=/clube/gestor' as any}
+          data-compact="true"
           className="inline-flex items-center whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border border-telemetry-blue/40 bg-telemetry-blue/10 text-telemetry-blue-light hover:bg-telemetry-blue/20 transition-colors"
         >
           ↻ Tour guiado

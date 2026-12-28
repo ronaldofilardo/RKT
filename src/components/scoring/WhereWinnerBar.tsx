@@ -38,7 +38,7 @@ export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded,
   return (
     <section
       aria-label={isDoubles ? 'Onde estava a dupla vencedora' : 'Onde estava o vencedor do ponto'}
-      className={`rounded-xl bg-telemetry-card/90 backdrop-blur-sm border border-white/10 border-t-4 px-2 py-1.5 transition-colors ${disabled ? 'opacity-45 pointer-events-none cursor-not-allowed select-none' : 'opacity-100 ring-1 ring-white/10'
+      className={`rounded-xl bg-telemetry-card/95 backdrop-blur-sm border border-telemetry-border/15 border-t-4 px-2 py-1.5 transition-colors ${disabled ? 'opacity-80 pointer-events-none cursor-not-allowed select-none' : 'opacity-100 ring-1 ring-telemetry-border/15'
         }`}
       style={{ borderTopColor: 'rgb(var(--telemetry-volt))' }}
     >
@@ -65,10 +65,10 @@ export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded,
               aria-pressed={isSelected}
               onClick={() => !isBtnDisabled && onSelect(opt.value)}
               className={`rounded-lg border px-1 py-1.5 text-[10px] font-medium leading-tight transition-colors flex items-center justify-center text-center min-h-[40px] sm:min-h-[44px] ${isBtnDisabled
-                ? 'opacity-35 cursor-not-allowed border-white/5 bg-white/[0.02] text-telemetry-text-muted select-none'
+                ? 'cursor-not-allowed border-telemetry-border/15 bg-telemetry-elevated/70 text-telemetry-text-muted select-none'
                 : isSelected
-                  ? 'border-telemetry-alert bg-telemetry-alert/15 text-white shadow-[0_0_8px_rgba(var(--telemetry-alert)/0.3)]'
-                  : 'border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10 active:scale-[0.98]'
+                  ? 'border-telemetry-alert bg-telemetry-alert/15 text-telemetry-text-primary shadow-[0_0_8px_rgba(var(--telemetry-alert)/0.3)]'
+                  : 'border-telemetry-border/15 bg-telemetry-elevated/80 text-telemetry-text-primary hover:border-telemetry-border/30 hover:bg-telemetry-elevated active:scale-[0.98]'
                 }`}
             >
               {opt.label}

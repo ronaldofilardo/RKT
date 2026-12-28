@@ -19,6 +19,7 @@ export function PiqueToggleButton({ piqueEnabled = false, onPiqueToggle, disable
     <Tooltip content="Marcar quique na quadra" align="center">
       <button
         type="button"
+        data-compact="true"
         aria-pressed={piqueEnabled}
         aria-label="Marcar quique na quadra"
         onClick={onPiqueToggle}

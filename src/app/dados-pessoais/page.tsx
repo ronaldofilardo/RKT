@@ -15,7 +15,6 @@ export default function DadosPessoaisPage() {
       <DashboardChrome title="Dados Pessoais" />
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
-        <h1 className="text-2xl font-bold">Dados Pessoais</h1>
         <PersonalDataSection
           name={profile.name}
           cpf={profile.cpf}

@@ -61,6 +61,7 @@ export function ActionFooter({
         <Tooltip content={undoTooltip} align="start">
           <button
             type="button"
+            data-compact="true"
             data-testid="undo-button"
             title={undoTooltip}
             onClick={() => onVoltar(serveStep)}

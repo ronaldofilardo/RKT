@@ -20,6 +20,7 @@ export function ActionBarIconButton({
     <Tooltip content={text} align={align}>
       <button
         type="button"
+        data-compact="true"
         data-testid={testId}
         aria-label={label}
         title={text}

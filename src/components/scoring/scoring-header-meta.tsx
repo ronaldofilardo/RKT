@@ -9,7 +9,7 @@ interface ScoringHeaderMetaProps {
 export function ScoringHeaderMeta({ format, tournamentName, round }: ScoringHeaderMetaProps) {
   const formatLabel = getFormatLabel(format);
   return (
-    <div className="flex items-center justify-center gap-1.5 px-2 text-[10px] text-telemetry-text-muted py-0.5 rounded-lg bg-telemetry-card/75 border border-telemetry-border/15 w-full truncate">
+    <div className="flex items-center justify-center gap-1.5 px-2 text-[10px] text-telemetry-text-muted py-0.5 rounded-lg bg-telemetry-card/95 border border-telemetry-border/20 w-full truncate">
       <span className="font-medium text-telemetry-text-primary whitespace-nowrap">{formatLabel}</span>
       {tournamentName && (
         <>

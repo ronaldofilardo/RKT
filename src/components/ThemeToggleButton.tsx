@@ -19,6 +19,7 @@ export function ThemeToggleButton({ className = '' }: ThemeToggleButtonProps) {
   return (
     <button
       type="button"
+      data-compact="true"
       data-testid="theme-toggle-button"
       aria-label={label}
       title={label}
