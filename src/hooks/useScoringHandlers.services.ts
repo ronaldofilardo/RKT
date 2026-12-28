@@ -74,6 +74,7 @@ export function createCoreServices({
     setServeStep,
     closeServeErrorModal,
     onUndoComplete,
+    onProcessingSettled: ctx.onPointProcessed,
     open,
   });
 

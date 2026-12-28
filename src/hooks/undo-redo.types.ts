@@ -26,5 +26,6 @@ export interface UndoRedoDeps {
   setServeStep: (step: "none" | "second") => void;
   closeServeErrorModal: () => void;
   onUndoComplete?: () => void;
+  onProcessingSettled?: () => void;
   open: (modal: string, params?: Record<string, string>) => void;
 }

@@ -56,7 +56,6 @@ export function PointDetailsModalBlock({
         onConfirm={handleConfirm}
         onCancel={() => {
           annotation?.cancelAnnotation?.();
-          state.close();
           state.toast({ type: 'info', message: 'Ponto não registrado' });
         }}
         doubles={

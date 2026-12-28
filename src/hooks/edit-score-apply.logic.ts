@@ -23,6 +23,7 @@ export async function applyEditScoreStateAndCleanup(
   if (engineRef.current) {
     engineRef.current.loadState(newState);
     setScoreState({ type: "EDIT_CONFIRMED", payload: newState });
+    options.setPointsHistory?.([]);
   }
 
   ctx.clearPendingEdit?.();

@@ -14,6 +14,7 @@ export function useScoringPageSessionBridge(
   const {
     suspendedSession,
     setScoreState,
+    setPointsHistory,
     setSessionActive,
     setSuspendedSession,
     setFloorCurrentSets,
@@ -37,6 +38,7 @@ export function useScoringPageSessionBridge(
     fetchMatch,
     persistState,
     setScoreState,
+    setPointsHistory,
     setSessionActive,
     setSuspendedSession,
     setFloorCurrentSets,

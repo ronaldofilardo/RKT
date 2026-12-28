@@ -41,13 +41,19 @@ export function useScoringAnnotationFlow(
   }, [hasFirstServeError, reset]);
 
   const pointCount = state.pointsHistory?.length ?? 0;
-  const lastPointCountRef = useRef(pointCount);
+  const prevActiveModalRef = useRef(state.activeModal);
   useEffect(() => {
-    if (pointCount !== lastPointCountRef.current) {
-      lastPointCountRef.current = pointCount;
-      reset('player1');
+    if (prevActiveModalRef.current === 'point-details' && state.activeModal !== 'point-details') reset('player1');
+    prevActiveModalRef.current = state.activeModal;
+  }, [state.activeModal, reset]);
+
+  const lastScoreStateRef = useRef(state.scoreState);
+  useEffect(() => {
+    if (state.scoreState !== lastScoreStateRef.current) {
+      lastScoreStateRef.current = state.scoreState;
+      if (state.activeModal !== 'point-details') reset('player1');
     }
-  }, [pointCount, reset]);
+  }, [state.scoreState, state.activeModal, reset]);
 
   const isMatchPointNow = isMatchPointActive(derived, state.match?.format);
 
@@ -75,7 +81,7 @@ export function useScoringAnnotationFlow(
     disabled,
     tipo: resolveRallyTipo(flow.howEnded),
     situacao: resolveRallySituacao(flow.whereWinner),
-    ...deriveAnnotationStepFlags(isActive, annotation),
+    ...deriveAnnotationStepFlags(isActive, annotation, state.activeModal),
     setCourtZone: annotation.setCourtZone,
     backToHowEnded,
     ...callbacks,

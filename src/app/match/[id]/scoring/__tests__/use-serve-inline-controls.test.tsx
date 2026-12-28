@@ -18,12 +18,15 @@ function makeHandlers() {
   };
 }
 
-function setup(initial: { step?: 'none' | 'second'; points?: number; modal?: string | null; finished?: boolean; processing?: boolean } = {}) {
+const DEFAULT_SCORE_STATE = {};
+
+function setup(initial: { step?: 'none' | 'second'; points?: number; scoreState?: object; modal?: string | null; finished?: boolean; processing?: boolean } = {}) {
   const handlers = makeHandlers();
   const build = (o: typeof initial) => [
     {
       serveErrorState: { serveStep: o.step ?? 'none' },
       pointsHistory: new Array(o.points ?? 0).fill('p'),
+      scoreState: o.scoreState ?? DEFAULT_SCORE_STATE,
       activeModal: o.modal ?? null,
       // Fixture alinhada a cadfda2: guardas de setup exigem match com sacador
       // definido e state.open para não interceptar o fluxo testado aqui.
@@ -171,15 +174,26 @@ describe('useServeInlineControls — bloqueios e fechamento automático', () => 
   });
 
   it('fecha o painel quando um ponto é registrado por outro caminho', () => {
-    const r = setup({ points: 3 });
+    const r = setup({ points: 3, scoreState: { seq: 3 } });
     toggleOn(r, 'options.onDfDetailsToggle');
     act(() => r.result.current.controls.onAction('out'));
     expect(r.result.current.controls.openAction).toBe('out');
 
-    r.rerender({ points: 4 });
+    r.rerender({ points: 4, scoreState: { seq: 4 } });
 
     expect(r.result.current.controls.openAction).toBeNull();
     expect(r.handlers.dismissServeErrorDetails).toHaveBeenCalled();
+  });
+
+  it('fecha o painel após o 20º ponto quando scoreState muda mesmo com pointsHistory travado em 20', () => {
+    const r = setup({ points: 20, scoreState: { seq: 20 } });
+    toggleOn(r, 'options.onDfDetailsToggle');
+    act(() => r.result.current.controls.onAction('out'));
+    expect(r.result.current.controls.openAction).toBe('out');
+
+    r.rerender({ points: 20, scoreState: { seq: 21 } });
+
+    expect(r.result.current.controls.openAction).toBeNull();
   });
 
   it('fecha o painel quando outro modal abre (ex.: detalhes do ponto)', () => {

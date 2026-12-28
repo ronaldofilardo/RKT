@@ -58,12 +58,12 @@ export function useServeInlineControls(
     handlers.confirmServeError(effect, direction, courtZone);
   };
 
-  const resetKey = `${state.pointsHistory?.length ?? 0}|${step}|${state.activeModal ?? ''}|${derived.p1IsServing}`;
+  const resetKey = `${step}|${state.activeModal ?? ''}|${derived.p1IsServing}`;
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
     if (openRef.current) closeRef.current();
-  }, [resetKey]);
+  }, [resetKey, state.scoreState]);
 
   const toggle = (set: (fn: (v: boolean) => boolean) => void) => () => {
     if (detailsSnapshotRef.current) return;

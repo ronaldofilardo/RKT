@@ -33,6 +33,7 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
       });
       if (match.state === "FINISHED") {
         setShowFinishedBanner(true);
+        void fetchMatch(true);
         return undefined;
       }
       setError("Sincronizando estado da partida — tente novamente.");

@@ -13,6 +13,7 @@ export function isMatchPointActive(derived: ScoringPageDerived, format?: string 
 export function deriveAnnotationStepFlags(
   isActive: boolean,
   annotation: ReturnType<typeof usePointAnnotationFlow>,
+  activeModal?: string | null,
 ) {
   return {
     isHowEnded: isActive && annotation.isHowEnded,
@@ -20,6 +21,6 @@ export function deriveAnnotationStepFlags(
     isServeFault: isActive && annotation.isServeFault,
     isWhereWinner: isActive && annotation.isWhereWinner,
     isSelectWinner: isActive && annotation.isSelectWinner,
-    isDetails: isActive && annotation.isDetails,
+    isDetails: isActive && annotation.isDetails && activeModal === 'point-details',
   };
 }

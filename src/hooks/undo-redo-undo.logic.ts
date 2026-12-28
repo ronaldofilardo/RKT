@@ -16,6 +16,7 @@ export function createUndoLastPoint(deps: UndoRedoDeps) {
     setServeStep,
     closeServeErrorModal,
     onUndoComplete,
+    onProcessingSettled,
   } = deps;
 
   return async function undoLastPoint() {
@@ -32,9 +33,11 @@ export function createUndoLastPoint(deps: UndoRedoDeps) {
 
     if (!engineRef.current || isProcessingRef.current) return;
     isProcessingRef.current = true;
+    let attempted = false;
     try {
       const undone = engineRef.current.undoLastPoint();
       if (!undone) return;
+      attempted = true;
 
       // BUG FIX (2026-09-27): antes, quando o ponto desfeito era DOUBLE_FAULT,
       // o código assumia que o engine guardava 2 entradas de histórico para
@@ -83,6 +86,7 @@ export function createUndoLastPoint(deps: UndoRedoDeps) {
       }
     } finally {
       isProcessingRef.current = false;
+      if (attempted) onProcessingSettled?.();
     }
   };
 }

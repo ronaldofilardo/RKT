@@ -23,7 +23,11 @@ export function createConfirmPointDetails({
     courtZone?: import("@/core/scoring/rally.types").CourtZone,
   ) => {
     const winnerSide = modalParamsRef.current.winner as "player1" | "player2";
-    if (!match || !winnerSide || isProcessingRef.current) return;
+    if (!winnerSide) {
+      setError("Não foi possível identificar o vencedor do ponto. Tente novamente.");
+      return;
+    }
+    if (!match || isProcessingRef.current) return;
 
     const firstFault = serveErrorState.firstServeError;
     const isSecondServe = serveErrorState.serveStep === "second" || firstFault !== null;

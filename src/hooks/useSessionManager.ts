@@ -51,7 +51,7 @@ export function useSessionManager(ctx: SessionManagerContext) {
       return await executeScoreEdit({
         setResults, server, note, onMatchFinished, ctx, match, matchId,
         tokenRef, engineRef, matchVersionRef, suspendedSession, persistState, fetchMatch,
-        setScoreState, setSessionActive, setSuspendedSession,
+        setScoreState, setPointsHistory: ctx.setPointsHistory, setSessionActive, setSuspendedSession,
         abandonCurrentSession, toast,
       });
     },

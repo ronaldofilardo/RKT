@@ -25,6 +25,7 @@ export interface ExecuteEditScoreOptions {
   ) => Promise<{ success: boolean; needsResync?: boolean; code?: string }>;
   fetchMatch: (forceEngineReset?: boolean) => Promise<void>;
   setScoreState: Dispatch<ScoreAction>;
+  setPointsHistory?: Dispatch<SetStateAction<string[]>>;
   setSessionActive: Dispatch<SetStateAction<boolean>>;
   setSuspendedSession: Dispatch<SetStateAction<SuspendedSessionState | null>>;
   abandonCurrentSession: () => Promise<boolean>;

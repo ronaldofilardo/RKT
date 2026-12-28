@@ -29,6 +29,7 @@ export interface SessionManagerContext {
   persistState: (state: ScoringState, label: string, persistOptions?: { allowScoreEdit?: boolean; isManualScoreEdit?: boolean; history?: HistoryEntry[]; note?: string }) => Promise<{ success: boolean; needsResync?: boolean; code?: string }>;
 
   setScoreState: Dispatch<ScoreAction>;
+  setPointsHistory?: Dispatch<SetStateAction<string[]>>;
   setSessionActive: Dispatch<SetStateAction<boolean>>;
   setSuspendedSession: Dispatch<SetStateAction<SuspendedSessionState | null>>;
   setFloorCurrentSets: Dispatch<
