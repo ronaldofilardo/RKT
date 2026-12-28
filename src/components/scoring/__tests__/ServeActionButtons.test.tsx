@@ -28,16 +28,16 @@ describe('ServeActionButtons — Ace / Out / Net sob o card do sacador', () => {
     renderButtons();
 
     expect(screen.getByRole('button', { name: 'Ace' })).toHaveClass('text-telemetry-volt');
-    expect(screen.getByRole('button', { name: 'Out' })).toHaveClass('text-red-400');
-    expect(screen.getByRole('button', { name: 'Net' })).toHaveClass('text-slate-200');
+    expect(screen.getByRole('button', { name: 'Out' })).toHaveClass('text-telemetry-error', 'dark:text-red-300');
+    expect(screen.getByRole('button', { name: 'Net' })).toHaveClass('text-telemetry-text-primary');
     expect(screen.queryByText('Dupla falta')).not.toBeInTheDocument();
   });
 
   it('no 2º saque Out e Net viram "Dupla falta" com nome acessível preservado', () => {
     renderButtons({ step: 'second' });
 
-    expect(screen.getByRole('button', { name: 'Out' })).toHaveClass('bg-telemetry-error/20');
-    expect(screen.getByRole('button', { name: 'Net' })).toHaveClass('bg-telemetry-error/20');
+    expect(screen.getByRole('button', { name: 'Out' })).toHaveClass('bg-telemetry-error', 'text-telemetry-base');
+    expect(screen.getByRole('button', { name: 'Net' })).toHaveClass('bg-telemetry-error', 'text-telemetry-base');
     expect(screen.getAllByText('Dupla falta')).toHaveLength(2);
   });
 

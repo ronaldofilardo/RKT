@@ -10,15 +10,75 @@
 @import './css/utilities/safe-area.css';
 @import './css/utilities/animations.css';
 @import './css/utilities/responsive.css';
-@import './css/components/form-inputs-base.css';
-@import './css/components/form-inputs-dark.css';
-@import './css/components/form-inputs-light.css';
 @import './css/components/form-inputs-calendar.css';
 @import './css/components/scoring.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* Form inputs — base (herda tokens --telemetry-* para light/dark sem flash) */
+  select,
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="email"],
+  input[type="password"] {
+    background-color: rgb(var(--telemetry-card));
+    color: rgb(var(--telemetry-text-primary));
+  }
+
+  select option,
+  input option {
+    color: rgb(var(--telemetry-text-primary));
+    background-color: rgb(var(--telemetry-card));
+  }
+
+  select::placeholder,
+  input::placeholder {
+    color: rgb(var(--telemetry-text-muted));
+  }
+
+  select:focus,
+  input:focus {
+    background-color: rgb(var(--telemetry-card));
+    color: rgb(var(--telemetry-text-primary));
+  }
+
+  /* Form inputs — Dark Mode (.dark, [data-theme="dark"]) */
+  .dark select,
+  .dark input,
+  [data-theme="dark"] select,
+  [data-theme="dark"] input,
+  .dark select option,
+  [data-theme="dark"] select option,
+  .dark select:focus,
+  .dark input:focus,
+  [data-theme="dark"] select:focus,
+  [data-theme="dark"] input:focus {
+    color-scheme: dark;
+    background-color: rgb(var(--telemetry-elevated));
+    color: rgb(var(--telemetry-text-primary));
+  }
+
+  /* Form inputs — Light Mode (.light, [data-theme="light"]) */
+  .light select,
+  .light input,
+  [data-theme="light"] select,
+  [data-theme="light"] input,
+  .light select option,
+  [data-theme="light"] select option,
+  .light select:focus,
+  .light input:focus,
+  [data-theme="light"] select:focus,
+  [data-theme="light"] input:focus {
+    color-scheme: light;
+    background-color: rgb(var(--telemetry-card));
+    color: rgb(var(--telemetry-text-primary));
+  }
+}
 
 @layer utilities {
   .tabular-nums {
