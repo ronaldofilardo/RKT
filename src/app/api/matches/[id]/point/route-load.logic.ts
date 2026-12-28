@@ -54,12 +54,11 @@ export async function loadMatchForPoint(
 
   await validateMatchAnnotatorPermission(match, id, userId, userRole, tx, actorPlayerId);
 
-  const [accessLevel, existingPoint] = await Promise.all([
-    match.ctId ? resolveCtAccessLevel(match.ctId, tx) : Promise.resolve(null),
-    clientEventId
-      ? tx.pointLog.findFirst({ where: { matchId: id, clientEventId }, select: { id: true, sequenceNumber: true } })
-      : Promise.resolve(null),
-  ]);
+  // Consultas sequenciais no mesmo `tx` (evita concorrência sobre uma única conexão de transação Prisma).
+  const accessLevel = match.ctId ? await resolveCtAccessLevel(match.ctId, tx) : null;
+  const existingPoint = clientEventId
+    ? await tx.pointLog.findFirst({ where: { matchId: id, clientEventId }, select: { id: true, sequenceNumber: true } })
+    : null;
 
   if (accessLevel === 'READ_ONLY') {
     throw new TransactionError(

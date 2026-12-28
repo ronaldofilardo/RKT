@@ -60,8 +60,8 @@ describe("logger namespace", () => {
       expect(spy).toHaveBeenCalledWith("[POINT] Sequence conflict:", { expected: 5, received: 3 });
     });
 
-    it("logger.point.requestTimeout chama console.error com mensagem fixa", () => {
-      const spy = jest.spyOn(console, "error").mockImplementation();
+    it("logger.point.requestTimeout chama console.warn com mensagem fixa", () => {
+      const spy = jest.spyOn(console, "warn").mockImplementation();
       logger.point.requestTimeout();
       expect(spy).toHaveBeenCalledWith("[syncPointToServer] Request timeout");
     });
@@ -130,8 +130,8 @@ describe("logger namespace", () => {
 });
 
 describe("TIMEOUTS constants", () => {
-  it("POINT_REQUEST_ABORT_MS é 10 segundos (caracterização histórica)", () => {
-    expect(TIMEOUTS.POINT_REQUEST_ABORT_MS).toBe(10_000);
+  it("POINT_REQUEST_ABORT_MS é 25 segundos (acima do budget maxWait 5s + timeout 15s da transação)", () => {
+    expect(TIMEOUTS.POINT_REQUEST_ABORT_MS).toBe(25_000);
   });
 
   it("OFFLINE_SYNC_RETRY_MS é 30 segundos", () => {

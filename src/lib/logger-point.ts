@@ -42,7 +42,7 @@ export const pointLogger = {
     console.error("[POINT RESPONSE ERROR]", status, JSON.stringify(body, null, 2)),
   responseErrorText: (status: number, text: string) =>
     console.error("[POINT RESPONSE ERROR]", status, text),
-  requestTimeout: () => console.error("[syncPointToServer] Request timeout"),
+  requestTimeout: () => console.warn("[syncPointToServer] Request timeout"),
   requestError: (err: unknown) => console.error("[syncPointToServer] Request error", err),
   parseResponseError: (err: unknown) => console.error("[syncPointToServer:parse-response]", err),
   api: {

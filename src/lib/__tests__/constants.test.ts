@@ -33,8 +33,8 @@ describe("TIMEOUTS", () => {
     expect(TIMEOUTS.OFFLINE_SYNC_RETRY_MS).toBe(30000);
   });
 
-  it("should have POINT_REQUEST_ABORT_MS = 10000", () => {
-    expect(TIMEOUTS.POINT_REQUEST_ABORT_MS).toBe(10000);
+  it("should have POINT_REQUEST_ABORT_MS = 25000", () => {
+    expect(TIMEOUTS.POINT_REQUEST_ABORT_MS).toBe(25000);
   });
 });
 
