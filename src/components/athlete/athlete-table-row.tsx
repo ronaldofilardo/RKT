@@ -54,7 +54,7 @@ export function AthleteTableRow({
         <div className="flex flex-col items-start gap-1">
           <span className="text-telemetry-text-primary">{profileParts.length > 0 ? profileParts.join(' · ') : '-'}</span>
           {a.isMinor && (
-            <span title="Atleta menor de 18 anos sob regime de tutela legal" className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+            <span title="Atleta menor de 18 anos sob regime de tutela legal" className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35 whitespace-nowrap">
               Menor (Tutela)
             </span>
           )}

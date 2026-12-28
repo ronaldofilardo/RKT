@@ -53,7 +53,7 @@ export function ClubMatchActionButtons({
         </button>
       )}
       {f.showFinish && (
-        <button type="button" onClick={() => onFinish!(m)} title="Finalizar partida e encerrar anotadores indicados" className="inline-flex items-center px-2 py-1 bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25 text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+        <button type="button" onClick={() => onFinish!(m)} title="Finalizar partida e encerrar anotadores indicados" className="inline-flex items-center px-2 py-1 bg-telemetry-volt/15 border border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/25 text-xs font-semibold rounded-lg transition-colors cursor-pointer">
           Finalizar
         </button>
       )}

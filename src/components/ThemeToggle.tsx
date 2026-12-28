@@ -39,7 +39,7 @@ export function ThemeToggle({ fullWidth = false, className = '' }: ThemeTogglePr
   const currentTheme = theme === 'system' ? resolvedTheme : theme;
   const isDark = currentTheme === 'dark';
   const label = isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro';
-  const sizeClass = fullWidth ? 'w-full px-3 py-1.5 text-xs font-medium' : 'p-1.5';
+  const sizeClass = fullWidth ? 'w-full px-3 py-1.5 text-xs font-medium' : 'h-8 w-8 p-1.5 shrink-0';
 
   return (
     <button

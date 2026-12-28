@@ -56,7 +56,7 @@ export function ActionFooter({
   const commentDisabled = Boolean(disabled);
   const undoTooltip = 'Desfazer último ponto ou ação';
   return (
-    <div className="flex items-center justify-between gap-1.5 sm:gap-3 text-telemetry-text-primary">
+    <div className="flex flex-wrap items-center justify-between gap-1.5 gap-y-1 sm:gap-3 text-telemetry-text-primary min-w-0">
       <div className="flex items-center flex-shrink-0">
         <Tooltip content={undoTooltip} align="start">
           <button
@@ -72,7 +72,7 @@ export function ActionFooter({
         </Tooltip>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 min-w-0 max-w-full">
         <PiqueToggleButton piqueEnabled={piqueEnabled} onPiqueToggle={onPiqueToggle} disabled={disabled} />
         <ActionSecondaryControls
           canEdit={canEdit}

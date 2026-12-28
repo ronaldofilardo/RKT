@@ -32,14 +32,14 @@ export function ActionSecondaryControls({
     : 'Compartilhar partida';
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 p-0.5 rounded-md bg-white/[0.03] border border-telemetry-border/15 flex-shrink-0">
+    <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 p-0.5 rounded-md bg-white/[0.03] border border-telemetry-border/15 min-w-0">
       <Tooltip content="Alternar tema claro ou escuro" align="end">
         <ThemeToggleButton className="!min-h-[36px] !min-w-[30px] sm:!min-h-[36px] sm:!min-w-[34px] !p-0.5 !text-[11px] sm:!text-xs" />
       </Tooltip>
       <HelpFloatButton variant="inline" />
       {onComment && (
         <ActionBarIconButton label="Adicionar comentário" onClick={onComment} disabled={commentDisabled} className={BTN_CLASS}>
-          <span aria-hidden="true">💬</span>
+          <svg className="w-3.5 h-3.5 text-telemetry-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h8m-8 4h5m-9 6l2.5-3H19a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2h1v3z" /></svg>
         </ActionBarIconButton>
       )}
       {canEdit && (

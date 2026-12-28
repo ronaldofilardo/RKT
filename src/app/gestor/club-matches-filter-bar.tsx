@@ -61,7 +61,7 @@ export function ClubMatchesFilterBar({
           <select
             value={annotator}
             onChange={(e) => onAnnotatorChange(e.target.value)}
-            className="px-2 py-1 rounded-lg border border-white/10 bg-telemetry-elevated text-telemetry-text-primary [color-scheme:dark]"
+            className="px-2 py-1 rounded-lg border border-telemetry-border/20 bg-telemetry-elevated text-telemetry-text-primary"
           >
             <option value="">Todos</option>
             {annotators.map((m) => (
@@ -84,7 +84,7 @@ export function ClubMatchesFilterBar({
             title={isReadOnly ? 'Clube em modo consulta' : undefined}
             className="px-3 py-1.5 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5"
           >
-            <span>➕</span>
+            <span aria-hidden="true">+</span>
             <span>Nova Partida</span>
           </button>
         )}

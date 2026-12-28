@@ -65,8 +65,8 @@ export function CoachMobileCard({
               type="button" onClick={onToggleActive} disabled={toggling} aria-busy={toggling}
               className={`px-2.5 py-1.5 border text-xs font-medium rounded-lg cursor-pointer disabled:opacity-50 ${
                 isSuspended
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
-                  : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
+                  ? 'bg-telemetry-volt/15 border-telemetry-volt/35 text-telemetry-volt hover:bg-telemetry-volt/25'
+                  : 'bg-telemetry-alert/15 border-telemetry-alert/35 text-telemetry-alert hover:bg-telemetry-alert/25'
               }`}
             >
               {toggling ? 'Salvando...' : isSuspended ? 'Reativar' : 'Inativar'}

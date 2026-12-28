@@ -18,12 +18,11 @@ export function DashboardHeader({ me }: DashboardHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
       <div>
-        <h1 className="sr-only">Painel do Gestor</h1>
         <p className="text-sm text-telemetry-text-muted">
           Gestor: <span className="text-telemetry-text-primary font-medium">{me.user.name}</span>
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {showSwitcher && (
           <ContextSwitcher
             activeContextId={me.activeContextId}
@@ -32,11 +31,11 @@ export function DashboardHeader({ me }: DashboardHeaderProps) {
         )}
         <Link
           href={'/onboarding?replay=1&perfil=GESTOR&next=/clube/gestor' as any}
-          className="px-3 py-1 rounded-full text-xs font-semibold border border-telemetry-blue/40 bg-telemetry-blue/10 text-telemetry-blue-light hover:bg-telemetry-blue/20 transition-colors"
+          className="inline-flex items-center whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border border-telemetry-blue/40 bg-telemetry-blue/10 text-telemetry-blue-light hover:bg-telemetry-blue/20 transition-colors"
         >
           ↻ Tour guiado
         </Link>
-        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${isCtActive ? 'bg-telemetry-volt/20 text-telemetry-volt' : 'bg-telemetry-alert/20 text-telemetry-alert'}`}>
+        <span className={`inline-flex items-center whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${isCtActive ? 'bg-telemetry-volt/20 text-telemetry-volt' : 'bg-telemetry-alert/20 text-telemetry-alert'}`}>
           {isCtActive ? 'Clube Ativo' : 'Clube Pendente'}
         </span>
       </div>

@@ -64,7 +64,7 @@ export function AthleteMobileCard({
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-telemetry-border/10">
         {a.isMinor ? (
-          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
             Menor (Tutela)
           </span>
         ) : <span />}

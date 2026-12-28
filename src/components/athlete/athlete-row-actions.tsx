@@ -64,7 +64,9 @@ export function AthleteRowActions({
           type="button" onClick={onToggleActive} disabled={togglingActive} aria-busy={togglingActive}
           aria-label={isInactive ? `Reativar atleta ${athlete.name}` : `Inativar atleta ${athlete.name}`}
           className={`inline-flex items-center gap-1 ${btnPad} rounded-lg border font-medium transition-colors cursor-pointer disabled:opacity-50 ${
-            isInactive ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20' : 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20'
+            isInactive
+              ? 'bg-telemetry-volt/15 border-telemetry-volt/35 text-telemetry-volt hover:bg-telemetry-volt/25'
+              : 'bg-telemetry-alert/15 border-telemetry-alert/35 text-telemetry-alert hover:bg-telemetry-alert/25'
           }`}
         >
           {togglingActive ? 'Salvando...' : (isInactive ? 'Reativar' : 'Inativar')}

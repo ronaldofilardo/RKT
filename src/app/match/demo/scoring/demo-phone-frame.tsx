@@ -12,7 +12,7 @@ export function DemoPhoneFrame({ notice, children }: DemoPhoneFrameProps) {
         <div className="hidden sm:flex items-center justify-center h-5 bg-neutral-900 flex-shrink-0">
           <span className="w-20 h-3 rounded-full bg-black/80" aria-hidden="true" />
         </div>
-        <div className="bg-amber-500/15 border-b border-amber-500/30 px-2.5 py-1 text-center text-[10px] font-medium text-amber-300 flex-shrink-0 truncate">
+        <div className="bg-telemetry-alert/15 border-b border-telemetry-alert/35 px-2.5 py-1 text-center text-[10px] font-semibold text-telemetry-alert flex-shrink-0 truncate">
           {notice ?? 'Modo demonstração — nada é gravado.'}
         </div>
         {children}
