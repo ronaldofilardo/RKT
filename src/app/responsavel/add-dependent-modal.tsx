@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Modal } from '@/components/ui/modal';
 import { ConviteConsentBoxes } from './convite/[token]/convite-consent-boxes';
 import { AddDependentFields } from './add-dependent-fields';
 import { createGuardianDependent } from './guardian-actions.api';
@@ -48,15 +49,17 @@ export function AddDependentModal({ open, onClose, onCreated }: AddDependentModa
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="add-dependent-title">
-      <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
-        <div className="flex items-start justify-between border-b border-telemetry-border/20 pb-3">
-          <div>
-            <h2 id="add-dependent-title" className="text-lg font-bold text-telemetry-text-primary">Adicionar Dependente (ECA Digital)</h2>
-            <p className="text-xs text-telemetry-text-muted">Cada menor possui termo de consentimento e vínculo independentes.</p>
-          </div>
-          <button type="button" onClick={onClose} disabled={submitting} aria-label="Fechar" className="text-telemetry-text-muted hover:text-telemetry-text-primary">✕</button>
-        </div>
+    <Modal
+      open={open}
+      onClose={() => { if (!submitting) onClose(); }}
+      closeOnEscape={!submitting}
+      closeOnBackdrop={!submitting}
+      showCloseButton={!submitting}
+      title="Adicionar Dependente (ECA Digital)"
+      subtitle="Cada menor possui termo de consentimento e vínculo independentes."
+      size="lg"
+    >
+      <div className="space-y-4">
         {error && <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
         <form onSubmit={handleSubmit} className="space-y-3">
           <AddDependentFields
@@ -72,13 +75,13 @@ export function AddDependentModal({ open, onClose, onCreated }: AddDependentModa
             declaration={declaration} setDeclaration={setDeclaration}
           />
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} disabled={submitting} className="px-4 py-2 rounded-lg border border-telemetry-border/30 text-xs text-telemetry-text-muted">Cancelar</button>
-            <button type="submit" disabled={submitting || !dataConsent || !declaration || !minorName || !minorBirthDate} aria-busy={submitting} className="px-4 py-2 rounded-lg bg-telemetry-blue text-white text-xs font-semibold disabled:opacity-50">
+            <button type="button" onClick={onClose} disabled={submitting} className="px-4 py-2 rounded-xl border border-telemetry-border/30 text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Cancelar</button>
+            <button type="submit" disabled={submitting || !dataConsent || !declaration || !minorName || !minorBirthDate} aria-busy={submitting} className="px-4 py-2 rounded-xl bg-telemetry-blue hover:opacity-90 text-white text-xs font-semibold disabled:opacity-50">
               {submitting ? 'Salvando...' : 'Salvar Dependente'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }

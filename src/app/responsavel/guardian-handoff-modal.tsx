@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Modal } from '@/components/ui/modal';
 
 export interface DependentHandoffTarget {
   linkId: string;
@@ -50,13 +51,12 @@ export function GuardianHandoffModal({ open, dependents, onClose, onAllResolved 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Transferir tutela antes de encerrar conta">
-      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-telemetry-card p-5 space-y-4">
-        <h3 className="text-base font-bold text-telemetry-text-primary">Dependentes menores</h3>
+    <Modal open={open} onClose={onClose} title="Dependentes menores" subtitle="Transferir tutela antes de encerrar conta" size="md">
+      <div className="space-y-4">
         <p className="text-xs text-telemetry-text-muted">
           O menor não é penalizado. Até um novo responsável assumir a tutela, o acesso dele fica pausado e a academia/treinador é avisado.
         </p>
-        {error && <p className="text-xs text-telemetry-error">{error}</p>}
+        {error && <p role="alert" className="text-xs text-telemetry-error bg-telemetry-error/10 border border-telemetry-error/30 rounded-lg p-2.5">{error}</p>}
         {inviteUrl && (
           <div className="rounded-lg border border-telemetry-volt/40 bg-telemetry-elevated p-3 space-y-1">
             <p className="text-xs font-semibold text-telemetry-volt">Link gerado (válido por 7 dias):</p>
@@ -64,29 +64,29 @@ export function GuardianHandoffModal({ open, dependents, onClose, onAllResolved 
           </div>
         )}
         {remaining.map((dep) => (
-          <div key={dep.linkId} className="rounded-xl border border-white/10 p-3 space-y-2">
+          <div key={dep.linkId} className="rounded-xl border border-telemetry-border/15 p-3 space-y-2">
             <p className="text-sm font-semibold">{dep.name}</p>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome do novo responsável (opcional)" className="w-full rounded-lg border border-white/10 bg-telemetry-elevated px-3 py-1.5 text-xs" />
-            <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="E-mail ou telefone (opcional)" className="w-full rounded-lg border border-white/10 bg-telemetry-elevated px-3 py-1.5 text-xs" />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome do novo responsável (opcional)" className="w-full rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-1.5 text-xs" />
+            <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="E-mail ou telefone (opcional)" className="w-full rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-1.5 text-xs" />
             <div className="flex flex-wrap gap-2 justify-end">
-              <button type="button" disabled={busyId === dep.linkId} onClick={() => submit(dep.linkId, 'RELEASE_WITHOUT_GUARDIAN')} className="rounded-lg border border-telemetry-error/40 px-3 py-1 text-xs font-semibold text-telemetry-error">
+              <button type="button" disabled={busyId === dep.linkId} onClick={() => submit(dep.linkId, 'RELEASE_WITHOUT_GUARDIAN')} className="rounded-lg border border-telemetry-error/40 px-3 py-1 text-xs font-semibold text-telemetry-error hover:bg-telemetry-error/10">
                 Cancelar mesmo sem responsável
               </button>
-              <button type="button" disabled={busyId === dep.linkId} onClick={() => submit(dep.linkId, 'TRANSFER')} className="rounded-lg bg-telemetry-blue px-3 py-1 text-xs font-semibold text-white">
+              <button type="button" disabled={busyId === dep.linkId} onClick={() => submit(dep.linkId, 'TRANSFER')} className="rounded-lg bg-telemetry-blue hover:opacity-90 px-3 py-1 text-xs font-semibold text-white">
                 Gerar link para novo responsável
               </button>
             </div>
           </div>
         ))}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="text-xs text-telemetry-text-muted px-3 py-1.5">Fechar</button>
+          <button type="button" onClick={onClose} className="text-xs text-telemetry-text-muted hover:text-telemetry-text-primary px-3 py-1.5">Fechar</button>
           {remaining.length === 0 && (
-            <button type="button" onClick={onAllResolved} className="rounded-lg bg-telemetry-error px-3 py-1.5 text-xs font-semibold text-white">
+            <button type="button" onClick={onAllResolved} className="rounded-lg bg-telemetry-error hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-white">
               Prosseguir com encerramento
             </button>
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

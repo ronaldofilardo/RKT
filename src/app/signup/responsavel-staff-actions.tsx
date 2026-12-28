@@ -44,7 +44,7 @@ export function ResponsavelStaffActions({
           type="button"
           onClick={isExternal && inviteGenerated ? onFinish : onSubmit}
           disabled={submitting || (!inviteGenerated && !canSubmit)}
-          className={`${BUTTON_BASE} bg-telemetry-blue hover:bg-telemetry-blue-light text-white shadow-sm transition-colors`}
+          className={`${BUTTON_BASE} bg-telemetry-blue hover:opacity-90 text-white shadow-sm transition-colors`}
         >
           {label}
         </button>

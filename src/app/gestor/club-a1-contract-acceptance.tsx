@@ -76,7 +76,7 @@ export function ClubA1ContractAcceptance({ ctId }: ClubA1ContractAcceptanceProps
         </div>
 
         <label className="flex items-start gap-2.5 text-xs text-telemetry-text-primary cursor-pointer">
-          <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 rounded border-telemetry-border" />
+          <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 rounded border-telemetry-border/30" />
           <span>Li, compreendi e aceito integralmente o Contrato de Prestação de Serviços (A.1) em nome do clube.</span>
         </label>
 

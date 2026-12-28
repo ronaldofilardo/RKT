@@ -196,7 +196,7 @@ describe('MatchTimelineView — edge cases', () => {
     expect(screen.getByText('Final')).toBeInTheDocument();
     expect(screen.getByText('Saibro')).toBeInTheDocument();
     expect(screen.getByText('Quadra central Philippe-Chatrier, bolas novas')).toBeInTheDocument();
-    expect(screen.getByText('💬 Comentários')).toBeInTheDocument();
+    expect(screen.getByText('Comentários')).toBeInTheDocument();
   });
 });
 

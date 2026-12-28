@@ -46,7 +46,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isLoading || passwordChangeNotice || isLockedOut}
-              className="w-full bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-3 rounded-lg disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
+              className="w-full bg-telemetry-blue hover:opacity-90 text-white font-semibold py-3 rounded-lg disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
             >
               {passwordChangeNotice ? 'Redirecionando...' : isLockedOut ? `Aguarde ${countdown}` : isLoading ? 'Entrando...' : 'Entrar'}
             </button>

@@ -48,7 +48,7 @@ export function AdminClubRow({ club, toggling, onToggleBillingExempt }: AdminClu
           onClick={() => onToggleBillingExempt(club)}
           className={`px-3 py-1 rounded text-xs font-semibold border transition-colors disabled:opacity-50 ${
             isExempt
-              ? 'border-telemetry-amber/40 text-telemetry-amber hover:bg-telemetry-amber/10'
+              ? 'border-telemetry-alert/40 text-telemetry-alert hover:bg-telemetry-alert/10'
               : 'border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/10'
           }`}
         >

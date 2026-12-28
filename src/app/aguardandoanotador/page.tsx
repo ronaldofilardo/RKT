@@ -64,23 +64,24 @@ export default function AguardandoAnotadorPage() {
   if (!matchId) return (<><AnnotatorB4Acceptance /><DashboardPage /></>);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center px-4">
       <AnnotatorB4Acceptance />
       <div className="text-center max-w-sm">
-        <div className="animate-spin rounded-full h-14 w-14 border-4 border-sky-200 border-t-sky-600 mx-auto" />
-        <p className="text-gray-700 mt-6 text-lg font-semibold">Aguardando o início da partida</p>
-        <p className="text-gray-400 text-sm mt-2 leading-relaxed">
+        <div className="animate-spin rounded-full h-14 w-14 border-4 border-telemetry-border/20 border-t-telemetry-blue mx-auto" />
+        <p className="text-telemetry-text-primary mt-6 text-lg font-semibold">Aguardando o início da partida</p>
+        <p className="text-telemetry-text-muted text-sm mt-2 leading-relaxed">
           Você será redirecionado assim que a partida começar.
         </p>
-        <p className="text-gray-300 text-xs mt-4">
+        <p className="text-telemetry-text-muted/80 text-xs mt-4 tabular-nums">
           Esperando há {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
         </p>
-        {error && <p className="text-red-500 text-sm mt-3 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+        {error && <p role="alert" className="text-telemetry-error text-sm mt-3 bg-telemetry-error/10 border border-telemetry-error/30 rounded-lg px-3 py-2">{error}</p>}
         <button
+          type="button"
           onClick={() => router.push(homeForProfileString(readUserRole()) as any)}
-          className="mt-6 text-sky-600 hover:text-sky-700 underline text-sm"
+          className="mt-6 text-telemetry-blue-light hover:underline text-sm"
         >
-          ← Voltar
+          Voltar
         </button>
       </div>
     </div>

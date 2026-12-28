@@ -37,14 +37,14 @@ export function DoublesInitialFormationBody({
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button" onClick={() => onServingSideChange('player1')}
-            className={`p-3 rounded-xl border text-left transition-all ${isP1Serving ? 'border-telemetry-blue-light bg-telemetry-blue/20 text-white' : 'border-white/10 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-white'}`}
+            className={`p-3 rounded-xl border text-left transition-all ${isP1Serving ? 'border-telemetry-blue-light bg-telemetry-blue/20 text-white' : 'border-white/10 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
           >
             <span className="text-xs font-bold block text-telemetry-blue-light">Dupla 1</span>
             <span className="text-xs truncate block">{p1.name} &amp; {p1Partner.name}</span>
           </button>
           <button
             type="button" onClick={() => onServingSideChange('player2')}
-            className={`p-3 rounded-xl border text-left transition-all ${!isP1Serving ? 'border-green-400 bg-green-600/20 text-white' : 'border-white/10 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-white'}`}
+            className={`p-3 rounded-xl border text-left transition-all ${!isP1Serving ? 'border-green-400 bg-green-600/20 text-white' : 'border-white/10 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
           >
             <span className="text-xs font-bold block text-green-400">Dupla 2</span>
             <span className="text-xs truncate block">{p2.name} &amp; {p2Partner.name}</span>
@@ -61,7 +61,7 @@ export function DoublesInitialFormationBody({
             {[p1, p1Partner].map((pl) => (
               <button
                 key={pl.id} type="button" onClick={() => onSelectD1(pl.id)}
-                className={`py-2 px-3 text-xs rounded-lg text-left transition-all ${d1ActiveId === pl.id ? 'bg-telemetry-blue text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
+                className={`py-2 px-3 text-xs rounded-lg text-left transition-all ${d1ActiveId === pl.id ? 'bg-telemetry-blue text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
               >
                 {isP1Serving ? `1º: ${pl.name}` : `Deuce: ${pl.name}`}
               </button>
@@ -77,7 +77,7 @@ export function DoublesInitialFormationBody({
             {[p2, p2Partner].map((pl) => (
               <button
                 key={pl.id} type="button" onClick={() => onSelectD2(pl.id)}
-                className={`py-2 px-3 text-xs rounded-lg text-left transition-all ${d2ActiveId === pl.id ? 'bg-green-600 text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'}`}
+                className={`py-2 px-3 text-xs rounded-lg text-left transition-all ${d2ActiveId === pl.id ? 'bg-green-600 text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
               >
                 {!isP1Serving ? `1º: ${pl.name}` : `Deuce: ${pl.name}`}
               </button>

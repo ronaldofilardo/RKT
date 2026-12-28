@@ -47,7 +47,7 @@ export function AdminClubBillingBadge({ billingState }: AdminClubBillingBadgePro
 
   if (status === 'LAST_FREE') {
     return (
-      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-amber/20 text-telemetry-amber">
+      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-alert/20 text-telemetry-alert">
         Último dia de trial!
       </span>
     );
@@ -55,7 +55,7 @@ export function AdminClubBillingBadge({ billingState }: AdminClubBillingBadgePro
 
   if (status === 'PAST_DUE') {
     return (
-      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-orange-500/20 text-orange-400">
+      <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-orange/20 text-telemetry-orange-light">
         Inadimplente{daysOverdue != null ? ` · ${daysOverdue}d` : ''}
       </span>
     );

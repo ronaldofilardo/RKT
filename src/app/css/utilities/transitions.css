@@ -32,9 +32,13 @@ a,
 }
 
 .transition-base {
-  transition: all var(--motion-base) var(--ease-standard);
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
 }
 
 .transition-fast {
-  transition: all var(--motion-fast) var(--ease-standard);
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
 }

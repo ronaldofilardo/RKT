@@ -10,7 +10,7 @@ export function CommentModeTabs({ mode, onChange }: CommentModeTabsProps) {
     `flex-1 py-2 rounded-lg text-sm font-bold transition-all ${
       active
         ? `${activeBg} text-white shadow`
-        : 'text-telemetry-text-muted hover:text-white'
+        : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
     }`;
 
   return (

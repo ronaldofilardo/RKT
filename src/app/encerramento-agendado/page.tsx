@@ -41,7 +41,7 @@ export default function EncerramentoAgendadoPage() {
           disabled={busy || !profile.userId}
           aria-busy={busy}
           onClick={handleCancelClosure}
-          className="w-full rounded-xl bg-telemetry-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-telemetry-blue-light disabled:opacity-50"
+          className="w-full rounded-xl bg-telemetry-blue px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
         >
           {busy ? 'Cancelando...' : 'Cancelar encerramento e reativar conta'}
         </button>

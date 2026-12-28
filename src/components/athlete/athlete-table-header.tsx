@@ -31,7 +31,7 @@ export function AthleteTableHeader({
               aria-label="Selecionar todos"
               checked={allSelected}
               onChange={(e) => onSelectAll?.(e.target.checked)}
-              className="w-4 h-4 text-telemetry-blue border-telemetry-border rounded"
+              className="w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded"
             />
           </th>
         )}

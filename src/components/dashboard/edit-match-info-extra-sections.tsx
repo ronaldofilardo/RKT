@@ -54,14 +54,14 @@ export function FormFooter({ saving, onClose }: { saving: boolean; onClose: () =
         type="button"
         onClick={onClose}
         disabled={saving}
-        className="px-4 py-2 text-xs font-medium text-telemetry-text-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors"
+        className="px-4 py-2 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary rounded-lg hover:bg-white/5 transition-colors"
       >
         Cancelar
       </button>
       <button
         type="submit"
         disabled={saving}
-        className="px-4 py-2 text-xs font-semibold text-white bg-telemetry-blue hover:bg-telemetry-blue-light rounded-lg transition-colors shadow-sm disabled:opacity-50"
+        className="px-4 py-2 text-xs font-semibold text-white bg-telemetry-blue hover:opacity-90 rounded-lg transition-colors shadow-sm disabled:opacity-50"
       >
         {saving ? 'Salvando...' : 'Salvar Alterações'}
       </button>

@@ -85,7 +85,7 @@ describe('AdvancedStatsHeader — parciais e metadados lado a lado', () => {
 
     expect(screen.getByText('Evento')).toBeInTheDocument();
     expect(screen.getByText('Open Classic')).toBeInTheDocument();
-    expect(screen.getByText('Piso & Clima')).toBeInTheDocument();
+    expect(screen.getByText('Piso e Clima')).toBeInTheDocument();
     expect(screen.getByText('Saibro')).toBeInTheDocument();
     expect(screen.getByText('Tempo Total')).toBeInTheDocument();
     expect(screen.getByText('116 min')).toBeInTheDocument();

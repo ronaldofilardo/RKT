@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { Modal } from '@/components/ui/modal';
 import type { ClubMatchItem, CoachItem } from './types';
 import { IndicarAnotadorCoachList } from './indicar-anotador-coach-list';
 import { useIndicarAnotador } from './use-indicar-anotador';
@@ -39,23 +40,17 @@ export function IndicarAnotadorModal({
   const matchTitle = `${isDoubles ? '[Duplas] ' : ''}${p1Side} × ${p2Side}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <div className="bg-telemetry-card border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
-        <div>
-          <h2 className="text-lg font-bold text-telemetry-text-primary">Indicar Anotador do Clube</h2>
-          <p className="text-xs text-telemetry-text-muted mt-0.5">{matchTitle}</p>
-        </div>
-
+    <Modal open={open} onClose={() => onOpenChange(false)} title="Indicar Anotador do Clube" subtitle={matchTitle} size="md">
+      <div className="space-y-5">
         {error && (
-          <div className="p-2.5 rounded bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-xs">
+          <div role="alert" className="p-2.5 rounded-lg bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs">
             {error}
           </div>
         )}
 
-        <div className="p-3 rounded-lg bg-telemetry-elevated/80 border border-white/5 space-y-1 text-xs">
-          <div className="font-semibold text-telemetry-blue-light flex items-center gap-1.5">
-            <span aria-hidden="true">ℹ️</span>
-            <span>Anotações e Timelines Independentes</span>
+        <div className="p-3 rounded-lg bg-telemetry-elevated/80 border border-telemetry-border/15 space-y-1 text-xs">
+          <div className="font-semibold text-telemetry-blue-light">
+            Anotações e Timelines Independentes
           </div>
           <p className="text-telemetry-text-muted leading-relaxed">
             Cada anotador indicado terá sua própria timeline e contagem soberana da partida. As marcações não se misturam, permitindo que múltiplos anotadores registrem o jogo em paralelo ou iniciem em momentos distintos.
@@ -80,12 +75,12 @@ export function IndicarAnotadorModal({
             type="button"
             onClick={handleConfirm}
             disabled={submitting}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 text-white shadow-sm transition-colors disabled:opacity-50"
+            className="px-4 py-2 text-xs font-semibold rounded-lg bg-telemetry-blue hover:opacity-90 text-white shadow-sm transition-opacity disabled:opacity-50"
           >
             {submitting ? 'Salvando...' : 'Confirmar Indicação'}
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

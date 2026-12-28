@@ -29,7 +29,7 @@ export function AthleteTableRow({
           <input
             id={`atleta-select-${a.id}`} type="checkbox" aria-label={`Selecionar ${a.name}`}
             checked={Boolean(selected)} onChange={(e) => onSelect?.(e.target.checked)}
-            className="w-4 h-4 text-telemetry-blue border-telemetry-border rounded"
+            className="w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded"
           />
         </td>
       )}

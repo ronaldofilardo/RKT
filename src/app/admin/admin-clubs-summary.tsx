@@ -13,10 +13,10 @@ interface SummaryCard {
 }
 
 const CARDS: SummaryCard[] = [
-  { filter: 'EXPIRED',  label: 'Expirados',         color: 'text-telemetry-error',    bgColor: 'bg-telemetry-error/10',  borderColor: 'border-telemetry-error/30',  icon: '🔴' },
-  { filter: 'PAST_DUE', label: 'Inadimplentes',     color: 'text-orange-400',         bgColor: 'bg-orange-500/10',       borderColor: 'border-orange-500/30',       icon: '🟠' },
-  { filter: 'EXPIRING', label: 'Expirando (≤7d)',   color: 'text-telemetry-amber',    bgColor: 'bg-telemetry-amber/10',  borderColor: 'border-telemetry-amber/30',  icon: '🟡' },
-  { filter: 'ACTIVE',   label: 'Ativos',             color: 'text-telemetry-volt',     bgColor: 'bg-telemetry-volt/10',   borderColor: 'border-telemetry-volt/30',   icon: '🟢' },
+  { filter: 'EXPIRED',  label: 'Expirados',         color: 'text-telemetry-error',        bgColor: 'bg-telemetry-error/10',  borderColor: 'border-telemetry-error/30',  icon: 'bg-telemetry-error' },
+  { filter: 'PAST_DUE', label: 'Inadimplentes',     color: 'text-telemetry-orange-light', bgColor: 'bg-telemetry-orange/10', borderColor: 'border-telemetry-orange/30', icon: 'bg-telemetry-orange' },
+  { filter: 'EXPIRING', label: 'Expirando (≤7d)',   color: 'text-telemetry-alert',        bgColor: 'bg-telemetry-alert/10',  borderColor: 'border-telemetry-alert/30',  icon: 'bg-telemetry-alert' },
+  { filter: 'ACTIVE',   label: 'Ativos',            color: 'text-telemetry-volt',         bgColor: 'bg-telemetry-volt/10',   borderColor: 'border-telemetry-volt/30',   icon: 'bg-telemetry-volt' },
 ];
 
 function countByFilter(clubs: AdminClub[], filter: ClubBillingFilter): number {
@@ -51,12 +51,15 @@ export function AdminClubsSummary({ clubs, activeFilter, onFilterChange }: Admin
             key={card.filter}
             type="button"
             onClick={() => onFilterChange(card.filter)}
-            className={`flex flex-col gap-1 rounded-lg border p-3 text-left transition-all cursor-pointer
+            className={`flex flex-col gap-1 rounded-lg border p-3 text-left transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue
               ${card.bgColor} ${card.borderColor}
               ${isActive ? 'ring-2 ring-offset-1 ring-offset-telemetry-base ring-telemetry-blue' : 'hover:opacity-80'}
             `}
           >
-            <span className="text-xs font-medium text-telemetry-text-muted">{card.icon} {card.label}</span>
+            <span className="flex items-center gap-1.5 text-xs font-medium text-telemetry-text-muted">
+              <span aria-hidden="true" className={`inline-block w-2 h-2 rounded-full ${card.icon}`} />
+              {card.label}
+            </span>
             <span className={`text-2xl font-bold tabular-nums ${card.color}`}>{count}</span>
           </button>
         );

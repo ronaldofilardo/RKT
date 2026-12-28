@@ -46,7 +46,7 @@ export function FlowchartModal({
       <button
         type="button"
         onClick={openModal}
-        className="inline-flex items-center justify-center gap-2 rounded-lg bg-telemetry-blue px-4 py-2 text-sm font-semibold text-white hover:bg-telemetry-blue-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-telemetry-blue-light whitespace-nowrap"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-telemetry-blue px-4 py-2 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-telemetry-blue-light whitespace-nowrap"
       >
         <span aria-hidden="true">🗺️</span>
         Ver fluxograma do perfil

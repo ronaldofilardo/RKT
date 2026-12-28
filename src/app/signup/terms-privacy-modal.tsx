@@ -91,7 +91,7 @@ export function TermsPrivacyModal({ open, initialTab = 'TERMOS', onClose, onAcce
           </p>
           <div className="flex items-center gap-2 w-full sm:w-auto flex-shrink-0">
             <button type="button" onClick={onClose} className="flex-1 sm:flex-initial px-4 py-2 text-xs sm:text-sm font-medium text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors">Cancelar</button>
-            <button type="button" disabled={!canAccept} onClick={onAccept} className="flex-1 sm:flex-initial px-5 py-2 text-xs sm:text-sm font-semibold bg-telemetry-blue hover:bg-telemetry-blue-light text-white rounded-lg disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-all cursor-pointer">Concordo</button>
+            <button type="button" disabled={!canAccept} onClick={onAccept} className="flex-1 sm:flex-initial px-5 py-2 text-xs sm:text-sm font-semibold bg-telemetry-blue hover:opacity-90 text-white rounded-lg disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-all cursor-pointer">Concordo</button>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Modal } from '@/components/ui/modal';
 import { useEmitirSenha } from './use-emitir-senha';
 import { EmitirSenhaSearchStep } from './emitir-senha-step-search';
 import { EmitirSenhaConfirmStep, EmitirSenhaDoneStep } from './emitir-senha-step-result';
@@ -25,17 +26,8 @@ export function EmitirSenhaModal({ open, onOpenChange }: EmitirSenhaModalProps) 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="emitir-senha-title">
-      <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl shadow-xl w-full max-w-md p-6 space-y-5">
-
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <h2 id="emitir-senha-title" className="text-base font-semibold text-telemetry-text-primary">
-            Emitir Senha Provisória
-          </h2>
-          <button onClick={s.handleClose} className="text-telemetry-text-muted hover:text-telemetry-text-primary text-xl leading-none" aria-label="Fechar">×</button>
-        </div>
-
+    <Modal open={open} onClose={s.handleClose} title="Emitir Senha Provisória" size="md">
+      <div className="space-y-5">
         {s.step === 'search' && (
           <EmitirSenhaSearchStep
             query={s.query}
@@ -66,6 +58,6 @@ export function EmitirSenhaModal({ open, onOpenChange }: EmitirSenhaModalProps) 
           />
         )}
       </div>
-    </div>
+    </Modal>
   );
 }

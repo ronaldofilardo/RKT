@@ -33,7 +33,7 @@ function AdminUserRowActions({
       </>
     );
   }
-  const exemptCls = isExempt ? 'border-telemetry-amber/40 text-telemetry-amber hover:bg-telemetry-amber/10' : 'border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/10';
+  const exemptCls = isExempt ? 'border-telemetry-alert/40 text-telemetry-alert hover:bg-telemetry-alert/10' : 'border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/10';
   return (
     <>
       {eligible && onToggleBillingExempt && (
@@ -65,7 +65,7 @@ export function AdminUserRow({
       </td>
       <td className="px-2.5 py-2">
         {editing ? (
-          <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="w-full border border-telemetry-border bg-telemetry-card text-telemetry-text-primary rounded px-1.5 py-1 text-xs">
+          <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="w-full border border-telemetry-border/20 bg-telemetry-card text-telemetry-text-primary rounded px-1.5 py-1 text-xs">
             {PROFILE_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
           </select>
         ) : (

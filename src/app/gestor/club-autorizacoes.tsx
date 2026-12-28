@@ -57,7 +57,7 @@ export function ClubAutorizacoes() {
               className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors ${
                 filter === f.key
                   ? 'border-telemetry-blue text-telemetry-blue bg-telemetry-blue/10 font-semibold'
-                  : 'border-telemetry-border text-telemetry-text-muted hover:bg-telemetry-elevated'
+                  : 'border-telemetry-border/20 text-telemetry-text-muted hover:bg-telemetry-elevated'
               }`}
             >
               {f.label}

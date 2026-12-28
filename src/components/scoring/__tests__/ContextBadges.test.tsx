@@ -22,25 +22,21 @@ describe('ContextBadges', () => {
   it('renders Super Tie-Break badge when isSuperTiebreak is true', () => {
     render(<ContextBadges {...defaultMockProps} isSuperTiebreak />);
     expect(screen.getByText(/Super Tie-Break!/i)).toBeInTheDocument();
-    expect(screen.getByText('🎾')).toBeInTheDocument();
   });
 
   it('renders Tie-Break badge when isTiebreak is true', () => {
     render(<ContextBadges {...defaultMockProps} isTiebreak />);
     expect(screen.getByText(/Tie-Break!/i)).toBeInTheDocument();
-    expect(screen.getByText('🎾')).toBeInTheDocument();
   });
 
   it('renders Set Point badge when isSetPoint is true', () => {
     render(<ContextBadges {...defaultMockProps} isSetPoint />);
     expect(screen.getByText(/Set Point!/i)).toBeInTheDocument();
-    expect(screen.getByText('🎯')).toBeInTheDocument();
   });
 
   it('renders Break Point badge when isBreakPoint is true', () => {
     render(<ContextBadges {...defaultMockProps} isBreakPoint />);
     expect(screen.getByText(/Break Point!/i)).toBeInTheDocument();
-    expect(screen.getByText('⚡')).toBeInTheDocument();
   });
 
   it('does not render Break Point when Set Point is also true', () => {
@@ -63,7 +59,6 @@ describe('ContextBadges', () => {
       />
     );
     expect(screen.getByText(/3 pontos seguidos/i)).toBeInTheDocument();
-    expect(screen.getByText('📊')).toBeInTheDocument();
   });
 
   it('does not render 3 pontos seguidos when points are different', () => {
@@ -103,24 +98,24 @@ describe('ContextBadges', () => {
   it('has correct styling for Super Tie-Break badge', () => {
     render(<ContextBadges {...defaultMockProps} isSuperTiebreak />);
     const badge = screen.getByText(/Super Tie-Break!/i);
-    expect(badge).toHaveClass('bg-red-100', 'text-red-700', 'border-red-200');
+    expect(badge).toHaveClass('bg-telemetry-error/15', 'text-telemetry-error', 'border-telemetry-error/30');
   });
 
   it('has correct styling for Tie-Break badge', () => {
     render(<ContextBadges {...defaultMockProps} isTiebreak />);
     const badge = screen.getByText(/Tie-Break!/i);
-    expect(badge).toHaveClass('bg-amber-100', 'text-amber-700', 'border-amber-200');
+    expect(badge).toHaveClass('bg-telemetry-alert/15', 'text-telemetry-alert', 'border-telemetry-alert/30');
   });
 
   it('has correct styling for Set Point badge', () => {
     render(<ContextBadges {...defaultMockProps} isSetPoint />);
     const badge = screen.getByText(/Set Point!/i);
-    expect(badge).toHaveClass('bg-amber-100', 'text-amber-700', 'border-amber-200');
+    expect(badge).toHaveClass('bg-telemetry-alert/15', 'text-telemetry-alert', 'border-telemetry-alert/30');
   });
 
   it('has correct styling for Break Point badge', () => {
     render(<ContextBadges {...defaultMockProps} isBreakPoint />);
     const badge = screen.getByText(/Break Point!/i);
-    expect(badge).toHaveClass('bg-blue-100', 'text-blue-700', 'border-blue-200');
+    expect(badge).toHaveClass('bg-telemetry-blue/15', 'text-telemetry-blue-light', 'border-telemetry-blue/30');
   });
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Modal } from '@/components/ui/modal';
 import type { DoublesArrangementModalProps } from './doubles-arrangement-modal.types';
 import { DoublesInitialFormationBody } from './doubles-initial-formation-body';
 import { useDoublesArrangement } from './use-doubles-arrangement';
@@ -33,52 +34,43 @@ export function DoublesArrangementModal({
   const isP1Serving = servingSide === 'player1';
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="doubles-arrangement-title"
-      className="fixed inset-0 z-[2100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in"
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      title="Formação Inicial de Duplas"
+      subtitle={`Defina quem saca no primeiro game do início do ${currentSetIndex + 1}º set.`}
+      size="md"
+      zIndexClassName="z-[2100]"
     >
-      <div className="bg-telemetry-card border border-white/15 rounded-2xl w-full max-w-md shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-telemetry-text-primary">
-        <div className="px-5 py-4 border-b border-white/10 bg-white/[0.03] text-center">
-          <h2 id="doubles-arrangement-title" className="text-base font-bold text-white">
-            Formação Inicial de Duplas
-          </h2>
-          <p className="text-xs text-telemetry-text-muted mt-1">
-            Defina quem saca no primeiro game do início do {currentSetIndex + 1}º set.
-          </p>
-        </div>
+      <div className="space-y-4">
+        <DoublesInitialFormationBody
+          servingSide={servingSide}
+          onServingSideChange={setServingSide}
+          p1={player1}
+          p1Partner={player1Partner}
+          p2={player2}
+          p2Partner={player2Partner}
+          activeServerId={isP1Serving ? p1Server : p2Server}
+          onSelectServer={isP1Serving ? setP1Server : setP2Server}
+          activeReceiverDeuceId={isP1Serving ? p2Receiver : p1Receiver}
+          onSelectReceiverDeuce={isP1Serving ? setP2Receiver : setP1Receiver}
+        />
 
-        <div className="p-4 sm:p-5 overflow-y-auto">
-          <DoublesInitialFormationBody
-            servingSide={servingSide}
-            onServingSideChange={setServingSide}
-            p1={player1}
-            p1Partner={player1Partner}
-            p2={player2}
-            p2Partner={player2Partner}
-            activeServerId={isP1Serving ? p1Server : p2Server}
-            onSelectServer={isP1Serving ? setP1Server : setP2Server}
-            activeReceiverDeuceId={isP1Serving ? p2Receiver : p1Receiver}
-            onSelectReceiverDeuce={isP1Serving ? setP2Receiver : setP1Receiver}
-          />
-        </div>
-
-        <div className="px-5 py-3.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-end gap-2.5">
+        <div className="pt-3 border-t border-telemetry-border/15 flex items-center justify-end gap-2.5">
           <button
             type="button" onClick={onClose} disabled={isSubmitting}
-            className="px-4 py-2 text-xs font-semibold rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-telemetry-text-muted transition-colors"
+            className="px-4 py-2 text-xs font-semibold rounded-xl border border-telemetry-border/20 bg-telemetry-elevated hover:bg-telemetry-active text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors"
           >
             Manter Como Está
           </button>
           <button
             type="button" onClick={handleConfirm} disabled={isSubmitting}
-            className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold rounded-xl bg-telemetry-blue hover:bg-telemetry-blue-light text-white shadow-md shadow-telemetry-blue/20 transition-all active:scale-[0.98]"
+            className="flex-1 sm:flex-none px-5 py-2 text-xs font-bold rounded-xl bg-telemetry-blue hover:opacity-90 text-white shadow-sm transition-opacity active:scale-[0.99]"
           >
             {isSubmitting ? 'Salvando...' : 'Confirmar Formação'}
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

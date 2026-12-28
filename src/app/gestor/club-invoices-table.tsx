@@ -22,7 +22,7 @@ function formatCurrency(value: string | number): string {
 
 function invoiceStatusLabel(status: string): { label: string; className: string } {
   if (status === 'PAID' || status === 'RECEIVED') return { label: 'Pago', className: 'bg-telemetry-volt/20 text-telemetry-volt' };
-  if (status === 'PENDING')   return { label: 'Pendente', className: 'bg-telemetry-amber/20 text-telemetry-amber' };
+  if (status === 'PENDING')   return { label: 'Pendente', className: 'bg-telemetry-alert/20 text-telemetry-alert' };
   if (status === 'OVERDUE')   return { label: 'Vencido', className: 'bg-telemetry-error/20 text-telemetry-error' };
   if (status === 'CANCELED')  return { label: 'Cancelado', className: 'bg-telemetry-elevated text-telemetry-text-muted' };
   return { label: status, className: 'bg-telemetry-elevated text-telemetry-text-muted' };

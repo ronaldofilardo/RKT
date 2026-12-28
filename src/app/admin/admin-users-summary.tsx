@@ -17,8 +17,8 @@ export function AdminUsersSummary({ users }: { users: AdminUser[] }) {
   const cards = [
     { label: 'Total listados', value: users.length, cls: 'text-telemetry-text-primary' },
     { label: 'Bloqueados por clube', value: blockedByClub, cls: 'text-telemetry-error' },
-    { label: 'Conta pessoal mantida', value: keptPersonal, cls: 'text-telemetry-amber' },
-    { label: 'Inadimplentes / Desativados', value: pastDueOrInactive, cls: 'text-orange-400' },
+    { label: 'Conta pessoal mantida', value: keptPersonal, cls: 'text-telemetry-alert' },
+    { label: 'Inadimplentes / Desativados', value: pastDueOrInactive, cls: 'text-telemetry-orange-light' },
     { label: 'Isentos de cobrança', value: exemptCount, cls: 'text-telemetry-volt' },
   ];
 

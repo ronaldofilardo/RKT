@@ -6,7 +6,7 @@ import type { DashboardMatchPayload } from './match-card-types';
 const BTN_BASE = 'px-2 py-0.5 sm:px-2.5 sm:py-1 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1';
 const VARIANT = {
   elevated: 'bg-telemetry-elevated hover:bg-telemetry-active border border-telemetry-border/15 text-telemetry-text-primary shadow-sm',
-  blue: 'bg-telemetry-blue hover:bg-telemetry-blue-light text-white shadow-sm',
+  blue: 'bg-telemetry-blue hover:opacity-90 text-white shadow-sm',
 } as const;
 
 export interface HeaderButtonProps {

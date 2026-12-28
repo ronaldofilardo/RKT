@@ -7,9 +7,9 @@ const BADGES: Record<AdminUserAccessStatus, { label: string; cls: string }> = {
   USER_INACTIVE: { label: 'Desativado', cls: 'bg-telemetry-error/20 text-telemetry-error' },
   CLUB_CLOSED_BLOCKED: { label: 'Bloqueado (clube encerrado)', cls: 'bg-telemetry-error/20 text-telemetry-error' },
   CLUB_SUSPENDED_BLOCKED: { label: 'Bloqueado (clube suspenso)', cls: 'bg-telemetry-error/20 text-telemetry-error' },
-  CLUB_CLOSED_PERSONAL_KEPT: { label: 'Bloqueado no clube · Pessoal', cls: 'bg-telemetry-amber/20 text-telemetry-amber' },
-  COACH_CANCELED_PERSONAL_KEPT: { label: 'Treinador cancelado · Pessoal', cls: 'bg-telemetry-amber/20 text-telemetry-amber' },
-  PAST_DUE: { label: 'Em atraso / Cancelado', cls: 'bg-orange-500/20 text-orange-300' },
+  CLUB_CLOSED_PERSONAL_KEPT: { label: 'Bloqueado no clube · Pessoal', cls: 'bg-telemetry-alert/20 text-telemetry-alert' },
+  COACH_CANCELED_PERSONAL_KEPT: { label: 'Treinador cancelado · Pessoal', cls: 'bg-telemetry-alert/20 text-telemetry-alert' },
+  PAST_DUE: { label: 'Em atraso / Cancelado', cls: 'bg-telemetry-orange/20 text-telemetry-orange-light' },
   EXPIRED: { label: 'Modo consulta', cls: 'bg-telemetry-elevated text-telemetry-text-muted' },
 };
 

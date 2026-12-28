@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Modal } from '@/components/ui/modal';
 import type { BillingAccountState, PlanTier, BillingCycle } from '@/types/billing';
 import { PlansSelectionView } from './plans-selection-view';
 import { resolveSelectedPlanId } from '@/core/billing/plan-recommendation.logic';
@@ -28,27 +29,8 @@ export function PaywallModal({
   const copy = resolvePaywallModalCopy(billing.status);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-      <div className="w-full max-w-xl bg-telemetry-surface border border-telemetry-border rounded-xl shadow-2xl p-5 space-y-4">
-        <div className="flex items-start justify-between border-b border-telemetry-border pb-3">
-          <div>
-            <h2 className="text-base font-semibold text-telemetry-text-primary">
-              {copy.title}
-            </h2>
-            <p className="text-xs text-telemetry-text-secondary mt-0.5">
-              {copy.subtitle}
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-label="Fechar"
-            onClick={onClose}
-            className="text-telemetry-text-secondary hover:text-telemetry-text-primary text-sm p-1"
-          >
-            ✕
-          </button>
-        </div>
-
+    <Modal open={isOpen} onClose={onClose} title={copy.title} subtitle={copy.subtitle} size="lg">
+      <div className="space-y-5">
         <PlansSelectionView
           target={billing.target}
           selectedPlanId={effectiveSelectedPlanId}
@@ -57,23 +39,23 @@ export function PaywallModal({
           onCycleChange={setCycle}
         />
 
-        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-2 border-t border-telemetry-border">
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 pt-4 border-t border-telemetry-border/10">
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto px-4 py-2 rounded text-xs font-medium border border-telemetry-border text-telemetry-text-secondary hover:text-telemetry-text-primary hover:bg-telemetry-base transition-colors"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold border border-telemetry-border/20 text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors cursor-pointer"
           >
             {copy.cancelLabel}
           </button>
           <button
             type="button"
             onClick={() => onSubscribe(effectiveSelectedPlanId, cycle)}
-            className="w-full sm:w-auto px-4 py-2 rounded text-xs font-medium bg-telemetry-blue hover:bg-telemetry-blue/80 text-white transition-colors"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold bg-telemetry-blue hover:opacity-90 text-white shadow-sm transition-opacity cursor-pointer"
           >
             {copy.confirmLabel}
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

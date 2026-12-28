@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Modal } from '@/components/ui/modal';
 import { provisionDependentAccount } from './guardian-actions.api';
 
 interface ProvisionAccountModalProps {
@@ -40,12 +41,14 @@ export function ProvisionAccountModal({ open, playerId, onClose, onSuccess }: Pr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
-        <h2 className="text-base font-bold text-telemetry-text-primary">
-          {created ? '✅ Credenciais Geradas' : '🔑 Habilitar Acesso do Menor'}
-        </h2>
-        {error && <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-400 text-xs rounded-lg">{error}</div>}
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={created ? 'Credenciais geradas' : 'Habilitar acesso do menor'}
+      size="md"
+    >
+      <div className="space-y-4">
+        {error && <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
 
         {!created ? (
           <>
@@ -63,27 +66,27 @@ export function ProvisionAccountModal({ open, playerId, onClose, onSuccess }: Pr
             </div>
             <div className="flex gap-2 justify-end pt-2">
               <button type="button" onClick={onClose} disabled={loading} className="px-3 py-2 text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Cancelar</button>
-              <button type="button" onClick={handleProvision} disabled={loading} className="px-4 py-2 text-xs bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold rounded-lg shadow-sm">
+              <button type="button" onClick={handleProvision} disabled={loading} className="px-4 py-2 text-xs bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-xl shadow-sm">
                 {loading ? 'Habilitando...' : 'Confirmar e Habilitar'}
               </button>
             </div>
           </>
         ) : (
           <div className="space-y-3">
-            <div className="p-3 bg-telemetry-elevated rounded-xl border border-white/5 space-y-1.5 text-xs">
+            <div className="p-3 bg-telemetry-elevated rounded-xl border border-telemetry-border/15 space-y-1.5 text-xs">
               <p>Login: <strong className="text-telemetry-text-primary font-sans tabular-nums">{created.identifier}</strong></p>
               <p>Senha temporária: <strong className="text-telemetry-text-primary font-mono">{created.tempPassword}</strong></p>
             </div>
             <p className="text-[11px] text-telemetry-text-muted">No primeiro login, o sistema exigirá a troca da senha inicial.</p>
             <div className="flex gap-2 justify-end pt-2">
-              <button type="button" onClick={copyCreds} className="px-3.5 py-2 text-xs bg-telemetry-elevated hover:bg-white/10 text-telemetry-text-primary border border-white/10 font-medium rounded-lg">
+              <button type="button" onClick={copyCreds} className="px-3.5 py-2 text-xs bg-telemetry-elevated hover:bg-telemetry-active text-telemetry-text-primary border border-telemetry-border/20 font-medium rounded-xl">
                 {copied ? 'Copiado!' : 'Copiar Credenciais'}
               </button>
-              <button type="button" onClick={onClose} className="px-4 py-2 text-xs bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold rounded-lg">Concluído</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 text-xs bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-xl">Concluído</button>
             </div>
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }

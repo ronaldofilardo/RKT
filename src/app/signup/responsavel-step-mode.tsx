@@ -45,7 +45,7 @@ export function ResponsavelStepMode({ accessMode, onSelect, onNext }: Responsave
       <button
         type="button"
         onClick={onNext}
-        className="w-full bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-2.5 rounded-lg text-sm shadow-sm transition-colors cursor-pointer"
+        className="w-full bg-telemetry-blue hover:opacity-90 text-white font-semibold py-2.5 rounded-lg text-sm shadow-sm transition-colors cursor-pointer"
       >
         Continuar
       </button>

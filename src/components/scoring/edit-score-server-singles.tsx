@@ -34,7 +34,7 @@ export function EditScoreServerSingles({
           className={`py-2 px-3 rounded-lg text-xs font-semibold text-center transition-all ${
             selectedServer === 'player1'
               ? 'bg-telemetry-volt text-black font-black shadow-sm'
-              : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'
+              : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'
           }`}
         >
           {abbreviatePlayerName(playerNames.p1)}
@@ -45,7 +45,7 @@ export function EditScoreServerSingles({
           className={`py-2 px-3 rounded-lg text-xs font-semibold text-center transition-all ${
             selectedServer === 'player2'
               ? 'bg-telemetry-volt text-black font-black shadow-sm'
-              : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-white'
+              : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'
           }`}
         >
           {abbreviatePlayerName(playerNames.p2)}

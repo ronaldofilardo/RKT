@@ -39,9 +39,10 @@ export function filterMatches(
 
 export const getStatusColor = (status: Match['state']) => {
   switch (status) {
-    case 'SCHEDULED': return 'bg-blue-100 text-blue-700';
-    case 'IN_PROGRESS': return 'bg-green-100 text-green-700';
-    case 'FINISHED': return 'bg-gray-100 text-gray-700';
+    case 'SCHEDULED': return 'bg-telemetry-blue/15 text-telemetry-blue-light';
+    case 'IN_PROGRESS': return 'bg-telemetry-volt/15 text-telemetry-volt';
+    case 'FINISHED': return 'bg-telemetry-elevated text-telemetry-text-muted';
+    default: return 'bg-telemetry-elevated text-telemetry-text-muted';
   }
 };
 

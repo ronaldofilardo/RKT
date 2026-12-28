@@ -66,7 +66,7 @@ export function ResponsavelStepMinor({
           type="button"
           onClick={onSubmit}
           disabled={submitting}
-          className={`${BUTTON_BASE} bg-telemetry-blue hover:bg-telemetry-blue-light text-white shadow-sm`}
+          className={`${BUTTON_BASE} bg-telemetry-blue hover:opacity-90 text-white shadow-sm`}
         >
           {submitting ? 'Criando conta...' : 'Criar conta'}
         </button>

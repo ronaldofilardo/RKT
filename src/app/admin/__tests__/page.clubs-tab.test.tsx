@@ -80,9 +80,9 @@ describe('AdminPage — aba Clubes e Academias (com billingState)', () => {
     await waitFor(() => {
       // Card inadimplentes: 1 (ct3), card ativos: 1 (ct2 EXEMPT conta como ativo)
       // Buscar pelo label do card para não confundir com outras ocorrências de "1"
-      expect(screen.getByText(/🟠 Inadimplentes/)).toBeInTheDocument();
+      expect(screen.getByText('Inadimplentes')).toBeInTheDocument();
       // Verificar a contagem dentro do card pelo data-testid ou pela estrutura pai
-      const inadimpCard = screen.getByText(/🟠 Inadimplentes/).closest('button');
+      const inadimpCard = screen.getByText('Inadimplentes').closest('button');
       expect(inadimpCard).toHaveTextContent('1');
     });
   });
@@ -93,7 +93,7 @@ describe('AdminPage — aba Clubes e Academias (com billingState)', () => {
 
     await screen.findByText('Academia Alpha');
 
-    fireEvent.click(screen.getByText(/🟠 Inadimplentes/));
+    fireEvent.click(screen.getByText('Inadimplentes'));
 
     await waitFor(() => {
       expect(screen.queryByText('Academia Alpha')).not.toBeInTheDocument();

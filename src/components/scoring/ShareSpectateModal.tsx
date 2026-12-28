@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CloseIcon } from './share-spectate.icons';
+import { Modal } from '@/components/ui/modal';
 import { ShareSpectateCreateSection } from './ShareSpectateCreateSection';
 import { ShareSpectateCreatedSection } from './ShareSpectateCreatedSection';
 import { ShareSpectateWatchersList } from './ShareSpectateWatchersList';
@@ -38,30 +38,13 @@ export function ShareSpectateModal({
   if (!isOpen) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="share-spectate-title"
-      className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      title={createdUrl ? 'Convite criado' : 'Compartilhar partida'}
+      size="sm"
     >
-      <div className="bg-telemetry-card border border-telemetry-border/20 rounded-2xl p-4 max-w-sm w-full flex flex-col gap-3 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <h2
-            id="share-spectate-title"
-            className="font-medium text-base text-telemetry-text-primary m-0"
-          >
-            {createdUrl ? 'Convite criado' : 'Compartilhar partida'}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="text-telemetry-text-muted hover:text-telemetry-text-primary p-1 rounded-md transition-colors"
-          >
-            <CloseIcon className="w-4 h-4" />
-          </button>
-        </div>
-
+      <div className="flex flex-col gap-3">
         {!createdUrl ? (
           <ShareSpectateCreateSection
             matchContext={matchContext}
@@ -88,6 +71,6 @@ export function ShareSpectateModal({
           </>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }

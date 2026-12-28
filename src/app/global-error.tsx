@@ -38,7 +38,7 @@ export default function GlobalError({
             </button>
             <button
               onClick={() => { window.location.href = '/'; }}
-              className="rounded-lg border border-telemetry-border bg-telemetry-surface px-4 py-2 text-sm font-medium text-telemetry-text-primary hover:bg-telemetry-elevated"
+              className="rounded-lg border border-telemetry-border/20 bg-telemetry-surface px-4 py-2 text-sm font-medium text-telemetry-text-primary hover:bg-telemetry-elevated"
             >
               Voltar ao início
             </button>

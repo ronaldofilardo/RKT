@@ -39,7 +39,7 @@ export function ClubDados({ club, onEdit, onReload, editOpen, setEditOpen }: Clu
           <button
             type="button"
             onClick={() => window.open('/api/gestor/contract', '_blank')}
-            className="text-xs font-medium px-3 py-1.5 rounded-lg border border-telemetry-border/40 text-telemetry-text-muted hover:text-telemetry-text-primary hover:border-telemetry-border transition-colors"
+            className="text-xs font-medium px-3 py-1.5 rounded-lg border border-telemetry-border/40 text-telemetry-text-muted hover:text-telemetry-text-primary hover:border-telemetry-border/60 transition-colors"
           >
             Baixar Contrato (A.1)
           </button>

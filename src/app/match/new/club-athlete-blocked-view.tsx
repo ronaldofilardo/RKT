@@ -16,7 +16,7 @@ export function ClubAthleteBlockedView() {
       <div className="flex flex-col sm:flex-row justify-center gap-2 pt-2">
         <Link
           href={'/atleta/dashboard' as Route}
-          className="px-4 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue-light text-white text-sm font-semibold transition-colors"
+          className="px-4 py-2 rounded-lg bg-telemetry-blue hover:opacity-90 text-white text-sm font-semibold transition-colors"
         >
           Voltar ao Início
         </Link>

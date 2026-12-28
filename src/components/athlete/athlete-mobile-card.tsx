@@ -29,7 +29,7 @@ export function AthleteMobileCard({
               aria-label={`Selecionar ${a.name}`}
               checked={Boolean(selected)}
               onChange={(e) => onSelect?.(e.target.checked)}
-              className="mt-1 w-4 h-4 text-telemetry-blue border-telemetry-border rounded shrink-0"
+              className="mt-1 w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded shrink-0"
             />
           )}
           <div className="min-w-0">

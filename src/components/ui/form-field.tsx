@@ -23,7 +23,7 @@ export function FormField({
   onErrorChange,
   mask,
   validate,
-  labelClassName = 'text-sm font-medium text-gray-700',
+  labelClassName = 'text-sm font-medium text-telemetry-text-primary',
   className = '',
   onBlur: externalBlur,
   ...inputProps
@@ -70,14 +70,14 @@ export function FormField({
         onBlur={handleBlur}
         aria-invalid={hasError}
         aria-describedby={hasError ? `${id}-error` : undefined}
-        className={`w-full border rounded-lg p-2.5 text-sm transition-colors focus:outline-none focus:ring-2 ${hasError
-          ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/20'
-          : 'border-gray-300 focus:border-sky-600 focus:ring-sky-100'
+        className={`w-full border rounded-lg p-2.5 text-sm bg-telemetry-elevated text-telemetry-text-primary placeholder:text-telemetry-text-muted/70 transition-colors focus:outline-none focus:ring-2 ${hasError
+          ? 'border-telemetry-error focus:border-telemetry-error focus:ring-telemetry-error/30 bg-telemetry-error/10'
+          : 'border-telemetry-border/20 focus:border-telemetry-blue focus:ring-telemetry-blue/30'
           } ${className}`}
         {...inputProps}
       />
       {hasError && (
-        <span id={`${id}-error`} role="alert" className="text-xs text-red-500 mt-1 block font-medium">
+        <span id={`${id}-error`} role="alert" className="text-xs text-telemetry-error mt-1 block font-medium">
           {currentError}
         </span>
       )}

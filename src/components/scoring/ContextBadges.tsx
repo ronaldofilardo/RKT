@@ -10,38 +10,36 @@ interface ContextBadgesProps {
 }
 
 export function ContextBadges({ isMatchPoint, isSetPoint, isBreakPoint, isTiebreak, isSuperTiebreak, pointsHistory = [] }: ContextBadgesProps) {
-  const badges: { icon: string; text: string; color: string }[] = [];
+  const badges: { text: string; color: string }[] = [];
 
   if (isSuperTiebreak) {
-    badges.push({ icon: '🎾', text: 'Super Tie-Break!', color: 'bg-red-100 text-red-700 border-red-200' });
+    badges.push({ text: 'Super Tie-Break!', color: 'bg-telemetry-error/15 text-telemetry-error border-telemetry-error/30' });
   } else if (isTiebreak) {
-    badges.push({ icon: '🎾', text: 'Tie-Break!', color: 'bg-amber-100 text-amber-700 border-amber-200' });
+    badges.push({ text: 'Tie-Break!', color: 'bg-telemetry-alert/15 text-telemetry-alert border-telemetry-alert/30' });
   }
 
   if (isMatchPoint) {
-    badges.push({ icon: '🏆', text: 'Match Point!', color: 'bg-purple-100 text-purple-700 border-purple-200' });
+    badges.push({ text: 'Match Point!', color: 'bg-telemetry-purple/15 text-telemetry-purple border-telemetry-purple/30' });
   } else if (isSetPoint) {
-    badges.push({ icon: '🎯', text: 'Set Point!', color: 'bg-amber-100 text-amber-700 border-amber-200' });
+    badges.push({ text: 'Set Point!', color: 'bg-telemetry-alert/15 text-telemetry-alert border-telemetry-alert/30' });
   } else if (isBreakPoint) {
-    badges.push({ icon: '⚡', text: 'Break Point!', color: 'bg-blue-100 text-blue-700 border-blue-200' });
+    badges.push({ text: 'Break Point!', color: 'bg-telemetry-blue/15 text-telemetry-blue-light border-telemetry-blue/30' });
   }
 
   if (pointsHistory.length >= 3) {
     const last3 = pointsHistory.slice(-3);
-    if (last3.every(p => p === last3[0]) && last3[0]) {
-      badges.push({ icon: '📊', text: `3 pontos seguidos`, color: 'bg-white/5 text-telemetry-text-primary border-white/10 dark:bg-gray-800 dark:text-telemetry-text-muted dark:border-gray-700' });
+    if (last3.every((p) => p === last3[0]) && last3[0]) {
+      badges.push({ text: '3 pontos seguidos', color: 'bg-telemetry-elevated text-telemetry-text-primary border-telemetry-border/20' });
     }
   }
 
   if (badges.length === 0) return null;
 
-  const hasSetPoint = badges.some(b => b.text === 'Set Point!');
-
   return (
-    <div className={`flex flex-wrap gap-1 sm:gap-2 justify-center ${hasSetPoint ? 'my-1 sm:my-2' : 'my-1 sm:my-2'}`} aria-live="polite">
-      {badges.map((b, i) => (
-        <span key={i} className={`inline-flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-semibold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full border ${b.color}`}>
-          <span className="text-[10px] sm:text-xs">{b.icon}</span> {b.text}
+    <div className="flex flex-wrap gap-1.5 sm:gap-2 justify-center my-1 sm:my-2" aria-live="polite">
+      {badges.map((b) => (
+        <span key={b.text} className={`inline-flex items-center text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border ${b.color}`}>
+          {b.text}
         </span>
       ))}
     </div>

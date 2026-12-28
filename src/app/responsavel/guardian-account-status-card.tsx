@@ -52,7 +52,7 @@ export function GuardianAccountStatusCard({ playerId, account, onReload }: Accou
               <button
                 type="button"
                 onClick={() => setShowModal(true)}
-                className="px-3.5 py-2 text-xs bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold rounded-lg shadow-sm"
+                className="px-3.5 py-2 text-xs bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-lg shadow-sm"
               >
                 🔑 Habilitar Login do Menor no Aplicativo
               </button>

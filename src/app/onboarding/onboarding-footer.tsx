@@ -25,7 +25,7 @@ export function OnboardingFooter({
           type="checkbox"
           checked={dontShowAgain}
           onChange={(e) => onToggleDontShow(e.target.checked)}
-          className="h-4 w-4 rounded border-telemetry-border text-telemetry-blue"
+          className="h-4 w-4 rounded border-telemetry-border/30 text-telemetry-blue"
         />
         <span>Não mostrar esta introdução novamente</span>
       </label>
@@ -61,7 +61,7 @@ export function OnboardingFooter({
             onClick={isLast ? onComplete : onNext}
             disabled={saving}
             aria-busy={saving}
-            className="min-h-[44px] bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-2 px-6 rounded-lg text-sm disabled:opacity-50"
+            className="min-h-[44px] bg-telemetry-blue hover:opacity-90 text-white font-semibold py-2 px-6 rounded-lg text-sm disabled:opacity-50"
           >
             {saving ? 'Abrindo...' : isLast ? 'Concluir' : 'Avançar'}
           </button>

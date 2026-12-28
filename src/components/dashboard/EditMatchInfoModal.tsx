@@ -74,7 +74,7 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
           <button
             type="button"
             onClick={onClose}
-            className="text-telemetry-text-muted hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors"
+            className="text-telemetry-text-muted hover:text-telemetry-text-primary p-1 rounded-lg hover:bg-white/5 transition-colors"
             aria-label="Fechar"
           >
             ✕

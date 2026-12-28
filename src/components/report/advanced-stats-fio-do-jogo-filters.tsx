@@ -26,7 +26,7 @@ export function FioDoJogoFilters({
             className={`px-2.5 py-1 rounded font-semibold transition-all ${
               selectedSetFilter === 'ALL'
                 ? 'bg-telemetry-active text-telemetry-volt border border-telemetry-volt/40'
-                : 'text-telemetry-text-muted hover:text-white'
+                : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
             }`}
           >
             Partida Toda
@@ -39,7 +39,7 @@ export function FioDoJogoFilters({
               className={`px-2 py-1 rounded font-semibold transition-all ${
                 selectedSetFilter === s
                   ? 'bg-telemetry-active text-telemetry-volt border border-telemetry-volt/40'
-                  : 'text-telemetry-text-muted hover:text-white'
+                  : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
               }`}
             >
               Set {s}

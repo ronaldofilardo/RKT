@@ -61,7 +61,7 @@ export function ActionSecondaryControls({
           onClick={canOpenTimeline !== false ? onTimeline : undefined} disabled={canOpenTimeline === false}
           className={`${BTN_CLASS} ${canOpenTimeline === false ? '!opacity-30 cursor-not-allowed hover:!bg-telemetry-elevated' : ''}`}
         >
-          <svg className="w-3.5 h-3.5 text-telemetry-text-muted hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-3.5 h-3.5 text-telemetry-text-muted hover:text-telemetry-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </ActionBarIconButton>
@@ -72,7 +72,7 @@ export function ActionSecondaryControls({
           onClick={canShare !== false ? onShare : undefined} disabled={canShare === false}
           className={`${BTN_CLASS} ${canShare === false ? '!opacity-30 cursor-not-allowed hover:!bg-telemetry-elevated' : ''}`}
         >
-          <ShareIcon className="w-3.5 h-3.5 text-telemetry-text-muted hover:text-white" />
+          <ShareIcon className="w-3.5 h-3.5 text-telemetry-text-muted hover:text-telemetry-text-primary" />
         </ActionBarIconButton>
       )}
       {onClose && (

@@ -67,7 +67,7 @@ export function TourOverlay({
         <button
           type="button"
           onClick={isLast ? onClose : onNext}
-          className="min-h-[36px] rounded-lg bg-telemetry-blue px-4 text-xs font-semibold text-white hover:bg-telemetry-blue-light"
+          className="min-h-[36px] rounded-lg bg-telemetry-blue px-4 text-xs font-semibold text-white hover:opacity-90"
         >
           {isLast ? 'Concluir tour' : 'Próximo'}
         </button>

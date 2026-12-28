@@ -2,10 +2,14 @@
    BASE RESET & BODY STYLES
    ========================================================================== */
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   color: var(--body-fg);
   background-color: var(--body-bg);
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

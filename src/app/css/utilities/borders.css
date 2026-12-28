@@ -14,6 +14,7 @@
   :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border\/10:not(.dark *):not([data-theme="dark"] *) {
     border-color: rgba(15, 23, 42, 0.08);
   }
+  :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border:not(.dark *):not([data-theme="dark"] *),
   :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border\/15:not(.dark *):not([data-theme="dark"] *),
   :root:not(.dark):not([data-theme="dark"]) .border-telemetry-border\/20:not(.dark *):not([data-theme="dark"] *) {
     border-color: rgba(15, 23, 42, 0.12);
@@ -72,6 +73,12 @@
 [data-theme="light"] .border-telemetry-border\/10 {
   border-color: rgba(15, 23, 42, 0.08);
 }
+.dark .border-telemetry-border,
+[data-theme="dark"] .border-telemetry-border {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.light .border-telemetry-border,
+[data-theme="light"] .border-telemetry-border,
 .light .border-telemetry-border\/15,
 .light .border-telemetry-border\/20,
 [data-theme="light"] .border-telemetry-border\/15,

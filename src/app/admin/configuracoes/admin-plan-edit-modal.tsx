@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Modal } from '@/components/ui/modal';
 import type { PlanDefinition, BillingTarget } from '@/types/billing';
 import { useAdminPlanEdit } from './use-admin-plan-edit';
 
@@ -16,10 +17,9 @@ export function AdminPlanEditModal({ open, plan, onClose, onSaved }: AdminPlanEd
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-      <div className="bg-telemetry-card border border-telemetry-border/20 rounded-2xl p-6 w-full max-w-lg space-y-4">
-        <h3 className="text-base font-bold text-telemetry-text-primary">{form.isNew ? 'Novo Plano' : `Editar ${plan?.name}`}</h3>
-        {form.error && <div className="p-2 bg-telemetry-error/20 text-telemetry-error text-xs rounded">{form.error}</div>}
+    <Modal open={open} onClose={onClose} title={form.isNew ? 'Novo Plano' : `Editar ${plan?.name}`} size="lg">
+      <div className="space-y-4">
+        {form.error && <div role="alert" className="p-2.5 bg-telemetry-error/15 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{form.error}</div>}
         <form onSubmit={form.handleSubmit} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -81,13 +81,13 @@ export function AdminPlanEditModal({ open, plan, onClose, onSaved }: AdminPlanEd
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-telemetry-border/10">
-            <button type="button" onClick={onClose} className="px-3 py-1.5 rounded text-telemetry-text-muted hover:text-white">Cancelar</button>
-            <button type="submit" disabled={form.saving} className="px-4 py-1.5 rounded font-semibold bg-telemetry-blue hover:bg-telemetry-blue-light text-white">
+            <button type="button" onClick={onClose} className="px-3 py-1.5 rounded-lg text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors">Cancelar</button>
+            <button type="submit" disabled={form.saving} className="px-4 py-1.5 rounded-lg font-semibold bg-telemetry-blue hover:opacity-90 text-white transition-opacity disabled:opacity-50">
               {form.saving ? 'Salvando...' : 'Salvar Alterações'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }

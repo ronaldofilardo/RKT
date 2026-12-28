@@ -18,21 +18,21 @@ export function Step1AddressSection({ form, onAddressChange }: Step1AddressSecti
 
   return (
     <div className="space-y-3">
-      <span className="text-sm font-medium text-gray-700">Endereço</span>
+      <span className="text-sm font-medium text-telemetry-text-primary">Endereço</span>
       <div className="grid grid-cols-2 gap-3">
         <FormField
           id="gestor-endereco-rua"
           label="Rua"
           value={form.endereco.rua}
           onChange={(v) => handleAddr('rua', v)}
-          labelClassName="text-xs font-medium text-gray-500"
+          labelClassName="text-xs font-medium text-telemetry-text-muted"
         />
         <FormField
           id="gestor-endereco-numero"
           label="Número"
           value={form.endereco.numero}
           onChange={(v) => handleAddr('numero', v)}
-          labelClassName="text-xs font-medium text-gray-500"
+          labelClassName="text-xs font-medium text-telemetry-text-muted"
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -41,14 +41,14 @@ export function Step1AddressSection({ form, onAddressChange }: Step1AddressSecti
           label="Complemento"
           value={form.endereco.complemento}
           onChange={(v) => handleAddr('complemento', v)}
-          labelClassName="text-xs font-medium text-gray-500"
+          labelClassName="text-xs font-medium text-telemetry-text-muted"
         />
         <FormField
           id="gestor-endereco-bairro"
           label="Bairro"
           value={form.endereco.bairro}
           onChange={(v) => handleAddr('bairro', v)}
-          labelClassName="text-xs font-medium text-gray-500"
+          labelClassName="text-xs font-medium text-telemetry-text-muted"
         />
       </div>
       <div className="grid grid-cols-3 gap-3">
@@ -57,7 +57,7 @@ export function Step1AddressSection({ form, onAddressChange }: Step1AddressSecti
           label="Cidade"
           value={form.endereco.cidade}
           onChange={(v) => handleAddr('cidade', v)}
-          labelClassName="text-xs font-medium text-gray-500"
+          labelClassName="text-xs font-medium text-telemetry-text-muted"
         />
         <FormField
           id="gestor-endereco-estado"
@@ -68,7 +68,7 @@ export function Step1AddressSection({ form, onAddressChange }: Step1AddressSecti
           onChange={(v) => handleAddr('estado', v)}
           mask={maskUf}
           validate={validateUfField}
-          labelClassName="text-xs font-medium text-gray-500"
+          labelClassName="text-xs font-medium text-telemetry-text-muted"
         />
         <FormField
           id="gestor-endereco-cep"
@@ -78,7 +78,7 @@ export function Step1AddressSection({ form, onAddressChange }: Step1AddressSecti
           onChange={(v) => handleAddr('cep', v)}
           mask={maskCep}
           validate={validateCepField}
-          labelClassName="text-xs font-medium text-gray-500"
+          labelClassName="text-xs font-medium text-telemetry-text-muted"
         />
       </div>
     </div>

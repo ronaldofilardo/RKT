@@ -32,7 +32,7 @@ export function CoachRow({
         <input
           id={`treinador-select-${c.user.id}`} type="checkbox" aria-label={`Selecionar ${c.user.name}`}
           checked={selected} onChange={(e) => onSelect(e.target.checked)}
-          className="w-4 h-4 text-telemetry-blue border-telemetry-border rounded"
+          className="w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded"
         />
       </td>
       <td className="px-3 py-3 text-sm text-telemetry-text-primary font-medium">{c.user.name}</td>
@@ -46,7 +46,7 @@ export function CoachRow({
         <label className="flex items-center justify-center gap-1 cursor-pointer">
           <input
             type="checkbox" checked={c.canInsertAthletes} onChange={(e) => onToggleCanInsertAthletes(e.target.checked)}
-            className="w-4 h-4 text-telemetry-blue border-telemetry-border rounded"
+            className="w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded"
             aria-label={`Permitir cadastro de atletas para ${c.user.name}`}
           />
           <span className="text-[10px] text-telemetry-text-primary font-medium">Inserir Atletas</span>

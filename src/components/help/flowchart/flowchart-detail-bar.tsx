@@ -38,7 +38,7 @@ export function FlowchartDetailBar({
           {node.panelHref ? (
             <Link
               href={node.panelHref as Route}
-              className="rounded-lg bg-telemetry-blue px-3 py-1.5 text-xs font-semibold text-white hover:bg-telemetry-blue-light"
+              className="rounded-lg bg-telemetry-blue px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
             >
               Abrir tela →
             </Link>

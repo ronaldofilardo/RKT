@@ -17,16 +17,16 @@ export function TrialCounterBar({ billing, activeArea, onOpenPlans }: TrialCount
 
   const copy = resolveBillingBarCopy(billing, activeArea);
   const containerClasses = copy.tone === 'red'
-    ? 'bg-telemetry-red/10 border-telemetry-red/30 text-telemetry-red'
+    ? 'bg-telemetry-error/10 border-telemetry-error/30 text-telemetry-error'
     : copy.tone === 'amber'
-    ? 'bg-telemetry-amber/10 border-telemetry-amber/30 text-telemetry-amber'
-    : 'bg-telemetry-surface border-telemetry-border text-telemetry-text-primary';
+    ? 'bg-telemetry-alert/10 border-telemetry-alert/30 text-telemetry-alert'
+    : 'bg-telemetry-surface border-telemetry-border/15 text-telemetry-text-primary';
 
   return (
     <aside aria-label="Status da franquia" className={`border-b px-4 py-2.5 transition-colors ${containerClasses}`}>
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="shrink-0 px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-black/20">
+          <span className="shrink-0 px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-telemetry-elevated/80 border border-telemetry-border/15">
             {copy.badgeText}
           </span>
           <p className="text-xs sm:text-sm text-telemetry-text-secondary truncate">

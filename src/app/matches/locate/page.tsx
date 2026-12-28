@@ -16,12 +16,12 @@ export default function LocateMatchesPage() {
   } = useLocateMatches();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b sticky top-0 z-10">
+      <header className="bg-telemetry-card shadow-sm border-b border-telemetry-border/15 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center gap-4">
-          <button onClick={() => router.back()} className="text-sky-600 hover:text-sky-700 font-medium">← Voltar</button>
-          <h1 className="text-xl font-bold text-gray-900">Localizar Partidas</h1>
+          <button type="button" onClick={() => router.back()} className="text-telemetry-blue-light hover:underline font-medium text-sm">Voltar</button>
+          <h1 className="text-xl font-bold text-telemetry-text-primary">Localizar Partidas</h1>
         </div>
       </header>
 
@@ -36,20 +36,20 @@ export default function LocateMatchesPage() {
         />
 
         {/* Resultados */}
-        <div className="bg-white rounded-xl shadow-sm border">
-          <div className="p-6 border-b flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Partidas Encontradas</h2>
-            <span className="text-sm text-gray-500">{filteredMatches.length} resultado(s)</span>
+        <div className="bg-telemetry-card rounded-xl shadow-sm border border-telemetry-border/15 overflow-hidden">
+          <div className="p-6 border-b border-telemetry-border/15 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-telemetry-text-primary">Partidas Encontradas</h2>
+            <span className="text-sm text-telemetry-text-muted tabular-nums">{filteredMatches.length} resultado(s)</span>
           </div>
 
           {loading ? (
             <div className="p-12 text-center">
-              <div className="text-6xl mb-4">⏳</div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Carregando...</h3>
-              <p className="text-gray-500">Buscando partidas no banco de dados.</p>
+              <div className="w-8 h-8 border-2 border-telemetry-border/20 border-t-telemetry-blue rounded-full animate-spin mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-telemetry-text-primary mb-2">Carregando...</h3>
+              <p className="text-telemetry-text-muted text-sm">Buscando partidas no banco de dados.</p>
             </div>
           ) : filteredMatches.length > 0 ? (
-            <div className="divide-y">
+            <div className="divide-y divide-telemetry-border/10">
               {filteredMatches.map(match => (
                 <LocateMatchRow
                   key={match.id}
@@ -60,9 +60,8 @@ export default function LocateMatchesPage() {
             </div>
           ) : (
             <div className="p-12 text-center">
-              <div className="text-6xl mb-4">🔍</div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Nenhuma partida encontrada</h3>
-              <p className="text-gray-500">Tente ajustar os filtros ou buscar por outros termos.</p>
+              <h3 className="text-lg font-semibold text-telemetry-text-primary mb-2">Nenhuma partida encontrada</h3>
+              <p className="text-telemetry-text-muted text-sm">Tente ajustar os filtros ou buscar por outros termos.</p>
             </div>
           )}
         </div>

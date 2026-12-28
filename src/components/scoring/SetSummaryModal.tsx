@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useEffect } from 'react';
 import type { TimelinePoint, TennisFormat } from '@/core/scoring/types';
 import { SetSummaryHeader } from './set-summary-header';
 import { SetSummaryFooter } from './set-summary-footer';
@@ -45,6 +46,13 @@ export function SetSummaryModal({
     completedSetsData,
     format,
   });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 

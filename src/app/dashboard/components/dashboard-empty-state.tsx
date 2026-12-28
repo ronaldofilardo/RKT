@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getDashboardEmptyState, resolveDashboardEmptyHref } from './dashboard-empty-state.logic';
 
 const PRIMARY_CTA_CLASS =
-  'w-full sm:w-auto px-4 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue-light text-white text-sm font-semibold shadow-sm transition-colors text-center';
+  'w-full sm:w-auto px-4 py-2 rounded-lg bg-telemetry-blue hover:opacity-90 text-white text-sm font-semibold shadow-sm transition-colors text-center';
 const SECONDARY_CTA_CLASS =
   'w-full sm:w-auto px-4 py-2 rounded-lg border border-telemetry-border/30 hover:bg-telemetry-elevated text-telemetry-text-primary text-sm font-semibold transition-colors text-center';
 

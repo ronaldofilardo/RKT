@@ -33,7 +33,7 @@ export function CommentModalBody({
     >
       {isSubmitting && <CommentSubmittingOverlay />}
 
-      <h3 className="text-white font-bold text-center text-lg mb-1">{title}</h3>
+      <h3 className="text-telemetry-text-primary font-bold text-center text-lg mb-1">{title}</h3>
       <p className="text-telemetry-text-muted text-center text-sm mb-4">Registe um comentário sobre a partida</p>
 
       <CommentModeTabs mode={notes.mode} onChange={notes.setMode} />
@@ -53,10 +53,10 @@ export function CommentModalBody({
         <button
           onClick={onSave}
           disabled={!notes.canSubmit || isSubmitting}
-          className={`w-full py-2.5 rounded-xl font-bold transition-all text-sm ${
+          className={`w-full py-2.5 rounded-xl font-bold transition-colors text-sm ${
             notes.canSubmit && !isSubmitting
-              ? 'bg-blue-600 hover:bg-blue-700 text-white'
-              : 'bg-blue-900/40 text-blue-300/40 cursor-not-allowed'
+              ? 'bg-telemetry-blue hover:opacity-90 text-white'
+              : 'bg-telemetry-blue/20 text-telemetry-text-muted cursor-not-allowed'
           }`}
         >
           {isSubmitting ? 'Enviando...' : 'Enviar Comentário'}
@@ -64,10 +64,10 @@ export function CommentModalBody({
         <button
           onClick={onClose}
           disabled={isSubmitting}
-          className={`w-full py-2.5 rounded-xl bg-transparent font-bold border border-white/10 transition-all text-sm ${
+          className={`w-full py-2.5 rounded-xl bg-transparent font-bold border border-telemetry-border/20 transition-colors text-sm ${
             isSubmitting
-              ? 'text-telemetry-text-muted border-white/5 cursor-not-allowed'
-              : 'text-telemetry-text-muted hover:bg-white/10 hover:text-white'
+              ? 'text-telemetry-text-muted border-telemetry-border/10 cursor-not-allowed'
+              : 'text-telemetry-text-muted hover:bg-telemetry-elevated hover:text-telemetry-text-primary'
           }`}
         >
           Cancelar

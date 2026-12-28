@@ -52,7 +52,7 @@ export function LegalAcceptanceModal({ documentKey, ctId, onAccepted }: LegalAcc
             type="checkbox"
             checked={checked}
             onChange={(e) => setChecked(e.target.checked)}
-            className="mt-0.5 rounded border-telemetry-border"
+            className="mt-0.5 rounded border-telemetry-border/30"
           />
           <span>Li e concordo com os termos acima</span>
         </label>

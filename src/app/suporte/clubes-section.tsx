@@ -46,7 +46,7 @@ export function ClubesSection({
             className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors ${
               filter === s.key
                 ? 'border-telemetry-blue text-telemetry-blue bg-telemetry-blue/10 font-semibold'
-                : 'border-telemetry-border text-telemetry-text-muted hover:bg-telemetry-elevated hover:text-telemetry-text-primary'
+                : 'border-telemetry-border/20 text-telemetry-text-muted hover:bg-telemetry-elevated hover:text-telemetry-text-primary'
             }`}
           >
             {s.label}

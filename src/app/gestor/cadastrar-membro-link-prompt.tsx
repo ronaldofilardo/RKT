@@ -66,7 +66,7 @@ export function CadastrarMembroLinkPrompt({
           {canLink ? 'Cancelar' : 'Fechar'}
         </button>
         {canLink && (
-          <button type="button" disabled={submitting} onClick={onConfirm} className="px-4 py-2 text-xs bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-50">
+          <button type="button" disabled={submitting} onClick={onConfirm} className="px-4 py-2 text-xs bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-50">
             {confirmLabel}
           </button>
         )}

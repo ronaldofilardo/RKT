@@ -18,11 +18,11 @@ export function TiebreakBannerRow({ colSpan, label, sublabel }: {
         colSpan={colSpan}
         className="py-1.5 text-center bg-telemetry-blue/10 border-y border-telemetry-blue/30"
       >
-        <span className="text-[10px] font-bold text-telemetry-blue tracking-wide">
-          🎾 {label}
+        <span className="text-[11px] font-bold text-telemetry-blue-light tracking-wide">
+          {label}
         </span>
         {sublabel && (
-          <span className="ml-2 text-[9px] text-telemetry-blue/60 font-normal">{sublabel}</span>
+          <span className="ml-2 text-[11px] text-telemetry-blue-light/80 font-normal">{sublabel}</span>
         )}
       </td>
     </tr>
@@ -44,17 +44,17 @@ export function SetHeaderRow({ colSpan, setNumber, isMatchTb }: {
         colSpan={colSpan}
         aria-label={`Set ${setNumber}`}
         className={[
-          'px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider border-y border-white/10',
+          'px-2 py-1.5 text-[11px] font-bold border-y border-telemetry-border/15',
           // Match Tiebreak decisivo: fundo e cor distintos para sinalizar o formato especial
           isMatchTb
-            ? 'text-telemetry-blue bg-telemetry-blue/15 border-telemetry-blue/30'
+            ? 'text-telemetry-blue-light bg-telemetry-blue/15 border-telemetry-blue/30'
             : 'text-telemetry-text-primary bg-telemetry-elevated',
         ].join(' ')}
       >
         <div className="flex items-center gap-2">
           <span>Set {setNumber}</span>
           {isMatchTb && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded bg-telemetry-blue/20 text-telemetry-blue font-semibold normal-case">
+            <span className="text-[11px] px-1.5 py-0.5 rounded bg-telemetry-blue/20 text-telemetry-blue-light font-semibold">
               Match Tie-break
             </span>
           )}

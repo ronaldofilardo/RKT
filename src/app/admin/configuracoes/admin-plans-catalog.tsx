@@ -37,7 +37,7 @@ export function AdminPlansCatalog() {
         <button
           type="button"
           onClick={() => { setEditingPlan(null); setModalOpen(true); }}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-telemetry-blue hover:bg-telemetry-blue-light text-white"
+          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-telemetry-blue hover:opacity-90 text-white"
         >
           + Novo Plano
         </button>

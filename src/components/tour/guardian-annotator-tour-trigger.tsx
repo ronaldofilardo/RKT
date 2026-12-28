@@ -49,7 +49,7 @@ export function GuardianAnnotatorTourTrigger({ canOperate }: GuardianAnnotatorTo
         </button>
         <Link
           href={'/onboarding?mode=guardian-annotator&next=/responsavel' as any}
-          className="min-h-[36px] inline-flex items-center rounded-lg bg-telemetry-blue px-3.5 text-xs font-semibold text-white hover:bg-telemetry-blue-light"
+          className="min-h-[36px] inline-flex items-center rounded-lg bg-telemetry-blue px-3.5 text-xs font-semibold text-white hover:opacity-90"
         >
           Ver mini tour
         </Link>

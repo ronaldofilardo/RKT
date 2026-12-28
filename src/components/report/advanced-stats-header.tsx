@@ -55,23 +55,23 @@ export function AdvancedStatsHeader({ report, stats, player1Name, player2Name }:
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-telemetry-text-muted">
           <div>
-            <div className="text-[10px] uppercase font-bold text-white/50">Evento</div>
-            <div className="text-white font-medium truncate">{meta.event}</div>
-            {meta.categoryRound && <div className="text-[11px] text-white/70">{meta.categoryRound}</div>}
+            <div className="text-[11px] font-semibold text-telemetry-text-muted">Evento</div>
+            <div className="text-telemetry-text-primary font-medium truncate">{meta.event}</div>
+            {meta.categoryRound && <div className="text-[11px] text-telemetry-text-muted">{meta.categoryRound}</div>}
           </div>
           <div>
-            <div className="text-[10px] uppercase font-bold text-white/50">Piso & Clima</div>
-            <div className="text-white font-medium">{meta.court}</div>
-            {meta.weather && <div className="text-[11px] text-white/70">{meta.weather}</div>}
+            <div className="text-[11px] font-semibold text-telemetry-text-muted">Piso e Clima</div>
+            <div className="text-telemetry-text-primary font-medium">{meta.court}</div>
+            {meta.weather && <div className="text-[11px] text-telemetry-text-muted">{meta.weather}</div>}
           </div>
           <div>
-            <div className="text-[10px] uppercase font-bold text-white/50">Tempo Total</div>
-            <div className="text-white font-sans tabular-nums font-bold text-sm">{meta.totalMin > 0 ? `${meta.totalMin} min` : '-'}</div>
+            <div className="text-[11px] font-semibold text-telemetry-text-muted">Tempo Total</div>
+            <div className="text-telemetry-text-primary font-sans tabular-nums font-bold text-sm">{meta.totalMin > 0 ? `${meta.totalMin} min` : '-'}</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase font-bold text-white/50">Tempo Efetivo (est.)</div>
-            <div className="text-white font-sans tabular-nums font-bold text-sm">{meta.effectiveMin > 0 ? `${meta.effectiveMin} min` : '-'}</div>
-            {meta.secPerPoint > 0 && <div className="text-[11px] text-white/70 font-sans tabular-nums">{meta.secPerPoint}s / ponto</div>}
+            <div className="text-[11px] font-semibold text-telemetry-text-muted">Tempo Efetivo (est.)</div>
+            <div className="text-telemetry-text-primary font-sans tabular-nums font-bold text-sm">{meta.effectiveMin > 0 ? `${meta.effectiveMin} min` : '-'}</div>
+            {meta.secPerPoint > 0 && <div className="text-[11px] text-telemetry-text-muted font-sans tabular-nums">{meta.secPerPoint}s / ponto</div>}
           </div>
         </div>
       </div>

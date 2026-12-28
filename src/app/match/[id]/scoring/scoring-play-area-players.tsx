@@ -84,7 +84,7 @@ export function PlayAreaPlayers({
           <button
             type="button"
             onClick={onChangeServer}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-telemetry-elevated/80 border border-white/10 text-[11px] font-medium text-telemetry-text-muted hover:text-white hover:bg-telemetry-elevated transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-telemetry-elevated/80 border border-white/10 text-[11px] font-medium text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors cursor-pointer"
             title="Corrigir quem está sacando no game atual"
           >
             <span>🎾</span>

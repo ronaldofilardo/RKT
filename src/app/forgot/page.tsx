@@ -40,7 +40,7 @@ export default function ForgotPasswordPage() {
           <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-lg text-center">
             <p className="font-semibold mb-2">Pronto! Verifique seu contato</p>
             <p className="text-xs mb-4 text-telemetry-text-muted">Se encontrarmos sua conta, você receberá um link para criar uma nova senha em breve.</p>
-            <Link href="/login" className="inline-block bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-2 px-6 rounded-lg text-sm transition-colors">
+            <Link href="/login" className="inline-block bg-telemetry-blue hover:opacity-90 text-white font-semibold py-2 px-6 rounded-lg text-sm transition-colors">
               Ir para login
             </Link>
           </div>
@@ -64,7 +64,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-3 rounded-lg disabled:opacity-50 mt-2 text-sm transition-colors cursor-pointer shadow-sm"
+              className="w-full bg-telemetry-blue hover:opacity-90 text-white font-semibold py-3 rounded-lg disabled:opacity-50 mt-2 text-sm transition-colors cursor-pointer shadow-sm"
             >
               {loading ? 'Enviando...' : 'Enviar link de recuperação'}
             </button>

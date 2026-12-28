@@ -28,7 +28,7 @@ function OnboardingContent() {
         <div className="w-full max-w-md text-center space-y-4">
           <BrandLogo size="md" priority />
           <p className="text-sm text-telemetry-text-muted">Não foi possível abrir a introdução agora. Você pode ir direto para a tela principal.</p>
-          <Link href={destination as any} className="inline-block bg-telemetry-blue hover:bg-telemetry-blue-light text-white font-semibold py-2.5 px-5 rounded-lg text-sm">
+          <Link href={destination as any} className="inline-block bg-telemetry-blue hover:opacity-90 text-white font-semibold py-2.5 px-5 rounded-lg text-sm">
             Ir para o painel
           </Link>
         </div>
