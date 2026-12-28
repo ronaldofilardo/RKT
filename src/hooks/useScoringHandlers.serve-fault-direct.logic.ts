@@ -36,10 +36,9 @@ export function createServeFaultDirectActions({
     if (step === "first") {
       if (!engineRef.current) return;
       setFirstServeError({
-        errorType: serveErrorState.pendingServeError?.errorType ?? errorType,
+        errorType,
         serveEffect: undefined,
         direction: undefined,
-        courtZone,
       });
       closeServeErrorModal();
       setServeStep("second");
@@ -49,13 +48,15 @@ export function createServeFaultDirectActions({
 
     const rallyDetails = withCourtZone(
       modalService.createDoubleFaultRallyDetails(errorType, undefined, undefined),
-      courtZone ?? serveErrorState.firstServeError?.courtZone,
+      courtZone,
     );
     const firstFaultDetail = buildFirstFaultDetail(serveErrorState.firstServeError);
     closeAll();
+    isProcessingRef.current = true;
 
     debounceTimerRef.current = setTimeout(() => {
       debounceTimerRef.current = null;
+      isProcessingRef.current = false;
       applyPoint({
         winnerId: serverHelpers.getWinnerId(false),
         type: "DOUBLE_FAULT",

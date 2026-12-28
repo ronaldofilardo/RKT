@@ -5,28 +5,34 @@ import { PointAnnotationBars } from '@/components/scoring/PointAnnotationBars';
 import type { ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
 import type { ServeInlineControlsState } from './use-serve-inline-controls';
-import { usePiquePopupFlow } from './use-pique-popup-flow';
+import { usePiquePopupFlow, type PiquePopupFlow } from './use-pique-popup-flow';
 
 const PiqueCourtModal = dynamic(() => import('@/components/scoring/pique-court-modal').then((m) => m.PiqueCourtModal));
 
 interface ScoringAnnotationBarsBlockProps {
   annotation: ScoringAnnotationFlow;
+  piqueFlow?: PiquePopupFlow;
   serveControls?: ServeInlineControlsProps;
   serveOptions?: ServeInlineControlsState['options'];
   piqueOptions?: { piqueEnabled: boolean; onPiqueToggle: () => void };
   currentServer?: 'player1' | 'player2';
+  serverName?: string;
+  receiverName?: string;
   courtType?: string | null;
 }
 
 export function ScoringAnnotationBarsBlock({
   annotation,
+  piqueFlow: externalPiqueFlow,
   serveControls,
   serveOptions,
   piqueOptions,
   currentServer = 'player1',
+  serverName,
+  receiverName,
   courtType,
 }: ScoringAnnotationBarsBlockProps) {
-  const piqueFlow = usePiquePopupFlow({
+  const fallbackPiqueFlow = usePiquePopupFlow({
     piqueEnabled: Boolean(piqueOptions?.piqueEnabled),
     annotation,
     serveControls,
@@ -34,19 +40,13 @@ export function ScoringAnnotationBarsBlock({
     dfDetailsEnabled: serveOptions?.dfDetailsEnabled,
     currentServer,
   });
+  const piqueFlow = externalPiqueFlow ?? fallbackPiqueFlow;
 
   if (!annotation.isActive || annotation.isDetails) return null;
 
   const courtZone = annotation.flow.courtZone ?? undefined;
-
-  const handleConfirmServe = (effect?: string, direction?: string) => {
-    serveControls?.onConfirm(effect, direction, courtZone);
-  };
-
-  const handleCancelServe = () => {
-    serveControls?.onCancel();
-    annotation.cancelServe();
-  };
+  const handleConfirmServe = (effect?: string, direction?: string) => serveControls?.onConfirm(effect, direction, courtZone);
+  const handleCancelServe = () => { serveControls?.onCancel(); annotation.cancelServe(); };
 
   return (
     <>
@@ -67,12 +67,9 @@ export function ScoringAnnotationBarsBlock({
         onSelectFault={piqueFlow.onSelectFault}
         onConfirmServe={handleConfirmServe}
         onCancelServe={handleCancelServe}
-        onSelectWhereWinner={annotation.selectWhereWinner}
+        onSelectWhereWinner={piqueFlow.onSelectWhereWinner}
         onBack={annotation.backToHowEnded}
-        onCancel={() => {
-          serveControls?.onCancel();
-          annotation.cancelAnnotation();
-        }}
+        onCancel={() => { serveControls?.onCancel(); annotation.cancelAnnotation(); }}
       />
       {piqueFlow.isOpen && (
         <PiqueCourtModal
@@ -80,6 +77,9 @@ export function ScoringAnnotationBarsBlock({
           courtType={courtType ?? null}
           initialSide={piqueFlow.initialSide}
           actionLabel={piqueFlow.actionLabel}
+          allowInvertSide={piqueFlow.allowInvertSide}
+          serverName={serverName}
+          receiverName={receiverName}
           disabled={annotation.disabled}
           onRegister={piqueFlow.onRegister}
           onCancel={piqueFlow.onCancel}

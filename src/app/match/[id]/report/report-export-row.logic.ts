@@ -1,4 +1,5 @@
 import type { ReportData } from './report.types';
+import { resolvePointCourtZone } from '@/core/report/court-zone-scope.logic';
 
 type TimelinePointItem = ReportData['timelinePoints'][number];
 
@@ -27,14 +28,20 @@ function serveColumns(point: TimelinePointItem): Array<string | number> {
     outcomeTag(point.firstServeOutcome, 'ace', 'ACE'),
     outcomeTag(point.firstServeOutcome, 'out', 'OUT'),
     outcomeTag(point.firstServeOutcome, 'net', 'NET'),
-    point.firstFault?.serveEffect ?? point.serveEffect ?? '',
-    point.firstFault?.direction ?? point.serveDirection ?? '',
+    point.firstFault?.serveEffect ?? (is2nd ? '' : (point.serveEffect ?? '')),
+    point.firstFault?.direction ?? (is2nd ? '' : (point.serveDirection ?? '')),
     outcomeTag(point.secondServeOutcome, 'ace', 'ACE'),
     outcomeTag(point.secondServeOutcome, 'out', 'OUT'),
     outcomeTag(point.secondServeOutcome, 'net', 'NET'),
     is2nd ? (point.serveEffect ?? '') : '',
     is2nd ? (point.serveDirection ?? '') : '',
   ];
+}
+
+function piqueColumns(point: TimelinePointItem): Array<string | number> {
+  const pique = resolvePointCourtZone(point);
+  if (!pique) return ['', '', '', ''];
+  return [pique.x, pique.y, pique.side, pique.courtScope];
 }
 
 function rallyColumns(point: TimelinePointItem): Array<string | number> {
@@ -49,6 +56,8 @@ function rallyColumns(point: TimelinePointItem): Array<string | number> {
     d?.direcao ?? '',
     d?.golpe_esp ?? '',
     rallyVal,
+    point.courtSide ?? '',
+    ...piqueColumns(point),
   ];
 }
 

@@ -8,10 +8,10 @@ import {
 import type { HeatmapSpot } from '../heatmap-stats.logic';
 
 const spots: HeatmapSpot[] = [
-  { x: 20, y: 30, side: 'receiver', pointType: 'WINNER', situacao: 'fundo', golpe: 'fh', direcao: 'cruzada', efeito: 'topspin' },
-  { x: 50, y: 40, side: 'receiver', pointType: 'ACE', situacao: 'saque', golpe: 'saque', direcao: 'aberto', efeito: 'slice' },
-  { x: 80, y: 90, side: 'server', pointType: 'UNFORCED_ERROR', situacao: 'fundo', golpe: 'bh', direcao: 'paralela' },
-  { x: 30, y: 50, side: 'receiver', pointType: 'WINNER', situacao: 'rede', golpe: 'vfh', direcao: 'cruzada' },
+  { x: 20, y: 30, side: 'receiver', courtScope: 'target', pointType: 'WINNER', situacao: 'fundo', golpe: 'fh', direcao: 'cruzada', efeito: 'topspin' },
+  { x: 50, y: 40, side: 'receiver', courtScope: 'target', pointType: 'ACE', situacao: 'saque', golpe: 'saque', direcao: 'aberto', efeito: 'slice' },
+  { x: 80, y: 90, side: 'server', courtScope: 'own', pointType: 'UNFORCED_ERROR', situacao: 'fundo', golpe: 'bh', direcao: 'paralela' },
+  { x: 30, y: 50, side: 'receiver', courtScope: 'target', pointType: 'WINNER', situacao: 'rede', golpe: 'vfh', direcao: 'cruzada' },
 ];
 
 describe('heatmap-filter.logic', () => {

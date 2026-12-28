@@ -34,7 +34,6 @@ export function createServeFaultConfirmActions({
         errorType: serveErrorState.pendingServeError.errorType,
         serveEffect: effect,
         direction,
-        courtZone,
       });
       closeServeErrorModal();
       setServeStep("second");
@@ -48,13 +47,15 @@ export function createServeFaultConfirmActions({
         effect,
         direction,
       ),
-      courtZone ?? serveErrorState.firstServeError?.courtZone,
+      courtZone,
     );
     const firstFaultDetail = buildFirstFaultDetail(serveErrorState.firstServeError);
     closeAll();
+    isProcessingRef.current = true;
 
     debounceTimerRef.current = setTimeout(() => {
       debounceTimerRef.current = null;
+      isProcessingRef.current = false;
       applyPoint({
         winnerId: serverHelpers.getWinnerId(false),
         type: "DOUBLE_FAULT",

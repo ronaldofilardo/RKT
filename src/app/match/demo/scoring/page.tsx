@@ -42,20 +42,20 @@ export default function DemoScoringPage() {
           activeServerId={s.scoreState.serverId} activeReceiverId={s.demo.server === 1 ? 'demo-p2' : 'demo-p1'}
           isSetPoint={false} isBreakPoint={false} isMatchPoint={false} isTiebreak={false} isSuperTiebreak={false}
           winner={null} pointsHistory={[]} scoreState={s.scoreState} isFinished={false} canUndo={s.demo.history.length > 0}
-          matchId="demo" isServePanelOpen={s.openServe !== null} awaitingWinnerSelection={Boolean(s.howEnded && s.whereWinner)}
+          matchId="demo" isServePanelOpen={s.openServe !== null} awaitingWinnerSelection={s.isSelectWinner}
           annotationBars={
             <PointAnnotationBars
-              isSelectWinner={Boolean(s.howEnded && s.whereWinner)} howEnded={s.howEnded} whereWinner={s.whereWinner}
+              isSelectWinner={s.isSelectWinner} howEnded={s.howEnded} whereWinner={s.whereWinner}
               hasFirstServeError={s.demo.serveStep === 'second'} openServeAction={s.openServe}
               aceDetailsEnabled={s.aceDetails} dfDetailsEnabled={s.dfDetails} detailsDisabled={s.pique}
               onAceDetailsToggle={() => s.setAceDetails((v) => !v)} onDfDetailsToggle={() => s.setDfDetails((v) => !v)}
               onSelectHowEnded={s.onSelectHowEnded} onSelectFault={s.onSelectFault}
               onConfirmServe={s.onConfirmServe} onCancelServe={s.resetFlow}
-              onSelectWhereWinner={s.setWhereWinner} onBack={() => s.setWhereWinner(null)} onCancel={s.resetFlow}
+              onSelectWhereWinner={s.onSelectWhereWinner} onBack={s.onBack} onCancel={s.resetFlow}
             />
           }
           onOpenSetSummary={() => s.flash('Demo: abriria Análise do Set.')}
-          onPoint={(side) => s.setPendingWinner(side)}
+          onPoint={s.onSelectCard}
           onSwipeUndo={s.undo} onUndoLastPoint={s.undo}
           onNavigateReport={() => s.flash('Demo: abriria o relatório.')}
           onRegisterAndExit={async () => s.closeDemo()}
@@ -76,7 +76,7 @@ export default function DemoScoringPage() {
           />
         </div>
       </div>
-      <PiqueCourtModal isOpen={Boolean(s.pendingPique)} courtType={DEMO_MATCH.courtType} initialSide={s.piqueSide} actionLabel={s.piqueActionLabel} onRegister={s.onPiqueRegister} onCancel={s.onPiqueCancel} />
+      <PiqueCourtModal isOpen={Boolean(s.pendingPique)} courtType={DEMO_MATCH.courtType} initialSide={s.piqueSide} actionLabel={s.piqueActionLabel} allowInvertSide={s.piqueAllowInvertSide} serverName={s.demo.server === 1 ? DEMO_MATCH.player1.name : DEMO_MATCH.player2.name} receiverName={s.demo.server === 1 ? DEMO_MATCH.player2.name : DEMO_MATCH.player1.name} onRegister={s.onPiqueRegister} onCancel={s.onPiqueCancel} />
       <PiqueConfirmDialog open={s.piqueConfirmOpen} onConfirm={s.confirmEnablePique} onCancel={s.cancelEnablePique} portalContainer={hostRef.current} />
       {s.pendingWinner && (
         <PointDetailsModal

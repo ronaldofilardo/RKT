@@ -13,18 +13,27 @@ const HOW_ENDED_LABELS: Partial<Record<HowPointEnded, string>> = {
   ERRO_NAO_FORCADO: 'Erro Não Forçado',
 };
 
-const FAULT_LABELS: Record<'out' | 'net', string> = {
-  out: 'OUT',
-  net: 'NET',
+const FAULT_FIRST_LABELS: Record<'out' | 'net', string> = {
+  out: 'OUT 1º',
+  net: 'NET 1º',
+};
+
+const FAULT_SECOND_LABELS: Record<'out' | 'net', string> = {
+  out: 'DF OUT',
+  net: 'DF NET',
 };
 
 /** Resolve o rótulo curto do desfecho pendente no modal de quique. */
 export function formatPiqueActionLabel(
   trigger: PiqueTriggerDescriptor | null,
-  _serveStep?: PiqueServeStep,
+  serveStep?: PiqueServeStep,
 ): string | undefined {
   if (!trigger) return undefined;
-  if (trigger.kind === 'fault') return FAULT_LABELS[trigger.faultType];
+  if (trigger.kind === 'fault') {
+    return serveStep === 'second'
+      ? FAULT_SECOND_LABELS[trigger.faultType]
+      : FAULT_FIRST_LABELS[trigger.faultType];
+  }
   return HOW_ENDED_LABELS[trigger.option];
 }
 

@@ -1,5 +1,6 @@
 import type { TimelinePoint } from '@/core/scoring/types';
 import { formatAceOrDf } from '@/components/scoring/timeline-format-ace-df';
+import { resolvePointCourtZone } from '@/core/report/court-zone-scope.logic';
 import {
   direcaoLabel,
   doublesFormationLabel,
@@ -61,6 +62,8 @@ export function resolveDetailChips(point: TimelinePoint): string[] {
   }
 
   if (point.courtSide) chips.push(point.courtSide === 'deuce' ? 'Lado Ig' : 'Lado Ad');
+  const pique = resolvePointCourtZone(point);
+  if (pique) chips.push(pique.courtScope === 'target' ? 'Quique: alvo' : 'Quique: própria');
   return chips;
 }
 

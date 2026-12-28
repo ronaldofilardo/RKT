@@ -6,7 +6,7 @@ const columns = [
   '1s_ace', '1s_out', '1s_net', '1s_efeito', '1s_direcao',
   '2s_ace', '2s_out', '2s_net', '2s_efeito', '2s_direcao',
   'tipo', 'erro', 'onde_errou', 'situacao', 'golpe', 'efeito', 'direcao',
-  'especial', 'rally', 'nota', 'audio', 'audio_duration', 'audio_mime', 'anotacoes_json',
+  'especial', 'rally', 'lado_saque', 'quique_x', 'quique_y', 'quique_lado', 'quique_escopo', 'nota', 'audio', 'audio_duration', 'audio_mime', 'anotacoes_json',
 ];
 
 function csvValue(value: unknown): string {

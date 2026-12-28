@@ -55,7 +55,7 @@ export function SectionRenderer({ form, vencedor, dispatch, refs, hitterCandidat
       {form.situacao && startSection <= 2 && (
         <Section num="2" label="Resultado do Ponto" ref={refs.tipoRef}>
           <Pills
-            options={collapseTipoOptions(getTipoOptions(vencedor, form.situacao), collapseErrorTypes)}
+            options={collapseTipoOptions(getTipoOptions(vencedor, form.situacao, isDoubles), collapseErrorTypes)}
             selected={form.tipo}
             onChange={v => dispatch({ type: 'SET_TIPO', value: v })}
             labelMap={tipoLabels}

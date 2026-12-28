@@ -86,4 +86,14 @@ describe('fio-do-jogo-ribbon-inspect.logic', () => {
     expect(aceVm.notePreview).toBe('Saque aberto');
     expect(rallyVm.detailChips).toEqual(['Rede', 'VFH', 'X', '5-8 trocas', 'Lado Ad']);
   });
+
+  it('exibe chip de quique desambiguado de Lado Ig/Ad quando courtZone está presente', () => {
+    const withPique = makePoint({
+      type: 'WINNER', server: 'player1', winner: 'PLAYER_1', courtSide: 'deuce',
+      rallyDetails: { situacao: 'fundo', golpe: 'fh', courtZone: { x: 40, y: 70, side: 'receiver' } },
+    });
+    const vm = buildRibbonInspectModel({ point: withPique, ribbonPoints: [withPique], selectedIndex: 0, player1Name: 'A', player2Name: 'B' });
+    expect(vm.detailChips).toContain('Lado Ig');
+    expect(vm.detailChips).toContain('Quique: alvo');
+  });
 });

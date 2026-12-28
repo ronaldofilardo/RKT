@@ -36,7 +36,7 @@ export function HeatmapSection({ stats, player1Name, player2Name, report }: Heat
         />
       </div>
       <p className="mt-3 text-[10px] text-telemetry-text-muted">
-        Ponto branco = marcação · fundo colorido = concentração de quiques.
+        Círculo (borda volt) = quadra alvo (adversária) · Losango (borda âmbar) = própria quadra (ex.: rede).
       </p>
     </Section>
   );

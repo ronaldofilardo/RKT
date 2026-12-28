@@ -9,13 +9,20 @@ interface PiqueCourtActionsProps {
   disabled: boolean;
   hasZone: boolean;
   actionLabel?: string;
+  allowInvertSide?: boolean;
   onRegister: () => void;
   onInvertSide: () => void;
   onClear: () => void;
 }
 
 export function PiqueCourtActions({
-  disabled, hasZone, actionLabel, onRegister, onInvertSide, onClear,
+  disabled,
+  hasZone,
+  actionLabel,
+  allowInvertSide = true,
+  onRegister,
+  onInvertSide,
+  onClear,
 }: PiqueCourtActionsProps) {
   return (
     <div className="flex flex-col gap-2 w-full">
@@ -26,13 +33,15 @@ export function PiqueCourtActions({
       >
         {formatPiqueRegisterButtonLabel(actionLabel)}
       </button>
-      <div className="grid grid-cols-2 gap-2 w-full">
-        <button
-          type="button" disabled={disabled} onClick={onInvertSide}
-          className={`${secBtn} bg-white/[0.06] border-white/15 text-telemetry-text-primary`}
-        >
-          Inverter lado
-        </button>
+      <div className={`grid gap-2 w-full ${allowInvertSide ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        {allowInvertSide && (
+          <button
+            type="button" disabled={disabled} onClick={onInvertSide}
+            className={`${secBtn} bg-white/[0.06] border-white/15 text-telemetry-text-primary`}
+          >
+            Inverter lado
+          </button>
+        )}
         <button
           type="button" disabled={disabled || !hasZone} onClick={onClear}
           className={`${secBtn} bg-transparent border-telemetry-alert/50 text-telemetry-alert`}

@@ -5,6 +5,8 @@ import { ScoringAnnotationBarsBlock } from './scoring-annotation-bars';
 import type { ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
 import type { ServeInlineControlsState } from './use-serve-inline-controls';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
+import type { PiquePopupFlow } from './use-pique-popup-flow';
+import { resolveActivePlayerName } from './active-player-name.logic';
 import {
   useScoringPageChrome,
   type ScoringPageDerived,
@@ -22,7 +24,7 @@ interface ScoringPagePlayAreaProps {
   serveControls: ServeInlineControlsProps;
   serveOptions?: ServeInlineControlsState['options'];
   piqueOptions?: { piqueEnabled: boolean; onPiqueToggle: () => void };
-  annotation: ScoringAnnotationFlow;
+  annotation: ScoringAnnotationFlow & { piqueFlow?: PiquePopupFlow };
   onNavigateReport: () => void;
   onNavigateDashboard: () => void;
 }
@@ -68,10 +70,13 @@ export function ScoringPagePlayArea({
       annotationBars={
         <ScoringAnnotationBarsBlock
           annotation={annotation}
+          piqueFlow={annotation.piqueFlow}
           serveControls={serveControls}
           serveOptions={serveOptions}
           piqueOptions={piqueOptions}
           currentServer={effectiveScoreState?.server ?? 'player1'}
+          serverName={resolveActivePlayerName(match, activeServerId, p1IsServing ? match.player1.name : match.player2.name)}
+          receiverName={resolveActivePlayerName(match, activeReceiverId, p1IsServing ? match.player2.name : match.player1.name)}
           courtType={match.courtType ?? null}
         />
       }

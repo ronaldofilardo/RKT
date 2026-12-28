@@ -27,14 +27,13 @@ export function createServeAceActions({
     cancelPendingDebounce();
     const isSecond = isSecondServePhase(serveErrorState);
     closeAll();
-    const rallyDetails = withCourtZone(
-      modalService.createAceRallyDetails(),
-      courtZone ?? serveErrorState.firstServeError?.courtZone,
-    );
+    const rallyDetails = withCourtZone(modalService.createAceRallyDetails(), courtZone);
     const firstFaultDetail = buildFirstFaultDetail(serveErrorState.firstServeError);
+    isProcessingRef.current = true;
 
     debounceTimerRef.current = setTimeout(() => {
       debounceTimerRef.current = null;
+      isProcessingRef.current = false;
       applyPoint({
         winnerId: serverHelpers.getWinnerId(true),
         type: "ACE",
@@ -46,13 +45,8 @@ export function createServeAceActions({
         rallyLength: 1,
         firstFaultDetail,
       })
-        .finally(() => {
-          clearFirstServeError();
-          setServeStep("none");
-        })
-        .catch((err: unknown) =>
-          logger.error("[recordAceDirectly] Error processing ACE:", err),
-        );
+        .finally(() => { clearFirstServeError(); setServeStep("none"); })
+        .catch((err: unknown) => logger.error("[recordAceDirectly] Error processing ACE:", err));
     }, TIMEOUTS.DEBOUNCE_MS);
   };
 
@@ -62,14 +56,13 @@ export function createServeAceActions({
     closeAll();
 
     const isSecond = isSecondServePhase(serveErrorState);
-    const rallyDetails = withCourtZone(
-      modalService.createAceRallyDetails(effect, direction),
-      courtZone ?? serveErrorState.firstServeError?.courtZone,
-    );
+    const rallyDetails = withCourtZone(modalService.createAceRallyDetails(effect, direction), courtZone);
     const firstFaultDetail = buildFirstFaultDetail(serveErrorState.firstServeError);
+    isProcessingRef.current = true;
 
     debounceTimerRef.current = setTimeout(() => {
       debounceTimerRef.current = null;
+      isProcessingRef.current = false;
       applyPoint({
         winnerId: serverHelpers.getWinnerId(true),
         type: "ACE",
@@ -81,16 +74,8 @@ export function createServeAceActions({
         rallyLength: 1,
         firstFaultDetail,
       })
-        .finally(() => {
-          clearFirstServeError();
-          setServeStep("none");
-        })
-        .catch((err) =>
-          logger.error(
-            "[confirmServerEffect] Error processing ACE:",
-            err,
-          ),
-        );
+        .finally(() => { clearFirstServeError(); setServeStep("none"); })
+        .catch((err) => logger.error("[confirmServerEffect] Error processing ACE:", err));
     }, TIMEOUTS.DEBOUNCE_MS);
   };
 

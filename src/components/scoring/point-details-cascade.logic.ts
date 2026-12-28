@@ -4,10 +4,12 @@ import type {
 } from '@/core/scoring/types';
 import type { Vencedor } from './point-details.types';
 
-export function getTipoOptions(vencedor: Vencedor, situacao: RallySituacao): RallyTipo[] {
+export function getTipoOptions(vencedor: Vencedor, situacao: RallySituacao, isDoubles: boolean = false): RallyTipo[] {
   if (situacao === 'saque') return ['erro_nao_forcado', 'erro_forcado'];
   if (vencedor === 'sacador' && situacao === 'devolucao') return ['erro_nao_forcado', 'erro_forcado'];
-  if (vencedor === 'devolvedor' && situacao === 'devolucao') return ['winner'];
+  if (vencedor === 'devolvedor' && situacao === 'devolucao') {
+    return isDoubles ? ['winner', 'erro_forcado'] : ['winner'];
+  }
   return ['erro_nao_forcado', 'erro_forcado', 'winner'];
 }
 

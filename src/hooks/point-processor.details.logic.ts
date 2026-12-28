@@ -27,7 +27,7 @@ export function createConfirmPointDetails({
 
     const firstFault = serveErrorState.firstServeError;
     const isSecondServe = serveErrorState.serveStep === "second" || firstFault !== null;
-    const zone = courtZone ?? firstFault?.courtZone;
+    const zone = courtZone;
     const firstFaultDetail = firstFault
       ? { errorType: firstFault.errorType, serveEffect: firstFault.serveEffect, direction: firstFault.direction }
       : undefined;

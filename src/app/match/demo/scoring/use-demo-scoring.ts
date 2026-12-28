@@ -6,14 +6,14 @@ import { getOnboardingContent } from '@/app/onboarding/onboarding-content';
 import { clearActiveTourSession, readActiveTourSession, type ActiveTourState } from '@/lib/onboarding-tour-flags';
 import type { HowPointEnded, WhereWinner } from '@/components/scoring/usePointAnnotationFlow';
 import type { CourtZone } from '@/core/scoring/rally.types';
-import { deriveCourtSide } from '@/app/match/[id]/scoring/derive-court-side.logic';
-import { formatPiqueActionLabel } from '@/components/scoring/pique-action-label.logic';
 import { awardDemoPoint, createInitialDemoState, recordDemoServeFault, undoDemoState } from './demo-scoring.state';
 import { toDemoRealScoreState } from './demo-scoring.fixtures';
+import {
+  canInvertDemoPiqueSide, demoWinnerForWhere, isDemoAwaitingCardWinner,
+  resolveDemoPiqueLabel, resolveDemoPiqueSide, type DemoPendingPique,
+} from './demo-scoring-pique.logic';
 
-export type DemoPendingPique =
-  | { kind: 'how-ended'; option: HowPointEnded }
-  | { kind: 'fault'; faultType: 'out' | 'net' };
+export type { DemoPendingPique } from './demo-scoring-pique.logic';
 
 export function useDemoScoring() {
   const router = useRouter();
@@ -39,58 +39,61 @@ export function useDemoScoring() {
   const scoreState = toDemoRealScoreState(demo);
   const resetFlow = () => { setHowEnded(null); setWhereWinner(null); setOpenServe(null); setPendingWinner(null); setPendingPique(null); };
   const closeDemo = () => { const to = tour?.returnTo ?? '/onboarding'; clearActiveTourSession(); router.push(to as any); };
-  const moveTour = (delta: number) => {
-    if (!tour || !tourContent) return;
-    setTour({ ...tour, stepIndex: Math.max(0, Math.min(tour.stepIndex + delta, tourContent.steps.length - 1)) });
+  const moveTour = (delta: number) => { if (tour && tourContent) setTour({ ...tour, stepIndex: Math.max(0, Math.min(tour.stepIndex + delta, tourContent.steps.length - 1)) }); };
+  const award = (side: 'player1' | 'player2', label: string) => { setDemo((s) => awardDemoPoint(s, side === 'player1' ? 1 : 2, label)); resetFlow(); };
+  const applyHowEnded = (opt: HowPointEnded) => {
+    setWhereWinner(null); setHowEnded(opt);
+    if (opt === 'ACE') { if (aceDetails) setOpenServe('ace'); else award(scoreState.server, 'Ace!'); }
   };
-  const award = (side: 'player1' | 'player2', label: string) => {
-    setDemo((s) => awardDemoPoint(s, side === 'player1' ? 1 : 2, label));
-    resetFlow();
+  const applyFault = (kind: 'out' | 'net') => { if (dfDetails) setOpenServe(kind); else { setDemo((s) => recordDemoServeFault(s, kind)); resetFlow(); } };
+  const onSelectHowEnded = (opt: HowPointEnded) => { if (pique && opt === 'ACE') { setPendingPique({ kind: 'how-ended', option: 'ACE' }); return; } applyHowEnded(opt); };
+  const onSelectFault = (kind: 'out' | 'net') => {
+    if (pique && demo.serveStep === 'second') { setPendingPique({ kind: 'fault', faultType: kind }); return; }
+    applyFault(kind);
   };
-  const applyHowEnded = (opt: HowPointEnded) => { setHowEnded(opt); if (opt === 'ACE') setOpenServe('ace'); };
-  const applyFault = (kind: 'out' | 'net') => {
-    if (dfDetails) setOpenServe(kind);
-    else { setDemo((s) => recordDemoServeFault(s, kind)); resetFlow(); }
+  const onSelectWhereWinner = (where: WhereWinner) => {
+    if (where !== 'sacando' && where !== 'devolvendo') { setWhereWinner(where); return; }
+    const winner = demoWinnerForWhere(where, scoreState.server);
+    if (pique) setPendingPique({ kind: 'rally', howEnded: howEnded ?? 'WINNER', whereWinner: where, winner });
+    else { setWhereWinner(where); setPendingWinner(winner); }
   };
-  const onSelectHowEnded = (opt: HowPointEnded) => { if (pique) { setPendingPique({ kind: 'how-ended', option: opt }); return; } applyHowEnded(opt); };
-  const onSelectFault = (kind: 'out' | 'net') => { if (pique) { setPendingPique({ kind: 'fault', faultType: kind }); return; } applyFault(kind); };
+  const onSelectCard = (side: 'player1' | 'player2') => {
+    if (!isDemoAwaitingCardWinner(howEnded, whereWinner)) return;
+    if (pique) setPendingPique({ kind: 'rally', howEnded: howEnded ?? 'WINNER', whereWinner, winner: side }); else setPendingWinner(side);
+  };
   const onPiqueRegister = (_zone: CourtZone) => {
     const current = pendingPique; setPendingPique(null);
     flash('Demo: quique registrado na quadra (em memória).');
     if (current?.kind === 'how-ended') applyHowEnded(current.option);
     if (current?.kind === 'fault') applyFault(current.faultType);
+    if (current?.kind === 'rally') { setWhereWinner(current.whereWinner); setPendingWinner(current.winner); }
   };
-  const onConfirmServe = () => {
-    if (openServe === 'ace') award(demo.server === 1 ? 'player1' : 'player2', 'Ace!');
-    else { setDemo((s) => recordDemoServeFault(s, openServe === 'net' ? 'net' : 'out')); resetFlow(); }
-  };
-  const piqueSide = deriveCourtSide({
-    howEnded: pendingPique?.kind === 'fault' ? 'SERVE_FAULT' : (pendingPique?.option ?? null),
-    whereWinner: null, step: 'how-ended', winner: 'player1', currentServer: scoreState.server,
-  });
-
+  const onConfirmServe = () => { if (openServe === 'ace') award(scoreState.server, 'Ace!'); else { setDemo((s) => recordDemoServeFault(s, openServe === 'net' ? 'net' : 'out')); resetFlow(); } };
   const togglePique = () => {
     if (!pique) { setPiqueConfirmOpen(true); return; }
-    setPique(false);
+    setPique(false); setPendingPique(null);
     const snap = detailsSnapshotRef.current; detailsSnapshotRef.current = null;
     if (snap) { setAceDetails(snap.ace); setDfDetails(snap.df); }
     flash('Demo: modo Quique desativado.');
   };
   const confirmEnablePique = () => {
-    setPiqueConfirmOpen(false);
-    detailsSnapshotRef.current = { ace: aceDetails, df: dfDetails };
+    setPiqueConfirmOpen(false); detailsSnapshotRef.current = { ace: aceDetails, df: dfDetails };
     setOpenServe(null); setAceDetails(false); setDfDetails(false); setPique(true);
     flash('Demo: Quique ativo — escolha um desfecho.');
   };
-
-  const piqueActionLabel = formatPiqueActionLabel(pendingPique, demo.serveStep);
+  const onBack = () => { setWhereWinner(null); setPendingPique(null); setPendingWinner(null); };
   return {
-    demo, scoreState, howEnded, whereWinner, openServe, pendingWinner, pendingPique, piqueSide, piqueActionLabel,
+    demo, scoreState, howEnded, whereWinner, openServe, pendingWinner, pendingPique,
+    isSelectWinner: isDemoAwaitingCardWinner(howEnded, whereWinner),
+    piqueSide: resolveDemoPiqueSide(pendingPique, scoreState.server),
+    piqueActionLabel: resolveDemoPiqueLabel(pendingPique, demo.serveStep),
+    piqueAllowInvertSide: canInvertDemoPiqueSide(pendingPique),
     aceDetails, dfDetails, pique, piqueConfirmOpen, tour, tourContent, tourStep, notice, flash, resetFlow, closeDemo,
     moveTour, award, undo: () => setDemo(undoDemoState), togglePique, confirmEnablePique,
-    cancelEnablePique: () => setPiqueConfirmOpen(false), setWhereWinner, setPendingWinner,
+    cancelEnablePique: () => setPiqueConfirmOpen(false), setPendingWinner, onBack,
     setAceDetails: (fn: (v: boolean) => boolean) => { if (!pique) setAceDetails(fn); },
     setDfDetails: (fn: (v: boolean) => boolean) => { if (!pique) setDfDetails(fn); },
-    onSelectHowEnded, onSelectFault, onPiqueRegister, onPiqueCancel: () => setPendingPique(null), onConfirmServe,
+    onSelectHowEnded, onSelectFault, onSelectWhereWinner, onSelectCard,
+    onPiqueRegister, onPiqueCancel: () => setPendingPique(null), onConfirmServe,
   };
 }

@@ -6,6 +6,7 @@ import { ScoringPageControls } from './scoring-page-controls';
 import { useServeInlineControls } from './use-serve-inline-controls';
 import { usePiqueToggle } from './use-pique-toggle';
 import { useScoringAnnotationFlow } from './use-scoring-annotation-flow';
+import { useScoringAnnotationWithPique } from './use-scoring-annotation-with-pique';
 import { ScoringPagePlayArea } from './scoring-page-play-area';
 import { SyncErrorBanner, SyncStatusBanner, TimelineLoadingOverlay } from './scoring-page-screens';
 import {
@@ -42,11 +43,8 @@ export function ScoringPageLayout({
 
   const serve = useServeInlineControls(state, handlers, derived);
   const pique = usePiqueToggle({ onEnable: serve.disableDetailsForPique, onDisable: serve.restoreDetailsFromPique });
-  const annotation = useScoringAnnotationFlow(state, handlers, derived, {
-    onServeAction: serve.controls.onAction,
-    dfDetailsEnabled: serve.options.dfDetailsEnabled,
-    requestServeConfirm: serve.requestConfirm,
-  });
+  const baseAnnotation = useScoringAnnotationFlow(state, handlers, derived, { onServeAction: serve.controls.onAction, dfDetailsEnabled: serve.options.dfDetailsEnabled, requestServeConfirm: serve.requestConfirm });
+  const annotation = useScoringAnnotationWithPique({ annotation: baseAnnotation, piqueEnabled: pique.piqueEnabled, serveControls: serve.controls, aceDetailsEnabled: serve.options.aceDetailsEnabled, dfDetailsEnabled: serve.options.dfDetailsEnabled, currentServer: derived.effectiveScoreState?.server ?? 'player1' });
   const navigateReport = () => router.push(toAreaPath(`/match/${matchId}/report`) as any);
   const navigateDashboard = () => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any);
   const handleClose = async () => { await abandonCurrentSession(); navigateDashboard(); };
@@ -82,7 +80,7 @@ export function ScoringPageLayout({
         <ScoringModals
           state={state} handlers={handlers} derived={derived} match={match} matchId={matchId}
           annotation={annotation}
-          serveMatchPointModal={serve.serveMatchPointModal}
+          serveMatchPointModal={{ ...serve.serveMatchPointModal, onCancel: () => { serve.serveMatchPointModal.onCancel(); annotation.backToHowEnded(); } }}
           cameFromDashboard={cameFromDashboard} setSummaryModalState={chrome.setSummaryModalState}
           onCloseSetSummary={() => chrome.setSetSummaryModalState((prev) => ({ ...prev, isOpen: false }))}
           isShareModalOpen={chrome.isShareModalOpen}

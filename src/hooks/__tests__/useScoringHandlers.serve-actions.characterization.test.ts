@@ -83,12 +83,24 @@ describe('createServeActionsService — characterization (pré-corte #10)', () =
       { type: 'DOUBLE_FAULT', winnerId: 'p2', isFirstServe: false, isSecondServe: true }));
   });
 
-  it('recordDirectServeError(first) abre modal, grava firstServeError e não aplica ponto', () => {
-    const { service, deps } = makeService();
+  it('recordDirectServeError(first) usa errorType clicado mesmo com pendingServeError divergente', () => {
+    const { service, deps } = makeService({
+      serveErrorState: { serveStep: 'first', firstServeError: null, pendingServeError: { errorType: 'net', serveStep: 'first' } },
+    });
     service.recordDirectServeError('out', 'first');
     expect(deps.openServeErrorModal).toHaveBeenCalledWith('out', 'first');
-    expect(deps.setFirstServeError).toHaveBeenCalled();
+    expect(deps.setFirstServeError).toHaveBeenCalledWith({ errorType: 'out', serveEffect: undefined, direction: undefined });
     expect(deps.setServeStep).toHaveBeenCalledWith('second');
     expect(deps.applyPoint).not.toHaveBeenCalled();
+  });
+
+  it('trava isProcessingRef durante debounce de ACE impedindo cancelamento por clique duplo', () => {
+    const { service, deps } = makeService();
+    service.recordAceDirectly();
+    expect(deps.isProcessingRef.current).toBe(true);
+    service.recordAceDirectly();
+    jest.runAllTimers();
+    expect(deps.applyPoint).toHaveBeenCalledTimes(1);
+    expect(deps.isProcessingRef.current).toBe(false);
   });
 });

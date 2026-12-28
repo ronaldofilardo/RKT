@@ -73,18 +73,14 @@ describe('usePiquePopupFlow', () => {
   });
 
   it.each<HowPointEnded>(['WINNER', 'ERRO_FORCADO', 'ERRO_NAO_FORCADO'])(
-    'com piqueEnabled=true abre popup para %s e registra courtZone antes de avançar',
+    'com piqueEnabled=true encaminha %s sem abrir popup antes de saber o vencedor',
     (option) => {
       const { params, selectHowEnded, setCourtZone } = makeDeps();
       const { result } = renderHook(() => usePiquePopupFlow(params));
 
       act(() => result.current.onSelectHowEnded(option));
-      expect(result.current.isOpen).toBe(true);
-      expect(selectHowEnded).not.toHaveBeenCalled();
-
-      act(() => result.current.onRegister(sampleZone));
       expect(result.current.isOpen).toBe(false);
-      expect(setCourtZone).toHaveBeenCalledWith(sampleZone);
+      expect(setCourtZone).not.toHaveBeenCalled();
       expect(selectHowEnded).toHaveBeenCalledWith(option);
     },
   );
@@ -102,7 +98,7 @@ describe('usePiquePopupFlow', () => {
     expect(selectHowEnded).toHaveBeenCalledWith('ACE', sampleZone);
   });
 
-  it.each<['out' | 'net', 'first' | 'second']>([['out', 'first'], ['net', 'second']])(
+  it.each<['out' | 'net', 'second']>([['out', 'second'], ['net', 'second']])(
     'com piqueEnabled=true abre popup para %s (%s saque) e encaminha zone ao registrar',
     (faultType, serveStep) => {
       const { params, onAction, setCourtZone } = makeDeps({ serveStep, dfDetailsEnabled: true });

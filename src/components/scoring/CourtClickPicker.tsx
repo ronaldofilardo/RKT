@@ -16,13 +16,14 @@ interface CourtClickPickerProps {
   side: 'server' | 'receiver';
   selected: CourtZone | null;
   onChange: (zone: CourtZone) => void;
+  sideBadge?: string;
 }
 
 function pct(v: number): number {
   return Math.min(100, Math.max(0, Math.round(v * 10) / 10));
 }
 
-export function CourtClickPicker({ courtType, side, selected, onChange }: CourtClickPickerProps) {
+export function CourtClickPicker({ courtType, side, selected, onChange, sideBadge }: CourtClickPickerProps) {
   const svgRef = useRef<SVGSVGElement>(null);
 
   const handleClick = useCallback(
@@ -46,7 +47,15 @@ export function CourtClickPicker({ courtType, side, selected, onChange }: CourtC
   const bg = courtBg(courtType);
 
   return (
-    <div className="w-full max-w-[220px] rounded-lg border border-white/25 overflow-hidden select-none">
+    <div className="relative w-full max-w-[220px] rounded-lg border border-white/25 overflow-hidden select-none">
+      {sideBadge && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 z-20 max-w-[92%] truncate rounded-md bg-black/65 border border-white/20 px-2 py-0.5 text-[10px] font-semibold text-white"
+        >
+          {sideBadge}
+        </div>
+      )}
       <svg
         ref={svgRef}
         viewBox={`0 0 ${viewW} ${viewH}`}

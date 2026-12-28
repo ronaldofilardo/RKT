@@ -79,14 +79,18 @@ describe('computeHeatmapData', () => {
     expect(hm.points[0]).toMatchObject({ ...zone, pointType: 'WINNER', situacao: 'fundo', efeito: 'topspin' });
   });
 
-  it('assume side "receiver" quando ausente e ignora zona inválida', () => {
+  it('deriva courtScope target vs own e usa targetSide quando side está ausente', () => {
     const pts = [
-      makePoint({ rallyDetails: { courtZone: { x: 10, y: 10 } } as never }),
-      makePoint({ pointNumber: 2, rallyDetails: { courtZone: { x: 'a', y: 10 } } as never }),
-      makePoint({ pointNumber: 3, rallyDetails: { courtZone: null } as never }),
+      makePoint({ pointNumber: 1, server: 'player1', winner: 'PLAYER_1', type: 'WINNER', rallyDetails: { courtZone: { x: 10, y: 10 } } as never }),
+      makePoint({ pointNumber: 2, server: 'player1', winner: 'PLAYER_2', type: 'WINNER', rallyDetails: { courtZone: { x: 20, y: 20 } } as never }),
+      makePoint({ pointNumber: 3, server: 'player1', winner: 'PLAYER_2', type: 'DOUBLE_FAULT', rallyDetails: { courtZone: { x: 30, y: 30, side: 'server' } } as never }),
+      makePoint({ pointNumber: 4, rallyDetails: { courtZone: { x: 'a', y: 10 } } as never }),
+      makePoint({ pointNumber: 5, rallyDetails: { courtZone: null } as never }),
     ];
     const hm = computeHeatmapData(pts);
-    expect(hm.total).toBe(1);
-    expect(hm.points[0].side).toBe('receiver');
+    expect(hm.total).toBe(3);
+    expect(hm.points[0]).toMatchObject({ side: 'receiver', courtScope: 'target' });
+    expect(hm.points[1]).toMatchObject({ side: 'server', courtScope: 'target' });
+    expect(hm.points[2]).toMatchObject({ side: 'server', courtScope: 'own' });
   });
 });

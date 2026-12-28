@@ -1,7 +1,11 @@
+import type { CourtScope } from './court-zone-scope.logic';
 import type { HeatmapSpot } from './heatmap-stats.logic';
+
+export type HeatmapScopeFilterValue = 'all' | CourtScope;
 
 export interface HeatmapFilter {
   pointType: string | null;
+  courtScope: HeatmapScopeFilterValue;
   situacao: string | null;
   golpe: string | null;
   direcao: string | null;
@@ -10,6 +14,7 @@ export interface HeatmapFilter {
 
 export const EMPTY_HEATMAP_FILTER: HeatmapFilter = {
   pointType: null,
+  courtScope: 'all',
   situacao: null,
   golpe: null,
   direcao: null,
@@ -26,7 +31,14 @@ export interface AvailableHeatmapDetails {
 }
 
 export function hasActiveHeatmapFilter(filter: HeatmapFilter): boolean {
-  return Boolean(filter.pointType || filter.situacao || filter.golpe || filter.direcao || filter.efeito);
+  return Boolean(
+    filter.pointType ||
+    filter.courtScope !== 'all' ||
+    filter.situacao ||
+    filter.golpe ||
+    filter.direcao ||
+    filter.efeito,
+  );
 }
 
 const matchesKey = (spotVal: string | undefined, filterVal: string | null): boolean =>
@@ -36,6 +48,7 @@ export function filterHeatmapSpots(spots: HeatmapSpot[], filter: HeatmapFilter):
   return spots.filter(
     (s) =>
       matchesKey(s.pointType, filter.pointType) &&
+      (filter.courtScope === 'all' || s.courtScope === filter.courtScope) &&
       matchesKey(s.situacao, filter.situacao) &&
       matchesKey(s.golpe, filter.golpe) &&
       matchesKey(s.direcao, filter.direcao) &&
@@ -47,6 +60,14 @@ export function countByPointType(spots: HeatmapSpot[]): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const s of spots) {
     counts[s.pointType] = (counts[s.pointType] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export function countByCourtScope(spots: HeatmapSpot[]): Record<CourtScope, number> {
+  const counts: Record<CourtScope, number> = { target: 0, own: 0 };
+  for (const s of spots) {
+    counts[s.courtScope] += 1;
   }
   return counts;
 }

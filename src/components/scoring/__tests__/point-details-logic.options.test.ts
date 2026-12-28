@@ -6,8 +6,9 @@ describe('point-details-logic - options', () => {
       expect(getTipoOptions('sacador', 'devolucao')).toEqual(['erro_nao_forcado', 'erro_forcado']);
     });
 
-    it('devolvedor na devolucao retorna apenas winner', () => {
+    it('devolvedor na devolucao: simples retorna winner; duplas retorna winner e erro_forcado', () => {
       expect(getTipoOptions('devolvedor', 'devolucao')).toEqual(['winner']);
+      expect(getTipoOptions('devolvedor', 'devolucao', true)).toEqual(['winner', 'erro_forcado']);
     });
 
     it('outras situacoes retornam todos os tipos', () => {

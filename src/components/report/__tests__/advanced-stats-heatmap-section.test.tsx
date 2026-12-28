@@ -51,7 +51,7 @@ beforeEach(() => {
     rotate: jest.fn(),
     restore: jest.fn(),
     fillRect: jest.fn(),
-    beginPath: jest.fn(),
+    beginPath: jest.fn(), closePath: jest.fn(),
     arc: jest.fn(),
     fill: jest.fn(),
     stroke: jest.fn(),

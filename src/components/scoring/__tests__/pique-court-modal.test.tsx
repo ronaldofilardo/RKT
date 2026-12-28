@@ -56,24 +56,27 @@ describe('PiqueCourtModal — popup da quadra após escolha do ponto', () => {
     expect(onRegister).toHaveBeenCalledWith({ x: 50, y: 50, side: 'receiver' });
   });
 
-  it('Inverter lado alterna recebedor ⇄ sacador e atualiza a marcação registrada', () => {
+  it('Inverter lado alterna recebedor ⇄ sacador e limpa a marcação anterior', () => {
     const { onRegister } = renderModal();
     tapCourt(60, 240);
 
     fireEvent.click(screen.getByRole('button', { name: 'Inverter lado' }));
     expect(screen.getByText('Lado: sacador')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Registrar' })).toBeDisabled();
 
+    tapCourt(60, 240);
     fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
     expect(onRegister).toHaveBeenCalledWith({ x: 70, y: 40, side: 'server' });
   });
 
-  it('Limpar remove a marcação e volta a desabilitar Registrar e Limpar', () => {
+  it('Limpar remove a marcação preservando o lado escolhido', () => {
     renderModal();
     tapCourt(40, 120);
     fireEvent.click(screen.getByRole('button', { name: 'Inverter lado' }));
+    tapCourt(40, 120);
     fireEvent.click(screen.getByRole('button', { name: 'Limpar' }));
 
-    expect(screen.getByText('Lado: recebedor')).toBeInTheDocument();
+    expect(screen.getByText('Lado: sacador')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Registrar' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Limpar' })).toBeDisabled();
   });
@@ -96,22 +99,21 @@ describe('PiqueCourtModal — popup da quadra após escolha do ponto', () => {
     expect(onRegister).toHaveBeenCalledWith({ x: 50, y: 95, side: 'receiver' });
   });
 
-  it('botão fechar [x] chama onCancel direto; Escape e clique no backdrop pedem confirmação', () => {
+  it('botão fechar [x], Escape e clique no backdrop pedem confirmação antes de fechar', () => {
     const { onCancel, onRegister } = renderModal();
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
-    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
+    expect(onCancel).toHaveBeenCalledTimes(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar preenchendo' }));
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
-    expect(onCancel).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Continuar preenchendo' }));
-    expect(screen.queryByText('Descartar alterações?')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Fechar popup de quique' }));
-    expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Descartar' }));
 
-    expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onRegister).not.toHaveBeenCalled();
   });
 });

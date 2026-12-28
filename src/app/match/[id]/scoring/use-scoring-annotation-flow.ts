@@ -24,7 +24,7 @@ export function useScoringAnnotationFlow(
   options?: ScoringAnnotationFlowOptions,
 ) {
   const annotation = usePointAnnotationFlow('player1');
-  const { flow, backToHowEnded, reset, setCourtZone } = annotation;
+  const { flow, backToHowEnded, reset } = annotation;
 
   const isDoubles = state.match?.matchType === 'DOUBLES';
   const disabled = Boolean(derived.isFinished || derived.isProcessingPoint || derived.isSetupNeeded);
@@ -36,9 +36,9 @@ export function useScoringAnnotationFlow(
   useEffect(() => {
     if (hasFirstServeError !== lastFirstFaultRef.current) {
       lastFirstFaultRef.current = hasFirstServeError;
-      setCourtZone(null);
+      reset('player1');
     }
-  }, [hasFirstServeError, setCourtZone]);
+  }, [hasFirstServeError, reset]);
 
   const pointCount = state.pointsHistory?.length ?? 0;
   const lastPointCountRef = useRef(pointCount);

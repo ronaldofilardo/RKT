@@ -8,14 +8,16 @@ interface DeriveCourtSideInput {
   step: AnnotationStep;
   winner: 'player1' | 'player2';
   currentServer: 'player1' | 'player2';
+  faultType?: 'out' | 'net';
 }
 
 /**
- * Lado da quadra relativo ao sacador DO PONTO (D5/D6).
- * - ACE / 1ª falta: alvo do saque ⇒ recebedor.
- * - Vencedor = sacador ⇒ a bola pousou do lado do recebedor (e vice-versa).
- * - Com vencedor já escolhido (step details): lado do PERDEDOR.
- * - Antes de "como terminou": default = recebedor (não bloquear o clique).
+ * Lado da quadra relativo ao sacador DO PONTO:
+ * - ACE: sempre quadra do recebedor.
+ * - SERVE_FAULT: OUT → recebedor; NET → sacador.
+ * - Erro (EF/ENF) com vencedor conhecido: autor é o perdedor; erro fora cai na quadra do vencedor.
+ * - WINNER com vencedor conhecido: autor é o vencedor; bola cai na quadra do perdedor.
+ * - Fallback legado por whereWinner / details / default recebedor.
  */
 export function deriveCourtSide({
   howEnded,
@@ -23,8 +25,16 @@ export function deriveCourtSide({
   step,
   winner,
   currentServer,
+  faultType,
 }: DeriveCourtSideInput): CourtSide {
-  if (howEnded === 'ACE' || howEnded === 'SERVE_FAULT') return 'receiver';
+  if (howEnded === 'ACE') return 'receiver';
+  if (howEnded === 'SERVE_FAULT') return faultType === 'net' ? 'server' : 'receiver';
+  if (step === 'details' && (howEnded === 'ERRO_FORCADO' || howEnded === 'ERRO_NAO_FORCADO')) {
+    return winner === currentServer ? 'server' : 'receiver';
+  }
+  if (step === 'details' && howEnded === 'WINNER') {
+    return winner === currentServer ? 'receiver' : 'server';
+  }
   if (whereWinner === 'sacando') return 'receiver';
   if (whereWinner === 'devolvendo') return 'server';
   if (step === 'details') return winner === currentServer ? 'receiver' : 'server';
