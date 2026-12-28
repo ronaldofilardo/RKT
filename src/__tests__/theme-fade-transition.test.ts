@@ -74,11 +74,19 @@ describe('Theme fade transition (css modular)', () => {
     });
 
     it('.transition-base usa --motion-base', () => {
-      expect(getBlock('.transition-base')).toMatch(/all\s+var\(--motion-base\)\s+var\(--ease-standard\)/);
+      const block = getBlock('.transition-base');
+      expect(block).toMatch(/transition-property:/);
+      expect(block).toMatch(/transition-duration:\s*var\(--motion-base\)/);
+      expect(block).toMatch(/transition-timing-function:\s*var\(--ease-standard\)/);
+      expect(block).not.toMatch(/\ball\b/);
     });
 
     it('.transition-fast usa --motion-fast', () => {
-      expect(getBlock('.transition-fast')).toMatch(/all\s+var\(--motion-fast\)\s+var\(--ease-standard\)/);
+      const block = getBlock('.transition-fast');
+      expect(block).toMatch(/transition-property:/);
+      expect(block).toMatch(/transition-duration:\s*var\(--motion-fast\)/);
+      expect(block).toMatch(/transition-timing-function:\s*var\(--ease-standard\)/);
+      expect(block).not.toMatch(/\ball\b/);
     });
 
     it('os overrides vêm depois do bloco de tema (cascata)', () => {

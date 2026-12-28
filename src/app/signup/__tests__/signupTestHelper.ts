@@ -1,8 +1,8 @@
 import { screen, fireEvent } from '@testing-library/react';
 
-export function acceptTermsInModal() {
+export async function acceptTermsInModal() {
   fireEvent.click(screen.getByRole('link', { name: /Termos de Uso/i }));
-  const scroll = screen.getByTestId('terms-modal-scroll');
+  const scroll = await screen.findByTestId('terms-modal-scroll');
   Object.defineProperty(scroll, 'scrollHeight', { value: 1000, writable: true, configurable: true });
   Object.defineProperty(scroll, 'clientHeight', { value: 300, writable: true, configurable: true });
   Object.defineProperty(scroll, 'scrollTop', { value: 690, writable: true, configurable: true });

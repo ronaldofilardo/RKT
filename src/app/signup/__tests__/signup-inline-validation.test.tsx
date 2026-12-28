@@ -80,14 +80,14 @@ describe('SignupPage - validação inline', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Força da senha: Forte');
   });
 
-  it('bloqueia o submit com campos inválidos sem chamar a API', () => {
+  it('bloqueia o submit com campos inválidos sem chamar a API', async () => {
     render(<SignupPage />);
     const { name, identifier, password } = getInputs();
 
     fireEvent.change(name, { target: { value: 'Ana' } });
     fireEvent.change(identifier, { target: { value: 'ana@' } });
     fireEvent.change(password, { target: { value: '12345678' } });
-    acceptTermsInModal();
+    await acceptTermsInModal();
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
     expect(screen.getByText('Informe nome e sobrenome')).toBeInTheDocument();

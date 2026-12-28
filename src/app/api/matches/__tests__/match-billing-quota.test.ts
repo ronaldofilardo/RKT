@@ -40,7 +40,7 @@ describe('checkMatchCreationQuota', () => {
 
     const res = await checkMatchCreationQuota('u1', { id: 'u1', role: 'ANNOTATOR' } as any);
     expect(res.allowed).toBe(false);
-    expect(res.message).toContain('Modo consulta ativo');
+    expect(res.message).toContain('Período de teste encerrado');
   });
 
   it('permite criação se usuário estiver vinculado a CT ativo', async () => {
@@ -54,12 +54,12 @@ describe('checkMatchCreationQuota', () => {
     expect(res.allowed).toBe(true);
   });
 
-  it('mantém gestor de CT no trial mesmo quando o ID do contexto não tem prefixo ct_', async () => {
+  it('avalia franquia do CT pelo ctId mesmo quando o ID do contexto não tem prefixo ct_', async () => {
     (mockPrisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
       createdAt: new Date(Date.now() - 22 * 24 * 60 * 60 * 1000),
       memberships: [{ kind: 'GESTOR', ctId: 'cmgr-context-1', status: 'ACTIVE' }],
     });
-    (mockPrisma.match.count as jest.Mock).mockResolvedValueOnce(3);
+    (mockPrisma.match.count as jest.Mock).mockResolvedValueOnce(2);
 
     const res = await checkMatchCreationQuota('u1', {
       id: 'u1',

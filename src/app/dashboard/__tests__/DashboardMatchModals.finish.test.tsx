@@ -26,7 +26,7 @@ describe('DashboardMatchModals (Finish Match)', () => {
     onSuccessEditInfo: jest.fn(),
   };
 
-  it('renderiza o CommentModal com o título de encerramento quando matchToFinish for fornecido', () => {
+  it('renderiza o CommentModal com o título de encerramento quando matchToFinish for fornecido', async () => {
     const matchToFinish = {
       id: 'match-xyz',
       scoreState: {},
@@ -41,6 +41,6 @@ describe('DashboardMatchModals (Finish Match)', () => {
       />
     );
 
-    expect(screen.getByText('Encerrar Partida - Comentário Final')).toBeInTheDocument();
+    expect(await screen.findByText('Encerrar Partida - Comentário Final')).toBeInTheDocument();
   });
 });

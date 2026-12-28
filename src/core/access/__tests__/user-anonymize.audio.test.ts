@@ -17,7 +17,12 @@ describe('anonymizeUserAndPlayer — descarte de notas de áudio', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('limpa audioNote, audioNoteMime e audioNoteDuration em matchComment e pointLog', async () => {
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: 'u1', athleteProfile: { id: 'p1' } });
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      id: 'u1',
+      isActive: true,
+      email: 'atleta@rkt.com',
+      athleteProfile: { id: 'p1' },
+    });
     (prisma.match.count as jest.Mock).mockResolvedValue(2);
 
     const res = await anonymizeUserAndPlayer('u1');

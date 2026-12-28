@@ -14,11 +14,11 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => mockSearchParams,
 }));
 
-function fillRequiredFields() {
+async function fillRequiredFields() {
   fireEvent.change(screen.getByPlaceholderText(/Nome completo/i), { target: { value: 'Carlos Silva' } });
   fireEvent.change(screen.getByPlaceholderText(/E-mail ou CPF/i), { target: { value: 'carlos@rkt.com' } });
   fireEvent.change(screen.getByPlaceholderText(/Senha/i), { target: { value: 'SenhaForte123!' } });
-  acceptTermsInModal();
+  await acceptTermsInModal();
 }
 
 describe('SignupPage — Picker de planos por perfil', () => {
@@ -66,7 +66,7 @@ describe('SignupPage — Picker de planos por perfil', () => {
 
   it('bloqueia submit quando o perfil está em branco', async () => {
     render(<SignupPage />);
-    fillRequiredFields();
+    await fillRequiredFields();
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
     expect(await screen.findByText('Selecione o seu perfil para continuar')).toBeInTheDocument();
     expect(global.fetch).not.toHaveBeenCalled();
@@ -75,7 +75,7 @@ describe('SignupPage — Picker de planos por perfil', () => {
   it('redireciona para /login?next=... com plano e ciclo ao cadastrar', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'u1' }) });
     render(<SignupPage />);
-    fillRequiredFields();
+    await fillRequiredFields();
     fireEvent.change(screen.getByLabelText(/Qual é o seu perfil/i), { target: { value: 'TREINADOR' } });
     fireEvent.click(screen.getByRole('button', { name: /Anual/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta e assinar Coach Pro' }));

@@ -34,8 +34,8 @@ describe('mapUserFinancialStatus', () => {
   });
 
   it('mapeia usuário em degustação e expirado', () => {
-    const trial = mapUserFinancialStatus(makeRaw({ id: 'u2', matchesCount: 1 }));
-    const expired = mapUserFinancialStatus(makeRaw({ id: 'u3', matchesCount: 3 }));
+    const trial = mapUserFinancialStatus(makeRaw({ id: 'u2', matchesCount: 1, createdAt: new Date() }));
+    const expired = mapUserFinancialStatus(makeRaw({ id: 'u3', matchesCount: 3, createdAt: new Date() }));
     expect(trial.status).toBe('FREE_TRIAL');
     expect(trial.matchesLimit).toBe(3);
     expect(expired.status).toBe('EXPIRED');
@@ -90,6 +90,6 @@ describe('mapUserFinancialStatus', () => {
     expect(canceled.adjustmentUrgency).toBe('NONE');
     expect(gestorTrial.status).toBe('FREE_TRIAL');
     expect(gestorTrial.daysRemaining).toBe(30);
-    expect(gestorTrial.matchesLimit).toBeNull();
+    expect(gestorTrial.matchesLimit).toBe(3);
   });
 });

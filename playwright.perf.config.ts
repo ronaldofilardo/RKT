@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 const PERF_PORT = 3100;
 const PERF_URL = `http://localhost:${PERF_PORT}`;
 
+const HAS_PERF_AUTH = Boolean(process.env.PERF_TEST_EMAIL && process.env.PERF_TEST_PASSWORD);
+
 /**
  * Config isolada para medir performance mobile e rede lenta contra build de produção.
  * Mantém `playwright.config.ts` (testes de API/fluxos em `next dev`) intacto.
@@ -10,6 +12,7 @@ const PERF_URL = `http://localhost:${PERF_PORT}`;
  */
 export default defineConfig({
   testDir: './e2e/perf',
+  testIgnore: HAS_PERF_AUTH ? undefined : ['**/mobile-vitals-auth.spec.ts'],
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,

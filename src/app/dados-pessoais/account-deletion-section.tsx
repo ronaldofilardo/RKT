@@ -3,16 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
-import { RequestUnlinkButton } from '@/components/account/request-unlink-button';
+import { AccountDeletionClubLinks, type ClubLinkOption } from './account-deletion-club-links';
 import { GuardianHandoffModal, type DependentHandoffTarget } from '@/app/responsavel/guardian-handoff-modal';
-
-interface ClubLinkOption {
-  targetType: 'ATHLETE' | 'COACH';
-  ctId: string;
-  ctName: string;
-  playerId?: string;
-  membershipId?: string;
-}
 
 interface AccountDeletionSectionProps {
   userId: string | null;
@@ -80,14 +72,7 @@ export function AccountDeletionSection({ userId, minor = false, clubOnly = false
       </div>
       {error && <p className="text-xs text-telemetry-error">{error}</p>}
       {clubOnly ? (
-        <div className="space-y-2">
-          {clubLinks.map((link) => (
-            <div key={`${link.targetType}-${link.ctId}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-telemetry-border/20 p-2.5">
-              <span className="text-xs font-medium text-telemetry-text-primary">{link.ctName}</span>
-              <RequestUnlinkButton ctId={link.ctId} targetType={link.targetType} playerId={link.playerId} membershipId={link.membershipId} />
-            </div>
-          ))}
-        </div>
+        <AccountDeletionClubLinks clubLinks={clubLinks} />
       ) : (
         <div className="flex justify-end">
           <button type="button" onClick={openFlow} className="rounded-lg border border-telemetry-error/40 bg-telemetry-error/10 px-4 py-1.5 text-xs font-semibold text-telemetry-error hover:bg-telemetry-error/20 transition-colors">

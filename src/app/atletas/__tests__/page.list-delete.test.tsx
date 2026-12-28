@@ -97,7 +97,7 @@ describe('AtletasPage (characterization) — List & Delete Modal', () => {
   });
 
   describe('Delete Athlete Modal', () => {
-    it('deve fechar a modal de exclusão ao pressionar Enter no backdrop', async () => {
+    it('deve fechar a modal de exclusão ao clicar no backdrop', async () => {
       const deleteButtons = screen.getAllByRole('button', { name: /excluir/i });
       fireEvent.click(deleteButtons[0]);
 
@@ -105,9 +105,9 @@ describe('AtletasPage (characterization) — List & Delete Modal', () => {
         expect(screen.getByText(/Tem certeza que deseja excluir/)).toBeInTheDocument();
       });
 
-      const backdrop = screen.getByRole('button', { name: /fechar modal/i });
+      const backdrop = screen.getByRole('button', { name: /fechar janela/i });
       expect(backdrop).toBeInTheDocument();
-      fireEvent.keyDown(backdrop, { key: 'Enter', code: 'Enter' });
+      fireEvent.click(backdrop);
 
       await waitFor(() => {
         expect(screen.queryByText(/Tem certeza que deseja excluir/)).not.toBeInTheDocument();

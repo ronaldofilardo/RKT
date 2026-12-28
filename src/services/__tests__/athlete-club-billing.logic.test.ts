@@ -27,7 +27,7 @@ describe('resolveClubLinkedAthleteBilling', () => {
     expect(mockFindLinks).not.toHaveBeenCalled();
   });
 
-  it('isenta atleta vinculado a clube em degustação do limite de 3 partidas com target pessoal', async () => {
+  it('aplica franquia de 3 partidas com target pessoal para atleta vinculado a clube em degustação', async () => {
     mockFindLinks.mockResolvedValueOnce([
       {
         ct: {
@@ -50,7 +50,7 @@ describe('resolveClubLinkedAthleteBilling', () => {
     });
 
     expect(res?.canCreateMatch).toBe(true);
-    expect(res?.matchesLimit).toBeNull();
+    expect(res?.matchesLimit).toBe(3);
     expect(res?.target).toBe('ATLETA_INDEPENDENTE');
     expect(mockFindLinks).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({ ctId: 'ct-1' }),

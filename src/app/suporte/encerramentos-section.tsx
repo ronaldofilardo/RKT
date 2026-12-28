@@ -5,6 +5,7 @@ import type { ClosureOrigin, ClosureEntityKind } from '@/domain/account-closure-
 import type { ClosureAuditResponse } from './encerramentos-types';
 import { EncerramentoEntityCard } from './encerramento-entity-card';
 import { fetchEncerramentosAudit } from './encerramentos.api';
+import { buildOriginFilterButtons, filterEncerramentos } from './encerramentos-filter.logic';
 import { OverdueAnonymizePanel } from './overdue-anonymize-panel';
 
 export function EncerramentosSection() {
@@ -20,28 +21,15 @@ export function EncerramentosSection() {
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return (data?.items ?? []).filter((item) => {
-      if (originFilter !== 'ALL' && item.origin !== originFilter) return false;
-      if (kindFilter !== 'ALL' && item.entityKind !== kindFilter) return false;
-      if (!q) return true;
-      return (
-        item.entityName.toLowerCase().includes(q) ||
-        item.impactedUsers.some((u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
-      );
-    });
-  }, [data, search, originFilter, kindFilter]);
+  const filtered = useMemo(
+    () => filterEncerramentos(data, search, originFilter, kindFilter),
+    [data, search, originFilter, kindFilter],
+  );
 
   if (loading) return <div className="p-6 text-sm text-telemetry-text-muted">Carregando contas encerradas...</div>;
 
   const summary = data?.summary;
-  const originButtons: Array<{ id: 'ALL' | ClosureOrigin; label: string }> = [
-    { id: 'ALL', label: `Todos (${summary?.totalEntities ?? 0})` },
-    { id: 'REQUESTED', label: `Solicitação (${summary?.requestedCount ?? 0})` },
-    { id: 'NON_PAYMENT_CLOSED', label: `Inadimplência Encerrada (${summary?.nonPaymentClosedCount ?? 0})` },
-    { id: 'NON_PAYMENT_PAST_DUE', label: `Em Atraso D+6–29 (${summary?.pastDueCount ?? 0})` },
-  ];
+  const originButtons = buildOriginFilterButtons(summary);
 
   return (
     <div className="p-0 sm:p-6 space-y-5">

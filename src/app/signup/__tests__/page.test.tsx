@@ -22,13 +22,13 @@ describe('SignupPage - Fluxo de redirecionamento pós-cadastro', () => {
     mockSearchParams.delete('origem');
   });
 
-  function fillFormAndSubmit() {
+  async function fillFormAndSubmit() {
     fireEvent.change(screen.getByPlaceholderText(/Nome completo/i), { target: { value: 'Atleta Teste' } });
     fireEvent.change(screen.getByPlaceholderText(/E-mail ou CPF/i), { target: { value: 'atleta@teste.com' } });
     fireEvent.change(screen.getByPlaceholderText(/Senha/i), { target: { value: 'senhaForte123' } });
     fireEvent.change(screen.getByLabelText(/Qual é o seu perfil/i), { target: { value: 'ATLETA' } });
     fireEvent.click(screen.getByRole('button', { name: 'Prefiro começar grátis primeiro' }));
-    acceptTermsInModal();
+    await acceptTermsInModal();
   }
 
   it('redireciona para /atleta após criação de conta bem-sucedida', async () => {
@@ -39,7 +39,7 @@ describe('SignupPage - Fluxo de redirecionamento pós-cadastro', () => {
 
     render(<SignupPage />);
 
-    fillFormAndSubmit();
+    await fillFormAndSubmit();
     fireEvent.click(screen.getByRole('button', { name: /Criar conta/i }));
 
     await waitFor(() => {
@@ -55,7 +55,7 @@ describe('SignupPage - Fluxo de redirecionamento pós-cadastro', () => {
 
     render(<SignupPage />);
 
-    fillFormAndSubmit();
+    await fillFormAndSubmit();
     fireEvent.click(screen.getByRole('button', { name: /Criar conta/i }));
 
     await waitFor(() => {
@@ -86,7 +86,7 @@ describe('SignupPage - Fluxo de redirecionamento pós-cadastro', () => {
   it('abre o modal ao selecionar o perfil GESTOR', async () => {
     render(<SignupPage />);
 
-    fillFormAndSubmit();
+    await fillFormAndSubmit();
     fireEvent.change(screen.getByLabelText(/Qual é o seu perfil/i), { target: { value: 'GESTOR' } });
 
     const btn = screen.getByRole('button', { name: /Avançar: cadastrar clube/i });

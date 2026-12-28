@@ -56,7 +56,7 @@ export async function anonymizeUserAndPlayer(
   if (!user) throw new Error('USER_NOT_FOUND');
 
   const playerId = user.athleteProfile?.id ?? null;
-  if (!user.isActive && user.email.startsWith(`anonymized_${userId}@`)) {
+  if (!user.isActive && user.email?.startsWith(`anonymized_${userId}@`)) {
     return { userId, playerId, thirdPartyMatchesCount: 0 };
   }
 

@@ -41,7 +41,12 @@ describe('DELETE /api/gestor/athletes/[id] — remover do elenco (soft delete)',
     );
     expect(mockPrisma.playerCT.update).toHaveBeenCalledWith({
       where: { id: 'pct-1' },
-      data: { status: 'ENDED', endedAt: expect.any(Date) },
+      data: {
+        status: 'ENDED',
+        endedAt: expect.any(Date),
+        endedByUserId: 'u-gestor-1',
+        endedReason: 'GESTOR_REMOVED',
+      },
     });
     expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({

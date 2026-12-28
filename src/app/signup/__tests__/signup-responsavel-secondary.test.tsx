@@ -39,7 +39,7 @@ describe('SignupPage — CPF/e-mail secundário no perfil Responsável', () => {
     fireEvent.change(screen.getByPlaceholderText(/CPF \(opcional/i), { target: { value: '15817172968' } });
     fireEvent.change(screen.getByPlaceholderText(/Senha/i), { target: { value: 'SenhaForte123!' } });
     fireEvent.change(screen.getByLabelText(/Qual é o seu perfil/i), { target: { value: 'RESPONSAVEL' } });
-    acceptTermsInModal();
+    await acceptTermsInModal();
 
     await submitResponsavelMinorStep();
 
@@ -57,7 +57,7 @@ describe('SignupPage — CPF/e-mail secundário no perfil Responsável', () => {
     fireEvent.change(screen.getByPlaceholderText(/E-mail \(opcional/i), { target: { value: 'mae@rkt.com' } });
     fireEvent.change(screen.getByPlaceholderText(/Senha/i), { target: { value: 'SenhaForte123!' } });
     fireEvent.change(screen.getByLabelText(/Qual é o seu perfil/i), { target: { value: 'RESPONSAVEL' } });
-    acceptTermsInModal();
+    await acceptTermsInModal();
 
     await submitResponsavelMinorStep();
 

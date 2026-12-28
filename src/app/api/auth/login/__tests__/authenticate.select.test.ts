@@ -13,7 +13,10 @@ describe('AUTH_USER_SELECT em authenticateUserDetailed', () => {
 
   it('expõe explicitamente apenas os campos necessários ao login', () => {
     expect(Object.keys(AUTH_USER_SELECT).sort()).toEqual([
+      'athleteProfile',
       'cpf',
+      'deletionRequestedAt',
+      'deletionScheduledFor',
       'email',
       'id',
       'isActive',

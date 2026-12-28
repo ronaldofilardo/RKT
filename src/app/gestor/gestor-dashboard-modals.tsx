@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic';
-import type { MemberType, ClubMatchItem, CoachItem } from './types';
 import { clubMatchToDashboardPayload } from './gestor-match-actions.logic';
+import type { GestorDashboardModalsProps } from './gestor-dashboard-modals.types';
 import { useGestorDeleteMatch } from './use-gestor-delete-match';
 import { useGestorFinishMatch } from './use-gestor-finish-match';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
@@ -13,17 +13,7 @@ const IndicarAnotadorModal = dynamic(() => import('./indicar-anotador-modal').th
 const EditMatchInfoModal = dynamic(() => import('@/components/dashboard/EditMatchInfoModal').then((m) => m.EditMatchInfoModal));
 const ConfirmDeleteMatchDialog = dynamic(() => import('@/app/dashboard/components/ConfirmDeleteMatchDialog').then((m) => m.ConfirmDeleteMatchDialog));
 
-interface GestorDashboardModalsProps {
-  cadastroOpen: boolean; setCadastroOpen: (open: boolean) => void; cadastroType: MemberType;
-  newAthleteOpen: boolean; setNewAthleteOpen: (open: boolean) => void; gestorCtId: string | null;
-  matchToAssign: ClubMatchItem | null; setMatchToAssign: (m: ClubMatchItem | null) => void;
-  matchToEdit: ClubMatchItem | null; setMatchToEdit: (m: ClubMatchItem | null) => void;
-  matchToFinish: ClubMatchItem | null; setMatchToFinish: (m: ClubMatchItem | null) => void;
-  matchToDelete: ClubMatchItem | null; setMatchToDelete: (m: ClubMatchItem | null) => void;
-  coaches: CoachItem[];
-  fetchCoachesData: () => Promise<void>; fetchAthletesData: () => Promise<void>; fetchMatchesData: () => Promise<void>;
-  onRemoveMatch?: (id: string) => void;
-}
+export type { GestorDashboardModalsProps };
 
 export function GestorDashboardModals({
   cadastroOpen, setCadastroOpen, cadastroType,

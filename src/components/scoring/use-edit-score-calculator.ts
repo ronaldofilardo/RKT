@@ -11,15 +11,8 @@ import { evaluateCurrentScoreBelowOriginal } from '@/core/scoring/edit-score-cal
 import type { EditScoreCalculations, UseEditScoreCalculatorParams } from './use-edit-score-calculator.types';
 
 export function useEditScoreCalculator({
-  matchFormat,
-  completedSets,
-  editableCompletedSets,
-  state,
-  tiebreakP1,
-  tiebreakP2,
-  currentSets,
-  floorCurrentSets,
-  floorTiebreak,
+  matchFormat, completedSets, editableCompletedSets, state,
+  tiebreakP1, tiebreakP2, currentSets, floorCurrentSets, floorTiebreak,
 }: UseEditScoreCalculatorParams): EditScoreCalculations {
   const effectiveCompletedCount = editableCompletedSets?.length ?? completedSets.length;
   const totalEditedSets = state.newSets.length + effectiveCompletedCount;
@@ -30,13 +23,8 @@ export function useEditScoreCalculator({
       ...state.newSets,
     ];
     return calculateValidation({
-      p1Input: state.p1Input,
-      p2Input: state.p2Input,
-      matchFormat,
-      totalEditedSets,
-      setResults,
-      tiebreakP1,
-      tiebreakP2,
+      p1Input: state.p1Input, p2Input: state.p2Input, matchFormat,
+      totalEditedSets, setResults, tiebreakP1, tiebreakP2,
     });
   }, [state.p1Input, state.p2Input, matchFormat, state.newSets, totalEditedSets, completedSets, tiebreakP1, tiebreakP2]);
 
@@ -50,29 +38,15 @@ export function useEditScoreCalculator({
     [matchFormat, completedSets, state.newSets, validation, totalEditedSets, currentSets],
   );
 
-  const canAddNextSet = useMemo(
-    () => evaluateCanAddNextSet(validation, matchState, tiebreakValidation),
-    [validation, matchState, tiebreakValidation],
-  );
-
-  const canConfirmSet = useMemo(
-    () => evaluateCanConfirmSet(validation, tiebreakValidation, matchState),
-    [validation, tiebreakValidation, matchState],
-  );
+  const canAddNextSet = useMemo(() => evaluateCanAddNextSet(validation, matchState, tiebreakValidation), [validation, matchState, tiebreakValidation]);
+  const canConfirmSet = useMemo(() => evaluateCanConfirmSet(validation, tiebreakValidation, matchState), [validation, tiebreakValidation, matchState]);
 
   const canConfirm = useMemo(
     () => evaluateCanConfirm({
-      validation,
-      matchState,
-      newSetsCount: state.newSets.length,
-      p1Points: state.p1Points,
-      p2Points: state.p2Points,
-      completedSetsCount: completedSets.length,
-      tiebreakImpossible: tiebreakValidation.tiebreakImpossible,
-      floorCurrentSets,
-      floorTiebreak,
-      tiebreakP1Num: tiebreakValidation.tiebreakP1Num,
-      tiebreakP2Num: tiebreakValidation.tiebreakP2Num,
+      validation, matchState, newSetsCount: state.newSets.length,
+      p1Points: state.p1Points, p2Points: state.p2Points, completedSetsCount: completedSets.length,
+      tiebreakImpossible: tiebreakValidation.tiebreakImpossible, floorCurrentSets, floorTiebreak,
+      tiebreakP1Num: tiebreakValidation.tiebreakP1Num, tiebreakP2Num: tiebreakValidation.tiebreakP2Num,
     }),
     [validation, matchState, state.newSets.length, state.p1Points, state.p2Points, completedSets.length, tiebreakValidation.tiebreakImpossible, tiebreakValidation.tiebreakP1Num, tiebreakValidation.tiebreakP2Num, floorCurrentSets, floorTiebreak],
   );
@@ -84,25 +58,15 @@ export function useEditScoreCalculator({
 
   const currentScoreBelowOriginal = useMemo(
     () => evaluateCurrentScoreBelowOriginal({
-      floorCurrentSets,
-      floorTiebreak,
-      validation,
-      tiebreakP1Num: tiebreakValidation.tiebreakP1Num,
-      tiebreakP2Num: tiebreakValidation.tiebreakP2Num,
+      floorCurrentSets, floorTiebreak, validation,
+      tiebreakP1Num: tiebreakValidation.tiebreakP1Num, tiebreakP2Num: tiebreakValidation.tiebreakP2Num,
     }),
     [floorCurrentSets, floorTiebreak, validation, tiebreakValidation.tiebreakP1Num, tiebreakValidation.tiebreakP2Num],
   );
 
   return {
-    validation,
-    tiebreakValidation,
-    matchState,
-    canAddNextSet,
-    canConfirmSet,
-    canConfirm,
+    validation, tiebreakValidation, matchState, canAddNextSet, canConfirmSet, canConfirm,
     partial: validation.bothFilled && !validation.isSetTrulyCompleted,
-    showGamePointsAtZero,
-    isPotentialMTSet: matchState.isPotentialMTSet,
-    currentScoreBelowOriginal,
+    showGamePointsAtZero, isPotentialMTSet: matchState.isPotentialMTSet, currentScoreBelowOriginal,
   };
 }

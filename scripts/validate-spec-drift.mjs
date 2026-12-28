@@ -115,8 +115,16 @@ if (!tailwindContent.includes('telemetry: {') || !/darkMode:\s*\['class',\s*'\[d
 
 const playAreaPath = join(process.cwd(), 'src/app/match/[id]/scoring/ScoringPlayArea.tsx');
 const playAreaContent = readFileSync(playAreaPath, 'utf-8');
+const scoringHeaderPath = join(process.cwd(), 'src/components/scoring/ScoringHeader.tsx');
+const scoringHeaderContent = readFileSync(scoringHeaderPath, 'utf-8');
 
-if (!playAreaContent.includes('<ScoreboardCard') || !playAreaContent.includes('<LiveCountersBar')) {
+const hasDirectHierarchy = playAreaContent.includes('<ScoreboardCard') && playAreaContent.includes('<LiveCountersBar');
+const hasDelegatedHierarchy =
+  playAreaContent.includes('<ScoringHeader') &&
+  scoringHeaderContent.includes('<ScoreboardCard') &&
+  scoringHeaderContent.includes('<LiveCountersBar');
+
+if (!hasDirectHierarchy && !hasDelegatedHierarchy) {
   console.error('ERRO: ScoringPlayArea perdeu ScoreboardCard ou LiveCountersBar.');
   hasError = true;
 } else {

@@ -11,32 +11,15 @@ import { SolicitacoesTable } from './solicitacoes-table';
 import type { UnlinkRequestItem } from './unlink-requests-panel';
 
 interface AthletesSectionProps {
-  athletes: AthleteItem[];
-  athletesLoading?: boolean;
-  athletesError?: string | null;
-  onRetryAthletes?: () => void;
-  athleteFilter?: ClubStatusFilter;
-  onAthleteFilterChange?: (next: ClubStatusFilter) => void;
-  affiliates: AffiliateAthleteItem[];
-  affiliatesLoading?: boolean;
-  affiliatesError?: string | null;
-  onRetryAffiliates?: () => void;
-  affiliatesHasMore?: boolean;
-  loadingMoreAffiliates?: boolean;
-  onLoadMoreAffiliates?: () => void;
-  requests?: PendingRequestItem[];
-  unlinkRequests?: UnlinkRequestItem[];
-  unlinkLoading?: boolean;
-  unlinkError?: string | null;
-  selectedIds: string[];
-  isReadOnly?: boolean;
-  onSelectChange: (id: string, checked: boolean) => void;
-  onSelectAll: (checked: boolean) => void;
-  onCreateAthlete: () => void;
-  onRefresh?: () => void;
-  onRefreshRequests?: () => void;
-  onRefreshUnlink?: () => void;
-  onLoadAffiliates?: () => void;
+  athletes: AthleteItem[]; athletesLoading?: boolean; athletesError?: string | null; onRetryAthletes?: () => void;
+  athleteFilter?: ClubStatusFilter; onAthleteFilterChange?: (next: ClubStatusFilter) => void;
+  affiliates: AffiliateAthleteItem[]; affiliatesLoading?: boolean; affiliatesError?: string | null; onRetryAffiliates?: () => void;
+  affiliatesHasMore?: boolean; loadingMoreAffiliates?: boolean; onLoadMoreAffiliates?: () => void;
+  requests?: PendingRequestItem[]; unlinkRequests?: UnlinkRequestItem[]; unlinkLoading?: boolean; unlinkError?: string | null;
+  selectedIds: string[]; isReadOnly?: boolean;
+  onSelectChange: (id: string, checked: boolean) => void; onSelectAll: (checked: boolean) => void;
+  onCreateAthlete: () => void; onRefresh?: () => void;
+  onRefreshRequests?: () => void; onRefreshUnlink?: () => void; onLoadAffiliates?: () => void;
 }
 
 /** Aba Atletas do Gestor com sub-abas 'Meus atletas', 'Geral' e 'Solicitações'. */

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { ResponsavelMajorityClosedCard, ResponsavelNoDependentsCard } from './responsavel-empty-states';
 import { useGuardianDependents } from './use-guardian-dependents';
 import { useGuardianMatches } from './use-guardian-matches';
 import { GuardianTopBar } from './guardian-topbar';
@@ -68,20 +68,12 @@ export default function ResponsavelPage() {
         {loading ? (
           <div className="text-center py-12 text-telemetry-text-muted text-sm">Carregando dados do responsável...</div>
         ) : accountClosedByMajority ? (
-          <div className="text-center py-12 bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-8 space-y-3 shadow-md">
-            <h2 className="text-base font-semibold">Conta encerrada por maioridade (B.3 cl. 7.1a)</h2>
-            <p className="text-xs text-telemetry-text-muted max-w-md mx-auto">Todos os atletas vinculados completaram 18 anos e assumiram plena capacidade civil. Caso possua outro dependente menor, clique em &quot;+ Adicionar dependente&quot;.</p>
-            <Link href="/dados-pessoais" className="inline-block text-xs font-semibold text-telemetry-blue hover:underline">Meus Dados</Link>
-          </div>
+          <ResponsavelMajorityClosedCard />
         ) : (
           <div className="space-y-6">
             <GuardianTabsNav currentTab={tab} onSelectTab={setTab} matchesCount={matches.length} />
             {tab === 'ajuda' ? <GuardianTabAjuda /> : tab === 'meus-dados' ? <GuardianTabDadosPessoais dependents={dependents} onDependentUpdated={() => { void refetch(); }} /> : dependents.length === 0 ? (
-              <div className="text-center py-12 bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-8 space-y-4 shadow-md">
-                <div className="text-4xl">🎾</div>
-                <h2 className="text-base font-semibold">Nenhum dependente vinculado ativo</h2>
-                <p className="text-xs text-telemetry-text-muted max-w-md mx-auto">Adicione um dependente acima ou aceite o convite enviado pelo clube.</p>
-              </div>
+              <ResponsavelNoDependentsCard />
             ) : (
               <>
                 {tab === 'autorizacoes' && (

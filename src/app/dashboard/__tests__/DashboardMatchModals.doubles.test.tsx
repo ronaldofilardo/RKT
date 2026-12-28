@@ -46,7 +46,7 @@ describe('DashboardMatchModals (Doubles Start)', () => {
     onSuccessEditInfo: jest.fn(),
   };
 
-  it('abre DoublesServerSelectionModal quando serverMatch for de duplas', () => {
+  it('abre DoublesServerSelectionModal quando serverMatch for de duplas', async () => {
     render(
       <DashboardMatchModals
         {...defaultProps}
@@ -55,12 +55,12 @@ describe('DashboardMatchModals (Doubles Start)', () => {
     );
 
     // O modal de duplas
-    expect(screen.getByText('Formação Inicial de Duplas')).toBeInTheDocument();
+    expect(await screen.findByText('Formação Inicial de Duplas')).toBeInTheDocument();
     expect(screen.getByText(/Rafael Nadal & Carlos Alcaraz/)).toBeInTheDocument();
     expect(screen.getByText(/Roger Federer & Novak Djokovic/)).toBeInTheDocument();
   });
 
-  it('chama onSelectServer com initialServerId e doublesSetup ao confirmar duplas', () => {
+  it('chama onSelectServer com initialServerId e doublesSetup ao confirmar duplas', async () => {
     const onSelectServer = jest.fn();
     render(
       <DashboardMatchModals
@@ -70,7 +70,7 @@ describe('DashboardMatchModals (Doubles Start)', () => {
       />
     );
 
-    const confirmBtn = screen.getByRole('button', { name: /Confirmar e Iniciar Partida/i });
+    const confirmBtn = await screen.findByRole('button', { name: /Confirmar e Iniciar Partida/i });
     fireEvent.click(confirmBtn);
 
     expect(onSelectServer).toHaveBeenCalledTimes(1);
@@ -81,7 +81,7 @@ describe('DashboardMatchModals (Doubles Start)', () => {
     expect(doublesSetup.serveOrder.player2).toEqual(['p2', 'p2p']);
   });
 
-  it('abre ServerSelectionModal tradicional quando serverMatch for de simples', () => {
+  it('abre ServerSelectionModal tradicional quando serverMatch for de simples', async () => {
     render(
       <DashboardMatchModals
         {...defaultProps}
@@ -90,7 +90,7 @@ describe('DashboardMatchModals (Doubles Start)', () => {
     );
 
     // O modal de simples tradicional
-    expect(screen.getByText('Quem saca primeiro?')).toBeInTheDocument();
+    expect(await screen.findByText('Quem saca primeiro?')).toBeInTheDocument();
     expect(screen.queryByText('Definição de Saque e Devolução (Duplas)')).not.toBeInTheDocument();
   });
 });

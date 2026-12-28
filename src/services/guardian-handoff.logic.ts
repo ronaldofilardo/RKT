@@ -1,15 +1,13 @@
-import { createHash, randomBytes } from 'crypto';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { isMinor } from '@/core/access/age';
 import { notifyMinorWithoutGuardian } from './guardian-handoff-notify.logic';
-
-const HANDOFF_INVITE_TTL_DAYS = 7;
+import { createSuccessorHandoffInvite, type GuardianHandoffSuccessor } from './guardian-handoff-invite.logic';
 
 export interface GuardianHandoffInput {
   linkId: string;
   actorUserId: string;
-  successor?: { name?: string; cpf?: string; contact?: string } | null;
+  successor?: GuardianHandoffSuccessor | null;
 }
 
 export interface GuardianHandoffResult {
@@ -18,13 +16,6 @@ export interface GuardianHandoffResult {
   inviteToken: string | null;
   inviteExpiresAt: Date | null;
   notifiedCount: number;
-}
-
-function createInviteTokenAndHash() {
-  const token = randomBytes(32).toString('hex');
-  const tokenHash = createHash('sha256').update(token).digest('hex');
-  const codeHash = createHash('sha256').update(randomBytes(6).toString('hex')).digest('hex');
-  return { token, tokenHash, codeHash };
 }
 
 /**
@@ -73,25 +64,14 @@ export async function executeGuardianHandoff(
   let inviteExpiresAt: Date | null = null;
 
   if (input.successor) {
-    const { token, tokenHash, codeHash } = createInviteTokenAndHash();
-    inviteExpiresAt = new Date(now.getTime() + HANDOFF_INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
-    const cleanedCpf = input.successor.cpf ? input.successor.cpf.replace(/\D/g, '') : null;
-    const created = await tx.guardianInvite.create({
-      data: {
-        playerId: link.player.id,
-        createdByUserId: input.actorUserId,
-        createdByKind: 'RESPONSAVEL',
-        preGuardianName: input.successor.name ?? null,
-        preGuardianCpf: cleanedCpf,
-        preGuardianContact: input.successor.contact ?? null,
-        tokenHash,
-        codeHash,
-        expiresAt: inviteExpiresAt,
-      },
-      select: { id: true },
-    });
-    inviteId = created.id;
-    inviteToken = token;
+    const created = await createSuccessorHandoffInvite(
+      tx,
+      { playerId: link.player.id, actorUserId: input.actorUserId, successor: input.successor },
+      now,
+    );
+    inviteId = created.inviteId;
+    inviteToken = created.inviteToken;
+    inviteExpiresAt = created.inviteExpiresAt;
   }
 
   const notifiedCount = minor

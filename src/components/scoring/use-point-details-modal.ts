@@ -9,6 +9,7 @@ import {
 import { usePointDetailsSectionRefs } from './use-point-details-section-refs';
 import type { UsePointDetailsModalOptions } from './use-point-details-modal.types';
 import { usePointDetailsNote } from './use-point-details-note';
+import { hasPointDetailsDraft } from './point-details-draft.logic';
 import {
   useHitterCandidates,
   useReceiverCandidates,
@@ -17,18 +18,6 @@ import {
 } from './point-details-doubles-candidates.logic';
 
 export type { PointDetailsDoublesInfo } from './use-point-details-modal.types';
-
-function hasPointDetailsDraft(
-  form: typeof initialForm,
-  whereWinner: UsePointDetailsModalOptions['whereWinner'],
-  howEnded: UsePointDetailsModalOptions['howEnded'],
-  noteText: string,
-  noteAudio: unknown,
-): boolean {
-  const editedBase = form.situacao !== (whereWinner ?? null) || form.tipo !== (howEnded ?? null);
-  const hasDetails = [form.golpe, form.subtipo1, form.subtipo2, form.efeito, form.duracao, form.direcao, form.golpeEsp].some(Boolean);
-  return editedBase || hasDetails || noteText.trim().length > 0 || Boolean(noteAudio);
-}
 
 export function usePointDetailsModal({
   winnerPlayerSide,

@@ -47,7 +47,7 @@ describe('Dados Pessoais — feedback e perfil público', () => {
         />
       </>,
     );
-    expect(screen.getByText(/gerenciados pelo clube\/CT/i)).toBeInTheDocument();
+    expect(screen.getByText(/gerenciados pelo clube\/academia/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Salvar Alterações' })).toBeNull();
     expect(screen.getByLabelText('Apelido (nickname)')).toBeDisabled();
     expect(screen.getByRole('checkbox')).toBeDisabled();
