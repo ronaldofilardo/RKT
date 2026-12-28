@@ -29,6 +29,7 @@ export default defineConfig({
     {
       name: 'api',
       testMatch: '**/*.spec.ts',
+      testIgnore: '**/perf/**',
     },
   ],
 });

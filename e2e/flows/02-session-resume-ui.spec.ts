@@ -9,6 +9,24 @@ test.describe('Fluxo de Retomada: Dashboard -> Modal -> Scoring', () => {
   test.beforeAll(async () => {
     ctx = await TestContext.create();
 
+    const legalRes = await ctx.api.post('/api/legal/layer1', {
+      data: { acceptTerms: true },
+      headers: ctx.authHeader(ctx.coach.token),
+    });
+    expect(legalRes.ok(), `${legalRes.status()} ${await legalRes.text()}`).toBeTruthy();
+
+    const docRes = await ctx.api.post('/api/legal/accept', {
+      data: { documentKey: 'B1_TREINADOR_v1', documentVersion: '1.0' },
+      headers: ctx.authHeader(ctx.coach.token),
+    });
+    expect(docRes.ok(), `${docRes.status()} ${await docRes.text()}`).toBeTruthy();
+
+    const coachEcaRes = await ctx.api.post('/api/coach/particular/accept-terms', {
+      data: {},
+      headers: ctx.authHeader(ctx.coach.token),
+    });
+    expect(coachEcaRes.ok(), `${coachEcaRes.status()} ${await coachEcaRes.text()}`).toBeTruthy();
+
     const mRes = await ctx.api.post('/api/matches', {
       data: {
         player1Id: ctx.athlete1.userId,
@@ -18,18 +36,21 @@ test.describe('Fluxo de Retomada: Dashboard -> Modal -> Scoring', () => {
       },
       headers: ctx.authHeader(ctx.coach.token),
     });
+    expect(mRes.ok(), `${mRes.status()} ${await mRes.text()}`).toBeTruthy();
     const match = await mRes.json();
     matchId = match.id ?? match.data?.id;
 
-    await ctx.api.patch(`/api/matches/${matchId}/state`, {
+    const stateRes = await ctx.api.patch(`/api/matches/${matchId}/state`, {
       data: { state: 'IN_PROGRESS', initialServerId: ctx.athlete1.userId },
       headers: ctx.authHeader(ctx.coach.token),
     });
+    expect(stateRes.ok(), `${stateRes.status()} ${await stateRes.text()}`).toBeTruthy();
 
     const sRes = await ctx.api.post(`/api/matches/${matchId}/sessions`, {
       data: {},
       headers: ctx.authHeader(ctx.coach.token),
     });
+    expect(sRes.ok(), `${sRes.status()} ${await sRes.text()}`).toBeTruthy();
     const session = await sRes.json();
     sessionId = session.id;
 
@@ -44,10 +65,19 @@ test.describe('Fluxo de Retomada: Dashboard -> Modal -> Scoring', () => {
       secondServe: false,
     });
 
-    await ctx.api.post(`/api/matches/${matchId}/sessions/${sessionId}/abandon`, {
+    const abandonRes = await ctx.api.post(`/api/matches/${matchId}/sessions/${sessionId}/abandon`, {
       data: { matchStateSnapshot: snapshot },
       headers: ctx.authHeader(ctx.coach.token),
     });
+    expect(abandonRes.ok(), `${abandonRes.status()} ${await abandonRes.text()}`).toBeTruthy();
+  });
+
+  test.afterAll(async () => {
+    if (matchId) {
+      await ctx.api.delete(`/api/matches/${matchId}?type=soft`, {
+        headers: ctx.authHeader(ctx.coach.token),
+      });
+    }
   });
 
   test('deve abrir modal de retomada e navegar para scoring após confirmação', async ({ page }) => {

@@ -10,14 +10,34 @@ import { TestContext } from '../helpers/test-context';
  * 5. UI: /partidas-publicas → card → "Anotar esta partida" → /match/[id]/scoring.
  */
 test.describe('Pool de Partidas Públicas (08)', () => {
+  test.describe.configure({ mode: 'serial' });
   let ctx: TestContext;
   let templateId: string;
   let annotationMatchId: string;
+  let athlete2AnnotationId: string | undefined;
   /** Marcador único para localizar o cartaz criado por este spec no pool. */
   const marker = `Pool E2E 08 ${Date.now()}`;
 
   test.beforeAll(async () => {
     ctx = await TestContext.create();
+  });
+
+  test.afterAll(async () => {
+    if (athlete2AnnotationId) {
+      await ctx.api.delete(`/api/matches/${athlete2AnnotationId}?type=soft`, {
+        headers: ctx.authHeader(ctx.athlete2.token),
+      });
+    }
+    if (annotationMatchId) {
+      await ctx.api.delete(`/api/matches/${annotationMatchId}?type=soft`, {
+        headers: ctx.authHeader(ctx.coach.token),
+      });
+    }
+    if (templateId) {
+      await ctx.api.delete(`/api/matches/${templateId}?type=soft`, {
+        headers: ctx.authHeader(ctx.coach.token),
+      });
+    }
   });
 
   test('cria cartaz público e o lista no pool com annotationCount 0', async () => {
@@ -135,5 +155,6 @@ test.describe('Pool de Partidas Públicas (08)', () => {
     // Dev server pode compilar /match/[id]/scoring no primeiro hit (Fast Refresh) — margem generosa.
     await page.waitForURL(/\/match\/.+\/scoring/, { timeout: 30_000 });
     await expect(page).toHaveURL(/\/match\/.+\/scoring/);
+    athlete2AnnotationId = page.url().match(/\/match\/([^/]+)\/scoring/)?.[1];
   });
 });

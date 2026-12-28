@@ -87,6 +87,7 @@ async function main() {
       passwordHash: e2ePasswordHash,
       role: 'ANNOTATOR',
       canOperate: true,
+      billingExempt: true,
     },
     create: {
       name: 'Jogador Atleta',
@@ -94,6 +95,7 @@ async function main() {
       cpf: '11111111111',
       role: 'ANNOTATOR',
       canOperate: true,
+      billingExempt: true,
       passwordHash: e2ePasswordHash,
       club: 'Clube E2E',
     },
@@ -101,11 +103,12 @@ async function main() {
 
   await prisma.player.upsert({
     where: { id: athlete1.id },
-    update: { name: athlete1.name, userId: athlete1.id },
+    update: { name: athlete1.name, userId: athlete1.id, birthDate: new Date('1990-01-01T00:00:00.000Z') },
     create: {
       id: athlete1.id,
       userId: athlete1.id,
       name: athlete1.name,
+      birthDate: new Date('1990-01-01T00:00:00.000Z'),
       dominance: 'RIGHT_HANDED',
       backhand: 'TWO_HANDED',
       ranking: 10,
@@ -120,6 +123,7 @@ async function main() {
       passwordHash: e2ePasswordHash,
       role: 'ANNOTATOR',
       canOperate: true,
+      billingExempt: true,
     },
     create: {
       name: 'Segundo Jogador',
@@ -127,6 +131,7 @@ async function main() {
       cpf: '22222222222',
       role: 'ANNOTATOR',
       canOperate: true,
+      billingExempt: true,
       passwordHash: e2ePasswordHash,
       club: 'Clube E2E',
     },
@@ -134,11 +139,12 @@ async function main() {
 
   await prisma.player.upsert({
     where: { id: athlete2.id },
-    update: { name: athlete2.name, userId: athlete2.id },
+    update: { name: athlete2.name, userId: athlete2.id, birthDate: new Date('1990-01-01T00:00:00.000Z') },
     create: {
       id: athlete2.id,
       userId: athlete2.id,
       name: athlete2.name,
+      birthDate: new Date('1990-01-01T00:00:00.000Z'),
       dominance: 'RIGHT_HANDED',
       backhand: 'TWO_HANDED',
       ranking: 20,
@@ -153,6 +159,7 @@ async function main() {
       passwordHash: e2ePasswordHash,
       role: 'ANNOTATOR',
       canOperate: true,
+      billingExempt: true,
     },
     create: {
       name: 'Técnico',
@@ -160,6 +167,7 @@ async function main() {
       cpf: '33333333333',
       role: 'ANNOTATOR',
       canOperate: true,
+      billingExempt: true,
       passwordHash: e2ePasswordHash,
       club: 'Clube E2E',
     },

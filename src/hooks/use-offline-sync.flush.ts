@@ -10,15 +10,17 @@ import {
 import { OfflineSyncUnauthorizedError } from "./offline-sync-sequence.logic";
 import { handleOfflinePointResponse, pauseActionForAuth } from "./offline-sync-response.logic";
 
+const POINT_QUEUE_LOCK_KEY = "offlinePointQueue.lock";
+
 export { dispatchStuckEventIfNeeded } from "./use-offline-sync.stuck";
 
 export async function flushOfflineQueue(db: IDBPDatabase): Promise<string[]> {
-  const lockToken = typeof window !== "undefined" ? acquireLocalStorageLockToken() : "ssr";
+  const lockToken = typeof window !== "undefined" ? acquireLocalStorageLockToken(POINT_QUEUE_LOCK_KEY) : "ssr";
   if (typeof window !== "undefined" && !lockToken) return [];
   try {
     return await runLockedOfflineFlush(db);
   } finally {
-    if (typeof window !== "undefined" && lockToken) releaseLocalStorageLock(lockToken);
+    if (typeof window !== "undefined" && lockToken) releaseLocalStorageLock(lockToken, POINT_QUEUE_LOCK_KEY);
   }
 }
 

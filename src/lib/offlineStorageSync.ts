@@ -3,18 +3,18 @@ import { logger } from './logger';
 
 const LOCK_KEY = "pendingMatchSyncs.lock";
 
-export function acquireLocalStorageLockToken(): string | null {
+export function acquireLocalStorageLockToken(lockKey = LOCK_KEY): string | null {
   if (typeof window === "undefined") return null;
   try {
     const now = Date.now();
-    const raw = localStorage.getItem(LOCK_KEY);
+    const raw = localStorage.getItem(lockKey);
     const existing = raw ? Number(raw.includes(":") ? raw.split(":")[0] : raw) : 0;
     if (existing && now - existing < TIMEOUTS.LOCK_TTL_MS) {
       return null;
     }
     const token = `${now}:${Math.random().toString(36).slice(2)}`;
-    localStorage.setItem(LOCK_KEY, token);
-    if (localStorage.getItem(LOCK_KEY) !== token) {
+    localStorage.setItem(lockKey, token);
+    if (localStorage.getItem(lockKey) !== token) {
       return null;
     }
     return token;
@@ -27,11 +27,11 @@ export function acquireLocalStorageLock(): boolean {
   return acquireLocalStorageLockToken() !== null;
 }
 
-export function releaseLocalStorageLock(token?: string): void {
+export function releaseLocalStorageLock(token?: string, lockKey = LOCK_KEY): void {
   if (typeof window === "undefined") return;
   try {
-    if (token && localStorage.getItem(LOCK_KEY) !== token) return;
-    localStorage.removeItem(LOCK_KEY);
+    if (token && localStorage.getItem(lockKey) !== token) return;
+    localStorage.removeItem(lockKey);
   } catch (error) {
     logger.warn('[OFFLINE SYNC] Falha ao liberar lock no localStorage:', error);
   }

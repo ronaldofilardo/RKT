@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { acceptSignupTerms } from '../helpers/accept-terms';
 
 const PASSWORD = 'Teste123!';
 
@@ -37,47 +38,42 @@ function generateValidCnpj(): string {
 }
 
 test.describe('Onboarding no primeiro login', () => {
-  test('cadastro, três etapas do onboarding e chegada ao painel', async ({ page }) => {
+  test('cadastro, seis etapas do onboarding e chegada ao painel', async ({ page }) => {
     const email = `onboarding.e2e.${Date.now()}@rkt.com`;
 
     // 1. Cadastro de um atleta novo (sem flag de onboarding no navegador).
     await page.goto('/signup');
     await page.getByLabel('Nome completo').fill('Atleta Onboarding Playwright');
     await page.getByLabel('E-mail ou CPF').fill(email);
-    await page.getByLabel('Senha').fill(PASSWORD);
-    await page.getByLabel(/Li e aceito os/).check();
+    await page.getByLabel('Senha', { exact: true }).fill(PASSWORD);
+    await page.locator('#signup-role-select').selectOption('ATLETA');
+    await page.getByLabel('Data de nascimento do atleta *').fill('1990-01-01');
+    await page.getByRole('button', { name: 'Prefiro começar grátis primeiro' }).click();
+    await acceptSignupTerms(page);
     await page.getByRole('button', { name: 'Criar conta' }).click();
 
-    await page.waitForURL(/\/login$/, { timeout: 20_000 });
+    // 2. Auto-login do signup leva direto ao onboarding do atleta.
+    await page.waitForURL(/\/onboarding\?.*perfil=ATLETA/, { timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Início e menu' })).toBeVisible();
 
-    // 2. Primeiro login: deve cair no onboarding, não direto no painel.
-    await page.getByLabel('E-mail ou CPF').fill(email);
-    await page.getByLabel('Senha').fill(PASSWORD);
-    await page.getByRole('button', { name: 'Entrar' }).click();
-
-    await page.waitForURL(/\/onboarding\?next=.*perfil=ATLETA/, { timeout: 20_000 });
-    await expect(
-      page.getByRole('heading', { name: 'O que é o RKT e a telemetria de tênis' }),
-    ).toBeVisible();
-
-    // 3. Percorre as três etapas do perfil Atleta.
+    // 3. Percorre as seis etapas atuais do perfil Atleta.
     await page.getByRole('button', { name: 'Avançar' }).click();
-    await expect(
-      page.getByRole('heading', { name: 'Como ler seus gráficos de momentum e saque' }),
-    ).toBeVisible();
-
+    await expect(page.getByRole('heading', { name: 'Configurar partida e formato' })).toBeVisible();
     await page.getByRole('button', { name: 'Avançar' }).click();
-    await expect(
-      page.getByRole('heading', { name: 'Crie ou busque sua primeira partida' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Minhas Partidas e Relatórios' })).toBeVisible();
+    await page.getByRole('button', { name: 'Avançar' }).click();
+    await expect(page.getByRole('heading', { name: 'Fluxo de anotação em 2–3 toques' })).toBeVisible();
+    await page.getByRole('button', { name: 'Avançar' }).click();
+    await expect(page.getByRole('heading', { name: 'Atalhos operacionais do footer' })).toBeVisible();
+    await page.getByRole('button', { name: 'Avançar' }).click();
+    await expect(page.getByRole('heading', { name: 'Treino: desfecho, modal e Undo' })).toBeVisible();
 
+    await page.getByRole('checkbox', { name: 'Não mostrar esta introdução novamente' }).check();
     await page.getByRole('button', { name: 'Concluir' }).click();
 
     // 4. Chega ao painel do atleta e grava a flag local.
     await page.waitForURL(/\/atleta$/, { timeout: 20_000 });
-    await expect(
-      page.getByRole('heading', { name: 'O que é o RKT e a telemetria de tênis' }),
-    ).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Início e menu' })).toHaveCount(0);
 
     const onboardingKeys = await page.evaluate(() =>
       Object.keys(window.localStorage).filter((key) => key.startsWith('rkt_onboarded_')),
@@ -96,30 +92,24 @@ test.describe('Onboarding no primeiro login', () => {
     await page.goto('/signup');
     await page.getByLabel('Nome completo').fill('Atleta Pular Introducao');
     await page.getByLabel('E-mail ou CPF').fill(email);
-    await page.getByLabel('Senha').fill(PASSWORD);
-    await page.locator('#signup-terms-checkbox').check();
+    await page.getByLabel('Senha', { exact: true }).fill(PASSWORD);
+    await page.locator('#signup-role-select').selectOption('ATLETA');
+    await page.getByLabel('Data de nascimento do atleta *').fill('1990-01-01');
+    await page.getByRole('button', { name: 'Prefiro começar grátis primeiro' }).click();
+    await acceptSignupTerms(page);
     await page.getByRole('button', { name: 'Criar conta' }).click();
 
-    await page.waitForURL(/\/login$/, { timeout: 20_000 });
+    // 2. Auto-login do signup leva ao onboarding do atleta.
+    await page.waitForURL(/\/onboarding\?.*perfil=ATLETA/, { timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Início e menu' })).toBeVisible();
 
-    // 2. Primeiro login: cai no onboarding, não direto no painel.
-    await page.getByLabel('E-mail ou CPF').fill(email);
-    await page.getByLabel('Senha').fill(PASSWORD);
-    await page.getByRole('button', { name: 'Entrar' }).click();
-
-    await page.waitForURL(/\/onboarding\?next=.*perfil=ATLETA/, { timeout: 20_000 });
-    await expect(
-      page.getByRole('heading', { name: 'O que é o RKT e a telemetria de tênis' }),
-    ).toBeVisible();
-
-    // 3. Pula a introdução na primeira etapa.
+    // 3. Marca para não repetir e pula a introdução na primeira etapa.
+    await page.getByRole('checkbox', { name: 'Não mostrar esta introdução novamente' }).check();
     await page.getByRole('button', { name: 'Pular Introdução' }).click();
 
     // 4. Chega ao painel do atleta e grava a flag local.
     await page.waitForURL(/\/atleta$/, { timeout: 20_000 });
-    await expect(
-      page.getByRole('heading', { name: 'O que é o RKT e a telemetria de tênis' }),
-    ).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Início e menu' })).toHaveCount(0);
 
     const onboardingKeys = await page.evaluate(() =>
       Object.keys(window.localStorage).filter((key) => key.startsWith('rkt_onboarded_')),
@@ -131,7 +121,7 @@ test.describe('Onboarding no primeiro login', () => {
     await page.waitForURL(/\/atleta$/, { timeout: 20_000 });
   });
 
-  test('gestor cadastro, três etapas do onboarding e chegada ao painel do CT', async ({
+  test('gestor cadastro, seis etapas do onboarding e chegada ao painel do CT', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1200, height: 900 });
@@ -142,17 +132,18 @@ test.describe('Onboarding no primeiro login', () => {
 
     // 1. Cadastro de gestor (abre o modal de clube).
     await page.goto('/signup?perfil=GESTOR');
-    await page.getByLabel('Nome completo').fill('Gestor E2E Teste');
+    await page.getByLabel('Nome completo').fill('Gestor Teste');
     await page.getByLabel('E-mail ou CPF').fill(email);
-    await page.getByLabel('Senha').fill(PASSWORD);
-    await page.getByLabel(/Li e aceito os/).check();
+    await page.getByLabel('Senha', { exact: true }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Prefiro começar grátis primeiro' }).click();
+    await acceptSignupTerms(page);
     await page.getByRole('button', { name: 'Avançar: cadastrar clube' }).click();
 
     // 2. Modal step 1: dados do clube e responsável legal.
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('CNPJ').fill(cnpj);
     await dialog.getByLabel('Razão Social').fill('CT E2E Ltda');
-    await dialog.getByLabel('Nome Fantasia (CT)').fill('CT E2E');
+    await dialog.getByLabel('Nome Fantasia (Academia)').fill('CT E2E');
     await dialog.getByLabel('Telefone').first().fill('(11) 98765-4321');
     await dialog.getByLabel('E-mail institucional').fill(`ct.e2e.${Date.now()}@rkt.com`);
     await dialog.getByLabel('Rua').fill('Rua das Flores');
@@ -179,36 +170,28 @@ test.describe('Onboarding no primeiro login', () => {
     await dialog.getByPlaceholder('Repita a senha').fill(PASSWORD);
     await dialog.getByRole('button', { name: 'Concluir Cadastro do Clube' }).click();
 
-    await page.waitForURL(/\/login$/, { timeout: 20_000 });
+    // 4. Auto-login do gestor leva ao onboarding do CT (compilação cold de /clube/gestor no next dev pode demorar >20s).
+    await page.waitForURL(/\/onboarding\?.*perfil=GESTOR/, { timeout: 45_000 });
+    await expect(page.getByRole('heading', { name: 'Governança e painel do clube' })).toBeVisible();
 
-    // 4. Login do gestor: cai no onboarding, não direto no painel do CT.
-    await page.getByLabel('E-mail ou CPF').fill(legalRepEmail);
-    await page.getByLabel('Senha').fill(PASSWORD);
-    await page.getByRole('button', { name: 'Entrar' }).click();
-
-    await page.waitForURL(/\/onboarding\?next=.*perfil=GESTOR/, { timeout: 20_000 });
-    await expect(
-      page.getByRole('heading', { name: 'Visão do painel executivo do seu CT' }),
-    ).toBeVisible();
-
-    // 5. Percorre as três etapas do perfil Gestor.
+    // 5. Percorre as seis etapas atuais do perfil Gestor.
     await page.getByRole('button', { name: 'Avançar' }).click();
-    await expect(
-      page.getByRole('heading', { name: 'Gestão de licenças, treinadores e atletas' }),
-    ).toBeVisible();
-
+    await expect(page.getByRole('heading', { name: 'Treinadores e links de primeiro acesso' })).toBeVisible();
     await page.getByRole('button', { name: 'Avançar' }).click();
-    await expect(
-      page.getByRole('heading', { name: 'Enviar os primeiros convites para sua equipe' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Base de atletas e conformidade ECA' })).toBeVisible();
+    await page.getByRole('button', { name: 'Avançar' }).click();
+    await expect(page.getByRole('heading', { name: 'Partidas: criar, designar e Anotar' })).toBeVisible();
+    await page.getByRole('button', { name: 'Avançar' }).click();
+    await expect(page.getByRole('heading', { name: 'Anotação ao vivo e offline-first' })).toBeVisible();
+    await page.getByRole('button', { name: 'Avançar' }).click();
+    await expect(page.getByRole('heading', { name: 'Controles operacionais do footer' })).toBeVisible();
 
+    await page.getByRole('checkbox', { name: 'Não mostrar esta introdução novamente' }).check();
     await page.getByRole('button', { name: 'Concluir' }).click();
 
     // 6. Chega ao painel do gestor e grava a flag local.
     await page.waitForURL(/\/clube\/gestor$/, { timeout: 20_000 });
-    await expect(
-      page.getByRole('heading', { name: 'Visão do painel executivo do seu CT' }),
-    ).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Governança e painel do clube' })).toHaveCount(0);
 
     const onboardingKeys = await page.evaluate(() =>
       Object.keys(window.localStorage).filter((key) => key.startsWith('rkt_onboarded_')),

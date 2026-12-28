@@ -22,6 +22,7 @@ import { expectNoAxeViolations } from '../helpers/a11y';
  *   7. Tenta redo (gap conhecido: sem UI) — apenas documenta
  */
 test.describe('TEST-03.1: Undo/Redo Annotation (regressão crítica de anotação)', () => {
+  test.describe.configure({ mode: 'serial' });
   let ctx: TestContext;
   let matchId: string;
 
@@ -38,7 +39,7 @@ test.describe('TEST-03.1: Undo/Redo Annotation (regressão crítica de anotaçã
       },
       headers: ctx.authHeader(ctx.athlete1.token),
     });
-    expect(matchRes.ok()).toBeTruthy();
+    expect(matchRes.ok(), `${matchRes.status()} ${await matchRes.text()}`).toBeTruthy();
     matchId = (await matchRes.json()).id;
 
     const stateRes = await ctx.api.patch(`/api/matches/${matchId}/state`, {
@@ -52,11 +53,19 @@ test.describe('TEST-03.1: Undo/Redo Annotation (regressão crítica de anotaçã
         data: {
           winnerId: ctx.athlete1.userId,
           type: 'WINNER',
-          serverId: ctx.athlete1.userId,
+          serverId: i === 0 ? ctx.athlete1.userId : ctx.athlete2.userId,
         },
         headers: ctx.authHeader(ctx.athlete1.token),
       });
       expect(pointRes.ok()).toBeTruthy();
+    }
+  });
+
+  test.afterAll(async () => {
+    if (matchId) {
+      await ctx.api.delete(`/api/matches/${matchId}?type=soft`, {
+        headers: ctx.authHeader(ctx.athlete1.token),
+      });
     }
   });
 
@@ -74,9 +83,8 @@ test.describe('TEST-03.1: Undo/Redo Annotation (regressão crítica de anotaçã
 
     // Captura PATCH /state que virá como efeito direto do clique em Voltar (undo).
     const patchPromise = waitForApiCall(
-      { page },
-      /\/api\/matches\/.*\/state/,
-      15_000
+      { page, timeout: 15_000 },
+      /\/api\/matches\/.*\/state/
     );
 
     await undoButton.click();

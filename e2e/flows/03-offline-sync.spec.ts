@@ -4,9 +4,12 @@ import { waitForApiCall, waitForToast, getByTestid } from '../helpers/wait-helpe
 import { expectNoAxeViolations } from '../helpers/a11y';
 
 test.describe('TEST-02.3: Offline — indicador visual, fila IndexedDB e mecanismo de sync', () => {
+  test.describe.configure({ mode: 'serial' });
   let athlete1Token: string;
   let athlete1Id: string;
   let athlete2Id: string;
+  let athlete1Api: Awaited<ReturnType<typeof loginAs>>['api'];
+  let athlete2Api: Awaited<ReturnType<typeof loginAs>>['api'];
   let matchId: string;
 
   test.beforeAll(async () => {
@@ -17,9 +20,11 @@ test.describe('TEST-02.3: Offline — indicador visual, fila IndexedDB e mecanis
     const a1 = await loginAs('athlete1');
     athlete1Token = a1.token;
     athlete1Id = a1.userId;
+    athlete1Api = a1.api;
 
     const a2 = await loginAs('athlete2');
     athlete2Id = a2.userId;
+    athlete2Api = a2.api;
 
     // Create match using the API context from loginAs
     const res = await a1.api.post('/api/matches', {
@@ -48,6 +53,16 @@ test.describe('TEST-02.3: Offline — indicador visual, fila IndexedDB e mecanis
       const body = await stateRes.text();
       throw new Error(`State transition failed: ${stateRes.status()} ${body}`);
     }
+  });
+
+  test.afterAll(async () => {
+    if (matchId && athlete1Api) {
+      await athlete1Api.delete(`/api/matches/${matchId}?type=soft`, {
+        headers: { Authorization: `Bearer ${athlete1Token}` },
+      });
+    }
+    await athlete1Api?.dispose();
+    await athlete2Api?.dispose();
   });
 
   test('página de scoring mostra banner offline quando desconectado e sincroniza ao reconectar (TD-013)', async ({

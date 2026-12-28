@@ -2,11 +2,28 @@ import { test, expect } from '@playwright/test';
 import { TestContext } from '../helpers/test-context';
 import { expectNoAxeViolations } from '../helpers/a11y';
 
+function tiebreakServerId(pointIndex: number, firstServer: string, secondServer: string): string {
+  if (pointIndex === 0) return firstServer;
+  return Math.floor((pointIndex - 1) / 2) % 2 === 0 ? secondServer : firstServer;
+}
+
 test.describe('TEST-02.2: Suspender sessão → Retomar → Continuar', () => {
+  test.describe.configure({ mode: 'serial' });
   let ctx: TestContext;
+  let matchId: string;
+  let sessionId: string;
+  let pointsScored = 0;
 
   test.beforeAll(async () => {
     ctx = await TestContext.create();
+  });
+
+  test.afterAll(async () => {
+    if (matchId) {
+      await ctx.api.delete(`/api/matches/${matchId}?type=soft`, {
+        headers: ctx.authHeader(ctx.athlete1.token),
+      });
+    }
   });
 
   test.afterEach(async ({ page }) => {
@@ -24,11 +41,12 @@ test.describe('TEST-02.2: Suspender sessão → Retomar → Continuar', () => {
       headers: ctx.authHeader(ctx.athlete1.token),
     });
 
-    expect(res.ok()).toBeTruthy();
+    expect(res.ok(), `${res.status()} ${await res.text()}`).toBeTruthy();
     const match = await res.json();
+    matchId = match.id;
     ctx.matchId = match.id;
 
-    const stateRes = await ctx.api.patch(`/api/matches/${ctx.matchId}/state`, {
+    const stateRes = await ctx.api.patch(`/api/matches/${matchId}/state`, {
       data: { state: 'IN_PROGRESS', initialServerId: ctx.athlete1.userId },
       headers: ctx.authHeader(ctx.athlete1.token),
     });
@@ -37,20 +55,21 @@ test.describe('TEST-02.2: Suspender sessão → Retomar → Continuar', () => {
 
   test('registrar alguns pontos', async () => {
     for (let i = 0; i < 4; i++) {
-      const res = await ctx.api.post(`/api/matches/${ctx.matchId}/point`, {
+      const res = await ctx.api.post(`/api/matches/${matchId}/point`, {
         data: {
           winnerId: ctx.athlete1.userId,
           type: 'WINNER',
-          serverId: ctx.athlete1.userId,
+          serverId: tiebreakServerId(pointsScored, ctx.athlete1.userId, ctx.athlete2.userId),
         },
         headers: ctx.authHeader(ctx.athlete1.token),
       });
       expect(res.ok()).toBeTruthy();
+      pointsScored++;
     }
   });
 
   test('criar primeira sessão de anotação como dono', async () => {
-    const res = await ctx.api.post(`/api/matches/${ctx.matchId}/sessions`, {
+    const res = await ctx.api.post(`/api/matches/${matchId}/sessions`, {
       data: {},
       headers: ctx.authHeader(ctx.athlete1.token),
     });
@@ -59,12 +78,13 @@ test.describe('TEST-02.2: Suspender sessão → Retomar → Continuar', () => {
     const session = await res.json();
     expect(session.isActive).toBe(true);
     expect(session.status).toBe('IN_PROGRESS');
+    sessionId = session.id;
     ctx.sessionId = session.id;
   });
 
   test('abandonar sessão (simular suspensão)', async () => {
     const res = await ctx.api.post(
-      `/api/matches/${ctx.matchId}/sessions/${ctx.sessionId}/abandon`,
+      `/api/matches/${matchId}/sessions/${sessionId}/abandon`,
       {
         data: {},
         headers: ctx.authHeader(ctx.athlete1.token),
@@ -81,7 +101,7 @@ test.describe('TEST-02.2: Suspender sessão → Retomar → Continuar', () => {
     // When autoStarted is false, reactivateOrCreateSession will
     // check existing sessions. Since the previous one is abandoned,
     // it will reactivate it (set isActive=true, status=IN_PROGRESS)
-    const res = await ctx.api.post(`/api/matches/${ctx.matchId}/sessions`, {
+    const res = await ctx.api.post(`/api/matches/${matchId}/sessions`, {
       data: {},
       headers: ctx.authHeader(ctx.athlete1.token),
     });
@@ -96,7 +116,7 @@ test.describe('TEST-02.2: Suspender sessão → Retomar → Continuar', () => {
 
   test('verificar lista de sessões suspensas', async () => {
     // Only one active session should exist for this annotator+match
-    const res = await ctx.api.get(`/api/matches/${ctx.matchId}/sessions`, {
+    const res = await ctx.api.get(`/api/matches/${matchId}/sessions`, {
       headers: ctx.authHeader(ctx.athlete1.token),
     });
 
@@ -113,15 +133,16 @@ test.describe('TEST-02.2: Suspender sessão → Retomar → Continuar', () => {
 
   test('registrar mais pontos após retomar', async () => {
     for (let i = 0; i < 3; i++) {
-      const res = await ctx.api.post(`/api/matches/${ctx.matchId}/point`, {
+      const res = await ctx.api.post(`/api/matches/${matchId}/point`, {
         data: {
           winnerId: ctx.athlete2.userId,
           type: 'FORCED_ERROR',
-          serverId: ctx.athlete1.userId,
+          serverId: tiebreakServerId(pointsScored, ctx.athlete1.userId, ctx.athlete2.userId),
         },
         headers: ctx.authHeader(ctx.athlete1.token),
       });
       expect(res.ok()).toBeTruthy();
+      pointsScored++;
     }
   });
 });

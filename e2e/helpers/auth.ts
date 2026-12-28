@@ -44,17 +44,30 @@ export async function loginAs(role: UserRole): Promise<{ token: string; userId: 
   }
 
   const body = await res.json();
-  cachedTokens[role] = body.accessToken;
+  const state = await api.storageState();
+  const cookieToken = state.cookies.find((c) => c.name === 'rkt_access_token')?.value;
+  const setCookieHeader = res
+    .headersArray()
+    .find((h) => h.name.toLowerCase() === 'set-cookie' && h.value.startsWith('rkt_access_token='))?.value;
+  const headerToken = setCookieHeader?.split(';')[0]?.slice('rkt_access_token='.length);
+  const accessToken = body.accessToken ?? cookieToken ?? headerToken;
+
+  if (!accessToken) {
+    throw new Error(`Login succeeded for ${user.email} but no rkt_access_token cookie or accessToken was returned`);
+  }
+
+  cachedTokens[role] = accessToken;
   cachedIds[role] = body.user.id;
 
-  return { token: body.accessToken, userId: body.user.id, api };
+  return { token: accessToken, userId: body.user.id, api };
 }
 
 export async function setBrowserAuth(
   page: Page,
-  user: { token: string; userId?: string; role?: string }
+  user: { token: string; userId?: string; role?: string; dismissTours?: boolean }
 ): Promise<void> {
   const role = user.role ?? 'ANNOTATOR';
+  const dismissTours = user.dismissTours !== false;
   await page.context().addCookies([
     { name: 'access_token', value: user.token, url: 'http://localhost:3000' },
     { name: 'rkt_access_token', value: user.token, url: 'http://localhost:3000' },
@@ -71,7 +84,12 @@ export async function setBrowserAuth(
     localStorage.setItem('access_token', u.token);
     if (u.userId) localStorage.setItem('user_id', u.userId);
     localStorage.setItem('user_role', u.role);
-  }, { ...user, role });
+    if (u.dismissTours && u.userId) {
+      for (const area of ['ATLETA', 'TREINADOR_AVULSO', 'TREINADOR_CLUBE', 'GESTOR', 'RESPONSAVEL', 'ANOTADOR']) {
+        localStorage.setItem(`rkt_tour_dismissed_${area}_${u.userId}`, '1');
+      }
+    }
+  }, { ...user, role, dismissTours });
 }
 
 export function clearCache() {

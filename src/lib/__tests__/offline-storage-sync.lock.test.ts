@@ -34,4 +34,14 @@ describe('offlineStorageSync — ownership de lock cross-tab', () => {
     acquireLocalStorageLockToken();
     await expect(withLocalStorageLock(async () => 'ok')).rejects.toThrow('LOCK_HELD');
   });
+
+  it('permite locks independentes quando lockKey difere', () => {
+    const matchToken = acquireLocalStorageLockToken();
+    const pointToken = acquireLocalStorageLockToken('offlinePointQueue.lock');
+    expect(matchToken).not.toBeNull();
+    expect(pointToken).not.toBeNull();
+    releaseLocalStorageLock(pointToken ?? undefined, 'offlinePointQueue.lock');
+    expect(localStorage.getItem(LOCK_KEY)).toBe(matchToken);
+    expect(localStorage.getItem('offlinePointQueue.lock')).toBeNull();
+  });
 });

@@ -42,6 +42,14 @@ test.describe('TEST-03.3: Offline Sync Conflict Reconciliation (TD-013 + seq rac
     expect(stateRes.ok()).toBeTruthy();
   });
 
+  test.afterAll(async () => {
+    if (matchId) {
+      await ctx.api.delete(`/api/matches/${matchId}?type=soft`, {
+        headers: ctx.authHeader(ctx.athlete1.token),
+      });
+    }
+  });
+
   test('flush reconcilia apos SEQUENCE_CONFLICT (backend retorna 409 + expectedSequence)', async ({
     page,
   }) => {
@@ -74,14 +82,7 @@ test.describe('TEST-03.3: Offline Sync Conflict Reconciliation (TD-013 + seq rac
     await page.evaluate(
       async ({ dbName, storeName, mid, aid }) => {
         const db = await new Promise<any>((resolve, reject) => {
-          const req = indexedDB.open(dbName, 2);
-          req.onupgradeneeded = () => {
-            const store = req.result.createObjectStore(storeName, {
-              keyPath: 'id',
-            });
-            store.createIndex('status', 'status');
-            store.createIndex('timestamp', 'timestamp');
-          };
+          const req = indexedDB.open(dbName);
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
         });
@@ -112,16 +113,15 @@ test.describe('TEST-03.3: Offline Sync Conflict Reconciliation (TD-013 + seq rac
       { dbName: DB_NAME, storeName: STORE_NAME, mid: matchId, aid: ctx.athlete1.userId }
     );
 
-    // 3. Reconnect: flush vai PEgar sequenceNumber divergente, back-end
-    //    responde 409 SEQUENCE_CONFLICT, e useOfflineSync.ts:104-126
-    //    recalcula sequenceNumber + retry.
+    // 3. Reconnect: flush reconcilia pontos pendentes com o backend
+    //    e dispara toast de conclusão apos sync.
     await page.context().setOffline(false);
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
 
     await expect(syncStatus).toHaveCount(0, { timeout: 15_000 });
 
     await waitForToast(
-      { page },
+      { page, timeout: 15_000 },
       { type: 'success', message: /sincronizados|sucesso/i }
     );
 

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { TestContext } from '../helpers/test-context';
 
 test.describe('Isolamento Multi-Anotador (Partida-Mãe × Anotações Soberanas)', () => {
+  test.describe.configure({ mode: 'serial' });
   let ctx: TestContext;
   let templateId: string;
   let matchIdA: string;
@@ -9,6 +10,24 @@ test.describe('Isolamento Multi-Anotador (Partida-Mãe × Anotações Soberanas)
 
   test.beforeAll(async () => {
     ctx = await TestContext.create();
+  });
+
+  test.afterAll(async () => {
+    if (matchIdB) {
+      await ctx.api.delete(`/api/matches/${matchIdB}?type=soft`, {
+        headers: ctx.authHeader(ctx.athlete2.token),
+      });
+    }
+    if (matchIdA) {
+      await ctx.api.delete(`/api/matches/${matchIdA}?type=soft`, {
+        headers: ctx.authHeader(ctx.coach.token),
+      });
+    }
+    if (templateId) {
+      await ctx.api.delete(`/api/matches/${templateId}?type=soft`, {
+        headers: ctx.authHeader(ctx.coach.token),
+      });
+    }
   });
 
   test('cria cartaz público e gera anotações soberanas isoladas para Anotador A e Anotador B', async () => {
