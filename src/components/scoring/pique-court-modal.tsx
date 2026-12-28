@@ -12,6 +12,7 @@ export interface PiqueCourtModalProps {
   isOpen: boolean;
   courtType: string | null;
   initialSide: CourtZone['side'];
+  actionLabel?: string;
   disabled?: boolean;
   onRegister: (zone: CourtZone) => void;
   onCancel: () => void;
@@ -21,7 +22,7 @@ export interface PiqueCourtModalProps {
  * Popup da quadra para marcação do pique da bola após a escolha do desfecho do ponto.
  */
 export function PiqueCourtModal({
-  isOpen, courtType, initialSide, disabled = false, onRegister, onCancel,
+  isOpen, courtType, initialSide, actionLabel, disabled = false, onRegister, onCancel,
 }: PiqueCourtModalProps) {
   const [mounted, setMounted] = useState(false);
   const [zone, setZone] = useState<CourtZone | null>(null);
@@ -81,6 +82,7 @@ export function PiqueCourtModal({
         <PiqueCourtActions
           disabled={disabled}
           hasZone={Boolean(zone)}
+          actionLabel={actionLabel}
           onRegister={() => { if (zone) onRegister(zone); }}
           onInvertSide={invertSide}
           onClear={() => { setSide(initialSide); setZone(null); }}

@@ -79,6 +79,7 @@ export function ScoringAnnotationBarsBlock({
           isOpen={piqueFlow.isOpen}
           courtType={courtType ?? null}
           initialSide={piqueFlow.initialSide}
+          actionLabel={piqueFlow.actionLabel}
           disabled={annotation.disabled}
           onRegister={piqueFlow.onRegister}
           onCancel={piqueFlow.onCancel}

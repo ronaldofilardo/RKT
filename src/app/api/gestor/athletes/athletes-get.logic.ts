@@ -29,7 +29,7 @@ function mapGestorAthleteRow(pct: any) {
         id: p.id, name: p.name, nickname: p.nickname, birthDate: p.birthDate, age: p.age,
         gender: p.gender, dominance: p.dominance, backhand: p.backhand, rankings: p.rankings,
         guardianGate: p.guardianGate, createdAt: p.createdAt,
-        cpf: null, cpfLast2: null, email: null, user: null,
+        city: null, state: null, cpf: null, cpfLast2: null, email: null, user: null,
         isConsented: false, guardianStatus: 'NO_ACCOUNT' as AccountStatus,
         guardianName: null, guardianCpf: null, guardianPhone: null, guardianRelationship: null,
       },
@@ -69,7 +69,7 @@ export async function getGestorAthletesList(ctId: string, limit = 50, offset = 0
         select: {
           id: true, name: true, nickname: true, email: true, birthDate: true, age: true,
           cpf: true, cpfLast2: true, gender: true, dominance: true, backhand: true,
-          rankings: true, guardianGate: true, createdAt: true,
+          city: true, state: true, rankings: true, guardianGate: true, createdAt: true,
           guardianLinks: { where: { status: 'ACTIVE', revokedAt: null }, select: { id: true, relation: true, confirmedAt: true, guardian: { select: { name: true, cpf: true, email: true, mustChangePassword: true } } }, take: 1 },
           guardianInvites: { select: { id: true, usedAt: true, preGuardianName: true, preGuardianCpf: true, preGuardianPhone: true, preGuardianContact: true, guardianUser: { select: { name: true, cpf: true, email: true, mustChangePassword: true } } }, orderBy: { createdAt: 'desc' }, take: 1 },
           consentRecords: { where: { purpose: 'DATA', revokedAt: null }, select: { id: true }, take: 1 },

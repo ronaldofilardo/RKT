@@ -7,6 +7,7 @@ import { clearActiveTourSession, readActiveTourSession, type ActiveTourState } f
 import type { HowPointEnded, WhereWinner } from '@/components/scoring/usePointAnnotationFlow';
 import type { CourtZone } from '@/core/scoring/rally.types';
 import { deriveCourtSide } from '@/app/match/[id]/scoring/derive-court-side.logic';
+import { formatPiqueActionLabel } from '@/components/scoring/pique-action-label.logic';
 import { awardDemoPoint, createInitialDemoState, recordDemoServeFault, undoDemoState } from './demo-scoring.state';
 import { toDemoRealScoreState } from './demo-scoring.fixtures';
 
@@ -82,8 +83,9 @@ export function useDemoScoring() {
     flash('Demo: Quique ativo — escolha um desfecho.');
   };
 
+  const piqueActionLabel = formatPiqueActionLabel(pendingPique, demo.serveStep);
   return {
-    demo, scoreState, howEnded, whereWinner, openServe, pendingWinner, pendingPique, piqueSide,
+    demo, scoreState, howEnded, whereWinner, openServe, pendingWinner, pendingPique, piqueSide, piqueActionLabel,
     aceDetails, dfDetails, pique, piqueConfirmOpen, tour, tourContent, tourStep, notice, flash, resetFlow, closeDemo,
     moveTour, award, undo: () => setDemo(undoDemoState), togglePique, confirmEnablePique,
     cancelEnablePique: () => setPiqueConfirmOpen(false), setWhereWinner, setPendingWinner,

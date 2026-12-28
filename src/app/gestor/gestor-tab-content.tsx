@@ -60,7 +60,7 @@ export function GestorTabContent(props: GestorTabContentProps) {
           isReadOnly={props.isReadOnly}
           selectedIds={props.athleteSelected}
           onSelectChange={(id, chk) => props.setAthleteSelected((p) => chk ? [...p, id] : p.filter((x) => x !== id))}
-          onSelectAll={(chk) => props.setAthleteSelected(chk ? props.athletes.map((a) => a.player.id) : [])}
+          onSelectAll={(chk, ids) => props.setAthleteSelected(chk ? (ids ?? props.athletes.map((a) => a.player.id)) : [])}
           onCreateAthlete={props.onCreateAthlete} onRefresh={() => { void props.onRefreshAthletes(); }}
           onLoadAffiliates={props.onLoadAffiliates} onRefreshRequests={props.onRefreshRequests}
         />

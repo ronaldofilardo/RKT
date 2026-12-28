@@ -7,6 +7,7 @@ import type { CourtZone } from '@/core/scoring/rally.types';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
 import { deriveCourtSide } from './derive-court-side.logic';
 import { applyPiqueRegister, type PendingPiqueTrigger } from './pique-popup-flow.logic';
+import { formatPiqueActionLabel } from '@/components/scoring/pique-action-label.logic';
 
 export type { PendingPiqueTrigger } from './pique-popup-flow.logic';
 
@@ -92,5 +93,6 @@ export function usePiquePopupFlow({
     currentServer,
   });
 
-  return { isOpen: Boolean(pending), initialSide, onSelectHowEnded, onSelectFault, onRegister, onCancel };
+  const actionLabel = formatPiqueActionLabel(pending, annotation.serveStep);
+  return { isOpen: Boolean(pending), initialSide, actionLabel, onSelectHowEnded, onSelectFault, onRegister, onCancel };
 }

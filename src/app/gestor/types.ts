@@ -51,6 +51,8 @@ export interface AthleteItem {
     gender: string;
     dominance: string | null;
     backhand?: string | null;
+    city?: string | null;
+    state?: string | null;
     rankings?: Record<string, any> | null;
     guardianGate?: string | null;
     isConsented?: boolean;

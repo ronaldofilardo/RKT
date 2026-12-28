@@ -17,7 +17,7 @@ interface AthletesSectionProps {
   affiliatesHasMore?: boolean; loadingMoreAffiliates?: boolean; onLoadMoreAffiliates?: () => void;
   requests?: PendingRequestItem[]; unlinkRequests?: UnlinkRequestItem[]; unlinkLoading?: boolean; unlinkError?: string | null;
   selectedIds: string[]; isReadOnly?: boolean;
-  onSelectChange: (id: string, checked: boolean) => void; onSelectAll: (checked: boolean) => void;
+  onSelectChange: (id: string, checked: boolean) => void; onSelectAll: (checked: boolean, visibleIds?: string[]) => void;
   onCreateAthlete: () => void; onRefresh?: () => void;
   onRefreshRequests?: () => void; onRefreshUnlink?: () => void; onLoadAffiliates?: () => void;
 }

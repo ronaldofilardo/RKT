@@ -76,7 +76,7 @@ export default function DemoScoringPage() {
           />
         </div>
       </div>
-      <PiqueCourtModal isOpen={Boolean(s.pendingPique)} courtType={DEMO_MATCH.courtType} initialSide={s.piqueSide} onRegister={s.onPiqueRegister} onCancel={s.onPiqueCancel} />
+      <PiqueCourtModal isOpen={Boolean(s.pendingPique)} courtType={DEMO_MATCH.courtType} initialSide={s.piqueSide} actionLabel={s.piqueActionLabel} onRegister={s.onPiqueRegister} onCancel={s.onPiqueCancel} />
       <PiqueConfirmDialog open={s.piqueConfirmOpen} onConfirm={s.confirmEnablePique} onCancel={s.cancelEnablePique} portalContainer={hostRef.current} />
       {s.pendingWinner && (
         <PointDetailsModal

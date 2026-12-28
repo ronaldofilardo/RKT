@@ -13,23 +13,25 @@ interface AffiliatesFilterBarProps {
   rankingOrgs: string[];
   filteredCount: number;
   totalCount: number;
+  idPrefix?: string;
+  showAffiliation?: boolean;
+  searchPlaceholder?: string;
 }
 
 export function AffiliatesFilterBar({
   filters, onFilterChange, onReset, clubs, states, rankingOrgs, filteredCount, totalCount,
+  idPrefix = 'affiliates-filter', showAffiliation = true, searchPlaceholder = 'Buscar por nome, @nickname, clube ou cidade...',
 }: AffiliatesFilterBarProps) {
-  const isFiltered = filters.search || filters.affiliation !== 'ALL' || filters.location !== 'ALL' || filters.ranking !== 'ALL';
+  const isFiltered = Boolean(filters.search || (showAffiliation && filters.affiliation !== 'ALL') || filters.location !== 'ALL' || filters.ranking !== 'ALL');
+  const searchId = `${idPrefix}-search`;
 
   return (
     <div className="space-y-3">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
+          <label htmlFor={searchId} className="sr-only">Buscar atleta</label>
           <input
-            id="affiliates-search"
-            name="affiliatesSearch"
-            type="text"
-            placeholder="Buscar por nome, @nickname, clube ou cidade..."
-            value={filters.search}
+            id={searchId} name={searchId} type="text" placeholder={searchPlaceholder} value={filters.search}
             onChange={(e) => onFilterChange('search', e.target.value)}
             className="w-full bg-telemetry-surface border border-telemetry-border/30 rounded-lg px-3 py-2 text-sm text-telemetry-text-primary placeholder:text-telemetry-text-muted focus:outline-none focus:border-telemetry-blue"
           />
@@ -47,25 +49,27 @@ export function AffiliatesFilterBar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
-        <FilterSelect label="Afiliação" value={filters.affiliation} onChange={(e) => onFilterChange('affiliation', e.target.value)}>
-          <option value="ALL">Todas</option>
-          <option value="WITH_CLUB">Com Academia</option>
-          <option value="WITH_COACH">Com Treinador</option>
-          <option value="UNAFFILIATED">Avulso / Sem vínculo</option>
-          {clubs.length > 0 && (
-            <optgroup label="Clubes">
-              {clubs.map((c) => (<option key={c} value={`CLUB:${c}`}>{c}</option>))}
-            </optgroup>
-          )}
-        </FilterSelect>
+        {showAffiliation && (
+          <FilterSelect idPrefix={idPrefix} label="Afiliação" value={filters.affiliation} onChange={(e) => onFilterChange('affiliation', e.target.value)}>
+            <option value="ALL">Todas</option>
+            <option value="WITH_CLUB">Com Academia</option>
+            <option value="WITH_COACH">Com Treinador</option>
+            <option value="UNAFFILIATED">Avulso / Sem vínculo</option>
+            {clubs.length > 0 && (
+              <optgroup label="Clubes">
+                {clubs.map((c) => (<option key={c} value={`CLUB:${c}`}>{c}</option>))}
+              </optgroup>
+            )}
+          </FilterSelect>
+        )}
 
-        <FilterSelect label="Localidade" value={filters.location} onChange={(e) => onFilterChange('location', e.target.value)}>
+        <FilterSelect idPrefix={idPrefix} label="Localidade" value={filters.location} onChange={(e) => onFilterChange('location', e.target.value)}>
           <option value="ALL">Todas</option>
           {states.map((st) => (<option key={st} value={`STATE:${st}`}>{st}</option>))}
           <option value="NONE">Não informada</option>
         </FilterSelect>
 
-        <FilterSelect label="Rankings" value={filters.ranking} onChange={(e) => onFilterChange('ranking', e.target.value)}>
+        <FilterSelect idPrefix={idPrefix} label="Rankings" value={filters.ranking} onChange={(e) => onFilterChange('ranking', e.target.value)}>
           <option value="ALL">Todos</option>
           <option value="WITH_RANKING">Com ranking</option>
           <option value="WITHOUT_RANKING">Sem ranking</option>

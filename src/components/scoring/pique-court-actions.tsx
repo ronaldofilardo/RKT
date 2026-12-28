@@ -1,27 +1,30 @@
 'use client';
 
+import { formatPiqueRegisterButtonLabel } from './pique-action-label.logic';
+
 const secBtn =
   'rounded-xl border px-3 py-2 text-xs font-bold transition-opacity active:scale-[0.97] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed';
 
 interface PiqueCourtActionsProps {
   disabled: boolean;
   hasZone: boolean;
+  actionLabel?: string;
   onRegister: () => void;
   onInvertSide: () => void;
   onClear: () => void;
 }
 
 export function PiqueCourtActions({
-  disabled, hasZone, onRegister, onInvertSide, onClear,
+  disabled, hasZone, actionLabel, onRegister, onInvertSide, onClear,
 }: PiqueCourtActionsProps) {
   return (
     <div className="flex flex-col gap-2 w-full">
       <button
         type="button" disabled={disabled || !hasZone}
         onClick={onRegister}
-        className="w-full py-2.5 px-4 rounded-xl bg-telemetry-volt hover:opacity-90 text-telemetry-base text-xs sm:text-sm font-bold transition-colors active:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shadow-[0_0_12px_rgba(var(--telemetry-volt)/0.35)]"
+        className="w-full py-2.5 px-4 rounded-xl bg-telemetry-volt hover:opacity-90 text-telemetry-base text-xs sm:text-sm font-bold leading-tight text-center transition-colors active:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shadow-[0_0_12px_rgba(var(--telemetry-volt)/0.35)]"
       >
-        Registrar
+        {formatPiqueRegisterButtonLabel(actionLabel)}
       </button>
       <div className="grid grid-cols-2 gap-2 w-full">
         <button
