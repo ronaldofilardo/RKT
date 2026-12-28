@@ -22,7 +22,7 @@ function makeDeps(overrides: {
 
   const annotation = {
     flow: { step: 'how-ended', howEnded: null, whereWinner: null, winner: 'player1', courtZone: null },
-    pointCount: 0,
+    scoreState: null,
     serveStep: overrides.serveStep ?? 'none',
     disabled: false,
     isActive: true,

@@ -51,7 +51,7 @@ export function GuardianTopBar() {
     <header className="bg-telemetry-card border-b border-telemetry-border/10 sticky top-0 z-40">
       <div className="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3">
-          <BrandLogo size="sm" href="/responsavel" priority />
+          <BrandLogo size="sm" href="/responsavel" />
           <h1 className="text-base sm:text-lg font-bold text-telemetry-text-primary tracking-wide truncate">
             Acompanhamento do Menor
           </h1>

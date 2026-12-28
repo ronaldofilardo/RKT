@@ -34,7 +34,7 @@ export function CourtHeatmap({ spots, courtType, label }: CourtHeatmapProps) {
     <div className="relative w-full max-w-[220px] rounded-lg border border-white/25 overflow-hidden">
       <canvas
         ref={canvasRef} width={viewW} height={viewH} role="img"
-        aria-label={`Heatmap de quiques${subject} (${spots.length} marcações)`}
+        aria-label={`Heatmap de quiques${subject} (${spots.length} ${spots.length === 1 ? 'marcação' : 'marcações'})`}
         className="block w-full h-auto"
       />
       <CourtNetBand bg={courtBg(courtType)} />

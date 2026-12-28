@@ -40,7 +40,6 @@ export function useScoringAnnotationFlow(
     }
   }, [hasFirstServeError, reset]);
 
-  const pointCount = state.pointsHistory?.length ?? 0;
   const prevActiveModalRef = useRef(state.activeModal);
   useEffect(() => {
     if (prevActiveModalRef.current === 'point-details' && state.activeModal !== 'point-details') reset('player1');
@@ -73,7 +72,7 @@ export function useScoringAnnotationFlow(
 
   return {
     flow,
-    pointCount,
+    scoreState: state.scoreState,
     isDoubles,
     isActive,
     hasFirstServeError,

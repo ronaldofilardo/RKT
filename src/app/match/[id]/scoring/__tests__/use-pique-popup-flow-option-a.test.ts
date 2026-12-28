@@ -12,7 +12,7 @@ function makeAnnotation(overrides: Partial<ScoringAnnotationFlow['flow']> = {}) 
   const setCourtZone = jest.fn();
   const annotation = {
     flow: { step: 'where-winner', howEnded: 'WINNER', whereWinner: null, winner: 'player1', courtZone: null, ...overrides },
-    pointCount: 0,
+    scoreState: null,
     serveStep: 'none',
     disabled: false,
     isActive: true,
@@ -92,5 +92,21 @@ describe('usePiquePopupFlow — Opção A (rally após definir vencedor)', () =>
     expect(h2.result.current.isOpen).toBe(true);
     expect(h2.result.current.initialSide).toBe('server');
     expect(h2.result.current.actionLabel).toBe('DF NET');
+  });
+
+  it('limpa popup de ACE quando scoreState muda', () => {
+    const base = makeAnnotation({ step: 'how-ended', howEnded: null });
+    const ann1 = { ...base.annotation, scoreState: { rev: 1 } } as unknown as ScoringAnnotationFlow;
+    const ann2 = { ...base.annotation, scoreState: { rev: 2 } } as unknown as ScoringAnnotationFlow;
+    const hook = renderHook(
+      ({ annotation }) => usePiquePopupFlow({ piqueEnabled: true, annotation, currentServer: 'player1' }),
+      { initialProps: { annotation: ann1 } },
+    );
+
+    act(() => hook.result.current.onSelectHowEnded('ACE'));
+    expect(hook.result.current.isOpen).toBe(true);
+
+    hook.rerender({ annotation: ann2 });
+    expect(hook.result.current.isOpen).toBe(false);
   });
 });

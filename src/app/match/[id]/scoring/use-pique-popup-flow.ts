@@ -32,7 +32,7 @@ export function usePiquePopupFlow({
   const isSecondServe = annotation.serveStep === 'second' || annotation.hasFirstServeError;
 
   useEffect(() => { setPending(null); }, [
-    piqueEnabled, annotation.pointCount, annotation.serveStep, annotation.hasFirstServeError,
+    piqueEnabled, annotation.scoreState, annotation.serveStep, annotation.hasFirstServeError,
     annotation.disabled, annotation.isActive, annotation.isDetails,
     currentServer, annotation.flow.howEnded, annotation.flow.step,
   ]);

@@ -96,11 +96,11 @@ describe('HeatmapSection — duas quadras por jogador com filtros', () => {
     expect(ctxMock.translate).toHaveBeenCalledWith(260, 440);
     expect(ctxMock.rotate).toHaveBeenCalledWith(Math.PI);
     expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (3 marcações)' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcação)' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ace (1)' }));
-    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (1 marcações)' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (1 marcação)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcação)' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpar' }));
     expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (3 marcações)' })).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('HeatmapSection — duas quadras por jogador com filtros', () => {
     ]);
 
     fireEvent.change(screen.getByLabelText('Filtrar Direção de Ana'), { target: { value: 'cruzada' } });
-    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (1 marcações)' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcações)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Ana (1 marcação)' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Heatmap de quiques — Bia (1 marcação)' })).toBeInTheDocument();
   });
 });
