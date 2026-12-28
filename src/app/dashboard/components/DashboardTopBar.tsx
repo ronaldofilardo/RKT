@@ -17,11 +17,12 @@ interface DashboardTopBarProps {
   showLogout?: boolean;
   onBack?: () => void;
   showBackButton?: boolean;
+  maxWidthClass?: string;
 }
 
 export function DashboardTopBar({
   menuOpen, setMenuOpen, user, title, onLogout, showMenuButton = true,
-  showLogout = true, onBack, showBackButton,
+  showLogout = true, onBack, showBackButton, maxWidthClass = 'max-w-4xl',
 }: DashboardTopBarProps) {
   const router = useRouter();
   const firstName = user?.name ? user.name.trim().split(/\s+/)[0] : '';
@@ -34,7 +35,7 @@ export function DashboardTopBar({
 
   return (
     <header className="bg-telemetry-card border-b border-telemetry-border/10 sticky top-0 z-40">
-      <div className="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div className={`${maxWidthClass} mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2`}>
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <BrandLogo size="sm" href={homeHref} priority />
           {shouldShowBack && (

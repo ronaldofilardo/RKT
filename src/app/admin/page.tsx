@@ -39,7 +39,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
-      <DashboardChrome title="Admin Dashboard" onLogout={endSession} />
+      <DashboardChrome title="Admin Dashboard" onLogout={endSession} maxWidthClass="max-w-7xl" />
 
       <main className="max-w-7xl mx-auto px-4 py-6 sm:py-8">
         {error && (

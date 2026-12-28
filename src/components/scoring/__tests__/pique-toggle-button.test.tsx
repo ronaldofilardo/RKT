@@ -17,7 +17,7 @@ describe('PiqueToggleButton — toggle "📍" (Quique) no footer', () => {
 
     const btn = screen.getByRole('button', { name: 'Marcar quique na quadra' });
     expect(btn).toHaveAttribute('aria-pressed', 'false');
-    expect(btn).toHaveTextContent('📍');
+    expect(btn.querySelector('svg')).toBeInTheDocument();
     expect(btn).not.toHaveTextContent(/Quique/i);
     expect(btn).not.toHaveAttribute('title');
 

@@ -37,7 +37,7 @@ export function resolveDemoBubbleHint(
   const rect = el.getBoundingClientRect();
   const host = container.getBoundingClientRect();
   const centerX = rect.left - host.left + rect.width / 2;
-  const clampedX = Math.max(96, Math.min(centerX, host.width - 96));
+  const clampedX = Math.max(120, Math.min(centerX, host.width - 120));
   const top = Math.max(8, rect.top - host.top - 8);
   return { text: found.text, top, left: clampedX };
 }

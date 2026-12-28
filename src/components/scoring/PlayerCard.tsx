@@ -9,9 +9,9 @@ import { abbreviateDoublesName, abbreviatePlayerName } from './doubles-name-abbr
 function cardContainerClass(isWinner?: boolean, disabled?: boolean): string {
   const winnerCls = isWinner ? 'bg-telemetry-blue/20 border-telemetry-blue ring-2 ring-telemetry-blue' : '';
   const stateCls = disabled
-    ? 'opacity-50 cursor-not-allowed'
+    ? 'cursor-not-allowed border-telemetry-border/25'
     : 'cursor-pointer active:scale-[0.98] hover:shadow-md hover:bg-telemetry-elevated hover:border-white/20';
-  return `relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl border transition-colors select-none touch-manipulation h-full w-full min-w-0 bg-telemetry-card/90 backdrop-blur-sm border-telemetry-border/30 dark:border-white/10 shadow-sm ${winnerCls} ${stateCls}`;
+  return `relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl border transition-colors select-none touch-manipulation h-full w-full min-w-0 bg-telemetry-card border-telemetry-border/30 dark:border-white/10 shadow-sm ${winnerCls} ${stateCls}`;
 }
 
 export function PlayerCard({

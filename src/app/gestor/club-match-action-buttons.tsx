@@ -58,14 +58,14 @@ export function ClubMatchActionButtons({
         </button>
       )}
       {onEditInfo && (
-        <button type="button" onClick={() => onEditInfo(m)} title="Editar informações da partida" aria-label="Editar informações da partida" className="inline-flex items-center justify-center px-2 py-1 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary text-xs rounded-lg hover:bg-white/10 transition-colors cursor-pointer">
-          ✏️
+        <button type="button" onClick={() => onEditInfo(m)} title="Editar informações da partida" aria-label="Editar informações da partida" className="inline-flex items-center justify-center p-1.5 bg-telemetry-elevated border border-telemetry-border/15 text-telemetry-text-primary text-xs rounded-lg hover:bg-telemetry-active transition-colors cursor-pointer">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
         </button>
       )}
       {/* G1b: Gestor pode excluir qualquer partida do clube; Treinador pode solicitar exclusão */}
       {f.showDelete && (
-        <button type="button" onClick={() => onDelete!(m)} title="Excluir partida" aria-label="Excluir partida" className="inline-flex items-center justify-center px-2 py-1 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-xs rounded-lg hover:bg-telemetry-alert/20 transition-colors cursor-pointer">
-          🗑️
+        <button type="button" onClick={() => onDelete!(m)} title="Excluir partida" aria-label="Excluir partida" className="inline-flex items-center justify-center p-1.5 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-xs rounded-lg hover:bg-telemetry-error/20 transition-colors cursor-pointer">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
         </button>
       )}
       {f.showDeleteRequest && (

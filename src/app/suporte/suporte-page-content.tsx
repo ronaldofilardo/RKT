@@ -62,7 +62,7 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
 
   return (
     <div className="min-h-dvh bg-telemetry-base">
-      <DashboardChrome title="Painel do Suporte" showLogout={false} />
+      <DashboardChrome title="Painel do Suporte" showLogout={false} maxWidthClass="max-w-7xl" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <SuporteHeader clubsCount={clubs.length} gestoresCount={counts.gestoresCount} avulsosCount={counts.avulsosCount} externosCount={counts.externosCount} />
         <SuporteTabNav tab={tab} onTabChange={setTab} clubesBadge={counts.pendingClosureCount} senhasBadge={counts.pendingResets.length} />

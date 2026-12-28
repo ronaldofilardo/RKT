@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import type { ClubMatchItem } from './types';
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import type { ClubAnnotatorOption } from './club-matches-filter.logic';
 import { ClubMatchesFilterBar } from './club-matches-filter-bar';
 import { ClubMatchesGroupsTable } from './club-matches-groups-table';
+import { ClubMatchMobileCard } from './club-match-mobile-card';
 import { sortGroups, sortMatches, type SortDirection, type SortField } from './club-matches-sort.logic';
 
 interface MyClubPanelProps {
@@ -42,6 +44,7 @@ export function ClubMatchesMyClubPanel({
   onCreateMatch, onAssignCoach, onFinishMatch, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
   hasMore, loadingMore, onLoadMore,
 }: MyClubPanelProps) {
+  const isMobile = useIsMobile();
   const [sortField, setSortField] = useState<SortField>('createdAt');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
@@ -70,6 +73,12 @@ export function ClubMatchesMyClubPanel({
       {sortedGroups.length === 0 ? (
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 p-8 text-center">
           <p className="text-telemetry-text-muted text-sm">Nenhuma partida registrada por treinadores ou atletas deste clube ainda.</p>
+        </div>
+      ) : isMobile ? (
+        <div className="space-y-2.5">
+          {sortedGroups.map((group) => (
+            <ClubMatchMobileCard key={group.key} group={group} isReadOnly={isReadOnly} currentUserId={currentUserId} currentUserRole={currentUserRole} onAssign={onAssignCoach} onAnnotate={onAnnotateMatch} onFinish={onFinishMatch} onDelete={onDeleteMatch} onEditInfo={onEditMatchInfo} />
+          ))}
         </div>
       ) : (
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 overflow-x-auto">

@@ -24,13 +24,14 @@ interface DashboardChromeProps {
   showLogout?: boolean;
   onBack?: () => void;
   showBackButton?: boolean;
+  maxWidthClass?: string;
   /** Payload de /api/auth/me já carregado pela página; evita uma nova consulta. */
   initialMe?: AuthMePayload | null;
 }
 
 export function DashboardChrome({
   user, navigateToTarget, title, onLogout, onContextSwitched,
-  showMenu = true, showLogout = true, onBack, showBackButton, initialMe,
+  showMenu = true, showLogout = true, onBack, showBackButton, maxWidthClass, initialMe,
 }: DashboardChromeProps) {
   const router = useRouter();
   const toAreaPath = useAreaPath();
@@ -65,7 +66,7 @@ export function DashboardChrome({
       <DashboardTopBar
         menuOpen={menuOpen} setMenuOpen={setMenuOpen} user={currentUser} title={title}
         onLogout={endSession} showMenuButton={showMenu} showLogout={showLogout}
-        onBack={onBack} showBackButton={showBackButton}
+        onBack={onBack} showBackButton={showBackButton} maxWidthClass={maxWidthClass}
       />
       {showMenu && (
         <DashboardSidebar

@@ -31,6 +31,7 @@ export function CoachMobileCard({
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5 min-w-0">
           <input
+            id={`treinador-mobile-select-${c.user.id}`} name={`treinador-mobile-select-${c.user.id}`}
             type="checkbox" aria-label={`Selecionar ${c.user.name}`} checked={selected}
             onChange={(e) => onSelect(e.target.checked)}
             className="mt-1 w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded shrink-0"
@@ -47,6 +48,7 @@ export function CoachMobileCard({
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-telemetry-border/10">
         <label className="flex items-center gap-1.5 cursor-pointer text-xs text-telemetry-text-primary">
           <input
+            id={`treinador-mobile-insert-${c.user.id}`} name={`treinador-mobile-insert-${c.user.id}`}
             type="checkbox" checked={c.canInsertAthletes} onChange={(e) => onToggleCanInsertAthletes(e.target.checked)}
             className="w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded"
             aria-label={`Permitir cadastro de atletas para ${c.user.name}`}

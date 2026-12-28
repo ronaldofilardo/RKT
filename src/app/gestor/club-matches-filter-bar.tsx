@@ -39,6 +39,7 @@ export function ClubMatchesFilterBar({
         {onOnlyMineChange && (
           <label className="flex items-center gap-1.5 text-xs text-telemetry-text-muted cursor-pointer">
             <input
+              id="club-matches-only-mine" name="onlyMine"
               type="checkbox"
               checked={onlyMine}
               onChange={(e) => onOnlyMineChange(e.target.checked)}
@@ -49,6 +50,7 @@ export function ClubMatchesFilterBar({
         )}
         <label className="flex items-center gap-1.5 text-xs text-telemetry-text-muted cursor-pointer">
           <input
+            id="club-matches-only-designated" name="onlyDesignated"
             type="checkbox"
             checked={onlyDesignated}
             onChange={(e) => onOnlyDesignatedChange(e.target.checked)}
@@ -59,6 +61,7 @@ export function ClubMatchesFilterBar({
         <label className="flex items-center gap-2 text-xs text-telemetry-text-muted">
           Membro anotador
           <select
+            id="club-matches-annotator" name="annotator"
             value={annotator}
             onChange={(e) => onAnnotatorChange(e.target.value)}
             className="px-2 py-1 rounded-lg border border-telemetry-border/20 bg-telemetry-elevated text-telemetry-text-primary"

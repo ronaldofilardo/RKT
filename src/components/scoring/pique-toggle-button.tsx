@@ -28,7 +28,7 @@ export function PiqueToggleButton({ piqueEnabled = false, onPiqueToggle, disable
           piqueEnabled ? active : idle
         }`}
       >
-        <span aria-hidden="true">📍</span>
+        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10zm0-7a3 3 0 100-6 3 3 0 000 6z" /></svg>
       </button>
     </Tooltip>
   );

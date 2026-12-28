@@ -8,6 +8,8 @@ interface ClubMatchesAthleteSearchProps {
 export function ClubMatchesAthleteSearch({ value, onChange }: ClubMatchesAthleteSearchProps) {
   return (
     <input
+      id="club-matches-athlete-search"
+      name="athleteSearch"
       type="search"
       value={value}
       onChange={(e) => onChange(e.target.value)}

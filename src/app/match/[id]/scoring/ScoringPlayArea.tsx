@@ -31,7 +31,7 @@ export function ScoringPlayArea(props: ScoringPlayAreaProps) {
   return (
     <div
       data-serve-panel={isServePanelOpen ? 'open' : 'closed'}
-      className="flex-1 min-h-0 flex flex-col gap-1.5 px-2.5 py-1.5 relative overflow-y-auto overflow-x-hidden"
+      className="flex-1 min-h-0 flex flex-col gap-1.5 px-2.5 py-1.5 relative overflow-y-auto overflow-x-hidden scrollbar-hide"
     >
       <CourtBackground courtType={match.courtType} />
 

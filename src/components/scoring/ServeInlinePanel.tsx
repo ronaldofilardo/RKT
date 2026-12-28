@@ -30,7 +30,7 @@ export function ServeInlinePanel({ action, step, disabled, onConfirm, onCancel }
     <div
       role="group"
       aria-label={isFault ? 'Detalhes do erro de saque' : 'Detalhes do ace'}
-      className="flex-shrink-0 flex flex-col gap-[clamp(3px,0.8dvh,8px)] p-[clamp(5px,1dvh,10px)] max-h-[48dvh] overflow-y-auto rounded-xl bg-telemetry-card border border-white/10 border-t-4 animate-[fadeInSlideUp_0.2s_ease-out]"
+      className="flex-shrink-0 flex flex-col gap-1 p-1.5 rounded-xl bg-telemetry-card border border-telemetry-border/15 border-t-4 animate-[fadeInSlideUp_0.2s_ease-out]"
       style={{ borderTopColor: accent }}
     >
       <Section label={`Efeito${suffix}`}>

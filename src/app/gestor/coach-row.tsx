@@ -36,8 +36,8 @@ export function CoachRow({
         />
       </td>
       <td className="px-3 py-3 text-sm text-telemetry-text-primary font-medium">{c.user.name}</td>
-      <td className="px-3 py-3 text-xs text-telemetry-text-muted/90 font-sans tabular-nums">{formattedCpf}</td>
-      <td className="px-3 py-3 text-sm text-telemetry-text-muted/90">{c.user.email}</td>
+      <td className="px-3 py-3 text-xs text-telemetry-text-muted/90 font-sans tabular-nums whitespace-nowrap">{formattedCpf}</td>
+      <td className="px-3 py-3 text-sm text-telemetry-text-muted/90 whitespace-nowrap">{c.user.email}</td>
       <td className="px-3 py-3 text-sm text-telemetry-text-muted/90 tabular-nums">{new Date(c.user.createdAt).toLocaleDateString('pt-BR')}</td>
       <td className="px-3 py-3 text-sm">
         <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-semibold ${badgeClass}`}>{badgeLabel}</span>
@@ -45,6 +45,7 @@ export function CoachRow({
       <td className="px-3 py-3 text-sm text-center">
         <label className="flex items-center justify-center gap-1 cursor-pointer">
           <input
+            id={`treinador-insert-${c.user.id}`} name={`treinador-insert-${c.user.id}`}
             type="checkbox" checked={c.canInsertAthletes} onChange={(e) => onToggleCanInsertAthletes(e.target.checked)}
             className="w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded"
             aria-label={`Permitir cadastro de atletas para ${c.user.name}`}

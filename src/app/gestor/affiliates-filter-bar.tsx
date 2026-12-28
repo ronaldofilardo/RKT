@@ -25,6 +25,8 @@ export function AffiliatesFilterBar({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <input
+            id="affiliates-search"
+            name="affiliatesSearch"
             type="text"
             placeholder="Buscar por nome, @nickname, clube ou cidade..."
             value={filters.search}
