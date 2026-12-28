@@ -24,7 +24,7 @@ function resolvePromptPresentation(params: {
   const isGuardian = params.accountKind === 'GUARDIAN_USER';
   if (isGuardian) {
     return {
-      isMinor: false, boxClass: 'bg-red-500/10 border-red-500/30 text-red-300',
+      isMinor: false, boxClass: 'bg-telemetry-error/10 border-telemetry-error/30 text-telemetry-error dark:text-red-300',
       title: 'CPF de Responsável Legal',
       body: params.message || 'Este CPF pertence a um responsável legal e não pode ser vinculado como atleta.',
       detail: null as string | null,
@@ -32,7 +32,7 @@ function resolvePromptPresentation(params: {
   }
   if (isMinor) {
     return {
-      isMinor: true, boxClass: 'bg-amber-500/10 border-amber-500/30 text-amber-200',
+      isMinor: true, boxClass: 'bg-telemetry-alert/15 border-telemetry-alert/35 text-telemetry-text-primary',
       title: 'Atleta Menor Sob Tutela Legal',
       body: params.message || `Atleta menor sob tutela de ${params.guardianName || 'responsável legal'}. O vínculo com seu clube ficará pendente de aprovação do responsável.`,
       detail: null as string | null,

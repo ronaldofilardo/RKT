@@ -23,7 +23,7 @@ export function SolicitacaoCard({ request: req, submittingId, onDecision }: Soli
               : `${req.age ? `${req.age} anos` : 'Menor dependente'} • Indicado por ${req.guardianName} (${req.relation})`}
           </p>
         </div>
-        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
+        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
           Pendente
         </span>
       </div>
@@ -32,11 +32,11 @@ export function SolicitacaoCard({ request: req, submittingId, onDecision }: Soli
         <p>Consentimentos autorizados pelo responsável:</p>
         <div className="flex flex-wrap gap-1.5">
           {req.consents.DATA ? (
-            <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-emerald-400 border border-telemetry-border/30">
+            <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-telemetry-volt border border-telemetry-border/30">
               DATA (Ativo)
             </span>
           ) : !req.isSelfRequest ? (
-            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            <span className="px-1.5 py-0.5 rounded bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
               DATA pendente pelo responsável
             </span>
           ) : null}
@@ -46,7 +46,7 @@ export function SolicitacaoCard({ request: req, submittingId, onDecision }: Soli
             </span>
           )}
           {req.consents.STATS && (
-            <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-emerald-400 border border-telemetry-border/30">
+            <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-telemetry-volt border border-telemetry-border/30">
               STATS (Estatísticas)
             </span>
           )}
@@ -67,7 +67,7 @@ export function SolicitacaoCard({ request: req, submittingId, onDecision }: Soli
           disabled={isBusy || missingDataConsent}
           title={missingDataConsent ? 'Aguardando consentimento DATA do responsável' : undefined}
           onClick={() => onDecision(req.id, 'ACCEPT')}
-          className="text-xs px-4 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 font-semibold"
+          className="text-xs px-4 py-1.5 rounded-lg bg-telemetry-volt text-telemetry-base hover:opacity-90 disabled:opacity-50 font-semibold cursor-pointer"
         >
           {isBusy ? 'Processando...' : 'Aceitar no Clube'}
         </button>

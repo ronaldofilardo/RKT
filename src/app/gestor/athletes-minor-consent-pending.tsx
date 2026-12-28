@@ -33,8 +33,8 @@ export function AthletesMinorConsentPending({
 
   return (
     <div className="space-y-4">
-      <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-1">
-        <span className="text-xs font-semibold text-amber-400 block">Autorização Prévia Obrigatória</span>
+      <div className="p-3 bg-telemetry-alert/15 border border-telemetry-alert/35 rounded-xl space-y-1">
+        <span className="text-xs font-semibold text-telemetry-alert block">Autorização Prévia Obrigatória</span>
         <p className="text-[11px] text-telemetry-text-muted leading-relaxed">
           Pelas diretrizes de proteção do menor (ECA Digital e LGPD), o responsável legal deve autorizar o uso da plataforma antes que o atleta possa criar sua senha de acesso.
         </p>

@@ -41,12 +41,12 @@ export function ClubCloseAccountModalBody({
   if (step === 2) {
     return (
       <div className="space-y-2 text-xs text-telemetry-text-muted">
-        <p className="text-amber-300 font-semibold">Impacto no clube, treinadores e atletas:</p>
+        <p className="text-telemetry-alert font-semibold">Impacto no clube, treinadores e atletas:</p>
         <ul className="list-disc pl-4 space-y-1">
           <li>{preview?.coachesCount ?? 0} treinador(es) e {preview?.athletesCount ?? 0} atleta(s) vinculados perderão acesso após a confirmação do suporte.</li>
           <li>A assinatura permanece ativa até a confirmação. Após a confirmação, a conta será suspensa.</li>
           {showFee && preview && <li className="text-telemetry-error font-semibold">Multa rescisória de plano anual (20%): R$ {preview.estimatedFee.toFixed(2)}.</li>}
-          {reason === 'IPCA_DISAGREEMENT' && preview?.ipcaExemptEligible && <li className="text-emerald-400">Multa isenta por discordância dentro da janela de reajuste IPCA.</li>}
+          {reason === 'IPCA_DISAGREEMENT' && preview?.ipcaExemptEligible && <li className="text-telemetry-volt">Multa isenta por discordância dentro da janela de reajuste IPCA.</li>}
         </ul>
       </div>
     );

@@ -17,13 +17,13 @@ export function ClubMatchScopeBadge({ scope }: { scope?: string | null }) {
   }
   if (scope === 'PRIVATE_PLAYERS' || scope === 'PRIVATE_COACH') {
     return (
-      <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+      <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35 whitespace-nowrap">
         Entre envolvidos
       </span>
     );
   }
   return (
-    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white/5 text-telemetry-text-muted border border-white/10 whitespace-nowrap">
+    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-elevated text-telemetry-text-muted border border-telemetry-border/15 whitespace-nowrap">
       Privada
     </span>
   );
