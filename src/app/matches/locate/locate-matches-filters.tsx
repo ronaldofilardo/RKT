@@ -7,6 +7,7 @@ interface LocateMatchesFiltersProps {
   onStatusChange: (value: LocateFilterStatus) => void;
   filterTournament: string;
   onTournamentChange: (value: string) => void;
+  tournaments: string[];
 }
 
 export function LocateMatchesFilters({
@@ -16,6 +17,7 @@ export function LocateMatchesFilters({
   onStatusChange,
   filterTournament,
   onTournamentChange,
+  tournaments,
 }: LocateMatchesFiltersProps) {
   return (
     <div className="bg-telemetry-card rounded-xl shadow-sm border border-telemetry-border/15 p-6 mb-6">
@@ -47,9 +49,9 @@ export function LocateMatchesFilters({
           <select id="locate-tournament" value={filterTournament} onChange={(e) => onTournamentChange(e.target.value)}
             className="w-full px-3 py-2 bg-telemetry-elevated text-telemetry-text-primary border border-telemetry-border/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-blue/40">
             <option value="">Todos</option>
-            <option value="Copa Clube 2026">Copa Clube 2026</option>
-            <option value="Torneio de Verão">Torneio de Verão</option>
-            <option value="Campeonato Interno">Campeonato Interno</option>
+            {tournaments.map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
           </select>
         </div>
       </div>

@@ -34,12 +34,12 @@ describe('EditarClubeModal', () => {
   });
 
   it('salva os campos editados e fecha o modal', () => {
-    const { container } = render(
+    render(
       <EditarClubeModal open onOpenChange={onOpenChange} ct={ct} onSave={onSave} />
     );
 
     fireEvent.change(screen.getByLabelText('Nome da Academia'), { target: { value: 'Novo Nome' } });
-    fireEvent.submit(container.querySelector('form')!);
+    fireEvent.submit(document.body.querySelector('form')!);
 
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
       name: 'Novo Nome',
@@ -56,10 +56,10 @@ describe('EditarClubeModal', () => {
   });
 
   it('não renderiza quando fechado', () => {
-    const { container } = render(
+    render(
       <EditarClubeModal open={false} onOpenChange={onOpenChange} ct={ct} onSave={onSave} />
     );
-    expect(container.querySelector('[role="dialog"]')).not.toBeInTheDocument();
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeInTheDocument();
   });
 });
 
@@ -86,13 +86,13 @@ describe('EditarGestorModal', () => {
   });
 
   it('envia os dados editados sem email via onSave e fecha após resolver', async () => {
-    const { container } = render(
+    render(
       <EditarGestorModal open onOpenChange={onOpenChange} user={user} onSave={onSave} />
     );
 
     fireEvent.change(screen.getByLabelText('Nome completo'), { target: { value: 'Eduardo Editado' } });
     fireEvent.click(screen.getByLabelText('Usuário ativo'));
-    fireEvent.submit(container.querySelector('form')!);
+    fireEvent.submit(document.body.querySelector('form')!);
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(onSave).toHaveBeenCalledWith({
@@ -102,11 +102,11 @@ describe('EditarGestorModal', () => {
 
   it('mantém modal aberto e exibe erro inline quando onSave falha (R-29)', async () => {
     onSave.mockRejectedValueOnce(new Error('CPF já cadastrado para outro usuário'));
-    const { container } = render(
+    render(
       <EditarGestorModal open onOpenChange={onOpenChange} user={user} onSave={onSave} />
     );
 
-    fireEvent.submit(container.querySelector('form')!);
+    fireEvent.submit(document.body.querySelector('form')!);
 
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('CPF já cadastrado para outro usuário'));
     expect(onOpenChange).not.toHaveBeenCalledWith(false);

@@ -46,7 +46,7 @@ export function SetSummaryFooter({
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-telemetry-volt text-black font-bold text-xs uppercase tracking-wide hover:opacity-90 transition-opacity"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-telemetry-volt text-telemetry-base font-bold text-xs uppercase tracking-wide hover:opacity-90 transition-opacity"
           >
             Concluir Anotação
           </button>
@@ -73,7 +73,7 @@ export function SetSummaryFooter({
             <button
               type="button"
               onClick={onResumeMatch ?? onClose}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-telemetry-volt text-black font-bold text-xs uppercase tracking-wide hover:opacity-90 shadow-lg shadow-telemetry-volt/20 transition-all flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-telemetry-volt text-telemetry-base font-bold text-xs uppercase tracking-wide hover:opacity-90 shadow-lg shadow-telemetry-volt/20 transition-all flex items-center justify-center gap-1.5"
             >
               {nextButtonText}
             </button>

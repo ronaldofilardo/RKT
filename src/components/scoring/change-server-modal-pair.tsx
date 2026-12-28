@@ -28,7 +28,7 @@ export function PairButton({ player, isActive, isSubmitting, onSelect, accentCol
     >
       <span className="truncate">{abbreviatePlayerName(player.name)}</span>
       {isActive && (
-        <span className="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-telemetry-volt text-black font-black uppercase">
+        <span className="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-telemetry-volt text-telemetry-base font-black uppercase">
           Saca
         </span>
       )}

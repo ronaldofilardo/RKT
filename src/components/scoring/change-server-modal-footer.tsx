@@ -31,7 +31,7 @@ export function ChangeServerModalFooter({
           onClick={onConfirmSingles ?? onClose}
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className="flex-1 py-2.5 px-4 rounded-xl bg-telemetry-volt text-black text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-telemetry-volt/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 py-2.5 px-4 rounded-xl bg-telemetry-volt text-telemetry-base text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-telemetry-volt/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? 'Salvando...' : 'Confirmar troca'}
         </button>
@@ -54,7 +54,7 @@ export function ChangeServerModalFooter({
         onClick={onConfirmDoubles}
         disabled={isSubmitting || !canConfirmDoubles}
         aria-busy={isSubmitting}
-        className="flex-1 py-2.5 px-4 rounded-xl bg-telemetry-volt text-black text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-telemetry-volt/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex-1 py-2.5 px-4 rounded-xl bg-telemetry-volt text-telemetry-base text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all shadow-md shadow-telemetry-volt/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isSubmitting ? 'Salvando...' : 'Confirmar'}
       </button>

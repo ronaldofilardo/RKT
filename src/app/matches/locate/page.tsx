@@ -12,7 +12,7 @@ export default function LocateMatchesPage() {
     searchTerm, setSearchTerm,
     filterStatus, setFilterStatus,
     filterTournament, setFilterTournament,
-    filteredMatches, loading,
+    tournaments, filteredMatches, loading, error, retry,
   } = useLocateMatches();
 
   return (
@@ -33,6 +33,7 @@ export default function LocateMatchesPage() {
           onStatusChange={setFilterStatus}
           filterTournament={filterTournament}
           onTournamentChange={setFilterTournament}
+          tournaments={tournaments}
         />
 
         {/* Resultados */}
@@ -47,6 +48,18 @@ export default function LocateMatchesPage() {
               <div className="w-8 h-8 border-2 border-telemetry-border/20 border-t-telemetry-blue rounded-full animate-spin mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-telemetry-text-primary mb-2">Carregando...</h3>
               <p className="text-telemetry-text-muted text-sm">Buscando partidas no banco de dados.</p>
+            </div>
+          ) : error ? (
+            <div role="alert" className="p-12 text-center space-y-3">
+              <h3 className="text-lg font-semibold text-telemetry-error">Erro ao buscar partidas</h3>
+              <p className="text-telemetry-text-muted text-sm">{error}</p>
+              <button
+                type="button"
+                onClick={retry}
+                className="px-4 py-2 rounded-lg bg-telemetry-blue text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+              >
+                Tentar novamente
+              </button>
             </div>
           ) : filteredMatches.length > 0 ? (
             <div className="divide-y divide-telemetry-border/10">

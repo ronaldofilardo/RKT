@@ -63,7 +63,7 @@ export function ReportHeader({ report, onContinue, onDashboard, onStartTour, sho
           {onStartTour && (
             <button type="button" onClick={onStartTour} className="relative px-3.5 py-2 bg-telemetry-blue/10 border border-telemetry-blue/40 hover:bg-telemetry-blue/20 text-telemetry-blue-light font-semibold rounded-xl text-sm transition-colors cursor-pointer">
               ? Tour do relatório
-              {showTourBadge && <span className="absolute -top-2 -right-2 rounded-full bg-telemetry-volt px-1.5 py-0.5 text-[10px] font-bold text-black">Novo</span>}
+              {showTourBadge && <span className="absolute -top-2 -right-2 rounded-full bg-telemetry-volt px-1.5 py-0.5 text-[10px] font-bold text-telemetry-base">Novo</span>}
             </button>
           )}
           {report.state !== 'FINISHED' && <button onClick={onContinue} className="px-4 py-2 bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-xl text-sm transition-opacity shadow-sm cursor-pointer">Continuar Anotação</button>}

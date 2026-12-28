@@ -2,8 +2,8 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 
 /** Prende Tab/Shift+Tab dentro do diálogo (WAI-ARIA focus trap). */
 export function trapFocusWithin(
-  e: React.KeyboardEvent<HTMLDivElement>,
-  dialogRef: React.RefObject<HTMLDivElement>
+  e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>,
+  dialogRef: React.RefObject<HTMLDivElement | null>
 ) {
   if (e.key !== 'Tab') return;
 

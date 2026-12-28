@@ -24,7 +24,7 @@ interface AdminUsersTableProps {
   onRefresh?: () => void;
 }
 
-/** Tabela de usuários cadastrados com distribuição compacta sem rolagem horizontal. */
+/** Tabela de usuários cadastrados com rolagem horizontal segura em telas estreitas. */
 export function AdminUsersTable({
   users, editingUser, newRole, togglingExemptUserId,
   setNewRole, setEditingUser, updateUserRole, removeUserAccount, onToggleBillingExempt, onRefresh,
@@ -59,8 +59,8 @@ export function AdminUsersTable({
             </button>
           )}
         </div>
-        <div className="overflow-hidden">
-          <table className="w-full table-fixed text-xs text-telemetry-text-primary">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] table-fixed text-xs text-telemetry-text-primary">
             <thead className="bg-telemetry-elevated/30 text-telemetry-text-muted border-b border-telemetry-border/20">
               <tr>
                 <th className="w-[14%] text-left px-2.5 py-2.5 font-semibold cursor-pointer select-none" onClick={() => handleSort('name')}>Nome</th>

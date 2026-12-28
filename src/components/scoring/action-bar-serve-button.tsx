@@ -9,11 +9,11 @@ export type ServeButtonVariant = 'ace' | 'fault' | 'double-fault' | 'net';
 const VARIANT_STYLES: Record<ServeButtonVariant, string> = {
   ace: 'bg-telemetry-elevated text-telemetry-volt border-telemetry-volt/60 hover:border-telemetry-volt hover:bg-telemetry-active active:bg-telemetry-volt/15 shadow-[0_0_12px_rgba(204,255,0,0.12)] focus-visible:ring-telemetry-volt',
   fault:
-    'bg-telemetry-elevated text-red-400 border-telemetry-error/40 hover:border-telemetry-error/70 hover:bg-telemetry-active active:bg-telemetry-error/15 shadow-[0_0_8px_rgba(239,68,68,0.08)] focus-visible:ring-telemetry-error',
+    'bg-telemetry-elevated text-telemetry-error dark:text-red-300 border-telemetry-error/40 hover:border-telemetry-error/70 hover:bg-telemetry-active active:bg-telemetry-error/15 shadow-[0_0_8px_rgba(239,68,68,0.08)] focus-visible:ring-telemetry-error',
   'double-fault':
-    'bg-telemetry-error/20 text-red-200 border-telemetry-error hover:bg-telemetry-error/30 active:bg-telemetry-error/40 shadow-[0_0_14px_rgba(239,68,68,0.25)] focus-visible:ring-telemetry-error',
+    'bg-telemetry-error text-telemetry-base border-telemetry-error hover:opacity-90 active:opacity-80 shadow-[0_0_14px_rgba(239,68,68,0.25)] focus-visible:ring-telemetry-error',
   net:
-    'bg-telemetry-elevated text-slate-200 border-white/20 hover:border-white/40 hover:bg-telemetry-active active:bg-white/10 shadow-[0_0_8px_rgba(255,255,255,0.05)] focus-visible:ring-white/40',
+    'bg-telemetry-elevated text-telemetry-text-primary border-telemetry-border/20 hover:border-telemetry-border/40 hover:bg-telemetry-active active:bg-telemetry-active shadow-[0_0_8px_rgba(255,255,255,0.05)] focus-visible:ring-telemetry-blue',
 };
 
 export function ServeButton({

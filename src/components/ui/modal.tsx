@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useId } from 'react';
+import { createPortal } from 'react-dom';
+import { useModalBehavior } from './use-modal-behavior';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -10,6 +12,8 @@ export interface ModalProps {
   title?: string;
   subtitle?: string;
   size?: ModalSize;
+  role?: 'dialog' | 'alertdialog';
+  descriptionId?: string;
   showCloseButton?: boolean;
   closeOnBackdrop?: boolean;
   closeOnEscape?: boolean;
@@ -20,51 +24,39 @@ export interface ModalProps {
 const SIZE_CLASSES: Record<ModalSize, string> = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-2xl' };
 
 export function Modal({
-  open, onClose, title, subtitle, size = 'md',
+  open, onClose, title, subtitle, size = 'md', role = 'dialog', descriptionId,
   showCloseButton = true, closeOnBackdrop = true, closeOnEscape = true,
   zIndexClassName = 'z-50', children,
 }: ModalProps) {
   const titleId = useId();
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const internalSubtitleId = useId();
+  const { panelRef } = useModalBehavior({ open, closeOnEscape, onClose });
 
-  useEffect(() => {
-    if (!open) return;
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => panelRef.current?.focus(), 0);
+  if (!open || typeof document === 'undefined') return null;
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (closeOnEscape && e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('keydown', handleKeyDown);
-      previousFocusRef.current?.focus?.();
-    };
-  }, [open, closeOnEscape, onClose]);
+  const describedBy = descriptionId ?? (subtitle ? internalSubtitleId : undefined);
 
-  if (!open) return null;
-
-  return (
+  return createPortal(
     <div className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center p-4`}>
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Fechar janela"
-        onClick={closeOnBackdrop ? onClose : undefined}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm cursor-default"
-      />
+      {closeOnBackdrop ? (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Fechar janela"
+          onClick={onClose}
+          className="absolute inset-0 bg-black/70 backdrop-blur-sm cursor-default"
+        />
+      ) : (
+        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-hidden="true" />
+      )}
       <div
         ref={panelRef}
         tabIndex={-1}
-        role="dialog"
+        role={role}
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
-        className={`relative w-full ${SIZE_CLASSES[size]} max-h-[90vh] overflow-y-auto rounded-2xl border border-telemetry-border/15 bg-telemetry-card p-6 text-telemetry-text-primary shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/40`}
+        aria-describedby={describedBy}
+        className={`relative w-full ${SIZE_CLASSES[size]} max-h-[90dvh] overflow-y-auto rounded-2xl border border-telemetry-border/15 bg-telemetry-card p-6 text-telemetry-text-primary shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/40`}
       >
         {(title || showCloseButton) && (
           <div className="flex items-start justify-between gap-3 mb-4">
@@ -75,7 +67,9 @@ export function Modal({
                 </h2>
               )}
               {subtitle && (
-                <p className="text-xs sm:text-sm text-telemetry-text-muted mt-1">{subtitle}</p>
+                <p id={internalSubtitleId} className="text-xs sm:text-sm text-telemetry-text-muted mt-1">
+                  {subtitle}
+                </p>
               )}
             </div>
             {showCloseButton && (
@@ -95,6 +89,7 @@ export function Modal({
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

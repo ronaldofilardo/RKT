@@ -42,15 +42,15 @@ export function EditableSetsSummary({ title, sets, playerNames, startIndex = 0, 
             : isWinnerP2
               ? 'bg-telemetry-card text-telemetry-text-muted'
               : hasValidationError
-                ? 'bg-telemetry-card border border-red-500 text-white'
-                : 'bg-telemetry-card border border-white/10 text-white';
+                ? 'bg-telemetry-card border border-telemetry-error text-telemetry-text-primary'
+                : 'bg-telemetry-card border border-telemetry-border/15 text-telemetry-text-primary';
           const p2CellClass = isWinnerP2
             ? 'bg-purple-700 text-white font-bold'
             : isWinnerP1
               ? 'bg-telemetry-card text-telemetry-text-muted'
               : hasValidationError
-                ? 'bg-telemetry-card border border-red-500 text-white'
-                : 'bg-telemetry-card border border-white/10 text-white';
+                ? 'bg-telemetry-card border border-telemetry-error text-telemetry-text-primary'
+                : 'bg-telemetry-card border border-telemetry-border/15 text-telemetry-text-primary';
           return (
             <div
               key={idx}

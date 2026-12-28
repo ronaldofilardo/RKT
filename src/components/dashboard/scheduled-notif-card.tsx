@@ -68,7 +68,7 @@ export function ScheduledNotifCard({ notification, onDismiss }: ScheduledNotifCa
         <button type="button" onClick={() => onDismiss(id)} className="px-3 py-1.5 text-xs font-medium rounded text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/5 transition-colors">
           Dispensar
         </button>
-        <button type="button" disabled={viewing} onClick={handleAnnotateOrView} className="px-3 py-1.5 text-xs font-semibold rounded bg-telemetry-volt text-black hover:bg-telemetry-volt/90 shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+        <button type="button" disabled={viewing} onClick={handleAnnotateOrView} className="px-3 py-1.5 text-xs font-semibold rounded bg-telemetry-volt text-telemetry-base hover:bg-telemetry-volt/90 shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
           {viewing ? 'Abrindo...' : 'Anotar minha versão'}
         </button>
       </div>

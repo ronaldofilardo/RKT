@@ -19,7 +19,7 @@ export function PiqueCourtActions({
       <button
         type="button" disabled={disabled || !hasZone}
         onClick={onRegister}
-        className="w-full py-2.5 px-4 rounded-xl bg-telemetry-volt hover:opacity-90 text-black text-xs sm:text-sm font-bold transition-all active:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shadow-[0_0_12px_rgba(var(--telemetry-volt)/0.35)]"
+        className="w-full py-2.5 px-4 rounded-xl bg-telemetry-volt hover:opacity-90 text-telemetry-base text-xs sm:text-sm font-bold transition-all active:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shadow-[0_0_12px_rgba(var(--telemetry-volt)/0.35)]"
       >
         Registrar
       </button>

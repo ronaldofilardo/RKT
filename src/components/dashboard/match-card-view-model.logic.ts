@@ -5,6 +5,12 @@ import { resolveCreatorBadges } from './match-card-creator-badge.logic';
 import type { DashboardMatchPayload } from './match-card-types';
 import type { useMatchCardData } from './use-match-card-data';
 
+const COURT_BORDER_CLASS: Record<string, string> = {
+  CLAY: 'border-l-4 border-telemetry-court-clay',
+  GRASS: 'border-l-4 border-telemetry-court-grass',
+  HARD: 'border-l-4 border-telemetry-court-hard',
+};
+
 type MatchCardData = ReturnType<typeof useMatchCardData>;
 
 export function buildMatchCardViewModel(params: {
@@ -39,10 +45,10 @@ export function buildMatchCardViewModel(params: {
     d.isFinished, match, d.setsWonP1, d.setsWonP2, d.isCurrentSetMT, d.displayedSets,
   );
 
-  const courtType = match.courtType ?? 'HARD';
+  const courtType = (match.courtType ?? 'HARD').toUpperCase();
   const courtBorderClass = d.isFinished
     ? 'border-l-4 border-emerald-600 dark:border-telemetry-volt dark:shadow-[0_0_12px_rgba(204,255,0,0.35)]'
-    : `border-l-3 border-[rgb(var(--telemetry-court-${courtType.toLowerCase()}))]`;
+    : (COURT_BORDER_CLASS[courtType] ?? COURT_BORDER_CLASS.HARD);
 
   const finishedCardClass = d.isFinished
     ? 'bg-emerald-50/40 dark:bg-[#0c1424] border-emerald-500/40 dark:border-telemetry-volt/30 dark:ring-1 dark:ring-telemetry-volt/25 shadow-md'

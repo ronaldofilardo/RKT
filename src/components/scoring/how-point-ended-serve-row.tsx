@@ -25,8 +25,8 @@ export function HowPointEndedServeRow({
   const cbLabelCls = cbDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer';
   const faultBtn = (type: 'out' | 'net') => {
     const isActive = activeFault === type;
-    const activeCls = 'bg-telemetry-alert/40 border-telemetry-alert text-white shadow-[0_0_8px_rgba(var(--telemetry-alert)/0.3)]';
-    const idleCls = 'bg-white/15 hover:bg-telemetry-alert/30 hover:border-telemetry-alert/50 border-white/10 text-white';
+    const activeCls = 'bg-telemetry-alert/25 border-telemetry-alert text-telemetry-text-primary shadow-[0_0_8px_rgba(var(--telemetry-alert)/0.3)]';
+    const idleCls = 'bg-telemetry-elevated hover:bg-telemetry-alert/20 hover:border-telemetry-alert/50 border-telemetry-border/20 text-telemetry-text-primary';
     return (
       <button
         key={type} type="button" disabled={disabled} onClick={() => onSelectFault(type)}

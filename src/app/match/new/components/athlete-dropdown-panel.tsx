@@ -29,13 +29,13 @@ export function AthleteDropdownPanel({
 }: AthleteDropdownPanelProps) {
   const colorClasses = {
     border: 'border-white/10',
-    bgHover: 'hover:bg-white/',
+    bgHover: 'hover:bg-telemetry-elevated/60',
     bgSelected: colorClass === 'sky' ? 'bg-telemetry-blue/10' : 'bg-telemetry-volt/10 text-telemetry-volt',
     bgHeader: 'bg-telemetry-elevated',
     borderHeader: 'border-white/10',
     textHeader: 'text-telemetry-text-primary',
     textSubheader: 'text-telemetry-text-muted',
-    btnBg: colorClass === 'sky' ? 'bg-telemetry-blue text-white' : 'bg-telemetry-volt text-black',
+    btnBg: colorClass === 'sky' ? 'bg-telemetry-blue text-white' : 'bg-telemetry-volt text-telemetry-base',
   };
 
   return (

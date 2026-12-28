@@ -18,14 +18,14 @@ export function TacticalInsightBanner({ insights }: TacticalInsightBannerProps) 
   const getBorderAndBg = (type: TacticalInsight['type']) => {
     switch (type) {
       case 'weakness':
-        return 'bg-telemetry-card border-amber-500/40 text-amber-200';
+        return 'bg-telemetry-card border-telemetry-alert/40 text-telemetry-alert';
       case 'opportunity':
-        return 'bg-telemetry-card border-emerald-500/40 text-emerald-200';
+        return 'bg-telemetry-card border-telemetry-volt/40 text-telemetry-volt';
       case 'trend':
-        return 'bg-telemetry-card border-blue-500/40 text-blue-200';
+        return 'bg-telemetry-card border-telemetry-blue/40 text-telemetry-blue-light';
       case 'alert':
       default:
-        return 'bg-telemetry-card border-purple-500/40 text-purple-200';
+        return 'bg-telemetry-card border-telemetry-purple/40 text-telemetry-purple';
     }
   };
 
@@ -44,7 +44,7 @@ export function TacticalInsightBanner({ insights }: TacticalInsightBannerProps) 
           {current.title}
         </span>
       </div>
-      <p className="text-[11px] text-white/95 leading-none font-medium truncate flex-1 min-w-0">
+      <p className="text-[11px] text-telemetry-text-primary leading-none font-medium truncate flex-1 min-w-0">
         {current.message}
       </p>
     </div>
