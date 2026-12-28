@@ -64,6 +64,15 @@ export function countByPointType(spots: HeatmapSpot[]): Record<string, number> {
   return counts;
 }
 
+export function sortPointTypesByCount(
+  counts: Record<string, number>,
+  labelOf: (key: string) => string,
+): string[] {
+  return Object.keys(counts).sort(
+    (a, b) => counts[b] - counts[a] || labelOf(a).localeCompare(labelOf(b), 'pt-BR'),
+  );
+}
+
 export function countByCourtScope(spots: HeatmapSpot[]): Record<CourtScope, number> {
   const counts: Record<CourtScope, number> = { target: 0, own: 0 };
   for (const s of spots) {

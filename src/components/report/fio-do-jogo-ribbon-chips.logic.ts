@@ -78,3 +78,14 @@ export function formatAudioBadge(point: TimelinePoint): string | null {
   }
   return 'Áudio';
 }
+
+/** Semantic chip tone matching Timeline badges for quique scope chips. */
+export function resolveDetailChipClass(chip: string): string {
+  if (chip === 'Quique: própria') {
+    return 'border border-telemetry-alert/40 bg-telemetry-alert/15 text-telemetry-alert font-medium';
+  }
+  if (chip === 'Quique: alvo') {
+    return 'border border-telemetry-volt/35 bg-telemetry-volt/10 text-telemetry-volt font-medium';
+  }
+  return 'border border-transparent bg-telemetry-card/80 dark:bg-white/5 text-telemetry-text-primary';
+}

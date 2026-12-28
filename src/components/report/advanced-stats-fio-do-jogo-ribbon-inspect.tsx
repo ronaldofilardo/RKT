@@ -1,5 +1,5 @@
 import type { TimelinePoint } from '@/core/scoring/types';
-import type { PressureBadge } from './fio-do-jogo-ribbon-chips.logic';
+import { resolveDetailChipClass, type PressureBadge } from './fio-do-jogo-ribbon-chips.logic';
 import { buildRibbonInspectModel } from './fio-do-jogo-ribbon-inspect.logic';
 
 interface Props {
@@ -82,7 +82,7 @@ export function FioDoJogoRibbonInspect({
         <span className="font-medium text-telemetry-text-primary">Sacador: {vm.serverName} ({vm.serveOrderLabel})</span>
         {vm.hitterName && <span className="px-1.5 py-0.5 rounded bg-telemetry-card/80 dark:bg-white/5">Definição: {vm.hitterName}</span>}
         {vm.detailChips.map((chip) => (
-          <span key={chip} data-testid="ribbon-detail-chip" className="px-1.5 py-0.5 rounded bg-telemetry-card/80 dark:bg-white/5 text-telemetry-text-primary">
+          <span key={chip} data-testid="ribbon-detail-chip" className={`px-1.5 py-0.5 rounded ${resolveDetailChipClass(chip)}`}>
             {chip}
           </span>
         ))}

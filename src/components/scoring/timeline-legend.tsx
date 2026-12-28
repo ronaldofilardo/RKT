@@ -17,6 +17,7 @@ export function TimelineLegend({ player1Name, player2Name }: { player1Name: stri
       <p><strong>DIREÇÃO</strong>: <strong>X</strong> = Cruzada · <strong>Parl</strong> = Paralela · <strong>Ce</strong> = Centro · <strong>In Out</strong> = Inside out (golpe fugindo da esquerda/BH ou direita/FH, ex.: FH invertido na cruzada) · <strong>In In</strong> = Inside in (batida fugindo da direita/FH ou esquerda/BH na paralela) · <strong>Ab</strong> = Aberto · <strong>Fe</strong> = Fechado.</p>
       <p><strong>ESPECIAL</strong> = golpe especial (Lob, Drop, SV, bate-pronto).</p>
       <p><strong>RALLY</strong> = faixa de bolas trocadas conforme duração marcada (1-4, 5-8, +9).</p>
+      <p><strong>OBS</strong> = observações, nota de áudio e badge de quique (<strong>Alvo</strong> = quadra adversária · <strong>Própria</strong> = própria quadra, ex.: erro na rede).</p>
     </div>
   );
 }

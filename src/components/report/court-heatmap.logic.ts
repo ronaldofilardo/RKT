@@ -17,7 +17,6 @@ export function drawCourtHeatmap(
   courtType?: string | null,
 ): void {
   const bg = resolveCanvasColor(canvas, courtBg(courtType), courtFallbackColor(courtType));
-  const volt = resolveCanvasColor(canvas, 'rgb(var(--telemetry-volt))', 'rgb(204, 255, 0)');
   const alert = resolveCanvasColor(canvas, 'rgb(var(--telemetry-alert))', 'rgb(245, 158, 11)');
   ctx.clearRect(0, 0, viewW, viewH);
   ctx.save();
@@ -72,18 +71,5 @@ export function drawCourtHeatmap(
   ctx.moveTo(centerX, baselineY - centerMarkLen);
   ctx.lineTo(centerX, baselineY);
   ctx.stroke();
-
-  for (const s of spots) {
-    const cx = (s.x / 100) * viewW;
-    const cy = (s.y / 100) * viewH;
-    ctx.beginPath();
-    if (s.courtScope === 'own') {
-      ctx.moveTo(cx, cy - 5); ctx.lineTo(cx + 5, cy); ctx.lineTo(cx, cy + 5); ctx.lineTo(cx - 5, cy); ctx.closePath();
-      ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = alert; ctx.stroke();
-    } else {
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = volt; ctx.stroke();
-    }
-  }
   ctx.restore();
 }

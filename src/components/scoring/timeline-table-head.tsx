@@ -41,7 +41,7 @@ export function TimelineTableHead({ isMatchTb }: { isMatchTb?: boolean }) {
           <th rowSpan={2} className="px-1.5 py-1 text-center text-[9px] font-semibold text-telemetry-text-muted uppercase tracking-wide sticky top-0 bg-telemetry-elevated z-20">DIREÇÃO</th>
           <th rowSpan={2} className="px-1.5 py-1 text-center text-[9px] font-semibold text-telemetry-text-muted uppercase tracking-wide sticky top-0 bg-telemetry-elevated z-20">ESPECIAL</th>
           <th rowSpan={2} className="px-1.5 py-1 text-center text-[9px] font-semibold text-telemetry-text-muted uppercase tracking-wide sticky top-0 bg-telemetry-elevated z-20">RALLY</th>
-          <th rowSpan={2} className="px-1.5 py-1 text-center text-[9px] font-semibold text-telemetry-text-muted uppercase tracking-wide sticky top-0 bg-telemetry-elevated z-20">OBS</th>
+          <th rowSpan={2} title="Observações, áudio e quique" aria-label="Observações, áudio e quique" className="px-1.5 py-1 text-center text-[9px] font-semibold text-telemetry-text-muted uppercase tracking-wide sticky top-0 bg-telemetry-elevated z-20">OBS</th>
         </tr>
         <tr className="bg-telemetry-card border-b border-white/5">
           <th className="px-1 py-1 text-center text-[8px] font-semibold text-telemetry-text-muted uppercase sticky top-[24px] left-0 bg-telemetry-card z-30">no.</th>

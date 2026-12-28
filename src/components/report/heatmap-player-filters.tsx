@@ -4,11 +4,12 @@ import {
   countByCourtScope,
   countByPointType,
   extractAvailableDetails,
-  hasActiveHeatmapFilter,
+  sortPointTypesByCount,
   type HeatmapFilter,
 } from '@/core/report/heatmap-filter.logic';
 import type { HeatmapSpot } from '@/core/report/heatmap-stats.logic';
-import { DETAIL_FIELDS, labelFor, POINT_TYPE_LABELS } from './heatmap-filter-labels';
+import { labelFor, POINT_TYPE_LABELS } from './heatmap-filter-labels';
+import { HeatmapDetailSelects } from './heatmap-detail-selects';
 import { HeatmapScopeFilter } from './heatmap-scope-filter';
 
 interface HeatmapPlayerFiltersProps {
@@ -27,9 +28,9 @@ const chipActive = 'border-telemetry-volt bg-telemetry-volt/15 text-telemetry-vo
 export function HeatmapPlayerFilters({ playerName, spots, filter, onChange, onClear }: HeatmapPlayerFiltersProps) {
   if (spots.length === 0) return null;
   const counts = countByPointType(spots);
+  const sortedTypes = sortPointTypesByCount(counts, (key) => labelFor(POINT_TYPE_LABELS, key));
   const scopeCounts = countByCourtScope(spots);
   const details = extractAvailableDetails(spots);
-  const active = hasActiveHeatmapFilter(filter);
 
   return (
     <div className="w-full flex flex-col gap-2">
@@ -41,7 +42,7 @@ export function HeatmapPlayerFilters({ playerName, spots, filter, onChange, onCl
         >
           Todos ({spots.length})
         </button>
-        {Object.keys(counts).map((type) => {
+        {sortedTypes.map((type) => {
           const selected = filter.pointType === type;
           return (
             <button
@@ -63,33 +64,13 @@ export function HeatmapPlayerFilters({ playerName, spots, filter, onChange, onCl
         onChange={(courtScope) => onChange({ ...filter, courtScope })}
       />
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {DETAIL_FIELDS.map(({ key, title, labels }) => {
-          const options = details[key];
-          if (options.length === 0) return null;
-          return (
-            <select
-              key={key} aria-label={`Filtrar ${title} de ${playerName}`}
-              value={filter[key] ?? ''}
-              onChange={(e) => onChange({ ...filter, [key]: e.target.value || null })}
-              className="rounded-lg border border-white/15 bg-telemetry-card px-2 py-1 text-[11px] text-telemetry-text-primary cursor-pointer"
-            >
-              <option value="">{title}: todos</option>
-              {options.map((opt) => (
-                <option key={opt} value={opt}>{labelFor(labels, opt)}</option>
-              ))}
-            </select>
-          );
-        })}
-        {active && (
-          <button
-            type="button" onClick={onClear}
-            className="rounded-lg border border-telemetry-alert/40 px-2 py-1 text-[11px] font-semibold text-telemetry-alert hover:bg-telemetry-alert/10 cursor-pointer"
-          >
-            Limpar
-          </button>
-        )}
-      </div>
+      <HeatmapDetailSelects
+        playerName={playerName}
+        details={details}
+        filter={filter}
+        onChange={onChange}
+        onClear={onClear}
+      />
     </div>
   );
 }
