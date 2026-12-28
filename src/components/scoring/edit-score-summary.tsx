@@ -38,14 +38,14 @@ export function EditableSetsSummary({ title, sets, playerNames, startIndex = 0, 
           const isWinnerP2 = set.winner === 'player2';
           const hasValidationError = Boolean(validationErrors?.[set.index]);
           const p1CellClass = isWinnerP1
-            ? 'bg-purple-700 text-white font-bold'
+            ? 'bg-telemetry-purple text-white font-bold'
             : isWinnerP2
               ? 'bg-telemetry-card text-telemetry-text-muted'
               : hasValidationError
                 ? 'bg-telemetry-card border border-telemetry-error text-telemetry-text-primary'
                 : 'bg-telemetry-card border border-telemetry-border/15 text-telemetry-text-primary';
           const p2CellClass = isWinnerP2
-            ? 'bg-purple-700 text-white font-bold'
+            ? 'bg-telemetry-purple text-white font-bold'
             : isWinnerP1
               ? 'bg-telemetry-card text-telemetry-text-muted'
               : hasValidationError
@@ -81,7 +81,7 @@ export function EditableSetsSummary({ title, sets, playerNames, startIndex = 0, 
                 >
                   {isWinnerP1 ? playerNames.p1 : isWinnerP2 ? playerNames.p2 : 'Em andamento'}
                 </span>
-                {hasValidationError && <span className="text-xs text-red-400 font-bold" title={validationErrors?.[set.index]}>!</span>}
+                {hasValidationError && <span className="text-xs text-telemetry-error font-bold" title={validationErrors?.[set.index]}>!</span>}
               </div>
             </div>
           );

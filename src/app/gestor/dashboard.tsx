@@ -27,6 +27,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
     coaches, athletes, matches, externalMatches, affiliates, requests, unlinkRequests, loading, loadingTabs, tabErrors,
     coachFilter, setCoachFilter, athleteFilter, setAthleteFilter,
     matchesHasMore, loadingMoreMatches, loadMoreMatches, affiliatesHasMore, loadingMoreAffiliates, loadMoreAffiliates,
+    athletesHasMore, loadingMoreAthletes, loadMoreAthletes,
     fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchAffiliatesData, fetchRequestsData, fetchUnlinkRequestsData, removeMatchOptimistic,
   } = useGestorDashboardData(tab);
 
@@ -72,6 +73,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
           affiliates={affiliates} requests={requests} unlinkRequests={unlinkRequests} loadingTabs={loadingTabs} tabErrors={tabErrors}
           coachFilter={coachFilter} athleteFilter={athleteFilter} onCoachFilterChange={setCoachFilter} onAthleteFilterChange={setAthleteFilter}
           matchesHasMore={matchesHasMore} loadingMoreMatches={loadingMoreMatches} affiliatesHasMore={affiliatesHasMore} loadingMoreAffiliates={loadingMoreAffiliates}
+          athletesHasMore={athletesHasMore} loadingMoreAthletes={loadingMoreAthletes} onLoadMoreAthletes={loadMoreAthletes}
           coachSelected={coachSelected} athleteSelected={athleteSelected} setCoachSelected={setCoachSelected} setAthleteSelected={setAthleteSelected}
           onCreateCoach={() => { setCadastroType('TREINADOR'); setCadastroOpen(true); }} onCreateAthlete={() => setNewAthleteOpen(true)}
           onCreateMatch={() => router.push(toAreaPath('/match/new?from=gestor') as any)}

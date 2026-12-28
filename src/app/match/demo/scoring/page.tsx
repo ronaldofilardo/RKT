@@ -17,7 +17,8 @@ export default function DemoScoringPage() {
   const s = useDemoScoring();
   const [hint, setHint] = useState<DemoBubbleHint | null>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  const onInspect = (e: React.SyntheticEvent) => setHint(resolveDemoBubbleHint(e.target, hostRef.current));
+  const overlayOpen = Boolean(s.pendingPique || s.piqueConfirmOpen || s.pendingWinner);
+  const onInspect = (e: React.SyntheticEvent) => setHint(overlayOpen ? null : resolveDemoBubbleHint(e.target, hostRef.current));
 
   return (
     <DemoPhoneFrame notice={s.notice}>
@@ -30,7 +31,7 @@ export default function DemoScoringPage() {
         onBlur={() => setHint(null)}
         onTouchStart={onInspect}
       >
-      <DemoHintBubble hint={hint} />
+      <DemoHintBubble hint={overlayOpen ? null : hint} />
       <div
         className="flex-1 min-h-0 flex flex-col select-none touch-manipulation"
         data-tour="scoring-main"

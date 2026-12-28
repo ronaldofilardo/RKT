@@ -13,6 +13,7 @@ import type { UnlinkRequestItem } from './unlink-requests-panel';
 interface AthletesSectionProps {
   athletes: AthleteItem[]; athletesLoading?: boolean; athletesError?: string | null; onRetryAthletes?: () => void;
   athleteFilter?: ClubStatusFilter; onAthleteFilterChange?: (next: ClubStatusFilter) => void;
+  athletesHasMore?: boolean; loadingMoreAthletes?: boolean; onLoadMoreAthletes?: () => void;
   affiliates: AffiliateAthleteItem[]; affiliatesLoading?: boolean; affiliatesError?: string | null; onRetryAffiliates?: () => void;
   affiliatesHasMore?: boolean; loadingMoreAffiliates?: boolean; onLoadMoreAffiliates?: () => void;
   requests?: PendingRequestItem[]; unlinkRequests?: UnlinkRequestItem[]; unlinkLoading?: boolean; unlinkError?: string | null;
@@ -26,6 +27,7 @@ interface AthletesSectionProps {
 export function AthletesSection({
   athletes, athletesLoading = false, athletesError = null, onRetryAthletes,
   athleteFilter = 'ACTIVE', onAthleteFilterChange,
+  athletesHasMore, loadingMoreAthletes, onLoadMoreAthletes,
   affiliates, affiliatesLoading, affiliatesError = null, onRetryAffiliates,
   affiliatesHasMore, loadingMoreAffiliates, onLoadMoreAffiliates,
   requests = [], unlinkRequests = [], unlinkLoading = false, unlinkError = null,
@@ -62,6 +64,7 @@ export function AthletesSection({
           isReadOnly={isReadOnly} selectedIds={selectedIds}
           onSelectChange={onSelectChange} onSelectAll={onSelectAll}
           onCreateAthlete={onCreateAthlete} onRefresh={onRefresh}
+          hasMore={athletesHasMore} loadingMore={loadingMoreAthletes} onLoadMore={onLoadMoreAthletes}
         />
       )}
       {activeSubTab === 'geral' && (

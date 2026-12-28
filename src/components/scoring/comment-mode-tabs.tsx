@@ -19,7 +19,7 @@ export function CommentModeTabs({ mode, onChange }: CommentModeTabsProps) {
         role="tab"
         aria-selected={mode === 'text'}
         onClick={() => onChange('text')}
-        className={tabClass(mode === 'text', 'bg-blue-600')}
+        className={tabClass(mode === 'text', 'bg-telemetry-blue')}
       >
         📝 Texto
       </button>

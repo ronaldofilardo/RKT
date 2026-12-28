@@ -19,7 +19,7 @@ export function AnnotationSessionControls({
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
             isActive
               ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-              : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+              : 'bg-telemetry-alert/20 text-telemetry-alert border-telemetry-alert/30'
           }`}
         >
           {isActive ? '🔴 AO VIVO' : '⏸️ PAUSADA'}
@@ -30,7 +30,7 @@ export function AnnotationSessionControls({
               ✅ Endossada por {endorsedBy}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700 border border-yellow-300">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/30">
               ⏳ Aguardando endosso
             </span>
           )
@@ -39,15 +39,15 @@ export function AnnotationSessionControls({
       </div>
       <div className="flex items-center gap-2">
         {isActive ? (
-          <button onClick={onPause} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 text-amber-700 hover:bg-amber-200 transition-colors">
+          <button onClick={onPause} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-telemetry-alert/15 text-telemetry-alert hover:bg-telemetry-alert/25 transition-colors">
             Pausar
           </button>
         ) : (
-          <button onClick={onStart} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-100 text-sky-700 hover:bg-sky-200 transition-colors">
+          <button onClick={onStart} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-telemetry-blue/15 text-telemetry-blue-light hover:bg-telemetry-blue/25 transition-colors">
             Retomar
           </button>
         )}
-        <button onClick={onEnd} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/5 text-telemetry-text-muted hover:bg-gray-200 transition-colors">
+        <button onClick={onEnd} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/5 text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors">
           Encerrar
         </button>
       </div>

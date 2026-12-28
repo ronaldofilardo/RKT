@@ -7,6 +7,7 @@ import { AthleteTable } from '@/components/athlete/athlete-table';
 import { TabErrorBanner } from '@/components/ui/tab-error-banner';
 import { StatusFilterTabs, type ClubStatusFilter } from './status-filter-tabs';
 import { AffiliatesFilterBar } from './affiliates-filter-bar';
+import { LoadMoreButton } from './load-more-button';
 import { EndedAthletesList } from './ended-athletes-list';
 import { AthletesTableModals } from './athletes-table-modals';
 import { toAthleteTableRow } from './athlete-row-data';
@@ -21,11 +22,13 @@ interface AthletesTableProps {
   onSelectChange: (id: string, checked: boolean) => void;
   onSelectAll: (checked: boolean, visibleIds?: string[]) => void;
   onCreateAthlete: () => void; onRefresh?: () => void;
+  hasMore?: boolean; loadingMore?: boolean; onLoadMore?: () => void;
 }
 
 export function AthletesTable({
   athletes, loading = false, error = null, onRetry, statusFilter = 'ACTIVE', onStatusFilterChange,
   selectedIds, isReadOnly = false, onSelectChange, onSelectAll, onCreateAthlete, onRefresh,
+  hasMore, loadingMore, onLoadMore,
 }: AthletesTableProps) {
   const [viewing, setViewing] = useState<AthleteItem | null>(null);
   const {
@@ -80,6 +83,7 @@ export function AthletesTable({
           <AthleteTable athletes={rows} actions={actions} selectable selectedIds={selectedIds} onSelectChange={onSelectChange} onSelectAll={(checked) => onSelectAll(checked, visibleIds)} />
         </div>
       )}
+      <LoadMoreButton hasMore={hasMore} loading={loadingMore} label="Carregar mais atletas" onClick={onLoadMore} />
       <AthletesTableModals
         editing={editing} onEditingChange={setEditing} viewing={viewing} onViewingChange={setViewing}
         onSave={handleSave} athleteToDelete={athleteToDelete} onDeleteChange={setAthleteToDelete}

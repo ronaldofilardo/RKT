@@ -51,8 +51,8 @@ export function EditScoreServerDoubles({
 
       <div className="grid grid-cols-2 gap-2.5">
         {/* Dupla 1 */}
-        <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-sky-500/20 space-y-1">
-          <span className="text-[10px] font-bold text-sky-400 block uppercase tracking-wider">
+        <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-telemetry-blue/25 space-y-1">
+          <span className="text-[10px] font-bold text-telemetry-blue-light block uppercase tracking-wider">
             Dupla 1
           </span>
           <EditScoreServerPair

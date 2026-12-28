@@ -18,8 +18,8 @@ export function CommentVoiceRecorderView({ recorder }: CommentVoiceRecorderViewP
   return (
     <div className="flex flex-col items-center gap-3 py-2">
       {recorder.error && (
-        <div className="w-full rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-center">
-          <p className="text-red-400 text-xs font-semibold mb-1">{recorder.error}</p>
+        <div className="w-full rounded-xl bg-telemetry-error/10 border border-telemetry-error/30 p-3 text-center">
+          <p className="text-telemetry-error text-xs font-semibold mb-1">{recorder.error}</p>
           <p className="text-telemetry-text-muted text-[10px] leading-tight">
             Clique no cadeado na barra de endereço → Permissões → Microfone → Permitir.
             <br />Depois clique em <span className="text-white font-semibold">Tentar novamente</span>.
@@ -42,8 +42,8 @@ export function CommentVoiceRecorderView({ recorder }: CommentVoiceRecorderViewP
 
       {recorder.state === 'recording' && (
         <div className="w-full flex flex-col items-center gap-3">
-          <div className="flex items-center gap-2 text-red-400">
-            <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
+          <div className="flex items-center gap-2 text-telemetry-error">
+            <span className="w-3 h-3 rounded-full bg-telemetry-error animate-pulse" />
             <span className="font-bold text-sm">Gravando...</span>
           </div>
           <p className="text-telemetry-text-muted text-lg font-sans tabular-nums">
@@ -51,7 +51,7 @@ export function CommentVoiceRecorderView({ recorder }: CommentVoiceRecorderViewP
           </p>
           <button
             onClick={recorder.stopRecording}
-            className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold transition-colors"
+            className="w-full py-3 rounded-xl bg-telemetry-error hover:bg-telemetry-error/90 text-white font-bold transition-colors"
           >
             Parar gravação
           </button>

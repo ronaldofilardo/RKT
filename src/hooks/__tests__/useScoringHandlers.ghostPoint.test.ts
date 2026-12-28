@@ -15,9 +15,10 @@ describe('useScoringHandlers › cancelar aborta ponto fantasma (debounce)', () 
     const { result } = renderHook(() => useScoringHandlers(ctx));
     act(() => { result.current.confirmServerEffect('flat', 'centro'); });
     expect(ctx.debounceTimerRef.current).not.toBeNull();
-    expect(ctx.isProcessingRef.current).toBe(false);
+    expect(ctx.isProcessingRef.current).toBe(true);
     act(() => { result.current.cancelServeError(); });
     expect(ctx.debounceTimerRef.current).toBeNull();
+    expect(ctx.isProcessingRef.current).toBe(false);
     act(() => { jest.runAllTimers(); });
     expect(applyPoint).not.toHaveBeenCalled();
   });
@@ -27,9 +28,10 @@ describe('useScoringHandlers › cancelar aborta ponto fantasma (debounce)', () 
     const { result } = renderHook(() => useScoringHandlers(ctx));
     act(() => { result.current.confirmServeError('flat', 'centro'); });
     expect(ctx.debounceTimerRef.current).not.toBeNull();
-    expect(ctx.isProcessingRef.current).toBe(false);
+    expect(ctx.isProcessingRef.current).toBe(true);
     act(() => { result.current.returnToPreviousScreen('second'); });
     expect(ctx.debounceTimerRef.current).toBeNull();
+    expect(ctx.isProcessingRef.current).toBe(false);
     act(() => { jest.runAllTimers(); });
     expect(applyPoint).not.toHaveBeenCalled();
   });

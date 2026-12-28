@@ -71,7 +71,7 @@ export function ShareSpectateWatchersList({
           type="button"
           onClick={onRevokeLink}
           disabled={revoking}
-          className="mt-2 w-full py-2 border border-red-500/40 text-red-400 hover:bg-red-500/10 text-xs font-medium rounded-lg disabled:opacity-50 transition-colors"
+          className="mt-2 w-full py-2 border border-telemetry-error/40 text-telemetry-error hover:bg-telemetry-error/10 text-xs font-medium rounded-lg disabled:opacity-50 transition-colors"
         >
           {revoking ? 'Revogando...' : 'Revogar convite'}
         </button>

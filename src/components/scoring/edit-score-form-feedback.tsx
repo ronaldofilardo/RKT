@@ -10,11 +10,11 @@ export function EditScoreFormErrors({ floorValidationError, currentScoreBelowOri
   return (
     <>
       {floorValidationError && (
-        <p className="text-xs text-red-400">{floorValidationError}</p>
+        <p className="text-xs text-telemetry-error">{floorValidationError}</p>
       )}
 
       {currentScoreBelowOriginal && (
-        <p className="text-xs text-red-400">
+        <p className="text-xs text-telemetry-error">
           Placar não pode ser inferior ao placar atual da partida
         </p>
       )}
@@ -67,13 +67,13 @@ export function EditScoreFormFeedback(props: EditScoreFormFeedbackProps) {
   return (
     <>
       {hasTiebreak && p1Input && p2Input && isSetTrulyCompleted && !tiebreakComplete && (
-        <p className="text-xs text-amber-400">
+        <p className="text-xs text-telemetry-alert">
           Tiebreak necessário - informe os pontos para completar o set
         </p>
       )}
 
       {p1Input && p2Input && validationError && (
-        <p className="text-xs text-red-400 mt-1">{validationError}</p>
+        <p className="text-xs text-telemetry-error mt-1">{validationError}</p>
       )}
 
       {p1Input && p2Input && !validationError && statusMessage && (
@@ -81,7 +81,7 @@ export function EditScoreFormFeedback(props: EditScoreFormFeedbackProps) {
           className={`text-center text-xs py-1 px-2 rounded-md ${
             isSetTrulyCompleted
               ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 font-medium'
-              : 'text-amber-400 bg-amber-500/10'
+              : 'text-telemetry-alert bg-telemetry-alert/10'
           }`}
         >
           {statusMessage}

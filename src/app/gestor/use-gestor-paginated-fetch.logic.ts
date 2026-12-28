@@ -1,5 +1,6 @@
 import { extractErrorMessage } from '@/lib/error-parser';
-import type { ClubMatchItem } from './types';
+import type { AthleteItem, ClubMatchItem } from './types';
+import type { ClubStatusFilter } from './status-filter-tabs';
 import type { AffiliateAthleteItem } from './affiliates.types';
 
 export type GestorTabKey = 'coaches' | 'athletes' | 'matches' | 'affiliates' | 'requests' | 'unlinkRequests';
@@ -63,6 +64,22 @@ export type FetchAffiliatesResult =
 export async function fetchAffiliatesPage(offset: number, limit = 50): Promise<FetchAffiliatesResult> {
   const res = await fetch(`/api/gestor/affiliates?limit=${limit}&offset=${offset}`, { cache: 'no-store' });
   if (!res.ok) return { ok: false, error: await readResponseError(res, 'Não foi possível carregar os atletas gerais. Tente novamente.') };
+  const body = await res.json();
+  return {
+    ok: true,
+    items: body.items || [],
+    hasMore: Boolean(body.hasMore),
+    nextOffset: typeof body.nextOffset === 'number' ? body.nextOffset : null,
+  };
+}
+
+export type FetchAthletesResult =
+  | { ok: true; items: AthleteItem[]; hasMore: boolean; nextOffset: number | null }
+  | { ok: false; error: string };
+
+export async function fetchAthletesPage(status: ClubStatusFilter, offset: number, limit = 50): Promise<FetchAthletesResult> {
+  const res = await fetch(`/api/gestor/athletes?status=${status}&limit=${limit}&offset=${offset}`, { cache: 'no-store' });
+  if (!res.ok) return { ok: false, error: await readResponseError(res, 'Não foi possível carregar os atletas do clube. Tente novamente.') };
   const body = await res.json();
   return {
     ok: true,

@@ -32,10 +32,10 @@ export function SetsSummary({ title, sets, playerNames, startIndex = 0 }: SetsSu
           const isWinnerP1 = set.winner === 'player1';
           const isWinnerP2 = set.winner === 'player2';
           const p1CellClass = isWinnerP1
-            ? 'bg-purple-700 text-white font-bold'
+            ? 'bg-telemetry-purple text-white font-bold'
             : 'bg-white/5 text-telemetry-text-muted';
           const p2CellClass = isWinnerP2
-            ? 'bg-purple-700 text-white font-bold'
+            ? 'bg-telemetry-purple text-white font-bold'
             : 'bg-white/5 text-telemetry-text-muted';
           const winnerName = isWinnerP1 ? playerNames.p1 : isWinnerP2 ? playerNames.p2 : 'Em andamento';
           const winnerClass = isWinnerP1 ? 'text-telemetry-blue' : isWinnerP2 ? 'text-emerald-400' : 'text-telemetry-text-muted';

@@ -82,4 +82,11 @@ describe('AthletesTable — filtros de Meus atletas', () => {
     renderTable({ statusFilter: 'ENDED' });
     expect(screen.queryByLabelText('Buscar atleta')).not.toBeInTheDocument();
   });
+
+  it('exibe LoadMoreButton quando hasMore=true e dispara onLoadMore', () => {
+    const onLoadMore = jest.fn();
+    renderTable({ hasMore: true, loadingMore: false, onLoadMore });
+    fireEvent.click(screen.getByRole('button', { name: 'Carregar mais atletas' }));
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
 });

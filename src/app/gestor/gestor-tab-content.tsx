@@ -21,6 +21,7 @@ interface GestorTabContentProps {
   coachFilter: ClubStatusFilter; athleteFilter: ClubStatusFilter;
   onCoachFilterChange: (next: ClubStatusFilter) => void; onAthleteFilterChange: (next: ClubStatusFilter) => void;
   matchesHasMore: boolean; loadingMoreMatches: boolean; affiliatesHasMore: boolean; loadingMoreAffiliates: boolean;
+  athletesHasMore?: boolean; loadingMoreAthletes?: boolean; onLoadMoreAthletes?: () => void;
   coachSelected: string[]; athleteSelected: string[];
   setCoachSelected: React.Dispatch<React.SetStateAction<string[]>>;
   setAthleteSelected: React.Dispatch<React.SetStateAction<string[]>>;
@@ -52,6 +53,7 @@ export function GestorTabContent(props: GestorTabContentProps) {
           athletes={props.athletes} athletesLoading={props.loadingTabs.athletes} athletesError={props.tabErrors.athletes}
           onRetryAthletes={() => { void props.onRefreshAthletes(); }}
           athleteFilter={props.athleteFilter} onAthleteFilterChange={props.onAthleteFilterChange}
+          athletesHasMore={props.athletesHasMore} loadingMoreAthletes={props.loadingMoreAthletes} onLoadMoreAthletes={props.onLoadMoreAthletes}
           affiliates={props.affiliates} affiliatesLoading={props.loadingTabs.affiliates} affiliatesError={props.tabErrors.affiliates}
           onRetryAffiliates={props.onRetryAffiliates} affiliatesHasMore={props.affiliatesHasMore} loadingMoreAffiliates={props.loadingMoreAffiliates}
           onLoadMoreAffiliates={props.onLoadMoreAffiliates} requests={props.requests}

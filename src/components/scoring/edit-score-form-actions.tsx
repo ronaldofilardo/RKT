@@ -70,8 +70,8 @@ export function EditScoreFormActions({
       {partial &&
         floorCurrentSets &&
         (p1Val < floorCurrentSets.player1 || p2Val < floorCurrentSets.player2) && (
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 mb-2">
-            <p className="text-xs text-amber-300">
+          <div className="bg-telemetry-alert/10 border border-telemetry-alert/30 rounded-lg px-3 py-2 mb-2">
+            <p className="text-xs text-telemetry-alert">
               Ponto de parada: {floorCurrentSets.player1}x{floorCurrentSets.player2} — placar não pode ser inferior a este valor.
             </p>
           </div>

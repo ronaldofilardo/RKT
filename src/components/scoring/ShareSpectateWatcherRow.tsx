@@ -19,7 +19,7 @@ export function ShareSpectateWatcherRow({
 }) {
   return (
     <div className="flex items-center gap-2.5 py-2 border-t border-telemetry-border/10 first:border-t-0">
-      <div className="w-[30px] h-[30px] rounded-full bg-sky-950/70 border border-sky-500/20 text-sky-400 text-xs font-medium flex items-center justify-center flex-none">
+      <div className="w-[30px] h-[30px] rounded-full bg-telemetry-blue/15 border border-telemetry-blue/25 text-telemetry-blue-light text-xs font-medium flex items-center justify-center flex-none">
         {getInitials(item.name)}
       </div>
       <div className="flex-1 min-w-0">

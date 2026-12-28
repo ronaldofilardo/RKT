@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { extractErrorMessage } from '@/lib/error-parser';
-import type { CoachItem, AthleteItem, PendingRequestItem, GestorTab } from './types';
+import type { CoachItem, PendingRequestItem, GestorTab } from './types';
 import type { UnlinkRequestItem } from './unlink-requests-panel';
 import type { ClubStatusFilter } from './status-filter-tabs';
 import {
@@ -8,14 +8,13 @@ import {
   type GestorLoadingTabs, type GestorErrorTabs, type GestorTabKey,
 } from './use-gestor-paginated-fetch.logic';
 import { useGestorPaginatedLists } from './use-gestor-paginated-lists';
+import { useGestorAthletesList } from './use-gestor-athletes-list';
 
 export function useGestorDashboardData(tab: GestorTab) {
   const [coaches, setCoaches] = useState<CoachItem[]>([]);
-  const [athletes, setAthletes] = useState<AthleteItem[]>([]);
   const [requests, setRequests] = useState<PendingRequestItem[]>([]);
   const [unlinkRequests, setUnlinkRequests] = useState<UnlinkRequestItem[]>([]);
   const [coachFilter, setCoachFilter] = useState<ClubStatusFilter>('ACTIVE');
-  const [athleteFilter, setAthleteFilter] = useState<ClubStatusFilter>('ACTIVE');
   const [loading, setLoading] = useState(true);
   const [loadingTabs, setLoadingTabs] = useState<GestorLoadingTabs>(INITIAL_LOADING_TABS);
   const [tabErrors, setTabErrors] = useState<GestorErrorTabs>(INITIAL_ERROR_TABS);
@@ -25,7 +24,6 @@ export function useGestorDashboardData(tab: GestorTab) {
   const setTabLoading = useCallback((key: GestorTabKey, val: boolean) => {
     setLoadingTabs((prev) => (prev[key] === val ? prev : { ...prev, [key]: val }));
   }, []);
-
   const setTabError = useCallback((key: GestorTabKey, err: string | null) => {
     setTabErrors((prev) => (prev[key] === err ? prev : { ...prev, [key]: err }));
   }, []);
@@ -35,13 +33,9 @@ export function useGestorDashboardData(tab: GestorTab) {
     inFlight.current.add(key); setTabLoading(key, true); setTabError(key, null);
     try {
       const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) {
-        setTabError(key, await readResponseError(res, 'Não foi possível carregar os dados. Tente novamente.'));
-        return;
-      }
+      if (!res.ok) { setTabError(key, await readResponseError(res, 'Não foi possível carregar os dados. Tente novamente.')); return; }
       const body = await res.json();
-      setter(body.items || []);
-      loaded.current.add(key);
+      setter(body.items || []); loaded.current.add(key);
     } catch (err) {
       setTabError(key, extractErrorMessage(err, 'Não foi possível conectar ao servidor. Tente novamente.'));
     } finally { inFlight.current.delete(key); setTabLoading(key, false); }
@@ -49,25 +43,19 @@ export function useGestorDashboardData(tab: GestorTab) {
 
   const fetchCoachesData = useCallback((f = false, nextFilter: ClubStatusFilter = coachFilter) =>
     fetchSimple('coaches', `/api/gestor/coaches?status=${nextFilter}`, setCoaches, f), [fetchSimple, coachFilter]);
-  const fetchAthletesData = useCallback((f = false, nextFilter: ClubStatusFilter = athleteFilter) =>
-    fetchSimple('athletes', `/api/gestor/athletes?status=${nextFilter}`, setAthletes, f), [fetchSimple, athleteFilter]);
   const fetchRequestsData = useCallback((f = false) =>
     fetchSimple('requests', '/api/gestor/requests', setRequests, f), [fetchSimple]);
   const fetchUnlinkRequestsData = useCallback((f = false) =>
     fetchSimple('unlinkRequests', '/api/gestor/unlink-requests', setUnlinkRequests, f), [fetchSimple]);
 
   const changeCoachFilter = useCallback((next: ClubStatusFilter) => {
-    setCoachFilter(next);
-    void fetchCoachesData(true, next);
+    setCoachFilter(next); void fetchCoachesData(true, next);
   }, [fetchCoachesData]);
 
-  const changeAthleteFilter = useCallback((next: ClubStatusFilter) => {
-    setAthleteFilter(next);
-    void fetchAthletesData(true, next);
-  }, [fetchAthletesData]);
-
   const paginated = useGestorPaginatedLists({ loaded, inFlight, setTabLoading, setTabError });
+  const athletesList = useGestorAthletesList({ loaded, inFlight, setTabLoading, setTabError });
   const { fetchMatchesData } = paginated;
+  const { fetchAthletesData } = athletesList;
 
   useEffect(() => {
     const loads = tab === 'coaches' ? [fetchCoachesData()]
@@ -77,8 +65,8 @@ export function useGestorDashboardData(tab: GestorTab) {
   }, [tab, fetchCoachesData, fetchAthletesData, fetchMatchesData, fetchRequestsData, fetchUnlinkRequestsData]);
 
   return {
-    coaches, athletes, requests, unlinkRequests, loading, loadingTabs, tabErrors, ...paginated,
-    coachFilter, setCoachFilter: changeCoachFilter, athleteFilter, setAthleteFilter: changeAthleteFilter,
-    fetchCoachesData, fetchAthletesData, fetchRequestsData, fetchUnlinkRequestsData,
+    coaches, requests, unlinkRequests, loading, loadingTabs, tabErrors, ...paginated, ...athletesList,
+    coachFilter, setCoachFilter: changeCoachFilter,
+    fetchCoachesData, fetchRequestsData, fetchUnlinkRequestsData,
   };
 }

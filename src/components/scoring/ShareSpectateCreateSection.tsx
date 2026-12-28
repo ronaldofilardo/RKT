@@ -25,7 +25,7 @@ export function ShareSpectateCreateSection({
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       {error && (
-        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 text-xs">
+        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-telemetry-error/15 border border-telemetry-error/30 text-telemetry-error text-xs">
           <AlertCircleIcon className="w-4 h-4 flex-none" />
           <span>{error}</span>
         </div>

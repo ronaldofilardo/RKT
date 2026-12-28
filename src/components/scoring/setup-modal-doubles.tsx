@@ -27,8 +27,8 @@ export function SetupModalDoubles({
 }: SetupModalDoublesProps) {
   return (
     <div className="grid grid-cols-2 gap-3 text-left">
-      <div className="p-3 rounded-xl border border-sky-500/20 bg-telemetry-elevated/40 space-y-2">
-        <span className="text-[11px] font-bold text-sky-400 uppercase tracking-wider block">Dupla 1</span>
+      <div className="p-3 rounded-xl border border-telemetry-blue/25 bg-telemetry-elevated/40 space-y-2">
+        <span className="text-[11px] font-bold text-telemetry-blue-light uppercase tracking-wider block">Dupla 1</span>
         <div className="flex flex-col gap-2">
           <button
             type="button"
