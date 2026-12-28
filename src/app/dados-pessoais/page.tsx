@@ -11,7 +11,7 @@ export default function DadosPessoaisPage() {
   const profile = useProfilePublic();
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
       <DashboardChrome title="Dados Pessoais" />
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">

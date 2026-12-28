@@ -11,7 +11,7 @@ export function Chip({ label, active, onClick }: ChipProps) {
   return (
     <button
       onClick={onClick}
-      className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
+      className={`px-3 py-1 text-xs font-semibold rounded-full border transition-colors ${
         active ? ACTIVE_CLASS : INACTIVE_CLASS
       }`}
       aria-pressed={active}

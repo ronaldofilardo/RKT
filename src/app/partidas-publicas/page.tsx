@@ -38,7 +38,7 @@ export default function PublicMatchesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
       <DashboardChrome title="Partidas para Anotar" />
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
         <header className="space-y-3">

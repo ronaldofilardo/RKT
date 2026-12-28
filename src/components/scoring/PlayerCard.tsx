@@ -11,7 +11,7 @@ function cardContainerClass(isWinner?: boolean, disabled?: boolean): string {
   const stateCls = disabled
     ? 'opacity-50 cursor-not-allowed'
     : 'cursor-pointer active:scale-[0.98] hover:shadow-md hover:bg-telemetry-elevated hover:border-white/20';
-  return `relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl border transition-all select-none touch-manipulation h-full w-full min-w-0 bg-telemetry-card/90 backdrop-blur-sm border-telemetry-border/30 dark:border-white/10 shadow-sm ${winnerCls} ${stateCls}`;
+  return `relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl border transition-colors select-none touch-manipulation h-full w-full min-w-0 bg-telemetry-card/90 backdrop-blur-sm border-telemetry-border/30 dark:border-white/10 shadow-sm ${winnerCls} ${stateCls}`;
 }
 
 export function PlayerCard({
@@ -56,7 +56,7 @@ export function PlayerCard({
       </div>
       <span className="relative z-10 pointer-events-none text-3xl sm:text-5xl font-sans font-bold text-telemetry-text-primary tabular-nums leading-none mb-1 tracking-tight select-none antialiased">{score}</span>
       <div className="relative z-10 pointer-events-none w-full h-1 sm:h-1.5 bg-telemetry-elevated rounded-full overflow-hidden mb-1.5">
-        <div className={`h-full rounded-full transition-all ${progressBarClass}`} style={{ width: `${progress * 100}%` }} />
+        <div className={`h-full rounded-full transition-colors ${progressBarClass}`} style={{ width: `${progress * 100}%` }} />
       </div>
       <div className="relative z-10 pointer-events-none flex gap-1 mt-1 empty:hidden">
         {Array.from({ length: setsWon }).map((_, i) => (

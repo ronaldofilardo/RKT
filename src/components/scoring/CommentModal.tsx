@@ -1,6 +1,6 @@
 'use client';
 
-import { createPortal } from 'react-dom';
+import { Modal } from '@/components/ui/modal';
 import { useCommentModal } from './use-comment-modal';
 import { CommentModalBody } from './comment-modal-body';
 import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
@@ -24,30 +24,36 @@ export function CommentModal({
 
   if (!modal) return null;
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[2100] flex items-center justify-center bg-black/60"
-      role="button"
-      tabIndex={-1}
-      aria-label="Fechar comentário"
-      onClick={(e) => { if (!modal.isSubmitting && e.target === e.currentTarget) modal.dismiss.requestDismiss(); }}
-      onKeyDown={modal.onKeyDownAction}
-    >
-      <CommentModalBody
-        title={title}
-        isSubmitting={modal.isSubmitting}
-        notes={modal.notes}
-        textareaRef={modal.textareaRef}
-        onSave={modal.saveComment}
+  return (
+    <>
+      <Modal
+        open={isOpen}
         onClose={modal.dismiss.requestDismiss}
-      />
+        ariaLabel={title}
+        size="sm"
+        showCloseButton={false}
+        zIndexClassName="z-[2100]"
+        closeOnBackdrop={!modal.isSubmitting}
+        closeOnEscape={!modal.isSubmitting && !modal.dismiss.isConfirmOpen}
+        panelClassName="p-0 overflow-hidden bg-telemetry-elevated"
+      >
+        <div role="presentation" onKeyDown={modal.onKeyDownAction}>
+          <CommentModalBody
+            title={title}
+            isSubmitting={modal.isSubmitting}
+            notes={modal.notes}
+            textareaRef={modal.textareaRef}
+            onSave={modal.saveComment}
+            onClose={modal.dismiss.requestDismiss}
+          />
+        </div>
+      </Modal>
       <DiscardConfirmDialog
         open={modal.dismiss.isConfirmOpen}
         zIndexClass="z-[2200]"
         onConfirm={modal.dismiss.confirmDismiss}
         onCancel={modal.dismiss.cancelDismiss}
       />
-    </div>,
-    document.body,
+    </>
   );
 }

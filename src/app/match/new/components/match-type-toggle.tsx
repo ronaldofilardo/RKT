@@ -8,7 +8,7 @@ interface MatchTypeToggleProps {
 export function MatchTypeToggle({ isDoubles, onMatchTypeChange }: MatchTypeToggleProps) {
   if (!onMatchTypeChange) return null;
 
-  const baseClass = 'px-4 py-1.5 text-xs font-semibold rounded-md transition-all';
+  const baseClass = 'px-4 py-1.5 text-xs font-semibold rounded-md transition-colors';
   const activeClass = 'bg-telemetry-blue text-white shadow-sm';
   const inactiveClass = 'text-telemetry-text-muted hover:text-telemetry-text-primary';
 

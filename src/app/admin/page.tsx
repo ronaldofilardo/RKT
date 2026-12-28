@@ -38,7 +38,7 @@ export default function AdminPage() {
   if (loading) return <AdminLoadingScreen />;
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
       <DashboardChrome title="Admin Dashboard" onLogout={endSession} />
 
       <main className="max-w-7xl mx-auto px-4 py-6 sm:py-8">

@@ -40,7 +40,7 @@ export function ReportPageView({ report, matchId, p1Points, p2Points, totalPoint
 
   return (
     <PlayerColorProvider colors={playerColors}>
-      <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+      <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
         <ReportHeader
           report={report}
           onContinue={onContinue}

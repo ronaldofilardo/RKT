@@ -26,7 +26,7 @@ export function DoublesConfirmButton({
         onClick={onConfirm}
         disabled={startingMatch}
         aria-busy={startingMatch}
-        className="flex-1 py-3.5 px-4 bg-telemetry-blue hover:opacity-90 disabled:opacity-50 text-white font-bold rounded-xl text-base transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2"
+        className="flex-1 py-3.5 px-4 bg-telemetry-blue hover:opacity-90 disabled:opacity-50 text-white font-bold rounded-xl text-base transition-colors shadow-md active:scale-[0.99] flex items-center justify-center gap-2"
       >
         {startingMatch ? (
           <>

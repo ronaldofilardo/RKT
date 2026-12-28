@@ -35,7 +35,7 @@ export function PointDetailsBreadcrumb({
             <button
               type="button"
               onClick={() => onNavigateStep?.(item.key)}
-              className={`px-2 py-0.5 rounded-md border text-[11px] transition-all flex items-center gap-1 ${
+              className={`px-2 py-0.5 rounded-md border text-[11px] transition-colors flex items-center gap-1 ${
                 isLast
                   ? 'bg-telemetry-blue/20 border-telemetry-blue/40 text-telemetry-blue-light font-bold shadow-sm'
                   : 'bg-telemetry-elevated/70 border-white/10 text-telemetry-text-muted hover:text-telemetry-text-primary hover:border-white/20'

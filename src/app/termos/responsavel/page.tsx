@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function TermosResponsavelPage() {
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary p-4 sm:p-8">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary p-4 sm:p-8">
       <div className="max-w-3xl mx-auto">
         <LegalNavBar current="responsavel" badge="Versão 2.0 • Nov/2026" />
 

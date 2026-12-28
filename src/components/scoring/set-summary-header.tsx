@@ -60,7 +60,7 @@ export function SetSummaryHeader({
               key={s}
               type="button"
               onClick={() => onSelectSet(s)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-t-lg transition-all ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-t-lg transition-colors ${
                 selectedSet === s
                   ? 'bg-telemetry-card text-telemetry-text-primary border-t border-x border-white/15 shadow-sm'
                   : 'text-telemetry-text-muted hover:text-telemetry-text-primary'

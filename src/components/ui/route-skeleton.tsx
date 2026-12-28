@@ -4,7 +4,7 @@ export function RouteSkeleton({ label = 'Carregando...' }: { label?: string }) {
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="min-h-screen bg-telemetry-base text-telemetry-text-primary p-4 sm:p-6"
+      className="min-h-dvh bg-telemetry-base text-telemetry-text-primary p-4 sm:p-6"
     >
       <div className="max-w-4xl mx-auto space-y-4 animate-pulse">
         <div className="h-12 w-full rounded-xl bg-telemetry-surface border border-telemetry-border/15" />

@@ -58,8 +58,8 @@ describe('NewAthleteModal — regressões reais', () => {
   });
 
   it('possui container de modal configurado com max-w-xl', () => {
-    const { container } = renderModal();
-    const modalBox = container.querySelector('.max-w-xl');
+    renderModal();
+    const modalBox = document.body.querySelector('.max-w-xl');
     expect(modalBox).toBeInTheDocument();
   });
 

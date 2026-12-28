@@ -45,7 +45,7 @@ export function FioDoJogoRibbonBead({
       aria-label={label}
       title={label}
       onClick={() => onInspect(point)}
-      className={`relative flex items-center justify-center rounded-md font-sans tabular-nums font-bold transition-all ${sizeClass} ${toneClass} ${bpClass} ${selectedClass}`}
+      className={`relative flex items-center justify-center rounded-md font-sans tabular-nums font-bold transition-colors ${sizeClass} ${toneClass} ${bpClass} ${selectedClass}`}
     >
       {badgeChar}
     </button>

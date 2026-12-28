@@ -1,14 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { Modal } from '@/components/ui/modal';
 import type { DashboardMatchPayload } from './match-card-types';
 import { buildUpdateInfoPayload, initialFormValues, type EditMatchInfoFormValues } from './edit-match-info-submission';
-import {
-  DateTimeSection,
-  DetailsSection,
-  FormFooter,
-  TournamentSection,
-} from './edit-match-info-sections';
+import { DateTimeSection, DetailsSection, FormFooter, TournamentSection } from './edit-match-info-sections';
 import { CourtSection, WeatherSection } from './edit-match-info-grid-sections';
 import { MatchInfoDates } from './match-info-dates';
 import { useToast } from '@/components/Toast';
@@ -26,32 +22,27 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const [values, setValues] = useState<EditMatchInfoFormValues>(() => initialFormValues(match));
-  const dismiss = useDismissConfirm({ onClose, isBusy: saving });
+  const [initialSnapshot] = useState(() => JSON.stringify(initialFormValues(match)));
+  const isDirty = JSON.stringify(values) !== initialSnapshot;
+  const dismiss = useDismissConfirm({ onClose, isBusy: saving, enabled: isDirty });
 
   const updateFieldValue = <K extends keyof EditMatchInfoFormValues>(
     key: K,
-    value: EditMatchInfoFormValues[K]
+    value: EditMatchInfoFormValues[K],
   ) => setValues((prev) => ({ ...prev, [key]: value }));
 
   const submitMatchInfoForm = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-
     try {
       await matchesClient.updateMatchInfo(match.id, buildUpdateInfoPayload(values, match.version));
-
-      toast({
-        type: 'success',
-        message: 'Informações da partida atualizadas com sucesso!',
-      });
+      toast({ type: 'success', message: 'Informações da partida atualizadas com sucesso!' });
       onSuccess();
       onClose();
     } catch (error) {
       toast({
         type: 'error',
-        message:
-          (error instanceof Error ? error.message : undefined) ||
-          'Falha ao salvar alterações da partida',
+        message: (error instanceof Error ? error.message : undefined) || 'Falha ao salvar alterações da partida',
       });
     } finally {
       setSaving(false);
@@ -59,24 +50,27 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}>
-      <div className="fixed inset-0" onClick={dismiss.requestDismiss} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-labelledby="edit-match-info-title" className="relative bg-telemetry-elevated border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col z-10 overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-telemetry-card">
+    <>
+      <Modal
+        open
+        onClose={dismiss.requestDismiss}
+        size="lg"
+        showCloseButton={false}
+        ariaLabelledBy="edit-match-info-title"
+        closeOnBackdrop={!saving}
+        closeOnEscape={!saving && !dismiss.isConfirmOpen}
+        panelClassName="overflow-hidden flex flex-col"
+      >
+        <div className="px-6 py-4 border-b border-telemetry-border/15 flex items-center justify-between bg-telemetry-elevated">
           <div>
             <h2 id="edit-match-info-title" className="text-base font-bold text-telemetry-text-primary">
-              ⚙️ Editar Informações da Partida
+              Editar Informações da Partida
             </h2>
             <p className="text-xs text-telemetry-text-muted mt-0.5">
               {match.player1.name} vs {match.player2.name}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-telemetry-text-muted hover:text-telemetry-text-primary p-1 rounded-lg hover:bg-white/5 transition-colors"
-            aria-label="Fechar"
-          >
+          <button type="button" onClick={dismiss.requestDismiss} className="text-telemetry-text-muted hover:text-telemetry-text-primary p-1 rounded-lg hover:bg-telemetry-card/60 transition-colors cursor-pointer" aria-label="Fechar">
             ✕
           </button>
         </div>
@@ -88,10 +82,10 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
           <CourtSection values={values} onChange={updateFieldValue} />
           <WeatherSection values={values} onChange={updateFieldValue} />
           <DetailsSection values={values} onChange={updateFieldValue} />
-          <FormFooter saving={saving} onClose={onClose} />
+          <FormFooter saving={saving} onClose={dismiss.requestDismiss} />
         </form>
-      </div>
+      </Modal>
       <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
-    </div>
+    </>
   );
 }

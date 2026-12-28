@@ -32,7 +32,7 @@ export function TacticalInsightBanner({ insights }: TacticalInsightBannerProps) 
   return (
     <div
       data-testid="tactical-insight-banner"
-      className={`border rounded-lg px-2.5 py-0.5 my-0 shadow-sm text-xs relative z-10 transition-all flex items-center gap-2 overflow-hidden max-w-full ${getBorderAndBg(
+      className={`border rounded-lg px-2.5 py-0.5 my-0 shadow-sm text-xs relative z-10 transition-colors flex items-center gap-2 overflow-hidden max-w-full ${getBorderAndBg(
         current.type,
       )}`}
       role="region"

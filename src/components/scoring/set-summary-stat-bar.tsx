@@ -31,13 +31,13 @@ export function StatBarBilateral({
       <div className="grid grid-cols-2 gap-2 h-2">
         <div className="flex justify-end bg-telemetry-elevated rounded-full overflow-hidden">
           <div
-            className="h-full bg-telemetry-blue rounded-full transition-all duration-300"
+            className="h-full bg-telemetry-blue rounded-full transition-[width] duration-300"
             style={{ width: `${p1Width}%` }}
           />
         </div>
         <div className="flex justify-start bg-telemetry-elevated rounded-full overflow-hidden">
           <div
-            className="h-full bg-telemetry-error rounded-full transition-all duration-300"
+            className="h-full bg-telemetry-error rounded-full transition-[width] duration-300"
             style={{ width: `${p2Width}%` }}
           />
         </div>

@@ -14,7 +14,7 @@ export function SpectatorCorrectionBanner({
     <div
       role="status"
       aria-live="polite"
-      className="flex items-start justify-between gap-2 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs shadow-sm transition-all animate-fadeIn"
+      className="flex items-start justify-between gap-2 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs shadow-sm transition-colors animate-fadeIn"
     >
       <div className="flex items-start gap-2">
         <span className="text-base">⚠️</span>

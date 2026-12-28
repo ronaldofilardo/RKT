@@ -1,7 +1,10 @@
+'use client';
+
 import { logger } from "@/lib/logger";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ContextSwitcher } from "@/components/ui/context-switcher";
 import type { SessionContextOption } from "@/lib/auth-client-login";
+import { useDashboardSidebarA11y } from "./use-dashboard-sidebar-a11y";
 
 export interface SidebarItem {
   key?: string;
@@ -31,6 +34,7 @@ interface DashboardSidebarProps {
 export function DashboardSidebar({
   menuOpen, setMenuOpen, menuItems, sections, activeContextId, availableContexts, onContextSwitched,
 }: DashboardSidebarProps) {
+  useDashboardSidebarA11y(menuOpen, setMenuOpen);
   if (!menuOpen) return null;
 
   const contentSections: SidebarSection[] = sections || [
@@ -45,13 +49,13 @@ export function DashboardSidebar({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end">
+    <div className="fixed inset-0 z-[60] flex justify-end" role="dialog" aria-modal="true" aria-label="Menu">
       <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm" onClick={() => setMenuOpen(false)} aria-hidden="true" />
       <nav className="relative z-[70] bg-telemetry-card w-72 max-w-full h-full shadow-xl flex flex-col p-4 select-none border-l border-telemetry-border/10 overflow-y-auto" aria-label="Menu">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-semibold text-telemetry-text-muted uppercase">Menu</span>
           <button type="button" onClick={() => setMenuOpen(false)} aria-label="Fechar menu" className="p-2 rounded-lg text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
@@ -69,15 +73,7 @@ export function DashboardSidebar({
               <ul className="space-y-0.5">
                 {sec.items.map((item) => (
                   <li key={item.key || item.label}>
-                    <button
-                      type="button"
-                      disabled={item.disabled}
-                      aria-disabled={item.disabled}
-                      onClick={() => handleItemClick(item)}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-2 text-sm text-telemetry-text-primary ${
-                        item.disabled ? "opacity-45 cursor-not-allowed" : "hover:bg-telemetry-elevated focus-visible:ring-2 focus-visible:ring-telemetry-volt"
-                      }`}
-                    >
+                    <button type="button" disabled={item.disabled} aria-disabled={item.disabled} onClick={() => handleItemClick(item)} className={`w-full text-left px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-2 text-sm text-telemetry-text-primary ${item.disabled ? "opacity-45 cursor-not-allowed" : "hover:bg-telemetry-elevated focus-visible:ring-2 focus-visible:ring-telemetry-volt"}`}>
                       <span className="text-base" aria-hidden="true">{item.emoji}</span>
                       <span className="flex-1 truncate">{item.label}</span>
                       {item.badge && <span className="text-[10px] px-1.5 py-0.5 rounded bg-telemetry-elevated text-telemetry-text-muted font-medium">{item.badge}</span>}

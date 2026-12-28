@@ -64,7 +64,7 @@ export default function AguardandoAnotadorPage() {
   if (!matchId) return (<><AnnotatorB4Acceptance /><DashboardPage /></>);
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center px-4">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center px-4">
       <AnnotatorB4Acceptance />
       <div className="text-center max-w-sm">
         <div className="animate-spin rounded-full h-14 w-14 border-4 border-telemetry-border/20 border-t-telemetry-blue mx-auto" />

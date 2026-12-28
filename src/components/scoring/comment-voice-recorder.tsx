@@ -30,7 +30,7 @@ export function CommentVoiceRecorderView({ recorder }: CommentVoiceRecorderViewP
       {(recorder.state === 'idle' || recorder.error) && (
         <button
           onClick={recorder.startRecording}
-          className="w-full py-4 rounded-xl bg-green-600/20 border-2 border-green-500/50 text-green-400 font-bold hover:bg-green-600/30 transition-all flex items-center justify-center gap-2"
+          className="w-full py-4 rounded-xl bg-green-600/20 border-2 border-green-500/50 text-green-400 font-bold hover:bg-green-600/30 transition-colors flex items-center justify-center gap-2"
         >
           <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
@@ -51,7 +51,7 @@ export function CommentVoiceRecorderView({ recorder }: CommentVoiceRecorderViewP
           </p>
           <button
             onClick={recorder.stopRecording}
-            className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold transition-all"
+            className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold transition-colors"
           >
             Parar gravação
           </button>
@@ -66,7 +66,7 @@ export function CommentVoiceRecorderView({ recorder }: CommentVoiceRecorderViewP
           <div className="flex gap-2 w-full">
             <button
               onClick={recorder.playPreview}
-              className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all text-sm flex items-center justify-center gap-1.5"
+              className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-colors text-sm flex items-center justify-center gap-1.5"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z" />
@@ -75,7 +75,7 @@ export function CommentVoiceRecorderView({ recorder }: CommentVoiceRecorderViewP
             </button>
             <button
               onClick={recorder.clear}
-              className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-telemetry-text-muted font-bold border border-white/10 transition-all text-sm"
+              className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-telemetry-text-muted font-bold border border-white/10 transition-colors text-sm"
             >
               Limpar
             </button>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacidadePage() {
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary p-4 sm:p-6">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary p-4 sm:p-6">
       <div className="max-w-3xl mx-auto">
         <LegalNavBar current="privacidade" />
 

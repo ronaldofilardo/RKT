@@ -41,14 +41,12 @@ describe("EditScoreModal - bug BO5 0-0 venceu a partida prematuro", () => {
   });
 
   it("1ª abertura (sem digitar) em BO5 0-0 NÃO mostra 'venceu a partida'", () => {
-    const { container } = render(<EditScoreModal {...defaultProps} />);
-    // eslint-disable-next-line no-console
-    console.log("MODAL TEXT (BO5 abertura 0-0):", container.textContent);
+    render(<EditScoreModal {...defaultProps} />);
     expect(screen.queryByText(/venceu a partida/i)).not.toBeInTheDocument();
   });
 
   it("1º set (0-0 em sets) com placar 6x2 NÃO mostra 'venceu a partida'", async () => {
-    const { container } = render(<EditScoreModal {...defaultProps} />);
+    render(<EditScoreModal {...defaultProps} />);
 
     const inputs = screen.getAllByPlaceholderText("0");
     fireEvent.change(inputs[0], { target: { value: "6" } });
@@ -57,10 +55,6 @@ describe("EditScoreModal - bug BO5 0-0 venceu a partida prematuro", () => {
     await waitFor(() => {
       expect(screen.getByText(/João venceu o set/i)).toBeInTheDocument();
     });
-
-    // Diagnóstico: captura do resumo exibido para inspeção.
-    // eslint-disable-next-line no-console
-    console.log("MODAL TEXT (BO5 6x2):", container.textContent);
 
     expect(screen.queryByText(/venceu a partida/i)).not.toBeInTheDocument();
     expect(
@@ -142,7 +136,7 @@ describe("EditScoreModal - bug BO5 0-0 venceu a partida prematuro", () => {
   // + "Partida Encerrada" ao digitar o 1º set. Raiz: setsToWinForFormat
   // caía no `default: return 1` para BEST_OF_3_NO_AD (não estava mapeado).
   it("BEST_OF_3_NO_AD: 1º set 6x3 NÃO mostra 'venceu a partida' (setsToWin=2, não 1)", async () => {
-    const { container } = render(
+    render(
       <EditScoreModal
         {...defaultProps}
         matchFormat="BEST_OF_3_NO_AD"
@@ -151,8 +145,9 @@ describe("EditScoreModal - bug BO5 0-0 venceu a partida prematuro", () => {
     );
 
     // Subtítulo deve dizer "Melhor de 3", não "Melhor de 5".
-    expect(container.textContent).toMatch(/Melhor de 3/i);
-    expect(container.textContent).not.toMatch(/Melhor de 5/i);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.textContent).toMatch(/Melhor de 3/i);
+    expect(dialog.textContent).not.toMatch(/Melhor de 5/i);
 
     const inputs = screen.getAllByPlaceholderText("0");
     fireEvent.change(inputs[0], { target: { value: "6" } });

@@ -30,7 +30,7 @@ export function HowPointEndedServeRow({
     return (
       <button
         key={type} type="button" disabled={disabled} onClick={() => onSelectFault(type)}
-        className={`rounded-lg border py-1.5 text-xs font-bold tracking-wide transition-all active:scale-95 flex items-center justify-center min-h-[34px] sm:min-h-[40px] ${isActive ? activeCls : idleCls}`}
+        className={`rounded-lg border py-1.5 text-xs font-bold tracking-wide transition-colors active:scale-95 flex items-center justify-center min-h-[34px] sm:min-h-[40px] ${isActive ? activeCls : idleCls}`}
       >
         {type.toUpperCase()}
       </button>
@@ -40,7 +40,7 @@ export function HowPointEndedServeRow({
   return (
     <div className="grid grid-cols-2 gap-1.5 sm:gap-2 items-stretch">
       <div
-        className={`flex flex-col justify-between rounded-xl border overflow-hidden transition-all min-h-[82px] sm:min-h-[96px] ${
+        className={`flex flex-col justify-between rounded-xl border overflow-hidden transition-colors min-h-[82px] sm:min-h-[96px] ${
           isAceSelected
             ? 'border-telemetry-volt bg-telemetry-volt/20 text-telemetry-volt shadow-[0_0_10px_rgba(var(--telemetry-volt)/0.35)]'
             : 'border-telemetry-blue-light/35 bg-telemetry-blue/25 hover:bg-telemetry-blue/40 text-telemetry-text-primary'

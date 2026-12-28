@@ -81,7 +81,7 @@ export function HowPointEndedBar({
               disabled={disabled}
               aria-pressed={isSelected}
               onClick={() => onSelect(opt.value)}
-              className={`rounded-xl border px-1.5 py-2 text-[11px] sm:text-xs font-bold leading-tight transition-all disabled:opacity-40 flex items-center justify-center text-center min-h-[52px] sm:min-h-[62px] active:scale-[0.98] ${opt.toneClass} ${
+              className={`rounded-xl border px-1.5 py-2 text-[11px] sm:text-xs font-bold leading-tight transition-opacity disabled:opacity-40 flex items-center justify-center text-center min-h-[52px] sm:min-h-[62px] active:scale-[0.98] ${opt.toneClass} ${
                 isSelected ? 'ring-2 ring-telemetry-volt shadow-[0_0_10px_rgba(var(--telemetry-volt)/0.35)]' : ''
               }`}
             >

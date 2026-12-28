@@ -44,12 +44,12 @@ export default function ResponsavelConvitePage({ params: paramsPromise }: { para
     finally { setSubmitting(false); }
   };
 
-  if (loading) return <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4"><div className="text-xs text-telemetry-text-muted">Carregando dados do convite...</div></main>;
-  if (fetchError || !inviteData) return <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4"><div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl max-w-md w-full p-6 text-center space-y-3"><div className="text-3xl">⚠️</div><h1 className="text-base font-bold">Convite Indisponível</h1><p className="text-xs text-telemetry-text-muted">{fetchError || 'Convite não encontrado.'}</p></div></main>;
+  if (loading) return <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4"><div className="text-xs text-telemetry-text-muted">Carregando dados do convite...</div></main>;
+  if (fetchError || !inviteData) return <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4"><div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl max-w-md w-full p-6 text-center space-y-3"><div className="text-3xl">⚠️</div><h1 className="text-base font-bold">Convite Indisponível</h1><p className="text-xs text-telemetry-text-muted">{fetchError || 'Convite não encontrado.'}</p></div></main>;
   if (success) return <ConviteSuccessCard minorName={inviteData.minorName} token={token} alreadyHasActiveAccount={alreadyHasActiveAccount} />;
 
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4 sm:p-6">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4 sm:p-6">
       <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
         <div className="border-b border-telemetry-border/20 pb-3 space-y-1">
           <span className="text-xs uppercase tracking-wider font-semibold text-telemetry-blue bg-telemetry-blue/10 px-2 py-0.5 rounded">ECA Digital • LGPD</span>

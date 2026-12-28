@@ -46,7 +46,7 @@ export default function ResponsavelPage() {
   const handleDependentCreated = (newPlayerId: string) => { setAddModalOpen(false); setSelectedPlayerId(newPlayerId); void refetch(); };
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
       <TourAutoGate activeArea="RESPONSAVEL" returnTo="/responsavel" />
       <ResponsavelB3Acceptance />
       <GuardianTopBar />

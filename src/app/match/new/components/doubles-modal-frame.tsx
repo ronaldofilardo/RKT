@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Modal } from '@/components/ui/modal';
 import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
 import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
 
@@ -20,33 +21,17 @@ export function DoublesModalFrame({
   children,
 }: DoublesModalFrameProps) {
   const dismiss = useDismissConfirm({ onClose, isBusy: preventClose });
-  const { isConfirmOpen, requestDismiss } = dismiss;
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !preventClose && !isConfirmOpen) requestDismiss();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [preventClose, isConfirmOpen, requestDismiss]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        role="button"
-        tabIndex={-1}
-        aria-label="Fechar modal"
-        onClick={preventClose ? undefined : dismiss.requestDismiss}
-        onKeyDown={(e) => {
-          if (!preventClose && (e.key === 'Escape' || e.key === 'Enter')) dismiss.requestDismiss();
-        }}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="doubles-server-modal-title"
-        className="relative bg-telemetry-elevated rounded-2xl shadow-2xl max-w-lg w-full p-6 text-left border border-white/10 max-h-[90vh] overflow-y-auto"
+    <>
+      <Modal
+        open
+        onClose={dismiss.requestDismiss}
+        size="lg"
+        showCloseButton={false}
+        ariaLabelledBy="doubles-server-modal-title"
+        closeOnBackdrop={!preventClose}
+        closeOnEscape={!preventClose && !dismiss.isConfirmOpen}
       >
         <h2 id="doubles-server-modal-title" className="text-xl font-bold text-telemetry-text-primary mb-1 text-center">
           {title}
@@ -55,8 +40,8 @@ export function DoublesModalFrame({
           {subtitle}
         </p>
         {children}
-      </div>
+      </Modal>
       <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
-    </div>
+    </>
   );
 }

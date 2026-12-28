@@ -34,7 +34,7 @@ export function SetupModalDoubles({
             type="button"
             onClick={() => onSelectServer(player1.id)}
             disabled={loading}
-            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-all"
+            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
           >
             {abbreviatePlayerName(player1.name)}
           </button>
@@ -42,7 +42,7 @@ export function SetupModalDoubles({
             type="button"
             onClick={() => onSelectServer(player1Partner!.id)}
             disabled={loading}
-            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-all"
+            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
           >
             {abbreviatePlayerName(player1Partner!.name)}
           </button>
@@ -56,7 +56,7 @@ export function SetupModalDoubles({
             type="button"
             onClick={() => onSelectServer(player2.id)}
             disabled={loading}
-            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-all"
+            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
           >
             {abbreviatePlayerName(player2.name)}
           </button>
@@ -64,7 +64,7 @@ export function SetupModalDoubles({
             type="button"
             onClick={() => onSelectServer(player2Partner!.id)}
             disabled={loading}
-            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-all"
+            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
           >
             {abbreviatePlayerName(player2Partner!.name)}
           </button>

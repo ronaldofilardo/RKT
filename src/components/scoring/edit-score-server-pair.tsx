@@ -17,7 +17,7 @@ export function EditScoreServerPair({ name, isActive, onSelect, accentColor }: E
     <button
       type="button"
       onClick={onSelect}
-      className={`w-full py-1.5 px-2 rounded-md text-xs font-semibold text-left transition-all ${isActive ? activeClass : inactiveClass}`}
+      className={`w-full py-1.5 px-2 rounded-md text-xs font-semibold text-left transition-colors ${isActive ? activeClass : inactiveClass}`}
     >
       {name}
     </button>

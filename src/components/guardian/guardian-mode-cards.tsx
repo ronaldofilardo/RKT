@@ -59,7 +59,7 @@ export function GuardianModeCards({
           <label
             key={card.value}
             htmlFor={`${name}-${card.value}`}
-            className={`p-3 rounded-xl border cursor-pointer text-left transition-all ${
+            className={`p-3 rounded-xl border cursor-pointer text-left transition-colors ${
               selected
                 ? 'border-telemetry-blue bg-telemetry-blue/15 ring-1 ring-telemetry-blue text-telemetry-text-primary'
                 : 'border-telemetry-border/30 bg-telemetry-elevated/30 hover:bg-telemetry-elevated/60 text-telemetry-text-primary'

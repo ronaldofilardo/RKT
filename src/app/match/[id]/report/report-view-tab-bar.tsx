@@ -20,7 +20,7 @@ export function TabBar({ activeTab, onTabChange, hasAdvancedStats }: TabBarProps
           key={tab.id}
           onClick={() => !tab.disabled && onTabChange(tab.id)}
           disabled={tab.disabled}
-          className={`flex-1 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+          className={`flex-1 px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors ${
             activeTab === tab.id
               ? 'bg-telemetry-card text-telemetry-text-primary shadow-sm border border-white/10'
               : tab.disabled

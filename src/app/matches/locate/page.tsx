@@ -16,7 +16,7 @@ export default function LocateMatchesPage() {
   } = useLocateMatches();
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
       {/* Header */}
       <header className="bg-telemetry-card shadow-sm border-b border-telemetry-border/15 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center gap-4">

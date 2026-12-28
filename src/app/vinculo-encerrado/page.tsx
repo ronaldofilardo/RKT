@@ -22,7 +22,7 @@ export default function VinculoEncerradoPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
+      <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
         <p className="text-sm text-telemetry-text-muted">Carregando status do vínculo...</p>
       </main>
     );
@@ -39,7 +39,7 @@ export default function VinculoEncerradoPage() {
   };
 
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
       <div className="w-full max-w-lg rounded-2xl border border-telemetry-orange/40 bg-telemetry-card p-6 space-y-4">
         <div className="text-center space-y-1.5">
           <h1 className="text-xl font-bold">{header.title}</h1>

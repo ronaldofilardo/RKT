@@ -44,7 +44,7 @@ describe("LiveCountersBar - Design Pattern (telemetry tokens)", () => {
 describe("SetSummaryModal - Design Pattern (telemetry tokens)", () => {
   it("NAO usa classes slate-* ou gray-*", () => {
     const { SetSummaryModal } = jest.requireActual("@/components/scoring/SetSummaryModal");
-    const { container } = render(
+    render(
       React.createElement(SetSummaryModal, {
         isOpen: true,
         onClose: jest.fn(),
@@ -54,12 +54,12 @@ describe("SetSummaryModal - Design Pattern (telemetry tokens)", () => {
         completedSetsCount: 1,
       }),
     );
-    expect(hasSlateOrGrayClass(container)).toBe(false);
+    expect(hasSlateOrGrayClass(document.body)).toBe(false);
   });
 
   it("usa tokens bg-telemetry-elevated e bg-telemetry-card", () => {
     const { SetSummaryModal } = jest.requireActual("@/components/scoring/SetSummaryModal");
-    const { container } = render(
+    render(
       React.createElement(SetSummaryModal, {
         isOpen: true,
         onClose: jest.fn(),
@@ -69,9 +69,9 @@ describe("SetSummaryModal - Design Pattern (telemetry tokens)", () => {
         completedSetsCount: 1,
       }),
     );
-    expect(container.querySelector(".bg-telemetry-elevated")).toBeTruthy();
-    expect(container.querySelector(".bg-telemetry-card")).toBeTruthy();
-    expect(container.querySelector(".text-telemetry-text-primary")).toBeTruthy();
-    expect(container.querySelector(".text-telemetry-text-muted")).toBeTruthy();
+    expect(document.body.querySelector(".bg-telemetry-elevated")).toBeTruthy();
+    expect(document.body.querySelector(".bg-telemetry-card")).toBeTruthy();
+    expect(document.body.querySelector(".text-telemetry-text-primary")).toBeTruthy();
+    expect(document.body.querySelector(".text-telemetry-text-muted")).toBeTruthy();
   });
 });

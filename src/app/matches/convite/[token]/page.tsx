@@ -46,7 +46,7 @@ export default function SpectatorInviteRedeemPage({
 
   if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-4 bg-telemetry-base">
+      <main className="min-h-dvh flex items-center justify-center p-4 bg-telemetry-base">
         <div className="w-7 h-7 border-2 border-telemetry-text-primary border-t-transparent rounded-full animate-spin" />
       </main>
     );
@@ -54,14 +54,14 @@ export default function SpectatorInviteRedeemPage({
 
   if (errorCode || !preview) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-4 bg-telemetry-base">
+      <main className="min-h-dvh flex items-center justify-center p-4 bg-telemetry-base">
         <InviteErrorView errorCode={errorCode} onRetry={handleRedeem} />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4 bg-telemetry-base">
+    <main className="min-h-dvh flex items-center justify-center p-4 bg-telemetry-base">
       <InviteCard preview={preview} redeeming={redeeming} onRedeem={handleRedeem} />
     </main>
   );

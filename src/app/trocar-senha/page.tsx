@@ -91,7 +91,7 @@ function TrocarSenhaContent() {
 
 export default function TrocarSenhaPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-telemetry-base p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-telemetry-base p-4">
       <Suspense fallback={<div className="text-sm text-telemetry-text-muted">Carregando...</div>}>
         <TrocarSenhaContent />
       </Suspense>

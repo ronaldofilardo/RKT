@@ -9,14 +9,14 @@ export default function EscolherAreaPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-telemetry-base flex items-center justify-center p-4">
+      <main className="min-h-dvh bg-telemetry-base flex items-center justify-center p-4">
         <div className="text-telemetry-text-muted text-sm font-medium animate-pulse">Carregando seus perfis...</div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex flex-col items-center justify-center p-4 sm:p-6">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex flex-col items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center space-y-2">
           <div className="flex justify-center mb-4">
@@ -60,7 +60,7 @@ export default function EscolherAreaPage() {
                   type="button"
                   disabled={switching !== null}
                   onClick={() => selectArea(opt.code, opt.ctId, opt.home)}
-                  className="w-full text-left p-4 rounded-xl border border-telemetry-border/20 bg-telemetry-card hover:border-telemetry-blue/50 hover:bg-telemetry-elevated transition-all flex items-center justify-between cursor-pointer disabled:opacity-50"
+                  className="w-full text-left p-4 rounded-xl border border-telemetry-border/20 bg-telemetry-card hover:border-telemetry-blue/50 hover:bg-telemetry-elevated transition-colors flex items-center justify-between cursor-pointer disabled:opacity-50"
                 >
                   <div>
                     <div className="font-semibold text-base text-telemetry-text-primary">{opt.label}</div>

@@ -23,7 +23,7 @@ export function MatchCard({
   return (
     <div
       data-testid={`match-card-${match.id}`}
-      className={`rounded-xl border shadow-sm transition-all ${vm.finishedCardClass} ${onClick ? 'cursor-pointer hover:shadow-md hover:border-telemetry-border/20 hover:bg-telemetry-elevated' : ''} ${vm.courtBorderClass}`}
+      className={`rounded-xl border shadow-sm transition-colors ${vm.finishedCardClass} ${onClick ? 'cursor-pointer hover:shadow-md hover:border-telemetry-border/20 hover:bg-telemetry-elevated' : ''} ${vm.courtBorderClass}`}
       onClick={onPrimaryClick}
       role={onClick ? 'button' : undefined}
       aria-label={onClick ? `Partida: ${vm.p1Name} vs ${vm.p2Name}` : undefined}

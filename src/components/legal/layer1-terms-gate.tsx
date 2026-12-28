@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Modal } from '@/components/ui/modal';
 import { CURRENT_TERMS_VERSION } from '@/core/access/terms-constants';
 import { TermsAcceptanceCheckbox } from './terms-acceptance-checkbox';
+
+const noop = () => undefined;
 
 function getCacheKey(): string | null {
   if (typeof window === 'undefined') return null;
@@ -66,26 +69,18 @@ export function Layer1TermsGate() {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="layer1-terms-title">
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-      <div className="relative bg-telemetry-card border border-telemetry-border/20 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
-        <div className="space-y-1">
-          <h2 id="layer1-terms-title" className="text-lg font-bold text-telemetry-text-primary">Atualização de Termos e Privacidade</h2>
-          <p className="text-xs text-telemetry-text-muted leading-relaxed">
-            Para continuar usando sua conta no RKT, confirme que leu e aceita os documentos vigentes (v{CURRENT_TERMS_VERSION}).
-          </p>
-        </div>
-        {error && <div className="p-2.5 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
-        <TermsAcceptanceCheckbox id="layer1-gate-checkbox" checked={accepted} onChange={setAccepted} disabled={submitting} />
-        <button
-          type="button"
-          onClick={handleConfirm}
-          disabled={!accepted || submitting}
-          className="w-full py-2.5 px-4 bg-telemetry-blue text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-40 cursor-pointer"
-        >
-          {submitting ? 'Registrando aceite...' : 'Confirmar e Continuar'}
-        </button>
+    <Modal open={open} onClose={noop} size="md" zIndexClassName="z-[60]" showCloseButton={false} closeOnBackdrop={false} closeOnEscape={false} ariaLabelledBy="layer1-terms-title" panelClassName="p-6 overflow-y-auto space-y-4">
+      <div className="space-y-1">
+        <h2 id="layer1-terms-title" className="text-lg font-bold text-telemetry-text-primary">Atualização de Termos e Privacidade</h2>
+        <p className="text-xs text-telemetry-text-muted leading-relaxed">
+          Para continuar usando sua conta no RKT, confirme que leu e aceita os documentos vigentes (v{CURRENT_TERMS_VERSION}).
+        </p>
       </div>
-    </div>
+      {error && <div role="alert" className="p-2.5 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-xs rounded-lg">{error}</div>}
+      <TermsAcceptanceCheckbox id="layer1-gate-checkbox" checked={accepted} onChange={setAccepted} disabled={submitting} />
+      <button type="button" onClick={handleConfirm} disabled={!accepted || submitting} aria-busy={submitting} className="w-full py-2.5 px-4 bg-telemetry-blue text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-40 cursor-pointer">
+        {submitting ? 'Registrando aceite...' : 'Confirmar e Continuar'}
+      </button>
+    </Modal>
   );
 }

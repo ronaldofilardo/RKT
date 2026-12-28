@@ -3,7 +3,7 @@
 /** Tela de carregamento da área de administração. */
 export function AdminLoadingScreen() {
   return (
-    <div className="min-h-screen bg-telemetry-base flex items-center justify-center">
+    <div className="min-h-dvh bg-telemetry-base flex items-center justify-center">
       <div className="text-telemetry-text-muted font-medium">Carregando...</div>
     </div>
   );

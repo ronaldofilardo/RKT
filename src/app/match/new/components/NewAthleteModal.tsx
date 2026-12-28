@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { Modal } from '@/components/ui/modal';
 import { NewAthleteModalForm } from './NewAthleteModalForm';
 import { NewAthleteModalFooter } from './NewAthleteModalFooter';
 import { NewAthleteCoachAlert } from './new-athlete-coach-alert';
@@ -21,11 +23,16 @@ interface NewAthleteModalProps {
 export function NewAthleteModal({
   isOpen, onClose, onCreated, myClub = false, ctId = null,
 }: NewAthleteModalProps) {
+  const [isDirty, setIsDirty] = useState(false);
   const {
     submitting, error, nameInputRef, form, setForm, nickname, setNickname,
     isAvulso, handleToggleAvulso, rankings, setRankings, age, submitNewAthleteForm,
   } = useNewAthleteModal({ isOpen, onClose, onCreated, myClub, ctId });
-  const dismiss = useDismissConfirm({ onClose, isBusy: submitting });
+
+  useEffect(() => { if (isOpen) setIsDirty(false); }, [isOpen]);
+
+  const setFormTracked: typeof setForm = (action) => { setIsDirty(true); setForm(action); };
+  const dismiss = useDismissConfirm({ onClose, isBusy: submitting, enabled: isDirty });
   const isParticular = Boolean(myClub && !ctId);
   const formAge = evaluateAthleteFormAge(form.birthYear, form.birthMonth, form.birthDay);
   const isMinorBlocked = !isAvulso && isParticular && formAge.isCivilMinor;
@@ -34,38 +41,29 @@ export function NewAthleteModal({
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center" role="presentation"
-      onKeyDown={(e) => { if (e.key === 'Escape' && !dismiss.isConfirmOpen) dismiss.requestDismiss(); }}
-    >
-      <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-        onClick={dismiss.requestDismiss} role="button" tabIndex={-1} aria-label="Fechar modal"
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') dismiss.requestDismiss(); }}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="new-athlete-title"
-        className="relative bg-telemetry-card border border-white/10 rounded-2xl shadow-2xl max-w-xl w-full mx-4 max-h-[90vh] overflow-auto"
+    <>
+      <Modal
+        open={isOpen}
+        onClose={dismiss.requestDismiss}
+        size="xl-form"
+        showCloseButton={false}
+        ariaLabelledBy="new-athlete-title"
+        closeOnBackdrop={!submitting}
+        closeOnEscape={!submitting && !dismiss.isConfirmOpen}
+        panelClassName="overflow-auto"
       >
-        <div className="sticky top-0 bg-telemetry-elevated border-b border-white/10 px-6 py-4 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-telemetry-elevated border-b border-telemetry-border/15 px-6 py-4 flex items-center justify-between z-10">
           <div>
             <h2 id="new-athlete-title" className="text-xl font-bold text-telemetry-text-primary">Novo Atleta</h2>
             <p className="text-xs text-telemetry-text-muted">Preencha os dados do jogador</p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="text-telemetry-text-muted hover:text-telemetry-text-primary text-2xl p-1 transition-colors"
-          >
+          <button type="button" onClick={dismiss.requestDismiss} aria-label="Fechar" className="text-telemetry-text-muted hover:text-telemetry-text-primary text-2xl p-1 transition-colors cursor-pointer">
             ×
           </button>
         </div>
         <form onSubmit={submitNewAthleteForm} className="p-6 space-y-4">
           {error && (
-            <div role="alert" className="p-3 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-sm rounded-lg">{error}</div>
+            <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg">{error}</div>
           )}
           {myClub && !isParticular && !isAvulso && (
             <div className="p-2.5 bg-telemetry-volt/10 border border-telemetry-volt/30 text-telemetry-volt text-xs rounded-lg">
@@ -75,20 +73,20 @@ export function NewAthleteModal({
           <NewAthleteCoachAlert isParticular={isParticular && !isAvulso} isMinor={formAge.isCivilMinor} age={age} />
 
           <NewAthleteModalForm
-            form={form} setForm={setForm} rankings={rankings} setRankings={setRankings}
-            nickname={nickname} onNicknameChange={setNickname}
+            form={form} setForm={setFormTracked} rankings={rankings} setRankings={setRankings}
+            nickname={nickname} onNicknameChange={(v) => { setIsDirty(true); setNickname(v); }}
             age={age} submitting={submitting} nameInputRef={nameInputRef}
             myClub={myClub && !!ctId}
             isAvulso={isAvulso}
-            onToggleAvulso={handleToggleAvulso}
-            onRankingToggle={(type) => toggleRankingEntry(setRankings, type)}
-            onRankingFieldChange={(type, field, value) => updateRankingField(setRankings, type, field, value)}
+            onToggleAvulso={(c) => { setIsDirty(true); handleToggleAvulso(c); }}
+            onRankingToggle={(type) => { setIsDirty(true); toggleRankingEntry(setRankings, type); }}
+            onRankingFieldChange={(type, field, value) => { setIsDirty(true); updateRankingField(setRankings, type, field, value); }}
           />
 
-          <NewAthleteModalFooter submitting={submitting} canSubmit={canSubmit} onClose={onClose} />
+          <NewAthleteModalFooter submitting={submitting} canSubmit={canSubmit} onClose={dismiss.requestDismiss} />
         </form>
-      </div>
+      </Modal>
       <DiscardConfirmDialog open={dismiss.isConfirmOpen} onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />
-    </div>
+    </>
   );
 }

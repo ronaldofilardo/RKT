@@ -43,10 +43,10 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
     ?? me.memberships.find((m) => m.kind === 'GESTOR')?.ctId ?? null;
   const isReadOnly = me.billing?.status === 'EXPIRED';
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-telemetry-blue" /></div>;
+  if (loading) return <div className="min-h-dvh flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-telemetry-blue" /></div>;
 
   return (
-    <div className="min-h-screen bg-telemetry-base">
+    <div className="min-h-dvh bg-telemetry-base">
       <TourAutoGate userId={me.user.id} activeArea="GESTOR" returnTo="/clube/gestor" />
       <DashboardChrome title="Painel do Gestor" showMenu={false} initialMe={me} />
       <BillingOverlayOrchestrator billing={me.billing ?? null} activeArea="GESTOR" initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />

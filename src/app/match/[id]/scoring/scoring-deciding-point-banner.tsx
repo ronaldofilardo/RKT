@@ -27,7 +27,7 @@ export function DecidingPointBanner({ receivingTeam, activeReceiverId, onSelectR
               key={member.id}
               type="button"
               onClick={() => onSelectReceiverOverride?.(member.id)}
-              className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition-all ${
+              className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition-colors ${
                 isSelected
                   ? 'bg-telemetry-volt text-telemetry-base ring-1 ring-white/40'
                   : 'bg-telemetry-card text-telemetry-text-muted hover:text-telemetry-text-primary'

@@ -39,7 +39,7 @@ export default function TreinadorSolicitacoesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-telemetry-base">
+    <div className="min-h-dvh bg-telemetry-base">
       <DashboardChrome title="Solicitações de Vínculo" />
       <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
       <header className="space-y-1">

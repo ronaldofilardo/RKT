@@ -15,7 +15,7 @@ export default function MatchSpectatePage({ params }: { params: Promise<{ matchI
 
   if (isRevoked || isNotFound) {
     return (
-      <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary p-4 flex items-center justify-center">
+      <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary p-4 flex items-center justify-center">
         <div className="max-w-sm w-full bg-telemetry-card border border-telemetry-border/20 rounded-2xl p-4 shadow-xl">
           <SpectatorEmptyState
             icon={isRevoked ? 'lock' : 'link-off'}
@@ -31,7 +31,7 @@ export default function MatchSpectatePage({ params }: { params: Promise<{ matchI
 
   if (!view) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-4 bg-telemetry-base">
+      <main className="min-h-dvh flex items-center justify-center p-4 bg-telemetry-base">
         <div className="w-7 h-7 border-2 border-telemetry-text-primary border-t-transparent rounded-full animate-spin" />
       </main>
     );

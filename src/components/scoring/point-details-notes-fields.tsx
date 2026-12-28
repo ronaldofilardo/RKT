@@ -10,7 +10,7 @@ export function NoteModeTabs({ noteMode, onModeChange }: NoteModeTabsProps) {
         role="tab"
         aria-selected={noteMode === 'text'}
         onClick={() => onModeChange('text')}
-        className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${
+        className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
           noteMode === 'text'
             ? 'bg-telemetry-volt text-telemetry-base shadow'
             : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
@@ -22,7 +22,7 @@ export function NoteModeTabs({ noteMode, onModeChange }: NoteModeTabsProps) {
         role="tab"
         aria-selected={noteMode === 'voice'}
         onClick={() => onModeChange('voice')}
-        className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${
+        className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
           noteMode === 'voice'
             ? 'bg-telemetry-volt text-telemetry-base shadow'
             : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
@@ -67,14 +67,14 @@ export function NoteFooterButtons({ hasContent, onSave, onClear }: NoteFooterBut
     <div className="flex flex-col gap-2 mt-4">
       <button
         onClick={onSave}
-        className="w-full py-2.5 rounded-xl bg-telemetry-blue hover:bg-telemetry-active text-white font-bold transition-all text-sm border border-white/10"
+        className="w-full py-2.5 rounded-xl bg-telemetry-blue hover:bg-telemetry-active text-white font-bold transition-colors text-sm border border-white/10"
       >
         {hasContent ? 'Guardar' : 'Fechar'}
       </button>
       {hasContent && (
         <button
           onClick={onClear}
-          className="w-full py-2.5 rounded-xl bg-transparent text-telemetry-text-muted font-bold border border-white/10 hover:bg-white/10 hover:text-telemetry-text-primary transition-all text-sm"
+          className="w-full py-2.5 rounded-xl bg-transparent text-telemetry-text-muted font-bold border border-white/10 hover:bg-white/10 hover:text-telemetry-text-primary transition-colors text-sm"
         >
           Limpar observação
         </button>

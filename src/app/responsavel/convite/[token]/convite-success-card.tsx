@@ -8,7 +8,7 @@ interface ConviteSuccessCardProps {
 
 export function ConviteSuccessCard({ minorName, token, alreadyHasActiveAccount = false }: ConviteSuccessCardProps) {
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4 sm:p-6">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4 sm:p-6">
       <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl max-w-md w-full p-6 sm:p-8 text-center space-y-4 shadow-2xl">
         <div className="text-5xl">✅</div>
         <h1 className="text-xl font-bold text-telemetry-text-primary">Autorização Confirmada com Sucesso!</h1>

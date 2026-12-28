@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Modal } from '@/components/ui/modal';
 import type { MatchData } from '@/hooks/useScoringHandlers.types';
 import { ChangeServerModalHeader } from './change-server-modal-header';
 import { ChangeServerModalBody } from './change-server-modal-body';
@@ -29,15 +30,6 @@ export function ChangeServerModal({
     if (isOpen) setSelectedServerId(activeServerId ?? null);
   }, [isOpen, activeServerId]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
-
   const handleSelect = async (serverId: string) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
@@ -64,28 +56,34 @@ export function ChangeServerModal({
   if (!isOpen) return null;
 
   const canConfirmDoubles = Boolean(selectedServerId && selectedServerId !== activeServerId);
-  const modalClass = isDoubles ? 'max-w-md' : 'max-w-sm';
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="change-server-modal-title" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className={`bg-telemetry-card border border-white/10 rounded-2xl p-5 ${modalClass} w-full shadow-2xl ${isDoubles ? 'space-y-4' : 'text-center space-y-4'}`}>
-        <ChangeServerModalHeader isDoubles={isDoubles} match={match} activeServerId={activeServerId} />
-        <ChangeServerModalBody
-          isDoubles={isDoubles}
-          match={match}
-          selectedServerId={selectedServerId}
-          isSubmitting={isSubmitting}
-          onSelectServer={setSelectedServerId}
-        />
-        <ChangeServerModalFooter
-          isDoubles={isDoubles}
-          isSubmitting={isSubmitting}
-          onClose={onClose}
-          onConfirmSingles={confirmSinglesHandler}
-          canConfirmDoubles={canConfirmDoubles}
-          onConfirmDoubles={() => { if (selectedServerId) void handleSelect(selectedServerId); }}
-        />
-      </div>
-    </div>
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      size={isDoubles ? 'md' : 'sm'}
+      showCloseButton={false}
+      ariaLabelledBy="change-server-modal-title"
+      closeOnBackdrop={!isSubmitting}
+      closeOnEscape={!isSubmitting}
+      panelClassName={`p-5 overflow-y-auto ${isDoubles ? 'space-y-4' : 'text-center space-y-4'}`}
+    >
+      <ChangeServerModalHeader isDoubles={isDoubles} match={match} activeServerId={activeServerId} />
+      <ChangeServerModalBody
+        isDoubles={isDoubles}
+        match={match}
+        selectedServerId={selectedServerId}
+        isSubmitting={isSubmitting}
+        onSelectServer={setSelectedServerId}
+      />
+      <ChangeServerModalFooter
+        isDoubles={isDoubles}
+        isSubmitting={isSubmitting}
+        onClose={onClose}
+        onConfirmSingles={confirmSinglesHandler}
+        canConfirmDoubles={canConfirmDoubles}
+        onConfirmDoubles={() => { if (selectedServerId) void handleSelect(selectedServerId); }}
+      />
+    </Modal>
   );
 }

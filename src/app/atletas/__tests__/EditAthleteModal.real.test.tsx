@@ -50,7 +50,7 @@ describe('EditAthleteModal Real Tests', () => {
   });
 
   it('possui container de modal configurado com max-w-xl e permite interagir com ranking', () => {
-    const { container } = render(
+    render(
       <EditAthleteModal
         athlete={athlete as any}
         isOpen={true}
@@ -59,7 +59,7 @@ describe('EditAthleteModal Real Tests', () => {
       />
     );
 
-    const modalBox = container.querySelector('.max-w-xl');
+    const modalBox = document.body.querySelector('.max-w-xl');
     expect(modalBox).toBeInTheDocument();
 
     // Ativa Estadual no modal de edição

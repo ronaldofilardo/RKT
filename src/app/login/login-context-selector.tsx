@@ -31,7 +31,7 @@ export function LoginContextSelector({
             type="button"
             disabled={isLoading}
             onClick={() => onSelect(ctx.id)}
-            className="flex items-center justify-between p-3 rounded-xl border border-telemetry-border/20 bg-telemetry-elevated/40 hover:bg-telemetry-blue/10 hover:border-telemetry-blue/50 text-left transition-all cursor-pointer group"
+            className="flex items-center justify-between p-3 rounded-xl border border-telemetry-border/20 bg-telemetry-elevated/40 hover:bg-telemetry-blue/10 hover:border-telemetry-blue/50 text-left transition-colors cursor-pointer group"
           >
             <div>
               <p className="text-sm font-medium text-telemetry-text-primary group-hover:text-telemetry-blue">

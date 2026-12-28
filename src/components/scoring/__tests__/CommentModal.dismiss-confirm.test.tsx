@@ -11,7 +11,7 @@ describe('CommentModal — confirmação de descarte', () => {
     const textarea = screen.getByRole('textbox');
     fireEvent.change(textarea, { target: { value: 'Meu comentário importante' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar comentário' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar janela' }));
     expect(screen.getByText('Descartar alterações?')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
 
@@ -19,7 +19,7 @@ describe('CommentModal — confirmação de descarte', () => {
     expect(screen.queryByText('Descartar alterações?')).not.toBeInTheDocument();
     expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Meu comentário importante');
 
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Fechar comentário' }), { key: 'Escape' });
+    fireEvent.keyDown(document, { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'Descartar' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

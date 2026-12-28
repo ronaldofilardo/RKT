@@ -24,7 +24,7 @@ export function ShortcutCard({
   const content = (
     <div
       className={[
-        'relative flex flex-col items-center gap-2 p-4 rounded-lg border transition-all transition-colors duration-150 select-none',
+        'relative flex flex-col items-center gap-2 p-4 rounded-lg border transition-colors duration-150 select-none',
         shortcut.soon
           ? 'border-white/5 bg-telemetry-elevated/40 opacity-50 cursor-default'
           : shortcut.highlight

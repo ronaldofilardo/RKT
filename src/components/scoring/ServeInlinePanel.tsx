@@ -17,7 +17,7 @@ function confirmLabel(action: ServeAction, step: ServeStepName): string {
   return step === 'first' ? 'Registrar e Continuar' : 'Registrar Dupla Falta';
 }
 
-const actionBtn = 'rounded-xl font-bold text-[clamp(10px,1.4dvh,13px)] leading-tight px-1 min-h-[clamp(28px,4.2dvh,40px)] transition-all disabled:opacity-40';
+const actionBtn = 'rounded-xl font-bold text-[clamp(10px,1.4dvh,13px)] leading-tight px-1 min-h-[clamp(28px,4.2dvh,40px)] transition-opacity disabled:opacity-40';
 
 /** Substitui o antigo ServerEffectModal: expande no lugar, dentro da coluna do sacador. */
 export function ServeInlinePanel({ action, step, disabled, onConfirm, onCancel }: ServeInlinePanelProps) {

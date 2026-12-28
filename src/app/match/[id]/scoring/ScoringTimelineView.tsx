@@ -35,7 +35,7 @@ export function ScoringTimelineView({
 }: ScoringTimelineViewProps) {
   return (
     <div
-      className="min-h-screen bg-telemetry-base flex flex-col"
+      className="min-h-dvh bg-telemetry-base flex flex-col"
       style={{ fontSize: `${fontScale * 100}%` }}
     >
       <MatchHeader

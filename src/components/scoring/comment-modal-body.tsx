@@ -24,13 +24,7 @@ export function CommentModalBody({
   onClose,
 }: CommentModalBodyProps) {
   return (
-    <div
-      className="relative bg-telemetry-elevated rounded-[20px] p-6 mx-4 w-[clamp(280px,80vw,420px)] shadow-2xl border border-white/10 overflow-hidden"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      tabIndex={-1}
-    >
+    <div className="relative bg-telemetry-elevated p-6 overflow-hidden">
       {isSubmitting && <CommentSubmittingOverlay />}
 
       <h3 className="text-telemetry-text-primary font-bold text-center text-lg mb-1">{title}</h3>

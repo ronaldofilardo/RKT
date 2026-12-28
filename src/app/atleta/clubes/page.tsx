@@ -48,7 +48,7 @@ export default function AtletaClubesPage() {
   const pageTitle = activeLink ? (activeLink.kind === 'COACH' ? 'Meu Treinador Particular' : 'Meu Clube') : 'Vincular a Clube ou Treinador';
 
   return (
-    <div className="min-h-screen bg-telemetry-base">
+    <div className="min-h-dvh bg-telemetry-base">
       <DashboardChrome title={pageTitle} />
       <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
         <header className="space-y-1">

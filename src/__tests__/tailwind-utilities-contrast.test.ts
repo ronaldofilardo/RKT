@@ -46,4 +46,12 @@ describe('Design guardrails — dual-theme contrast & valid Tailwind utilities',
   it('não usa py-0.2 (inexistente no Tailwind v3)', () => {
     expect(findMatches(/\bpy-0\.2\b/)).toEqual([]);
   });
+
+  it('não usa transition-all (prefira propriedades explícitas)', () => {
+    expect(findMatches(/\btransition-all\b/)).toEqual([]);
+  });
+
+  it('não usa min-h-screen (prefira min-h-dvh para mobile)', () => {
+    expect(findMatches(/\bmin-h-screen\b/)).toEqual([]);
+  });
 });

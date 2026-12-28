@@ -45,8 +45,8 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
     if (initialTab) setTab(initialTab);
   }, []);
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-telemetry-blue"></div></div>;
-  if (error) return <div className="min-h-screen flex items-center justify-center p-4"><div className="bg-telemetry-error/10 border border-telemetry-error/20 text-telemetry-error p-6 rounded-xl max-w-md"><h2 className="font-bold mb-2">Erro</h2><p>{error}</p></div></div>;
+  if (loading) return <div className="min-h-dvh flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-telemetry-blue"></div></div>;
+  if (error) return <div className="min-h-dvh flex items-center justify-center p-4"><div className="bg-telemetry-error/10 border border-telemetry-error/20 text-telemetry-error p-6 rounded-xl max-w-md"><h2 className="font-bold mb-2">Erro</h2><p>{error}</p></div></div>;
 
   const { clubs, users, memberships, externos } = data!;
   const counts = computeSuporteCounts(data!);
@@ -61,7 +61,7 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
   };
 
   return (
-    <div className="min-h-screen bg-telemetry-base">
+    <div className="min-h-dvh bg-telemetry-base">
       <DashboardChrome title="Painel do Suporte" showLogout={false} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <SuporteHeader clubsCount={clubs.length} gestoresCount={counts.gestoresCount} avulsosCount={counts.avulsosCount} externosCount={counts.externosCount} />

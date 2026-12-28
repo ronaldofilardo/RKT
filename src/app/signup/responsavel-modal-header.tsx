@@ -44,7 +44,7 @@ export function ResponsavelModalHeader({ step, onClose }: ResponsavelModalHeader
       >
         <div
           data-testid="responsavel-onboarding-progress-fill"
-          className="h-full bg-telemetry-blue rounded-full transition-all"
+          className="h-full bg-telemetry-blue rounded-full transition-[width]"
           style={{ width: `${progress}%` }}
         />
       </div>

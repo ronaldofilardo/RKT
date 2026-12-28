@@ -40,7 +40,7 @@ export function GuardianTabPartidas({ matches, loading, canCreateMatch }: TabPar
         {canCreateMatch && (
           <Link
             href={appPath('RESPONSAVEL', '/match/new') as Route}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-telemetry-blue text-white px-3 py-2 rounded-lg hover:bg-telemetry-blue/90 shadow transition-all self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-telemetry-blue text-white px-3 py-2 rounded-lg hover:bg-telemetry-blue/90 shadow transition-colors self-start sm:self-auto"
           >
             <span>🎾</span> Anotar partida
           </Link>

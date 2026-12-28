@@ -7,7 +7,7 @@ interface CommentModeTabsProps {
 
 export function CommentModeTabs({ mode, onChange }: CommentModeTabsProps) {
   const tabClass = (active: boolean, activeBg: string) =>
-    `flex-1 py-2 rounded-lg text-sm font-bold transition-all ${
+    `flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
       active
         ? `${activeBg} text-white shadow`
         : 'text-telemetry-text-muted hover:text-telemetry-text-primary'

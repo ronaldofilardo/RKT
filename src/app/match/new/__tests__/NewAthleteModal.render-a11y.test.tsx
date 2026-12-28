@@ -51,6 +51,7 @@ describe('NewAthleteModal — render inicial e acessibilidade', () => {
 
   it('modal has proper role attributes', () => {
     setupModal();
-    expect(screen.getByLabelText('Fechar modal')).toHaveAttribute('role', 'button');
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByRole('button', { name: 'Fechar janela' })).toBeInTheDocument();
   });
 });

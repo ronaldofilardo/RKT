@@ -23,7 +23,7 @@ export function FioDoJogoFilters({
           <button
             type="button"
             onClick={() => onSelectSet('ALL')}
-            className={`px-2.5 py-1 rounded font-semibold transition-all ${
+            className={`px-2.5 py-1 rounded font-semibold transition-colors ${
               selectedSetFilter === 'ALL'
                 ? 'bg-telemetry-active text-telemetry-volt border border-telemetry-volt/40'
                 : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
@@ -36,7 +36,7 @@ export function FioDoJogoFilters({
               key={s}
               type="button"
               onClick={() => onSelectSet(s)}
-              className={`px-2 py-1 rounded font-semibold transition-all ${
+              className={`px-2 py-1 rounded font-semibold transition-colors ${
                 selectedSetFilter === s
                   ? 'bg-telemetry-active text-telemetry-volt border border-telemetry-volt/40'
                   : 'text-telemetry-text-muted hover:text-telemetry-text-primary'

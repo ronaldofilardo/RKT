@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
+import { Modal } from '@/components/ui/modal';
 import type { TimelinePoint, TennisFormat } from '@/core/scoring/types';
 import { SetSummaryHeader } from './set-summary-header';
 import { SetSummaryFooter } from './set-summary-footer';
@@ -47,53 +48,46 @@ export function SetSummaryModal({
     format,
   });
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
-
   if (!isOpen) return null;
 
   const isMatchTiebreak = isSetMatchTiebreak(selectedSet, format);
   const isMTBFormat = format === 'MATCH_TB_10';
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="set-summary-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in"
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      size="lg"
+      showCloseButton={false}
+      ariaLabelledBy="set-summary-title"
+      panelClassName="overflow-hidden flex flex-col max-h-[92dvh]"
     >
-      <div className="bg-telemetry-card border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-telemetry-text-primary">
-        <SetSummaryHeader
-          selectedSet={selectedSet}
-          durationMinutes={summary.durationMinutes}
-          availableSets={availableSets}
-          onSelectSet={setSelectedSet}
-          onClose={onClose}
-          format={format}
-        />
+      <SetSummaryHeader
+        selectedSet={selectedSet}
+        durationMinutes={summary.durationMinutes}
+        availableSets={availableSets}
+        onSelectSet={setSelectedSet}
+        onClose={onClose}
+        format={format}
+      />
 
-        <SetSummaryBody
-          summary={summary}
-          player1Name={player1Name}
-          player2Name={player2Name}
-          isMatchTiebreak={isMatchTiebreak}
-        />
+      <SetSummaryBody
+        summary={summary}
+        player1Name={player1Name}
+        player2Name={player2Name}
+        isMatchTiebreak={isMatchTiebreak}
+      />
 
-        <SetSummaryFooter
-          isMatchFinished={isMatchFinished}
-          onViewReport={onViewReport}
-          onResumeMatch={onResumeMatch}
-          isLastCompletedSet={selectedSet >= completedSetsCount}
-          nextSetNumber={selectedSet + 1}
-          onClose={onClose}
-          onOpenDoublesArrangement={onOpenDoublesArrangement}
-          isMatchTiebreakFormat={isMTBFormat}
-        />
-      </div>
-    </div>
+      <SetSummaryFooter
+        isMatchFinished={isMatchFinished}
+        onViewReport={onViewReport}
+        onResumeMatch={onResumeMatch}
+        isLastCompletedSet={selectedSet >= completedSetsCount}
+        nextSetNumber={selectedSet + 1}
+        onClose={onClose}
+        onOpenDoublesArrangement={onOpenDoublesArrangement}
+        isMatchTiebreakFormat={isMTBFormat}
+      />
+    </Modal>
   );
 }

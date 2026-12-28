@@ -36,7 +36,7 @@ export default function DashboardPage() {
   if (isClubArea && auth.ctStatus === 'SUSPENDED') return <SuspendedStatus />;
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
       <TourAutoGate userId={auth.userId} activeArea={auth.activeArea} returnTo={auth.activeArea ? homeForArea(auth.activeArea as AreaCode) : '/dashboard'} />
       <DashboardChrome
         user={model.user} navigateToTarget={model.navigateToTarget} onContextSwitched={model.fetchDashboardData}

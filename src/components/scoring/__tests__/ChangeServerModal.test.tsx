@@ -101,7 +101,7 @@ describe('ChangeServerModal — Duplas', () => {
   it('fecha o modal ao pressionar Escape quando não está submetendo', () => {
     const onClose = jest.fn();
     render(<ChangeServerModal isOpen={true} onClose={onClose} match={doublesMatch} activeServerId="p1" onSelectServer={jest.fn()} />);
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
 });

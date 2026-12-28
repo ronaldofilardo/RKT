@@ -13,7 +13,7 @@ export default function NewMatchPage() {
   const isBlockedClubAthlete = useClubAthleteMatchBlock();
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary safe-top safe-bottom">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary safe-top safe-bottom">
       <MatchNewHeader />
 
       <main className="max-w-4xl mx-auto px-4 py-6">

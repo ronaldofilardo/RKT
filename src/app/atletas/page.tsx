@@ -34,7 +34,7 @@ export default function AtletasPage() {
   const activeError = error || linkError;
 
   return (
-    <div className="min-h-screen bg-telemetry-base">
+    <div className="min-h-dvh bg-telemetry-base">
       <AthleteSearchHeader
         title={headerTitle} athleteCount={athletes.length}
         onNewAthlete={() => setShowNewAthleteModal(true)}

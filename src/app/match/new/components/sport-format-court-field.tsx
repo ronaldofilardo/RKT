@@ -19,7 +19,7 @@ export function SportFormatCourtField({ courtType, onCourtChange }: SportFormatC
             key={court.value}
             type="button"
             onClick={() => onCourtChange(court.value)}
-            className={`py-4 px-3 rounded-lg border-2 font-medium flex flex-col items-center gap-2 transition-all 
+            className={`py-4 px-3 rounded-lg border-2 font-medium flex flex-col items-center gap-2 transition-colors 
             ${
               courtType === court.value
                 ? 'border-current ring-2 ring-offset-2 ring-offset-telemetry-base scale-105'

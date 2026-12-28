@@ -31,7 +31,7 @@ export default function AguardandoResponsavelPage() {
   };
 
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
       <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl">
         <div className="text-center space-y-2">
           <div className="text-4xl mb-2">⏳</div>

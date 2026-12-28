@@ -72,7 +72,7 @@ export default function MatchDetailPage({ params }: { params: Promise<{ id: stri
   }
 
   return (
-    <div className="min-h-screen bg-telemetry-base text-telemetry-text-primary">
+    <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
       <DashboardChrome title="Detalhe da Partida" />
       <MatchDetailView match={match} onBack={() => router.push(toAreaPath('/dashboard') as never)} />
     </div>

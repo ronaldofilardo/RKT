@@ -25,7 +25,7 @@ export default async function HelpLayout({ children }: { children: ReactNode }) 
   const sidebarItems = perfil?.articles.map(({ slug, title, soon }) => ({ slug, title, soon })) ?? [];
 
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary p-4 sm:p-6">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary p-4 sm:p-6">
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between gap-4 mb-6">
           <BrandLogo size="md" priority />

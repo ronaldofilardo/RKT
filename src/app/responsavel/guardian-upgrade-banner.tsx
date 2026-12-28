@@ -24,7 +24,7 @@ export function GuardianUpgradeBanner({ upgrading, onUpgrade }: GuardianUpgradeB
         type="button"
         disabled={upgrading}
         onClick={onUpgrade}
-        className="shrink-0 bg-telemetry-blue hover:bg-telemetry-blue/90 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+        className="shrink-0 bg-telemetry-blue hover:bg-telemetry-blue/90 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
       >
         <span>⚡</span>
         {upgrading ? 'Abrindo planos...' : 'Ver Planos (Pro / Família)'}

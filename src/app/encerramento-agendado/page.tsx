@@ -29,7 +29,7 @@ export default function EncerramentoAgendadoPage() {
   };
 
   return (
-    <main className="min-h-screen bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
+    <main className="min-h-dvh bg-telemetry-base text-telemetry-text-primary flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl border border-telemetry-orange/40 bg-telemetry-card p-6 space-y-4 text-center">
         <h1 className="text-xl font-bold">Encerramento agendado</h1>
         <p className="text-sm text-telemetry-text-muted">

@@ -55,7 +55,7 @@ export function AthletesTable({
         </div>
         <button
           type="button" onClick={onCreateAthlete} disabled={isReadOnly} title={isReadOnly ? 'Clube em modo consulta' : undefined}
-          className="bg-telemetry-volt text-telemetry-base font-bold py-2 px-4 rounded-lg hover:bg-telemetry-volt/90 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all text-sm self-start sm:self-auto"
+          className="bg-telemetry-volt text-telemetry-base font-bold py-2 px-4 rounded-lg hover:bg-telemetry-volt/90 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-colors text-sm self-start sm:self-auto"
         >
           Novo Atleta
         </button>

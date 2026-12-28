@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Modal } from '@/components/ui/modal';
 import { LEGAL_DOCUMENTS, type LegalDocumentKey } from '@/core/legal/legal-documents';
 import { acceptLegalDocument } from './legal-acceptance.api';
 
@@ -10,7 +11,9 @@ interface LegalAcceptanceModalProps {
   onAccepted: (version?: string) => void;
 }
 
-/** Modal reutilizável para aceite de instrumentos jurídicos da Camada 2. */
+const noop = () => undefined;
+
+/** Modal reutilizável para aceite bloqueante de instrumentos jurídicos da Camada 2. */
 export function LegalAcceptanceModal({ documentKey, ctId, onAccepted }: LegalAcceptanceModalProps) {
   const doc = LEGAL_DOCUMENTS[documentKey];
   const [checked, setChecked] = useState(false);
@@ -36,38 +39,46 @@ export function LegalAcceptanceModal({ documentKey, ctId, onAccepted }: LegalAcc
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
-      <div className="w-full max-w-lg rounded-2xl border border-telemetry-border/30 bg-telemetry-card p-6 shadow-2xl space-y-4 text-telemetry-text-primary">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-telemetry-blue-light font-semibold">Versão {doc.version}</p>
-          <h2 id="legal-modal-title" className="text-lg font-bold mt-1">{doc.title}</h2>
-        </div>
-
-        <div className="max-h-64 overflow-y-auto rounded-lg border border-telemetry-border/20 bg-telemetry-base/60 p-4 text-xs leading-relaxed text-telemetry-text-muted whitespace-pre-line">
-          {doc.body}
-        </div>
-
-        <label className="flex items-start gap-2.5 text-xs text-telemetry-text-primary cursor-pointer">
-          <input
-            type="checkbox"
-            checked={checked}
-            onChange={(e) => setChecked(e.target.checked)}
-            className="mt-0.5 rounded border-telemetry-border/30"
-          />
-          <span>Li e concordo com os termos acima</span>
-        </label>
-
-        {error && <p className="text-xs text-telemetry-error">{error}</p>}
-
-        <button
-          type="button"
-          disabled={!checked || submitting}
-          onClick={handleConfirm}
-          className="w-full rounded-lg bg-telemetry-blue py-2.5 text-sm font-semibold text-white transition-opacity disabled:opacity-40"
-        >
-          {submitting ? 'Registrando...' : 'Confirmar aceite'}
-        </button>
+    <Modal
+      open
+      onClose={noop}
+      size="lg"
+      showCloseButton={false}
+      closeOnBackdrop={false}
+      closeOnEscape={false}
+      ariaLabelledBy="legal-modal-title"
+      panelClassName="p-6 overflow-y-auto space-y-4"
+    >
+      <div>
+        <p className="text-xs uppercase tracking-wide text-telemetry-blue-light font-semibold">Versão {doc.version}</p>
+        <h2 id="legal-modal-title" className="text-lg font-bold mt-1">{doc.title}</h2>
       </div>
-    </div>
+
+      <div className="max-h-64 overflow-y-auto rounded-lg border border-telemetry-border/20 bg-telemetry-base/60 p-4 text-xs leading-relaxed text-telemetry-text-muted whitespace-pre-line">
+        {doc.body}
+      </div>
+
+      <label className="flex items-start gap-2.5 text-xs text-telemetry-text-primary cursor-pointer">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => setChecked(e.target.checked)}
+          className="mt-0.5 rounded border-telemetry-border/30"
+        />
+        <span>Li e concordo com os termos acima</span>
+      </label>
+
+      {error && <p role="alert" className="text-xs text-telemetry-error dark:text-red-300">{error}</p>}
+
+      <button
+        type="button"
+        disabled={!checked || submitting}
+        aria-busy={submitting}
+        onClick={handleConfirm}
+        className="w-full rounded-lg bg-telemetry-blue py-2.5 text-sm font-semibold text-white transition-opacity disabled:opacity-40 cursor-pointer"
+      >
+        {submitting ? 'Registrando...' : 'Confirmar aceite'}
+      </button>
+    </Modal>
   );
 }

@@ -16,7 +16,7 @@ function TabButton({
       role="tab"
       aria-selected={isActive}
       onClick={onClick}
-      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap lg:w-full ${
+      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap lg:w-full ${
         isActive
           ? 'bg-telemetry-active border-2 border-telemetry-volt text-telemetry-text-primary shadow-[0_0_12px_rgba(204,255,0,0.2)]'
           : 'bg-white/5 border border-white/10 text-telemetry-text-muted hover:bg-white/10'

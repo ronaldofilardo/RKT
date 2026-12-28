@@ -39,7 +39,7 @@ export function ServeButton({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={active}
-      className={`flex flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-sm sm:text-base font-bold tracking-wide select-none transition-all min-h-[clamp(40px,6dvh,56px)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 ${VARIANT_STYLES[variant]} ${active ? 'ring-2 ring-white/60' : ''}`}
+      className={`flex flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-sm sm:text-base font-bold tracking-wide select-none transition-opacity min-h-[clamp(40px,6dvh,56px)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 ${VARIANT_STYLES[variant]} ${active ? 'ring-2 ring-white/60' : ''}`}
     >
       <div className="flex items-center justify-center gap-1.5 leading-none">
         {icon && (
