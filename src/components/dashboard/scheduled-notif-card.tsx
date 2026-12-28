@@ -51,7 +51,7 @@ export function ScheduledNotifCard({ notification, onDismiss }: ScheduledNotifCa
           <p className="text-xs text-telemetry-text-muted flex items-center gap-1.5 flex-wrap">
             <span>Criado por: <span className="text-telemetry-text-primary font-medium">{payload.createdByName}</span></span>
             {payload.creatorRole && (
-              <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30">
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30">
                 {payload.creatorRole}
               </span>
             )}

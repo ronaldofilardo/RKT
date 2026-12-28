@@ -66,7 +66,7 @@ export function AthleteTableRow({
           {birthDateLabel ? (
             <span className="text-telemetry-text-primary font-sans tabular-nums">{birthDateLabel}</span>
           ) : (
-            <span title="Data de nascimento não informada" className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-telemetry-alert/20 text-telemetry-alert border border-telemetry-alert/40">
+            <span title="Data de nascimento não informada" className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-telemetry-alert/20 text-telemetry-alert border border-telemetry-alert/40">
               Informar data
             </span>
           )}

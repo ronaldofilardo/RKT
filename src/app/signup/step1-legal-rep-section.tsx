@@ -17,8 +17,8 @@ export function Step1LegalRepSection({ form, onChange }: Step1LegalRepSectionPro
   }, [onChange]);
 
   return (
-    <div className="space-y-3 pt-4 border-t">
-      <span className="text-sm font-medium text-gray-700">Representante Legal</span>
+    <div className="space-y-3 pt-4 border-t border-telemetry-border/20">
+      <span className="text-sm font-medium text-telemetry-text-primary">Representante Legal</span>
       <div className="grid grid-cols-2 gap-3">
         <FormField
           id="gestor-legal-rep-nome"

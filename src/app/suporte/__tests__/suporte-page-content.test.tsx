@@ -104,14 +104,14 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
 
   it('troca para a aba Gestores ao clicar', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Gestores' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Gestores' }));
     expect(screen.getByText('Gestão de Gestores')).toBeInTheDocument();
     expect(screen.queryByText('Gestão de Academias')).not.toBeInTheDocument();
   });
 
   it('troca para a aba Contas Avulsas e exibe os cards com a lista movida da aba Externos', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Contas Avulsas' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Contas Avulsas' }));
 
     expect(screen.getByText('Atletas Avulsos')).toBeInTheDocument();
     expect(screen.getByText('Treinadores Avulsos')).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
 
   it('filtra a lista ao clicar no card Treinadores Avulsos', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Contas Avulsas' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Contas Avulsas' }));
     fireEvent.click(screen.getByRole('button', { name: /Treinadores Avulsos/ }));
 
     expect(screen.getByText('Nenhum treinador avulso encontrado.')).toBeInTheDocument();
@@ -135,7 +135,7 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
 
   it('filtra a lista ao clicar no card Espectadores Avulsos', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Contas Avulsas' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Contas Avulsas' }));
     fireEvent.click(screen.getByRole('button', { name: /Espectadores Avulsos/ }));
 
     // u2 e u3 não têm membership; u1 (gestor) e u4 (conta de atleta) ficam de fora
@@ -148,7 +148,7 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
 
   it('lista conta de atleta sem clube junto do card Atletas Avulsos', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Contas Avulsas' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Contas Avulsas' }));
 
     expect(screen.getByText('Atletas Sem Conta (1)')).toBeInTheDocument();
     expect(screen.getByText('Atletas com conta, sem clube (1)')).toBeInTheDocument();
@@ -183,7 +183,7 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
 
   it('exibe badge e aba Pedidos de Senha com solicitações pendentes', () => {
     renderPage();
-    const tabBtn = screen.getByRole('button', { name: /Pedidos de Senha/ });
+    const tabBtn = screen.getByRole('tab', { name: /Pedidos de Senha/ });
     expect(within(tabBtn).getByText('1')).toBeInTheDocument();
 
     fireEvent.click(tabBtn);

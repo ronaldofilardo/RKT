@@ -25,7 +25,7 @@ export function TabBar({ activeTab, onTabChange, hasAdvancedStats }: TabBarProps
               ? 'bg-telemetry-card text-telemetry-text-primary shadow-sm border border-white/10'
               : tab.disabled
                 ? 'text-telemetry-text-muted/50 cursor-not-allowed'
-                : 'text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/'
+                : 'text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60'
           }`}
         >
           {tab.label}

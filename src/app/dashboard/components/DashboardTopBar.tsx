@@ -41,7 +41,7 @@ export function DashboardTopBar({
             <button
               type="button" data-testid="header-back-button" onClick={handleBack}
               aria-label="Voltar para o início" title="Voltar para o início"
-              className="p-1 sm:px-2 sm:py-1 rounded-lg text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/10 transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
+              className="p-1 sm:px-2 sm:py-1 rounded-lg text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
               <svg className="w-5 h-5 text-telemetry-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -71,7 +71,7 @@ export function DashboardTopBar({
               type="button" data-testid="hamburger-menu-button"
               onClick={() => { const next = !menuOpen; logger.debug("[DashboardPage] hamburger click menuOpen=", next); setMenuOpen(next); }}
               aria-label="Abrir menu" aria-expanded={menuOpen}
-              className="p-2 rounded-lg text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors cursor-pointer"
             >
               <svg className="w-6 h-6 text-telemetry-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />

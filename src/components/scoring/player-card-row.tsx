@@ -62,7 +62,7 @@ export function PlayerCardRow({ name, isServer, isReceiver, isPartner, onChangeS
         </span>
       )}
       {isReceiver && (
-        <span className="text-[9px] font-bold px-1 py-0.2 bg-white/10 text-telemetry-text-muted rounded">
+        <span className="text-[9px] font-bold px-1 py-0.5 bg-white/10 text-telemetry-text-muted rounded">
           REC
         </span>
       )}

@@ -10,19 +10,19 @@ describe('TabNav - Painel do Gestor', () => {
     const handleTabChange = jest.fn();
     render(<TabNav tab="coaches" onTabChange={handleTabChange} />);
 
-    expect(screen.getByRole('button', { name: 'Treinadores' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Atletas' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Afiliados/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Partidas' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clube' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ajuda' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Treinadores' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Atletas' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Afiliados/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Partidas' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Clube' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Ajuda' })).toBeInTheDocument();
   });
 
   it('chama onTabChange quando uma aba é clicada', () => {
     const handleTabChange = jest.fn();
     render(<TabNav tab="coaches" onTabChange={handleTabChange} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Atletas' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Atletas' }));
     expect(handleTabChange).toHaveBeenCalledWith('athletes');
   });
 
@@ -30,15 +30,17 @@ describe('TabNav - Painel do Gestor', () => {
     const handleTabChange = jest.fn();
     render(<TabNav tab="coaches" onTabChange={handleTabChange} />);
 
-    const activeBtn = screen.getByRole('button', { name: 'Treinadores' });
-    const inactiveBtn = screen.getByRole('button', { name: 'Atletas' });
+    const activeBtn = screen.getByRole('tab', { name: 'Treinadores' });
+    const inactiveBtn = screen.getByRole('tab', { name: 'Atletas' });
 
+    expect(activeBtn).toHaveAttribute('aria-selected', 'true');
     expect(activeBtn.className).toContain('text-telemetry-text-primary');
     expect(activeBtn.className).toContain('border-telemetry-blue-light');
     expect(activeBtn.className).not.toContain('text-telemetry-blue ');
-    expect(activeBtn.querySelector('span')).toBeNull();
+    expect(activeBtn.textContent).toBe('Treinadores');
 
+    expect(inactiveBtn).toHaveAttribute('aria-selected', 'false');
     expect(inactiveBtn.className).toContain('text-telemetry-text-muted');
-    expect(inactiveBtn.querySelector('span')).toBeNull();
+    expect(inactiveBtn.textContent).toBe('Atletas');
   });
 });

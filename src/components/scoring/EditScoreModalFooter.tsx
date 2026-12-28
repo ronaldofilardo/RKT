@@ -20,12 +20,12 @@ export function EditScoreModalFooter({
   const isConfirmDisabled = !canConfirm || hasErrors || isConfirming;
 
   return (
-    <div className="px-5 py-3 border-t border-white/10 flex gap-3">
+    <div className="px-5 py-3 border-t border-telemetry-border/15 flex gap-3">
       <button
         type="button"
         onClick={onCancel}
         disabled={isConfirming}
-        className="flex-1 px-4 py-2.5 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary font-medium rounded-lg hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="flex-1 px-4 py-2.5 bg-telemetry-elevated border border-telemetry-border/20 text-telemetry-text-primary font-medium rounded-lg hover:bg-telemetry-elevated/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         Cancelar
       </button>
@@ -33,7 +33,7 @@ export function EditScoreModalFooter({
         type="button"
         onClick={onConfirm}
         disabled={isConfirmDisabled}
-        className="flex-1 px-4 py-2.5 bg-sky-700 text-white font-medium rounded-lg hover:bg-sky-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+        className="flex-1 px-4 py-2.5 bg-telemetry-blue text-white font-medium rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity shadow-sm"
       >
         {isConfirming ? (
           <span className="flex items-center justify-center gap-2">

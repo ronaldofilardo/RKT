@@ -1,5 +1,6 @@
 'use client';
 
+import { Tabs } from '@/components/ui/tabs';
 import type { GestorTab } from './types';
 
 interface TabNavProps {
@@ -7,37 +8,26 @@ interface TabNavProps {
   onTabChange: (tab: GestorTab) => void;
 }
 
+const GESTOR_TABS: ReadonlyArray<{ key: GestorTab; label: string; dataTour: string }> = [
+  { key: 'coaches', label: 'Treinadores', dataTour: 'gestor-tab-coaches' },
+  { key: 'athletes', label: 'Atletas', dataTour: 'gestor-tab-athletes' },
+  { key: 'matches', label: 'Partidas', dataTour: 'gestor-tab-matches' },
+  { key: 'club', label: 'Clube', dataTour: 'gestor-tab-club' },
+  { key: 'help', label: 'Ajuda', dataTour: 'gestor-tab-help' },
+];
+
 export function TabNav({
   tab,
   onTabChange,
 }: TabNavProps) {
-  const tabs: Array<{ key: GestorTab; label: string }> = [
-    { key: 'coaches', label: 'Treinadores' },
-    { key: 'athletes', label: 'Atletas' },
-    { key: 'matches', label: 'Partidas' },
-    { key: 'club', label: 'Clube' },
-    { key: 'help', label: 'Ajuda' },
-  ];
-
   return (
-    <div data-tour="gestor-tabs" className="flex gap-2 mb-4 border-b border-telemetry-border/20 pb-2 overflow-x-auto">
-      {tabs.map((t) => {
-        const isActive = tab === t.key;
-        return (
-          <button
-            key={t.key}
-            data-tour={`gestor-tab-${t.key}`}
-            onClick={() => onTabChange(t.key)}
-            className={`px-3 py-2 text-sm font-medium border-b-2 flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-              isActive
-                ? 'border-telemetry-blue-light text-telemetry-text-primary font-semibold'
-                : 'border-transparent text-telemetry-text-muted hover:text-telemetry-text-primary'
-            }`}
-          >
-            {t.label}
-          </button>
-        );
-      })}
-    </div>
+    <Tabs
+      items={GESTOR_TABS}
+      activeKey={tab}
+      onChange={onTabChange}
+      ariaLabel="Seções do painel do gestor"
+      dataTour="gestor-tabs"
+      className="mb-4"
+    />
   );
 }

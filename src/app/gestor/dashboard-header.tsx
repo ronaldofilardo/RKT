@@ -20,7 +20,7 @@ export function DashboardHeader({ me }: DashboardHeaderProps) {
       <div>
         <h1 className="sr-only">Painel do Gestor</h1>
         <p className="text-sm text-telemetry-text-muted">
-          Academia: <span className="text-telemetry-text-primary font-medium">{me.user.name}</span> · CPF: {me.user.cpf}
+          Gestor: <span className="text-telemetry-text-primary font-medium">{me.user.name}</span>
         </p>
       </div>
       <div className="flex items-center gap-2">

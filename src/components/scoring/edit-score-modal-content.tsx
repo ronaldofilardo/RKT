@@ -49,7 +49,7 @@ export function EditScoreModalContent({
   return (
     <div className="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-2.5">
       {hasErrors && (
-        <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+        <div role="alert" className="p-4 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 rounded-lg text-sm">
           {confirmError || floorValidationError}
         </div>
       )}

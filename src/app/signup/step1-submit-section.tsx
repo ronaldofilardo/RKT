@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+
 interface Step1SubmitSectionProps {
   onNext: () => void;
   submitting: boolean;
@@ -8,14 +10,9 @@ interface Step1SubmitSectionProps {
 export function Step1SubmitSection({ onNext, submitting }: Step1SubmitSectionProps) {
   return (
     <div className="flex justify-end">
-      <button
-        type="button"
-        onClick={onNext}
-        disabled={submitting}
-        className="bg-sky-700 text-white font-semibold py-2.5 px-6 rounded-lg hover:bg-sky-800 disabled:opacity-50"
-      >
+      <Button type="button" onClick={onNext} disabled={submitting}>
         Avançar para Responsável
-      </button>
+      </Button>
     </div>
   );
 }

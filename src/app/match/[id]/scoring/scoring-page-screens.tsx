@@ -20,7 +20,7 @@ const BANNER: Record<Exclude<SyncStatus, 'synced'>, { className: string; text: s
 export function LoadingScreen() {
   return (
     <div className="flex items-center justify-center h-screen">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-sky-600" />
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-telemetry-blue" />
     </div>
   );
 }
@@ -29,8 +29,8 @@ export function ErrorScreen({ message, onBack }: { message: string; onBack: () =
   return (
     <div className="flex items-center justify-center h-screen">
       <div className="text-center">
-        <p className="text-red-600 font-semibold">{message}</p>
-        <button onClick={onBack} className="mt-4 text-sky-600 underline">
+        <p className="text-telemetry-error dark:text-red-300 font-semibold">{message}</p>
+        <button type="button" onClick={onBack} className="mt-4 text-telemetry-blue-light underline cursor-pointer">
           Voltar ao dashboard
         </button>
       </div>
@@ -81,7 +81,7 @@ export function TimelineLoadingOverlay() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className="bg-telemetry-card border border-white/10 rounded-2xl px-6 py-5 flex flex-col items-center gap-3">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-telemetry-blue" />
         <p className="text-sm text-telemetry-text-primary font-medium">
           Carregando linha do tempo completa...
         </p>

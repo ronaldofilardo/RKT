@@ -23,6 +23,7 @@ export function ModalHeader({ step, onClose }: ModalHeaderProps) {
           </p>
         </div>
         <button
+          type="button"
           onClick={onClose}
           aria-label="Fechar"
           className="text-telemetry-text-muted hover:text-telemetry-text-primary p-1 rounded-lg transition-colors cursor-pointer"
@@ -41,7 +42,7 @@ export function ModalHeader({ step, onClose }: ModalHeaderProps) {
       >
         <div
           data-testid="gestor-onboarding-progress-fill"
-          className="h-full bg-telemetry-blue rounded-full transition-all"
+          className="h-full bg-telemetry-blue rounded-full transition-[width] duration-200"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -56,6 +57,11 @@ interface ModalErrorProps {
 export function ModalError({ error }: ModalErrorProps) {
   if (!error) return null;
   return (
-    <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">{error}</div>
+    <div
+      role="alert"
+      className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg"
+    >
+      {error}
+    </div>
   );
 }

@@ -47,11 +47,11 @@ export function buildMatchCardViewModel(params: {
 
   const courtType = (match.courtType ?? 'HARD').toUpperCase();
   const courtBorderClass = d.isFinished
-    ? 'border-l-4 border-emerald-600 dark:border-telemetry-volt dark:shadow-[0_0_12px_rgba(204,255,0,0.35)]'
+    ? 'border-l-4 border-telemetry-volt dark:shadow-[0_0_12px_rgba(204,255,0,0.35)]'
     : (COURT_BORDER_CLASS[courtType] ?? COURT_BORDER_CLASS.HARD);
 
   const finishedCardClass = d.isFinished
-    ? 'bg-emerald-50/40 dark:bg-[#0c1424] border-emerald-500/40 dark:border-telemetry-volt/30 dark:ring-1 dark:ring-telemetry-volt/25 shadow-md'
+    ? 'bg-telemetry-card border-telemetry-volt/35 dark:ring-1 dark:ring-telemetry-volt/25 shadow-md'
     : 'bg-telemetry-card border-telemetry-border/10';
 
   const currentSetIndex = findCurrentSetIndex(

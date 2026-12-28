@@ -21,20 +21,20 @@ export function PasswordInput({
         id={id}
         name={name}
         type={showPassword ? 'text' : 'password'}
-        className={`w-full px-3 py-2.5 pr-11 text-sm border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
+        className={`w-full px-3 py-2.5 pr-11 text-sm border rounded-lg bg-telemetry-elevated text-telemetry-text-primary placeholder:text-telemetry-text-muted/70 focus:outline-none focus:ring-2 transition-colors ${
           error
-            ? 'border-red-500 focus:border-red-500 focus:ring-red-200 bg-red-50/20'
-            : 'border-gray-300 focus:border-sky-600 focus:ring-sky-100'
+            ? 'border-telemetry-error focus:border-telemetry-error focus:ring-telemetry-error/30 bg-telemetry-error/10'
+            : 'border-telemetry-border/20 focus:border-telemetry-blue focus:ring-telemetry-blue/30'
         } ${className}`}
         {...props}
       />
       <button
         type="button"
         onClick={() => setShowPassword((prev) => !prev)}
-        aria-label={showPassword ? 'Ocultar' : 'Visualizar'}
+        aria-label={showPassword ? 'Ocultar senha' : 'Visualizar senha'}
         aria-pressed={showPassword}
         title={showPassword ? 'Ocultar senha' : 'Visualizar senha'}
-        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-sky-200 rounded"
+        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-telemetry-text-muted hover:text-telemetry-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded transition-colors"
       >
         {showPassword ? (
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">

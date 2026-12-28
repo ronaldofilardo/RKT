@@ -45,7 +45,7 @@ export function PersonalDataSection({
   };
 
   return (
-    <section className="rounded-xl border border-white/10 bg-telemetry-card p-4 space-y-4">
+    <section className="rounded-xl border border-telemetry-border/15 bg-telemetry-card p-4 space-y-4">
       <div>
         <h2 className="text-base font-semibold text-telemetry-text-primary">Dados Pessoais</h2>
         <p className="text-xs text-telemetry-text-muted">{resolvePersonalDataSubtitle(isMinorLocked, isClubOnly)}</p>
@@ -57,11 +57,11 @@ export function PersonalDataSection({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="user-name" className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">Nome</label>
-              <input id="user-name" type="text" value={editingName} onChange={(e) => setEditingName(e.target.value)} disabled={saving} minLength={2} maxLength={120} className="w-full rounded-lg border border-white/10 bg-telemetry-elevated px-3 py-1.5 text-sm text-telemetry-text-primary focus:border-telemetry-volt focus:outline-none" />
+              <input id="user-name" type="text" value={editingName} onChange={(e) => setEditingName(e.target.value)} disabled={saving} minLength={2} maxLength={120} className="w-full rounded-lg border border-telemetry-border/15 bg-telemetry-elevated px-3 py-1.5 text-sm text-telemetry-text-primary focus:border-telemetry-volt focus:outline-none" />
             </div>
             <div>
               <label htmlFor="user-cpf" className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">CPF (não editável)</label>
-              <input id="user-cpf" type="text" value={cpfLabel} disabled className="w-full rounded-lg border border-white/5 bg-white/5 px-3 py-1.5 text-sm text-telemetry-text-muted font-sans tabular-nums cursor-not-allowed" />
+              <input id="user-cpf" type="text" value={cpfLabel} disabled className="w-full rounded-lg border border-telemetry-border/10 bg-telemetry-elevated/60 px-3 py-1.5 text-sm text-telemetry-text-muted font-sans tabular-nums cursor-not-allowed" />
             </div>
             <div>
               <span className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">Data de nascimento</span>
@@ -77,8 +77,8 @@ export function PersonalDataSection({
           )}
         </form>
       )}
-      {message && <p role="status" className="text-sm text-emerald-800 dark:text-telemetry-volt">{message}</p>}
-      {error && <p role="alert" className="text-sm text-telemetry-alert">{error}</p>}
+      {message && <p role="status" className="text-sm text-telemetry-volt">{message}</p>}
+      {error && <p role="alert" className="text-sm text-telemetry-error dark:text-red-300">{error}</p>}
     </section>
   );
 }

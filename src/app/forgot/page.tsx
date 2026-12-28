@@ -35,9 +35,9 @@ export default function ForgotPasswordPage() {
         </div>
         <h1 className="text-2xl font-bold text-center text-telemetry-text-primary mb-2">Esqueceu sua senha?</h1>
         <p className="text-sm text-center text-telemetry-text-muted mb-6">Informe o e-mail ou CPF da sua conta</p>
-        {error && <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 text-red-500 dark:text-red-400 text-sm rounded-lg">{error}</div>}
+        {error && <div role="alert" className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg">{error}</div>}
         {success ? (
-          <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-lg text-center">
+          <div className="p-4 bg-telemetry-volt/10 border border-telemetry-volt/30 text-telemetry-volt rounded-lg text-center">
             <p className="font-semibold mb-2">Pronto! Verifique seu contato</p>
             <p className="text-xs mb-4 text-telemetry-text-muted">Se encontrarmos sua conta, você receberá um link para criar uma nova senha em breve.</p>
             <Link href="/login" className="inline-block bg-telemetry-blue hover:opacity-90 text-white font-semibold py-2 px-6 rounded-lg text-sm transition-colors">
@@ -46,7 +46,9 @@ export default function ForgotPasswordPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <label htmlFor="forgot-identifier" className="sr-only">Seu e-mail ou CPF</label>
             <input
+              id="forgot-identifier"
               type="text"
               placeholder="Seu e-mail ou CPF"
               required
@@ -54,7 +56,9 @@ export default function ForgotPasswordPage() {
               onChange={(e) => setIdentifier(e.target.value)}
               className="w-full border border-telemetry-border/20 bg-telemetry-elevated/40 text-telemetry-text-primary rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-telemetry-blue"
             />
+            <label htmlFor="forgot-contact" className="sr-only">WhatsApp ou telefone (opcional)</label>
             <input
+              id="forgot-contact"
               type="text"
               placeholder="WhatsApp ou telefone (opcional)"
               value={contact}
@@ -69,7 +73,7 @@ export default function ForgotPasswordPage() {
               {loading ? 'Enviando...' : 'Enviar link de recuperação'}
             </button>
             <div className="text-center text-xs text-telemetry-text-muted mt-3 border-t border-telemetry-border/10 pt-3">
-              Lembrou a senha? <Link href="/login" className="text-telemetry-blue hover:text-telemetry-blue-light font-semibold hover:underline">Voltar ao login</Link>
+              Lembrou a senha? <Link href="/login" className="text-telemetry-blue-light font-semibold hover:underline">Voltar ao login</Link>
             </div>
           </form>
         )}

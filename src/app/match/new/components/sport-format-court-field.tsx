@@ -23,7 +23,7 @@ export function SportFormatCourtField({ courtType, onCourtChange }: SportFormatC
             ${
               courtType === court.value
                 ? 'border-current ring-2 ring-offset-2 ring-offset-telemetry-base scale-105'
-                : 'border-white/10 hover:border-white/20 hover:bg-white/'
+                : 'border-white/10 hover:border-white/20 hover:bg-telemetry-elevated/60'
             }`}
             style={
               {

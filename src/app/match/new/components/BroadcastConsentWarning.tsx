@@ -37,9 +37,9 @@ export function BroadcastConsentWarning({
     <div
       role="status"
       aria-live="polite"
-      className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200 space-y-1"
+      className="mt-2 rounded-lg border border-telemetry-alert/40 bg-telemetry-alert/10 p-3 text-xs text-telemetry-text-primary space-y-1"
     >
-      <p className="font-semibold text-amber-100">
+      <p className="font-semibold text-telemetry-alert">
         Autorização do responsável pendente (ECA Digital)
       </p>
       <p>

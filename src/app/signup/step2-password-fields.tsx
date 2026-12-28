@@ -19,7 +19,7 @@ export function Step2PasswordFields({ step2, onChange }: Step2PasswordFieldsProp
   return (
     <>
       <div>
-        <label htmlFor="gestor-senha" className="text-sm font-medium text-gray-700 block mb-1">Senha</label>
+        <label htmlFor="gestor-senha" className="text-sm font-medium text-telemetry-text-primary block mb-1">Senha</label>
         <PasswordInput
           id="gestor-senha"
           name="password"
@@ -31,7 +31,7 @@ export function Step2PasswordFields({ step2, onChange }: Step2PasswordFieldsProp
         />
       </div>
       <div>
-        <label htmlFor="gestor-confirmar-senha" className="text-sm font-medium text-gray-700 block mb-1">Confirme a senha</label>
+        <label htmlFor="gestor-confirmar-senha" className="text-sm font-medium text-telemetry-text-primary block mb-1">Confirme a senha</label>
         <PasswordInput
           id="gestor-confirmar-senha"
           name="confirmPassword"
@@ -43,7 +43,7 @@ export function Step2PasswordFields({ step2, onChange }: Step2PasswordFieldsProp
           required
         />
         {!passwordsMatch && (
-          <span className="text-xs text-red-500 mt-1 block font-medium">As senhas não conferem</span>
+          <span className="text-xs text-telemetry-error dark:text-red-300 mt-1 block font-medium">As senhas não conferem</span>
         )}
       </div>
     </>

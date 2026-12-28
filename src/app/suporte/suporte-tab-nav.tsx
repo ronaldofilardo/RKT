@@ -1,5 +1,6 @@
 'use client';
 
+import { Tabs } from '@/components/ui/tabs';
 import type { SuporteTab } from './types';
 
 interface SuporteTabNavProps {
@@ -20,25 +21,12 @@ export function SuporteTabNav({ tab, onTabChange, clubesBadge = 0, senhasBadge =
   ];
 
   return (
-    <div className="flex gap-2 mb-4 border-b border-telemetry-border/20 pb-2 overflow-x-auto">
-      {tabs.map((t) => (
-        <button
-          key={t.key}
-          onClick={() => onTabChange(t.key)}
-          className={`px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-            tab === t.key
-              ? 'border-telemetry-blue-light text-telemetry-text-primary font-semibold'
-              : 'border-transparent text-telemetry-text-muted hover:text-telemetry-text-primary'
-          }`}
-        >
-          {t.label}
-          {t.badge > 0 && (
-            <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-telemetry-error text-white text-[10px] font-bold tabular-nums">
-              {t.badge}
-            </span>
-          )}
-        </button>
-      ))}
-    </div>
+    <Tabs
+      items={tabs}
+      activeKey={tab}
+      onChange={onTabChange}
+      ariaLabel="Seções do painel de suporte"
+      className="mb-4"
+    />
   );
 }

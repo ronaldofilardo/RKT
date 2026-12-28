@@ -16,23 +16,23 @@ export function Step1IdentitySection({ form, onChange }: Step1IdentitySectionPro
   return (
     <div className="grid grid-cols-1 gap-3">
       <div>
-        <label htmlFor="gestor-razao-social" className="text-sm font-medium text-gray-700">Razão Social</label>
+        <label htmlFor="gestor-razao-social" className="text-sm font-medium text-telemetry-text-primary">Razão Social</label>
         <input
           id="gestor-razao-social"
           type="text"
           value={form.razaoSocial}
           onChange={(e) => handleChange('razaoSocial', e.target.value)}
-          className="w-full border rounded-lg p-2.5 text-sm"
+          className="w-full border border-telemetry-border/20 bg-telemetry-elevated text-telemetry-text-primary rounded-lg p-2.5 text-sm"
         />
       </div>
       <div>
-        <label htmlFor="gestor-nome-fantasia" className="text-sm font-medium text-gray-700">Nome Fantasia (Academia)</label>
+        <label htmlFor="gestor-nome-fantasia" className="text-sm font-medium text-telemetry-text-primary">Nome Fantasia (Academia)</label>
         <input
           id="gestor-nome-fantasia"
           type="text"
           value={form.nomeFantasia}
           onChange={(e) => handleChange('nomeFantasia', e.target.value)}
-          className="w-full border rounded-lg p-2.5 text-sm"
+          className="w-full border border-telemetry-border/20 bg-telemetry-elevated text-telemetry-text-primary rounded-lg p-2.5 text-sm"
         />
       </div>
     </div>
