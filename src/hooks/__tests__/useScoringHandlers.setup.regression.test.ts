@@ -39,7 +39,7 @@ function buildContext(overrides: Partial<Parameters<typeof useScoringHandlers>[0
     tokenRef: { current: 'test-token' }, modalParamsRef: { current: {} },
     openRef: { current: jest.fn() }, pointSequenceRef: { current: 0 }, serveErrorState,
     setMatch: jest.fn(), setScoreState: jest.fn(), setIsLoading: jest.fn(), setError: jest.fn(),
-    setSetupLoading: jest.fn(), setPointsHistory: jest.fn(), setShowFinishedBanner: jest.fn(),
+    setSetupLoading: jest.fn(), setPointsHistory: jest.fn(),
     closeServeErrorModal: jest.fn(), setFirstServeError: jest.fn(), clearFirstServeError: jest.fn(),
     setServeStep: jest.fn(), open: jest.fn(), close: jest.fn(), closeAll: jest.fn(),
     isProcessingRef: { current: false }, debounceTimerRef: { current: null },

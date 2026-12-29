@@ -52,7 +52,6 @@ describe('point-sync — timeout/abort sem retry imediato duplo', () => {
       setError,
       pointSequenceRef: { current: 1 },
       applySuccessResult: jest.fn(),
-      setShowFinishedBanner: jest.fn(),
     });
 
     const out = await syncFlow(sampleFlow, 2);

@@ -9,7 +9,7 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
   const {
     match, isOnline, enqueue, engineRef, tokenRef, modalParamsRef, pointSequenceRef,
     matchVersionRef, lastPointLogIdRef, isProcessingRef, serveErrorState, serverHelpers,
-    pointSync, closeAll, setScoreState, setPointsHistory, setMatch, setShowFinishedBanner,
+    pointSync, closeAll, setScoreState, setPointsHistory, setMatch,
     setError, fetchMatch, onPointProcessed, onAudioUploaded, uploadAudioNote,
     clearFirstServeError, setServeStep,
   } = deps;
@@ -20,8 +20,6 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
 
   const syncPointFlow = createSyncPointFlow({
     isOnline, pointSync, enqueue, fetchMatch, setError, pointSequenceRef, applySuccessResult,
-    // S4b fix: necessário para tratar MATCH_ALREADY_FINISHED sem travar a tela
-    setShowFinishedBanner,
   });
 
   const applyPoint = async (flow: PointFlow): Promise<string | undefined> => {
@@ -32,7 +30,6 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
         matchId: match.id,
       });
       if (match.state === "FINISHED") {
-        setShowFinishedBanner(true);
         void fetchMatch(true);
         return undefined;
       }
@@ -58,7 +55,6 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
       const synced = await syncPointFlow(flow, seq);
       if (synced.handled) return synced.pointLogId;
 
-      if (newState.isFinished) setShowFinishedBanner(true);
       return undefined;
     } catch (err) {
       logger.error("[applyPoint]", err);

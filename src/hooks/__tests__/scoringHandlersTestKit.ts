@@ -121,7 +121,6 @@ export function createMockContext(overrides: CtxOverrides = {}): Ctx {
     setError: jest.fn(),
     setSetupLoading: jest.fn(),
     setPointsHistory: jest.fn(),
-    setShowFinishedBanner: jest.fn(),
     closeServeErrorModal: jest.fn(),
     openServeErrorModal: jest.fn(),
     setFirstServeError: jest.fn(),

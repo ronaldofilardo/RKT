@@ -68,7 +68,6 @@ export function createMockContext(overrides: Partial<Parameters<typeof useScorin
     setError: jest.fn(),
     setSetupLoading: jest.fn(),
     setPointsHistory: jest.fn(),
-    setShowFinishedBanner: jest.fn(),
     closeServeErrorModal: jest.fn(),
     setFirstServeError: jest.fn(),
     clearFirstServeError: jest.fn(),

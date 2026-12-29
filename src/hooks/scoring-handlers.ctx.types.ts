@@ -29,7 +29,6 @@ export interface ScoringHandlersContext {
   setError: Dispatch<SetStateAction<string | null>>;
   setSetupLoading: Dispatch<SetStateAction<boolean>>;
   setPointsHistory: Dispatch<SetStateAction<string[]>>;
-  setShowFinishedBanner: Dispatch<SetStateAction<boolean>>;
 
   closeServeErrorModal: () => void;
   openServeErrorModal: (type: 'out' | 'net', step: 'first' | 'second') => void;

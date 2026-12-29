@@ -15,7 +15,6 @@ interface PointSyncFlowDeps {
   setError: PointProcessorDeps["setError"];
   pointSequenceRef: PointProcessorDeps["pointSequenceRef"];
   applySuccessResult: ApplySuccessResult;
-  setShowFinishedBanner: PointProcessorDeps["setShowFinishedBanner"];
 }
 
 function buildClientEventId(flow: PointFlow): string {
@@ -25,7 +24,7 @@ function buildClientEventId(flow: PointFlow): string {
 }
 
 export function createSyncPointFlow({
-  isOnline, pointSync, enqueue, fetchMatch, setError, pointSequenceRef, applySuccessResult, setShowFinishedBanner,
+  isOnline, pointSync, enqueue, fetchMatch, setError, pointSequenceRef, applySuccessResult,
 }: PointSyncFlowDeps) {
   const retryPointSync = async (flow: PointFlow, retrySeq: number, clientEventId: string) => {
     const res = await pointSync.syncPointToServer(flow, retrySeq, clientEventId);
@@ -33,7 +32,7 @@ export function createSyncPointFlow({
       setError(null);
       return { handled: true, pointLogId: applySuccessResult(res.serverResponse) };
     }
-    if (res.needsMatchFinish) { await fetchMatch(true); setShowFinishedBanner(true); return { handled: true }; }
+    if (res.needsMatchFinish) { await fetchMatch(true); return { handled: true }; }
     if (res.isDeterministicError) { await fetchMatch(true); return { handled: false }; }
     if (res.needsResync || res.needsLogin) await pointSync.queuePointForOffline(enqueue, flow, retrySeq);
     if (res.needsResync) setError(SYNC_QUEUED_MSG);
@@ -47,7 +46,7 @@ export function createSyncPointFlow({
 
     const res = await pointSync.syncPointToServer(flowWithId, seq, clientEventId);
     if (res.success && res.serverResponse?.scoreState) return { handled: true, pointLogId: applySuccessResult(res.serverResponse) };
-    if (res.needsMatchFinish) { await fetchMatch(true); setShowFinishedBanner(true); return { handled: true }; }
+    if (res.needsMatchFinish) { await fetchMatch(true); return { handled: true }; }
     if (res.isDeterministicError) { await fetchMatch(true); return { handled: false }; }
     if (res.needsLogin) { await pointSync.queuePointForOffline(enqueue, flowWithId, seq); return { handled: false }; }
     if (res.needsResync && res.skipImmediateRetry) {

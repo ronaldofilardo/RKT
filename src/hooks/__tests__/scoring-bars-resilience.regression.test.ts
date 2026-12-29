@@ -23,7 +23,6 @@ function makeState(): ScoringState {
 describe('Onda 11 — Resiliência de hooks de scoring', () => {
   it('applyPoint com match.state FINISHED chama fetchMatch(true)', async () => {
     const fetchMatch = jest.fn().mockResolvedValue(undefined);
-    const setShowFinishedBanner = jest.fn();
     const service = createPointProcessorService({
       match: { id: 'm1', state: 'FINISHED', player1: { id: 'p1', name: 'A' }, player2: { id: 'p2', name: 'B' } },
       isOnline: true,
@@ -42,7 +41,6 @@ describe('Onda 11 — Resiliência de hooks de scoring', () => {
       setScoreState: jest.fn(),
       setPointsHistory: jest.fn(),
       setMatch: jest.fn(),
-      setShowFinishedBanner,
       setError: jest.fn(),
       fetchMatch,
       uploadAudioNote: jest.fn(),
@@ -52,7 +50,6 @@ describe('Onda 11 — Resiliência de hooks de scoring', () => {
 
     await service.applyPoint({ winnerId: 'p1', type: 'WINNER', serverId: 'p1', timestamp: 1 });
 
-    expect(setShowFinishedBanner).toHaveBeenCalledWith(true);
     expect(fetchMatch).toHaveBeenCalledWith(true);
   });
 

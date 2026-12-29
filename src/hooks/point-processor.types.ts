@@ -28,7 +28,6 @@ export interface PointProcessorDeps {
   setScoreState: (action: ScoreAction) => void;
   setPointsHistory: React.Dispatch<React.SetStateAction<string[]>>;
   setMatch: React.Dispatch<React.SetStateAction<MatchData | null>>;
-  setShowFinishedBanner: React.Dispatch<React.SetStateAction<boolean>>;
   setError: React.Dispatch<React.SetStateAction<string | null>>;
   fetchMatch: (forceReset?: boolean) => Promise<void>;
   onPointProcessed?: () => void;

@@ -51,7 +51,6 @@ function createDeps(overrides: Partial<Record<string, unknown>> = {}) {
     setScoreState: jest.fn(),
     setPointsHistory: jest.fn(),
     setMatch: jest.fn(),
-    setShowFinishedBanner: jest.fn(),
     setError: jest.fn(),
     fetchMatch: jest.fn().mockResolvedValue(undefined),
     ...overrides,
@@ -118,7 +117,7 @@ describe("point-processor resilience (G1, H1, H1b, H6)", () => {
     expect(deps.pointSync.queuePointForOffline).not.toHaveBeenCalled();
   });
 
-  it("H6: match.state não IN_PROGRESS exibe erro e resincroniza; FINISHED abre banner", async () => {
+  it("H6: match.state não IN_PROGRESS exibe erro e resincroniza; FINISHED resincroniza", async () => {
     const depsScheduled = createDeps();
     depsScheduled.match!.state = "SCHEDULED";
     await createPointProcessorService(depsScheduled).applyPoint(baseFlow);
@@ -128,6 +127,6 @@ describe("point-processor resilience (G1, H1, H1b, H6)", () => {
     const depsFinished = createDeps();
     depsFinished.match!.state = "FINISHED";
     await createPointProcessorService(depsFinished).applyPoint(baseFlow);
-    expect(depsFinished.setShowFinishedBanner).toHaveBeenCalledWith(true);
+    expect(depsFinished.fetchMatch).toHaveBeenCalledWith(true);
   });
 });

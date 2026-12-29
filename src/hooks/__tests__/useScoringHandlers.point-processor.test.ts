@@ -77,7 +77,6 @@ function createDeps(overrides: Partial<Record<string, any>> = {}) {
     setScoreState: jest.fn(),
     setPointsHistory: jest.fn(),
     setMatch: jest.fn(),
-    setShowFinishedBanner: jest.fn(),
     setError,
     fetchMatch,
     ...overrides,

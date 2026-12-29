@@ -29,8 +29,6 @@ export interface ScoringPageState {
   setFontScale: React.Dispatch<React.SetStateAction<number>>;
   pointsHistory: string[];
   setPointsHistory: React.Dispatch<React.SetStateAction<string[]>>;
-  showFinishedBanner: boolean;
-  setShowFinishedBanner: React.Dispatch<React.SetStateAction<boolean>>;
   serveErrorState: ReturnType<typeof useScoreboardUIState>["state"];
   openServeErrorModal: ReturnType<typeof useScoreboardUIState>["openServeErrorModal"];
   closeServeErrorModal: ReturnType<typeof useScoreboardUIState>["closeServeErrorModal"];

@@ -19,7 +19,6 @@ export function useScoringPageLocalState() {
   const [setupLoading, setSetupLoading] = useState(false);
   const [fontScale, setFontScale] = useState(1);
   const [pointsHistory, setPointsHistory] = useState<string[]>([]);
-  const [showFinishedBanner, setShowFinishedBanner] = useState(false);
   const {
     state: serveErrorState,
     openServeErrorModal,
@@ -53,7 +52,7 @@ export function useScoringPageLocalState() {
     engineRef,
     scoreState, setScoreState, elapsed, setElapsed, timerRef,
     setupLoading, setSetupLoading, fontScale, setFontScale,
-    pointsHistory, setPointsHistory, showFinishedBanner, setShowFinishedBanner,
+    pointsHistory, setPointsHistory,
     serveErrorState, openServeErrorModal, closeServeErrorModal,
     setFirstServeError, clearFirstServeError, setServeStep,
     pointSequenceRef, sessionIdRef, suspendedSession, setSuspendedSession,
