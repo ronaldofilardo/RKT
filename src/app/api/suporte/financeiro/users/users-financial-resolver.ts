@@ -1,4 +1,5 @@
 import { deriveFinancialUserProfiles } from './users-financial-profiles';
+import type { ActiveExemptionBadgeInfo } from './users-financial-exemptions.logic';
 import type {
   CtSummary,
   FinancialUserQueryRow,
@@ -34,21 +35,53 @@ function resolveClubContext(user: FinancialUserQueryRow) {
   return { clubName, isActiveClubExempt, hasOtherPayingCt, activeGestorMembership };
 }
 
+function resolveExemptionTarget(
+  userId: string,
+  profiles: string[],
+  activeGestorMembership: MembershipRow | undefined,
+  exemptionsMap?: Map<string, ActiveExemptionBadgeInfo>,
+) {
+  const isClubOnlyMember = !profiles.includes('Gestor') && !profiles.includes('Responsável')
+    && profiles.length > 0 && profiles.every((p) => p === 'Atleta de Clube' || p === 'Treinador de Clube');
+  const targetType: 'CT' | 'USER' | null = activeGestorMembership?.ctId ? 'CT' : (isClubOnlyMember ? null : 'USER');
+  const targetId = activeGestorMembership?.ctId ?? (isClubOnlyMember ? null : userId);
+  const exInfo = targetType && targetId ? exemptionsMap?.get(`${targetType}:${targetId}`) : undefined;
+  return { isClubOnlyMember, targetType, targetId, exInfo };
+}
+
+function isBasicGuardianAccount(
+  user: FinancialUserQueryRow,
+  activeGestorMembership: MembershipRow | undefined,
+  effectiveSub: RawFinancialSubscription | null,
+): boolean {
+  if (user.guardianLinks.length === 0 || user.canOperate !== false || activeGestorMembership) return false;
+  return effectiveSub?.status !== 'ACTIVE' && effectiveSub?.status !== 'PAST_DUE';
+}
+
 export function buildRawFinancialUserData(
   user: FinancialUserQueryRow,
   matchesCount: number,
+  exemptionsMap?: Map<string, ActiveExemptionBadgeInfo>,
 ): RawFinancialUserData {
   const { clubName, isActiveClubExempt, hasOtherPayingCt, activeGestorMembership } = resolveClubContext(user);
+  const profiles = deriveFinancialUserProfiles(user);
   const personalSub = user.subscriptions[0] ?? null;
   const effectiveSub = pickEffectiveSubscription(personalSub, activeGestorMembership);
-  const isLinkedToClubPlan = !activeGestorMembership && (!personalSub || personalSub.status !== 'ACTIVE') && hasOtherPayingCt;
+  const isLinkedToClubPlan = !activeGestorMembership && personalSub?.status !== 'ACTIVE' && hasOtherPayingCt;
+  const { isClubOnlyMember, targetType, targetId, exInfo } = resolveExemptionTarget(user.id, profiles, activeGestorMembership, exemptionsMap);
+  const isBasicGuardian = isBasicGuardianAccount(user, activeGestorMembership, effectiveSub);
+  const activeArea = activeGestorMembership ? 'GESTOR' : (isBasicGuardian ? 'RESPONSAVEL' : null);
 
   return {
     id: user.id, name: user.name, email: user.email, cpf: user.cpf, role: user.role,
-    profiles: deriveFinancialUserProfiles(user), createdAt: user.createdAt, matchesCount, clubName,
+    profiles, createdAt: user.createdAt, matchesCount, clubName,
     isLinkedToPayingEntity: isLinkedToClubPlan, subscription: effectiveSub, isActive: user.isActive,
-    isBillingExempt: Boolean(user.billingExempt) || isActiveClubExempt, isLinkedToClubPlan,
-    activeArea: activeGestorMembership ? 'GESTOR' : null,
+    isBillingExempt: Boolean(user.billingExempt || isActiveClubExempt || exInfo?.accessSummary),
+    isLinkedToClubPlan, isBasicGuardian, isClubOnlyMember,
+    exemptionTargetType: targetType, exemptionTargetId: targetId,
+    exemptionSummary: exInfo?.accessSummary ?? null,
+    feeDiscountSummary: exInfo?.discountSummary ?? null,
+    activeArea,
     activeContextId: activeGestorMembership?.ctId ?? null,
     billingAccountCreatedAt: activeGestorMembership?.ct?.createdAt ?? user.createdAt,
   };

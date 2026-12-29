@@ -15,8 +15,8 @@ function getClubStatusBadge(status?: string): { label: string; className: string
   return { label: status || 'Indefinido', className: 'bg-telemetry-elevated text-telemetry-text-muted' };
 }
 
-/** Linha da tabela de clubes e academias no painel Admin. */
-export function AdminClubRow({ club, toggling, onToggleBillingExempt }: AdminClubRowProps) {
+/** Linha da tabela de clubes e academias no painel Admin (isenções geridas exclusivamente no /suporte). */
+export function AdminClubRow({ club }: AdminClubRowProps) {
   const statusBadge = getClubStatusBadge(club.status);
   const isExempt = Boolean(club.billingExempt);
 
@@ -42,18 +42,7 @@ export function AdminClubRow({ club, toggling, onToggleBillingExempt }: AdminClu
         </span>
       </td>
       <td className="px-4 sm:px-6 py-3 text-right whitespace-nowrap">
-        <button
-          type="button"
-          disabled={toggling}
-          onClick={() => onToggleBillingExempt(club)}
-          className={`px-3 py-1 rounded text-xs font-semibold border transition-colors disabled:opacity-50 ${
-            isExempt
-              ? 'border-telemetry-alert/40 text-telemetry-alert hover:bg-telemetry-alert/10'
-              : 'border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/10'
-          }`}
-        >
-          {toggling ? 'Salvando...' : isExempt ? 'Reativar' : 'Isentar'}
-        </button>
+        <span className="text-xs text-telemetry-text-muted">Gerido no /suporte</span>
       </td>
     </tr>
   );

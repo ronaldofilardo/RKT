@@ -13,6 +13,7 @@ const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
   EXPIRED: { label: 'ACESSO RESTRITO', className: 'bg-telemetry-error/20 text-telemetry-error border-telemetry-error/30' },
   PAST_DUE: { label: 'EM ATRASO', className: 'bg-telemetry-orange/20 text-telemetry-orange-light border-telemetry-orange/30' },
   EXEMPT: { label: 'ISENTO', className: 'bg-telemetry-purple/20 text-telemetry-purple border-telemetry-purple/30' },
+  BASIC_GUARDIAN: { label: 'CONTA BÁSICA', className: 'bg-telemetry-elevated text-telemetry-text-secondary border-telemetry-border/40' },
   CLOSED: { label: 'ENCERRADA', className: 'bg-telemetry-elevated text-telemetry-text-muted border-telemetry-border/30' },
   CANCELED: { label: 'CANCELADA', className: 'bg-telemetry-elevated text-telemetry-text-muted border-telemetry-border/30' },
   INACTIVE: { label: 'INATIVA', className: 'bg-telemetry-elevated text-telemetry-text-muted border-telemetry-border/30' },
@@ -45,6 +46,7 @@ export function formatFinancialFee(user: FinancialUserItem): string {
     return `R$ ${user.monthlyFee.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/mês`;
   }
   if (user.status === 'EXEMPT') return 'Isento';
+  if (user.status === 'BASIC_GUARDIAN') return 'Gratuita (ECA)';
   if (CLOSED_STATUSES.has(user.status)) return '—';
   if (user.planName === 'Via clube') return 'Via clube';
   if (user.status === 'ACTIVE') return '—';
@@ -53,7 +55,8 @@ export function formatFinancialFee(user: FinancialUserItem): string {
 
 export function formatFinancialQuota(user: FinancialUserItem): string {
   if (CLOSED_STATUSES.has(user.status)) return 'Acesso encerrado';
-  if (user.status === 'EXEMPT') return 'Ilimitado';
+  if (user.status === 'BASIC_GUARDIAN') return 'Supervisão ECA · sem anotação';
+  if (user.status === 'EXEMPT') return user.exemptionSummary || 'Ilimitado';
   if (user.matchesLimit != null) return `${user.matchesUsed}/${user.matchesLimit} partidas`;
   if (user.daysRemaining != null) return `${user.daysRemaining} dias restantes`;
   return 'Ilimitado';

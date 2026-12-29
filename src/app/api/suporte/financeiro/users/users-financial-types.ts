@@ -24,6 +24,12 @@ export interface RawFinancialUserData {
   isActive?: boolean;
   isBillingExempt?: boolean;
   isLinkedToClubPlan?: boolean;
+  isBasicGuardian?: boolean;
+  isClubOnlyMember?: boolean;
+  exemptionTargetType?: 'CT' | 'USER' | null;
+  exemptionTargetId?: string | null;
+  exemptionSummary?: string | null;
+  feeDiscountSummary?: string | null;
   activeArea?: string | null;
   activeContextId?: string | null;
   billingAccountCreatedAt?: Date;
@@ -53,6 +59,7 @@ export interface FinancialUserQueryRow {
   email: string;
   cpf: string | null;
   role: string;
+  canOperate?: boolean;
   isActive: boolean;
   billingExempt: boolean;
   createdAt: Date;

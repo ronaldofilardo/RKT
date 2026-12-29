@@ -58,6 +58,9 @@ model User {
   createdPlayers          Player[]                 @relation("CreatedPlayers")
   authoredComments        MatchComment[]           @relation("AuthoredComments")
   createdShareLinks       MatchShareLink[]         @relation("CreatedShareLinks")
+  billingExemptions       BillingExemption[]       @relation("ExemptionUser")
+  grantedExemptions       BillingExemption[]       @relation("ExemptionGrantedBy")
+  revokedExemptions       BillingExemption[]       @relation("ExemptionRevokedBy")
   spectatingMatches       MatchSpectator[]         @relation("UserSpectators")
   assignedMatches         Match[]                  @relation("MatchAssignedCoach")
   matchDesignations       MatchAssignedCoach[]
@@ -502,6 +505,7 @@ model TrainingCenter {
   billingExempt           Boolean          @default(false) @map("billing_exempt")
   billingExemptRevokedAt  DateTime?        @map("billing_exempt_revoked_at")
   billingExemptNotifiedAt DateTime?        @map("billing_exempt_notified_at")
+  trialExpiredAt          DateTime?        @map("trial_expired_at")
   version                 Int              @default(0)
   createdAt               DateTime         @default(now())
   createdByUserId         String?
@@ -514,6 +518,7 @@ model TrainingCenter {
   clubs                   Club[]           @relation("ClubCt")
   subscriptions           Subscription[]
   clubUnlinkRequests      ClubUnlinkRequest[]
+  billingExemptions       BillingExemption[]
 
   @@index([closureStatus])
   @@map("training_centers")
@@ -936,6 +941,7 @@ enum NotificationType {
   POOL_MATCH_AVAILABLE
   ASSIGNED_TO_ANNOTATE
   GUARDIAN_MAJORITY_NOTICE_30D
+  BILLING_EXEMPT_GRANTED
   BILLING_EXEMPT_REVOKED
   MINOR_WITHOUT_GUARDIAN
 }
@@ -1036,16 +1042,20 @@ model Subscription {
   currentPeriodEnd    DateTime?          @map("current_period_end")
   pastDueSince        DateTime?          @map("past_due_since")
   rescissionReason    String?            @map("rescission_reason")
-  reajusteNotifiedAt  DateTime?          @map("reajuste_notified_at")
-  inactivatedAt       DateTime?          @map("inactivated_at")
-  version             Int                @default(0)
-  createdAt           DateTime           @default(now()) @map("created_at")
-  updatedAt           DateTime           @updatedAt @map("updated_at")
+  reajusteNotifiedAt   DateTime?          @map("reajuste_notified_at")
+  inactivatedAt        DateTime?          @map("inactivated_at")
+  billingExemptionId   String?            @map("billing_exemption_id")
+  effectiveValue       Decimal?           @db.Decimal(10, 2) @map("effective_value")
+  discountInvoicesPaid Int                @default(0) @map("discount_invoices_paid")
+  version              Int                @default(0)
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
 
-  user     User?           @relation(fields: [userId], references: [id], onDelete: Restrict)
-  ct       TrainingCenter? @relation(fields: [ctId], references: [id], onDelete: Restrict)
-  player   Player?         @relation(fields: [playerId], references: [id], onDelete: Restrict)
-  invoices Invoice[]
+  user             User?             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  ct               TrainingCenter?   @relation(fields: [ctId], references: [id], onDelete: Restrict)
+  player           Player?           @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  billingExemption BillingExemption? @relation(fields: [billingExemptionId], references: [id], onDelete: SetNull)
+  invoices         Invoice[]
 
   @@index([userId, status])
   @@index([ctId, status, updatedAt(sort: Desc)])
@@ -1196,4 +1206,45 @@ model RateLimitBucket {
   @@id([key, windowStart])
   @@index([expiresAt])
   @@map("rate_limit_buckets")
+}
+
+/// Política de isenção em 2 camadas ortogonais (ACCESS_GRANT e FEE_DISCOUNT), gerida exclusivamente pelo Suporte.
+model BillingExemption {
+  id                 String    @id @default(cuid())
+  targetType         String    @map("target_type")
+  ctId               String?   @map("ct_id")
+  userId             String?   @map("user_id")
+  layer              String
+  status             String    @default("ACTIVE")
+  timeEnabled        Boolean   @default(false) @map("time_enabled")
+  cycleDays          Int       @default(30) @map("cycle_days")
+  autoRenew          Boolean   @default(false) @map("auto_renew")
+  maxCycles          Int?      @map("max_cycles")
+  matchesEnabled     Boolean   @default(false) @map("matches_enabled")
+  matchLimit         Int?      @map("match_limit")
+  expiresAt          DateTime? @map("expires_at")
+  discountPercent    Int?      @map("discount_percent")
+  discountFixedCents Int?      @map("discount_fixed_cents")
+  durationCycles     Int?      @map("duration_cycles")
+  reasonCode         String    @map("reason_code")
+  notes              String?
+  grantedByUserId    String    @map("granted_by_user_id")
+  grantedAt          DateTime  @default(now()) @map("granted_at")
+  revokedByUserId    String?   @map("revoked_by_user_id")
+  revokedAt          DateTime? @map("revoked_at")
+  revokeMode         String?   @map("revoke_mode")
+  revokeReason       String?   @map("revoke_reason")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  ct            TrainingCenter? @relation(fields: [ctId], references: [id], onDelete: Restrict)
+  user          User?           @relation("ExemptionUser", fields: [userId], references: [id], onDelete: Restrict)
+  grantedBy     User            @relation("ExemptionGrantedBy", fields: [grantedByUserId], references: [id], onDelete: Restrict)
+  revokedBy     User?           @relation("ExemptionRevokedBy", fields: [revokedByUserId], references: [id], onDelete: Restrict)
+  subscriptions Subscription[]
+
+  @@index([ctId, layer, status])
+  @@index([userId, layer, status])
+  @@index([status, layer])
+  @@map("billing_exemptions")
 }

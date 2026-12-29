@@ -6,6 +6,7 @@ export const FINANCIAL_USER_SELECT = {
   email: true,
   cpf: true,
   role: true,
+  canOperate: true,
   isActive: true,
   billingExempt: true,
   createdAt: true,

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
+import { loadTargetExemptionState } from './billing-exemption-eval.service';
 import { EFFECTIVE_CT_SUBSCRIPTION_STATUSES } from './ct-subscription-select.logic';
 import { getCachedCtAccess, invalidateCtAccessCache, setCachedCtAccess } from './ct-billing-cache.logic';
 
@@ -40,14 +41,18 @@ export async function resolveCtAccessLevel(ctId: string, db: CtLookupDb = prisma
   }
 
   const latestSub = ct.subscriptions[0];
+  const ctExemption = await loadTargetExemptionState({ ctId });
+  const hasPolicyRecord = Boolean(ctExemption.accessEvaluation || ctExemption.trialBlockedByExemption);
   const billing = calculateBillingState({
     activeArea: 'GESTOR',
     activeContextId: `ct_${ctId}`,
-    isBillingExempt: isCtBillingExemptActive(ct),
+    isBillingExempt: hasPolicyRecord ? false : isCtBillingExemptActive(ct),
+    accessExemption: ctExemption.accessEvaluation,
+    trialBlockedByExemption: ctExemption.trialBlockedByExemption,
     hasActivePaidPlan: latestSub?.status === 'ACTIVE',
     subscriptionStatus: latestSub?.status ?? null,
     pastDueSince: latestSub?.pastDueSince ?? null,
-    matchesCount: 0,
+    matchesCount: ctExemption.accessEvaluation?.matchesUsed ?? 0,
     accountCreatedAt: ct.createdAt,
   });
 

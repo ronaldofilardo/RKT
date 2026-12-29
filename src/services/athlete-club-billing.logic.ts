@@ -1,11 +1,12 @@
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 import { hasPersonalActiveSubscription } from './ct-billing-guard';
+import { loadTargetExemptionState } from './billing-exemption-eval.service';
 import { findClubLinksForAthleteUser } from './athlete-club-billing-queries.logic';
 import type { BillingAccountState } from '@/types/billing';
 
 function buildPersonalFallbackState(
-  opts: { personalMatchesCount?: number; userCreatedAt?: Date },
+  opts: { personalMatchesCount?: number; userCreatedAt?: Date; trialBlockedByExemption?: boolean },
   notice: 'CLUB_CLOSED' | 'CLUB_SUSPENDED' | 'CLUB_EXPIRED',
   clubName: string | null,
 ): BillingAccountState {
@@ -13,6 +14,7 @@ function buildPersonalFallbackState(
     activeArea: 'ATLETA',
     activeContextId: null,
     hasActivePaidPlan: false,
+    trialBlockedByExemption: opts.trialBlockedByExemption ?? false,
     matchesCount: opts.personalMatchesCount ?? 0,
     accountCreatedAt: opts.userCreatedAt ?? new Date(),
   });
@@ -56,34 +58,40 @@ export async function resolveClubLinkedAthleteBilling(opts: {
     };
   }
 
-  const states = links.map(({ ct }) => {
+  const userEx = await loadTargetExemptionState({ userId: opts.userId });
+  const fallbackOpts = { ...opts, trialBlockedByExemption: userEx.trialBlockedByExemption };
+  const states = await Promise.all(links.map(async ({ ct }) => {
     if (ct.status === 'SUSPENDED') {
       const notice = (ct as { closureStatus?: string }).closureStatus === 'APPROVED'
         ? 'CLUB_CLOSED'
         : 'CLUB_SUSPENDED';
-      return buildPersonalFallbackState(opts, notice, ct.name ?? null);
+      return buildPersonalFallbackState(fallbackOpts, notice, ct.name ?? null);
     }
 
     const latestSub = ct.subscriptions?.[0];
+    const ctEx = await loadTargetExemptionState({ ctId: ct.id });
+    const hasPolicy = Boolean(ctEx.accessEvaluation || ctEx.trialBlockedByExemption);
     const clubState = calculateBillingState({
       activeArea: 'GESTOR',
       activeContextId: ct.id,
-      isBillingExempt: isCtBillingExemptActive(ct),
+      isBillingExempt: hasPolicy ? false : isCtBillingExemptActive(ct),
+      accessExemption: ctEx.accessEvaluation,
+      trialBlockedByExemption: ctEx.trialBlockedByExemption,
       hasActivePaidPlan: latestSub?.status === 'ACTIVE',
       subscriptionStatus: latestSub?.status ?? null,
       pastDueSince: latestSub?.pastDueSince ?? null,
-      matchesCount: 0,
+      matchesCount: ctEx.accessEvaluation?.matchesUsed ?? 0,
       accountCreatedAt: ct.createdAt,
     });
 
     if (!clubState.canCreateMatch) {
-      return buildPersonalFallbackState(opts, 'CLUB_EXPIRED', ct.name ?? null);
+      return buildPersonalFallbackState(fallbackOpts, 'CLUB_EXPIRED', ct.name ?? null);
     }
     if (clubState.status === 'FREE_TRIAL' || clubState.status === 'LAST_FREE') {
       return { ...clubState, target: 'ATLETA_INDEPENDENTE' as const };
     }
     return clubState;
-  });
+  }));
 
   return states.find((s) => s.canCreateMatch) ?? states[0];
 }

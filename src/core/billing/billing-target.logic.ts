@@ -1,4 +1,5 @@
 import type { BillingTarget } from '@/types/billing';
+import type { AccessGrantEvaluation } from './exemption-policy.types';
 
 export interface QuotaEvaluationInput {
   role?: string;
@@ -6,6 +7,8 @@ export interface QuotaEvaluationInput {
   activeArea?: string | null;
   isLinkedToPayingEntity?: boolean;
   isBillingExempt?: boolean;
+  accessExemption?: AccessGrantEvaluation | null;
+  trialBlockedByExemption?: boolean;
   hasActivePaidPlan?: boolean;
   canOperate?: boolean;
   subscriptionStatus?: string | null;

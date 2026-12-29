@@ -3,6 +3,7 @@ import { ApiError } from '@/lib/errors';
 import type { BillingTarget } from '@/types/billing';
 import { resolveValidUserCpf } from './checkout-cpf.logic';
 import { resolveCtPayer, resolveDependentPayer } from './checkout-payer-resolvers.logic';
+import { hasActiveFeeDiscountForTarget } from './checkout-exemption.logic';
 
 export interface PayerInfo {
   name: string;
@@ -41,7 +42,7 @@ export async function resolveCheckoutPayer(
   const ctPayer = await resolveCtPayer(user, options);
   if (ctPayer) return ctPayer;
 
-  if (user.billingExempt) {
+  if (user.billingExempt && !(await hasActiveFeeDiscountForTarget({ userId: user.id }))) {
     throw new ApiError('ALREADY_EXEMPT', { userId: user.id }, 409, 'Esta conta já possui isenção de cobrança ativa.');
   }
   const cpfCnpj = await resolveValidUserCpf(user.id, user.cpf, options?.inputCpf);

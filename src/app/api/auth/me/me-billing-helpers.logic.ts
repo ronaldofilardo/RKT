@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
+import type { TargetExemptionState } from '@/services/billing-exemption-eval.service';
 import type { BillingAccountState } from '@/types/billing';
 
 export interface ResolveBillingOptions {
@@ -36,15 +37,22 @@ export async function countBillingMatches(
   return prisma.match.count({ where: { createdByUserId: userId, ctId: null, deletedAt: null, isTemplate: false, isPublicTemplate: false } });
 }
 
-export function buildCtBillingState(opts: ResolveBillingOptions, matchesCount: number): BillingAccountState {
+export function buildCtBillingState(
+  opts: ResolveBillingOptions,
+  matchesCount: number,
+  exemption?: TargetExemptionState,
+): BillingAccountState {
   const ct = opts.activeCt ?? null;
   const latestSub = ct?.subscriptions?.[0];
+  const hasPolicyRecord = Boolean(exemption?.accessEvaluation || exemption?.trialBlockedByExemption);
   return calculateBillingState({
     role: opts.role,
     activeContextId: opts.activeContextId,
     activeArea: opts.activeArea,
     isLinkedToPayingEntity: false,
-    isBillingExempt: isCtBillingExemptActive(ct),
+    isBillingExempt: hasPolicyRecord ? false : isCtBillingExemptActive(ct),
+    accessExemption: exemption?.accessEvaluation ?? null,
+    trialBlockedByExemption: exemption?.trialBlockedByExemption ?? false,
     hasActivePaidPlan: latestSub?.status === 'ACTIVE',
     subscriptionStatus: latestSub?.status ?? null,
     pastDueSince: latestSub?.pastDueSince ?? null,

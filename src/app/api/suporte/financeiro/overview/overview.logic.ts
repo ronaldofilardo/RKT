@@ -1,8 +1,9 @@
 import { prisma } from '@/lib/prisma';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
+import { getExemptionsOverviewSummary } from './overview-exemptions.logic';
 
 export async function getFinancialOverviewLogic() {
-  const [subs, usersInTrial, invoices] = await Promise.all([
+  const [subs, usersInTrial, invoices, exemptions] = await Promise.all([
     prisma.subscription.findMany({ select: { status: true, planTier: true, cycle: true } }),
     prisma.user.count({
       where: {
@@ -45,6 +46,7 @@ export async function getFinancialOverviewLogic() {
       },
     }),
     prisma.invoice.findMany({ select: { status: true, value: true } }),
+    getExemptionsOverviewSummary(),
   ]);
 
   const activeSubs = subs.filter((s) => s.status === 'ACTIVE');
@@ -67,5 +69,6 @@ export async function getFinancialOverviewLogic() {
     suspended: suspendedSubs.length,
     estimatedMrr: Number(estimatedMrr.toFixed(2)),
     totalPaidRevenue: Number(totalPaidRevenue.toFixed(2)),
+    exemptions,
   };
 }

@@ -5,6 +5,7 @@ import type { MembershipItem, UserItem } from './types';
 import { AvulsoUsersTable } from './avulso-users-table';
 import { splitAvulsos, type AvulsosFilter } from './avulsos-logic';
 import { SuporteIndependentesFilters } from './suporte-independentes-filters';
+import { GerenciarIsencaoModal } from './gerenciar-isencao-modal';
 
 interface AvulsosSectionProps {
   users: UserItem[];
@@ -13,6 +14,7 @@ interface AvulsosSectionProps {
 
 export function AvulsosSection({ users, memberships }: AvulsosSectionProps) {
   const [filter, setFilter] = useState<AvulsosFilter>('ATLETAS_INDEPENDENTES');
+  const [exemptionUser, setExemptionUser] = useState<UserItem | null>(null);
   const groups = useMemo(() => splitAvulsos(users, memberships), [users, memberships]);
   const counts: Record<AvulsosFilter, number> = {
     ATLETAS_INDEPENDENTES: groups.atletasComConta.length,
@@ -36,6 +38,7 @@ export function AvulsosSection({ users, memberships }: AvulsosSectionProps) {
           users={groups.atletasComConta}
           title="Atletas Independentes"
           emptyMessage="Nenhum atleta independente encontrado."
+          onManageExemption={setExemptionUser}
         />
       )}
       {filter === 'RESPONSAVEIS' && (
@@ -43,6 +46,7 @@ export function AvulsosSection({ users, memberships }: AvulsosSectionProps) {
           users={groups.responsaveis}
           title="Responsáveis"
           emptyMessage="Nenhum responsável encontrado."
+          onManageExemption={setExemptionUser}
         />
       )}
       {filter === 'TREINADORES' && (
@@ -50,6 +54,17 @@ export function AvulsosSection({ users, memberships }: AvulsosSectionProps) {
           users={groups.treinadores}
           title="Treinadores Particulares"
           emptyMessage="Nenhum treinador particular encontrado."
+          onManageExemption={setExemptionUser}
+        />
+      )}
+
+      {exemptionUser && (
+        <GerenciarIsencaoModal
+          open={Boolean(exemptionUser)}
+          onOpenChange={(open) => !open && setExemptionUser(null)}
+          targetType="USER"
+          targetId={exemptionUser.id}
+          targetName={exemptionUser.name}
         />
       )}
     </div>

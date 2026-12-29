@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { TrainingCenter, UserItem } from './types';
 import { ClubeGestorItemRow, type GestorEntry } from './clube-gestor-item';
 import { resolveClubBadge } from './clube-card';
 import { useClubAthletes } from './use-club-athletes';
 import { ClubeDrawerAthletesList } from './clube-drawer-athletes-list';
+import { GerenciarIsencaoModal } from './gerenciar-isencao-modal';
 
 interface ClubeDetailsDrawerProps {
   club: TrainingCenter | null;
@@ -19,6 +20,7 @@ interface ClubeDetailsDrawerProps {
 export function ClubeDetailsDrawer({
   club, gestores, onClose, onEditGestor, onRevokeGestorSessions, onGenerateGestorLink,
 }: ClubeDetailsDrawerProps) {
+  const [exemptionOpen, setExemptionOpen] = useState(false);
   const athletesState = useClubAthletes(club?.id ?? null);
 
   useEffect(() => {
@@ -33,16 +35,9 @@ export function ClubeDetailsDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <button
-        type="button"
-        aria-label="Fechar painel lateral"
-        onClick={onClose}
-        className="fixed inset-0 bg-black/50 cursor-default"
-      />
+      <button type="button" aria-label="Fechar painel lateral" onClick={onClose} className="fixed inset-0 bg-black/50 cursor-default" />
       <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Detalhes de ${club.name}`}
+        role="dialog" aria-modal="true" aria-label={`Detalhes de ${club.name}`}
         className="relative z-10 w-full max-w-lg bg-telemetry-base border-l border-telemetry-border/20 h-full overflow-y-auto p-6 space-y-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-telemetry-border/20 pb-4">
@@ -53,11 +48,15 @@ export function ClubeDetailsDrawer({
             </div>
             <p className="text-xs text-telemetry-text-muted">{club.legalName || '-'}</p>
             <p className="text-xs text-telemetry-text-muted font-sans tabular-nums">CNPJ: {club.cnpj || '-'}</p>
+            <button
+              type="button" onClick={() => setExemptionOpen(true)}
+              className="mt-2 px-3 py-1 rounded-lg border border-telemetry-blue/40 text-xs font-semibold text-telemetry-blue hover:bg-telemetry-blue/10 transition-colors"
+            >
+              Gerenciar Isenção
+            </button>
           </div>
           <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar detalhes da academia"
+            type="button" onClick={onClose} aria-label="Fechar detalhes da academia"
             className="px-2.5 py-1 rounded-lg text-sm text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors"
           >
             ✕
@@ -72,12 +71,8 @@ export function ClubeDetailsDrawer({
             ) : (
               gestores.map((entry) => (
                 <ClubeGestorItemRow
-                  key={entry.membership.id}
-                  entry={entry}
-                  club={club}
-                  onEdit={onEditGestor}
-                  onRevokeSessions={onRevokeGestorSessions}
-                  onGenerateLink={onGenerateGestorLink}
+                  key={entry.membership.id} entry={entry} club={club}
+                  onEdit={onEditGestor} onRevokeSessions={onRevokeGestorSessions} onGenerateLink={onGenerateGestorLink}
                 />
               ))
             )}
@@ -85,6 +80,7 @@ export function ClubeDetailsDrawer({
         </section>
 
         <ClubeDrawerAthletesList state={athletesState} />
+        <GerenciarIsencaoModal open={exemptionOpen} onOpenChange={setExemptionOpen} targetType="CT" targetId={club.id} targetName={club.name} />
       </aside>
     </div>
   );

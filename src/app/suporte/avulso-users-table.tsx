@@ -7,10 +7,11 @@ interface AvulsoUsersTableProps {
   users: UserItem[];
   emptyMessage: string;
   title?: string;
+  onManageExemption?: (user: UserItem) => void;
 }
 
-/** Lista de contas avulsas (treinadores/espectadores) usada como filtro da aba. */
-export function AvulsoUsersTable({ users, emptyMessage, title }: AvulsoUsersTableProps) {
+/** Lista de contas PF (atletas independentes, responsáveis e treinadores particulares). */
+export function AvulsoUsersTable({ users, emptyMessage, title, onManageExemption }: AvulsoUsersTableProps) {
   return (
     <section className="space-y-3">
       {title && (
@@ -27,12 +28,15 @@ export function AvulsoUsersTable({ users, emptyMessage, title }: AvulsoUsersTabl
               <th className="px-3 pb-4 pt-4 hidden md:table-cell text-sm font-medium text-telemetry-text-primary">CPF</th>
               <th className="px-3 pb-4 pt-4 hidden md:table-cell text-sm font-medium text-telemetry-text-primary">Status</th>
               <th className="px-3 pb-4 pt-4 hidden lg:table-cell text-sm font-medium text-telemetry-text-primary">Criado em</th>
+              {onManageExemption && (
+                <th className="px-3 pb-4 pt-4 text-right text-sm font-medium text-telemetry-text-primary">Ações</th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-telemetry-border/20">
             {users.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-telemetry-text-muted">
+                <td colSpan={onManageExemption ? 6 : 5} className="px-3 py-8 text-center text-telemetry-text-muted">
                   {emptyMessage}
                 </td>
               </tr>
@@ -58,6 +62,17 @@ export function AvulsoUsersTable({ users, emptyMessage, title }: AvulsoUsersTabl
                   <td className="px-3 py-3 text-sm text-telemetry-text-muted hidden lg:table-cell">
                     {formatDate(u.createdAt)}
                   </td>
+                  {onManageExemption && (
+                    <td className="px-3 py-3 text-sm text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => onManageExemption(u)}
+                        className="text-xs font-semibold text-telemetry-blue hover:underline"
+                      >
+                        Isenção
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

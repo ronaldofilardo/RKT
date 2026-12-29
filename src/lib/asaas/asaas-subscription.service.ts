@@ -68,3 +68,13 @@ export async function cancelarAssinaturaAsaas(subscriptionId: string): Promise<{
     method: 'DELETE',
   });
 }
+
+export async function atualizarValorAssinaturaAsaas(
+  subscriptionId: string,
+  value: number,
+): Promise<AsaasSubscriptionResponse> {
+  return asaasFetch<AsaasSubscriptionResponse>(`/subscriptions/${subscriptionId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ value, updatePendingPayments: false }),
+  });
+}

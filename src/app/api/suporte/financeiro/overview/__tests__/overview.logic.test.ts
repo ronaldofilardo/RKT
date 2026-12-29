@@ -38,6 +38,7 @@ describe('getFinancialOverviewLogic', () => {
       suspended: 2,
       estimatedMrr: 79.99,
       totalPaidRevenue: 129.98,
+      exemptions: { totalActive: 0, accessGrantCount: 0, feeDiscountCount: 0, longRunningRenewingCount: 0 },
     });
     expect(prisma.user.count).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -3,6 +3,7 @@ import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import { invalidateActor } from '@/services/accessService';
 import { recordWebhookEventError, type AsaasWebhookPayload } from './webhook-dedup.logic';
 import { syncSubscriptionFromPayment } from './webhook-payment-sync.logic';
+import { syncExemptionAfterPayment } from './webhook-exemption-sync.logic';
 import {
   isFirstInvoiceUnderpaid,
   isLatestSubscriptionInvoice,
@@ -54,10 +55,7 @@ export async function processWebhookPaymentEvent(
   eventId?: string | null,
 ) {
   const isPaid = event === 'PAYMENT_CONFIRMED' || event === 'PAYMENT_RECEIVED';
-  const isReversal =
-    event === 'PAYMENT_REFUNDED' ||
-    event === 'PAYMENT_DELETED' ||
-    event === 'PAYMENT_CHARGEBACK_REQUESTED';
+  const isReversal = event === 'PAYMENT_REFUNDED' || event === 'PAYMENT_DELETED' || event === 'PAYMENT_CHARGEBACK_REQUESTED';
 
   const outcome = await prisma.$transaction(async (tx) => {
     const existingInvoice = await tx.invoice.findUnique({ where: { asaasPaymentId: payment.id } });
@@ -91,6 +89,9 @@ export async function processWebhookPaymentEvent(
 
   if (outcome?.rejectedReason && eventId) {
     await recordWebhookEventError(eventId, `${outcome.rejectedReason}:${payment.id}`);
+  }
+  if (!outcome?.rejectedReason && isPaid && payment.subscription) {
+    await syncExemptionAfterPayment(payment.subscription).catch(() => null);
   }
   if (outcome?.userId) invalidateActor(outcome.userId);
   if (outcome?.ctId) invalidateCtAccessCache(outcome.ctId);

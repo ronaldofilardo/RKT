@@ -1,6 +1,7 @@
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 import { ApiError } from '@/lib/errors';
 import { resolveValidUserCpf } from './checkout-cpf.logic';
+import { hasActiveFeeDiscountForTarget } from './checkout-exemption.logic';
 import type { PayerInfo, ResolvePayerOptions } from './checkout-payer.logic';
 
 function normalizeCtId(contextId?: string | null): string | null {
@@ -47,7 +48,7 @@ export async function resolveCtPayer(
   if (gestorMem.ct.status === 'SUSPENDED' || gestorMem.ct.closureStatus === 'APPROVED') {
     throw new ApiError('CLUB_CLOSED', { ctId: gestorMem.ct.id }, 409, 'Não é possível contratar plano para um clube suspenso ou encerrado.');
   }
-  if (isCtBillingExemptActive(gestorMem.ct)) {
+  if (isCtBillingExemptActive(gestorMem.ct) && !(await hasActiveFeeDiscountForTarget({ ctId: gestorMem.ct.id }))) {
     throw new ApiError('ALREADY_EXEMPT', { ctId: gestorMem.ct.id }, 409, 'Este clube já possui isenção de cobrança ativa.');
   }
 

@@ -49,6 +49,22 @@ export function FinanceiroOverviewSubtab() {
           <p className="text-xs text-telemetry-text-muted">Total liquidado via Pix, boleto e cartão.</p>
         </div>
       </div>
+
+      {data?.exemptions && (
+        <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wider">Governança de Isenções</span>
+            <span className="text-xs text-telemetry-text-muted">
+              Acesso gratuito: <strong className="text-telemetry-volt">{data.exemptions.accessGrantCount}</strong> · Desconto mensalidade: <strong className="text-telemetry-blue">{data.exemptions.feeDiscountCount}</strong>
+            </span>
+          </div>
+          {data.exemptions.longRunningRenewingCount > 0 && (
+            <div role="status" className="p-3 rounded-lg bg-telemetry-alert/10 border border-telemetry-alert/30 text-xs text-telemetry-alert">
+              Atenção: <strong>{data.exemptions.longRunningRenewingCount}</strong> isenção(ões) por prazo renovável sem teto ativa(s) há mais de 90 dias.
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

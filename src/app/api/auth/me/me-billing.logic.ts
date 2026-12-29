@@ -5,6 +5,7 @@ import { resolveClubLinkedAthleteBilling } from '@/services/athlete-club-billing
 import { resolveGuardianLinkedAthleteBilling } from '@/services/athlete-guardian-billing.logic';
 import { findClosedAthleteClubNotice } from '@/services/athlete-closed-club-notice.logic';
 import { getLatestPersonalSubscription, resolveCoachLinkedAthleteBilling } from '@/services/athlete-coach-billing.logic';
+import { loadTargetExemptionState } from '@/services/billing-exemption-eval.service';
 import {
   buildCtBillingState,
   countBillingMatches,
@@ -33,15 +34,19 @@ async function resolvePersonalFallback(
     isParticular || isAutonomous ? Promise.resolve(false) : hasActiveLinkedCtAccess(opts.memberships),
     hasPersonalActiveSubscription(opts.userId, target, opts.playerId),
   ]);
-  const [latestSub, closedNotice] = await Promise.all([
+  const [latestSub, closedNotice, userExemption] = await Promise.all([
     hasActivePaidPlan ? Promise.resolve(null) : getLatestPersonalSubscription(opts.userId, opts.playerId),
     resolveClosedNoticeIfApplicable(opts, hasActivePaidPlan),
+    loadTargetExemptionState({ userId: opts.userId }),
   ]);
   const subCoversTarget = latestSub && target && latestSub.planTier ? doesPlanCoverTarget(latestSub.planTier, target) : true;
+  const hasPolicyRecord = Boolean(userExemption.accessEvaluation || userExemption.trialBlockedByExemption);
   const personalBilling = calculateBillingState({
     role: opts.role, activeContextId: opts.activeContextId, activeArea: opts.activeArea,
-    isLinkedToPayingEntity, isBillingExempt: Boolean(opts.userBillingExempt), hasActivePaidPlan,
-    canOperate: opts.canOperate,
+    isLinkedToPayingEntity, isBillingExempt: hasPolicyRecord ? false : Boolean(opts.userBillingExempt),
+    accessExemption: userExemption.accessEvaluation,
+    trialBlockedByExemption: userExemption.trialBlockedByExemption,
+    hasActivePaidPlan, canOperate: opts.canOperate,
     subscriptionStatus: subCoversTarget ? (latestSub?.status ?? null) : null,
     pastDueSince: subCoversTarget ? (latestSub?.pastDueSince ?? null) : null,
     matchesCount, accountCreatedAt: opts.createdAt,
@@ -60,7 +65,10 @@ export async function resolveUserBillingState(opts: ResolveBillingOptions): Prom
   const isParticular = opts.activeContextId === 'PARTICULAR' || opts.activeArea === 'TREINADOR_AVULSO';
   const ctId = resolveActiveCtId(opts.activeContextId, opts.activeArea, opts.memberships);
   const matchesCount = shouldSkipMatchCount(opts, ctId) ? 0 : await countBillingMatches(opts.userId, ctId);
-  if (ctId) return buildCtBillingState(opts, matchesCount);
+  if (ctId) {
+    const ctExemption = await loadTargetExemptionState({ ctId });
+    return buildCtBillingState(opts, matchesCount, ctExemption);
+  }
 
   const clubBilling = await resolveClubLinkedAthleteBilling({
     userId: opts.userId, activeContextId: opts.activeContextId, activeArea: opts.activeArea,

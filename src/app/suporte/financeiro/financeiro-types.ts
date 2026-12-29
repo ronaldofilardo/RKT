@@ -26,6 +26,11 @@ export interface FinancialUserItem {
   daysRemaining: number | null;
   canCreateMatch: boolean;
   message: string;
+  isClubOnlyMember?: boolean;
+  exemptionTargetType?: 'CT' | 'USER' | null;
+  exemptionTargetId?: string | null;
+  exemptionSummary?: string | null;
+  feeDiscountSummary?: string | null;
 }
 
 export interface FinancialOverviewData {
@@ -35,6 +40,12 @@ export interface FinancialOverviewData {
   suspended: number;
   estimatedMrr: number;
   totalPaidRevenue: number;
+  exemptions?: {
+    totalActive: number;
+    accessGrantCount: number;
+    feeDiscountCount: number;
+    longRunningRenewingCount: number;
+  };
 }
 
 export interface FinancialInvoiceItem {

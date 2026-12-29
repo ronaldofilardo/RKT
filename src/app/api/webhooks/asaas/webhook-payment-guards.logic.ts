@@ -36,11 +36,17 @@ export async function isLatestSubscriptionInvoice(
 }
 
 export async function isFirstInvoiceUnderpaid(
-  subscription: { planTier?: string | null; cycle?: string | null } | null,
+  subscription: { planTier?: string | null; cycle?: string | null; effectiveValue?: unknown } | null,
   payment: NonNullable<AsaasWebhookPayload['payment']>,
   event: string,
 ): Promise<boolean> {
   if (!subscription?.planTier) return false;
+  const overrideValue = subscription.effectiveValue !== null && subscription.effectiveValue !== undefined
+    ? Number(subscription.effectiveValue)
+    : NaN;
+  if (Number.isFinite(overrideValue) && overrideValue > 0) {
+    return shouldBlockUnderpayment(overrideValue, payment.id, payment.value, true, event);
+  }
   const plans = await fetchAllPlans();
   const plan = plans.find((p) => p.id === subscription.planTier);
   const expected = plan ? (subscription.cycle === 'YEARLY' ? plan.yearlyPrice : plan.monthlyPrice) : NaN;

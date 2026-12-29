@@ -15,6 +15,11 @@ function buildBaseUserItem(user: RawFinancialUserData) {
     nextAdjustmentAt: null as string | null, daysUntilAdjustment: null as number | null,
     adjustmentUrgency: 'NONE' as AdjustmentUrgency, reajusteNotifiedAt: null as string | null,
     matchesUsed: user.matchesCount, matchesLimit: null as number | null, daysRemaining: null as number | null,
+    isClubOnlyMember: Boolean(user.isClubOnlyMember),
+    exemptionTargetType: user.exemptionTargetType ?? null,
+    exemptionTargetId: user.exemptionTargetId ?? null,
+    exemptionSummary: user.exemptionSummary ?? null,
+    feeDiscountSummary: user.feeDiscountSummary ?? null,
   };
 }
 
@@ -75,7 +80,8 @@ export function mapUserFinancialStatus(user: RawFinancialUserData) {
   const base = buildBaseUserItem(user);
   const sub = user.subscription;
   if (user.isActive === false) return { ...base, status: 'CLOSED', planTier: sub?.planTier ?? null, planName: 'Conta Encerrada', canCreateMatch: false, message: 'Conta encerrada.' };
-  if (user.isBillingExempt === true) return { ...base, status: 'EXEMPT', planName: user.clubName ? 'Isento (Clube)' : 'Isento', canCreateMatch: true, message: 'Conta isenta de cobrança.' };
+  if (user.isBillingExempt === true) return { ...base, status: 'EXEMPT', planName: user.clubName ? 'Isento (Clube)' : 'Isento', canCreateMatch: true, message: user.exemptionSummary ?? 'Conta isenta de cobrança.' };
+  if (user.isBasicGuardian === true) return { ...base, status: 'BASIC_GUARDIAN', planName: 'Conta Básica (ECA)', canCreateMatch: false, message: 'Supervisão ECA gratuita · sem anotação.' };
   if (sub?.status === 'CANCELED' || sub?.status === 'INACTIVE') return mapCanceledOrInactiveSub(base, sub);
   if (user.isLinkedToClubPlan === true) return { ...base, status: 'ACTIVE', planName: 'Via clube', canCreateMatch: true, message: 'Acesso ativo via clube.' };
   if (sub?.status === 'ACTIVE' || sub?.status === 'PAST_DUE') return mapActiveOrPastDueSub(base, sub);

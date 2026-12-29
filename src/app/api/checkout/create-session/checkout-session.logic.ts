@@ -7,6 +7,7 @@ import {
   obterQrCodePixAsaas,
 } from '@/lib/asaas/asaas-subscription.service';
 import { resolveCheckoutPayer } from './checkout-payer.logic';
+import { resolveCheckoutDiscount } from './checkout-exemption.logic';
 import { formatBrtDate, replaceExistingSubscriptions } from './checkout-replace.logic';
 import type { CheckoutSessionInput } from '@/schemas/checkout';
 
@@ -19,12 +20,16 @@ export async function processCheckoutSession(
   const plan = plans.find((p) => p.id === input.planTier && p.isActive !== false);
   if (!plan) throw new Error('Plano selecionado inválido.');
 
-  const value = input.cycle === 'MONTHLY' ? plan.monthlyPrice : plan.yearlyPrice;
+  const catalogValue = input.cycle === 'MONTHLY' ? plan.monthlyPrice : plan.yearlyPrice;
   const payer = await resolveCheckoutPayer(userId, input.dependentPlayerId, {
     planTarget: plan.target,
     activeContextId: context?.activeContextId,
     inputCpf: input.cpf,
   });
+  const { effectiveValue: value, billingExemptionId } = await resolveCheckoutDiscount(
+    payer.isCt ? { ctId: payer.ctId } : { userId },
+    catalogValue,
+  );
 
   const customer = await buscarOuCriarCustomer({
     name: payer.name, cpfCnpj: payer.cpfCnpj, email: payer.email,
@@ -71,6 +76,8 @@ export async function processCheckoutSession(
       status: 'TRIAL',
       asaasCustomerId: customer.id,
       asaasSubscriptionId: asaasSub.id,
+      billingExemptionId,
+      effectiveValue: billingExemptionId ? value : null,
       invoices: invoiceCreate,
     },
     include: { invoices: true },

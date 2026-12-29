@@ -5,6 +5,7 @@ export const PERMISSIONS = [
   'platform:memberships:manage',
   'support:account:assist',
   'support:access:approve',
+  'support:exemptions:manage',
   'platform:player:merge',
   'audit:read',
   'ct:members:manage',

@@ -28,6 +28,7 @@ export const PROFILE_MATRIX: Record<Profile, Row> = {
     'platform:users:manage': ['NON_PLATFORM_TARGET'],
     'platform:memberships:manage': ['NON_PLATFORM_TARGET'],
     'support:account:assist': ['P'],
+    'support:exemptions:manage': ['P'],
     'platform:player:merge': ['P'],
     'audit:read': ['P'],
     'finance:subscriptions:read': ['P'],

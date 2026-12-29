@@ -130,19 +130,14 @@ describe('AdminPage — aba Clubes e Academias (com billingState)', () => {
     });
   });
 
-  it('permite isentar clube e reativar a cobrança', async () => {
+  it('exibe gestão de isenção somente leitura indicando que é gerida no /suporte (D4)', async () => {
     render(<AdminPage />);
     fireEvent.click(await screen.findByRole('tab', { name: 'Clubes e Academias' }));
 
     await screen.findByText('Academia Alpha');
 
-    // ct1 e ct3 têm billingExempt:false → 2 botões "Isentar"; clicar no primeiro (Academia Alpha)
-    const isentarBtns = screen.getAllByRole('button', { name: 'Isentar' });
-    expect(isentarBtns).toHaveLength(2);
-    fireEvent.click(isentarBtns[0]);
-
-    await waitFor(() => {
-      expect(screen.getAllByRole('button', { name: 'Reativar' })).toHaveLength(2);
-    });
+    expect(screen.queryByRole('button', { name: 'Isentar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reativar' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Gerido no /suporte')).toHaveLength(3);
   });
 });

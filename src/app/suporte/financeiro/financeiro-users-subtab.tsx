@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import type { FinancialUserItem } from './financeiro-types';
 import { FinanceiroUserRow } from './financeiro-user-row';
 import { fetchFinancialUsers } from './financeiro.api';
+import { GerenciarIsencaoModal } from '../gerenciar-isencao-modal';
 import {
   FinanceiroUsersFilters,
   matchesFinancialUserFilter,
   type FinancialUserFilterStatus,
+  type FinancialUserProfileFilter,
 } from './financeiro-users-filters';
 
 export function FinanceiroUsersSubtab() {
@@ -15,16 +17,18 @@ export function FinanceiroUsersSubtab() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<FinancialUserFilterStatus>('TODOS');
+  const [profileFilter, setProfileFilter] = useState<FinancialUserProfileFilter>('TODOS');
+  const [exemptionUser, setExemptionUser] = useState<FinancialUserItem | null>(null);
 
-  useEffect(() => {
-    void fetchFinancialUsers()
-      .then(setUsers)
-      .finally(() => setLoading(false));
+  const loadUsers = useCallback(() => {
+    void fetchFinancialUsers().then(setUsers).finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => { loadUsers(); }, [loadUsers]);
+
   const filtered = useMemo(
-    () => users.filter((u) => matchesFinancialUserFilter(u, search, statusFilter)),
-    [users, search, statusFilter],
+    () => users.filter((u) => matchesFinancialUserFilter(u, search, statusFilter, profileFilter)),
+    [users, search, statusFilter, profileFilter],
   );
 
   return (
@@ -34,6 +38,8 @@ export function FinanceiroUsersSubtab() {
         onSearchChange={setSearch}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
+        profileFilter={profileFilter}
+        onProfileFilterChange={setProfileFilter}
       />
 
       <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl overflow-hidden overflow-x-auto">
@@ -47,7 +53,7 @@ export function FinanceiroUsersSubtab() {
               <th className="p-3">Forma Pagto</th>
               <th className="p-3">Mensalidade</th>
               <th className="p-3">Vencimento</th>
-              <th className="p-3">Reajuste previsto</th>
+              <th className="p-3">Reajuste / Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -60,6 +66,7 @@ export function FinanceiroUsersSubtab() {
                 <FinanceiroUserRow
                   key={user.id}
                   user={user}
+                  onManageExemption={setExemptionUser}
                   onReajusteNotified={(subId, notifiedAt) =>
                     setUsers((prev) =>
                       prev.map((u) =>
@@ -73,6 +80,17 @@ export function FinanceiroUsersSubtab() {
           </tbody>
         </table>
       </div>
+
+      {exemptionUser && (
+        <GerenciarIsencaoModal
+          open={Boolean(exemptionUser)}
+          onOpenChange={(open) => !open && setExemptionUser(null)}
+          targetType={exemptionUser.exemptionTargetType ?? 'USER'}
+          targetId={exemptionUser.exemptionTargetId ?? exemptionUser.id}
+          targetName={exemptionUser.exemptionTargetType === 'CT' && exemptionUser.clubName ? `Academia: ${exemptionUser.clubName}` : exemptionUser.name}
+          onChanged={loadUsers}
+        />
+      )}
     </div>
   );
 }

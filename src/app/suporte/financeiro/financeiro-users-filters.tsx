@@ -1,86 +1,60 @@
 'use client';
 
 import React from 'react';
-import type { FinancialUserItem } from './financeiro-types';
+import {
+  FILTER_OPTIONS,
+  type FinancialUserFilterStatus,
+  type FinancialUserProfileFilter,
+} from './financeiro-users-filters.logic';
 
-export type FinancialUserFilterStatus =
-  | 'TODOS'
-  | 'ACTIVE'
-  | 'FREE_TRIAL'
-  | 'EXEMPT'
-  | 'EXPIRED'
-  | 'PAST_DUE'
-  | 'CLOSED';
-
-const FILTER_OPTIONS: Array<{ key: FinancialUserFilterStatus; label: string }> = [
-  { key: 'TODOS', label: 'Todos' },
-  { key: 'ACTIVE', label: 'Ativos' },
-  { key: 'FREE_TRIAL', label: 'Degustação' },
-  { key: 'EXEMPT', label: 'Isentos' },
-  { key: 'EXPIRED', label: 'Restritos' },
-  { key: 'PAST_DUE', label: 'Em Atraso' },
-  { key: 'CLOSED', label: 'Encerradas' },
-];
-
-const STATUS_GROUPS: Record<Exclude<FinancialUserFilterStatus, 'TODOS'>, string[]> = {
-  ACTIVE: ['ACTIVE'],
-  FREE_TRIAL: ['FREE_TRIAL', 'LAST_FREE', 'TRIAL'],
-  EXEMPT: ['EXEMPT'],
-  EXPIRED: ['EXPIRED'],
-  PAST_DUE: ['PAST_DUE'],
-  CLOSED: ['CLOSED', 'CANCELED', 'INACTIVE'],
-};
-
-export function matchesFinancialUserFilter(
-  user: FinancialUserItem,
-  search: string,
-  statusFilter: FinancialUserFilterStatus,
-): boolean {
-  const term = search.trim().toLowerCase();
-  const matchSearch =
-    term === '' ||
-    user.name.toLowerCase().includes(term) ||
-    user.email.toLowerCase().includes(term) ||
-    Boolean(user.cpf && user.cpf.includes(term)) ||
-    (user.profiles ?? []).some((p) => p.toLowerCase().includes(term));
-
-  if (!matchSearch) return false;
-  if (statusFilter === 'TODOS') return true;
-  return STATUS_GROUPS[statusFilter].includes(user.status);
-}
+export {
+  matchesFinancialUserFilter,
+  type FinancialUserFilterStatus,
+  type FinancialUserProfileFilter,
+} from './financeiro-users-filters.logic';
 
 interface FinanceiroUsersFiltersProps {
   search: string;
   onSearchChange: (value: string) => void;
   statusFilter: FinancialUserFilterStatus;
   onStatusFilterChange: (status: FinancialUserFilterStatus) => void;
+  profileFilter?: FinancialUserProfileFilter;
+  onProfileFilterChange?: (profile: FinancialUserProfileFilter) => void;
 }
 
 export function FinanceiroUsersFilters({
-  search,
-  onSearchChange,
-  statusFilter,
-  onStatusFilterChange,
+  search, onSearchChange, statusFilter, onStatusFilterChange,
+  profileFilter = 'TODOS', onProfileFilterChange,
 }: FinanceiroUsersFiltersProps) {
   return (
-    <div className="flex flex-col sm:flex-row gap-3 justify-between items-center bg-telemetry-card p-3 rounded-xl border border-telemetry-border/20">
-      <input
-        type="text"
-        value={search}
-        onChange={(e) => onSearchChange(e.target.value)}
-        placeholder="Buscar por nome, e-mail ou CPF..."
-        className="w-full sm:w-80 bg-telemetry-elevated border border-telemetry-border/20 rounded-lg px-3 py-1.5 text-xs text-telemetry-text-primary placeholder-telemetry-text-muted focus:outline-none focus:border-telemetry-blue"
-      />
-      <div className="flex gap-2 overflow-x-auto w-full sm:w-auto">
+    <div className="flex flex-col gap-3 bg-telemetry-card p-3 rounded-xl border border-telemetry-border/20">
+      <div className="flex flex-col sm:flex-row gap-2 justify-between items-center">
+        <input
+          type="text" value={search} onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Buscar por nome, e-mail ou CPF..."
+          className="w-full sm:w-80 bg-telemetry-elevated border border-telemetry-border/20 rounded-lg px-3 py-1.5 text-xs text-telemetry-text-primary placeholder-telemetry-text-muted focus:outline-none focus:border-telemetry-blue"
+        />
+        {onProfileFilterChange && (
+          <select
+            aria-label="Filtrar por perfil" value={profileFilter}
+            onChange={(e) => onProfileFilterChange(e.target.value as FinancialUserProfileFilter)}
+            className="w-full sm:w-52 bg-telemetry-elevated border border-telemetry-border/20 rounded-lg px-2.5 py-1.5 text-xs text-telemetry-text-primary"
+          >
+            <option value="TODOS">Todos os perfis</option>
+            <option value="GESTOR">Academias (Gestores)</option>
+            <option value="TREINADOR">Treinadores</option>
+            <option value="ATLETA">Atletas</option>
+            <option value="RESPONSAVEL">Responsáveis</option>
+            <option value="ANOTADOR">Anotadores</option>
+          </select>
+        )}
+      </div>
+      <div className="flex gap-2 overflow-x-auto">
         {FILTER_OPTIONS.map((opt) => (
           <button
-            key={opt.key}
-            type="button"
-            onClick={() => onStatusFilterChange(opt.key)}
+            key={opt.key} type="button" onClick={() => onStatusFilterChange(opt.key)}
             className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors whitespace-nowrap ${
-              statusFilter === opt.key
-                ? 'bg-telemetry-blue text-white'
-                : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'
+              statusFilter === opt.key ? 'bg-telemetry-blue text-white' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'
             }`}
           >
             {opt.label}

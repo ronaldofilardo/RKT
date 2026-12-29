@@ -18,12 +18,11 @@ function truncate30(val?: string | null): string {
 }
 
 function AdminUserRowActions({
-  user: u, editing, eligible, isExempt, togglingExempt,
-  updateUserRole, setEditingUser, setNewRole, removeUserAccount, onToggleBillingExempt,
+  user: u, editing, updateUserRole, setEditingUser, setNewRole, removeUserAccount,
 }: {
-  user: AdminUser; editing: boolean; eligible: boolean; isExempt: boolean; togglingExempt: boolean;
+  user: AdminUser; editing: boolean;
   updateUserRole: (userId: string) => Promise<void>; setEditingUser: (v: string | null) => void;
-  setNewRole: (v: string) => void; removeUserAccount: (u: AdminUser) => void; onToggleBillingExempt?: (u: AdminUser) => void;
+  setNewRole: (v: string) => void; removeUserAccount: (u: AdminUser) => void;
 }) {
   if (editing) {
     return (
@@ -33,14 +32,8 @@ function AdminUserRowActions({
       </>
     );
   }
-  const exemptCls = isExempt ? 'border-telemetry-alert/40 text-telemetry-alert hover:bg-telemetry-alert/10' : 'border-telemetry-volt/40 text-telemetry-volt hover:bg-telemetry-volt/10';
   return (
     <>
-      {eligible && onToggleBillingExempt && (
-        <button type="button" disabled={togglingExempt} onClick={() => onToggleBillingExempt(u)} className={`px-2 py-0.5 rounded text-[11px] font-semibold border transition-colors disabled:opacity-50 ${exemptCls}`}>
-          {togglingExempt ? 'Salvando...' : (isExempt ? 'Reativar' : 'Isentar')}
-        </button>
-      )}
       <button onClick={() => { setEditingUser(u.id); setNewRole(getInitialRole(u.profile, u.role)); }} className="text-[11px] font-semibold text-telemetry-blue hover:underline">Alterar Perfil</button>
       <button onClick={() => removeUserAccount(u)} className="text-[11px] font-semibold text-telemetry-error hover:underline">Excluir</button>
     </>
@@ -48,8 +41,8 @@ function AdminUserRowActions({
 }
 
 export function AdminUserRow({
-  user: u, editingUser, newRole, togglingExempt,
-  setNewRole, setEditingUser, updateUserRole, removeUserAccount, onToggleBillingExempt,
+  user: u, editingUser, newRole,
+  setNewRole, setEditingUser, updateUserRole, removeUserAccount,
 }: AdminUserRowProps) {
   const isExempt = Boolean(u.billingExempt);
   const eligible = isUserExemptEligible(u);
@@ -83,7 +76,7 @@ export function AdminUserRow({
       </td>
       <td className="px-2.5 py-2 text-right">
         <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-          <AdminUserRowActions user={u} editing={editing} eligible={eligible} isExempt={isExempt} togglingExempt={togglingExempt} updateUserRole={updateUserRole} setEditingUser={setEditingUser} setNewRole={setNewRole} removeUserAccount={removeUserAccount} onToggleBillingExempt={onToggleBillingExempt} />
+          <AdminUserRowActions user={u} editing={editing} updateUserRole={updateUserRole} setEditingUser={setEditingUser} setNewRole={setNewRole} removeUserAccount={removeUserAccount} />
         </div>
       </td>
     </tr>
