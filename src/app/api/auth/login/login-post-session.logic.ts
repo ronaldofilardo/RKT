@@ -9,6 +9,7 @@ import { evaluateClosedLoginGuard } from './login-closed-guard.logic';
 import { applyLoginCookies, buildLoginSuccessResponse, resolveLoginArea } from './login-response.logic';
 import { computeAvailableAreas } from './login-available-areas.logic';
 import { recordUserLoginAudit } from './login-audit.logic';
+import { rotateSessionForLogin } from './login-session-rotate.logic';
 
 function pickDefaultContextId(
   availableContexts: Array<{ id: string; type: string }>,
@@ -67,8 +68,9 @@ export async function finalizeLoginSession(params: {
   const areaForContext = resolveLoginArea(chosenContext, { isGuardian, isAthlete, userRole: user.role });
   const availableAreas = computeAvailableAreas(user.role, actor);
   const ctIdForToken = chosenContext?.type === 'CT' ? sessionContextId ?? undefined : undefined;
+  const nextSessionVersion = await rotateSessionForLogin(user.id, request);
   const accessToken = await generateLoginToken(
-    user.id, effectiveRole, user.sessionVersion, user.mustChangePassword,
+    user.id, effectiveRole, nextSessionVersion, user.mustChangePassword,
     platformPreset, membershipKind, sessionContextId, areaForContext, ctIdForToken,
     availableAreas.map((a) => a.code),
   );

@@ -1,3 +1,8 @@
+'use client';
+
+import { useSearchParams } from 'next/navigation';
+import { ERROR_CODES_PT } from '@/lib/error-messages.constants';
+
 export function LoginErrorAlert({ message }: { message: string }) {
   return (
     <div
@@ -49,6 +54,21 @@ export function ClosedAccountNotice({ clubName }: { clubName: string }) {
       className="mb-4 p-3 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-sm rounded-lg motion-safe:animate-[pulse_3s_ease-in-out_infinite]"
     >
       O clube <strong>{clubName}</strong> solicitou o encerramento da conta e o acesso vinculado a ele foi encerrado. Você ainda pode continuar acessando os seus outros perfis ativos ou conta pessoal abaixo.
+    </div>
+  );
+}
+
+export function SessionRevokedNotice() {
+  const searchParams = useSearchParams();
+  if (searchParams?.get('reason') !== 'session_revoked') return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mb-4 p-3 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-sm rounded-lg flex items-start gap-2"
+    >
+      <span aria-hidden="true">🔒</span>
+      <span>{ERROR_CODES_PT.SESSION_REVOKED}</span>
     </div>
   );
 }

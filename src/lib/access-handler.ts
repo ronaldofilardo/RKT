@@ -3,6 +3,7 @@ import { can, type Actor, type Permission, type Resource } from '@/core/access';
 import { getActor } from '@/services/accessService';
 import { isDatabaseConnectionError } from '@/services/access-error.logic';
 import { getAccessUserFromRequest } from './auth-credentials.logic';
+import { buildSessionUnauthorizedResponse } from './auth-cookies.logic';
 import { logger } from './logger';
 import { runWithRLS, type RLSUser } from './rls-context';
 
@@ -28,7 +29,7 @@ export async function withAccessHandler<T extends Response = NextResponse>(
   handler: (ctx: AccessContext) => Promise<T>,
 ): Promise<Response | T> {
   const user = await getAccessUserFromRequest(request);
-  if (!user) return deny(401, 'Token de acesso requerido');
+  if (!user) return buildSessionUnauthorizedResponse(request, 'FORBIDDEN', 'Token de acesso requerido');
 
   let actor: Actor | null = null;
   try {
@@ -63,7 +64,7 @@ export async function withUserHandler<T extends Response = NextResponse>(
   handler: (ctx: { user: RLSUser }) => Promise<T>,
 ): Promise<Response | T> {
   const user = await getAccessUserFromRequest(request);
-  if (!user) return deny(401, 'Token de acesso requerido');
+  if (!user) return buildSessionUnauthorizedResponse(request, 'FORBIDDEN', 'Token de acesso requerido');
   return runWithRLS(legacyRlsUser(user), () => handler({ user }));
 }
 

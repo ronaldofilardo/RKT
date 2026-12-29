@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAccessUserFromRequest } from '@/lib/auth';
+import { buildSessionUnauthorizedResponse } from '@/lib/auth-cookies.logic';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { buildMeAccess } from './me-access.logic';
@@ -61,7 +62,7 @@ function buildMePayload(
 export async function GET(request: NextRequest) {
   try {
     const user = await getAccessUserFromRequest(request);
-    if (!user) return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Token de acesso requerido' }, { status: 401 });
+    if (!user) return buildSessionUnauthorizedResponse(request, 'UNAUTHORIZED', 'Token de acesso requerido');
 
     const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: ME_USER_SELECT });
     if (!dbUser) return NextResponse.json({ error: 'NOT_FOUND', message: 'Usuário não encontrado' }, { status: 404 });

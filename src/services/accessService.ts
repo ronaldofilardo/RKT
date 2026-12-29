@@ -26,13 +26,22 @@ export interface BumpSessionContext {
   userAgent?: string | null;
 }
 
-/** Encerra todas as sessões da conta (troca de senha/vínculo/suspensão). */
-export async function bumpSessionVersion(userId: string, context?: BumpSessionContext): Promise<void> {
-  await prisma.user.update({ where: { id: userId }, data: { sessionVersion: { increment: 1 } } });
+/** Encerra todas as sessões da conta (troca de senha/vínculo/suspensão/novo login). */
+export async function bumpSessionVersion(userId: string, context?: BumpSessionContext): Promise<number> {
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: { sessionVersion: { increment: 1 } },
+    select: { sessionVersion: true },
+  });
+  const nextVersion = updated?.sessionVersion ?? 1;
   invalidateActor(userId);
   invalidateSessionCache(userId);
 
   const reason = context?.reason ?? 'SESSION_INVALIDATED';
+  if (reason === 'NEW_DEVICE_LOGIN' && nextVersion <= 1) {
+    return nextVersion;
+  }
+
   const ipHash = context?.ipHash ?? null;
   const userAgent = context?.userAgent ?? null;
   await Promise.all([
@@ -47,4 +56,5 @@ export async function bumpSessionVersion(userId: string, context?: BumpSessionCo
       meta: { reason },
     }).catch(() => null),
   ]);
+  return nextVersion;
 }

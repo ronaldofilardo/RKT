@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const mockAuthenticateUser = jest.fn();
+const mockRotateSession = jest.fn().mockResolvedValue(1);
 
 jest.doMock('../authenticate', () => ({
   authenticateUser: mockAuthenticateUser,
+}));
+jest.doMock('../login-session-rotate.logic', () => ({
+  rotateSessionForLogin: mockRotateSession,
 }));
 
 let POST: (req: NextRequest) => Promise<NextResponse>;
@@ -12,9 +16,14 @@ beforeEach(async () => {
   jest.resetModules();
   jest.clearAllMocks();
   mockAuthenticateUser.mockReset();
+  mockRotateSession.mockReset();
+  mockRotateSession.mockResolvedValue(1);
 
   jest.doMock('../authenticate', () => ({
     authenticateUser: mockAuthenticateUser,
+  }));
+  jest.doMock('../login-session-rotate.logic', () => ({
+    rotateSessionForLogin: mockRotateSession,
   }));
 
   const mod = await import('@/app/api/auth/login/route');

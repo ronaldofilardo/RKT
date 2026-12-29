@@ -7,7 +7,7 @@ import { useLoginForm } from './use-login-form';
 import { useLoginLockout } from './use-login-lockout';
 import { LoginFormFields } from './login-form-fields';
 import { LoginContextSelector } from './login-context-selector';
-import { ClosedAccountNotice, LoginErrorAlert, LoginLockoutAlert, PasswordChangeNotice } from './login-alerts';
+import { ClosedAccountNotice, LoginErrorAlert, LoginLockoutAlert, PasswordChangeNotice, SessionRevokedNotice } from './login-alerts';
 
 function LoginFormContent() {
   const { isLockedOut, countdown, startLockout } = useLoginLockout();
@@ -25,6 +25,7 @@ function LoginFormContent() {
 
       {isLockedOut && <LoginLockoutAlert countdown={countdown} />}
       {!isLockedOut && error && <LoginErrorAlert message={error} />}
+      {!isLockedOut && !error && <SessionRevokedNotice />}
 
       {passwordChangeNotice && <PasswordChangeNotice />}
       {closedContexts.length > 0 && <ClosedAccountNotice clubName={closedContexts[0].clubName} />}

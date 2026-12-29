@@ -1,5 +1,7 @@
 import {
   SESSION_CACHE_TTL_MS,
+  SESSION_VERSION_CACHE_TTL_MS,
+  checkSessionStatus,
   invalidateSessionCache,
   isSessionCurrent,
 } from '@/lib/session-version.logic';
@@ -12,7 +14,7 @@ jest.mock('@/lib/prisma', () => ({
 const findUnique = prisma.user.findUnique as unknown as jest.Mock;
 const T0 = 1_000_000;
 
-describe('isSessionCurrent', () => {
+describe('session-version.logic', () => {
   beforeEach(() => {
     invalidateSessionCache();
     findUnique.mockReset();
@@ -20,47 +22,41 @@ describe('isSessionCurrent', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   });
 
-  it('token sem sv é rejeitado (fail-closed) e não consulta o banco', async () => {
+  it('mantém SESSION_CACHE_TTL_MS em 60s para getActor e SESSION_VERSION_CACHE_TTL_MS em 0', () => {
+    expect(SESSION_CACHE_TTL_MS).toBe(60_000);
+    expect(SESSION_VERSION_CACHE_TTL_MS).toBe(0);
+  });
+
+  it('token sem sv é INVALID (fail-closed) e não consulta o banco', async () => {
+    await expect(checkSessionStatus('u1', undefined, T0)).resolves.toBe('INVALID');
     await expect(isSessionCurrent('u1', undefined, T0)).resolves.toBe(false);
     expect(findUnique).not.toHaveBeenCalled();
   });
 
-  it('sv igual ou maior que o do banco vale; menor é revogado', async () => {
-    await expect(isSessionCurrent('u1', 3, T0)).resolves.toBe(true);
-    await expect(isSessionCurrent('u1', 4, T0)).resolves.toBe(true);
-    invalidateSessionCache('u1');
-    await expect(isSessionCurrent('u1', 2, T0)).resolves.toBe(false);
+  it('classifica CURRENT quando sv >= banco e REVOKED quando sv < banco', async () => {
+    await expect(checkSessionStatus('u1', 3, T0)).resolves.toBe('CURRENT');
+    await expect(checkSessionStatus('u1', 4, T0)).resolves.toBe('CURRENT');
+    await expect(checkSessionStatus('u1', 2, T0)).resolves.toBe('REVOKED');
   });
 
-  it('conta inativa ou inexistente é revogada', async () => {
+  it('conta inativa ou inexistente retorna INVALID', async () => {
     findUnique.mockResolvedValueOnce({ sessionVersion: 0, isActive: false });
-    await expect(isSessionCurrent('u1', 0, T0)).resolves.toBe(false);
-    invalidateSessionCache('u1');
+    await expect(checkSessionStatus('u1', 0, T0)).resolves.toBe('INVALID');
     findUnique.mockResolvedValueOnce(null);
-    await expect(isSessionCurrent('u1', 0, T0)).resolves.toBe(false);
+    await expect(checkSessionStatus('u1', 0, T0)).resolves.toBe('INVALID');
   });
 
-  it('usa cache dentro do TTL e relê depois dele (revogação ≤ 60 s)', async () => {
-    await isSessionCurrent('u1', 3, T0);
-    await isSessionCurrent('u1', 3, T0 + SESSION_CACHE_TTL_MS - 1);
-    expect(findUnique).toHaveBeenCalledTimes(1);
-
+  it('reflete revogação imediatamente sem janela de cache (multi-instância)', async () => {
+    await expect(isSessionCurrent('u1', 3, T0)).resolves.toBe(true);
     findUnique.mockResolvedValue({ sessionVersion: 4, isActive: true });
-    await expect(isSessionCurrent('u1', 3, T0 + SESSION_CACHE_TTL_MS - 1)).resolves.toBe(true);
-    await expect(isSessionCurrent('u1', 3, T0 + SESSION_CACHE_TTL_MS)).resolves.toBe(false);
+    await expect(isSessionCurrent('u1', 3, T0 + 1)).resolves.toBe(false);
     expect(findUnique).toHaveBeenCalledTimes(2);
   });
 
-  it('invalidateSessionCache força nova leitura imediatamente', async () => {
-    await isSessionCurrent('u1', 3, T0);
-    findUnique.mockResolvedValue({ sessionVersion: 9, isActive: true });
-    invalidateSessionCache('u1');
-    await expect(isSessionCurrent('u1', 3, T0)).resolves.toBe(false);
-  });
-
-  it('falha de leitura é fail-closed (rejeita sessão em erro de banco)', async () => {
+  it('falha de leitura é fail-closed (INVALID)', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
     findUnique.mockRejectedValue(new Error('db down'));
+    await expect(checkSessionStatus('u1', 3, T0)).resolves.toBe('INVALID');
     await expect(isSessionCurrent('u1', 3, T0)).resolves.toBe(false);
   });
 });

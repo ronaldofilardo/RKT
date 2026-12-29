@@ -1,7 +1,12 @@
 import { logger } from './logger';
 
-/** Meta de revogação ≤ 60 s (F16): validade do cache por instância. */
+/** Validade do cache de ator por instância (mantido em 60 s para `access-actor-cache.logic.ts`). */
 export const SESSION_CACHE_TTL_MS = 60_000;
+
+/** TTL do cache de `sessionVersion`: 0 garante revogação imediata entre instâncias serverless. */
+export const SESSION_VERSION_CACHE_TTL_MS = 0;
+
+export type SessionCheckStatus = 'CURRENT' | 'REVOKED' | 'INVALID';
 
 interface SessionState {
   sessionVersion: number;
@@ -24,33 +29,45 @@ async function loadState(userId: string): Promise<SessionState | null> {
 }
 
 async function getState(userId: string, now: number): Promise<SessionState | null> {
-  const hit = cache.get(userId);
-  if (hit && now - hit.at < SESSION_CACHE_TTL_MS) return hit.state;
+  if (SESSION_VERSION_CACHE_TTL_MS > 0) {
+    const hit = cache.get(userId);
+    if (hit && now - hit.at < SESSION_VERSION_CACHE_TTL_MS) return hit.state;
+  }
   const state = await loadState(userId);
-  cache.set(userId, { state, at: now });
+  if (SESSION_VERSION_CACHE_TTL_MS > 0) {
+    cache.set(userId, { state, at: now });
+  }
   return state;
 }
 
 /**
- * A sessão do token ainda vale? Fail-closed:
- * - Tokens sem `sv` são rejeitados.
- * - Com `sv`: conta existente, ativa e `sv` não anterior à versão do banco.
- * - Falha de leitura rejeita a sessão (fail-closed + log).
+ * Classifica o status da sessão (fail-closed):
+ * - `CURRENT`: conta ativa e `sv >= sessionVersion`.
+ * - `REVOKED`: conta ativa, porém `sv < sessionVersion` (encerrada em outro acesso/logout/senha).
+ * - `INVALID`: sem `sv`, conta inativa/inexistente ou erro de banco.
  */
+export async function checkSessionStatus(
+  userId: string,
+  sv: number | undefined,
+  now: number = Date.now(),
+): Promise<SessionCheckStatus> {
+  if (sv === undefined) return 'INVALID';
+  try {
+    const state = await getState(userId, now);
+    if (!state || !state.isActive) return 'INVALID';
+    return sv >= state.sessionVersion ? 'CURRENT' : 'REVOKED';
+  } catch (error) {
+    logger.error('[SESSION] Falha ao conferir sessionVersion; sessão rejeitada (fail-closed):', error);
+    return 'INVALID';
+  }
+}
+
 export async function isSessionCurrent(
   userId: string,
   sv: number | undefined,
   now: number = Date.now(),
 ): Promise<boolean> {
-  if (sv === undefined) return false;
-  try {
-    const state = await getState(userId, now);
-    if (!state || !state.isActive) return false;
-    return sv >= state.sessionVersion;
-  } catch (error) {
-    logger.error('[SESSION] Falha ao conferir sessionVersion; sessão rejeitada (fail-closed):', error);
-    return false;
-  }
+  return (await checkSessionStatus(userId, sv, now)) === 'CURRENT';
 }
 
 /** Esquece o estado em cache (usar após trocar senha/vínculo/suspender). */
