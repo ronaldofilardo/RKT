@@ -94,10 +94,19 @@ describe('gestor-match-display.logic', () => {
       expect(res.label).toBe('Treinador: Treinador Roberto');
     });
 
-    it('retorna Avulso para atleta sem clube e sem treinador', () => {
+    it('retorna Independente para atleta confirmado sem clube e sem treinador', () => {
       const res = resolvePlayerAffiliation({ name: 'Atleta D', club: null }, false);
       expect(res.isOwn).toBe(false);
-      expect(res.label).toBe('Avulso');
+      expect(res.label).toBe('Independente');
+    });
+
+    it('retorna Atleta avulso para adversário provisório sem conta e sem nascimento', () => {
+      const res = resolvePlayerAffiliation(
+        { name: 'Visitante', club: null, userId: null, identityStatus: 'PROVISIONAL', birthDate: null },
+        false,
+      );
+      expect(res.isOwn).toBe(false);
+      expect(res.label).toBe('Atleta avulso');
     });
   });
 });

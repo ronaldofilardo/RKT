@@ -52,7 +52,7 @@ async function main() {
   // 3. Criar Atletas no Catálogo Compartilhado (Player)
   const p1 = await prisma.player.upsert({
     where: { id: 'seed_player_alcaraz' },
-    update: {},
+    update: { poolVisible: true },
     create: {
       id: 'seed_player_alcaraz',
       name: 'Carlos Alcaraz',
@@ -61,12 +61,13 @@ async function main() {
       ranking: 1,
       gender: 'MALE',
       club: 'Espanha',
+      poolVisible: true,
     },
   });
 
   const p2 = await prisma.player.upsert({
     where: { id: 'seed_player_sinner' },
-    update: {},
+    update: { poolVisible: true },
     create: {
       id: 'seed_player_sinner',
       name: 'Jannik Sinner',
@@ -75,6 +76,7 @@ async function main() {
       ranking: 2,
       gender: 'MALE',
       club: 'Itália',
+      poolVisible: true,
     },
   });
 

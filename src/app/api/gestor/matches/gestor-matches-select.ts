@@ -1,5 +1,9 @@
 const PLAYER_SELECT = {
-  select: { id: true, name: true, club: true },
+  select: {
+    id: true, name: true, club: true, userId: true, identityStatus: true, birthDate: true,
+    clubRef: { select: { name: true } },
+    playerCts: { where: { status: 'ACTIVE' }, select: { status: true, ct: { select: { name: true } } }, take: 1 },
+  },
 } as const;
 
 export const GESTOR_MATCH_SELECT = {

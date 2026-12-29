@@ -95,7 +95,7 @@ describe('Padrão visual do /suporte (regressão do bug de baixo contraste)', ()
     // Escopar ao grupo de filtros: a tabela listada abaixo também usa o card padrão.
     const group = container.querySelector('[role="group"]')!;
     const cards = group.querySelectorAll('button');
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
     cards.forEach((card) => {
       expect(card.className).toContain('rounded-xl');
       expect(card.className).toContain('shadow');

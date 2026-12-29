@@ -4,9 +4,13 @@ export interface MatchPlayerPayload {
   club?: string | null;
   state?: string | null;
   clubId?: string | null;
+  clubRef?: { name?: string | null } | null;
+  userId?: string | null;
+  identityStatus?: string | null;
+  birthDate?: string | Date | null;
   createdByUserId?: string | null;
   createdByName?: string | null;
-  playerCts?: { ctId: string }[] | null;
+  playerCts?: { ctId: string; status?: string | null; ct?: { name?: string | null } | null }[] | null;
 }
 
 export interface DashboardMatchPayload {

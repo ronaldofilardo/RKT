@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/modal';
 import { NewAthleteModalForm } from './NewAthleteModalForm';
 import { NewAthleteModalFooter } from './NewAthleteModalFooter';
 import { NewAthleteCoachAlert } from './new-athlete-coach-alert';
+import { NewAthleteAvulsoDedupHint } from './new-athlete-avulso-dedup-hint';
 import { evaluateAthleteFormAge } from '@/app/atletas/age-form.logic';
 import { toggleRankingEntry, updateRankingField } from '@/app/atletas/rankingLogic';
 import { useNewAthleteModal } from './use-new-athlete-modal';
@@ -71,6 +72,7 @@ export function NewAthleteModal({
             </div>
           )}
           <NewAthleteCoachAlert isParticular={isParticular && !isAvulso} isMinor={formAge.isCivilMinor} age={age} />
+          <NewAthleteAvulsoDedupHint isAvulso={isAvulso} name={form.name} onSelectExisting={(existing) => { onCreated(existing); onClose(); }} />
 
           <NewAthleteModalForm
             form={form} setForm={setFormTracked} rankings={rankings} setRankings={setRankings}

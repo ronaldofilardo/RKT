@@ -6,6 +6,7 @@ import type { AffiliateAthleteItem } from './affiliates.types';
 import type { ClubStatusFilter } from './status-filter-tabs';
 import { AthletesSubTabNav } from './athletes-sub-tab-nav';
 import { AthletesTable } from './athletes-table';
+import { GestorAvulsosTable } from './gestor-avulsos-table';
 import { AffiliatesTable } from './affiliates-table';
 import { SolicitacoesTable } from './solicitacoes-table';
 import type { UnlinkRequestItem } from './unlink-requests-panel';
@@ -38,26 +39,23 @@ export function AthletesSection({
     if (typeof window === 'undefined') return 'meus-atletas';
     const params = new URLSearchParams(window.location.search);
     if (params.get('tab') === 'affiliates' || params.get('subtab') === 'geral') return 'geral';
-    if (params.get('tab') === 'solicitacoes' || params.get('subtab') === 'solicitacoes') {
-      return 'solicitacoes';
-    }
+    if (params.get('subtab') === 'avulsos') return 'avulsos';
+    if (params.get('tab') === 'solicitacoes' || params.get('subtab') === 'solicitacoes') return 'solicitacoes';
     return 'meus-atletas';
   });
 
-  const activeSubTab = subTab;
-
   useEffect(() => {
-    if (activeSubTab === 'geral') onLoadAffiliates?.();
-  }, [activeSubTab, onLoadAffiliates]);
+    if (subTab === 'geral') onLoadAffiliates?.();
+  }, [subTab, onLoadAffiliates]);
 
   return (
     <div className="space-y-4">
       <AthletesSubTabNav
-        subTab={activeSubTab}
+        subTab={subTab}
         onSubTabChange={setSubTab}
         requestsCount={requests.length + unlinkRequests.length}
       />
-      {activeSubTab === 'meus-atletas' && (
+      {subTab === 'meus-atletas' && (
         <AthletesTable
           athletes={athletes} loading={athletesLoading} error={athletesError} onRetry={onRetryAthletes}
           statusFilter={athleteFilter} onStatusFilterChange={onAthleteFilterChange}
@@ -67,25 +65,17 @@ export function AthletesSection({
           hasMore={athletesHasMore} loadingMore={loadingMoreAthletes} onLoadMore={onLoadMoreAthletes}
         />
       )}
-      {activeSubTab === 'geral' && (
+      {subTab === 'avulsos' && <GestorAvulsosTable />}
+      {subTab === 'geral' && (
         <AffiliatesTable
-          athletes={affiliates}
-          loading={affiliatesLoading}
-          error={affiliatesError}
-          onRetry={onRetryAffiliates}
-          hasMore={affiliatesHasMore}
-          loadingMore={loadingMoreAffiliates}
-          onLoadMore={onLoadMoreAffiliates}
+          athletes={affiliates} loading={affiliatesLoading} error={affiliatesError} onRetry={onRetryAffiliates}
+          hasMore={affiliatesHasMore} loadingMore={loadingMoreAffiliates} onLoadMore={onLoadMoreAffiliates}
         />
       )}
-      {activeSubTab === 'solicitacoes' && (
+      {subTab === 'solicitacoes' && (
         <SolicitacoesTable
-          requests={requests}
-          unlinkRequests={unlinkRequests}
-          unlinkLoading={unlinkLoading}
-          unlinkError={unlinkError}
-          onRefresh={onRefreshRequests ?? onRefresh ?? (() => {})}
-          onRefreshUnlink={onRefreshUnlink ?? (() => {})}
+          requests={requests} unlinkRequests={unlinkRequests} unlinkLoading={unlinkLoading} unlinkError={unlinkError}
+          onRefresh={onRefreshRequests ?? onRefresh ?? (() => {})} onRefreshUnlink={onRefreshUnlink ?? (() => {})}
         />
       )}
     </div>

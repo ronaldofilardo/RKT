@@ -7,6 +7,8 @@ import { canFinishClubMatchGroup, resolveRowAnnotateAction } from './club-match-
 import { deriveClubMatchRowMeta } from './club-match-row-view.logic';
 import { ClubMatchScopeBadge } from './club-match-scope-badge';
 import { ClubMatchActionButtons } from './club-match-action-buttons';
+import { AthleteOriginBadge } from '@/components/athlete/athlete-origin-badge';
+import { resolvePlayerAffiliation } from './gestor-match-display.logic';
 
 interface ClubMatchMobileCardProps {
   group: ClubMatchGroup;
@@ -20,6 +22,20 @@ interface ClubMatchMobileCardProps {
   onEditInfo?: (match: ClubMatchItem) => void;
 }
 
+function MobilePlayerLine({ player, partner }: { player: ClubMatchItem['player1']; partner?: ClubMatchItem['player1Partner'] }) {
+  const pAff = resolvePlayerAffiliation(player, Boolean(player.isClubAthlete));
+  const partnerAff = partner ? resolvePlayerAffiliation(partner, Boolean(partner.isClubAthlete)) : null;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span>{player.name}</span>
+      {!pAff.isOwn && <AthleteOriginBadge kind={pAff.originKind} label={pAff.label} compact />}
+      {partner && partnerAff && (
+        <><span className="text-xs font-normal text-telemetry-text-muted">/</span><span>{partner.name}</span>{!partnerAff.isOwn && <AthleteOriginBadge kind={partnerAff.originKind} label={partnerAff.label} compact />}</>
+      )}
+    </div>
+  );
+}
+
 export function ClubMatchMobileCard({
   group, isReadOnly = false, currentUserId, currentUserRole,
   onAssign, onAnnotate, onFinish, onDelete, onEditInfo,
@@ -30,8 +46,6 @@ export function ClubMatchMobileCard({
   const meta = deriveClubMatchRowMeta(group, m, currentUserId, currentUserRole);
   const annotateAction = resolveRowAnnotateAction(group, m, currentUserId);
   const canFinish = canFinishClubMatchGroup(group, currentUserId, meta.isManager, isReadOnly);
-  const p1 = m.player1Partner ? `${m.player1.name} / ${m.player1Partner.name}` : m.player1.name;
-  const p2 = m.player2Partner ? `${m.player2.name} / ${m.player2Partner.name}` : m.player2.name;
   const statusLabel = m.state === 'FINISHED' ? 'Finalizada' : m.state === 'IN_PROGRESS' ? 'Em andamento' : 'Agendada';
   const statusClass = m.state === 'FINISHED'
     ? 'bg-telemetry-volt/15 text-telemetry-volt border-telemetry-volt/35'
@@ -49,10 +63,12 @@ export function ClubMatchMobileCard({
         </span>
       </div>
 
-      <div className="text-sm font-semibold text-telemetry-text-primary leading-snug">
-        <span>{p1}</span>
-        <span className="mx-1.5 text-xs font-normal text-telemetry-text-muted">vs</span>
-        <span>{p2}</span>
+      <div className="text-sm font-semibold text-telemetry-text-primary leading-snug space-y-1">
+        <MobilePlayerLine player={m.player1} partner={m.player1Partner} />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-normal text-telemetry-text-muted">vs</span>
+          <MobilePlayerLine player={m.player2} partner={m.player2Partner} />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">

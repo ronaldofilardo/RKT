@@ -19,7 +19,7 @@ export async function ensureAthletePlayer({
   userId: string;
   name: string;
   email: string | null;
-  role?: 'ATLETA' | 'ATLETA_AVULSO';
+  role?: 'ATLETA' | 'ATLETA_INDEPENDENTE';
   cpfRaw?: string | null;
   birthDateRaw?: string | null;
 }): Promise<{ playerId: string; claimed?: boolean; claimBlocked?: boolean }> {

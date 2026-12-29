@@ -5,6 +5,7 @@ import type { PlayerExternal } from './externos-query.logic';
 export async function fetchExternalPlayers(): Promise<PlayerExternal[]> {
   const players = await prisma.player.findMany({
     where: {
+      mergedIntoId: null,
       OR: [{ userId: null }, { userId: '' }],
     },
     select: {

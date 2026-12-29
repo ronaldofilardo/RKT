@@ -8,6 +8,7 @@ import {
 import type { EditAthleteModalProps, EditAthleteSavePayload } from './edit-athlete-modal.types';
 import { buildFormFromAthlete, buildSavePayload, validateAthleteSave } from './edit-athlete-modal.submission';
 import { evaluateAthleteFormAge } from './age-form.logic';
+import { isAvulsoAthlete } from '@/core/athlete/athlete-kind';
 import {
   toggleRankingEntry as toggleRankingEntryState,
   updateRankingField as updateRankingFieldState,
@@ -17,10 +18,11 @@ import { calculateEffectiveAge, syncRankingsWithAgeAndGender } from './ranking-s
 interface UseEditAthleteModalParams {
   athlete?: EditAthleteModalProps['athlete'];
   isOpen?: boolean;
+  isAvulsoCreate?: boolean;
   onSave: (data: EditAthleteSavePayload) => Promise<void>;
 }
 
-export function useEditAthleteModal({ athlete, isOpen, onSave }: UseEditAthleteModalParams) {
+export function useEditAthleteModal({ athlete, isOpen, isAvulsoCreate, onSave }: UseEditAthleteModalParams) {
   const [form, setForm] = useState<AthleteForm>(EMPTY_ATHLETE_FORM);
   const [rankings, setRankings] = useState<Record<RankingType, RankingState>>(athleteToRankingsState(null));
   const [saving, setSaving] = useState(false);
@@ -69,7 +71,8 @@ export function useEditAthleteModal({ athlete, isOpen, onSave }: UseEditAthleteM
 
   const saveEditedAthlete = async () => {
     if (!form.name.trim()) return;
-    const validationError = validateAthleteSave(form, formAge);
+    const isAvulsoRecord = Boolean((athlete && isAvulsoAthlete(athlete)) || (!athlete && isAvulsoCreate));
+    const validationError = validateAthleteSave(form, formAge, isAvulsoRecord);
     if (validationError) {
       setError(validationError);
       return;

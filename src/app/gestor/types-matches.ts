@@ -2,6 +2,19 @@
  * Tipos de partidas do clube no Painel do Gestor.
  */
 
+export interface ClubMatchPlayerRef {
+  id: string;
+  name: string;
+  club?: string | null;
+  clubRef?: { name?: string | null } | null;
+  playerCts?: Array<{ status?: string | null; ct?: { name?: string | null } | null }> | null;
+  userId?: string | null;
+  identityStatus?: string | null;
+  birthDate?: string | Date | null;
+  isClubAthlete?: boolean;
+  coachAthleteLinks?: Array<{ coach: { name: string } }> | null;
+}
+
 export interface ClubMatchItem {
   id: string;
   format: string;
@@ -35,34 +48,10 @@ export interface ClubMatchItem {
   matchType?: 'SINGLES' | 'DOUBLES';
   player1PartnerId?: string | null;
   player2PartnerId?: string | null;
-  player1: {
-    id: string;
-    name: string;
-    club?: string | null;
-    isClubAthlete?: boolean;
-    coachAthleteLinks?: Array<{ coach: { name: string } }> | null;
-  };
-  player2: {
-    id: string;
-    name: string;
-    club?: string | null;
-    isClubAthlete?: boolean;
-    coachAthleteLinks?: Array<{ coach: { name: string } }> | null;
-  };
-  player1Partner?: {
-    id: string;
-    name: string;
-    club?: string | null;
-    isClubAthlete?: boolean;
-    coachAthleteLinks?: Array<{ coach: { name: string } }> | null;
-  } | null;
-  player2Partner?: {
-    id: string;
-    name: string;
-    club?: string | null;
-    isClubAthlete?: boolean;
-    coachAthleteLinks?: Array<{ coach: { name: string } }> | null;
-  } | null;
+  player1: ClubMatchPlayerRef;
+  player2: ClubMatchPlayerRef;
+  player1Partner?: ClubMatchPlayerRef | null;
+  player2Partner?: ClubMatchPlayerRef | null;
   createdByUser: {
     id: string;
     name: string;

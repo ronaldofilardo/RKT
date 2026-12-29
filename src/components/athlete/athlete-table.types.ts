@@ -1,7 +1,7 @@
 import type { RankingEntryLike } from '@/lib/ranking/format-rankings';
 
 /** Situação da conta de acesso do atleta (mesma semântica das duas tabelas). */
-export type AthleteStatus = 'ACTIVE' | 'PASSWORD_PENDING' | 'NO_ACCOUNT';
+export type AthleteStatus = 'ACTIVE' | 'PASSWORD_PENDING' | 'NO_ACCOUNT' | 'AVULSO';
 
 /** Linha normalizada exibida na tabela de atletas (gestor e treinador). */
 export interface AthleteTableRowData {

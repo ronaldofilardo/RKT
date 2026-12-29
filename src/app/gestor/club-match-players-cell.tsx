@@ -1,7 +1,11 @@
 import type { ClubMatchItem } from './types';
+import type { AthleteOriginKind } from '@/core/athlete/athlete-origin';
+import { AthleteOriginBadge } from '@/components/athlete/athlete-origin-badge';
 
 export interface PlayerAffiliationInfo {
   isOwn: boolean;
+  isAvulso?: boolean;
+  originKind?: AthleteOriginKind;
   label: string;
 }
 
@@ -15,6 +19,7 @@ interface PlayersCellProps {
 }
 
 function PlayerTag({ name, aff }: { name: string; aff: PlayerAffiliationInfo }) {
+  const kind: AthleteOriginKind = aff.originKind ?? (aff.isOwn ? 'OWN_CLUB' : aff.isAvulso ? 'AVULSO' : 'INDEPENDENT');
   return (
     <span className="inline-flex items-center gap-1 min-w-0" title={`${name} (${aff.label})`}>
       <span
@@ -22,6 +27,7 @@ function PlayerTag({ name, aff }: { name: string; aff: PlayerAffiliationInfo }) 
         aria-label={aff.label}
       />
       <span className="truncate max-w-[130px]">{name}</span>
+      {!aff.isOwn && <AthleteOriginBadge kind={kind} label={aff.label} compact />}
     </span>
   );
 }

@@ -4,6 +4,7 @@ const STATUS_STYLE: Record<AthleteStatus, { label: string; className: string }> 
   ACTIVE: { label: 'Ativo', className: 'bg-telemetry-volt/20 text-telemetry-volt' },
   PASSWORD_PENDING: { label: 'Senha pendente', className: 'bg-telemetry-alert/20 text-telemetry-alert' },
   NO_ACCOUNT: { label: 'Sem conta', className: 'bg-telemetry-text-muted/20 text-telemetry-text-muted' },
+  AVULSO: { label: 'Avulso', className: 'bg-telemetry-blue/15 text-telemetry-blue border border-telemetry-blue/30' },
 };
 
 export function AthleteStatusBadge({

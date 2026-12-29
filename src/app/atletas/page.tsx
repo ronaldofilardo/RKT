@@ -8,7 +8,7 @@ import { DeleteAthleteModal } from '@/components/athlete/delete-athlete-modal';
 import { useAtletasPage } from './hooks/useAtletasPage';
 import { useAtletasContext } from './hooks/use-atletas-context';
 import { useAthleteLink } from './hooks/use-athlete-link';
-import { playersClient } from '@/services/playersClient';
+import { createAthleteFromAtletasPage } from './atletas-create-action.logic';
 import { CoachEcaGuard } from '@/components/coach/coach-eca-guard';
 import { RouteSkeleton } from '@/components/ui/route-skeleton';
 
@@ -23,9 +23,11 @@ export default function AtletasPage() {
 
   const isTreinador = userRole === 'TREINADOR';
   const isClubCoach = isTreinador && !ctx.isParticular;
-  const headerTitle = isTreinador
-    ? ctx.isParticular ? 'Meus Atletas (Particulares)' : ctx.ctName ? `Atletas · ${ctx.ctName}` : 'Atletas'
-    : undefined;
+  const headerTitle = ctx.activeArea === 'ATLETA'
+    ? 'Meus Atletas Avulsos'
+    : isTreinador
+      ? ctx.isParticular ? 'Meus Atletas (Particulares)' : ctx.ctName ? `Atletas · ${ctx.ctName}` : 'Atletas'
+      : undefined;
 
   if (loading) {
     return <RouteSkeleton label="Carregando atletas..." />;
@@ -63,16 +65,17 @@ export default function AtletasPage() {
       <EditAthleteModal
         isOpen={showNewAthleteModal}
         athlete={null}
-        showCpf={true}
+        showCpf={ctx.activeArea !== 'ATLETA'}
         isParticularCoach={ctx.isParticular}
+        isAvulsoCreate={ctx.activeArea === 'ATLETA'}
         onClose={() => setShowNewAthleteModal(false)}
         onSave={async (payload) => {
-          const token = typeof window !== 'undefined' ? sessionStorage.getItem('access_token') : null;
-          await playersClient.create({
-            ...payload,
-            myClub: true,
-            ctId: ctx.isParticular ? undefined : (ctx.activeContextId || undefined),
-          }, token);
+          await createAthleteFromAtletasPage({
+            payload,
+            activeArea: ctx.activeArea,
+            activeContextId: ctx.activeContextId,
+            isParticular: ctx.isParticular,
+          });
           setShowNewAthleteModal(false);
           await loadAthletes();
         }}

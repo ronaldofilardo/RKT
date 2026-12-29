@@ -8,6 +8,7 @@ import { EditAthleteModalFooter } from './edit-athlete-modal-footer';
 import { AthleteEditTabs, type AthleteEditTab } from './components/AthleteEditTabs';
 import { EditAthletePersonalTab } from './components/EditAthletePersonalTab';
 import { EditAthleteTechnicalTab } from './components/EditAthleteTechnicalTab';
+import { LinkAvulsoToPoolSection } from './components/link-avulso-to-pool-section';
 import { NewAthleteCoachAlert } from '@/app/match/new/components/new-athlete-coach-alert';
 import { DiscardConfirmDialog } from '@/components/DiscardConfirmDialog';
 import { useDismissConfirm } from '@/hooks/use-dismiss-confirm';
@@ -24,14 +25,14 @@ function deriveEditModalCopy(params: {
 }
 
 export function EditAthleteModal({
-  athlete, isOpen, title, saveLabel, readOnly, showCpf, cpfRequired, guardianImmutable, isParticularCoach, onClose, onSave,
+  athlete, isOpen, title, saveLabel, readOnly, showCpf, cpfRequired, guardianImmutable, isParticularCoach, isAvulsoCreate, onClose, onSave,
 }: EditAthleteModalProps) {
   const [activeTab, setActiveTab] = useState<AthleteEditTab>('pessoais');
   const [isDirty, setIsDirty] = useState(false);
   const {
     form, setForm, rankings, age, isCivilMinor, hasFullBirthDate, saving, error,
     toggleRankingEntry, updateRankingField, saveEditedAthlete,
-  } = useEditAthleteModal({ athlete, isOpen, onSave });
+  } = useEditAthleteModal({ athlete, isOpen, isAvulsoCreate, onSave });
 
   useEffect(() => { if (isOpen) setIsDirty(false); }, [isOpen, athlete]);
 
@@ -72,6 +73,9 @@ export function EditAthleteModal({
           {error && <div role="alert" className="p-2 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 rounded-lg text-sm">{error}</div>}
           <div id="panel-dados-pessoais" role="tabpanel" aria-labelledby="tab-dados-pessoais" className={activeTab === 'pessoais' ? 'block' : 'hidden'}>
             <EditAthletePersonalTab form={form} setForm={setFormTracked} saving={isLocked} age={age} isCivilMinor={isKnownMinor} showCpf={showCpf} cpfRequired={cpfRequired} guardianImmutable={guardianImmutable} />
+            {!readOnly && athlete?.id && !athlete.userId && (
+              <LinkAvulsoToPoolSection avulsoPlayerId={athlete.id} avulsoName={athlete.name} />
+            )}
           </div>
           <div id="panel-dados-tecnicos" role="tabpanel" aria-labelledby="tab-dados-tecnicos" className={activeTab === 'tecnicos' ? 'block' : 'hidden'}>
             <EditAthleteTechnicalTab form={form} setForm={setFormTracked} rankings={rankings} age={age} saving={isLocked} onRankingToggle={(t) => { setIsDirty(true); toggleRankingEntry(t); }} onRankingFieldChange={(t, f, v) => { setIsDirty(true); updateRankingField(t, f, v); }} />

@@ -18,6 +18,8 @@ export interface MatchCardScoreTableProps {
   isP2OwnClub?: boolean;
   isP1OwnAthlete?: boolean;
   isP2OwnAthlete?: boolean;
+  isP1Avulso?: boolean;
+  isP2Avulso?: boolean;
   isWinnerP1?: boolean;
   isWinnerP2?: boolean;
   isFinished?: boolean;

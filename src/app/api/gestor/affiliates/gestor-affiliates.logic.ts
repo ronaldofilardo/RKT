@@ -14,6 +14,7 @@ function buildAffiliateWhere(searchQuery?: string) {
   const adultCutoff = new Date(Date.UTC(now.getUTCFullYear() - 18, now.getUTCMonth(), now.getUTCDate()));
   const filters: Record<string, unknown>[] = [
     { poolVisible: true },
+    { mergedIntoId: null },
     { OR: [{ birthDate: null }, { birthDate: { lte: adultCutoff } }] },
     { OR: [{ age: null }, { age: { gte: 18 } }] },
   ];

@@ -85,11 +85,11 @@ describe('admin-service-profile.logic', () => {
     expect(deriveUserClub(atletaClube)).toBe('TENNIS');
   });
 
-  it('identifica Atleta avulso', () => {
-    const atletaAvulso = {
+  it('identifica Atleta independente (conta sem clube)', () => {
+    const atletaIndependente = {
       id: '5',
-      name: 'Anotador de Teste',
-      email: 'anotador@rkt.com',
+      name: 'Atleta de Teste',
+      email: 'atleta@rkt.com',
       cpf: '12345678901',
       role: 'ANNOTATOR',
       isActive: true,
@@ -99,11 +99,11 @@ describe('admin-service-profile.logic', () => {
         playerCts: [],
       },
     };
-    expect(deriveUserProfile(atletaAvulso)).toBe('Atleta avulso');
-    expect(deriveUserClub(atletaAvulso)).toBe('-');
+    expect(deriveUserProfile(atletaIndependente)).toBe('Atleta independente');
+    expect(deriveUserClub(atletaIndependente)).toBe('-');
   });
 
-  it('identifica Treinador de clube e Treinador avulso', () => {
+  it('identifica Treinador de clube e Treinador particular', () => {
     const coachCt = {
       id: '6',
       name: 'Treinador Clube',
@@ -116,17 +116,17 @@ describe('admin-service-profile.logic', () => {
     expect(deriveUserProfile(coachCt)).toBe('Treinador de clube');
     expect(deriveUserClub(coachCt)).toBe('TENNIS');
 
-    const coachAvulso = {
+    const coachParticular = {
       id: '7',
-      name: 'Treinador Avulso',
+      name: 'Treinador Particular',
       email: 'coach2@rkt.com',
       role: 'ANNOTATOR',
       isActive: true,
       createdAt: new Date(),
       memberships: [{ kind: 'TREINADOR', status: 'ACTIVE' }],
     };
-    expect(deriveUserProfile(coachAvulso)).toBe('Treinador avulso');
-    expect(deriveUserClub(coachAvulso)).toBe('-');
+    expect(deriveUserProfile(coachParticular)).toBe('Treinador particular');
+    expect(deriveUserClub(coachParticular)).toBe('-');
   });
 
   it('formata objeto completo para exibição no admin', () => {

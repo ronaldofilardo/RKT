@@ -8,6 +8,8 @@ export interface ReadMatchOptions {
   allowParticipantOfficialRead?: boolean;
   /** Permite que o gestor do CT de um dos atletas participantes acesse o relatório/timeline. */
   allowParticipantClubGestor?: boolean;
+  /** D2=A: permite ao atleta participante ler placar e estatísticas sanitizadas (sem comentários/áudios). */
+  allowParticipantSanitizedReport?: boolean;
 }
 
 function isOwner(actor: Actor, m: MatchAccess): boolean {
@@ -29,6 +31,10 @@ function isParticipantClubGestor(actor: Actor, m: MatchAccess): boolean {
   return targetCts.some((ct) => m.participantCtIds.includes(ct));
 }
 
+function isParticipant(actor: Actor, m: MatchAccess): boolean {
+  return !!actor.athletePlayerId && m.participantPlayerIds.includes(actor.athletePlayerId);
+}
+
 /**
  * Quem pode ler a anotação e seus relatórios (`report:view`). Nega por padrão.
  * Isolamento estrito: apenas o anotador dono e o Gestor ativo do CT dono da anotação.
@@ -39,19 +45,10 @@ export function canReadMatch(
   options?: ReadMatchOptions,
 ): boolean {
   if (!actor || !actor.isActive || m.isTemplate) return false;
-  if (isOwner(actor, m)) return true;
-  if (isOwnerCtGestor(actor, m)) return true;
+  if (isOwner(actor, m) || isOwnerCtGestor(actor, m)) return true;
   if (options?.allowParticipantClubGestor && isParticipantClubGestor(actor, m)) return true;
-
-  if (
-    options?.allowParticipantOfficialRead &&
-    m.isOfficialClubAnnotation &&
-    actor.athletePlayerId &&
-    m.participantPlayerIds.includes(actor.athletePlayerId)
-  ) {
-    return true;
-  }
-
+  if (options?.allowParticipantOfficialRead && m.isOfficialClubAnnotation && isParticipant(actor, m)) return true;
+  if (options?.allowParticipantSanitizedReport && actor.activeArea === 'ATLETA' && isParticipant(actor, m)) return true;
   return false;
 }
 

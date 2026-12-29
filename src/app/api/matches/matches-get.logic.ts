@@ -35,9 +35,7 @@ export async function getMatchesResponse(
   actor?: Actor | null,
 ): Promise<NextResponse> {
   try {
-    if (!user) {
-      return NextResponse.json({ data: { matches: [], nextCursor: null } });
-    }
+    if (!user) return NextResponse.json({ data: { matches: [], nextCursor: null } });
 
     const { searchParams } = request.nextUrl;
     const stateParam = searchParams.get('state');
@@ -68,9 +66,10 @@ export async function getMatchesResponse(
 
     const scope = await resolveScope(user, actor);
     const resolvedFollowed = actor?.followedPlayerIds?.length ? actor.followedPlayerIds : followedPlayerIds;
+    const participantAthleteId = actor?.activeArea === 'ATLETA' ? (actor?.athletePlayerId ?? null) : null;
     const matches = await listMatches(
       state, cursor, limit, user.id, user.contextId, resolvedFollowed, scope,
-      user.id, actor?.athletePlayerId ?? null, actor?.guardianOfPlayerIds ?? null,
+      user.id, participantAthleteId, actor?.guardianOfPlayerIds ?? null,
     );
     const nextCursor = matches.length === limit ? matches[matches.length - 1].id : null;
 

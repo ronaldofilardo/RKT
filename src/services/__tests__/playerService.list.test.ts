@@ -21,9 +21,9 @@ describe('listPlayers', () => {
 
     expect(mockPrisma.player.findMany).toHaveBeenCalledWith({
       take: 20,
-      select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, clubId: true, city: true, state: true, createdAt: true, createdByUserId: true, nickname: true, cpfLast2: true, user: { select: { mustChangePassword: true } }, playerCts: { select: { ctId: true } } },
+      select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, clubId: true, city: true, state: true, createdAt: true, createdByUserId: true, userId: true, identityStatus: true, nickname: true, cpfLast2: true, user: { select: { mustChangePassword: true } }, clubRef: { select: { name: true } }, playerCts: { select: { ctId: true, status: true, ct: { select: { name: true } } } } },
       orderBy: { name: 'asc' },
-      where: {},
+      where: { mergedIntoId: null },
     });
     expect(result).toHaveLength(2);
   });
@@ -50,6 +50,7 @@ describe('listPlayers', () => {
     expect(mockPrisma.player.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
+          mergedIntoId: null,
           OR: [
             { userId: 'user-123' },
             { createdByUserId: 'user-123' },

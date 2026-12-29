@@ -10,7 +10,8 @@ import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 export { createPlayer } from './player-create.logic';
 
 type UpdatePlayerInput = {
-  name?: string; email?: string; club?: string; gender?: string; age?: number; birthDate?: Date;
+  name?: string; email?: string; club?: string; city?: string; state?: string;
+  gender?: string; age?: number; birthDate?: Date;
   dominance?: string; backhand?: string; ranking?: number; rankings?: Rankings;
   nickname?: string | null; cpf?: string; cpfHash?: string; cpfLast2?: string;
 };
@@ -20,7 +21,7 @@ function buildPlayerUpdateData(data: UpdatePlayerInput): Prisma.PlayerUpdateInpu
   const cpfHash = data.cpfHash ?? (cpfDigits ? hashCpf(cpfDigits, getCpfHashPepper()) : undefined);
   const cpfLast2 = data.cpfLast2 ?? (cpfDigits ? getCpfLast2(cpfDigits) : undefined);
   const patch: Prisma.PlayerUpdateInput = {};
-  for (const key of ['name', 'email', 'club', 'gender', 'age', 'birthDate', 'dominance', 'backhand', 'ranking', 'cpf'] as const) {
+  for (const key of ['name', 'email', 'club', 'city', 'state', 'gender', 'age', 'birthDate', 'dominance', 'backhand', 'ranking', 'cpf'] as const) {
     if (data[key] !== undefined) (patch as Record<string, unknown>)[key] = data[key];
   }
   if (data.rankings !== undefined) patch.rankings = data.rankings as unknown as Prisma.InputJsonValue;
@@ -35,7 +36,7 @@ export async function updatePlayer(id: string, data: UpdatePlayerInput) {
     return await prisma.player.update({
       where: { id },
       data: buildPlayerUpdateData(data),
-      select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, nickname: true },
+      select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, city: true, state: true, nickname: true },
     });
   } catch (error) {
     if (getPrismaErrorCode(error) === 'P2002') {

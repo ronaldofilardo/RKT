@@ -23,11 +23,12 @@ function enrichNewAthletePayload(
 ): Record<string, unknown> {
   const payload = buildAthletePayload(form, rankings, isAvulso) as Record<string, unknown>;
   payload.myClub = isAvulso ? false : myClub;
-  if (!isAvulso && myClub && ctId) payload.ctId = ctId;
+  if (isAvulso) return payload;
+  if (myClub && ctId) payload.ctId = ctId;
   if (form.uf) payload.state = form.uf;
   if (form.city) payload.city = form.city;
   if (form.club) payload.club = form.club;
-  if (!isAvulso && nickname.trim()) payload.nickname = nickname.trim();
+  if (nickname.trim()) payload.nickname = nickname.trim();
   return payload;
 }
 

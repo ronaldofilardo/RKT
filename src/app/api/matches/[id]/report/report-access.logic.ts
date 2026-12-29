@@ -8,7 +8,7 @@ import { can, canReadMatch, type Actor, type MatchAccess } from '@/core/access';
  */
 export function checkReportAccess(
   actor: Actor | null,
-  match: { state: string } | null,
+  match: { state: string; sourceMatchId?: string | null; isOfficialClubAnnotation?: boolean } | null,
   matchAccess: MatchAccess | null,
 ): NextResponse | null {
   if (!match) {
@@ -26,9 +26,45 @@ export function checkReportAccess(
     return NextResponse.json({ error: 'MATCH_NOT_FOUND' }, { status: 404 });
   }
 
-  if (!can(actor, 'report:view').allow || !canReadMatch(actor, matchAccess, { allowParticipantClubGestor: true })) {
+  const allowParticipantSanitizedReport = !match.sourceMatchId || Boolean(match.isOfficialClubAnnotation);
+  const canRead = canReadMatch(actor, matchAccess, {
+    allowParticipantClubGestor: true,
+    allowParticipantSanitizedReport,
+  });
+  if (!can(actor, 'report:view').allow || !canRead) {
     return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
   }
 
   return null;
+}
+
+/**
+ * D2=A: remove notas textuais, metadados de áudio e cópias de `note` dentro de
+ * `rawAnnotations` e `segmentBreak` quando o visualizador não tem `canReadMatchComments`.
+ */
+export function stripPrivateReportPointNotes<T extends object>(point: T): T {
+  const {
+    note: _n,
+    hasAudioNote: _a,
+    audioNoteMime: _m,
+    audioNoteDuration: _d,
+    rawAnnotations,
+    segmentBreak,
+    ...rest
+  } = point as Record<string, unknown>;
+
+  const cleanRaw =
+    rawAnnotations && typeof rawAnnotations === 'object'
+      ? (({ note: _rn, ...r }) => r)(rawAnnotations as Record<string, unknown>)
+      : rawAnnotations;
+  const cleanBreak =
+    segmentBreak && typeof segmentBreak === 'object'
+      ? (({ note: _bn, ...b }) => b)(segmentBreak as Record<string, unknown>)
+      : segmentBreak;
+
+  return {
+    ...rest,
+    ...(rawAnnotations !== undefined ? { rawAnnotations: cleanRaw } : {}),
+    ...(segmentBreak !== undefined ? { segmentBreak: cleanBreak } : {}),
+  } as T;
 }

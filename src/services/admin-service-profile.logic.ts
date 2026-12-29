@@ -17,7 +17,7 @@ function membershipProfileLabel(active: NonNullable<UserAccessData['memberships'
   if (active.some((m) => m.kind === 'PLATAFORMA' && m.preset === 'SUPORTE')) return 'Suporte';
   if (active.some((m) => m.kind === 'GESTOR')) return 'Responsavel/gestor de clube';
   const coach = active.find((m) => m.kind === 'TREINADOR');
-  return coach ? (coach.ct ? 'Treinador de clube' : 'Treinador avulso') : null;
+  return coach ? (coach.ct ? 'Treinador de clube' : 'Treinador particular') : null;
 }
 
 export function deriveUserProfile(user: UserAccessData): string {
@@ -27,9 +27,9 @@ export function deriveUserProfile(user: UserAccessData): string {
   if (fromMem) return fromMem;
   if (user.athleteProfile) {
     const activeCts = (user.athleteProfile.playerCts || []).filter((pc) => pc.status === 'ACTIVE');
-    return activeCts.length > 0 || user.athleteProfile.club ? 'vinculado' : 'Atleta avulso';
+    return activeCts.length > 0 || user.athleteProfile.club ? 'vinculado' : 'Atleta independente';
   }
-  if ((user.coachAthleteLinks?.length ?? 0) > 0) return 'Treinador avulso';
+  if ((user.coachAthleteLinks?.length ?? 0) > 0) return 'Treinador particular';
   return (user.guardianLinks?.length ?? 0) > 0 ? 'Responsável' : 'Anotador';
 }
 

@@ -14,7 +14,7 @@ type SelectionDependencies = Pick<NewMatchState,
   'setSelectedP2Partner' | 'setPlayer2PartnerDropdownOpen' |
   'newAthleteFor' |
   'setShowServerModal' | 'createdMatchId' | 'setStartingMatch' | 'setCreatedMatchId' |
-  'setAthletes' | 'setFollowedPlayerIds'
+  'setAthletes' | 'setFollowedPlayerIds' | 'addCreatorAvulso'
 >;
 
 export function useNewMatchSelectionActions(
@@ -45,7 +45,11 @@ export function useNewMatchSelectionActions(
       if (prev.some((a) => a.id === athlete.id)) return prev;
       return [...prev, athlete];
     });
-    if (!athlete.isAvulso) state.setFollowedPlayerIds?.((prev) => (prev.includes(athlete.id) ? prev : [...prev, athlete.id]));
+    if (athlete.isAvulso) {
+      state.addCreatorAvulso?.({ ...athlete, identityStatus: 'PROVISIONAL', userId: null });
+    } else {
+      state.setFollowedPlayerIds?.((prev) => (prev.includes(athlete.id) ? prev : [...prev, athlete.id]));
+    }
     if (state.newAthleteFor) {
       selectAthleteFromList(state.newAthleteFor, athlete);
     }

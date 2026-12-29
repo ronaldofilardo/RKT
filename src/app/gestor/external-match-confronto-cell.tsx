@@ -1,5 +1,13 @@
 import type { ClubMatchItem } from './types';
 import type { PlayerAffiliationInfo } from './club-match-players-cell';
+import type { AthleteOriginKind } from '@/core/athlete/athlete-origin';
+import { AthleteOriginBadge } from '@/components/athlete/athlete-origin-badge';
+
+function AffiliationChip({ aff }: { aff: PlayerAffiliationInfo | null }) {
+  if (!aff) return null;
+  const kind: AthleteOriginKind = aff.originKind ?? (aff.isOwn ? 'OWN_CLUB' : aff.isAvulso ? 'AVULSO' : 'INDEPENDENT');
+  return <AthleteOriginBadge kind={kind} label={aff.label} />;
+}
 
 interface ConfrontoCellProps {
   match: ClubMatchItem;
@@ -34,32 +42,24 @@ export function ExternalMatchConfrontoCell({
         )}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="font-semibold text-telemetry-text-primary">{m.player1.name}</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-telemetry-text-muted border border-white/10">
-            {p1Aff.label}
-          </span>
+          <AffiliationChip aff={p1Aff} />
           {m.player1Partner && (
             <>
               <span className="text-telemetry-text-muted text-[10px]">/</span>
               <span className="font-semibold text-telemetry-text-primary">{m.player1Partner.name}</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-telemetry-text-muted border border-white/10">
-                {p1PartnerAff?.label}
-              </span>
+              <AffiliationChip aff={p1PartnerAff} />
             </>
           )}
         </div>
         <span className="text-telemetry-text-muted text-[10px]">vs</span>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="font-semibold text-telemetry-text-primary">{m.player2.name}</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-telemetry-text-muted border border-white/10">
-            {p2Aff.label}
-          </span>
+          <AffiliationChip aff={p2Aff} />
           {m.player2Partner && (
             <>
               <span className="text-telemetry-text-muted text-[10px]">/</span>
               <span className="font-semibold text-telemetry-text-primary">{m.player2Partner.name}</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-telemetry-text-muted border border-white/10">
-                {p2PartnerAff?.label}
-              </span>
+              <AffiliationChip aff={p2PartnerAff} />
             </>
           )}
         </div>

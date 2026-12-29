@@ -70,8 +70,8 @@ export async function registerUserSignup(
     await recordTermsAcceptance({ userId: user.id, kind: 'PRIVACIDADE', origin: acceptOrigin, ipHash, userAgent });
 
     if (role === 'TREINADOR') return await handleCoachSignup({ user, role, inviteToken: input.inviteToken });
-    if (role === 'ATLETA' || role === 'ATLETA_AVULSO') {
-      return await handleAthleteSignup({ user, role, email, resolvedCpf, birthDateRaw });
+    if (role === 'ATLETA' || role === 'ATLETA_INDEPENDENTE' || role === 'ATLETA_AVULSO') {
+      return await handleAthleteSignup({ user, role: 'ATLETA', email, resolvedCpf, birthDateRaw });
     }
     return NextResponse.json({ id: user.id, name: user.name, role }, { status: 201 });
   } catch (error) {

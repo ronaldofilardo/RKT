@@ -1,6 +1,7 @@
 'use client';
 
 import { computePlayerColor } from '@/core/scoring/match-card-color.logic';
+import { AvulsoBadge } from '@/components/athlete/avulso-badge';
 import { ClubBadge } from './match-card-club-badge';
 import { SetCells } from './match-card-set-cells';
 import { LivePoints } from './match-card-live-points';
@@ -12,6 +13,7 @@ interface MatchCardRowProps {
   creatorBadge?: string | null;
   isOwnClub?: boolean;
   isOwnAthlete?: boolean;
+  isAvulso?: boolean;
   isServer: boolean;
   isFinished: boolean;
   isWinner: boolean;
@@ -27,7 +29,7 @@ interface MatchCardRowProps {
 }
 
 export function MatchCardRow({
-  name, club, createdBy, creatorBadge, isOwnClub, isOwnAthlete, isServer, isFinished, isWinner,
+  name, club, createdBy, creatorBadge, isOwnClub, isOwnAthlete, isAvulso, isServer, isFinished, isWinner,
   displayedSets, currentSetIndex, isLiveOrSuspended, isCurrentSetMT, lastSetTiebreakScore,
   currentGame, getSinglePointDisplay, playerKey, cellClasses,
 }: MatchCardRowProps) {
@@ -44,7 +46,8 @@ export function MatchCardRow({
       >
         <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
           <span className="truncate" title={name}>{name}</span>
-          <ClubBadge club={club} isOwnClub={isOwnClub} isOwnAthlete={isOwnAthlete} createdByName={createdBy} creatorBadge={creatorBadge} />
+          {isAvulso && <AvulsoBadge />}
+          <ClubBadge club={club} isOwnClub={isOwnClub} isOwnAthlete={isOwnAthlete} isAvulso={isAvulso} createdByName={createdBy} creatorBadge={creatorBadge} />
         </div>
       </td>
       <td className="text-center py-1 bg-telemetry-card border border-telemetry-border/10 text-xs">

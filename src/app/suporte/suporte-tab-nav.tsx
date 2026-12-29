@@ -14,7 +14,7 @@ export function SuporteTabNav({ tab, onTabChange, clubesBadge = 0, senhasBadge =
   const tabs: Array<{ key: SuporteTab; label: string; badge: number }> = [
     { key: 'clubes', label: 'Academias', badge: clubesBadge },
     { key: 'gestores', label: 'Gestores', badge: 0 },
-    { key: 'avulsos', label: 'Contas Avulsas', badge: 0 },
+    { key: 'avulsos', label: 'Independentes & Avulsos', badge: 0 },
     { key: 'financeiro', label: 'Financeiro', badge: 0 },
     { key: 'encerramentos', label: 'Encerramentos', badge: 0 },
     { key: 'senhas', label: 'Pedidos de Senha', badge: senhasBadge },

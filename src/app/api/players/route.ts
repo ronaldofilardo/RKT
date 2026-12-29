@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAccessHandler } from '@/lib/access-handler';
 import { listPlayers } from '@/services/playerService';
+import { listCreatorAvulsos } from '@/services/player-avulsos-query.logic';
 import { createPlayerFromPost } from './players-post.logic';
 import { resolvePlayersListScope } from './players-get-scope.logic';
 
@@ -14,6 +15,20 @@ export async function GET(request: NextRequest) {
       const searchParams = request.nextUrl.searchParams;
       const cursor = searchParams.get('cursor') ?? undefined;
       const limit = parseLimit(searchParams.get('limit'));
+
+      if (searchParams.get('scope') === 'avulsos') {
+        const players = await listCreatorAvulsos({
+          userId: user.id,
+          athletePlayerId: actor.athletePlayerId,
+          includeSelf: searchParams.get('includeSelf') === 'true',
+          q: searchParams.get('q'),
+          cursor,
+          limit: limit ?? 50,
+        });
+        const nextCursor = limit && players.length === limit ? players[players.length - 1].id : null;
+        return NextResponse.json({ data: { players, nextCursor } }, { status: 200 });
+      }
+
       const scope = resolvePlayersListScope({
         user,
         actor,

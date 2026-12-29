@@ -1,6 +1,6 @@
 # Nova Partida
 
-A tela **Nova Partida** (`/match/new`) permite ao atleta avulso configurar um jogo, escolher o formato de sets e gerar o link de convite.
+A tela **Nova Partida** (`/match/new`) permite ao **atleta independente** (usuário com conta própria e sem vínculo ativo com clube) configurar um jogo, escolher o formato de sets e gerar o link de acompanhamento.
 
 <Callout tone="warn" title="Indisponível para atleta de clube">
 Se você possui vínculo ativo com um clube, o item **Nova Partida** não aparece no seu menu. Partidas de clube são criadas pelo gestor ou treinador da equipe para manter o histórico institucional organizado.
@@ -20,11 +20,12 @@ Se você possui vínculo ativo com um clube, o item **Nova Partida** não aparec
   </Step>
 </Steps>
 
-## Atleta avulso (adversário sem cadastro)
+## Atleta avulso (adversário sem conta)
 
 Ao marcar **Atleta avulso** ao criar o adversário em **Nova Partida**:
-- Dispensa **data de nascimento, apelido, sexo, categoria, habilidades e ranking** (UF, cidade e clube seguem opcionais e são salvos se preenchidos).
-- Não cria conta de acesso nem vincula ao clube.
+- Exige **somente o nome** na hora do jogo (dispensa data de nascimento, apelido, sexo, categoria, habilidades e ranking).
+- Não cria conta de acesso, não vincula ao clube e não envia convite.
+- Fica salvo na sua lista privada **Meus Atletas Avulsos** para reuso em partidas futuras.
 - A partida fica **automaticamente restrita ao círculo** (nunca pública, limite de 5 espectadores autenticados).
 - O nome do adversário avulso aparece **sempre anonimizado (`Atleta #XXXXXX`)** para todos os espectadores — apenas criador e anotador veem o nome real.
 - Essa regra **não** se aplica a **menores conhecidos** cadastrados com data de nascimento sem autorização `BROADCAST` do responsável.

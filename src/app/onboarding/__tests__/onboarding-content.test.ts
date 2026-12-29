@@ -11,7 +11,7 @@ describe('ONBOARDING_CONTENT', () => {
     ['GESTOR', 6],
     ['TREINADOR', 6],
     ['TREINADOR_CLUBE', 6],
-    ['ATLETA_AVULSO', 6],
+    ['ATLETA_INDEPENDENTE', 6],
     ['ATLETA_CLUBE_ADULTO', 5],
     ['ATLETA_CLUBE_MENOR', 4],
     ['RESPONSAVEL', 6],

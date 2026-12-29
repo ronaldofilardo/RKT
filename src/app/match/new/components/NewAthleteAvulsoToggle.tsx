@@ -21,11 +21,11 @@ export function NewAthleteAvulsoToggle({
       />
       <label htmlFor="new-athlete-avulso" className="space-y-1 cursor-pointer flex-1">
         <span className="block text-sm font-medium text-telemetry-text-primary">
-          Atleta avulso (adversário sem cadastro)
+          Atleta avulso (adversário sem conta)
         </span>
         <span className="block text-xs text-telemetry-text-muted leading-relaxed">
-          Dispensa data de nascimento, apelido, sexo, categoria, habilidades e ranking (UF, cidade e
-          clube seguem opcionais e são salvos se preenchidos). Não cria conta nem vincula ao clube.
+          Exige somente o nome para registrar um adversário sem conta no sistema (diferente do
+          Atleta Independente, que possui conta própria). Não cria login nem envia convite.
         </span>
         <span className="block text-xs text-amber-300/90 leading-relaxed">
           Partidas com atleta avulso ficam <strong>restritas ao círculo</strong> (nunca públicas,

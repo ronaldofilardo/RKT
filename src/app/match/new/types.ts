@@ -18,6 +18,10 @@ export interface Athlete {
   state?: string | null;
   clubId?: string | null;
   isAvulso?: boolean;
+  isCreatorAvulso?: boolean;
+  isSelfPlayer?: boolean;
+  identityStatus?: string | null;
+  userId?: string | null;
   /** Apelido público (exibido apenas quando o atleta optou pelo pool). */
   nickname?: string | null;
   playerCts?: { ctId: string }[];

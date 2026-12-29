@@ -50,7 +50,7 @@ export function useNewMatchState() {
   const [ctId, setCtId] = useState(''); const [clubNameMatch, setClubNameMatch] = useState('');
   const [availableCts, setAvailableCts] = useState<CtOption[]>([]);
   const [isParticular, setIsParticular] = useState(false); const [followedPlayerIds, setFollowedPlayerIds] = useState<string[]>([]);
-  const { poolAthletes, poolSearch, setPoolSearch, poolLoading } = usePoolAthletes();
+  const { poolAthletes, poolSearch, setPoolSearch, poolLoading, addCreatorAvulso } = usePoolAthletes();
   const updateSlotAffiliation = useCallback((slot: SlotId, value: SlotAffiliation) => {
     setSlotAffiliation((prev) => ({ ...prev, [slot]: value }));
   }, []);
@@ -90,7 +90,7 @@ export function useNewMatchState() {
     startingMatch, setStartingMatch, pendingPayload, setPendingPayload, showDuplicateModal,
     setShowDuplicateModal, duplicateInfo, setDuplicateInfo, slotAffiliation, setSlotAffiliation,
     updateSlotAffiliation, ctId, setCtId, clubNameMatch, setClubNameMatch, availableCts, setAvailableCts,
-    isParticular, followedPlayerIds, setFollowedPlayerIds, poolAthletes, poolSearch, setPoolSearch, poolLoading,
+    isParticular, followedPlayerIds, setFollowedPlayerIds, poolAthletes, poolSearch, setPoolSearch, poolLoading, addCreatorAvulso,
   };
 }
 

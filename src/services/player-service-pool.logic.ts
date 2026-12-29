@@ -25,7 +25,9 @@ export async function listPoolPlayers({
   ctIds?: string[] | null;
   excludeCtIds?: string[] | null;
 }): Promise<PoolPlayerRow[]> {
-  const where: Record<string, unknown> = {};
+  const where: Record<string, unknown> = {
+    mergedIntoId: null,
+  };
 
   if (q) {
     where.name = { contains: q, mode: 'insensitive' };
@@ -35,10 +37,14 @@ export async function listPoolPlayers({
     where.playerCts = {
       some: { ctId: { in: ctIds }, status: 'ACTIVE' },
     };
-  } else if (excludeCtIds && excludeCtIds.length > 0) {
-    where.NOT = {
-      playerCts: { some: { ctId: { in: excludeCtIds }, status: 'ACTIVE' } },
-    };
+  } else {
+    // D1=B: no Pool Público global só aparecem atletas que optaram por poolVisible=true.
+    where.poolVisible = true;
+    if (excludeCtIds && excludeCtIds.length > 0) {
+      where.NOT = {
+        playerCts: { some: { ctId: { in: excludeCtIds }, status: 'ACTIVE' } },
+      };
+    }
   }
 
   return prisma.player.findMany({

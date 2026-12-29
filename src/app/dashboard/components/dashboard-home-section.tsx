@@ -5,6 +5,7 @@ import { markNotificationsReadByType } from './dashboard-notifications.api';
 import { ShortcutCard } from './dashboard-shortcut-card';
 import { AssignedNotifSection } from '@/components/dashboard/assigned-notif-section';
 import { ScheduledNotifSection } from '@/components/dashboard/scheduled-notif-section';
+import { PendingAvulsoClaimCard } from '@/components/dashboard/pending-avulso-claim-card';
 import { FirstStepsChecklist } from '@/components/onboarding/first-steps-checklist';
 import { TourReplayButton } from '@/components/tour/tour-replay-button';
 import { homeForArea, type AreaCode } from '@/core/access/areas';
@@ -17,20 +18,8 @@ export interface DashboardHomeSectionProps {
   isClubAthlete?: boolean;
   navigateToTarget: (view: DashboardView) => void;
   visibleMatches?: unknown;
-  suspendedFromApi?: unknown;
-  ctId?: unknown;
-  ctName?: unknown;
   userId?: unknown;
-  followedPlayerIds?: unknown;
-  openMatchDetails?: unknown;
-  openMatchReport?: unknown;
-  finishMatch?: unknown;
-  deleteMatch?: unknown;
-  openMatchEditScore?: unknown;
-  resumeMatch?: unknown;
-  openMatchSetSummary?: unknown;
-  openMatchEditInfo?: unknown;
-  onShareMatch?: unknown;
+  [key: string]: unknown;
 }
 
 export function DashboardHomeSection({
@@ -78,6 +67,7 @@ export function DashboardHomeSection({
         />
       )}
 
+      {activeArea === 'ATLETA' && <PendingAvulsoClaimCard />}
       {isCoach && <AssignedNotifSection />}
       <ScheduledNotifSection />
 

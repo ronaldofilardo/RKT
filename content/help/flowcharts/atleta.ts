@@ -1,6 +1,6 @@
 import type { ProfileFlowchart } from '../flowchart-types';
 
-/** Fluxograma interativo do Atleta (cobre avulso/clube e maior/menor de 18). */
+/** Fluxograma interativo do Atleta (cobre independente/clube e maior/menor de 18). */
 export const ATLETA_FLOWCHART: ProfileFlowchart = {
   title: 'Fluxograma do Atleta',
   subtitle: 'Veja como acompanhar suas partidas, relatórios e vínculo com clubes.',
@@ -31,7 +31,7 @@ export const ATLETA_FLOWCHART: ProfileFlowchart = {
       label: 'Está em clube?',
       sublabel: 'define Nova Partida',
       actor: 'Vínculo',
-      summary: 'Atleta avulso cria suas próprias partidas. Atleta vinculado a um clube não vê Nova Partida.',
+      summary: 'Atleta independente cria suas próprias partidas. Atleta vinculado a um clube não vê Nova Partida.',
       articleSlug: 'nova-partida',
     },
     {
@@ -42,9 +42,9 @@ export const ATLETA_FLOWCHART: ProfileFlowchart = {
       height: 68,
       kind: 'main',
       label: 'Nova Partida',
-      sublabel: 'só atleta avulso',
-      actor: 'Avulso',
-      summary: 'Configure simples ou duplas, escolha visibilidade e compartilhe o link de convite (disponível apenas para atleta avulso).',
+      sublabel: 'atleta independente',
+      actor: 'Independente',
+      summary: 'Configure simples ou duplas, escolha visibilidade e compartilhe o link de acompanhamento (disponível apenas para atleta independente).',
       articleSlug: 'nova-partida',
       panelHref: '/match/new',
     },

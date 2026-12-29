@@ -38,7 +38,7 @@ export async function handleCoachSignup(params: {
 
 export async function handleAthleteSignup(params: {
   user: { id: string; name: string; sessionVersion: number };
-  role: 'ATLETA' | 'ATLETA_AVULSO';
+  role: 'ATLETA' | 'ATLETA_INDEPENDENTE';
   email: string | null;
   resolvedCpf: string | null;
   birthDateRaw?: string | null;

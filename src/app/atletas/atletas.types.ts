@@ -23,6 +23,10 @@ export interface Athlete {
   state?: string | null;
   club?: string | null;
   clubName?: string | null;
+  clubRef?: { name?: string | null } | null;
+  playerCts?: Array<{ ctId: string; status?: string | null; ct?: { name?: string | null } | null }> | null;
   createdAt?: string | null;
   createdByUserId?: string | null;
+  userId?: string | null;
+  identityStatus?: string | null;
 }

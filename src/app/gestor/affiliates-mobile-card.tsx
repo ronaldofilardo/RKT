@@ -27,7 +27,7 @@ export function AffiliatesMobileCard({ athlete }: AffiliatesMobileCardProps) {
       <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-telemetry-border/10">
         <div>
           <span className="text-[10px] text-telemetry-text-muted uppercase block">Afiliação</span>
-          <span className="text-telemetry-text-primary">{athlete.clubName || athlete.coachName || 'Avulso'}</span>
+          <span className="text-telemetry-text-primary">{athlete.clubName || athlete.coachName || 'Independente'}</span>
         </div>
         <div>
           <span className="text-[10px] text-telemetry-text-muted uppercase block">Localidade</span>

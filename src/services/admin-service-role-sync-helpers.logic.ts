@@ -40,7 +40,7 @@ export async function ensureMembershipForRole(
 
 export async function syncAthleteRoleProfile(params: {
   userId: string;
-  targetRole: 'ATLETA_CLUBE' | 'ATLETA_AVULSO';
+  targetRole: 'ATLETA_CLUBE' | 'ATLETA_INDEPENDENTE';
   name: string;
   email: string;
   existingPlayerId?: string;
@@ -53,7 +53,7 @@ export async function syncAthleteRoleProfile(params: {
     playerId = player.id;
   }
   if (!playerId) return;
-  if (params.targetRole === 'ATLETA_AVULSO') {
+  if (params.targetRole === 'ATLETA_INDEPENDENTE') {
     if (prisma.playerCT?.deleteMany) await prisma.playerCT.deleteMany({ where: { playerId } });
     return;
   }

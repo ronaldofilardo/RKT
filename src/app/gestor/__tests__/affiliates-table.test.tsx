@@ -32,7 +32,7 @@ describe('AffiliatesTable - Painel do Gestor', () => {
     expect(screen.getByText('São Paulo / SP')).toBeInTheDocument();
     expect(screen.getByText('CBT: #1 · ESTADUAL (12M)')).toBeInTheDocument();
     expect(screen.getByText('Jannik Sinner')).toBeInTheDocument();
-    expect(screen.getAllByText('Avulso / Sem vínculo').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Independente / Sem vínculo').length).toBeGreaterThanOrEqual(1);
   });
 
   it('filtra atletas por termo de busca', () => {

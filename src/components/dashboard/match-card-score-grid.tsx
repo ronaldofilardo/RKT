@@ -8,7 +8,7 @@ import type { MatchCardScoreTableProps } from './match-card-score-grid.types';
 export function MatchCardScoreTable({
   displayedSets, columnTitles, p1Name, p2Name, p1Club, p2Club, p1CreatedBy, p2CreatedBy,
   p1CreatorBadge, p2CreatorBadge, isP1OwnClub, isP2OwnClub, isP1OwnAthlete, isP2OwnAthlete,
-  isWinnerP1, isWinnerP2, isFinished, isServerP1, isServerP2, isLiveOrSuspended,
+  isP1Avulso, isP2Avulso, isWinnerP1, isWinnerP2, isFinished, isServerP1, isServerP2, isLiveOrSuspended,
   currentGame, isCurrentSetMT, lastSetTiebreakScore, currentSetIndex,
 }: MatchCardScoreTableProps) {
   const headerClasses = 'text-center px-0.5 sm:px-1 py-0.5 bg-telemetry-elevated border border-telemetry-border/10 text-[9px] sm:text-[10px] font-space-grotesk';
@@ -42,7 +42,7 @@ export function MatchCardScoreTable({
           <tbody>
             <MatchCardRow
               name={p1Name} club={p1Club} createdBy={p1CreatedBy} creatorBadge={p1CreatorBadge}
-              isOwnClub={isP1OwnClub} isOwnAthlete={isP1OwnAthlete} isServer={isServerP1}
+              isOwnClub={isP1OwnClub} isOwnAthlete={isP1OwnAthlete} isAvulso={isP1Avulso} isServer={isServerP1}
               isFinished={isFinished ?? false} isWinner={isWinnerP1 ?? false}
               displayedSets={displayedSets} currentSetIndex={currentSetIndex}
               isLiveOrSuspended={isLiveOrSuspended} isCurrentSetMT={isCurrentSetMT}
@@ -51,7 +51,7 @@ export function MatchCardScoreTable({
             />
             <MatchCardRow
               name={p2Name} club={p2Club} createdBy={p2CreatedBy} creatorBadge={p2CreatorBadge}
-              isOwnClub={isP2OwnClub} isOwnAthlete={isP2OwnAthlete} isServer={isServerP2}
+              isOwnClub={isP2OwnClub} isOwnAthlete={isP2OwnAthlete} isAvulso={isP2Avulso} isServer={isServerP2}
               isFinished={isFinished ?? false} isWinner={isWinnerP2 ?? false}
               displayedSets={displayedSets} currentSetIndex={currentSetIndex}
               isLiveOrSuspended={isLiveOrSuspended} isCurrentSetMT={isCurrentSetMT}

@@ -13,6 +13,10 @@ jest.mock('../affiliates-table', () => ({
   AffiliatesTable: () => <div data-testid="affiliates-table">Tabela Geral Afiliados</div>,
 }));
 
+jest.mock('../gestor-avulsos-table', () => ({
+  GestorAvulsosTable: () => <div data-testid="gestor-avulsos-table">Atletas Avulsos</div>,
+}));
+
 jest.mock('@/components/Toast', () => ({
   useToast: () => ({ toast: jest.fn() }),
 }));
@@ -31,9 +35,13 @@ describe('AthletesSection - Sub-abas de Atletas', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Meus atletas' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Avulsos' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Geral' })).toBeInTheDocument();
     expect(screen.getByTestId('athletes-table')).toBeInTheDocument();
     expect(screen.queryByTestId('affiliates-table')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Avulsos' }));
+    expect(screen.getByTestId('gestor-avulsos-table')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Geral' }));
 

@@ -1,5 +1,6 @@
 import { isMinor } from './age';
 import { randomizeMinorPlayerName } from './minor-name-randomizer';
+import { isAvulsoAthlete } from '@/core/athlete/athlete-kind';
 
 export interface ResolvePlayerDisplayNameParams {
   player: {
@@ -7,6 +8,7 @@ export interface ResolvePlayerDisplayNameParams {
     name: string;
     birthDate?: Date | string | null;
     identityStatus?: string | null;
+    userId?: string | null;
   };
   matchId: string;
   isDirectlyInvolved: boolean;
@@ -25,7 +27,7 @@ export interface ResolvePlayerDisplayNameParams {
 export function resolvePlayerDisplayName(params: ResolvePlayerDisplayNameParams): string {
   const { player, matchId, isDirectlyInvolved, isSpectator = false, now = new Date() } = params;
   const birth = player.birthDate ? new Date(player.birthDate) : null;
-  if (isSpectator && player.identityStatus === 'PROVISIONAL' && !birth) {
+  if (isSpectator && isAvulsoAthlete({ ...player, birthDate: birth })) {
     return randomizeMinorPlayerName(matchId, player.id);
   }
   const minor = isMinor(birth, now);

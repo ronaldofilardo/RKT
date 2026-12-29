@@ -4,7 +4,7 @@ export const PROFILE_OPTIONS = [
   { value: 'GESTOR', label: 'Responsável/gestor de clube' },
   { value: 'TREINADOR', label: 'Treinador' },
   { value: 'ATLETA_CLUBE', label: 'vinculado' },
-  { value: 'ATLETA_AVULSO', label: 'Atleta avulso' },
+  { value: 'ATLETA_INDEPENDENTE', label: 'Atleta independente' },
   { value: 'ANNOTATOR', label: 'Anotador' },
 ];
 
@@ -19,6 +19,9 @@ export function getProfileBadgeClass(profile?: string, role?: string): string {
 }
 
 export function getInitialRole(profile?: string, role?: string): string {
+  if (profile === 'Atleta avulso' || profile === 'ATLETA_AVULSO' || role === 'ATLETA_AVULSO') {
+    return 'ATLETA_INDEPENDENTE';
+  }
   const match = PROFILE_OPTIONS.find((opt) => opt.label === profile || opt.value === profile || opt.value === role);
   return match?.value || (role === 'ADMIN' ? 'ADMIN' : 'ANNOTATOR');
 }

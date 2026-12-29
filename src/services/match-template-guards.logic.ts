@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { isMinor } from '@/core/access/age';
 import { ApiError } from '@/lib/errors';
+import { isAvulsoAthlete } from '@/core/athlete/athlete-kind';
 
 /**
  * Menor de idade só pode publicar um template no pool com consentimento
@@ -60,11 +61,11 @@ export async function assertPublicMatchGuards(
 
   const players = await prisma.player.findMany({
     where: { id: { in: validIds } },
-    select: { id: true, name: true, birthDate: true, guardianGate: true, identityStatus: true },
+    select: { id: true, name: true, birthDate: true, guardianGate: true, identityStatus: true, userId: true },
   });
 
   const protectedPlayers = players.filter((player) => {
-    if (player.identityStatus === 'PROVISIONAL' && !player.birthDate) return false;
+    if (isAvulsoAthlete(player)) return false;
     return isMinor(player.birthDate ?? null, now) || player.guardianGate === 'AGUARDANDO_RESPONSAVEL';
   });
   if (protectedPlayers.length === 0) return;

@@ -22,6 +22,7 @@ export interface EditAthleteSavePayload {
 export interface EditAthleteModalProps {
   athlete?: {
     id?: string;
+    userId?: string | null;
     name: string;
     nickname?: string | null;
     cpf?: string | null;
@@ -44,6 +45,7 @@ export interface EditAthleteModalProps {
   cpfRequired?: boolean;
   guardianImmutable?: boolean;
   isParticularCoach?: boolean;
+  isAvulsoCreate?: boolean;
   onClose: () => void;
   onSave: (data: EditAthleteSavePayload) => Promise<void>;
 }

@@ -35,7 +35,7 @@ export function AffiliatesRow({ athlete }: AffiliatesRowProps) {
             </div>
           )}
           {!athlete.clubName && !athlete.coachName && (
-            <span className="text-telemetry-text-muted italic">Avulso / Sem vínculo</span>
+            <span className="text-telemetry-text-muted italic">Independente / Sem vínculo</span>
           )}
         </div>
       </td>

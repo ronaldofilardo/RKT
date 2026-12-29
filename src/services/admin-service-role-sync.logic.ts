@@ -19,10 +19,11 @@ export async function syncUserRoleMemberships(userId: string, targetRole: string
     return;
   }
 
-  if (targetRole === 'ATLETA_CLUBE' || targetRole === 'ATLETA_AVULSO') {
+  if (targetRole === 'ATLETA_CLUBE' || targetRole === 'ATLETA_INDEPENDENTE' || targetRole === 'ATLETA_AVULSO') {
+    const canonicalRole = targetRole === 'ATLETA_CLUBE' ? 'ATLETA_CLUBE' : 'ATLETA_INDEPENDENTE';
     await syncAthleteRoleProfile({
       userId,
-      targetRole,
+      targetRole: canonicalRole,
       name: user.name,
       email: user.email,
       existingPlayerId: user.athleteProfile?.id,

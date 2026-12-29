@@ -1,6 +1,6 @@
 import type { OnboardingProfile, OnboardingVariant } from '@/lib/onboarding';
 import {
-  ATLETA_AVULSO_CONTENT,
+  ATLETA_INDEPENDENTE_CONTENT,
   ATLETA_CLUBE_ADULTO_CONTENT,
   ATLETA_CLUBE_MENOR_CONTENT,
 } from './onboarding-content.athlete';
@@ -15,7 +15,7 @@ import type { OnboardingProfileContent } from './onboarding-content.types';
 export type { OnboardingProfileContent, OnboardingStepContent } from './onboarding-content.types';
 
 export const ONBOARDING_CONTENT: Record<OnboardingProfile, OnboardingProfileContent> = {
-  ATLETA: ATLETA_AVULSO_CONTENT,
+  ATLETA: ATLETA_INDEPENDENTE_CONTENT,
   TREINADOR: TREINADOR_CONTENT,
   GESTOR: GESTOR_CONTENT,
   RESPONSAVEL: RESPONSAVEL_CONTENT,
@@ -23,7 +23,7 @@ export const ONBOARDING_CONTENT: Record<OnboardingProfile, OnboardingProfileCont
 };
 
 export const ONBOARDING_VARIANT_CONTENT: Record<OnboardingVariant, OnboardingProfileContent> = {
-  ATLETA_AVULSO: ATLETA_AVULSO_CONTENT,
+  ATLETA_INDEPENDENTE: ATLETA_INDEPENDENTE_CONTENT,
   ATLETA_CLUBE_ADULTO: ATLETA_CLUBE_ADULTO_CONTENT,
   ATLETA_CLUBE_MENOR: ATLETA_CLUBE_MENOR_CONTENT,
   TREINADOR: TREINADOR_CONTENT,

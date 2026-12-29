@@ -1,6 +1,4 @@
-/**
- * @jest-environment jsdom
- */
+/** @jest-environment jsdom */
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { installFetchMock, seedSessionStorage, setupModal } from './newAthleteModalTestKit';
 
@@ -13,12 +11,11 @@ describe('NewAthleteModal — atleta avulso', () => {
     seedSessionStorage();
   });
 
-  it('oculta campos técnicos e envia isAvulso com nome, cidade e clube opcionais', async () => {
+  it('exibe somente o campo Nome e envia payload mínimo quando Atleta avulso está marcado', async () => {
     const onCreated = jest.fn();
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ data: { id: 'p-av-1', name: 'Lucas Sul', club: 'Grêmio', city: 'Porto Alegre', state: 'RS' } }),
-    });
+    mockFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: { players: [] } }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: { id: 'p-av-1', name: 'Lucas Sul' } }) });
 
     setupModal({ onCreated });
 
@@ -28,11 +25,11 @@ describe('NewAthleteModal — atleta avulso', () => {
     fireEvent.click(avulsoCheckbox);
 
     expect(screen.queryByLabelText('Sexo')).toBeNull();
+    expect(screen.queryByLabelText('Cidade')).toBeNull();
+    expect(screen.queryByLabelText('Clube do Atleta')).toBeNull();
     expect(screen.queryByRole('region', { name: '2. Ranking' })).toBeNull();
 
     fireEvent.change(screen.getByPlaceholderText('Ex: João Silva'), { target: { value: 'Lucas Sul' } });
-    fireEvent.change(screen.getByLabelText('Cidade'), { target: { value: 'Porto Alegre' } });
-    fireEvent.change(screen.getByLabelText('Clube do Atleta'), { target: { value: 'Grêmio' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar Atleta' }));
 
     await waitFor(() => {
@@ -41,13 +38,25 @@ describe('NewAthleteModal — atleta avulso', () => {
       );
     });
 
-    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
-    expect(body).toEqual({
-      name: 'Lucas Sul',
-      isAvulso: true,
-      myClub: false,
-      city: 'Porto Alegre',
-      club: 'Grêmio',
+    const postCall = mockFetch.mock.calls.find((c) => c[1]?.method === 'POST');
+    const body = JSON.parse(postCall[1].body);
+    expect(body).toEqual({ name: 'Lucas Sul', isAvulso: true, myClub: false });
+  });
+
+  it('exibe alerta inline quando o criador já tem avulso com o mesmo nome e permite reutilizá-lo', async () => {
+    const onCreated = jest.fn();
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ data: { players: [{ id: 'p-dup-1', name: 'Lucas Sul', isCreatorAvulso: true }] } }),
     });
+
+    setupModal({ onCreated });
+    fireEvent.click(screen.getByLabelText(/Atleta avulso/i));
+    fireEvent.change(screen.getByPlaceholderText('Ex: João Silva'), { target: { value: 'lucas sul' } });
+
+    const useExistingBtn = await screen.findByRole('button', { name: 'Usar existente' });
+    fireEvent.click(useExistingBtn);
+
+    expect(onCreated).toHaveBeenCalledWith(expect.objectContaining({ id: 'p-dup-1', name: 'Lucas Sul' }));
   });
 });

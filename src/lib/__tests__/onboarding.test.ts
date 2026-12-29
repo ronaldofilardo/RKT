@@ -80,7 +80,7 @@ describe('mapeamento de perfil e subperfis', () => {
   });
 
   it('resolve variantes de atleta e treinador de clube', () => {
-    expect(resolveOnboardingVariant('ATLETA', null)).toBe('ATLETA_AVULSO');
+    expect(resolveOnboardingVariant('ATLETA', null)).toBe('ATLETA_INDEPENDENTE');
     expect(resolveOnboardingVariant('ATLETA', { ctIds: ['ct-1'], isMinor: false })).toBe('ATLETA_CLUBE_ADULTO');
     expect(resolveOnboardingVariant('ATLETA', { ctIds: ['ct-1'], isMinor: true })).toBe('ATLETA_CLUBE_MENOR');
     expect(resolveOnboardingVariant('TREINADOR', null, 'TREINADOR_CLUBE')).toBe('TREINADOR_CLUBE');

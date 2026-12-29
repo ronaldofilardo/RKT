@@ -1,5 +1,6 @@
 import { findCurrentSetIndex, getMaxSetsForFormat } from '@/components/scoring/scoreboard-card-logic';
 import { abbreviateDoublesName } from '@/components/scoring/doubles-name-abbreviation.logic';
+import { isAvulsoAthlete } from '@/core/athlete/athlete-kind';
 import { checkPlayerOwnClub, checkPlayerOwnCoach, determineWinner } from './match-card-ownership';
 import { resolveCreatorBadges } from './match-card-creator-badge.logic';
 import type { DashboardMatchPayload } from './match-card-types';
@@ -12,6 +13,10 @@ const COURT_BORDER_CLASS: Record<string, string> = {
 };
 
 type MatchCardData = ReturnType<typeof useMatchCardData>;
+
+function isSideAvulso(main: DashboardMatchPayload['player1'], partner?: DashboardMatchPayload['player1Partner']): boolean {
+  return isAvulsoAthlete(main) || Boolean(partner && isAvulsoAthlete(partner));
+}
 
 export function buildMatchCardViewModel(params: {
   match: DashboardMatchPayload;
@@ -34,6 +39,8 @@ export function buildMatchCardViewModel(params: {
   const isP2OwnClub = checkPlayerOwnClub(match.player2, match.player2Partner, ctId, ctName, match.ctId);
   const isP1OwnAthlete = checkPlayerOwnCoach(match.player1, match.player1Partner, userId, followedPlayerIds, ctId);
   const isP2OwnAthlete = checkPlayerOwnCoach(match.player2, match.player2Partner, userId, followedPlayerIds, ctId);
+  const isP1Avulso = isSideAvulso(match.player1, match.player1Partner);
+  const isP2Avulso = isSideAvulso(match.player2, match.player2Partner);
 
   const { p1CreatorBadge, p2CreatorBadge } = resolveCreatorBadges({
     createdByName: match.createdByName ?? match.createdByUser?.name ?? null,
@@ -63,7 +70,7 @@ export function buildMatchCardViewModel(params: {
 
   return {
     columnTitles, p1Name, p2Name,
-    isP1OwnClub, isP2OwnClub, isP1OwnAthlete, isP2OwnAthlete,
+    isP1OwnClub, isP2OwnClub, isP1OwnAthlete, isP2OwnAthlete, isP1Avulso, isP2Avulso,
     p1CreatorBadge, p2CreatorBadge,
     isWinnerP1, isWinnerP2,
     courtBorderClass, finishedCardClass,

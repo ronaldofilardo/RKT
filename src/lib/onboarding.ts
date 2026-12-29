@@ -8,7 +8,7 @@ export type OnboardingProfile =
   | 'ANOTADOR';
 
 export type OnboardingVariant =
-  | 'ATLETA_AVULSO'
+  | 'ATLETA_INDEPENDENTE'
   | 'ATLETA_CLUBE_ADULTO'
   | 'ATLETA_CLUBE_MENOR'
   | 'TREINADOR'
@@ -87,7 +87,7 @@ export function resolveOnboardingVariant(
   if (profile === 'ATLETA') {
     const isClubAthlete = Boolean(athlete?.ctIds && athlete.ctIds.length > 0);
     if (isClubAthlete) return athlete?.isMinor ? 'ATLETA_CLUBE_MENOR' : 'ATLETA_CLUBE_ADULTO';
-    return 'ATLETA_AVULSO';
+    return 'ATLETA_INDEPENDENTE';
   }
   if (profile === 'TREINADOR' && area === 'TREINADOR_CLUBE') return 'TREINADOR_CLUBE';
   return profile;

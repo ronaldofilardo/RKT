@@ -3,6 +3,11 @@ const PLAYER_SELECT = {
     id: true,
     name: true,
     club: true,
+    userId: true,
+    identityStatus: true,
+    birthDate: true,
+    clubRef: { select: { name: true } },
+    playerCts: { where: { status: 'ACTIVE' as const }, select: { status: true, ct: { select: { name: true } } }, take: 1 },
   },
 };
 

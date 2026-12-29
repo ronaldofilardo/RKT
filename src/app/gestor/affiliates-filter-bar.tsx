@@ -54,7 +54,7 @@ export function AffiliatesFilterBar({
             <option value="ALL">Todas</option>
             <option value="WITH_CLUB">Com Academia</option>
             <option value="WITH_COACH">Com Treinador</option>
-            <option value="UNAFFILIATED">Avulso / Sem vínculo</option>
+            <option value="UNAFFILIATED">Independente / Sem vínculo</option>
             {clubs.length > 0 && (
               <optgroup label="Clubes">
                 {clubs.map((c) => (<option key={c} value={`CLUB:${c}`}>{c}</option>))}

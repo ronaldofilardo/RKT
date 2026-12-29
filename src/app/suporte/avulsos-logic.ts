@@ -1,16 +1,27 @@
 import type { ExternalAthlete, MembershipItem, UserItem } from './types';
 
-export type AvulsosFilter = 'ATLETAS' | 'TREINADORES' | 'ESPECTADORES';
+export type AvulsosFilter =
+  | 'ATLETAS_INDEPENDENTES'
+  | 'ATLETAS_AVULSOS'
+  | 'TREINADORES'
+  | 'ANOTADORES';
 
 export interface AvulsosGroups {
-  /** Atletas cadastrados em partidas sem conta no sistema (aba Externos). */
+  /** Atletas avulsos cadastrados em partidas sem conta no sistema (aba Externos). */
   atletas: ExternalAthlete[];
-  /** Contas de atleta sem vínculo a nenhum clube (PlayerCT). */
+  /** Atletas independentes: contas de usuário com Player e sem vínculo ativo a clube (PlayerCT). */
   atletasComConta: UserItem[];
-  /** Contas TREINADOR sem vínculo ativo a um CT. */
+  /** Treinadores particulares: contas TREINADOR sem vínculo ativo a um CT. */
   treinadores: UserItem[];
-  /** Usuários sem vínculo a CT e sem conta de atleta. */
+  /** Anotadores/contas sem vínculo a CT e sem perfil de atleta. */
   espectadores: UserItem[];
+}
+
+export function readInitialAvulsosFilter(): AvulsosFilter {
+  if (typeof window === 'undefined') return 'ATLETAS_INDEPENDENTES';
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get('tab') ?? params.get('module');
+  return raw === 'externos' ? 'ATLETAS_AVULSOS' : 'ATLETAS_INDEPENDENTES';
 }
 
 /**

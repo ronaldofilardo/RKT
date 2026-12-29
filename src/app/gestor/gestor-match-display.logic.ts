@@ -1,3 +1,5 @@
+import { resolveAthleteOrigin, type AthleteOriginKind } from '@/core/athlete/athlete-origin';
+
 export interface UserWithMemberships {
   name?: string | null;
   role?: string | null;
@@ -9,6 +11,11 @@ export interface PlayerWithLinks {
   id?: string;
   name?: string;
   club?: string | null;
+  clubRef?: { name?: string | null } | null;
+  playerCts?: Array<{ status?: string | null; ct?: { name?: string | null } | null }> | null;
+  userId?: string | null;
+  identityStatus?: string | null;
+  birthDate?: Date | string | null;
   coachAthleteLinks?: Array<{ coach: { name: string } }> | null;
 }
 
@@ -42,17 +49,13 @@ export function formatCreatorWithRole(
 export function resolvePlayerAffiliation(
   player: PlayerWithLinks,
   isOwnClub: boolean,
-): { isOwn: boolean; label: string } {
-  if (isOwnClub) {
-    return { isOwn: true, label: 'Meu clube' };
-  }
-  if (player.club) {
-    return { isOwn: false, label: player.club };
-  }
-  const coachName = player.coachAthleteLinks?.[0]?.coach?.name;
-  if (coachName) {
-    return { isOwn: false, label: `Treinador: ${coachName}` };
-  }
-  return { isOwn: false, label: 'Avulso' };
+): { isOwn: boolean; isAvulso?: boolean; originKind: AthleteOriginKind; label: string } {
+  const origin = resolveAthleteOrigin(player, isOwnClub);
+  return {
+    isOwn: origin.kind === 'OWN_CLUB',
+    isAvulso: origin.kind === 'AVULSO',
+    originKind: origin.kind,
+    label: origin.label,
+  };
 }
 

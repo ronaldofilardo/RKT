@@ -1,14 +1,16 @@
 import { prisma } from '@/lib/prisma';
 import { isMinor } from '@/core/access/age';
+import { isAvulsoAthlete } from '@/core/athlete/athlete-kind';
 
 export interface PlayerBirthDateRef {
   id: string;
   birthDate: Date | string | null;
   identityStatus?: string | null;
+  userId?: string | null;
 }
 
-export function isAvulsoPlayer(player: Pick<PlayerBirthDateRef, 'birthDate' | 'identityStatus'>): boolean {
-  return player.identityStatus === 'PROVISIONAL' && !player.birthDate;
+export function isAvulsoPlayer(player: Pick<PlayerBirthDateRef, 'birthDate' | 'identityStatus' | 'userId'>): boolean {
+  return isAvulsoAthlete(player);
 }
 
 /**
@@ -54,7 +56,7 @@ export async function getBlockedMinorPlayerIds(
   if (playerIds.length === 0) return [];
   const players = await prisma.player.findMany({
     where: { id: { in: [...playerIds] } },
-    select: { id: true, birthDate: true, identityStatus: true },
+    select: { id: true, birthDate: true, identityStatus: true, userId: true },
   });
   return resolveBlockedMinorPlayerIds(players, now, visibility);
 }
@@ -73,10 +75,10 @@ export async function canShareMatchWithMinors(
     where: { id: matchId },
     select: {
       visibility: true,
-      player1: { select: { id: true, birthDate: true, identityStatus: true } },
-      player2: { select: { id: true, birthDate: true, identityStatus: true } },
-      player1Partner: { select: { id: true, birthDate: true, identityStatus: true } },
-      player2Partner: { select: { id: true, birthDate: true, identityStatus: true } },
+      player1: { select: { id: true, birthDate: true, identityStatus: true, userId: true } },
+      player2: { select: { id: true, birthDate: true, identityStatus: true, userId: true } },
+      player1Partner: { select: { id: true, birthDate: true, identityStatus: true, userId: true } },
+      player2Partner: { select: { id: true, birthDate: true, identityStatus: true, userId: true } },
     },
   });
   if (!match) return true;

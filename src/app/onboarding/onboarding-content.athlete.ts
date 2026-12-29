@@ -1,7 +1,7 @@
 import type { OnboardingProfileContent } from './onboarding-content.types';
 
-export const ATLETA_AVULSO_CONTENT: OnboardingProfileContent = {
-  label: 'Atleta', icon: '🎾',
+export const ATLETA_INDEPENDENTE_CONTENT: OnboardingProfileContent = {
+  label: 'Atleta Independente', icon: '🎾',
   steps: [
     {
       label: 'Início', title: 'Início e menu',

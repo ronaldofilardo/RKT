@@ -43,18 +43,18 @@ export function NewAthleteModalForm({
           isAvulso={isAvulso}
         />
 
-        <AthleteOriginSection
-          uf={(form.uf || null) as import('@/core/athlete/brazilian-states').BrazilianUF | null}
-          city={form.city || null}
-          club={form.club || null}
-          readOnly={myClub && !isAvulso}
-          onChange={({ uf, city, club }) => {
-            setForm((prev) => ({ ...prev, uf: uf ?? '', city: city ?? '', club: club ?? '' }));
-          }}
-        />
-
         {!isAvulso && (
           <>
+            <AthleteOriginSection
+              uf={(form.uf || null) as import('@/core/athlete/brazilian-states').BrazilianUF | null}
+              city={form.city || null}
+              club={form.club || null}
+              readOnly={myClub}
+              onChange={({ uf, city, club }) => {
+                setForm((prev) => ({ ...prev, uf: uf ?? '', city: city ?? '', club: club ?? '' }));
+              }}
+            />
+
             <NewAthleteClassCategorySection
               rankings={rankings}
               form={form}

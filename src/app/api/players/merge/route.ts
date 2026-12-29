@@ -10,6 +10,14 @@ const BodySchema = z.object({
   targetId: z.string().min(1),
 });
 
+const MERGE_CONFLICTS = new Set([
+  'MERGE_MATCH_IN_PROGRESS',
+  'MERGE_SELF_COLLISION',
+  'ALREADY_MERGED',
+  'TARGET_ALREADY_MERGED',
+  'SAME_PLAYER',
+]);
+
 export async function POST(request: NextRequest) {
   return withAccessHandler(request, 'platform:player:merge', null, async ({ user }) => {
     try {
@@ -23,6 +31,9 @@ export async function POST(request: NextRequest) {
       const result = await mergePlayers({ sourceId, targetId, actorUserId: user.id });
       return NextResponse.json({ message: 'Mesclagem realizada com sucesso.', data: result }, { status: 200 });
     } catch (error) {
+      if (error instanceof Error && MERGE_CONFLICTS.has(error.message)) {
+        return NextResponse.json({ error: error.message, message: 'Não foi possível mesclar os atletas.' }, { status: 409 });
+      }
       logger.error('[PLAYER MERGE POST]', error);
       return reportApiError(error);
     }

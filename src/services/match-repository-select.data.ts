@@ -29,10 +29,10 @@ export const BASE_MATCH_SELECT = {
   player2Id: true,
   player1PartnerId: true,
   player2PartnerId: true,
-  player1: { select: { id: true, name: true, club: true, state: true, clubId: true, createdByUserId: true, playerCts: { select: { ctId: true } }, createdByUser: { select: { name: true } } } },
-  player2: { select: { id: true, name: true, club: true, state: true, clubId: true, createdByUserId: true, playerCts: { select: { ctId: true } }, createdByUser: { select: { name: true } } } },
-  player1Partner: { select: { id: true, name: true, club: true, state: true, clubId: true, createdByUserId: true, playerCts: { select: { ctId: true } }, createdByUser: { select: { name: true } } } },
-  player2Partner: { select: { id: true, name: true, club: true, state: true, clubId: true, createdByUserId: true, playerCts: { select: { ctId: true } }, createdByUser: { select: { name: true } } } },
+  player1: { select: { id: true, name: true, club: true, state: true, clubId: true, userId: true, identityStatus: true, birthDate: true, createdByUserId: true, clubRef: { select: { name: true } }, playerCts: { select: { ctId: true, status: true, ct: { select: { name: true } } } }, createdByUser: { select: { name: true } } } },
+  player2: { select: { id: true, name: true, club: true, state: true, clubId: true, userId: true, identityStatus: true, birthDate: true, createdByUserId: true, clubRef: { select: { name: true } }, playerCts: { select: { ctId: true, status: true, ct: { select: { name: true } } } }, createdByUser: { select: { name: true } } } },
+  player1Partner: { select: { id: true, name: true, club: true, state: true, clubId: true, userId: true, identityStatus: true, birthDate: true, createdByUserId: true, clubRef: { select: { name: true } }, playerCts: { select: { ctId: true, status: true, ct: { select: { name: true } } } }, createdByUser: { select: { name: true } } } },
+  player2Partner: { select: { id: true, name: true, club: true, state: true, clubId: true, userId: true, identityStatus: true, birthDate: true, createdByUserId: true, clubRef: { select: { name: true } }, playerCts: { select: { ctId: true, status: true, ct: { select: { name: true } } } }, createdByUser: { select: { name: true } } } },
   doublesSetup: true,
   createdByUserId: true,
   createdByUser: { select: { id: true, name: true } },
@@ -46,7 +46,7 @@ export const BASE_MATCH_SELECT = {
 } as const;
 
 const HISTORICAL_PLAYER_CT_SELECT = {
-  select: { ctId: true, status: true, since: true, endedAt: true },
+  select: { ctId: true, status: true, since: true, endedAt: true, ct: { select: { name: true } } },
 } as const;
 
 const FULL_PLAYER_SELECT = {
@@ -56,6 +56,10 @@ const FULL_PLAYER_SELECT = {
     club: true,
     state: true,
     clubId: true,
+    clubRef: { select: { name: true } },
+    userId: true,
+    identityStatus: true,
+    birthDate: true,
     createdByUserId: true,
     playerCts: HISTORICAL_PLAYER_CT_SELECT,
     createdByUser: { select: { name: true } },

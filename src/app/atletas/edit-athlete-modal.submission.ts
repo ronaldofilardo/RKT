@@ -7,7 +7,8 @@ import type { EditAthleteSavePayload } from './edit-athlete-modal.types';
 interface AthleteLike {
   name: string; nickname?: string | null; cpf?: string | null; gender?: string | null;
   birthDate?: string | null; dominance?: string | null; backhand?: string | null;
-  uf?: string | null; city?: string | null; club?: string | null;
+  uf?: string | null; state?: string | null; city?: string | null; club?: string | null;
+  identityStatus?: string | null; userId?: string | null;
   guardianName?: string | null; guardianCpf?: string | null; guardianPhone?: string | null; guardianContact?: string | null;
 }
 
@@ -27,14 +28,15 @@ export function buildFormFromAthlete(athlete: AthleteLike): AthleteForm {
     name: athlete.name || '', nickname: athlete.nickname || '', cpf: athlete.cpf || '',
     gender: athlete.gender || '', ...splitBirthDateParts(athlete.birthDate),
     dominance: athlete.dominance || '', backhand: athlete.backhand || '',
-    uf: athlete.uf || '', city: athlete.city || '', club: athlete.club || '',
+    uf: athlete.state || athlete.uf || '', city: athlete.city || '', club: athlete.club || '',
     guardianName: athlete.guardianName || '', guardianCpf: athlete.guardianCpf || '',
     guardianPhone: athlete.guardianPhone || '', guardianContact: athlete.guardianContact || '',
   };
 }
 
-/** Portões de salvamento (§10.1): menor exige `dd/mm/aaaa` e dados do responsável. */
-export function validateAthleteSave(form: AthleteForm, formAge: AthleteFormAge): string | null {
+/** Portões de salvamento (§10.1): menor exige `dd/mm/aaaa` e dados do responsável; avulso sem data pode editar nome/origem. */
+export function validateAthleteSave(form: AthleteForm, formAge: AthleteFormAge, isAvulsoRecord = false): string | null {
+  if (isAvulsoRecord && !form.birthYear.trim() && !form.birthMonth.trim() && !form.birthDay.trim()) return null;
   if (!formAge.isCivilMinor) return null;
   if (!formAge.hasFullBirthDate) return form.birthYear.trim() ? BIRTH_DATE_INCOMPLETE_MESSAGE : BIRTH_DATE_REQUIRED_MESSAGE;
   if (!form.guardianName?.trim() || !form.guardianCpf?.trim()) {

@@ -4,13 +4,18 @@ interface ClubBadgeProps {
   club?: string | null;
   isOwnClub?: boolean;
   isOwnAthlete?: boolean;
+  isAvulso?: boolean;
   createdByName?: string | null;
   creatorBadge?: string | null;
 }
 
 /** Badge de clube/atleta próprio ou criador da partida — usado nas linhas do MatchCard. */
-export function ClubBadge({ club, isOwnClub, isOwnAthlete, createdByName, creatorBadge }: ClubBadgeProps) {
-  let label = 'Outros';
+export function ClubBadge({ club, isOwnClub, isOwnAthlete, isAvulso, createdByName, creatorBadge }: ClubBadgeProps) {
+  if (isAvulso && !creatorBadge && !isOwnClub && !isOwnAthlete) {
+    return null;
+  }
+
+  let label = 'Independente';
   let isHighlight = false;
 
   if (creatorBadge) {

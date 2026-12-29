@@ -16,6 +16,7 @@ export function AthletesSubTabNav({
 }: AthletesSubTabNavProps) {
   const tabs: Array<{ key: AthletesSubTab; label: string }> = [
     { key: 'meus-atletas', label: 'Meus atletas' },
+    { key: 'avulsos', label: 'Avulsos' },
     { key: 'geral', label: 'Geral' },
     { key: 'solicitacoes', label: requestsCount > 0 ? `Solicitações (${requestsCount})` : 'Solicitações' },
   ];

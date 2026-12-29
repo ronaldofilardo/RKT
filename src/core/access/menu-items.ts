@@ -39,8 +39,8 @@ export const GESTAO: readonly MenuItem[] = [
 export const SUPORTE: readonly MenuItem[] = [
   link('suporte-clubes', 'Clubes', '/suporte?tab=clubes', '🏢'),
   link('suporte-gestores', 'Gestores', '/suporte?tab=gestores', '🧑‍💼'),
-  link('suporte-avulsos', 'Treinadores e Atletas', '/suporte?tab=avulsos', '🎾'),
-  link('suporte-externos', 'Atletas Externos', '/suporte?tab=externos', '🌍'),
+  link('suporte-avulsos', 'Contas Independentes', '/suporte?tab=avulsos', '🎾'),
+  link('suporte-externos', 'Atletas Avulsos', '/suporte?tab=externos', '🌍'),
 ];
 
 export const RESPONSAVEL_ITEMS: readonly MenuItem[] = [
@@ -59,7 +59,10 @@ export function atletaItems(athlete: AthleteContext): MenuItem[] {
   const items: MenuItem[] = [
     link('atleta-inicio', 'Início', '/dashboard', '🏠'),
     link('atleta-partidas', 'Minhas Partidas', '/historico', '📜'),
-    ...(!isClubAthlete ? [link('atleta-nova-partida', 'Nova Partida', '/match/new', '➕')] : []),
+    ...(!isClubAthlete ? [
+      link('atleta-nova-partida', 'Nova Partida', '/match/new', '➕'),
+      link('atleta-avulsos', 'Meus Avulsos', '/atletas', '📋'),
+    ] : []),
     link('atleta-publicas', 'Partidas Públicas', '/partidas-publicas', '📡'),
     link('atleta-relatorios', 'Relatórios', '/relatorios', '📊'),
     link('atleta-estatisticas', 'Minhas Estatísticas', '/atleta/estatisticas', '📈', true, 'Em breve'),

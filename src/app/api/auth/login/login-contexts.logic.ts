@@ -42,7 +42,7 @@ function pushMembershipContexts(contexts: SessionContextOption[], row: ContextSo
   const hasParticular = memberships.some((m) => m.kind === 'TREINADOR' && m.ctId === null);
   const isCoach = memberships.some((m) => m.kind === 'TREINADOR');
   if (hasParticular || (isCoach && (row.coachAthleteLinks?.length ?? 0) > 0)) {
-    contexts.push({ id: 'PARTICULAR', label: 'Particular (Atletas Avulsos)', role: 'TREINADOR', type: 'PARTICULAR' });
+    contexts.push({ id: 'PARTICULAR', label: 'Atuação Particular', role: 'TREINADOR', type: 'PARTICULAR' });
   }
 }
 

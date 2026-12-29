@@ -63,6 +63,8 @@ export function MatchCard({
         isP2OwnClub={vm.isP2OwnClub}
         isP1OwnAthlete={vm.isP1OwnAthlete}
         isP2OwnAthlete={vm.isP2OwnAthlete}
+        isP1Avulso={vm.isP1Avulso}
+        isP2Avulso={vm.isP2Avulso}
         isWinnerP1={vm.isWinnerP1}
         isWinnerP2={vm.isWinnerP2}
         isFinished={d.isFinished}

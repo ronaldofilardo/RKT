@@ -6,7 +6,8 @@ import type { AthleteStatus } from './athlete-table.types';
  */
 export function athleteStatusOf(
   user: { mustChangePassword: boolean } | null | undefined,
+  isAvulso = false,
 ): AthleteStatus {
-  if (!user) return 'NO_ACCOUNT';
+  if (!user) return isAvulso ? 'AVULSO' : 'NO_ACCOUNT';
   return user.mustChangePassword ? 'PASSWORD_PENDING' : 'ACTIVE';
 }

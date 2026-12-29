@@ -39,7 +39,7 @@ export function LoginContextSelector({
               </p>
               <span className="text-xs text-telemetry-text-muted">
                 {ctx.type === 'PARTICULAR'
-                  ? 'Atendimento avulso'
+                  ? 'Atuação particular'
                   : ctx.type === 'RESPONSAVEL'
                     ? 'Supervisão parental'
                     : `${ctx.role} em ${ctx.label}`}

@@ -3,8 +3,25 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-12-24
+**Última Atualização:** 2026-12-29
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+## 2.72 Revisão EGM de Atleta Avulso × Atleta Independente (Etapas 0, 1 e 2) — 2026-12-29
+- **Contexto & Decisões (EGM + Goldfish-Review, zero migrations Prisma):**
+  - **D1=B:** pool global exibe apenas atletas com `poolVisible = true` e `mergedIntoId = null`; apenas `PROVISIONAL` sem conta (`userId = null`) permanecem na carteira privada `"Meus Atletas Avulsos"` do criador.
+  - **D2=A:** atleta participante em área `ATLETA` visualiza partidas diretas ou oficiais em `"Minhas Partidas"` e `/match/[id]/report` com placar e estatísticas sanitizadas (removendo `note`, áudios, `rawAnnotations.note` e `segmentBreak.note`; `canReadMatchComments = false`).
+  - **D3=A:** cadastro de Atleta Avulso em `/match/new` exige apenas o nome e não dispara convites externos.
+- **Etapa 0 (Distinção Canônica `Atleta Independente` × `Atleta Avulso`):**
+  - Novo classificador puro `src/core/athlete/athlete-kind.ts` (`isAvulsoAthlete`, `hasActiveClubLink`, `isIndependentAthlete`, `classifyAthleteKind`, `formatAthleteKindLabel`).
+  - Terminologia unificada em Admin, Signup/Onboarding (`ATLETA_INDEPENDENTE`), Login/Context Switcher (`Atuação Particular`), Gestor (`Independente` × `Atleta avulso`), Suporte (abas separadas `Independentes` × `Avulsos`), Help MDX (`pnpm help:index`, 44 artigos) e `docs/glossario.md`.
+- **Etapa 1 (Retenção, Pool Estrito, `/atletas` e Relatório Sanitizado):**
+  - `GET /api/players?scope=avulsos&includeSelf=true` (`player-avulsos-query.logic.ts`), correção de escopo para `ATLETA`/`ANOTADOR` (`players-get-scope.logic.ts`), `poolVisible: true` + `mergedIntoId: null` no pool (`player-service-pool.logic.ts`), correção de `PUT /api/players/[id]` (`player-put-payload.logic.ts`, fechando IDOR pós-claim), `NewAthleteModal` só-nome quando `isAvulso`, grupos `"Meus Atletas Avulsos"` + `"Pool Público"` em `/match/new`, item `"Meus Avulsos"` no menu do atleta independente, criação/edição de avulso em `/atletas` (`atletas-create-action.logic.ts`) e `allowParticipantSanitizedReport` (`visibility.ts`, `report-access.logic.ts`, `match-repository-participant.logic.ts`).
+- **Etapa 2 (Deep Merge e Vínculo Pós-Cadastro via `AthleteClaim`):**
+  - `src/core/athlete/rewrite-match-player-id.ts` + `player-deep-merge.logic.ts` + `player-deep-merge-artifacts.logic.ts` + `player-merge-links.logic.ts`: lock pessimista `ORDER BY id ASC FOR UPDATE`, bloqueio `409` em `IN_PROGRESS`/sessão ativa/auto-colisão, reescrita de `Match` (+ `version`), `PointLog`, `doublesSetup`, `scoreState`, `MatchScoreEdit`, `MatchAnnotationSession` e deduplicação de `PlayerCT`/`CoachAthleteLink`.
+  - `POST /api/support/athlete-claims/[id]/decide`: delega para `mergePlayersInTx` (elimina `P2002`), guarda TOCTOU com `updateMany` e usa `writeAuditLog`.
+  - Fluxo criador → pool → confirmação do atleta reutilizando `AthleteClaim`: `POST /api/athlete-claims/link-pool`, `GET /api/athlete-claims/pending`, `POST /api/athlete-claims/[id]/respond` (com trava anti-autoaprovação via `AuditLog` e bloqueio ECA de menores), `LinkAvulsoToPoolSection` em `/atletas` e `PendingAvulsoClaimCard` na home do atleta.
+  - **Fechamento 100% + Origem & `AvulsoBadge`:** `match-template-guards.logic.ts` migrado para `isAvulsoAthlete`; alerta inline de duplicidade `NewAthleteAvulsoDedupHint` no `NewAthleteModal`; resolvedor canônico `src/core/athlete/athlete-origin.ts` (`OWN_CLUB` → `AVULSO` → `ACADEMY`/`playerCts` → `CLUB`/`clubRef`/`club` → `COACH` → `INDEPENDENT`) e `<AthleteOriginBadge />` + `<AvulsoBadge />` aplicados na aba `Partidas` do Gestor (desktop, mobile e externas + `playerCts`/`clubRef` nos selects da API), nos cards de partida (`MatchCard` + `BASE_MATCH_SELECT`/`FULL_MATCH_SELECT`), no dropdown de `/match/new` e na tabela `/atletas`.
+- **Qualidade & Goldfish Diff Review:** `check:r03` (`0` regressões), `check:mock-traps` (`0` armadilhas), `typecheck` (`0` erros), `eslint` (`0` erros/avisos nos arquivos tocados), `test:design` (`4/4` suítes, `25/25`) e todas as suítes Jest focadas verdes após correção integral dos 5 bloqueadores e 6 médios levantados no Goldfish Diff Review.
 
 ## 2.71 Hardening de CI, Testes Críticos, Cobertura e Stryker — 2026-12-24
 - **Testes unitários lineares criados (EGM):**

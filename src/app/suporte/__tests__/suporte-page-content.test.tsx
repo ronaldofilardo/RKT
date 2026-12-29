@@ -84,16 +84,14 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
 
   it('exibe os cards de estatísticas com as contagens corretas', () => {
     renderPage();
-    // O rótulo "Contas Avulsas" também existe na aba de navegação — escopar ao <p> do card
     const cardValue = (label: string) => {
       const card = screen.getByText(label, { selector: 'p' }).closest('div')!;
       return within(card).getByText(/^\d+$/);
     };
-    // 2 clubes, 1 gestor, 3 contas avulsas (usuários sem membership), 1 atleta externo
     expect(cardValue('Total de Academias')).toHaveTextContent('2');
     expect(cardValue('Total de Gestores')).toHaveTextContent('1');
-    expect(cardValue('Contas Avulsas')).toHaveTextContent('3');
-    expect(cardValue('Atletas Externos')).toHaveTextContent('1');
+    expect(cardValue('Contas Independentes')).toHaveTextContent('3');
+    expect(cardValue('Atletas Avulsos (Sem Conta)')).toHaveTextContent('1');
   });
 
   it('abre por padrão a aba Academias', () => {
@@ -109,36 +107,40 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
     expect(screen.queryByText('Gestão de Academias')).not.toBeInTheDocument();
   });
 
-  it('troca para a aba Contas Avulsas e exibe os cards com a lista movida da aba Externos', () => {
+  it('separa Atletas Independentes (com conta) de Atletas Avulsos (sem conta)', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('tab', { name: 'Contas Avulsas' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Independentes & Avulsos' }));
 
+    expect(screen.getByText('Atletas Independentes')).toBeInTheDocument();
     expect(screen.getByText('Atletas Avulsos')).toBeInTheDocument();
-    expect(screen.getByText('Treinadores Avulsos')).toBeInTheDocument();
-    expect(screen.getByText('Espectadores Avulsos')).toBeInTheDocument();
+    expect(screen.getByText('Treinadores Particulares')).toBeInTheDocument();
+    expect(screen.getByText('Anotadores Independentes')).toBeInTheDocument();
 
-    // Conteúdo movido da antiga aba "Externos"
+    expect(screen.getByText('Atletas Independentes (com conta, sem clube) (1)')).toBeInTheDocument();
+    expect(screen.getByText('Caio Atleta')).toBeInTheDocument();
+    expect(screen.queryByText('Juca Externo')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Atletas Avulsos/ }));
     expect(screen.getByText('Atletas Sem Conta (1)')).toBeInTheDocument();
     expect(screen.getByText('Juca Externo')).toBeInTheDocument();
     expect(screen.getByText('Clubes Mencionados (1)')).toBeInTheDocument();
   });
 
-  it('filtra a lista ao clicar no card Treinadores Avulsos', () => {
+  it('filtra a lista ao clicar no card Treinadores Particulares', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('tab', { name: 'Contas Avulsas' }));
-    fireEvent.click(screen.getByRole('button', { name: /Treinadores Avulsos/ }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Independentes & Avulsos' }));
+    fireEvent.click(screen.getByRole('button', { name: /Treinadores Particulares/ }));
 
-    expect(screen.getByText('Nenhum treinador avulso encontrado.')).toBeInTheDocument();
+    expect(screen.getByText('Nenhum treinador particular encontrado.')).toBeInTheDocument();
     expect(screen.queryByText('Atletas Sem Conta (1)')).not.toBeInTheDocument();
     expect(screen.queryByText('Juca Externo')).not.toBeInTheDocument();
   });
 
-  it('filtra a lista ao clicar no card Espectadores Avulsos', () => {
+  it('filtra a lista ao clicar no card Anotadores Independentes', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('tab', { name: 'Contas Avulsas' }));
-    fireEvent.click(screen.getByRole('button', { name: /Espectadores Avulsos/ }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Independentes & Avulsos' }));
+    fireEvent.click(screen.getByRole('button', { name: /Anotadores Independentes/ }));
 
-    // u2 e u3 não têm membership; u1 (gestor) e u4 (conta de atleta) ficam de fora
     expect(screen.getByText('Ana Avulsa')).toBeInTheDocument();
     expect(screen.getByText('Bruno Avulso')).toBeInTheDocument();
     expect(screen.queryByText('Gestor Uno')).not.toBeInTheDocument();
@@ -146,17 +148,7 @@ describe('SuportePageContent (página do Painel do Suporte)', () => {
     expect(screen.queryByText('Juca Externo')).not.toBeInTheDocument();
   });
 
-  it('lista conta de atleta sem clube junto do card Atletas Avulsos', () => {
-    renderPage();
-    fireEvent.click(screen.getByRole('tab', { name: 'Contas Avulsas' }));
-
-    expect(screen.getByText('Atletas Sem Conta (1)')).toBeInTheDocument();
-    expect(screen.getByText('Atletas com conta, sem clube (1)')).toBeInTheDocument();
-    expect(screen.getByText('Caio Atleta')).toBeInTheDocument();
-    expect(screen.queryByText('Ana Avulsa')).not.toBeInTheDocument();
-  });
-
-  it('a antiga ?module=externos abre a aba Contas Avulsas', async () => {
+  it('a antiga ?module=externos abre diretamente o filtro Atletas Avulsos (Sem Conta)', async () => {
     window.history.replaceState({}, '', '/suporte?module=externos');
     renderPage();
     await waitFor(() => expect(screen.getByText('Atletas Sem Conta (1)')).toBeInTheDocument());

@@ -2,6 +2,7 @@
 
 import type { Athlete } from '../types';
 import { AthleteDropdownSearch } from './athlete-dropdown-search';
+import { AthleteDropdownGroups } from './athlete-dropdown-groups';
 
 interface AthleteDropdownPanelProps {
   colorClass: 'sky' | 'emerald';
@@ -60,35 +61,14 @@ export function AthleteDropdownPanel({
       {affiliation !== 'OWN' && onSearchChange && (
         <AthleteDropdownSearch value={searchQuery} onChange={onSearchChange} isLoading={isLoading} />
       )}
-      {filtered.length > 0 ? (
-        filtered.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            onClick={() => onSelect(a)}
-            className={`w-full px-3 py-2 text-left ${colorClasses.bgHover} flex items-center justify-between ${
-              selectedAthlete?.id === a.id ? colorClasses.bgSelected : ''
-            }`}
-          >
-            <div className="min-w-0">
-              <span className="font-medium text-telemetry-text-primary">{a.name}</span>
-              {a.nickname && (
-                <span className="ml-1 text-xs text-telemetry-volt">@{a.nickname}</span>
-              )}
-              {affiliation !== 'OWN' && a.club && (
-                <p className="text-xs text-telemetry-text-muted truncate">{a.club}</p>
-              )}
-            </div>
-            {a.ranking && (
-              <span className="text-xs text-telemetry-text-muted bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
-                #{a.ranking}
-              </span>
-            )}
-          </button>
-        ))
-      ) : (
-        <div className="px-3 py-2 text-telemetry-text-muted/50 text-sm">Nenhum atleta</div>
-      )}
+      <AthleteDropdownGroups
+        filtered={filtered}
+        selectedAthlete={selectedAthlete}
+        affiliation={affiliation}
+        bgHover={colorClasses.bgHover}
+        bgSelected={colorClasses.bgSelected}
+        onSelect={onSelect}
+      />
     </div>
   );
 }

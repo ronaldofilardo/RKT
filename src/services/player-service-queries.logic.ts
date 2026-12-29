@@ -8,7 +8,7 @@ export async function listPlayers(
   followedPlayerIds?: readonly string[] | null,
   ctId?: string | null,
 ) {
-  const whereClause: Prisma.PlayerWhereInput = ctId
+  const scopeWhere: Prisma.PlayerWhereInput = ctId
     ? { playerCts: { some: { ctId, status: 'ACTIVE' } } }
     : followedPlayerIds !== undefined && followedPlayerIds !== null
       ? { id: { in: [...followedPlayerIds] } }
@@ -26,14 +26,15 @@ export async function listPlayers(
   return prisma.player.findMany({
     take: limit,
     ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
-    where: whereClause,
+    where: { ...scopeWhere, mergedIntoId: null },
     select: {
       id: true, name: true, gender: true, age: true, birthDate: true, dominance: true,
       backhand: true, ranking: true, rankings: true, club: true, clubId: true,
-      city: true, state: true, createdAt: true, createdByUserId: true, nickname: true,
-      cpfLast2: true,
+      city: true, state: true, createdAt: true, createdByUserId: true, userId: true,
+      identityStatus: true, nickname: true, cpfLast2: true,
       user: { select: { mustChangePassword: true } },
-      playerCts: { select: { ctId: true } },
+      clubRef: { select: { name: true } },
+      playerCts: { select: { ctId: true, status: true, ct: { select: { name: true } } } },
     },
     orderBy: { name: 'asc' },
   });
@@ -49,7 +50,7 @@ export async function findPlayerByEmail(email: string) {
 export async function getPlayerById(id: string) {
   return prisma.player.findUnique({
     where: { id },
-    select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, clubId: true, createdByUserId: true, userId: true, nickname: true, poolVisible: true, poolVisibleSince: true, version: true },
+    select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, clubId: true, city: true, state: true, identityStatus: true, createdByUserId: true, userId: true, nickname: true, poolVisible: true, poolVisibleSince: true, version: true },
   });
 }
 

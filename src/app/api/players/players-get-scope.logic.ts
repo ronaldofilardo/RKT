@@ -30,7 +30,10 @@ export function resolvePlayersListScope(params: {
   const isParticularCtx = user.contextId === 'PARTICULAR' || user.activeArea === 'TREINADOR_AVULSO';
   const activeClubId = !isParticularCtx && user.contextId && user.activeArea !== 'ATLETA' ? user.contextId : null;
   const isClubCoach = isClubCoachMember(actor.memberships, activeClubId);
-  const isCoachContext = Boolean(user.contextId || user.activeArea);
+  const isCoachContext =
+    user.activeArea !== 'ATLETA' &&
+    user.activeArea !== 'ANOTADOR' &&
+    Boolean(user.activeArea || user.contextId);
   const includeFollowed = !isClubCoach && isCoachContext && (scopedUserId === user.id || isCoachOnlyUser(user.role, actor.memberships));
 
   return {

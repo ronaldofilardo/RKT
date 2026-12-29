@@ -10,7 +10,7 @@ import { computeAdvancedStats } from '@/core/report/compute-stats';
 import { buildEngineConfig } from '@/core/scoring/engine-config';
 import { buildReportSummary } from './report-summary.logic';
 import { buildReportResponse } from './report-payload.logic';
-import { checkReportAccess } from './report-access.logic';
+import { checkReportAccess, stripPrivateReportPointNotes } from './report-access.logic';
 import { loadReportTimeline } from './report-timeline-build.logic';
 import { fetchReportComments, resolveReportScoreState } from './report-comments.logic';
 import { flexibleIdValidator } from '@/schemas/common';
@@ -56,7 +56,7 @@ export async function GET(
 
       const visibleTimeline = canViewComments
         ? timelinePoints
-        : timelinePoints.map(({ note: _note, hasAudioNote: _hasAudioNote, audioNoteMime: _audioNoteMime, audioNoteDuration: _audioNoteDuration, ...point }) => point);
+        : timelinePoints.map((pt) => stripPrivateReportPointNotes(pt));
       const responseScoreState = canViewComments ? initialScoreState : null;
 
       const payload = buildReportResponse({

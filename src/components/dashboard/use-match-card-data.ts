@@ -5,6 +5,7 @@ import { getMaxSetsForFormat } from '@/components/scoring/scoreboard-card-logic'
 import type { TennisFormat, SetCellScore } from './match-card.logic';
 import type { DashboardMatchPayload } from './match-card-types';
 import { formatProvenance } from '@/core/athlete/provenance';
+import { resolveAthleteClubOrAcademyName } from '@/core/athlete/athlete-origin';
 import {
   resolveScoreState,
   parseSuspendedScore,
@@ -67,7 +68,7 @@ export function useMatchCardData(match: DashboardMatchPayload) {
     setsWonP2: scoreState?.setsWon?.player2 ?? 0,
     currentGame: scoreState?.currentGame ?? null,
     paddedSets,
-    p1Origin: formatProvenance(match.player1.club, match.player1.state),
-    p2Origin: formatProvenance(match.player2.club, match.player2.state),
+    p1Origin: formatProvenance(resolveAthleteClubOrAcademyName(match.player1), match.player1.state),
+    p2Origin: formatProvenance(resolveAthleteClubOrAcademyName(match.player2), match.player2.state),
   };
 }
