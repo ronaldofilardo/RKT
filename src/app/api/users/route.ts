@@ -31,16 +31,29 @@ export async function GET(request: NextRequest) {
       const items = hasMore ? raw.slice(0, limit) : raw;
       const nextCursor = hasMore ? (items[items.length - 1]?.id ?? null) : null;
 
-      // Cruza com Player para distinguir conta de atleta de conta avulsa de verdade.
-      const players = await prisma.player.findMany({
-        where: { userId: { in: items.map((i) => i.id) } },
-        select: { userId: true, playerCts: { select: { id: true } } },
-      });
+      // Cruza com Player (PlayerCT ativo) e GuardianLink ativo para classificar Contas PF.
+      const userIds = items.map((i) => i.id);
+      const [players, guardianLinks] = await Promise.all([
+        prisma.player.findMany({
+          where: { userId: { in: userIds } },
+          select: { userId: true, playerCts: { where: { status: 'ACTIVE' }, select: { id: true } } },
+        }),
+        prisma.guardianLink.findMany({
+          where: { guardianUserId: { in: userIds }, status: 'ACTIVE' },
+          select: { guardianUserId: true },
+        }),
+      ]);
       const byUser = new Map(players.filter((p) => p.userId).map((p) => [p.userId as string, p]));
+      const guardianIds = new Set(guardianLinks.map((g) => g.guardianUserId));
 
       const shaped = items.map((u) => {
         const player = byUser.get(u.id);
-        return { ...u, hasPlayer: Boolean(player), hasPlayerCt: Boolean(player?.playerCts.length) };
+        return {
+          ...u,
+          hasPlayer: Boolean(player),
+          hasPlayerCt: Boolean(player?.playerCts.length),
+          hasGuardianLink: guardianIds.has(u.id),
+        };
       });
 
       return NextResponse.json({ items: shaped, nextCursor }, { status: 200 });

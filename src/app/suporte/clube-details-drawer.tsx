@@ -1,0 +1,91 @@
+'use client';
+
+import { useEffect } from 'react';
+import type { TrainingCenter, UserItem } from './types';
+import { ClubeGestorItemRow, type GestorEntry } from './clube-gestor-item';
+import { resolveClubBadge } from './clube-card';
+import { useClubAthletes } from './use-club-athletes';
+import { ClubeDrawerAthletesList } from './clube-drawer-athletes-list';
+
+interface ClubeDetailsDrawerProps {
+  club: TrainingCenter | null;
+  gestores: GestorEntry[];
+  onClose: () => void;
+  onEditGestor: (user: UserItem) => void;
+  onRevokeGestorSessions: (user: UserItem) => void;
+  onGenerateGestorLink: (user: UserItem) => void;
+}
+
+export function ClubeDetailsDrawer({
+  club, gestores, onClose, onEditGestor, onRevokeGestorSessions, onGenerateGestorLink,
+}: ClubeDetailsDrawerProps) {
+  const athletesState = useClubAthletes(club?.id ?? null);
+
+  useEffect(() => {
+    if (!club) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [club, onClose]);
+
+  if (!club) return null;
+  const badge = resolveClubBadge(club);
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <button
+        type="button"
+        aria-label="Fechar painel lateral"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/50 cursor-default"
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Detalhes de ${club.name}`}
+        className="relative z-10 w-full max-w-lg bg-telemetry-base border-l border-telemetry-border/20 h-full overflow-y-auto p-6 space-y-6 shadow-2xl"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-telemetry-border/20 pb-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-lg font-bold text-telemetry-text-primary">{club.name}</h3>
+              <span className={`px-2 py-0.5 rounded text-xs font-semibold ${badge.className}`}>{badge.label}</span>
+            </div>
+            <p className="text-xs text-telemetry-text-muted">{club.legalName || '-'}</p>
+            <p className="text-xs text-telemetry-text-muted font-sans tabular-nums">CNPJ: {club.cnpj || '-'}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar detalhes da academia"
+            className="px-2.5 py-1 rounded-lg text-sm text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors"
+          >
+            ✕
+          </button>
+        </div>
+
+        <section className="space-y-3">
+          <h4 className="text-sm font-semibold text-telemetry-text-primary">Gestores ({gestores.length})</h4>
+          <div className="bg-telemetry-card rounded-xl border border-telemetry-border/20 px-4 py-2 divide-y divide-telemetry-border/10">
+            {gestores.length === 0 ? (
+              <p className="py-2 text-xs text-telemetry-text-muted">Nenhum gestor vinculado.</p>
+            ) : (
+              gestores.map((entry) => (
+                <ClubeGestorItemRow
+                  key={entry.membership.id}
+                  entry={entry}
+                  club={club}
+                  onEdit={onEditGestor}
+                  onRevokeSessions={onRevokeGestorSessions}
+                  onGenerateLink={onGenerateGestorLink}
+                />
+              ))
+            )}
+          </div>
+        </section>
+
+        <ClubeDrawerAthletesList state={athletesState} />
+      </aside>
+    </div>
+  );
+}

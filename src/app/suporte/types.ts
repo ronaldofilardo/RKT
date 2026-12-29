@@ -1,4 +1,9 @@
 import type { PendingPasswordResetItem } from './password-resets.types';
+import type { ExternosData } from './externos.types';
+
+export type { ExternalAthlete, ExternalClub, ExternosData } from './externos.types';
+export type { FinanceiroSubtab } from './financeiro/financeiro-types';
+export type { PendingPasswordResetItem } from './password-resets.types';
 
 export interface TrainingCenter {
   id: string;
@@ -35,6 +40,7 @@ export interface UserItem {
   createdAt: string;
   hasPlayer?: boolean;
   hasPlayerCt?: boolean;
+  hasGuardianLink?: boolean;
 }
 
 export interface MembershipItem {
@@ -46,9 +52,7 @@ export interface MembershipItem {
   createdAt: string;
 }
 
-export type SuporteTab = 'clubes' | 'gestores' | 'avulsos' | 'financeiro' | 'encerramentos' | 'senhas';
-export type { FinanceiroSubtab } from './financeiro/financeiro-types';
-export type { PendingPasswordResetItem } from './password-resets.types';
+export type SuporteTab = 'clubes' | 'avulsos' | 'financeiro' | 'encerramentos' | 'senhas';
 export type SuporteModule = SuporteTab;
 export type CtStatusFilter = 'ACTIVE' | 'SUSPENDED' | 'PENDING_CLOSURE' | 'ALL';
 
@@ -59,36 +63,6 @@ export interface UserSearchResult {
   cpf: string;
   role: string;
   isActive: boolean;
-}
-
-export interface ExternalAthlete {
-  id: string;
-  name: string;
-  club: string | null;
-  city: string | null;
-  state: string | null;
-  gender: string | null;
-  age: number | null;
-  rankings: unknown;
-  createdAt: string;
-  createdByName: string | null;
-  createdByEmail: string | null;
-  createdByClub?: string | null;
-}
-
-export interface ExternalClub {
-  club: string;
-  city: string;
-  state: string;
-  status: string | null;
-  inSystem: boolean;
-}
-
-export interface ExternosData {
-  athletes: ExternalAthlete[];
-  clubs: ExternalClub[];
-  totalAthletes: number;
-  totalClubs: number;
 }
 
 export interface SuporteData {

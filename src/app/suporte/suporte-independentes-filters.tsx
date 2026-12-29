@@ -6,22 +6,17 @@ const FILTERS: ReadonlyArray<{ key: AvulsosFilter; label: string; description: s
   {
     key: 'ATLETAS_INDEPENDENTES',
     label: 'Atletas Independentes',
-    description: 'Usuários com conta própria e sem vínculo com Academia.',
+    description: 'Atletas com conta própria e sem vínculo ativo com Academia.',
   },
   {
-    key: 'ATLETAS_AVULSOS',
-    label: 'Atletas Avulsos',
-    description: 'Adversários sem conta criados rapidamente em partidas.',
+    key: 'RESPONSAVEIS',
+    label: 'Responsáveis',
+    description: 'Responsáveis legais com tutela ativa na plataforma.',
   },
   {
     key: 'TREINADORES',
     label: 'Treinadores Particulares',
     description: 'Treinadores sem vínculo ativo com Academia.',
-  },
-  {
-    key: 'ANOTADORES',
-    label: 'Anotadores Independentes',
-    description: 'Contas sem vínculo com Academia e sem perfil de atleta.',
   },
 ];
 
@@ -37,7 +32,7 @@ export function SuporteIndependentesFilters({
   onSelect,
 }: SuporteIndependentesFiltersProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="group" aria-label="Filtrar contas independentes e atletas avulsos">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" role="group" aria-label="Filtrar contas PF">
       {FILTERS.map((f) => {
         const active = filter === f.key;
         return (

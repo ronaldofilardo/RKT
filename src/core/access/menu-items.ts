@@ -37,10 +37,8 @@ export const GESTAO: readonly MenuItem[] = [
 ];
 
 export const SUPORTE: readonly MenuItem[] = [
-  link('suporte-clubes', 'Clubes', '/suporte?tab=clubes', '🏢'),
-  link('suporte-gestores', 'Gestores', '/suporte?tab=gestores', '🧑‍💼'),
-  link('suporte-avulsos', 'Contas Independentes', '/suporte?tab=avulsos', '🎾'),
-  link('suporte-externos', 'Atletas Avulsos', '/suporte?tab=externos', '🌍'),
+  link('suporte-clubes', 'Academias', '/suporte?tab=clubes', '🏢'),
+  link('suporte-avulsos', 'Contas PF', '/suporte?tab=avulsos', '🎾'),
 ];
 
 export const RESPONSAVEL_ITEMS: readonly MenuItem[] = [

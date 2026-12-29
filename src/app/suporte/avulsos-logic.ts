@@ -1,56 +1,65 @@
-import type { ExternalAthlete, MembershipItem, UserItem } from './types';
+import type { MembershipItem, UserItem } from './types';
 
 export type AvulsosFilter =
   | 'ATLETAS_INDEPENDENTES'
-  | 'ATLETAS_AVULSOS'
-  | 'TREINADORES'
-  | 'ANOTADORES';
+  | 'RESPONSAVEIS'
+  | 'TREINADORES';
 
 export interface AvulsosGroups {
-  /** Atletas avulsos cadastrados em partidas sem conta no sistema (aba Externos). */
-  atletas: ExternalAthlete[];
-  /** Atletas independentes: contas de usuário com Player e sem vínculo ativo a clube (PlayerCT). */
+  /** Atletas independentes: contas com Player e sem vínculo ativo a clube (PlayerCT ou Membership). */
   atletasComConta: UserItem[];
+  /** Responsáveis legais: contas com GuardianLink ACTIVE (independente de vínculo em academia). */
+  responsaveis: UserItem[];
   /** Treinadores particulares: contas TREINADOR sem vínculo ativo a um CT. */
   treinadores: UserItem[];
-  /** Anotadores/contas sem vínculo a CT e sem perfil de atleta. */
-  espectadores: UserItem[];
-}
-
-export function readInitialAvulsosFilter(): AvulsosFilter {
-  if (typeof window === 'undefined') return 'ATLETAS_INDEPENDENTES';
-  const params = new URLSearchParams(window.location.search);
-  const raw = params.get('tab') ?? params.get('module');
-  return raw === 'externos' ? 'ATLETAS_AVULSOS' : 'ATLETAS_INDEPENDENTES';
+  /** Total deduplicado de contas PF nos três grupos acima. */
+  pfCount: number;
 }
 
 /**
- * Separa as contas avulsas nos três grupos filtrados pelos cards da aba
- * "Contas Avulsas". Contas de atleta são excluídas dos espectadores e os
- * administradores nunca entram em nenhuma lista.
+ * Classifica as Contas PF nos três grupos da aba "Contas PF":
+ * Atletas Independentes, Responsáveis e Treinadores Particulares.
+ * Atletas vinculados a clube e staff (ADMIN / PLATAFORMA) nunca entram.
  */
 export function splitAvulsos(
-  athletes: ExternalAthlete[],
   users: UserItem[],
   memberships: MembershipItem[],
 ): AvulsosGroups {
-  const comVinculo = new Set(memberships.map((m) => m.userId));
+  const plataformaIds = new Set(
+    memberships
+      .filter((m) => m.kind === 'PLATAFORMA' && m.status === 'ACTIVE')
+      .map((m) => m.userId),
+  );
+  const activeCtMembers = new Set(
+    memberships
+      .filter((m) => Boolean(m.ctId) && m.status === 'ACTIVE')
+      .map((m) => m.userId),
+  );
   const treinadorVinculo = new Set(
     memberships.filter((m) => m.kind === 'TREINADOR').map((m) => m.userId),
   );
-  const comCtAtivo = new Set(
+  const comCtTreinadorAtivo = new Set(
     memberships
-      .filter((m) => m.kind === 'TREINADOR' && m.ctId && m.status === 'ACTIVE')
+      .filter((m) => m.kind === 'TREINADOR' && Boolean(m.ctId) && m.status === 'ACTIVE')
       .map((m) => m.userId),
   );
-  const isStaff = (u: UserItem) => u.role === 'ADMIN';
+  const isStaff = (u: UserItem) => u.role === 'ADMIN' || plataformaIds.has(u.id);
 
-  return {
-    atletas: athletes,
-    atletasComConta: users.filter((u) => u.hasPlayer && !u.hasPlayerCt && !isStaff(u)),
-    treinadores: users.filter((u) => treinadorVinculo.has(u.id) && !comCtAtivo.has(u.id)),
-    espectadores: users.filter(
-      (u) => !comVinculo.has(u.id) && !u.hasPlayer && !isStaff(u),
-    ),
-  };
+  const atletasComConta = users.filter(
+    (u) => Boolean(u.hasPlayer) && !u.hasPlayerCt && !activeCtMembers.has(u.id) && !isStaff(u),
+  );
+  const responsaveis = users.filter(
+    (u) => Boolean(u.hasGuardianLink) && !isStaff(u),
+  );
+  const treinadores = users.filter(
+    (u) => treinadorVinculo.has(u.id) && !comCtTreinadorAtivo.has(u.id) && !isStaff(u),
+  );
+
+  const uniquePfIds = new Set([
+    ...atletasComConta.map((u) => u.id),
+    ...responsaveis.map((u) => u.id),
+    ...treinadores.map((u) => u.id),
+  ]);
+
+  return { atletasComConta, responsaveis, treinadores, pfCount: uniquePfIds.size };
 }

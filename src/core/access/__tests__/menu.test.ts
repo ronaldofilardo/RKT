@@ -232,7 +232,7 @@ describe('buildMenu — regras gerais', () => {
     const menu = buildMenu(ctx({ isSuporte: true, activeArea: 'SUPORTE' }));
     expect(keys(menu)).toEqual(['suporte']);
     expect(find(menu, 'suporte')!.items.map((i) => i.key)).toEqual([
-      'suporte-clubes', 'suporte-gestores', 'suporte-avulsos', 'suporte-externos',
+      'suporte-clubes', 'suporte-avulsos',
     ]);
   });
 

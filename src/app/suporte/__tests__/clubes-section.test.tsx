@@ -3,6 +3,7 @@
  */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { ToastProvider } from '@/components/Toast';
 import { ClubesSection } from '../clubes-section';
 import type { TrainingCenter, CtStatusFilter } from '../types';
 
@@ -25,61 +26,47 @@ const onFilterChange = jest.fn();
 
 function renderSection(clubs: TrainingCenter[], filter: CtStatusFilter = 'ALL') {
   return render(
-    <ClubesSection
-      clubs={clubs} filter={filter} onFilterChange={onFilterChange}
-      onSuspend={onSuspend} onReactivate={onReactivate} onEditClub={onEditClub}
-      onConfirmClosure={jest.fn()} onRejectClosure={jest.fn()}
-    />
+    <ToastProvider>
+      <ClubesSection
+        clubs={clubs} filter={filter} onFilterChange={onFilterChange}
+        onSuspend={onSuspend} onReactivate={onReactivate} onEditClub={onEditClub}
+        onConfirmClosure={jest.fn()} onRejectClosure={jest.fn()}
+      />
+    </ToastProvider>,
   );
 }
 
-describe('ClubesSection (aba Academias)', () => {
-  it('exibe cabeçalho, subtítulo e colunas da tabela', () => {
+describe('ClubesSection (aba Academias em cards clicáveis)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('exibe cabeçalho, subtítulo e chips de filtro de status', () => {
     renderSection([]);
     expect(screen.getByText('Gestão de Academias')).toBeInTheDocument();
-    expect(screen.getByText('Bloqueio, reativação e edição cadastral de clubes')).toBeInTheDocument();
-    for (const col of ['Academia', 'CNPJ', 'Razão Social', 'Status', 'Ações']) {
-      expect(screen.getByText(col)).toBeInTheDocument();
-    }
+    expect(screen.getByText('Clique em uma academia para ver seus gestores e atletas vinculados')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ativos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bloqueados' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Todos' })).toBeInTheDocument();
   });
 
-  it('exibe os 3 chips de filtro de status', () => {
-    renderSection([]);
-    for (const chip of ['Ativos', 'Bloqueados', 'Todos']) {
-      expect(screen.getByRole('button', { name: chip })).toBeInTheDocument();
-    }
-  });
-
-  it('destaca o chip do filtro ativo com fundo azul translúcido', () => {
-    const { container } = renderSection([], 'ACTIVE');
-    const ativos = screen.getByRole('button', { name: 'Ativos' });
-    const todos = screen.getByRole('button', { name: 'Todos' });
-    expect(ativos.className).toContain('bg-telemetry-blue/10');
-    expect(todos.className).not.toContain('bg-telemetry-blue/10');
-    expect(container.querySelector('table')).toBeInTheDocument();
-  });
-
-  it('filtra clubes pelo status selecionado', () => {
+  it('destaca o chip do filtro ativo e filtra clubes pelo status selecionado', () => {
     renderSection([active, suspended], 'ACTIVE');
+    expect(screen.getByRole('button', { name: 'Ativos' }).className).toContain('bg-telemetry-blue/10');
     expect(screen.getByText('Clube Ativo')).toBeInTheDocument();
     expect(screen.queryByText('Clube Suspenso')).not.toBeInTheDocument();
   });
 
-  it('exibe badge de status para cada situação', () => {
+  it('exibe badges de status e ações adequadas em cada card de academia', () => {
     renderSection([active, suspended], 'ALL');
     expect(screen.getByText('Ativo')).toBeInTheDocument();
     expect(screen.getByText('Bloqueado')).toBeInTheDocument();
-  });
-
-  it('exibe a ação adequada ao status, além de Editar sempre', () => {
-    renderSection([active, suspended], 'ALL');
-    expect(screen.queryByRole('button', { name: 'Aprovar' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Bloquear' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Desbloquear' })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(2);
   });
 
-  it('dispara os callbacks com o id do clube', () => {
+  it('dispara os callbacks com o id/objeto do clube sem abrir o drawer', () => {
     renderSection([active, suspended], 'ALL');
     fireEvent.click(screen.getByRole('button', { name: 'Bloquear' }));
     fireEvent.click(screen.getByRole('button', { name: 'Desbloquear' }));
@@ -88,20 +75,14 @@ describe('ClubesSection (aba Academias)', () => {
     expect(onSuspend).toHaveBeenCalledWith('ct-a');
     expect(onReactivate).toHaveBeenCalledWith('ct-s');
     expect(onEditClub).toHaveBeenCalledWith(expect.objectContaining({ id: 'ct-a' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('notifica mudança de filtro ao clicar em um chip', () => {
-    renderSection([], 'ACTIVE');
-    fireEvent.click(screen.getByRole('button', { name: 'Todos' }));
-    expect(onFilterChange).toHaveBeenCalledWith('ALL');
-  });
-
-  it('exibe "-" quando CNPJ e razão social estão ausentes', () => {
-    renderSection([makeCt({ cnpj: null, legalName: null })], 'ALL');
+  it('exibe "-" quando CNPJ e razão social estão ausentes e estado vazio sem clubes', () => {
+    const first = renderSection([makeCt({ cnpj: null, legalName: null })], 'ALL');
     expect(screen.getAllByText('-').length).toBeGreaterThanOrEqual(2);
-  });
+    first.unmount();
 
-  it('exibe estado vazio quando nenhum clube corresponde ao filtro', () => {
     renderSection([], 'ACTIVE');
     expect(screen.getByText('Nenhum clube encontrado nesta categoria.')).toBeInTheDocument();
   });

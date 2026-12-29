@@ -1,9 +1,9 @@
 import type { TrainingCenter, SuporteData } from './types';
 import { patchUser, patchTrainingCenter } from './suporte-mutations';
+import { splitAvulsos } from './avulsos-logic';
 
 export function computeSuporteCounts(data: SuporteData) {
   const { clubs, users, memberships } = data;
-  const userIdsWithMemberships = new Set(memberships.map((m) => m.userId));
   const clubById = new Map(clubs.map((c) => [c.id, c]));
   const userById = new Map(users.map((u) => [u.id, u]));
   const gestoresCount = memberships.filter((m) =>
@@ -12,10 +12,10 @@ export function computeSuporteCounts(data: SuporteData) {
     (!m.ctId || clubById.get(m.ctId)?.closureStatus !== 'APPROVED') &&
     userById.get(m.userId)?.isActive !== false,
   ).length;
+  const { pfCount } = splitAvulsos(users, memberships);
   return {
     gestoresCount,
-    avulsosCount: users.filter((u) => !userIdsWithMemberships.has(u.id)).length,
-    externosCount: data.externos?.totalAthletes ?? 0,
+    contasPfCount: pfCount,
     pendingClosureCount: clubs.filter((c) => c.closureStatus === 'PENDING').length,
     pendingResets: data.passwordResets ?? [],
   };

@@ -1,10 +1,17 @@
 'use client';
 
-import type { TrainingCenter, CtStatusFilter } from './types';
-import { ClubesSectionRow } from './clubes-section-row';
+import { useState } from 'react';
+import type { TrainingCenter, CtStatusFilter, MembershipItem, UserItem } from './types';
+import { ClubeCard } from './clube-card';
+import { ClubeDetailsDrawer } from './clube-details-drawer';
+import { useClubeGestorActions } from './use-clube-gestor-actions';
+import { ClubeGestorModals } from './clube-gestor-modals';
+import { OrphanGestoresSection, groupGestoresByClub } from './orphan-gestores-section';
 
 interface ClubesSectionProps {
   clubs: TrainingCenter[];
+  memberships?: MembershipItem[];
+  users?: UserItem[];
   filter: CtStatusFilter;
   onFilterChange: (filter: CtStatusFilter) => void;
   onSuspend: (ctId: string) => void;
@@ -12,17 +19,22 @@ interface ClubesSectionProps {
   onEditClub: (ct: TrainingCenter) => void;
   onConfirmClosure: (ct: TrainingCenter) => void;
   onRejectClosure: (ct: TrainingCenter) => void;
+  onEditUser?: (userId: string, data: any) => Promise<void>;
+  onRefresh?: () => void;
 }
 
 export function ClubesSection({
-  clubs, filter, onFilterChange, onSuspend, onReactivate, onEditClub, onConfirmClosure, onRejectClosure,
+  clubs, memberships = [], users = [], filter, onFilterChange,
+  onSuspend, onReactivate, onEditClub, onConfirmClosure, onRejectClosure,
+  onEditUser = async () => undefined, onRefresh,
 }: ClubesSectionProps) {
-  const filtered = clubs.filter((c) => {
-    if (filter === 'ALL') return true;
-    if (filter === 'PENDING_CLOSURE') return c.closureStatus === 'PENDING';
-    return c.status === filter;
-  });
-
+  const [drawerClubId, setDrawerClubId] = useState<string | null>(null);
+  const gestorActions = useClubeGestorActions(onRefresh);
+  const filtered = clubs.filter((c) => (
+    filter === 'ALL' ? true : filter === 'PENDING_CLOSURE' ? c.closureStatus === 'PENDING' : c.status === filter
+  ));
+  const { byClub, orphans } = groupGestoresByClub(clubs, memberships, users);
+  const drawerClub = drawerClubId ? clubs.find((c) => c.id === drawerClubId) ?? null : null;
   const statuses: Array<{ key: CtStatusFilter; label: string }> = [
     { key: 'ACTIVE', label: 'Ativos' },
     { key: 'SUSPENDED', label: 'Bloqueados' },
@@ -32,13 +44,11 @@ export function ClubesSection({
 
   return (
     <div className="p-0 sm:p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-lg font-semibold text-telemetry-text-primary">Gestão de Academias</h2>
-          <p className="text-xs text-telemetry-text-muted">Bloqueio, reativação e edição cadastral de clubes</p>
-        </div>
+      <div>
+        <h2 className="text-lg font-semibold text-telemetry-text-primary">Gestão de Academias</h2>
+        <p className="text-xs text-telemetry-text-muted">Clique em uma academia para ver seus gestores e atletas vinculados</p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-wrap">
         {statuses.map((s) => (
           <button
             key={s.key}
@@ -53,35 +63,34 @@ export function ClubesSection({
           </button>
         ))}
       </div>
-      <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left border-collapse">
-          <thead>
-            <tr className="border-b border-telemetry-border/40">
-              <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Academia</th>
-              <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">CNPJ</th>
-              <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Razão Social</th>
-              <th className="px-3 pb-4 pt-4 text-sm font-medium text-telemetry-text-primary">Status</th>
-              <th className="px-3 pb-4 pt-4 text-right text-sm font-medium text-telemetry-text-primary">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((ct) => (
-              <ClubesSectionRow
-                key={ct.id}
-                club={ct}
-                onSuspend={onSuspend}
-                onReactivate={onReactivate}
-                onEditClub={onEditClub}
-                onConfirmClosure={onConfirmClosure}
-                onRejectClosure={onRejectClosure}
-              />
-            ))}
-            {filtered.length === 0 && (
-              <tr><td colSpan={5} className="px-3 py-8 text-center text-telemetry-text-muted text-sm">Nenhum clube encontrado nesta categoria.</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {filtered.length === 0 ? (
+        <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 px-4 py-8 text-center text-telemetry-text-muted text-sm">
+          Nenhum clube encontrado nesta categoria.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map((ct) => (
+            <ClubeCard
+              key={ct.id} club={ct} gestoresCount={(byClub.get(ct.id) ?? []).length}
+              onOpenDrawer={(selected) => setDrawerClubId(selected.id)}
+              onSuspend={onSuspend} onReactivate={onReactivate} onEditClub={onEditClub}
+              onConfirmClosure={onConfirmClosure} onRejectClosure={onRejectClosure}
+            />
+          ))}
+        </div>
+      )}
+      <OrphanGestoresSection
+        gestores={orphans} onEdit={gestorActions.setEditingUser}
+        onRevokeSessions={gestorActions.setRevokeTarget}
+        onGenerateLink={(u) => void gestorActions.handleGenerateLink(u)}
+      />
+      <ClubeDetailsDrawer
+        club={drawerClub} gestores={drawerClub ? byClub.get(drawerClub.id) ?? [] : []}
+        onClose={() => setDrawerClubId(null)} onEditGestor={gestorActions.setEditingUser}
+        onRevokeGestorSessions={gestorActions.setRevokeTarget}
+        onGenerateGestorLink={(u) => void gestorActions.handleGenerateLink(u)}
+      />
+      <ClubeGestorModals actions={gestorActions} onEditUser={onEditUser} />
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import { prisma } from '@/lib/prisma';
 import type { PlayerExternal } from './externos-query.logic';
 
-// Atletas sem conta no sistema (sem userId vinculado, null ou vazio)
+// Atletas sem conta no sistema (sem userId vinculado) e sem vínculo ativo com academia
 export async function fetchExternalPlayers(): Promise<PlayerExternal[]> {
   const players = await prisma.player.findMany({
     where: {
       mergedIntoId: null,
+      playerCts: { none: { status: 'ACTIVE' } },
       OR: [{ userId: null }, { userId: '' }],
     },
     select: {

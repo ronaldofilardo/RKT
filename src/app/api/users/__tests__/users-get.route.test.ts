@@ -2,11 +2,13 @@ import { NextRequest } from 'next/server';
 
 const mockUserFindMany = jest.fn();
 const mockPlayerFindMany = jest.fn();
+const mockGuardianLinkFindMany = jest.fn();
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     user: { findMany: (...args: unknown[]) => mockUserFindMany(...args) },
     player: { findMany: (...args: unknown[]) => mockPlayerFindMany(...args) },
+    guardianLink: { findMany: (...args: unknown[]) => mockGuardianLinkFindMany(...args) },
   },
 }));
 jest.mock('@/lib/access-handler', () => ({
@@ -15,10 +17,11 @@ jest.mock('@/lib/access-handler', () => ({
 
 import { GET } from '../route';
 
-describe('GET /api/users (cursor pagination)', () => {
+describe('GET /api/users (cursor pagination e flags PF)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockPlayerFindMany.mockResolvedValue([]);
+    mockGuardianLinkFindMany.mockResolvedValue([]);
   });
 
   it('retorna nextCursor quando há mais registros além do limit', async () => {
@@ -49,6 +52,27 @@ describe('GET /api/users (cursor pagination)', () => {
     expect(json.items).toHaveLength(1);
     expect(json.nextCursor).toBeNull();
     expect(mockUserFindMany).toHaveBeenCalledWith(expect.objectContaining({ cursor: { id: 'u2' }, skip: 1, take: 3 }));
+  });
+
+  it('marca hasPlayerCt apenas para PlayerCT ACTIVE e expõe hasGuardianLink', async () => {
+    mockUserFindMany.mockResolvedValue([
+      { id: 'u1', name: 'Atleta Clube', email: 'c@x.com', cpf: null, role: 'ANNOTATOR', canOperate: true, isActive: true, createdAt: new Date() },
+      { id: 'u2', name: 'Responsável', email: 'r@x.com', cpf: null, role: 'ANNOTATOR', canOperate: false, isActive: true, createdAt: new Date() },
+    ]);
+    mockPlayerFindMany.mockResolvedValue([{ userId: 'u1', playerCts: [{ id: 'pct-1' }] }]);
+    mockGuardianLinkFindMany.mockResolvedValue([{ guardianUserId: 'u2' }]);
+
+    const res = await GET(new NextRequest('http://localhost/api/users'));
+    const json = await res.json();
+
+    expect(mockPlayerFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      select: { userId: true, playerCts: { where: { status: 'ACTIVE' }, select: { id: true } } },
+    }));
+    expect(mockGuardianLinkFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { guardianUserId: { in: ['u1', 'u2'] }, status: 'ACTIVE' },
+    }));
+    expect(json.items[0]).toMatchObject({ hasPlayer: true, hasPlayerCt: true, hasGuardianLink: false });
+    expect(json.items[1]).toMatchObject({ hasPlayer: false, hasPlayerCt: false, hasGuardianLink: true });
   });
 
   it('rejeita limit inválido com 400 VALIDATION_ERROR', async () => {

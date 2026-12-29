@@ -30,7 +30,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const items = await prisma.playerCT.findMany({
       where: { ctId: id },
       take: 100,
-      select: { id: true, playerId: true, ctId: true, status: true, initiatedBy: true, since: true, endedAt: true },
+      orderBy: { player: { name: 'asc' } },
+      select: {
+        id: true, playerId: true, ctId: true, status: true, initiatedBy: true, since: true, endedAt: true,
+        player: { select: { name: true } },
+      },
     });
     return NextResponse.json({ items }, { status: 200 });
   } catch (error) {

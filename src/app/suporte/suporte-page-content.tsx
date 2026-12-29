@@ -1,10 +1,11 @@
 'use client';
+
 import { useState, useEffect } from 'react';
 import type { SuporteTab, CtStatusFilter, SuporteData, TrainingCenter } from './types';
+import { readSuporteTabFromUrl } from './suporte-tab.logic';
 import { SuporteTabNav } from './suporte-tab-nav';
 import { SuporteHeader } from './suporte-header';
 import { ClubesSection } from './clubes-section';
-import { GestoresSection } from './gestores-section';
 import { AvulsosSection } from './avulsos-section';
 import { FinanceiroSection } from './financeiro-section';
 import { EncerramentosSection } from './encerramentos-section';
@@ -22,16 +23,6 @@ interface SuportePageContentProps {
   onRetry: () => void;
 }
 
-const VALID_TABS: SuporteTab[] = ['clubes', 'gestores', 'avulsos', 'financeiro', 'encerramentos', 'senhas'];
-
-function readTabFromUrl(): SuporteTab | null {
-  if (typeof window === 'undefined') return null;
-  const params = new URLSearchParams(window.location.search);
-  const raw = params.get('tab') ?? params.get('module');
-  const mapped = (raw === 'externos' ? 'avulsos' : raw) as SuporteTab;
-  return VALID_TABS.includes(mapped) ? mapped : null;
-}
-
 function SuportePageContent({ data, loading, error, setError, onRetry }: SuportePageContentProps) {
   const [tab, setTab] = useState<SuporteTab>('clubes');
   const [ctFilter, setCtFilter] = useState<CtStatusFilter>('ACTIVE');
@@ -41,14 +32,14 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
   const [closureLoading, setClosureLoading] = useState(false);
 
   useEffect(() => {
-    const initialTab = readTabFromUrl();
+    const initialTab = readSuporteTabFromUrl();
     if (initialTab) setTab(initialTab);
   }, []);
 
   if (loading) return <div className="min-h-dvh flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-telemetry-blue"></div></div>;
   if (error) return <div className="min-h-dvh flex items-center justify-center p-4"><div className="bg-telemetry-error/10 border border-telemetry-error/20 text-telemetry-error p-6 rounded-xl max-w-md"><h2 className="font-bold mb-2">Erro</h2><p>{error}</p></div></div>;
 
-  const { clubs, users, memberships, externos } = data!;
+  const { clubs, users, memberships } = data!;
   const counts = computeSuporteCounts(data!);
   const closeEditClub = () => { setEditClubOpen(false); setSelectedClub(null); };
   const actions = createSuporteActions({ onRetry, setError, closeEditClub });
@@ -64,26 +55,20 @@ function SuportePageContent({ data, loading, error, setError, onRetry }: Suporte
     <div className="min-h-dvh bg-telemetry-base">
       <DashboardChrome title="Painel do Suporte" showLogout={false} maxWidthClass="max-w-7xl" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <SuporteHeader clubsCount={clubs.length} gestoresCount={counts.gestoresCount} avulsosCount={counts.avulsosCount} externosCount={counts.externosCount} />
+        <SuporteHeader clubsCount={clubs.length} gestoresCount={counts.gestoresCount} contasPfCount={counts.contasPfCount} />
         <SuporteTabNav tab={tab} onTabChange={setTab} clubesBadge={counts.pendingClosureCount} senhasBadge={counts.pendingResets.length} />
         <div className="space-y-6">
           {tab === 'clubes' && (
             <ClubesSection
-              clubs={clubs} filter={ctFilter} onFilterChange={setCtFilter}
+              clubs={clubs} memberships={memberships} users={users} filter={ctFilter} onFilterChange={setCtFilter}
               onSuspend={actions.handleSuspend} onReactivate={actions.handleReactivate}
               onEditClub={(ct) => { setSelectedClub(ct); setEditClubOpen(true); }}
               onConfirmClosure={(ct) => setPendingClosure({ ct, decision: 'CONFIRM' })}
               onRejectClosure={(ct) => setPendingClosure({ ct, decision: 'REJECT' })}
+              onEditUser={actions.handleEditUser} onRefresh={onRetry}
             />
           )}
-          {tab === 'gestores' && <GestoresSection memberships={memberships} users={users} clubs={clubs} onEdit={actions.handleEditUser} onRefresh={onRetry} />}
-          {tab === 'avulsos' && (
-            <AvulsosSection
-              athletes={externos?.athletes ?? []} clubs={externos?.clubs ?? []}
-              totalAthletes={externos?.totalAthletes ?? 0} totalClubs={externos?.totalClubs ?? 0}
-              users={users} memberships={memberships}
-            />
-          )}
+          {tab === 'avulsos' && <AvulsosSection users={users} memberships={memberships} />}
           {tab === 'financeiro' && <FinanceiroSection />}
           {tab === 'encerramentos' && <EncerramentosSection />}
           {tab === 'senhas' && <PasswordResetsSection items={counts.pendingResets} onRefresh={onRetry} />}
