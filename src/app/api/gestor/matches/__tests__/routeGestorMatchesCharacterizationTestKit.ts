@@ -18,6 +18,8 @@ const prismaMock = {
   membership: { findMany: jest.fn() },
   playerCT: { findMany: jest.fn() },
   match: { findMany: jest.fn() },
+  pointLog: { groupBy: jest.fn().mockResolvedValue([]) },
+  matchAnnotationSession: { findMany: jest.fn().mockResolvedValue([]) },
 };
 
 /** A mesma instância devolvida pela factory do jest.mock('@/lib/prisma'). */

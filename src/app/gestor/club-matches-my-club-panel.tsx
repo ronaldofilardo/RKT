@@ -36,13 +36,14 @@ interface MyClubPanelProps {
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
+  onRefresh?: () => void;
 }
 
 export function ClubMatchesMyClubPanel({
   groups, annotators, annotator, athleteSearch = '', onlyDesignated, onlyMine = false, isReadOnly = false, headCells,
   currentUserId, currentUserRole, floating, onAnnotatorChange, onAthleteSearchChange, onOnlyDesignatedChange, onOnlyMineChange,
   onCreateMatch, onAssignCoach, onFinishMatch, onDeleteMatch, onRequestDeleteMatch, onAnnotateMatch, onEditMatchInfo,
-  hasMore, loadingMore, onLoadMore,
+  hasMore, loadingMore, onLoadMore, onRefresh,
 }: MyClubPanelProps) {
   const isMobile = useIsMobile();
   const [sortField, setSortField] = useState<SortField>('createdAt');
@@ -68,7 +69,7 @@ export function ClubMatchesMyClubPanel({
         annotators={annotators} annotator={annotator} athleteSearch={athleteSearch} onlyDesignated={onlyDesignated} onlyMine={onlyMine} isReadOnly={isReadOnly}
         onAnnotatorChange={onAnnotatorChange} onAthleteSearchChange={onAthleteSearchChange} onOnlyDesignatedChange={onOnlyDesignatedChange}
         onOnlyMineChange={currentUserId ? onOnlyMineChange : undefined} onCreateMatch={onCreateMatch}
-        hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore}
+        hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore} onRefresh={onRefresh}
       />
       {sortedGroups.length === 0 ? (
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 p-8 text-center">
@@ -77,7 +78,7 @@ export function ClubMatchesMyClubPanel({
       ) : isMobile ? (
         <div className="space-y-2.5">
           {sortedGroups.map((group) => (
-            <ClubMatchMobileCard key={group.key} group={group} isReadOnly={isReadOnly} currentUserId={currentUserId} currentUserRole={currentUserRole} onAssign={onAssignCoach} onAnnotate={onAnnotateMatch} onFinish={onFinishMatch} onDelete={onDeleteMatch} onEditInfo={onEditMatchInfo} />
+            <ClubMatchMobileCard key={group.key} group={group} isReadOnly={isReadOnly} currentUserId={currentUserId} currentUserRole={currentUserRole} floating={floating} onAssign={onAssignCoach} onAnnotate={onAnnotateMatch} onFinish={onFinishMatch} onDelete={onDeleteMatch} onEditInfo={onEditMatchInfo} />
           ))}
         </div>
       ) : (

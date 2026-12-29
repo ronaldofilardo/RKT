@@ -3,6 +3,7 @@ import { loadGestorExternalScheduledMatches } from './gestor-external-matches.lo
 import { GESTOR_MATCH_SELECT } from './gestor-matches-select';
 import { findClubMatchIdsPage } from './gestor-matches-ids.logic';
 import { loadExternalCoachNameMap } from './gestor-matches-coach-links.logic';
+import { loadMatchesLiveActivity } from './gestor-matches-activity.logic';
 import { mapClubMatchRows } from './gestor-matches-mapper.logic';
 import {
   buildAthleteCreatorSinceConditions, buildPlayerSinceConditions, buildStaffWindowConditions,
@@ -77,10 +78,13 @@ export async function loadGestorMatchesData(ctId: string, options: LoadGestorMat
     fetchClubMatchRowsPage(ctId, staffLinks, playerLinks, athleteUserLinks, safeLimit, safeOffset),
     safeOffset === 0 ? loadGestorExternalScheduledMatches(ctId, clubUserIds, playerLinks) : Promise.resolve([]),
   ]);
-  const coachMap = await loadExternalCoachNameMap(clubPage.rows as any[], clubPlayerSet);
+  const [coachMap, liveActivityMap] = await Promise.all([
+    loadExternalCoachNameMap(clubPage.rows as any[], clubPlayerSet),
+    loadMatchesLiveActivity(clubPage.rows as any[]),
+  ]);
 
   return {
-    items: mapClubMatchRows(clubPage.rows, clubPlayerSet, coachMap),
+    items: mapClubMatchRows(clubPage.rows, clubPlayerSet, coachMap, liveActivityMap),
     externalItems, total: clubPage.total, hasMore: clubPage.hasMore,
     nextOffset: clubPage.hasMore ? safeOffset + safeLimit : null,
   };

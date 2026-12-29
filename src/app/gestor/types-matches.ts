@@ -1,6 +1,9 @@
 /**
  * Tipos de partidas do clube no Painel do Gestor.
  */
+import type { MatchLiveActivity } from '@/core/match/live-activity-status.logic';
+
+export type { MatchLiveActivity };
 
 export interface ClubMatchPlayerRef {
   id: string;
@@ -45,6 +48,7 @@ export interface ClubMatchItem {
   isOfficialClubAnnotation?: boolean;
   isDesignatedAnnotator?: boolean;
   pointCount?: number;
+  liveActivity?: MatchLiveActivity | null;
   matchType?: 'SINGLES' | 'DOUBLES';
   player1PartnerId?: string | null;
   player2PartnerId?: string | null;

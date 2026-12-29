@@ -1,4 +1,5 @@
 import { resolveCreatorRoleLabel } from '@/app/gestor/gestor-match-display.logic';
+import type { MatchLiveActivity } from '@/core/match/live-activity-status.logic';
 import { stripMatchScoreHistory } from './gestor-match-score-strip.logic';
 import { enrichPlayerWithCoachLink } from './gestor-matches-coach-links.logic';
 
@@ -6,11 +7,13 @@ export function mapClubMatchRows(
   pageRows: readonly any[],
   clubPlayerSet: Set<string>,
   coachMap: Map<string, string>,
+  liveActivityMap?: Map<string, MatchLiveActivity>,
 ) {
   return pageRows.map(({ _count, ...m }) => ({
     ...m,
     scoreState: stripMatchScoreHistory(m.scoreState),
     pointCount: _count?.pointLog ?? 0,
+    liveActivity: liveActivityMap?.get(m.id) ?? null,
     creatorRoleLabel: resolveCreatorRoleLabel(m.createdByUser),
     player1: enrichPlayerWithCoachLink(m.player1, Boolean(m.player1 && clubPlayerSet.has(m.player1.id)), coachMap),
     player2: enrichPlayerWithCoachLink(m.player2, Boolean(m.player2 && clubPlayerSet.has(m.player2.id)), coachMap),

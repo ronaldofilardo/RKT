@@ -2,6 +2,7 @@
 
 import type { ClubAnnotatorOption } from './club-matches-filter.logic';
 import { ClubMatchesAthleteSearch } from './club-matches-athlete-search';
+import { ClubMatchesRefreshButton } from './club-matches-refresh-button';
 import { LoadMoreButton } from './load-more-button';
 
 interface ClubMatchesFilterBarProps {
@@ -16,6 +17,7 @@ interface ClubMatchesFilterBarProps {
   onOnlyDesignatedChange: (val: boolean) => void;
   onOnlyMineChange?: (val: boolean) => void;
   onCreateMatch?: () => void;
+  onRefresh?: () => void;
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
@@ -24,7 +26,7 @@ interface ClubMatchesFilterBarProps {
 export function ClubMatchesFilterBar({
   annotators, annotator, athleteSearch = '', onlyDesignated, onlyMine = false, isReadOnly = false,
   onAnnotatorChange, onAthleteSearchChange, onOnlyDesignatedChange, onOnlyMineChange,
-  onCreateMatch, hasMore, loadingMore, onLoadMore,
+  onCreateMatch, onRefresh, hasMore, loadingMore, onLoadMore,
 }: ClubMatchesFilterBarProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -72,13 +74,8 @@ export function ClubMatchesFilterBar({
             ))}
           </select>
         </label>
-        <LoadMoreButton
-          hasMore={hasMore}
-          loading={loadingMore}
-          label="Carregar mais partidas"
-          onClick={onLoadMore}
-          inline
-        />
+        <LoadMoreButton hasMore={hasMore} loading={loadingMore} label="Carregar mais partidas" onClick={onLoadMore} inline />
+        <ClubMatchesRefreshButton onClick={onRefresh} />
         {onCreateMatch && (
           <button
             type="button"

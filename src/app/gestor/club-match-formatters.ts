@@ -35,9 +35,12 @@ export function resolveRowAnnotateAction(
   return { canAnnotate, target, isInProgress: false };
 }
 
-export function getStateBadge(state: string): string {
+export function getStateBadge(state: string, liveActivity?: ClubMatchItem['liveActivity']): string {
   if (state === 'FINISHED') return 'bg-telemetry-volt/20 text-telemetry-volt';
-  if (state === 'IN_PROGRESS') return 'bg-telemetry-alert/20 text-telemetry-alert animate-pulse';
+  if (state === 'IN_PROGRESS') {
+    const pulse = liveActivity?.status === 'LIVE_ACTIVE' ? ' motion-safe:animate-pulse' : '';
+    return `bg-telemetry-alert/20 text-telemetry-alert${pulse}`;
+  }
   return 'bg-telemetry-elevated/40 text-telemetry-text-muted';
 }
 

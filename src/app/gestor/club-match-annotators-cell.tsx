@@ -3,6 +3,7 @@
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import { formatClubMatchScore } from './club-matches.logic';
 import { getStateBadge, getStateLabel } from './club-match-formatters';
+import { formatStaleLabel } from './club-match-live-badge.logic';
 import { ClubMatchViewLinks } from './club-match-view-links';
 
 interface ClubMatchAnnotatorsCellProps {
@@ -51,9 +52,17 @@ export function ClubMatchAnnotatorsCell({
               {scoreText !== '—' && (
                 <span className="font-sans tabular-nums text-[11px] text-telemetry-text-muted">[{scoreText}]</span>
               )}
-              <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${getStateBadge(m.state)}`}>
+              <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${getStateBadge(m.state, m.liveActivity)}`}>
                 {getStateLabel(m.state)}
               </span>
+              {isSelfGestor && m.state === 'IN_PROGRESS' && m.liveActivity?.status === 'STALE' && (
+                <span
+                  title="Sem anotações recentes (partida não finalizada)"
+                  className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-telemetry-elevated text-telemetry-alert border border-telemetry-alert/30"
+                >
+                  {formatStaleLabel(m.liveActivity)}
+                </span>
+              )}
               <ClubMatchViewLinks
                 match={m}
                 matchTitle={matchTitle}

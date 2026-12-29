@@ -74,7 +74,7 @@ export function ClubMatchesTable({
             onOnlyDesignatedChange={setOnlyDesignated} onOnlyMineChange={setOnlyMine}
             onCreateMatch={onCreateMatch} onAssignCoach={onAssignCoach} onFinishMatch={onFinishMatch} onDeleteMatch={onDeleteMatch}
             onRequestDeleteMatch={onRequestDeleteMatch} onAnnotateMatch={onAnnotateMatch} onEditMatchInfo={onEditMatchInfo}
-            hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore}
+            hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore} onRefresh={onRetry}
           />
         </div>
       ) : (

@@ -7,14 +7,16 @@ import { canFinishClubMatchGroup, resolveRowAnnotateAction } from './club-match-
 import { deriveClubMatchRowMeta } from './club-match-row-view.logic';
 import { ClubMatchScopeBadge } from './club-match-scope-badge';
 import { ClubMatchActionButtons } from './club-match-action-buttons';
-import { AthleteOriginBadge } from '@/components/athlete/athlete-origin-badge';
-import { resolvePlayerAffiliation } from './gestor-match-display.logic';
+import { ClubMatchMobilePlayerLine } from './club-match-mobile-player-line';
+import { ClubMatchViewLinks } from './club-match-view-links';
+import { formatStaleLabel } from './club-match-live-badge.logic';
 
 interface ClubMatchMobileCardProps {
   group: ClubMatchGroup;
   isReadOnly?: boolean;
   currentUserId?: string;
   currentUserRole?: string;
+  floating?: { open: (matchId: string, title: string) => void } | null;
   onAssign?: (match: ClubMatchItem) => void;
   onAnnotate?: (match: ClubMatchItem) => void;
   onFinish?: (match: ClubMatchItem) => void;
@@ -22,22 +24,8 @@ interface ClubMatchMobileCardProps {
   onEditInfo?: (match: ClubMatchItem) => void;
 }
 
-function MobilePlayerLine({ player, partner }: { player: ClubMatchItem['player1']; partner?: ClubMatchItem['player1Partner'] }) {
-  const pAff = resolvePlayerAffiliation(player, Boolean(player.isClubAthlete));
-  const partnerAff = partner ? resolvePlayerAffiliation(partner, Boolean(partner.isClubAthlete)) : null;
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span>{player.name}</span>
-      {!pAff.isOwn && <AthleteOriginBadge kind={pAff.originKind} label={pAff.label} compact />}
-      {partner && partnerAff && (
-        <><span className="text-xs font-normal text-telemetry-text-muted">/</span><span>{partner.name}</span>{!partnerAff.isOwn && <AthleteOriginBadge kind={partnerAff.originKind} label={partnerAff.label} compact />}</>
-      )}
-    </div>
-  );
-}
-
 export function ClubMatchMobileCard({
-  group, isReadOnly = false, currentUserId, currentUserRole,
+  group, isReadOnly = false, currentUserId, currentUserRole, floating,
   onAssign, onAnnotate, onFinish, onDelete, onEditInfo,
 }: ClubMatchMobileCardProps) {
   const m = group.matches[0] ?? group.template;
@@ -50,6 +38,7 @@ export function ClubMatchMobileCard({
   const statusClass = m.state === 'FINISHED'
     ? 'bg-telemetry-volt/15 text-telemetry-volt border-telemetry-volt/35'
     : 'bg-telemetry-alert/15 text-telemetry-alert border-telemetry-alert/35';
+  const isOwn = Boolean(currentUserId && m.createdByUserId === currentUserId);
 
   return (
     <article className="rounded-xl border border-telemetry-border/20 bg-telemetry-card p-3.5 space-y-2.5">
@@ -64,10 +53,10 @@ export function ClubMatchMobileCard({
       </div>
 
       <div className="text-sm font-semibold text-telemetry-text-primary leading-snug space-y-1">
-        <MobilePlayerLine player={m.player1} partner={m.player1Partner} />
+        <ClubMatchMobilePlayerLine player={m.player1} partner={m.player1Partner} />
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-normal text-telemetry-text-muted">vs</span>
-          <MobilePlayerLine player={m.player2} partner={m.player2Partner} />
+          <ClubMatchMobilePlayerLine player={m.player2} partner={m.player2Partner} />
         </div>
       </div>
 
@@ -78,6 +67,12 @@ export function ClubMatchMobileCard({
             Duplas
           </span>
         )}
+        {isOwn && m.state === 'IN_PROGRESS' && m.liveActivity?.status === 'STALE' && (
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-telemetry-elevated text-telemetry-alert border border-telemetry-alert/30">
+            {formatStaleLabel(m.liveActivity)}
+          </span>
+        )}
+        <ClubMatchViewLinks match={m} matchTitle={meta.matchTitle} currentUserId={currentUserId} floating={floating} />
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-telemetry-border/10">
