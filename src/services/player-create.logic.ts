@@ -36,8 +36,8 @@ function deriveGuardianAndIdentity(data: CreatePlayerData, age: number | undefin
 }
 
 export async function createPlayer(data: CreatePlayerData) {
-  const cpfDigits = data.cpf ? data.cpf.replace(/\D/g, '') : null;
-  const cpfHash = data.cpf ? hashCpf(data.cpf, getCpfHashPepper()) : null;
+  const cpfDigits = data.cpf ? data.cpf.replace(/\D/g, '') || null : null;
+  const cpfHash = cpfDigits ? hashCpf(cpfDigits, getCpfHashPepper()) : null;
   const cpfLast2 = cpfDigits ? cpfDigits.slice(-2) : null;
   const age = resolveSportsAge(data);
   const rankingsPayload = buildInitialRankings(data, age);

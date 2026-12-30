@@ -2,7 +2,7 @@
 
 > Design System extraído de `src/app/css/tokens/` (`dark-theme.css`, `light-theme-media.css`, `light-theme-class.css`), importados por `src/app/globals.css`, além de `src/app/design-system.css` e `tailwind.config.ts` (RE-DOC).
 > **Este é um dos 6 arquivos-canônicos do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
-> **Data da análise:** 2026-12-06 · **Commit:** `83f276e4`
+> **Data da análise:** 2026-12-30 · **Commit:** `2fbd325e` (inclui Ondas 1–11 de UI, Lei de Postel/feedback 0,1s e alinhamento Hallmark Floor na Academy)
 > Identidade vigente: **Telemetry Design System (Broadcast-Grade)** com **Dual-Theme** (Light/Dark via `ThemeContext`).
 
 ---
@@ -165,12 +165,11 @@ Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` e
 
 | Diretório | Produção (`.tsx`) | Escopo |
 |---|---|---|
-| `athlete/` | 11 | Vinculação a clubes, solicitações e gestão de atletas |
-| `billing/` | 9 | Checkout Asaas, planos, faturas e franquia gratuita |
-| `coach/` | 2 | Fluxos do treinador e solicitações de vínculo |
-| `help/` | 2 | Central de Ajuda (`/help`) e busca |
+| `help/` | 24 (+ `help-icons.tsx`) | Academy (`/help`): layout, sidebar, roadmap, busca Fuse.js, fluxograma interativo, cards de planos e primitivas MDX |
 | `spectate/` | 6 | Transmissão/acompanhamento ao vivo e cartaz |
-| `ui/` | 20 (15 `.tsx` + 5 `.ts`) | Primitivos reutilizáveis (`Button`, `Tabs`, `Modal`, `Tooltip`, `BrandLogo`, `FormField`, `PasswordInput`, `RouteSkeleton`, `SegmentError`, `ContextSwitcher`, `NotifBadge`, `TabErrorBanner`, etc.) |
+| `ui/` | 20 (15 `.tsx` + 5 `.ts`) | Primitivos reutilizáveis (`Button`, `Tabs`, `Modal` LIFO, `Tooltip`, `BrandLogo`, `FormField`, `PasswordInput`, `RouteSkeleton`, `SegmentError`, `ContextSwitcher`, `NotifBadge`, `TabErrorBanner`, etc.) |
+| `athlete/` | 11+ | Vinculação a academias, solicitações e badges **`AthleteOriginBadge` / `AvulsoBadge`** |
+| `billing/` | 9+ | Checkout Asaas, planos, faturas, franquia gratuita e **banner persistente de degustação/isenção** |
 
 ### 5.6 Páginas (componentes locais)
 
@@ -188,6 +187,14 @@ Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` e
 ```bash
 pnpm test:design   # design-pattern.characterization + dual-theme.characterization + telemetry-integrity + tailwind-utilities (+ tailwind-utilities-contrast)
 ```
+
+### Evoluções das Ondas 4–11 & Lei de Postel (2026-12-28..30)
+- **Layout & Movimento:** `min-h-dvh` em shells/modais, transições explícitas (proibido `transition-all`), `overflow-x: clip` em `html, body` (`src/app/css/base/reset.css`).
+- **Modais & A11y:** pilha **LIFO** no primitivo `Modal` (`f1f59f96`), `ConfirmAlertDialog` endurecido, foco/retry nos gates legais, `<h1>` único por tela e contraste Light Mode reforçado.
+- **Scoring & Quadra:** `ActionFooter` com wrap responsivo e popover **`Mais`** agrupando ações secundárias (`44dd48e5`); `ScoreboardCard` com formato curto + tooltip completo (`6d7b735a`); `LiveCountersBar` exibindo **`Winners`** (sem duplicar aces); indicador indeterminado real (`Salvando ponto...`); `Quique` com botão contextual `Registrar` e 1º saque/imediato.
+- **Gestão & Identidade:** badge `Ao vivo` diferenciado por estado real na aba `Partidas` do Gestor (`5e058e58`), cards clicáveis de Academias com drawer no Suporte (`8c339fa0`), busca inline em `Meus atletas`, `<AthleteOriginBadge />` / `<AvulsoBadge />` e banner persistente de degustação/isenção (`81102ffe`).
+- **Lei de Postel & Feedback 0,1s (`b921fc71`):** normalização tolerante na entrada (`postel.ts`, `birthdate-mask.ts`), validação inline imediata e feedback tátil em ações críticas.
+- **Hallmark Floor na Academy (`/help`):** sem eyebrows nem labels em `uppercase tracking-wide`, sem setas coladas ao texto de links, ícones SVG inline (`src/components/help/help-icons.tsx`, zero Unicode como ícone) e `:focus-visible` explícito em todos os controles interativos, sempre respeitando os tokens `--telemetry-*` travados neste documento.
 
 Proibições vigentes (`RULES.md` §10):
 - Remover/ignorar tokens `telemetry-*`.

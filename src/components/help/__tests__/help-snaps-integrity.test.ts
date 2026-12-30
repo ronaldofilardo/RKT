@@ -43,8 +43,8 @@ function extractSnaps(filePath: string): SnapRef[] {
 }
 
 const SNAP_REFS = collectMdxPaths().flatMap(extractSnaps);
-const REFERENCED_PNGS = new Set(SNAP_REFS.map((snap) => path.basename(snap.src)));
-const DISK_PNGS = readdirSync(ACADEMY_IMG_DIR).filter((name) => name.endsWith('.png'));
+const REFERENCED_IMAGES = new Set(SNAP_REFS.map((snap) => path.basename(snap.src)));
+const DISK_IMAGES = readdirSync(ACADEMY_IMG_DIR).filter((name) => /\.(png|webp)$/.test(name));
 
 describe('integridade de <Snap /> e imagens da Academy', () => {
   it('possui ao menos 19 referências <Snap /> nos artigos MDX', () => {
@@ -60,8 +60,8 @@ describe('integridade de <Snap /> e imagens da Academy', () => {
     expect(statSync(full).size).toBeGreaterThan(0);
   });
 
-  it('não deixa PNGs órfãos em public/images/academy/', () => {
-    const orphans = DISK_PNGS.filter((name) => !REFERENCED_PNGS.has(name));
+  it('não deixa imagens PNG/WebP órfãs em public/images/academy/', () => {
+    const orphans = DISK_IMAGES.filter((name) => !REFERENCED_IMAGES.has(name));
     expect(orphans).toEqual([]);
   });
 

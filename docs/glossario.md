@@ -311,4 +311,11 @@ Conceitos e mecanismos implementados para conformidade rigorosa com a LGPD (Lei 
 | **Webhook Asaas** | Endpoint de eventos do gateway (bypass de CSRF/auth por assinatura) que atualiza `Subscription`/`Invoice` com idempotência por `asaasEventId` (`AsaasWebhookEvent`). |
 | **Cancelamento Self-Service PF** | Endpoint `POST /api/billing/subscription/cancel` e UI em `/dados-pessoais` permitindo ao assinante pessoa física cancelar a própria assinatura recorrente sem acionar o suporte (`dc2db03f`). |
 | **Aviso de Soft-Cap (`quotaWarning`)** | Sinalização retornada por `/api/gestor/athletes` e `/api/gestor/coaches` e exibida na UI do Gestor quando o CT se aproxima ou atinge a cota do plano contratado. |
-| **Central de Ajuda** | Seção MDX em `/help` com FAQ, conteúdo por perfil, glosário e busca Fuse.js (ver seção 1). |
+| **Política de Isenção em 2 Camadas (`BillingExemption`)** | Concessão ortogonal gerida pelo Suporte combinando **acesso gratuito** (`ACCESS_GRANT`: tempo e/ou partidas) e **desconto financeiro** (`FEE_DISCOUNT`: percentual/fixo e ciclos), sincronizada com Asaas (`exemption-policy.logic.ts`). |
+| **Sessão Única Ativa** | Regra de segurança (`sessionVersion`) em que um novo login encerra automaticamente sessões abertas em outros dispositivos (`622878ff`). |
+| **Aceite Legal Camada 1** | Confirmação obrigatória dos Termos de Uso e da Política de Privacidade no primeiro acesso de usuários convidados ou ativados (`terms-layer1.service.ts`, `/api/legal/layer1`). |
+| **Carência de Encerramento (7 dias)** | Janela de arrependimento (`deletionRequestedAt` / `deletionScheduledFor`) no encerramento self-service de conta, com handoff obrigatório de menores (`89ea2c7d`). |
+| **Lei de Postel (UX)** | Princípio aplicado nos formulários (`src/lib/validators/postel.ts`, `birthdate-mask.ts`): ser tolerante no que aceita (formatação/máscara) e rigoroso/claro na validação inline com feedback imediato (0,1s). |
+| **Quique (1º saque / imediato)** | Marcação da posição da bola no primeiro saque com falta (`firstFaultDetail.courtZone`) e registro imediato no Heatmap sem abrir modal adicional (`44dd48e5`). |
+| **Atletas Encerrados (mascaramento LGPD)** | Aba somente leitura no painel do Gestor que lista ex-atletas da Academia com dados pessoais sensíveis mascarados conforme LGPD (`8b4bd8bf`). |
+| **Central de Ajuda / Academy** | Seção MDX em `/help` com guias por perfil, fluxogramas interativos, FAQ, glossário, planos dinâmicos e busca Fuse.js. |

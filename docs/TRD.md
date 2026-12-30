@@ -2,7 +2,7 @@
 
 Documento de Requisitos Técnicos extraído da implementação real do repositório.
 
-> **Revisão:** 2026-12-17 — métricas, rotas, migrations, segurança e arquitetura de billing conferidos contra o código real.
+> **Revisão:** 2026-12-30 · **Commit:** `2fbd325e` — métricas, rotas, segurança, assets WebP, sessão única e Postel UX alinhados com o código real. Detalhes de schema em [ESQUEMA_BANCO.md](ESQUEMA_BANCO.md) e decisões arquiteturais em [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 
@@ -15,12 +15,15 @@ Documento de Requisitos Técnicos extraído da implementação real do repositó
 - **Design system:** dual-theme light/dark com tokens `--telemetry-*` em `src/app/css/tokens/*`, carregados por `src/app/globals.css` → `src/app/design-system.css`
 - **Componentes (`.tsx` não-teste em `src/components/`):** `scoring/` (**134**), `report/` (**32**), `dashboard/` (**29**), `athlete/` (**12**), `ui/` (**10**), `billing/` (**9**), `spectate/` (**6**), `coach/` (**2**), `help/` (**2**), `onboarding/` (**1**)
 - **Gerenciamento de estado:** React Context (`SessionContext`, `ThemeContext`) + hooks customizados (`useScoringHandlers`, `useSessionManager`, `useAssignedNotifications`, `useScheduledNotifications`, `useBillingStatus`, `useCheckoutPolling`)
-- **Offline-first:** IndexedDB com fila de operações e sincronização por `clientEventId` + `sequenceNumber` (idempotência). `src/lib/offlineDb.ts` usa a API raw do IndexedDB; o pacote `idb` e a lógica de fila/idempotência ficam em `src/hooks/offline-*` e `use-offline-sync.*`; `src/lib/offlineStorageSync.ts` usa `localStorage`
-- **Tempo real:** SSE (`text/event-stream`) via `src/lib/match-events.ts` (`GET /api/matches/[id]/events`); tipos declarados: `point_scored`, `state_changed`, `session_updated`, `comment_created`, `comment_updated`, `comment_deleted`, `arrangement_updated`
-- **Validação:** Zod schemas em `src/schemas/` consumidos via `validatedRequest` (`src/lib/api-response.logic.ts`)
+- **Offline-first:** IndexedDB com fila de operações isolada por lock (`22b7d0e8`) e sincronização por `clientEventId` + `sequenceNumber` (idempotência). `src/lib/offlineDb.ts` usa a API raw do IndexedDB; o pacote `idb` e a lógica de fila/idempotência ficam em `src/hooks/offline-*` e `use-offline-sync.*`; `src/lib/offlineStorageSync.ts` usa `localStorage`.
+- **Assets estáticos:** imagens da Academy convertidas para **WebP** (24 arquivos em `public/images/academy/`, zero `.png` legados) e lazy-loading de modais/abas secundárias (`b19c6fc9`, `0309dc47`, `e6a33ace`).
+- **Validação Postel & inline (`b921fc71`):** Zod schemas em `src/schemas/` consumidos via `validatedRequest`, complementados por normalização tolerante em `src/lib/validators/postel.ts` e `birthdate-mask.ts`, com feedback visual imediato (0,1s).
 - **Segurança frontend:** CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` (`next.config.ts`)
 
-### Rotas e páginas (App Router — 41 páginas `page.tsx`)
+- **Tempo real:** SSE (`text/event-stream`) via `src/lib/match-events.ts` (`GET /api/matches/[id]/events`); tipos declarados: `point_scored`, `state_changed`, `session_updated`, `comment_created`, `comment_updated`, `comment_deleted`, `arrangement_updated`
+- **Componentes `help/`:** **24** arquivos `.ts`/`.tsx` de produção (incluindo sidebar, roadmap, busca Fuse.js, fluxograma interativo e componentes MDX; + `help-icons.tsx`).
+
+### Rotas e páginas (App Router — 48 páginas `page.tsx`)
 - `/login`, `/signup`, `/onboarding` — autenticação JWT e onboarding inicial
 - `/dashboard` — hub principal (partidas finalizadas, ao vivo, pendentes)
 - `/match/new` — criação de partida (com bloqueio `ClubAthleteBlockedView` para atleta vinculado na área `ATLETA`)
@@ -33,7 +36,7 @@ Documento de Requisitos Técnicos extraído da implementação real do repositó
 - Rotas auxiliares: `/historico`, `/partidasanotadas`, `/partidasaovivo`, `/dados-pessoais`, `/aguardandoanotador`, `/aguardando-responsavel`, `/atleta/clubes`, `/gestor`, `/suporte`, `/responsavel`, `/responsavel/aviso-ativacao/[token]`, `/responsavel/convite/[token]`, `/treinador/solicitacoes`, `/escolher-area`, `/painel`, `/relatorios`, `/partidas-publicas`, `/matches/acompanhar/[matchId]`, `/matches/convite/[token]`, `/privacidade`, `/termos`, `/termos/responsavel`, `/forgot`, `/trocar-senha`, `/help` (`/help/[perfil]`, `/help/[perfil]/[slug]`, `/help/faq`, `/help/glosario`)
 
 ### Roteamento semântico por área
-Middleware reescreve URLs por perfil/área ativa: `ADMIN`, `SUPORTE`, `GESTOR`, `TREINADOR_CLUBE`, `TREINADOR_AVULSO`, `ATLETA`, `ANOTADOR`, `ESPECTADOR`, `RESPONSAVEL` (`src/core/access/areas.ts`). Prefixos públicos (`/admin`, `/suporte`, `/clube/gestor`, `/clube/treinador`, `/treinador`, `/atleta`, `/anotador`, `/espectador`, `/responsavel`) mapeiam para rotas internas canônicas (`TREINADOR_CLUBE` usa `/clube/treinador` e `TREINADOR_AVULSO` usa `/treinador`). Redirecionamento 307 para acessos legados.
+Middleware reescreve URLs por perfil/área ativa: `ADMIN`, `SUPORTE`, `GESTOR`, `TREINADOR_CLUBE`, `TREINADOR_AVULSO`, `ATLETA`, `ANOTADOR`, `RESPONSAVEL` (`src/core/access/areas.ts`). A antiga área `ESPECTADOR` foi removida em `ec8e3068`; o acompanhamento ao vivo permanece via links compartilháveis `MatchShareLink`. Prefixos públicos mapeiam para rotas internas canônicas (`TREINADOR_CLUBE` usa `/clube/treinador` e `TREINADOR_AVULSO` usa `/treinador`). Redirecionamento 307 para acessos legados.
 
 ### Testes frontend
 - Jest + React Testing Library (`jest.config.js` + `jest.components.config.js`)
@@ -52,8 +55,8 @@ Middleware reescreve URLs por perfil/área ativa: `ADMIN`, `SUPORTE`, `GESTOR`, 
 
 ### Runtime e API
 - **Runtime:** Node.js 22 (Next.js server / API Routes)
-- **Arquitetura:** Next.js App Router com **168 API Routes** em `src/app/api/**` (`route.ts`)
-- **Autenticação:** JWT assinado com `jose` (claims `sub`, `role`, `ax`, `ct`, `ars` + `sv`, `mcp`, `pp`, `mk`, `cx`), lido de header `Authorization` (Bearer) ou cookies `rkt_access_token`/`access_token`; `bcryptjs` para hashes de senha
+- **Arquitetura:** Next.js App Router com **183 API Routes** em `src/app/api/**` (`route.ts`); rotas mortas `/api/audit`, `/api/anotador/*` e `/api/gestor/clubs` removidas.
+- **Autenticação & Sessão Única:** JWT assinado com `jose` (claims `sub`, `role`, `ax`, `ct`, `ars` + `sv`, `mcp`, `pp`, `mk`, `cx`), lido de header `Authorization` ou cookies `rkt_access_token`/`access_token`; `bcryptjs` para hashes. Novo login invalida sessões anteriores em outros dispositivos (`sessionVersion` / `622878ff`). Rate limit atômico via `rate_limit_buckets` (`login` burst 30 req/5 min + falhas em `LoginAttempt`; `change-password` 5 req/5 min por usuário).
 - **Middleware de rota:** `src/middleware.ts` — valida JWT, higieniza headers `x-user-*` forjados, injeta `x-user-id`/`x-user-role` reais, gate de `/admin` por área ativa `ADMIN` (`src/middleware-auth.logic.ts`), redireciona `/` → `/login`
 - **RLS (Row Level Security) & Cobertura de Handlers:** contexto de segurança via `AsyncLocalStorage` (`src/lib/rls-context.ts`); helpers `runWithRLS` + `withRLSFilter`. Cobertura real em `route.ts`: **118 rotas** usam `withAccessHandler`, **2 rotas** usam `withRLSHandler` (`matches/[id]/sessions/[sessionId]/route.ts`, `players/[id]/route.ts`) e **1 rota** usa `withPermissionHandler` (`matches/route.ts` POST).
 - **Matriz de capacidades & perfis:** `can(actor, action, resource)` + `PROFILE_MATRIX` em `src/core/access/`, consumida por `withAccessHandler`; camada legada `hasPermission`/`withPermissionHandler` em `src/lib/auth.ts`.
@@ -91,8 +94,8 @@ Cursor-based (`cursor`, `limit` default 20, máximo 100 via `extractPagination` 
 ## 4. Banco de Dados
 
 - **SGBD:** PostgreSQL 16
-- **ORM:** Prisma 5.17 (`prisma/schema.prisma`: **37 models + 27 enums**)
-- **Migrations:** **58 migrações** (`prisma/migrations/`, de `20260601000000_init` até `20261217160000_add_subscription_player_id`); `prisma migrate deploy` para produção; `prisma db push` para desenvolvimento
+- **ORM:** Prisma 5.17 (`prisma/schema.prisma`: **40 models + 29 enums**)
+- **Migrations:** **68 migrações** (de `20260601000000_init` até `20261230010000_billing_exemptions_check_constraints`); detalhamento completo e estratégia RLS Fase 1/2 em [ESQUEMA_BANCO.md](ESQUEMA_BANCO.md).
 - **Seed:** `prisma/seed.ts`
 - **Índices e constraints:** `clientEventId` + `sequenceNumber` únicos em `PointLog`; `nickname` e `athleteCode` únicos globalmente; `Player.cpfHash` com índice parcial não-único (`WHERE "cpfHash" IS NOT NULL`); índices compostos de performance adicionados em `Match`, `Membership`, `PlayerCT`, `GuardianInvite`, `Subscription` (incluindo `[playerId, status, updatedAt]`), `Invoice` e `AccessEvent`
 - **Soft delete e auditoria:** `deletedAt`/`deletedBy` em `Match` (bloqueado durante degustação `FREE_TRIAL`/`LAST_FREE`; permitido para `FINISHED` pelo Gestor); `deletedAt`/`deletedByUserId` em `MatchComment`; `voidedAt`/`voidedByUserId`/`voidReason` em `PointLog`; hash-chain imutável em `AuditLog` (`chainSeq`, `prevHash`, `hash`)

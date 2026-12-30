@@ -2,7 +2,7 @@
 
 > Gerado por engenharia reversa (RE-DOC) a partir do código-fonte.
 > **Este é um dos 6 arquivos-canônicos do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
-> **Data da atualização:** 2026-10-07 (Fase de Endurecimento)
+> **Data da atualização:** 2026-12-30 · **Commit:** `2fbd325e` (Sincronizado com `ESQUEMA_BANCO.md` e `MEMORY.md` §2.73)
 
 ---
 
@@ -42,15 +42,15 @@ rkt/
 │   ├── flows/              # Ciclo completo, offline, undo/redo, conflito, sessão
 │   └── helpers/            # auth, factories, expectNoAxeViolations (a11y)
 ├── prisma/
-│   ├── schema.prisma       # 29 models + 24 enums (fonte da verdade do domínio)
+│   ├── schema.prisma       # 40 models + 29 enums (ver docs/ESQUEMA_BANCO.md)
 │   ├── seed.ts             # Seed do banco
-│   ├── migrations/         # 37 migrações (init → coach_invitation_tokens)
+│   ├── migrations/         # 68 migrações (init → billing_exemptions_check_constraints)
 │   └── legacy_sql/         # SQL legado de migração anterior
-├── public/                 # Assets estáticos
+├── public/                 # Assets estáticos (24 snapshots .webp em images/academy/)
 ├── scripts/                # Infra de teste/build: run-tests, check-no-skipped-tests,
-│                           # validate-spec-drift, create-test-db, mutation runner
+│                           # validate-spec-drift, check-r03-line-limit, help:index, mutation runner
 ├── src/
-│   ├── app/                # App Router (39 pages + 146 API routes + error/not-found)
+│   ├── app/                # App Router (48 pages + 183 API routes + error/not-found)
 │   │   ├── api/            # Backend HTTP (auth, admin, players, matches/*)
 │   │   ├── admin/          # Gestão de usuários (somente ADMIN)
 │   │   ├── atletas/        # CRUD de atletas e rankings
@@ -193,10 +193,16 @@ O sistema adota roteamento semântico transparente suportado pelo Next.js App Ro
 ## 5. Segurança Implementada
 
 - **Headers** (global em `next.config.ts`): `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-XSS-Protection`, `Permissions-Policy`.
-- **JWT** assinado com `jose` (`sub`, `role`, `sv`/`sessionVersion`), lido de header `Authorization` ou cookies `rkt_access_token`/`access_token`.
+- **JWT e Sessão Única Ativa (`622878ff`):** assinado com `jose` (`sub`, `role`, `sv`/`sessionVersion`), lido de header `Authorization` ou cookies `rkt_access_token`/`access_token`. A cada login o `sessionVersion` é incrementado, invalidando sessões anteriores em outros dispositivos (sessão única ativa por usuário).
 - **Higienização de headers** no middleware: remove `x-user-*` forjados antes de reinjetar os reais.
 - **Rate limit de autenticação:** `POST /api/auth/login` aplica burst atômico por IP via `rate_limit_buckets` (`30 req / 5 min`, *fail-open*, ignora `'unknown'`) + limite de **falhas** em `LoginAttempt` (`5` IP / `15` identificador em `5 min`, `retryAfterSeconds` real e countdown `MM:SS` via `useLoginLockout`); `POST /api/auth/change-password` aplica `5 req / 5 min` por `user.id` (`rate_limit_buckets`).
-- **RLS Híbrida:** isolamento vigente na camada de aplicação + constraints (`docs/ste-dev.md` e `docs/rls/phase2-minors.md`).
+- **Aceite Legal Camada 1 (`5be2222d`):** usuários convidados ou ativados no primeiro acesso passam obrigatoriamente pelo gate de Termos de Uso e Política de Privacidade (`src/services/terms-layer1.service.ts` + `POST /api/legal/layer1` + `Layer1TermsGate`).
+- **Política de Isenção em 2 Camadas (`645463be`, `84eadfb5`, `70037cc9`):** concessões ortogonais `ACCESS_GRANT` e `FEE_DISCOUNT` avaliadas em `src/core/billing/exemption-policy.logic.ts` (sem acoplamento com flags legadas), sincronizadas com Asaas e refletidas em banner persistente de degustação/isenção em todas as telas.
+- **Núcleo de Atletas (`src/core/athlete/`):** distinção canônica `Atleta Independente` × `Atleta Avulso` (`athlete-kind.ts`), resolução de origem (`athlete-origin.ts`) e deep merge transacional com lock pessimista `ORDER BY id ASC FOR UPDATE` (`rewrite-match-player-id.ts` + `player-deep-merge.logic.ts`).
+- **Encerramento com Carência de 7 dias (`89ea2c7d`):** encerramento self-service agenda `deletionRequestedAt`/`deletionScheduledFor` (sem cron), com handoff obrigatório de menores e fluxo bilateral `ClubUnlinkRequest`.
+- **Validadores Postel & UX (`b921fc71`):** camada de normalização tolerante em `src/lib/validators/postel.ts` e `src/lib/validators/birthdate-mask.ts`, validação inline e feedback imediato (0,1s).
+- **Performance de bundle & limpeza de rotas mortas:** lazy-loading de modais e abas secundárias (`TourOverlay`, `AddDependentModal`, modais de dashboard/suporte) e remoção das rotas mortas `/api/audit`, `/api/anotador/*` e `/api/gestor/clubs` (`b770f150`, `c515c227`).
+- **RLS Híbrida:** isolamento vigente na camada de aplicação + constraints físicas (ver [ESQUEMA_BANCO.md](ESQUEMA_BANCO.md), [ste-dev.md](ste-dev.md) e [docs/rls/phase2-minors.md](rls/phase2-minors.md)).
 - **Build estrito:** `ignoreBuildErrors: false`, `eslint.ignoreDuringBuilds: false`.
 
 ---

@@ -9,7 +9,8 @@ A aba **Estatísticas Avançadas** do relatório da partida transforma cada pont
 Logo no topo aparecem os dados gerais do jogo:
 
 - **Placar completo** por sets e games.
-- **Modo e formato** (Simples ou Duplas, quantidade de sets e regra de desempate).
+- **Modo e formato** (Simples ou Duplas, formato curto com tooltip completo, quantidade de sets e regra de desempate).
+- **Estatísticas ao Vivo (em quadra):** durante a anotação em `/scoring`, a barra de contadores exibe **`Winners`** (sem duplicar aces) em vez de Break Points. Os Break Points seguem disponíveis no relatório completo em **Saque** e **Pontos de Pressão**.
 - **Evento** (nome do torneio/treino, categoria e rodada, quando informado).
 - **Piso & Clima** (saibro, dura ou grama e condições da quadra).
 - **Tempo Total** (duração em minutos) e **Tempo Efetivo (est.)** (minutos estimados de bola em jogo e segundos médios por ponto).
@@ -37,7 +38,7 @@ Mostra quem controlou o ritmo do jogo e em que momentos aconteceram sequências 
 
 ## Quique da Bola — Heatmap
 
-Aparece automaticamente quando há **pelo menos 3 quiques** marcados na quadra durante a anotação. Exibe duas quadras independentes (uma por atleta ou dupla): o ponto branco mostra cada marcação e a cor mais forte indica maior concentração.
+Aparece automaticamente quando há **pelo menos 3 quiques** marcados na quadra durante a anotação — incluindo **quiques do 1º saque com falta** (registro imediato). Exibe duas quadras independentes (uma por atleta ou dupla), com as marcações exibidas acima da rede e legenda com contraste fixo em ambos os temas.
 
 <Snap src="/images/academy/report-heatmap.webp" width={1280} height={1120} alt="Quique da Bola (Heatmap) com duas quadras lado a lado e barra de filtros" caption="Mapa de calor por atleta/dupla com filtros por golpe, direção e efeito." />
 

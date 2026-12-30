@@ -4,7 +4,7 @@ A tela **`/scoring`** é usada na beira da quadra para registrar ponto a ponto c
 
 ## 1. Visão geral da tela
 
-No topo ficam o placar e os blocos principais de marcação: **"Como terminou o ponto?"** e **"Onde estava o VENCEDOR do ponto?"**. No **footer** (barra inferior) ficam os controles rápidos: `↩ Voltar` (desfazer), `📍 Quique`, `Tema`, `Ajuda`, `💬` comentários, `✏️` **Corrigir placar**, `📊` estatísticas, `Timeline`, `Compartilhar` e `Sair`.
+No topo ficam o placar — agora com o **formato curto da partida** e *tooltip* exibindo a descrição completa — e os blocos principais de marcação: **"Como terminou o ponto?"** e **"Onde estava o VENCEDOR do ponto?"**. No **footer** (barra inferior) ficam os controles principais (`Voltar`, `Quique`, `Compartilhar`) e o botão **`Mais`**, que agrupa as ações secundárias (`Tema`, `Ajuda`, comentários, **Corrigir placar**, estatísticas, `Timeline` e `Sair`). Durante o registro, a barra exibe o indicador real de status (**`"Salvando ponto..."`**) até a confirmação do servidor.
 
 <Snap src="/images/academy/scoring-visao-geral.webp" width={1280} height={800} alt="Tela /scoring com placar, blocos de marcação e footer de controles" caption="Tela principal de anotação na quadra (/scoring)." />
 
@@ -41,9 +41,9 @@ A janela **`Detalhes do ponto`** mostra logo no topo quem venceu ou errou (*"Com
 
 <Snap src="/images/academy/scoring-detalhes-ponto.webp" width={1280} height={800} alt="Modal Detalhes do ponto com cabeçalho WinnerInfo e cascata de golpe, efeito, direção e rally" caption="Janela de detalhamento técnico de cada ponto." />
 
-## 5. Quique da bola na quadra (`📍 Quique`)
+## 5. Quique da bola na quadra (`Quique` — 1º saque e registro imediato)
 
-Toque no botão de quique para abrir a quadra interativa e marcar onde a bola tocou o chão. Use **`Inverter lado`** se precisar girar a quadra, **`Limpar`** para refazer a marcação e **`Registrar`** para salvar. Com **3 ou mais quiques** marcados, o relatório gera automaticamente o mapa de calor (Heatmap).
+Toque no botão de **Quique** para abrir a quadra interativa e marcar onde a bola tocou o chão — agora também disponível no **1º saque com falta** (`firstFaultDetail.courtZone`). Use **`Inverter lado`** se precisar girar a quadra, **`Limpar`** para refazer a marcação e o botão contextual **`Registrar`** para salvar imediatamente. Com **3 ou mais quiques** marcados, o relatório gera automaticamente o mapa de calor (Heatmap), incluindo os quiques de 1º saque.
 
 <Snap src="/images/academy/scoring-pique-quadra.webp" width={1280} height={800} alt="Modal Quique na quadra com ponto marcado e botões Registrar, Inverter lado e Limpar" caption="Marcação visual do quique da bola para gerar o Heatmap no relatório." />
 

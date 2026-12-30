@@ -1,13 +1,41 @@
 import type { RLSUser } from '@/lib/rls-storage.logic';
 
-export type MatchCtUser = Pick<RLSUser, 'contextId'> | null | undefined;
+export type MatchCtUser = Pick<RLSUser, 'contextId' | 'activeArea'> | null | undefined;
+
+const NON_CT_CONTEXT_IDS = new Set([
+  'PARTICULAR',
+  'RESPONSAVEL',
+  'ATLETA_PESSOAL',
+  'PLATAFORMA',
+  'ANOTADOR',
+]);
+
+const NON_CT_AREAS = new Set([
+  'TREINADOR_AVULSO',
+  'ATLETA',
+  'RESPONSAVEL',
+  'ANOTADOR',
+  'SUPORTE',
+  'ADMIN',
+]);
+
+/** Identifica sentinelas de sessão que não representam um TrainingCenter real. */
+export function isNonCtContextId(contextId: string | null | undefined): boolean {
+  return Boolean(contextId && NON_CT_CONTEXT_IDS.has(contextId));
+}
+
+function normalizeCtId(raw: string): string {
+  const withoutRole = raw.split('::')[0];
+  return withoutRole.startsWith('ct_') ? withoutRole.slice(3) : withoutRole;
+}
 
 /**
  * Resolve o `ctId` soberano de uma partida/cartaz na criação (Fase C do plano).
  *
- * - `PARTICULAR` ativo → `null` (nunca herda vínculo de CT);
- * - contexto de CT preenchido → o próprio `contextId`;
- * - token sem `contextId` → `fallbackCtId ?? null` (compatibilidade com tokens legados).
+ * - Contextos não-CT (`PARTICULAR`, `RESPONSAVEL`, `ATLETA_PESSOAL`, `PLATAFORMA`,
+ *   `ANOTADOR`) ou áreas pessoais ativas → `null` (nunca herda vínculo de CT);
+ * - contexto de CT preenchido → `ctId` normalizado (sem prefixo `ct_` nem sufixo `::ROLE`);
+ * - token sem `contextId` → `fallbackCtId` se válido (compatibilidade com tokens legados).
  *
  * É o único ponto que decide `ctId` de `POST /api/matches`, `createEventTemplate` e
  * `createAnnotationFromTemplate`: o valor gravado precisa bater com o filtro de lista
@@ -17,9 +45,10 @@ export function resolveMatchCtId(
   user: MatchCtUser,
   fallbackCtId?: string | null,
 ): string | null {
-  if (user?.contextId === 'PARTICULAR') return null;
-  if (user?.contextId) return user.contextId;
-  return fallbackCtId ?? null;
+  if (isNonCtContextId(user?.contextId)) return null;
+  if (user?.activeArea && NON_CT_AREAS.has(user.activeArea)) return null;
+  if (user?.contextId) return normalizeCtId(user.contextId);
+  return fallbackCtId && !isNonCtContextId(fallbackCtId) ? normalizeCtId(fallbackCtId) : null;
 }
 
 /**

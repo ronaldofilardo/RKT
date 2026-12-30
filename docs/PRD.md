@@ -1,19 +1,19 @@
 # PRD — RKT (RKT App)
 
-> **Atualizado em:** 2026-12-17
+> **Atualizado em:** 2026-12-30 · **Commit:** `2fbd325e` (regras de schema em [ESQUEMA_BANCO.md](ESQUEMA_BANCO.md); arquitetura em [ARCHITECTURE.md](ARCHITECTURE.md))
 
 ## 1. Visão Geral
 
-**O que é:** Aplicação web (Next.js App Router) de anotação tática ao vivo de partidas de tênis. O núcleo é um motor de pontuação puro (Scoring Engine) que processa cada ponto e calcula o estado de game/set/match segundo 8 formatos de jogo oficiais (ex.: Best of 3, Best of 5 com Match Tiebreak, Match Tiebreak 10, Pro Set 8).
+**O que é:** Aplicação web (Next.js App Router) de anotação tática ao vivo de partidas de tênis. O núcleo é um motor de pontuação puro (Scoring Engine) que processa cada ponto e calcula o estado de game/set/match segundo **10 formatos de jogo** (incluindo `SINGLE_SET` e `SINGLE_SET_NO_AD`, além de Best of 3/5, Match Tiebreak 10 e Pro Set 8).
 
-**Para quem:** Anotadores de partidas, treinadores (de clube e particulares), gestores de clubes/academias de tênis, atletas (vinculados a clube e independentes), responsáveis legais e espectadores, além de administradores e suporte da plataforma.
+**Para quem:** Anotadores de partidas, treinadores (de academia e particulares), gestores de **Academias** (termo de interface para CT/clube), atletas (**Independentes**, **Avulsos** e vinculados a academia), responsáveis legais e administradores/suporte da plataforma. *(Não existe mais área/perfil `ESPECTADOR`; o acompanhamento ao vivo ocorre via links compartilháveis gratuitos.)*
 
 ## 2. O que o app faz
 
-- Autenticação JWT (login/logout) com controle de acesso por papel (RBAC), fluxo de onboarding inicial (`User.onboardedAt`) e trilha de auditoria de acessos e termos versionados.
-- Gestão de atletas (cadastro, edição, busca, ranking estruturado com elegibilidade por idade/gênero, solicitações bilaterais de vínculo `PlayerCT.initiatedBy` e cadastro multi-filhos ECA).
+- Autenticação JWT (login/logout) com **sessão única ativa entre dispositivos** (`sessionVersion`), controle de acesso por papel (RBAC), fluxo de onboarding inicial (`User.onboardedAt`), **aceite legal Camada 1 obrigatório no primeiro acesso de convidados**, **validação inline orientada pela Lei de Postel** e trilha de auditoria de acessos e termos versionados.
+- Gestão de atletas (cadastro, edição, busca inline alinhada a Localidade/Rankings, aba somente leitura **Atletas encerrados** com mascaramento LGPD, distinção canônica **Atleta Independente × Atleta Avulso** com badges de origem, deep merge transacional pós-cadastro via `AthleteClaim`, solicitações bilaterais `PlayerCT.initiatedBy` e cadastro multi-filhos ECA).
 - Criação de partidas de simples e duplas (formato, atletas, formação, torneio, saque inicial, condição de quadra), além de cartazes/templates de partidas para o pool e soft-delete (arquivamento) de partidas finalizadas pelo Gestor.
-- Anotação ao vivo ponto a ponto com placar em tempo real, timeline, undo/redo, anulação auditada de ponto, marcação de **Pique na Quadra** (`CourtZone`) e edição de placar sem perder o histórico.
+- Anotação ao vivo ponto a ponto com placar em tempo real (formato curto + tooltip no cabeçalho), **`Winners` ao vivo** em *Estatísticas ao Vivo*, menu **`Mais`** no rodapé, indicador real de salvamento (`"Salvando ponto..."`), timeline, undo/redo, anulação auditada de ponto, marcação de **Quique/Pique na Quadra** (incluindo **1º saque e registro imediato**) e edição de placar sem perder o histórico.
 - Comentários por partida e por ponto (com exclusão auditada) e notas de áudio.
 - Sessões de anotação: iniciar, suspender/retomar, abandonar e respaldar por outro usuário.
 - Relatório analítico da partida (estatísticas por set, momentum / Fio do Jogo, saque/recepção, radar de 9 eixos e **Heatmap de Pique na Quadra**) com exportação.
@@ -25,7 +25,9 @@
 - Roteamento semântico por perfil/área (`ADMIN`, `SUPORTE`, `GESTOR`, `TREINADOR_CLUBE`, `TREINADOR_AVULSO`, `ATLETA`, `ANOTADOR`, `RESPONSAVEL`) e Central de Ajuda (`/help`).
 - **Cobrança, Degustação e Assinaturas (Asaas):**
   - Catálogo dinâmico persistido no banco (`Plan`) com 5 planos (`Atleta Pro`, `Coach Start`, `Coach Pro`, `Academia Performance`, `Academia Full`) em ciclos mensal e anual.
-  - **Degustação diferenciada:** **30 dias** para Clubes/Academias (`GESTOR_CT`) e **3 partidas** para contas pessoais (`ATLETA_INDEPENDENTE`, `TREINADOR_PARTICULAR`, `ANOTADOR`). Contas `RESPONSAVEL` (modo básico) são gratuitas; `ADMIN` e `SUPORTE` são isentos.
+  - **Degustação unificada (`561c614d`):** **30 dias** para Academias (`GESTOR_CT`) e **3 partidas / 30 dias** (o que ocorrer primeiro) para contas pessoais (`ATLETA_INDEPENDENTE`, `TREINADOR_PARTICULAR`, `ANOTADOR`). Contas `RESPONSAVEL` (modo básico) são gratuitas; `ADMIN` e `SUPORTE` são isentos. Um **banner persistente** exibe o status de degustação ou isenção em todas as telas.
+  - **Política de Isenção em 2 Camadas (`BillingExemption`):** concessões ortogonais de acesso (`ACCESS_GRANT`: tempo e/ou partidas) e desconto financeiro (`FEE_DISCOUNT`: percentual/fixo e ciclos), geridas exclusivamente pelo Suporte e sincronizadas com o Asaas.
+  - **Encerramento com carência de 7 dias:** encerramento self-service de conta aplica janela de arrependimento de 7 dias com handoff obrigatório de menores e fluxo bilateral `ClubUnlinkRequest`.
   - **Bloqueio de exclusão em degustação:** partidas não podem ser excluídas (`DELETE`) durante o período de degustação (`FREE_TRIAL`/`LAST_FREE`).
   - **Hierarquia PF e tutela:** planos de Treinador Particular (`COACH_START`/`COACH_PRO`) também liberam a área `ATLETA` (o inverso não se aplica); Responsáveis podem assinar por dependentes menores (`Subscription.playerId`).
   - **Atletas vinculados:** herdam acesso enquanto o clube ou treinador particular estiver ativo/isento (ou em carência D0–D5); caso o clube/treinador expire ou encerre, o atleta retorna à sua franquia pessoal de 3 partidas.

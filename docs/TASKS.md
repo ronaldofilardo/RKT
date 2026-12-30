@@ -1005,6 +1005,15 @@
 
 ---
 
+### Entregas Concluídas em 2026-12-26..2026-12-30 ✅
+- [x] **Encerramento com carência de 7 dias & handoff de menores (`89ea2c7d`):** `User.deletionRequestedAt`/`deletionScheduledFor`, `ClubUnlinkRequest`, `endedReason`/`endedByUserId`.
+- [x] **Aceite Legal Camada 1 (`5be2222d`):** gate obrigatório no primeiro acesso de convidados (`terms-layer1.service.ts`, `/api/legal/layer1`, `Layer1TermsGate`).
+- [x] **Ondas 1–11 de UI/UX Telemetry & E2E offline (`901a1f02`..`20bb3c1d`, `22b7d0e8`):** pilha LIFO no `Modal`, `min-h-dvh`, contraste Light Mode, lock isolado da fila offline (`31/31` E2E), Heatmap acima da rede.
+- [x] **Sessão única ativa entre dispositivos (`622878ff`):** invalidação via `sessionVersion` no login.
+- [x] **Política de isenção em 2 camadas & banner persistente (`645463be`, `84eadfb5`, `81102ffe`, `70037cc9`):** `BillingExemption` (`ACCESS_GRANT` / `FEE_DISCOUNT`) + CHECK constraints + cards clicáveis de Academias no Suporte (`8c339fa0`).
+- [x] **Scoring, Gestor & Lei de Postel (`6d7b735a`, `44dd48e5`, `b921fc71`, `2fbd325e`):** `Winners` ao vivo, busca inline, formato curto + tooltip, Quique 1º saque/imediato, menu `Mais`, badge `Ao vivo` diferenciado, validação inline/Postel e redução de complexidade.
+- [x] **Fatiamento de 25+ suítes monolíticas & limpeza de rotas mortas (`65cc383c`, `9110a788`, `52b0d78b`, `c515c227`).**
+
 ## Legenda de Status
 
 - 🔴 **Não Iniciada** - Aguardando priorização

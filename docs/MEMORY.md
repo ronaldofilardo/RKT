@@ -3,8 +3,27 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-12-29
+**Última Atualização:** 2026-12-30 · **Commit:** `2fbd325e`
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+## 2.73 Consolidação 2026-12-26..2026-12-30 (Encerramento 7d, Camada 1, Ondas UI 1–11, Sessão Única, Isenção 2 Camadas, Quique 1º Saque e Lei de Postel) — 2026-12-30
+- **Encerramento 7d, Handoff de Menores e Termos Camada 1 (`89ea2c7d`, `5be2222d`, `f37a26d0`, `8b4bd8bf`, `367449b0`):**
+  - Carência de arrependimento de 7 dias (`User.deletionRequestedAt`/`deletionScheduledFor`, sem cron), `ClubUnlinkRequest` bilateral e `endedReason`/`endedByUserId` em `memberships` e `player_cts` (`20261226180000`, `20261226190000`).
+  - Gate obrigatório de Termos e Privacidade (Camada 1) no primeiro acesso de convidados (`src/services/terms-layer1.service.ts`, `/api/legal/layer1`, `Layer1TermsGate`).
+  - Aviso de saída de academia e transição para degustação (`/vinculo-encerrado`), aba somente leitura `Atletas encerrados` com mascaramento LGPD no Gestor e carregamento proativo de solicitações de desvínculo.
+- **UI/UX Telemetry Ondas 1–11 & Performance (`901a1f02`..`20bb3c1d`, `6fbf5b5c`, `22b7d0e8`):**
+  - Padronização integral de tokens dual-theme, pilha LIFO no `Modal`, `min-h-dvh`, transições explícitas, `ActionFooter` responsivo, `ConfirmAlertDialog` endurecido, lock isolado da fila offline de pontos (`31/31` E2E verdes), correção de concorrência Prisma e `Heatmap` acima da rede com legenda invariante ao tema.
+  - Remoção de rotas mortas (`/api/audit`, `/api/anotador/*`, `/api/gestor/clubs`), lazy-loading de modais/abas secundárias e fatiamento de 25+ suítes de teste monolíticas (`65cc383c`, `9110a788`, `52b0d78b`).
+  - Degustação unificada em `3 partidas / 30 dias` (`561c614d`).
+- **Sessão Única, Suporte, Isenção em 2 Camadas e Banner Persistente (`622878ff`, `8c339fa0`, `645463be`, `5e058e58`, `84eadfb5`, `81102ffe`, `70037cc9`, `2ee04eab`, `db435560`):**
+  - Sessão única ativa por usuário entre dispositivos via `sessionVersion`.
+  - `/suporte`: Academias convertidas em cards clicáveis com drawer de gestor/atletas; política de isenção em 2 camadas ortogonais (`BillingExemption`: `ACCESS_GRANT` e `FEE_DISCOUNT`, migrations `20261229010000` e `20261230010000`), sync Asaas e status vencido corrigidos, banner persistente de degustação/isenção em todas as telas e aplicação correta no cache de sessão do login.
+  - Gestor: estados reais diferenciados no badge `Ao vivo` da aba `Partidas`. Vínculos: seção `Solicitar vínculo` oculta para usuários/dependentes já vinculados; destaque do nome do dependente em caixa alta no Responsável.
+- **Scoring, Gestor, Lei de Postel e Complexidade (`6d7b735a`, `44dd48e5`, `b921fc71`, `2fbd325e`):**
+  - `Winners` ao vivo substituindo Break Points em *Estatísticas ao Vivo* (sem duplicar aces); busca inline alinhada com Localidade e Rankings em `Meus atletas`; formato curto com tooltip completo no cabeçalho do `ScoreboardCard`.
+  - Quique do 1º saque (`firstFaultDetail.courtZone`, Heatmap e registro imediato), indicador indeterminado real (`Salvando ponto...`) em `HowPointEndedBar` e ações secundárias agrupadas no popover `Mais`.
+  - Lei de Postel (`src/lib/validators/postel.ts`, `birthdate-mask.ts`), validação inline e feedback imediato (0,1s) com refatoração R-03; redução de complexidade em `evaluateAccessGrant` e `validateBirthDateParts`.
+- **Docs & Academy (2026-12-30):** sincronização de `ESQUEMA_BANCO.md`, `ARCHITECTURE.md`, `TRD.md`, `PRD.md`, `FLUXO_USUARIO.md`, `DESIGN.md`, `glossario.md`, `TASKS.md`, artigos MDX da Academy e polish de UI sob **Hallmark Floor** (`help-icons.tsx`, sem eyebrows/uppercase/setas coladas/Unicode como ícone, `:focus-visible` explícito).
 
 ## 2.72 Revisão EGM de Atleta Avulso × Atleta Independente (Etapas 0, 1 e 2) — 2026-12-29
 - **Contexto & Decisões (EGM + Goldfish-Review, zero migrations Prisma):**

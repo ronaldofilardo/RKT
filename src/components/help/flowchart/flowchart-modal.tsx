@@ -7,6 +7,7 @@ import type { ProfileFlowchart } from '@content/help/flowchart-types';
 import { FlowchartCanvas } from './flowchart-canvas';
 import { FlowchartDetailBar } from './flowchart-detail-bar';
 import { useFlowchartModalA11y } from './use-flowchart-modal-a11y';
+import { CloseIcon, MapIcon } from '../help-icons';
 
 /** Botão gatilho + modal acessível com fluxograma interativo em SVG. */
 export function FlowchartModal({
@@ -48,7 +49,7 @@ export function FlowchartModal({
         onClick={openModal}
         className="inline-flex items-center justify-center gap-2 rounded-lg bg-telemetry-blue px-4 py-2 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-telemetry-blue-light whitespace-nowrap"
       >
-        <span aria-hidden="true">🗺️</span>
+        <MapIcon />
         Ver fluxograma do perfil
       </button>
 
@@ -67,7 +68,7 @@ export function FlowchartModal({
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="relative z-10 flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-xl border border-telemetry-border/40 bg-telemetry-card text-telemetry-text-primary focus:outline-none sm:rounded-xl"
+            className="relative z-10 flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-xl border border-telemetry-border/40 bg-telemetry-card text-telemetry-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue sm:rounded-xl"
           >
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-telemetry-border/20 px-5 py-4">
               <div className="min-w-0">
@@ -80,7 +81,7 @@ export function FlowchartModal({
                   <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-telemetry-purple bg-telemetry-card" />Apoio</span>
                 </div>
               </div>
-              <button type="button" onClick={closeModal} aria-label="Fechar fluxograma" className="rounded-lg border border-telemetry-border/30 px-2.5 py-1.5 text-sm text-telemetry-text-primary hover:bg-telemetry-elevated">✕</button>
+              <button type="button" onClick={closeModal} aria-label="Fechar fluxograma" className="rounded-lg border border-telemetry-border/30 p-1.5 text-telemetry-text-primary hover:bg-telemetry-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"><CloseIcon /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-auto overscroll-contain bg-telemetry-base p-4">
               <FlowchartCanvas flowchart={flowchart} selectedNodeId={selectedNodeId} onSelectNode={setSelectedNodeId} />

@@ -25,7 +25,7 @@ export function AcademyRoadmap({ perfilSlug, steps }: AcademyRoadmapProps) {
             <li key={`${item.step}-${item.slug}`}>
               <Link
                 href={`/help/${perfilSlug}/${item.slug}${hash}`}
-                className="flex items-center gap-3 rounded-lg border border-telemetry-border/20 bg-telemetry-base/40 px-3 py-2.5 text-sm hover:border-telemetry-blue/60 focus-visible:border-telemetry-blue"
+                className="flex items-center gap-3 rounded-lg border border-telemetry-border/20 bg-telemetry-base/40 px-3 py-2.5 text-sm hover:border-telemetry-blue/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-blue"
               >
                 <span
                   aria-hidden="true"

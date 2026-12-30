@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Route } from 'next';
+import { ArrowLeftIcon, ArrowRightIcon } from './help-icons';
 
 interface PagerItem {
   slug: string;
@@ -23,9 +24,9 @@ export function HelpArticlePager({ perfilSlug, previous, next }: HelpArticlePage
       {previous ? (
         <Link
           href={`/help/${perfilSlug}/${previous.slug}` as Route}
-          className="rounded-xl border border-telemetry-border/25 bg-telemetry-surface/30 px-4 py-3 hover:border-telemetry-blue/50 transition-colors"
+          className="rounded-xl border border-telemetry-border/25 bg-telemetry-surface/30 px-4 py-3 hover:border-telemetry-blue/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue transition-colors"
         >
-          <span className="block text-[11px] uppercase tracking-wide text-telemetry-text-muted">← Anterior</span>
+          <span className="inline-flex items-center gap-1 text-xs text-telemetry-text-muted"><ArrowLeftIcon className="h-3.5 w-3.5 shrink-0" /><span>Anterior</span></span>
           <span className="block text-sm font-semibold text-telemetry-text-primary mt-0.5">{previous.title}</span>
         </Link>
       ) : (
@@ -34,9 +35,9 @@ export function HelpArticlePager({ perfilSlug, previous, next }: HelpArticlePage
       {next && (
         <Link
           href={`/help/${perfilSlug}/${next.slug}` as Route}
-          className="rounded-xl border border-telemetry-border/25 bg-telemetry-surface/30 px-4 py-3 text-right hover:border-telemetry-blue/50 transition-colors"
+          className="rounded-xl border border-telemetry-border/25 bg-telemetry-surface/30 px-4 py-3 text-right hover:border-telemetry-blue/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue transition-colors"
         >
-          <span className="block text-[11px] uppercase tracking-wide text-telemetry-text-muted">Próximo →</span>
+          <span className="inline-flex items-center justify-end gap-1 text-xs text-telemetry-text-muted"><span>Próximo</span><ArrowRightIcon className="h-3.5 w-3.5 shrink-0" /></span>
           <span className="block text-sm font-semibold text-telemetry-text-primary mt-0.5">{next.title}</span>
         </Link>
       )}

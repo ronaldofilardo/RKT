@@ -15,6 +15,7 @@ export const ATLETA_META: HelpPerfilMeta = {
     { slug: 'inicio', menuKey: 'atleta-inicio', title: 'Início', description: 'Painel do atleta e diferenças entre perfil independente e de clube.' },
     { slug: 'minhas-partidas', menuKey: 'atleta-partidas', title: 'Minhas Partidas', description: 'Histórico, status, placar e compartilhamento de jogos.' },
     { slug: 'nova-partida', menuKey: 'atleta-nova-partida', title: 'Nova Partida', description: 'Criação de partidas e links (apenas atleta independente).' },
+    { slug: 'meus-avulsos', menuKey: 'atleta-avulsos', title: 'Meus Avulsos', description: 'Carteira privada de adversários sem conta e vínculo pós-cadastro.' },
     { slug: 'partidas-publicas', menuKey: 'atleta-publicas', title: 'Partidas Públicas', description: 'Acompanhamento de jogos abertos da comunidade.' },
     { slug: 'relatorios', menuKey: 'atleta-relatorios', title: 'Relatórios', description: 'Análise técnica e estatísticas das partidas concluídas.' },
     { slug: 'estatisticas', menuKey: 'atleta-estatisticas', soon: true, title: 'Minhas Estatísticas', description: 'Em breve: evolução consolidada ao longo da temporada.' },

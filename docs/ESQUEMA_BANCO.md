@@ -1,13 +1,13 @@
 # Esquema do Banco de Dados — RKT
 
-> **Atualizado em:** 2026-12-17
+> **Atualizado em:** 2026-12-30 · **Commit:** `2fbd325e`
 
-PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **37 models + 27 enums**, **58 migrations**).
+PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **40 models + 29 enums**, **68 migrations**).
 
-Regras de leitura por tabela aplicadas em duas camadas:
+Regras de leitura por tabela aplicadas conforme a estratégia híbrida em 2 fases ([ste-dev.md](ste-dev.md)):
 
-1. **Aplicação (autorização efetiva):** `withAccessHandler` / `withRLSHandler` / `withRLSFilter` (`src/lib/access-handler.ts`, `src/lib/auth.ts`, `src/lib/rls-context.ts`) e visibilidade por vínculo ativo (`src/core/access/visibility.ts`, `scope.ts`).
-2. **Banco (defesa em profundidade):** políticas RLS criadas nas migrations `add_rls_policies*` (`CREATE POLICY` sobre `current_setting('app.current_user_id'/'app.current_user_role')`). O middleware `set_config` que populava essas variáveis foi removido de `src/lib/prisma.ts` (TD-003 — ver `docs/MEMORY.md`, `docs/TASKS.md`) e a conexão usa a role `neondb_owner`. Onde houver divergência entre as tabelas abaixo e o texto das policies, a autorização aplicável é a da camada de aplicação.
+1. **Aplicação (autorização efetiva — Fase 1 vigente):** `withAccessHandler` / `withRLSHandler` / `withRLSFilter` (`src/lib/access-handler.ts`, `src/lib/auth.ts`, `src/lib/rls-context.ts`), visibilidade por vínculo ativo (`src/core/access/visibility.ts`, `scope.ts`) e constraints físicas (`20261224120000_wave2_integrity_constraints`).
+2. **Banco (RLS nativa — desativada na Fase 1, alvo Fase 2):** a migration `20261224121000_disable_broken_inactive_rls` removeu policies históricas quebradas/inativas e desativou o RLS nas 19 tabelas históricas (ver [docs/rls/phase2-minors.md](rls/phase2-minors.md)). Onde houver divergência com policies antigas, a autorização aplicável é a da camada de aplicação.
 
 ---
 
@@ -25,7 +25,10 @@ Regras de leitura por tabela aplicadas em duas camadas:
 | `canOperate` | Boolean @default(true) | | Base operacional (anotador/criação); `false` para conta básica de Responsável |
 | `billingExempt` | Boolean @default(false) | | Isenção de cobrança por usuário; ADMIN/Suporte/próprio |
 | `onboardedAt` | DateTime? | | Data de conclusão do onboarding inicial |
-| `sessionVersion` | Int @default(0) | | Próprio registro (invalidação de sessão) |
+| `sessionVersion` | Int @default(0) | | Próprio registro (invalidação de sessão / sessão única ativa entre dispositivos) |
+| `version` | Int @default(0) | | Lock otimista (`20261220210000`) |
+| `trialExpiredAt` | DateTime? | | Fim da degustação gratuita (`trial_expired_at`, início da régua D+0/D+30/D+60) |
+| `deletionRequestedAt/deletionScheduledFor` | DateTime? | | Carência de arrependimento de 7 dias para encerramento self-service (sem cron) |
 | `createdAt/updatedAt` | DateTime | | Próprio registro; ADMIN lê todos |
 
 **Quem pode ler:** dono do usuário, ADMIN (todos), Suporte (escopo de suporte).  
@@ -58,7 +61,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 
 **Relação 1:N:** `Player` → `matchesAsPlayer1/2`, `matchesAsPlayer1Partner/2Partner`, `playerCts`, `guardianLinks`, `coachAthleteLinks`, `consentRecords`, `subscriptions`.
 
-**Nota de esquema:** o modelo também possui `athleteCode String? @unique`, `email`, `club`, `clubId`, `city`/`state`, `gender`, `age`, `birthDate`, `dominance`, `backhand`, `poolVisibleSince`, `guardianGate` (`GuardianGateStatus`), `ranking`/`rankings`, `retentionExpiresAt DateTime?` e marcação de merge (`mergedIntoId`/`mergedFrom`). A política RLS do banco para `Player` é `player_read_all ... USING (true)` — a restrição por vínculo/pool descrita acima é aplicada na camada de aplicação.
+**Nota de esquema:** o modelo também possui `athleteCode String? @unique`, `email`, `club`, `clubId`, `city`/`state`, `gender`, `age`, `birthDate`, `dominance`, `backhand`, `poolVisibleSince`, `guardianGate` (`GuardianGateStatus`), `version` (lock otimista), `ranking`/`rankings`, `retentionExpiresAt DateTime?` e marcação de merge (`mergedIntoId`/`mergedFrom`). A policy antiga `USING (true)` foi removida pela migration `20261224121000_disable_broken_inactive_rls`; a restrição por vínculo/pool descrita acima é aplicada na camada de aplicação (`player-read-access.logic.ts`, `player-service-pool.logic.ts`).
 
 ---
 
@@ -87,7 +90,7 @@ Regras de leitura por tabela aplicadas em duas camadas:
 
 **Relação 1:N:** `Match` → `pointLog`, `annotationSessions`, `scoreEdits`, `comments`, `shareLinks`, `spectators`.
 
-**Nota de esquema:** suporte a duplas (`matchType`, `player1PartnerId`, `player2PartnerId`, `doublesSetup`), cartazes/derivações (`isTemplate`, `sourceMatchId`, `isOfficialClubAnnotation`), `visibility` (default `"PRIVATE"`), `openForAnnotation`, `tournamentId`, `venueClubId`, `winnerId`, `finishReason` e metadados (`initialServerId`, `scheduledAt`, `startedAt`, `finishedAt`, `sportType`, `courtType`, `nickname`, `tournamentName`, `round`, `bracketType`, `temperature`, `humidity`, `version`, `category`, `details`, `clubName`, `finishNote`, `isResuming`). O soft-delete `deletedAt`/`deletedBy` é bloqueado durante degustação e permitido para `FINISHED` pelo Gestor.
+**Nota de esquema:** suporte a duplas (`matchType`, `player1PartnerId`, `player2PartnerId`, `doublesSetup`), cartazes/derivações (`isTemplate`, `sourceMatchId`, `isOfficialClubAnnotation`), `visibility` (default **`PRIVATE`** desde `20261217120000_match_visibility_private_default`, com migração de `PLAYERS_ONLY` legado para `CIRCLE`/`PRIVATE`), `openForAnnotation`, `tournamentId`, `venueClubId`, `winnerId`, `finishReason` e metadados (`initialServerId`, `scheduledAt`, `startedAt`, `finishedAt`, `sportType`, `courtType`, `nickname`, `tournamentName`, `round`, `bracketType`, `temperature`, `humidity`, `version`, `category`, `details`, `clubName`, `finishNote`, `isResuming`). O soft-delete `deletedAt`/`deletedBy` é bloqueado durante degustação e permitido para `FINISHED` pelo Gestor.
 
 ---
 
@@ -186,19 +189,28 @@ Regras de leitura por tabela aplicadas em duas camadas:
 |------------------|---------------|
 | Dados do CT | Gestor do CT, Suporte da plataforma, ADMIN; associados (membros ativos) veem dados básicos |
 
-**Nota de esquema:** inclui fluxo de encerramento de conta/clube (`closureStatus`: `NONE \| PENDING \| APPROVED \| REJECTED`, `closureRequestedAt`, `closureRequestedByUserId`, `closureRequestedByName`, `closureRequestedByEmail`, `closureReason`, `closureDecidedAt`, `closureDecidedByUserId`) e controle de isenção (`billingExempt`, `billingExemptRevokedAt`, `billingExemptNotifiedAt`).
+**Nota de esquema:** inclui fluxo de encerramento de conta/clube (`closureStatus`: `NONE \| PENDING \| APPROVED \| REJECTED`, `closureRequestedAt`, `closureRequestedByUserId`, `closureRequestedByName`, `closureRequestedByEmail`, `closureReason`, `closureDecidedAt`, `closureDecidedByUserId`), `trialExpiredAt` (`trial_expired_at`, `20261229010000`), `version` (lock otimista) e flags legadas de isenção (`billingExempt`, `billingExemptRevokedAt`, `billingExemptNotifiedAt`, agora complementadas por `BillingExemption`).
 
 ### Membership (vínculo usuário ↔ CT / plataforma)
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
 | Vínculos do usuário | Próprio usuário; gestor do CT; Suporte; ADMIN |
 
+**Nota de esquema:** inclui `version`, `endedAt`, `endedReason` (`ended_reason`) e `endedByUserId` (`ended_by_user_id`, migration `20261226190000_add_link_ended_reason`).
+
 ### PlayerCT (atleta ↔ CT)
 | Regra de leitura | Quem pode ler |
 |------------------|---------------|
 | Vínculos atleta-CT | Gestor do CT, atleta próprio, treinador vinculado, ADMIN |
 
-**Nota de esquema:** campos `status`, `since`, `endedAt` e **`initiatedBy`** (default `'GUARDIAN'`, pode ser `'GESTOR'` no fluxo bilateral de vinculação).
+**Nota de esquema:** campos `status`, `since`, `endedAt`, `endedReason`, `endedByUserId` (`20261226190000_add_link_ended_reason`) e **`initiatedBy`** (default `'GUARDIAN'`, pode ser `'GESTOR'` no fluxo bilateral de vinculação — `20261217000000`).
+
+### ClubUnlinkRequest (`club_unlink_requests`)
+| Regra de leitura | Quem pode ler |
+|------------------|---------------|
+| Solicitações de desvínculo de atleta/treinador | Solicitante, gestor do CT, Suporte, ADMIN |
+
+**Nota de esquema:** criada em `20261226180000_add_account_closure_grace_and_unlink`; campos `ctId`, `targetType` (`ClubUnlinkTargetType`: `ATHLETE \| COACH`), `playerId?`, `membershipId?`, `requestedByUserId`, `resolvedByUserId?`, `reason?`, `status` (`ClubUnlinkRequestStatus`: `PENDING \| APPROVED \| REJECTED \| AUTO_APPROVED`), `slaExpiresAt`, `createdAt`, `resolvedAt`.
 
 ### Club (clube referência/venue)
 | Regra de leitura | Quem pode ler |
@@ -280,7 +292,21 @@ Regras de leitura por tabela aplicadas em duas camadas:
 |------------------|---------------|
 | Assinatura do usuário/CT/dependente | Próprio usuário (`userId`), gestor do CT (`ctId`), responsável pelo menor (`playerId`), ADMIN |
 
-**Nota de esquema:** possui `userId?`, `ctId?`, `playerId?` (adicionado na migration `20261217160000_add_subscription_player_id` para assinaturas de dependentes menores), `planTier`, `cycle` (`BillingCycle`), `status` (`SubscriptionStatus` incluindo `INACTIVE`), `asaasCustomerId`, `asaasSubscriptionId`, `currentPeriodStart`, `currentPeriodEnd`, `pastDueSince`, `rescissionReason`, `reajusteNotifiedAt` e `inactivatedAt`.
+**Nota de esquema:** possui `userId?`, `ctId?`, `playerId?` (`20261217160000`), `planTier`, `cycle` (`BillingCycle`), `status` (`SubscriptionStatus` incluindo `INACTIVE`), `asaasCustomerId`, `asaasSubscriptionId`, `currentPeriodStart`, `currentPeriodEnd`, `pastDueSince`, `rescissionReason`, `reajusteNotifiedAt`, `inactivatedAt`, `billingExemptionId?`, `effectiveValue?`, `discountInvoicesPaid` (`20261229010000`) e `version`. **Retenção fiscal e unicidade (`20261224103000`):** FKs de `Subscription` e `Invoice` migradas de `CASCADE` para **`RESTRICT`**; índices únicos parciais garantem no máximo 1 assinatura `ACTIVE` por `ct_id`, por `player_id` e por `user_id` pessoal.
+
+### BillingExemption (`billing_exemptions`)
+| Regra de leitura | Quem pode ler |
+|------------------|---------------|
+| Política de isenção em 2 camadas (`ACCESS_GRANT` e `FEE_DISCOUNT`) | Suporte, ADMIN e próprio titular/gestor (resumo efetivo via API) |
+
+**Nota de esquema:** criada em `20261229010000_add_billing_exemptions` e endurecida com CHECK constraints em `20261230010000_billing_exemptions_check_constraints` (`discount_fixed_cents >= 100`, `match_limit >= 1`). Campos: `targetType`, `ctId?`, `userId?`, `layer`, `status`, concessão de tempo/partidas (`timeEnabled`, `cycleDays`, `autoRenew`, `maxCycles`, `matchesEnabled`, `matchLimit`, `expiresAt`), desconto (`discountPercent`, `discountFixedCents`, `durationCycles`), trilha (`reasonCode`, `notes`, `grantedByUserId`, `grantedAt`, `revokedByUserId`, `revokedAt`, `revokeMode`, `revokeReason`).
+
+### RateLimitBucket (`rate_limit_buckets`)
+| Regra de leitura | Quem pode ler |
+|------------------|---------------|
+| Baldes de rate limit atômico em PostgreSQL (sem Redis) | Uso interno de servidor (`consumeRateLimitBucket`) |
+
+**Nota de esquema:** criada em `20261220210000_add_rate_limit_buckets_and_entity_versions`; PK composta `(key, window_start)`, `count`, `expires_at` indexado.
 
 ### Invoice
 | Regra de leitura | Quem pode ler |
@@ -312,13 +338,13 @@ Regras de leitura por tabela aplicadas em duas camadas:
 
 ---
 
-## Enums do Prisma (27 enums)
+## Enums do Prisma (29 enums)
 
 | Categoria | Enums e Valores |
 |---|---|
-| **Partida & Pontuação (7)** | `Role` (`ADMIN`, `ANNOTATOR`); `MatchState` (`SCHEDULED`, `IN_PROGRESS`, `FINISHED`, `CANCELLED`); `MatchFinishReason` (`COMPLETED`, `ABANDONED`, `WALKOVER`, `INJURY`, `OUTRO`); `MatchFormat` (8 formatos); `MatchType` (`SINGLES`, `DOUBLES`); `PointType` (`ACE`, `WINNER`, `FORCED_ERROR`, `UNFORCED_ERROR`, `DOUBLE_FAULT`, `FAULT_FIRST`, `FAULT_SECOND`); `AnnotationSessionStatus` (`IN_PROGRESS`, `COMPLETED`, `ABANDONED`); `MatchEventScope` (`PUBLIC`, `PRIVATE_CLUB`, `PRIVATE_COACH`, `PRIVATE_PLAYERS`, `PRIVATE_PERSONAL`) *(8 enums nesta faixa)* |
-| **Gestão & Vínculos (9)** | `PlatformPreset` (`ADMIN`, `SUPORTE`); `MembershipKind` (`PLATAFORMA`, `GESTOR`, `TREINADOR`); `MembershipStatus` (`ACTIVE`, `SUSPENDED`, `ENDED`); `IdentityStatus` (`CONFIRMED`, `PROVISIONAL`); `ClaimStatus` (`PENDING`, `APPROVED`, `REJECTED`); `ResetStatus` (`PENDING`, `LINK_ISSUED`, `DONE`, `REJECTED`); `InviteKind` (`TREINADOR`, `ATLETA`, `GESTOR`); `CoachAthleteLinkStatus` (`PENDING`, `ACTIVE`, `REJECTED`, `ENDED`); `LinkInitiator` (`COACH`, `ATHLETE`, `GUARDIAN`); `SupportAccessStatus` (`PENDING`, `APPROVED`, `REJECTED`); `NotificationType` (`POOL_MATCH_WITH_MY_ATHLETE`, `POOL_MATCH_AVAILABLE`, `ASSIGNED_TO_ANNOTATE`, `GUARDIAN_MAJORITY_NOTICE_30D`, `BILLING_EXEMPT_REVOKED`) *(11 enums nesta faixa)* |
-| **LGPD & ECA Digital (6)** | `ConsentPurpose` (`DATA`, `BROADCAST`, `POOL_VISIBILITY`, `STATS`); `InviteCreatorKind` (`GESTOR`, `MENOR`); `GuardianInviteStatus` (`PENDING`, `USED`, `EXPIRED`, `REVOKED`, `SUPERSEDED`); `GuardianLinkStatus` (`INVITED`, `ACTIVE`, `REVOKED`, `EMANCIPATED`, `DORMANT`); `ConsentAction` (`GRANT`, `REVOKE`); `GuardianGateStatus` (`AGUARDANDO_RESPONSAVEL`, `LIBERADO`, `RESTRITO`, `LIBERADO_MAIOR`) |
+| **Partida & Pontuação (8)** | `Role` (`ADMIN`, `ANNOTATOR`); `MatchState` (`SCHEDULED`, `IN_PROGRESS`, `FINISHED`, `CANCELLED`); `MatchFinishReason` (`COMPLETED`, `ABANDONED`, `WALKOVER`, `INJURY`, `OUTRO`); `MatchFormat` (**10 formatos**, incluindo `SINGLE_SET` e `SINGLE_SET_NO_AD` de `20261224_add_single_set_formats`); `MatchType` (`SINGLES`, `DOUBLES`); `PointType` (`ACE`, `WINNER`, `FORCED_ERROR`, `UNFORCED_ERROR`, `DOUBLE_FAULT`, `FAULT_FIRST`, `FAULT_SECOND`); `AnnotationSessionStatus` (`IN_PROGRESS`, `COMPLETED`, `ABANDONED`); `MatchEventScope` (`PUBLIC`, `PRIVATE_CLUB`, `PRIVATE_COACH`, `PRIVATE_PLAYERS`, `PRIVATE_PERSONAL`) |
+| **Gestão & Vínculos (13)** | `PlatformPreset` (`ADMIN`, `SUPORTE`); `MembershipKind` (`PLATAFORMA`, `GESTOR`, `TREINADOR`); `MembershipStatus` (`ACTIVE`, `SUSPENDED`, `ENDED`); `IdentityStatus` (`CONFIRMED`, `PROVISIONAL`); `ClaimStatus` (`PENDING`, `APPROVED`, `REJECTED`); `ResetStatus` (`PENDING`, `LINK_ISSUED`, `DONE`, `REJECTED`); `InviteKind` (`TREINADOR`, `ATLETA`, `GESTOR`); `CoachAthleteLinkStatus` (`PENDING`, `ACTIVE`, `REJECTED`, `ENDED`); `LinkInitiator` (`COACH`, `ATHLETE`, `GUARDIAN`); `SupportAccessStatus` (`PENDING`, `APPROVED`, `REJECTED`); `ClubUnlinkTargetType` (`ATHLETE`, `COACH`); `ClubUnlinkRequestStatus` (`PENDING`, `APPROVED`, `REJECTED`, `AUTO_APPROVED`); `NotificationType` (inclui `POOL_MATCH_WITH_MY_ATHLETE`, `POOL_MATCH_AVAILABLE`, `ASSIGNED_TO_ANNOTATE`, `GUARDIAN_MAJORITY_NOTICE_30D`, `BILLING_EXEMPT_REVOKED`, `BILLING_EXEMPT_GRANTED`, `MINOR_WITHOUT_GUARDIAN`) |
+| **LGPD & ECA Digital (6)** | `ConsentPurpose` (`DATA`, `BROADCAST`, `POOL_VISIBILITY`, `STATS`); `InviteCreatorKind` (`GESTOR`, `MENOR`, `RESPONSAVEL`); `GuardianInviteStatus` (`PENDING`, `USED`, `EXPIRED`, `REVOKED`, `SUPERSEDED`); `GuardianLinkStatus` (`INVITED`, `ACTIVE`, `REVOKED`, `EMANCIPATED`, `DORMANT`); `ConsentAction` (`GRANT`, `REVOKE`); `GuardianGateStatus` (`AGUARDANDO_RESPONSAVEL`, `LIBERADO`, `RESTRITO`, `LIBERADO_MAIOR`) |
 | **Cobrança (2)** | `SubscriptionStatus` (`TRIAL`, `ACTIVE`, `PAST_DUE`, `CANCELED`, `INACTIVE`); `BillingCycle` (`MONTHLY`, `YEARLY`) |
 
 ---
@@ -333,6 +359,24 @@ Regras de leitura por tabela aplicadas em duas camadas:
 - **`AccessEvent`:** 5 índices por `userId`, `ctId`, `event`, `identifierHash` e `createdAt`.
 
 ---
+
+### Migrations desde 2026-12-17 (13 migrations)
+
+| Migration | Resumo |
+|---|---|
+| `20261217000000_add_player_ct_initiated_by` | Coluna `player_cts.initiated_by` (default `'GUARDIAN'`) para fluxo bilateral |
+| `20261217120000_match_visibility_private_default` | `Match.visibility` default `'PRIVATE'` + saneamento de `'PLAYERS_ONLY'` |
+| `20261217160000_add_subscription_player_id` | `subscriptions.player_id` + índice para assinaturas de dependentes |
+| `20261220210000_add_rate_limit_buckets_and_entity_versions` | Tabela `rate_limit_buckets` + `version` (lock otimista) em 5 entidades |
+| `20261224103000_harden_subscriptions_restrict_and_unique_active` | FKs `RESTRICT` em `Subscription`/`Invoice` + índices únicos parciais `ACTIVE` |
+| `20261224120000_wave2_integrity_constraints` | `Tournament.ct` `RESTRICT` + índices únicos parciais (Onda 2A) |
+| `20261224121000_disable_broken_inactive_rls` | Remove policies RLS inativas/quebradas e desativa RLS nas 19 tabelas históricas (Fase 1) |
+| `20261224_add_single_set_formats` | Valores `SINGLE_SET` e `SINGLE_SET_NO_AD` em `MatchFormat` |
+| `20261224_add_user_trial_expired_at` | `users.trial_expired_at` (régua D+0/D+30/D+60) |
+| `20261226180000_add_account_closure_grace_and_unlink` | Carência 7d (`deletion_*`), `RESPONSAVEL`, `MINOR_WITHOUT_GUARDIAN` e `club_unlink_requests` |
+| `20261226190000_add_link_ended_reason` | `ended_reason` e `ended_by_user_id` em `memberships` e `player_cts` |
+| `20261229010000_add_billing_exemptions` | Tabela `billing_exemptions`, `training_centers.trial_expired_at`, campos de desconto em `subscriptions` |
+| `20261230010000_billing_exemptions_check_constraints` | CHECK constraints (`discount_fixed_cents >= 100`, `match_limit >= 1`) |
 
 ## Resumo de Regras de Leitura por Perfil
 

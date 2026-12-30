@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { HELP_REFERENCIA_META, HELP_DYNAMIC_LINKS } from '@content/help/referencia-meta';
 import { Pill } from './mdx';
 import { AcademyReplayTourLink } from './academy-replay-tour-link';
+import { CloseIcon, MenuIcon } from './help-icons';
 
 export interface AcademySidebarItem {
   slug: string;
@@ -21,7 +22,7 @@ export interface AcademySidebarProps {
 }
 
 function linkClass(active: boolean): string {
-  const base = 'flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm';
+  const base = 'flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue';
   return active
     ? `${base} bg-telemetry-surface font-semibold text-telemetry-blue-light`
     : `${base} text-telemetry-text-muted hover:bg-telemetry-surface/50 hover:text-telemetry-text-primary`;
@@ -45,15 +46,14 @@ export function AcademySidebar({ perfilSlug, perfilTitle, articles }: AcademySid
           aria-controls="academy-nav"
           aria-label={open ? 'Fechar menu da Academy' : 'Abrir menu da Academy'}
           onClick={() => setOpen((prev) => !prev)}
-          className="rounded-md border border-telemetry-border/30 px-2.5 py-1 text-sm text-telemetry-text-primary hover:bg-telemetry-surface"
+          className="rounded-md border border-telemetry-border/30 p-1.5 text-telemetry-text-primary hover:bg-telemetry-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"
         >
-          {open ? '✕' : '☰'}
+          {open ? <CloseIcon /> : <MenuIcon />}
         </button>
       </div>
-
       <nav id="academy-nav" className={navCls}>
         <div>
-          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-telemetry-text-muted">{perfilTitle}</p>
+          <p className="mb-2 px-3 text-xs font-semibold text-telemetry-text-muted">{perfilTitle}</p>
           <ul className="space-y-1">
             <li>
               <Link href={perfilHref as Route} aria-current={pathname === perfilHref ? 'page' : undefined} onClick={close} className={linkClass(pathname === perfilHref)}>
@@ -75,7 +75,7 @@ export function AcademySidebar({ perfilSlug, perfilTitle, articles }: AcademySid
           </ul>
         </div>
         <div className="border-t border-telemetry-border/20 pt-4">
-          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-telemetry-text-muted">Referência</p>
+          <p className="mb-2 px-3 text-xs font-semibold text-telemetry-text-muted">Referência</p>
           <ul className="space-y-1">
             {HELP_REFERENCIA_META.map((ref) => (
               <li key={ref.slug}>

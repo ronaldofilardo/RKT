@@ -3,6 +3,7 @@ import { ATLETA_META } from './meta';
 import inicio from './inicio.mdx';
 import minhasPartidas from './minhas-partidas.mdx';
 import novaPartida from './nova-partida.mdx';
+import meusAvulsos from './meus-avulsos.mdx';
 import partidasPublicas from './partidas-publicas.mdx';
 import relatorios from './relatorios.mdx';
 import estatisticas from './estatisticas.mdx';
@@ -14,6 +15,7 @@ const ATLETA_COMPONENTS: Record<string, HelpMdxComponent> = {
   inicio,
   'minhas-partidas': minhasPartidas,
   'nova-partida': novaPartida,
+  'meus-avulsos': meusAvulsos,
   'partidas-publicas': partidasPublicas,
   relatorios,
   estatisticas,

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { HELP_PERFIL_CONTENT, findHelpPerfil } from '@content/help';
 import { HelpArticleAnchors } from '@/components/help/help-article-anchors';
 import { HelpArticlePager } from '@/components/help/help-article-pager';
+import { ArrowLeftIcon } from '@/components/help/help-icons';
 
 interface HelpArticlePageProps {
   params: Promise<{ perfil: string; slug: string }>;
@@ -30,9 +31,10 @@ export default async function HelpArticlePage({ params }: HelpArticlePageProps) 
       <nav aria-label="Trilha de navegação" className="mb-4 text-sm">
         <Link
           href={`/help/${perfil.slug}`}
-          className="text-telemetry-blue hover:text-telemetry-blue-light hover:underline"
+          className="inline-flex items-center gap-1.5 rounded text-telemetry-blue hover:text-telemetry-blue-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"
         >
-          {`← ${perfil.title}`}
+          <ArrowLeftIcon />
+          <span>{perfil.title}</span>
         </Link>
       </nav>
       <HelpArticleAnchors anchors={article.anchors} />

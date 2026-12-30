@@ -23,9 +23,8 @@ export default async function HelpPerfilPage({ params }: HelpPerfilPageProps) {
 
   return (
     <div>
-      <p className="text-sm text-telemetry-text-muted mb-1">Central de Ajuda</p>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 className="text-2xl font-bold">{perfil.title}</h1>
+        <h1 className="text-2xl font-bold min-w-0 break-words">{perfil.title}</h1>
         {flowchart && <FlowchartModal perfilSlug={perfil.slug} flowchart={flowchart} />}
       </div>
 
@@ -36,7 +35,7 @@ export default async function HelpPerfilPage({ params }: HelpPerfilPageProps) {
           <li key={article.slug}>
             <Link
               href={`/help/${perfil.slug}/${article.slug}`}
-              className="block rounded-lg border border-telemetry-border/20 p-4 hover:border-telemetry-blue/60 focus-visible:border-telemetry-blue"
+              className="block rounded-lg border border-telemetry-border/20 p-4 hover:border-telemetry-blue/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-blue"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{article.title}</span>
@@ -55,7 +54,7 @@ export default async function HelpPerfilPage({ params }: HelpPerfilPageProps) {
             <li key={item.slug}>
               <Link
                 href={item.href as Route}
-                className="block rounded-lg border border-telemetry-border/20 p-4 hover:border-telemetry-blue/60 focus-visible:border-telemetry-blue"
+                className="block rounded-lg border border-telemetry-border/20 p-4 hover:border-telemetry-blue/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-blue"
               >
                 <span className="font-semibold">{item.title}</span>
                 <span className="block text-sm text-telemetry-text-muted mt-1">{item.description}</span>

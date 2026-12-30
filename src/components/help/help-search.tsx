@@ -29,7 +29,6 @@ const PERFIL_LABEL: Record<string, string> = {
   treinador: 'Treinador',
   gestor: 'Gestor',
   responsavel: 'Responsável',
-  espectador: 'Espectador',
   anotador: 'Anotador',
   referencia: 'Referência',
 };
@@ -58,7 +57,7 @@ export function HelpSearch() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Buscar na Academy (ex.: tiebreak, convite)"
-        className="w-full rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-4 py-2 text-sm text-telemetry-text-primary placeholder:text-telemetry-text-muted focus:border-telemetry-blue focus:outline-none"
+        className="w-full rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-4 py-2 text-sm text-telemetry-text-primary placeholder:text-telemetry-text-muted focus:border-telemetry-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/40"
       />
       {term.length >= 2 && (
         <ul aria-live="polite" className="mt-3 space-y-2">
@@ -71,7 +70,7 @@ export function HelpSearch() {
             <li key={hit.url}>
               <Link
                 href={hit.url}
-                className="block rounded-lg border border-telemetry-border/20 p-3 hover:border-telemetry-blue/60 focus-visible:border-telemetry-blue"
+                className="block rounded-lg border border-telemetry-border/20 p-3 hover:border-telemetry-blue/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-blue"
               >
                 <span className="font-semibold text-sm">{hit.title}</span>
                 <span className="ml-2 text-xs text-telemetry-text-muted">

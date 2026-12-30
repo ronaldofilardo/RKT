@@ -1,6 +1,7 @@
 import type { MatchState } from '@/schemas/contracts';
 import { buildCircleTemplateCondition } from './match-repository-circle.logic';
 import { buildAthleteParticipantCondition } from './match-repository-participant.logic';
+import { isNonCtContextId } from './match-ct-id.logic';
 
 export interface MatchListScope {
   /** ADMIN/SUPORTE: sem restrição de criador ou CT. */
@@ -30,12 +31,12 @@ function buildScopeOrConditions(
 ): Record<string, unknown>[] {
   const orConditions: Record<string, unknown>[] = [];
   if (isGestorScope) {
-    orConditions.push(contextId && contextId !== 'PARTICULAR' ? { ctId: contextId } : { createdByUserId });
+    orConditions.push(contextId && !isNonCtContextId(contextId) ? { ctId: contextId } : { createdByUserId });
     orConditions.push({
       sourceMatchId: { not: null },
       createdByUserId: { in: [...(scope?.ctMemberUserIds ?? [])] },
     });
-  } else if (contextId === 'PARTICULAR') {
+  } else if (isNonCtContextId(contextId)) {
     orConditions.push({ ctId: null, createdByUserId });
   } else if (contextId) {
     orConditions.push({ ctId: contextId, createdByUserId });
@@ -63,18 +64,10 @@ export function buildMatchListWhere({
     ...(state ? { state: state as MatchState } : {}),
   };
 
-  if (scope?.unrestricted) {
-    return { ...base, isPublicTemplate: false, isTemplate: false };
-  }
-
+  if (scope?.unrestricted) return { ...base, isPublicTemplate: false, isTemplate: false };
   const isGestorScope = Boolean(scope?.ctMemberUserIds && scope.ctMemberUserIds.length > 0);
   const orConditions = buildScopeOrConditions(isGestorScope, createdByUserId, contextId, scope);
-
-  const ctxFilter: Record<string, unknown> = !contextId
-    ? {}
-    : contextId === 'PARTICULAR'
-      ? { ctId: null }
-      : { ctId: contextId };
+  const ctxFilter: Record<string, unknown> = !contextId ? {} : isNonCtContextId(contextId) ? { ctId: null } : { ctId: contextId };
 
   const ownTemplates = { isTemplate: true, createdByUserId, ...ctxFilter };
   const circleTemplates = buildCircleTemplateCondition({

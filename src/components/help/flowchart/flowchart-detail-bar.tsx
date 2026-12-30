@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 import type { DiagramNode } from '@content/help/flowchart-types';
+import { ArrowRightIcon } from '../help-icons';
 
 /** Barra fixa no rodapé do modal com resumo e atalhos do nó selecionado. */
 export function FlowchartDetailBar({
@@ -30,7 +31,7 @@ export function FlowchartDetailBar({
             <button
               type="button"
               onClick={() => onOpenManual(node.articleSlug ?? '', node.anchor)}
-              className="rounded-lg border border-telemetry-border/30 bg-telemetry-card px-3 py-1.5 text-xs font-medium text-telemetry-text-primary hover:border-telemetry-blue/60"
+              className="rounded-lg border border-telemetry-border/30 bg-telemetry-card px-3 py-1.5 text-xs font-medium text-telemetry-text-primary hover:border-telemetry-blue/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"
             >
               Ver no manual
             </button>
@@ -38,9 +39,10 @@ export function FlowchartDetailBar({
           {node.panelHref ? (
             <Link
               href={node.panelHref as Route}
-              className="rounded-lg bg-telemetry-blue px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+              className="inline-flex items-center gap-1 rounded-lg bg-telemetry-blue px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue-light"
             >
-              Abrir tela →
+              <span>Abrir tela</span>
+              <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
             </Link>
           ) : null}
         </div>
