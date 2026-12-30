@@ -13,7 +13,7 @@ import { findDuplicateMatch } from '@/services/match-duplicate.service';
 import { ConflictError } from '@/lib/errors';
 import { getActor } from '@/services/accessService';
 import { checkMatchCreationQuota } from './match-billing-quota.logic';
-import { assertCtWritable } from '@/services/ct-billing-guard';
+import { assertCtWritable, invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import type { RLSUser } from '@/lib/rls-context';
 
 function handlePostMatchError(error: unknown): NextResponse {
@@ -87,6 +87,7 @@ export async function postMatchResponse(
     }
 
     const record = await createMatchRecord(input, currentUserId, user, force);
+    if (resolvedCtId) invalidateCtAccessCache(resolvedCtId);
     return NextResponse.json({ data: record, ...(record && typeof record === 'object' ? record : {}) }, { status: 201 });
   } catch (error) {
     return handlePostMatchError(error);

@@ -13,6 +13,7 @@ const STATUS_BADGE_MAP: Record<string, { label: string; className: string }> = {
   EXPIRED: { label: 'ACESSO RESTRITO', className: 'bg-telemetry-error/20 text-telemetry-error border-telemetry-error/30' },
   PAST_DUE: { label: 'EM ATRASO', className: 'bg-telemetry-orange/20 text-telemetry-orange-light border-telemetry-orange/30' },
   EXEMPT: { label: 'ISENTO', className: 'bg-telemetry-purple/20 text-telemetry-purple border-telemetry-purple/30' },
+  EXEMPTION_EXPIRED: { label: 'ISENÇÃO VENCIDA', className: 'bg-telemetry-error/20 text-telemetry-error border-telemetry-error/35' },
   BASIC_GUARDIAN: { label: 'CONTA BÁSICA', className: 'bg-telemetry-elevated text-telemetry-text-secondary border-telemetry-border/40' },
   CLOSED: { label: 'ENCERRADA', className: 'bg-telemetry-elevated text-telemetry-text-muted border-telemetry-border/30' },
   CANCELED: { label: 'CANCELADA', className: 'bg-telemetry-elevated text-telemetry-text-muted border-telemetry-border/30' },
@@ -57,6 +58,7 @@ export function formatFinancialQuota(user: FinancialUserItem): string {
   if (CLOSED_STATUSES.has(user.status)) return 'Acesso encerrado';
   if (user.status === 'BASIC_GUARDIAN') return 'Supervisão ECA · sem anotação';
   if (user.status === 'EXEMPT') return user.exemptionSummary || 'Ilimitado';
+  if (user.status === 'EXEMPTION_EXPIRED') return 'Isenção vencida · requer ação';
   if (user.matchesLimit != null) return `${user.matchesUsed}/${user.matchesLimit} partidas`;
   if (user.daysRemaining != null) return `${user.daysRemaining} dias restantes`;
   return 'Ilimitado';

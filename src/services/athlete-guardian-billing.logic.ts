@@ -1,14 +1,24 @@
 import { prisma } from '@/lib/prisma';
 import { fetchAllPlans } from '@/core/billing/plans-repository';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
+import { loadTargetExemptionState, type TargetExemptionState } from './billing-exemption-eval.service';
 import type { BillingAccountState } from '@/types/billing';
 
 export interface GuardianLinkedAthleteBillingInput {
+  userId?: string;
   activeArea: string | null;
   playerId?: string | null;
   userBillingExempt?: boolean;
   personalMatchesCount: number;
   userCreatedAt: Date;
+  preloadedUserEx?: TargetExemptionState | null;
+}
+
+async function hasActivePersonalExemption(opts: GuardianLinkedAthleteBillingInput): Promise<boolean> {
+  if (!opts.userBillingExempt) return false;
+  const ex = opts.preloadedUserEx ?? (opts.userId ? await loadTargetExemptionState({ userId: opts.userId }) : null);
+  const hasPolicy = Boolean(ex?.accessEvaluation || ex?.trialBlockedByExemption);
+  return Boolean(ex?.accessEvaluation?.active || !hasPolicy);
 }
 
 /**
@@ -19,7 +29,8 @@ export interface GuardianLinkedAthleteBillingInput {
 export async function resolveGuardianLinkedAthleteBilling(
   opts: GuardianLinkedAthleteBillingInput,
 ): Promise<BillingAccountState | null> {
-  if (opts.activeArea !== 'ATLETA' || !opts.playerId || opts.userBillingExempt) return null;
+  if (opts.activeArea !== 'ATLETA' || !opts.playerId) return null;
+  if (await hasActivePersonalExemption(opts)) return null;
   if (typeof prisma.guardianLink?.findFirst !== 'function') return null;
 
   const link = await prisma.guardianLink.findFirst({

@@ -2,6 +2,7 @@ export type ExemptionTargetType = 'CT' | 'USER';
 export type ExemptionLayer = 'ACCESS_GRANT' | 'FEE_DISCOUNT';
 export type ExemptionStatus = 'ACTIVE' | 'EXHAUSTED' | 'REVOKED';
 export type ExemptionRevokeMode = 'IMMEDIATE' | 'END_OF_CYCLE';
+export type BillingExemptionKind = 'ACTIVE_LIMITED' | 'ACTIVE_RENEWING' | 'CYCLE_QUOTA_REACHED' | 'EXEMPT_ENDED';
 
 export type ExemptionReasonCode =
   | 'COMMERCIAL_PARTNERSHIP'
@@ -49,6 +50,8 @@ export interface FeeDiscountExemptionRecord {
 export interface AccessGrantEvaluation {
   active: boolean;
   exhausted: boolean;
+  cycleQuotaReached?: boolean;
+  exemptionKind?: BillingExemptionKind | null;
   cycleNumber: number;
   cycleStartAt: Date;
   cycleEndAt: Date | null;

@@ -41,7 +41,7 @@ function buildActiveMessage(
   return parts.length > 0 ? `Isenção ativa: ${parts.join(' · ')}.` : 'Conta isenta de cobrança.';
 }
 
-function isGrantExhausted(
+function isDefinitivelyExhausted(
   ex: AccessGrantExemptionRecord,
   cycleNumber: number,
   matchLimit: number | null,
@@ -53,7 +53,8 @@ function isGrantExhausted(
     const cap = ex.autoRenew ? ex.maxCycles : (ex.maxCycles ?? 1);
     if (cap !== null && cycleNumber > cap) return true;
   }
-  return matchLimit !== null && matchesInWindow >= matchLimit;
+  const hasNextRenewableCycle = ex.timeEnabled && ex.autoRenew && (ex.maxCycles === null || cycleNumber < ex.maxCycles);
+  return !hasNextRenewableCycle && matchLimit !== null && matchesInWindow >= matchLimit;
 }
 
 export function evaluateAccessGrant(
@@ -68,18 +69,28 @@ export function evaluateAccessGrant(
     : { cycleNumber: 1, cycleStartAt: grantedAt, cycleEndAt: null, daysRemaining: null };
   const matchLimit = exemption.matchesEnabled ? (exemption.matchLimit ?? 0) : null;
 
-  if (isGrantExhausted(exemption, cycle.cycleNumber, matchLimit, matchesInWindow, now)) {
+  if (isDefinitivelyExhausted(exemption, cycle.cycleNumber, matchLimit, matchesInWindow, now)) {
     return {
-      active: false, exhausted: true, cycleNumber: cycle.cycleNumber,
-      cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
+      active: false, exhausted: true, cycleQuotaReached: false, exemptionKind: 'EXEMPT_ENDED',
+      cycleNumber: cycle.cycleNumber, cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
       matchesLimit: matchLimit, matchesUsed: matchesInWindow, daysRemaining: 0, isLastFree: false,
       message: 'Sua isenção foi encerrada. Escolha um plano para continuar.',
     };
   }
+  if (matchLimit !== null && matchesInWindow >= matchLimit) {
+    return {
+      active: false, exhausted: false, cycleQuotaReached: true, exemptionKind: 'CYCLE_QUOTA_REACHED',
+      cycleNumber: cycle.cycleNumber, cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
+      matchesLimit: matchLimit, matchesUsed: matchesInWindow, daysRemaining: cycle.daysRemaining, isLastFree: false,
+      message: `Franquia do ciclo ${cycle.cycleNumber} atingida (${matchesInWindow}/${matchLimit} partidas). Renova em ${cycle.daysRemaining ?? 0} dia(s).`,
+    };
+  }
+  const isUnlimitedRenewing = exemption.timeEnabled && exemption.autoRenew && exemption.maxCycles === null && !exemption.matchesEnabled;
   const isLastFree = matchLimit !== null && matchLimit > 0 && matchesInWindow === matchLimit - 1;
   return {
-    active: true, exhausted: false, cycleNumber: cycle.cycleNumber,
-    cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
+    active: true, exhausted: false, cycleQuotaReached: false,
+    exemptionKind: isUnlimitedRenewing ? 'ACTIVE_RENEWING' : 'ACTIVE_LIMITED',
+    cycleNumber: cycle.cycleNumber, cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
     matchesLimit: matchLimit, matchesUsed: matchesInWindow, daysRemaining: cycle.daysRemaining,
     isLastFree, message: buildActiveMessage(exemption, cycle.cycleNumber, cycle.daysRemaining, matchesInWindow, matchLimit),
   };

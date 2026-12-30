@@ -40,8 +40,12 @@ export async function syncExemptionAfterPayment(asaasSubscriptionId?: string | n
   });
   if (!ex || ex.status !== 'ACTIVE' || !ex.durationCycles) return;
 
-  const paidCount = sub.discountInvoicesPaid + 1;
-  await prisma.subscription.update({ where: { id: sub.id }, data: { discountInvoicesPaid: paidCount } });
+  const updatedSub = await prisma.subscription.update({
+    where: { id: sub.id },
+    data: { discountInvoicesPaid: { increment: 1 } },
+    select: { discountInvoicesPaid: true },
+  });
+  const paidCount = updatedSub?.discountInvoicesPaid ?? (sub.discountInvoicesPaid + 1);
   if (paidCount < ex.durationCycles) return;
 
   const plans = await fetchAllPlans();

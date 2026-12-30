@@ -30,6 +30,7 @@ export interface RawFinancialUserData {
   exemptionTargetId?: string | null;
   exemptionSummary?: string | null;
   feeDiscountSummary?: string | null;
+  isExemptionExpired?: boolean;
   activeArea?: string | null;
   activeContextId?: string | null;
   billingAccountCreatedAt?: Date;

@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { PlanDefinition, BillingCycle } from '@/types/billing';
+import type { PlanDefinition, BillingCycle, ActiveFeeDiscountInfo } from '@/types/billing';
 import { buildPlanFranchiseLines, resolvePlanTooltip } from '@/core/billing/plan-franchise.logic';
+import { computeDiscountedValue } from '@/core/billing/exemption-summary.logic';
 
 interface PlanCardItemProps {
   plan: PlanDefinition;
   cycle: BillingCycle;
   isSelected: boolean;
   isRecommended?: boolean;
+  activeFeeDiscount?: ActiveFeeDiscountInfo | null;
   onSelect: (planId: PlanDefinition['id']) => void;
 }
 
@@ -17,10 +19,15 @@ export function PlanCardItem({
   cycle,
   isSelected,
   isRecommended = false,
+  activeFeeDiscount,
   onSelect,
 }: PlanCardItemProps) {
   const [showTooltip, setShowTooltip] = useState(false);
   const price = cycle === 'MONTHLY' ? plan.monthlyPrice : plan.yearlyPrice;
+  const finalPrice = activeFeeDiscount
+    ? computeDiscountedValue(price, { ...activeFeeDiscount, id: '', status: 'ACTIVE', grantedAt: '' })
+    : price;
+  const hasDiscount = finalPrice < price;
   const periodLabel = cycle === 'MONTHLY' ? '/mês' : '/ano (pague 10, leve 12)';
   const lines = buildPlanFranchiseLines(plan);
   const tooltipText = resolvePlanTooltip(plan);
@@ -70,7 +77,14 @@ export function PlanCardItem({
         </div>
       </div>
       <div className="text-2xl font-bold tabular-nums text-telemetry-text-primary mb-3">
-        R$ {price.toFixed(2).replace('.', ',')}
+        {hasDiscount && (
+          <span className="block text-xs font-normal line-through text-telemetry-text-muted">
+            R$ {price.toFixed(2).replace('.', ',')}
+          </span>
+        )}
+        <span className={hasDiscount ? 'text-telemetry-volt' : undefined}>
+          R$ {finalPrice.toFixed(2).replace('.', ',')}
+        </span>
         <span className="text-xs font-normal text-telemetry-text-muted ml-1.5">{periodLabel}</span>
       </div>
       <ul className="space-y-1.5 border-t border-telemetry-border/10 pt-3">

@@ -5,9 +5,8 @@ import { recordWebhookEventError, type AsaasWebhookPayload } from './webhook-ded
 import { syncSubscriptionFromPayment } from './webhook-payment-sync.logic';
 import { syncExemptionAfterPayment } from './webhook-exemption-sync.logic';
 import {
-  isFirstInvoiceUnderpaid,
   isLatestSubscriptionInvoice,
-  shouldBlockUnderpayment,
+  validatePaymentUnderpayment,
 } from './webhook-payment-guards.logic';
 
 function isAlreadyPaidInvoice(status?: string | null): boolean {
@@ -49,6 +48,36 @@ async function upsertPaymentInvoice(
   });
 }
 
+async function handlePaymentTransaction(
+  tx: any,
+  payment: NonNullable<AsaasWebhookPayload['payment']>,
+  event: string,
+  isPaid: boolean,
+  isReversal: boolean,
+) {
+  const existingInvoice = await tx.invoice.findUnique({ where: { asaasPaymentId: payment.id } });
+  const wasAlreadyPaid = isAlreadyPaidInvoice(existingInvoice?.status);
+  if (wasAlreadyPaid && !isPaid && !isReversal) return null;
+
+  const prefetched = payment.subscription
+    ? await tx.subscription.findUnique({ where: { asaasSubscriptionId: payment.subscription } })
+    : null;
+  const rejectedReason = await validatePaymentUnderpayment(existingInvoice, prefetched, payment, isPaid, event);
+  if (rejectedReason) return { rejectedReason, ctId: null, userId: null, wasAlreadyPaid };
+
+  const isLatest = isReversal ? await isLatestSubscriptionInvoice(tx, payment.subscription, existingInvoice?.id) : true;
+  const subscription = payment.subscription && !(isPaid && wasAlreadyPaid)
+    ? await syncSubscriptionFromPayment(tx, payment.subscription, event, { isLatestInvoice: isLatest, prefetched })
+    : null;
+  await upsertPaymentInvoice(tx, existingInvoice, subscription, payment, isPaid);
+  return {
+    rejectedReason: null,
+    ctId: subscription?.shouldInvalidate ? subscription.ctId : null,
+    userId: subscription?.invalidateUserId ?? null,
+    wasAlreadyPaid,
+  };
+}
+
 export async function processWebhookPaymentEvent(
   payment: NonNullable<AsaasWebhookPayload['payment']>,
   event: string,
@@ -56,41 +85,9 @@ export async function processWebhookPaymentEvent(
 ) {
   const isPaid = event === 'PAYMENT_CONFIRMED' || event === 'PAYMENT_RECEIVED';
   const isReversal = event === 'PAYMENT_REFUNDED' || event === 'PAYMENT_DELETED' || event === 'PAYMENT_CHARGEBACK_REQUESTED';
-
-  const outcome = await prisma.$transaction(async (tx) => {
-    const existingInvoice = await tx.invoice.findUnique({ where: { asaasPaymentId: payment.id } });
-    if (isAlreadyPaidInvoice(existingInvoice?.status) && !isPaid && !isReversal) return null;
-    if (existingInvoice && shouldBlockUnderpayment(Number(existingInvoice.value), existingInvoice.id, payment.value, isPaid, event)) {
-      return { rejectedReason: 'UNDERPAYMENT_EXISTING_INVOICE', ctId: null, userId: null };
-    }
-
-    const prefetched = payment.subscription
-      ? await tx.subscription.findUnique({ where: { asaasSubscriptionId: payment.subscription } })
-      : null;
-
-    if (!existingInvoice && isPaid && await isFirstInvoiceUnderpaid(prefetched, payment, event)) {
-      return { rejectedReason: 'UNDERPAYMENT_FIRST_INVOICE', ctId: null, userId: null };
-    }
-
-    const isLatest = isReversal
-      ? await isLatestSubscriptionInvoice(tx, payment.subscription, existingInvoice?.id)
-      : true;
-    const subscription = payment.subscription
-      ? await syncSubscriptionFromPayment(tx, payment.subscription, event, { isLatestInvoice: isLatest, prefetched })
-      : null;
-
-    await upsertPaymentInvoice(tx, existingInvoice, subscription, payment, isPaid);
-    return {
-      rejectedReason: null,
-      ctId: subscription?.shouldInvalidate ? subscription.ctId : null,
-      userId: subscription?.invalidateUserId ?? null,
-    };
-  });
-
-  if (outcome?.rejectedReason && eventId) {
-    await recordWebhookEventError(eventId, `${outcome.rejectedReason}:${payment.id}`);
-  }
-  if (!outcome?.rejectedReason && isPaid && payment.subscription) {
+  const outcome = await prisma.$transaction((tx) => handlePaymentTransaction(tx, payment, event, isPaid, isReversal));
+  if (outcome?.rejectedReason && eventId) await recordWebhookEventError(eventId, `${outcome.rejectedReason}:${payment.id}`);
+  if (!outcome?.rejectedReason && isPaid && !outcome?.wasAlreadyPaid && payment.subscription) {
     await syncExemptionAfterPayment(payment.subscription).catch(() => null);
   }
   if (outcome?.userId) invalidateActor(outcome.userId);

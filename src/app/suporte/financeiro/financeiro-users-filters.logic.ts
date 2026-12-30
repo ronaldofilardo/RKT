@@ -5,6 +5,7 @@ export type FinancialUserFilterStatus =
   | 'ACTIVE'
   | 'FREE_TRIAL'
   | 'EXEMPT'
+  | 'EXEMPTION_EXPIRED'
   | 'BASIC_GUARDIAN'
   | 'EXPIRED'
   | 'PAST_DUE'
@@ -17,6 +18,7 @@ export const FILTER_OPTIONS: Array<{ key: FinancialUserFilterStatus; label: stri
   { key: 'ACTIVE', label: 'Ativos' },
   { key: 'FREE_TRIAL', label: 'Degustação' },
   { key: 'EXEMPT', label: 'Isentos' },
+  { key: 'EXEMPTION_EXPIRED', label: 'Isenção vencida' },
   { key: 'BASIC_GUARDIAN', label: 'Conta Básica' },
   { key: 'EXPIRED', label: 'Restritos' },
   { key: 'PAST_DUE', label: 'Em Atraso' },
@@ -27,6 +29,7 @@ const STATUS_GROUPS: Record<Exclude<FinancialUserFilterStatus, 'TODOS'>, string[
   ACTIVE: ['ACTIVE'],
   FREE_TRIAL: ['FREE_TRIAL', 'LAST_FREE', 'TRIAL'],
   EXEMPT: ['EXEMPT'],
+  EXEMPTION_EXPIRED: ['EXEMPTION_EXPIRED'],
   BASIC_GUARDIAN: ['BASIC_GUARDIAN'],
   EXPIRED: ['EXPIRED'],
   PAST_DUE: ['PAST_DUE'],

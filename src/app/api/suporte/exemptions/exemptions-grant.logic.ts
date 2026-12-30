@@ -2,10 +2,12 @@ import { prisma } from '@/lib/prisma';
 import { ApiError } from '@/lib/errors';
 import { isProtectedTarget } from '@/app/api/support/access-requests/support-access.logic';
 import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
+import { invalidateActor } from '@/services/accessService';
 import {
   assertNoActiveSubscriptionForAccessGrant,
   notifyExemptionRecipients,
 } from './exemptions-notify.logic';
+import { applyDiscountToActiveSubscription } from './exemptions-asaas-sync.logic';
 import type { GrantExemptionInput } from '@/schemas/billing-exemption';
 
 async function assertEligibleTarget(actorUserId: string, targetType: 'CT' | 'USER', targetId: string) {
@@ -88,5 +90,10 @@ export async function grantBillingExemption(actorUserId: string, input: GrantExe
   });
 
   if (input.targetType === 'CT') invalidateCtAccessCache(input.targetId);
+  else invalidateActor(input.targetId);
+  const createdDiscount = created.find((item) => item.layer === 'FEE_DISCOUNT');
+  if (createdDiscount) {
+    await applyDiscountToActiveSubscription(input.targetType, input.targetId, createdDiscount as any);
+  }
   return created;
 }

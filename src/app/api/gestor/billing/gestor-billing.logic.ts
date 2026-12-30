@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
+import { loadTargetExemptionState } from '@/services/billing-exemption-eval.service';
 import { EFFECTIVE_CT_SUBSCRIPTION_STATUSES } from '@/services/ct-subscription-select.logic';
 
 export async function loadGestorBillingPayload(ctId: string) {
@@ -42,19 +43,32 @@ export async function loadGestorBillingPayload(ctId: string) {
   if (!ct) return null;
 
   const sub = ct.subscriptions[0] ?? null;
+  const ctExemption = await loadTargetExemptionState({ ctId });
+  const hasPolicyRecord = Boolean(ctExemption.accessEvaluation || ctExemption.trialBlockedByExemption);
   const billingState = calculateBillingState({
     activeArea: 'GESTOR',
     activeContextId: `ct_${ctId}`,
-    isBillingExempt: isCtBillingExemptActive(ct),
+    isBillingExempt: hasPolicyRecord ? false : isCtBillingExemptActive(ct),
+    accessExemption: ctExemption.accessEvaluation,
+    trialBlockedByExemption: ctExemption.trialBlockedByExemption,
     hasActivePaidPlan: sub?.status === 'ACTIVE',
     subscriptionStatus: sub?.status ?? null,
     pastDueSince: sub?.pastDueSince ?? null,
-    matchesCount: 0,
+    matchesCount: ctExemption.accessEvaluation?.matchesUsed ?? 0,
     accountCreatedAt: ct.createdAt,
   });
 
   return {
-    billingState,
+    billingState: {
+      ...billingState,
+      activeFeeDiscount: ctExemption.feeDiscount
+        ? {
+            discountPercent: ctExemption.feeDiscount.discountPercent,
+            discountFixedCents: ctExemption.feeDiscount.discountFixedCents,
+            durationCycles: ctExemption.feeDiscount.durationCycles,
+          }
+        : null,
+    },
     subscription: sub
       ? {
           planTier: sub.planTier,

@@ -47,11 +47,12 @@ describe('isMatchReadOnlyExpired', () => {
     expect(resolveCtAccessLevel).not.toHaveBeenCalled();
   });
 
-  it('retorna false sem chamar resolveUserBillingState quando usuário tem billingExempt', async () => {
+  it('delega para resolveUserBillingState mesmo quando billingExempt legado é true para avaliar expiração', async () => {
     (prisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
       createdAt: new Date('2025-01-01'),
       billingExempt: true,
     });
+    (resolveUserBillingState as jest.Mock).mockResolvedValueOnce({ status: 'EXEMPT' });
 
     const result = await isMatchReadOnlyExpired(
       { id: 'u-exempt', role: 'ANNOTATOR', contextId: 'PARTICULAR', activeArea: 'TREINADOR_AVULSO' },
@@ -59,10 +60,6 @@ describe('isMatchReadOnlyExpired', () => {
     );
 
     expect(result).toBe(false);
-    expect(prisma.user.findUnique).toHaveBeenCalledWith({
-      where: { id: 'u-exempt' },
-      select: expect.objectContaining({ createdAt: true, billingExempt: true }),
-    });
-    expect(resolveUserBillingState).not.toHaveBeenCalled();
+    expect(resolveUserBillingState).toHaveBeenCalledTimes(1);
   });
 });

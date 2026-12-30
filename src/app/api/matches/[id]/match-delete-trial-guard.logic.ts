@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
+import { loadTargetExemptionState } from '@/services/billing-exemption-eval.service';
 import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
 import type { Actor } from '@/core/access';
 
@@ -26,12 +27,20 @@ async function checkClubTrialDelete(ctId: string): Promise<NextResponse | null> 
   });
   if (!ct) return null;
   const sub = ct.subscriptions[0];
+  const ctEx = await loadTargetExemptionState({ ctId });
+  const hasPolicy = Boolean(ctEx.accessEvaluation || ctEx.trialBlockedByExemption);
   const state = calculateBillingState({
-    activeArea: 'GESTOR', activeContextId: ctId, isBillingExempt: isCtBillingExemptActive(ct),
+    activeArea: 'GESTOR', activeContextId: ctId,
+    isBillingExempt: hasPolicy ? false : isCtBillingExemptActive(ct),
+    accessExemption: ctEx.accessEvaluation, trialBlockedByExemption: ctEx.trialBlockedByExemption,
     hasActivePaidPlan: sub?.status === 'ACTIVE', subscriptionStatus: sub?.status ?? null,
-    pastDueSince: sub?.pastDueSince ?? null, matchesCount: 0, accountCreatedAt: ct.createdAt,
+    pastDueSince: sub?.pastDueSince ?? null, matchesCount: ctEx.accessEvaluation?.matchesUsed ?? 0,
+    accountCreatedAt: ct.createdAt,
   });
-  return state.status === 'FREE_TRIAL' || state.status === 'LAST_FREE' ? denyTrialDelete() : null;
+  if (state.status === 'FREE_TRIAL' || (state.status === 'LAST_FREE' && !ctEx.accessEvaluation?.active)) {
+    return denyTrialDelete();
+  }
+  return null;
 }
 
 async function checkUserTrialDelete(userId: string, actor?: Actor): Promise<NextResponse | null> {

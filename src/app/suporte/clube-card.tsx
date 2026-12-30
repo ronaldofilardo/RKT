@@ -37,9 +37,16 @@ export function ClubeCard({
       >
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm font-semibold text-telemetry-text-primary leading-snug">{ct.name}</h3>
-          <span className={`px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${badge.className}`}>
-            {badge.label}
-          </span>
+          <div className="flex items-center gap-1 shrink-0">
+            {ct.billingExempt && (
+              <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-purple/20 text-telemetry-purple border border-telemetry-purple/30">
+                Isento
+              </span>
+            )}
+            <span className={`px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap ${badge.className}`}>
+              {badge.label}
+            </span>
+          </div>
         </div>
         <p className="text-xs text-telemetry-text-muted truncate">{ct.legalName || '-'}</p>
         <div className="flex items-center justify-between gap-2 pt-1 text-xs text-telemetry-text-muted">

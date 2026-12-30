@@ -50,14 +50,17 @@ describe('Financeiro — Conta Básica, Via Academia e Filtros', () => {
     expect(screen.queryByRole('button', { name: 'Isenção' })).not.toBeInTheDocument();
   });
 
-  it('filtra corretamente por chip Conta Básica e por perfil', () => {
+  it('filtra corretamente por chip Conta Básica, Isenção vencida e por perfil', () => {
     const basic = makeItem();
     const exempt = makeItem({ id: 'u-3', status: 'EXEMPT', profiles: ['Gestor'] });
+    const expiredEx = makeItem({ id: 'u-4', status: 'EXEMPTION_EXPIRED', planName: 'Isenção Vencida', profiles: ['Treinador Particular'] });
 
     expect(matchesFinancialUserFilter(basic, '', 'BASIC_GUARDIAN', 'RESPONSAVEL')).toBe(true);
     expect(matchesFinancialUserFilter(basic, '', 'EXEMPT', 'TODOS')).toBe(false);
     expect(matchesFinancialUserFilter(exempt, '', 'EXEMPT', 'GESTOR')).toBe(true);
     expect(matchesFinancialUserFilter(exempt, '', 'EXEMPT', 'RESPONSAVEL')).toBe(false);
+    expect(matchesFinancialUserFilter(expiredEx, '', 'EXEMPTION_EXPIRED', 'TREINADOR')).toBe(true);
+    expect(matchesFinancialUserFilter(expiredEx, '', 'EXEMPT', 'TODOS')).toBe(false);
   });
 });
 

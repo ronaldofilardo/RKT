@@ -89,6 +89,7 @@ export function ClubesSection({
         onClose={() => setDrawerClubId(null)} onEditGestor={gestorActions.setEditingUser}
         onRevokeGestorSessions={gestorActions.setRevokeTarget}
         onGenerateGestorLink={(u) => void gestorActions.handleGenerateLink(u)}
+        onRefresh={onRefresh}
       />
       <ClubeGestorModals actions={gestorActions} onEditUser={onEditUser} />
     </div>

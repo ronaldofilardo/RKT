@@ -9,33 +9,35 @@ export const TRIAL_MAX_DAYS = 30;
 export const TRIAL_MAX_MATCHES = 3;
 
 function buildExemptOrInternalState(input: QuotaEvaluationInput): BillingAccountState | null {
-  if (input.accessExemption?.active) {
+  const target = resolveBillingTarget(input);
+  if (input.accessExemption?.active || input.accessExemption?.cycleQuotaReached) {
     const ex = input.accessExemption;
+    const isQuota = Boolean(ex.cycleQuotaReached);
     return {
-      status: ex.isLastFree ? 'LAST_FREE' : 'EXEMPT', target: resolveBillingTarget(input), planId: null,
+      status: isQuota ? 'EXPIRED' : (ex.isLastFree ? 'LAST_FREE' : 'EXEMPT'), target, planId: null,
       matchesUsed: ex.matchesUsed, matchesLimit: ex.matchesLimit, daysRemaining: ex.daysRemaining, daysLimit: null,
-      canCreateMatch: true, canAddAthletes: true, message: ex.message,
+      canCreateMatch: !isQuota, canAddAthletes: !isQuota, exemptionKind: ex.exemptionKind ?? null, message: ex.message,
     };
   }
   if (input.isBillingExempt) {
     return {
-      status: 'EXEMPT', target: resolveBillingTarget(input), planId: null,
-      matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining: null, daysLimit: null,
-      canCreateMatch: true, canAddAthletes: true, message: 'Clube ou academia isento de cobrança.',
+      status: 'EXEMPT', target, planId: null, matchesUsed: input.matchesCount, matchesLimit: null,
+      daysRemaining: null, daysLimit: null, canCreateMatch: true, canAddAthletes: true,
+      message: 'Clube ou academia isento de cobrança.',
     };
   }
   if (input.role === 'ADMIN' || input.role === 'SUPORTE' || input.activeArea === 'ADMIN' || input.activeArea === 'SUPORTE') {
     return {
-      status: 'ACTIVE', target: null, planId: null,
-      matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining: null, daysLimit: null,
-      canCreateMatch: true, canAddAthletes: true, message: 'Acesso administrativo ilimitado.',
+      status: 'ACTIVE', target: null, planId: null, matchesUsed: input.matchesCount, matchesLimit: null,
+      daysRemaining: null, daysLimit: null, canCreateMatch: true, canAddAthletes: true,
+      message: 'Acesso administrativo ilimitado.',
     };
   }
   if (input.activeArea === 'RESPONSAVEL' && input.canOperate === false && !input.hasActivePaidPlan) {
     return {
-      status: 'EXEMPT', target: 'RESPONSAVEL', planId: null,
-      matchesUsed: input.matchesCount, matchesLimit: null, daysRemaining: null, daysLimit: null,
-      canCreateMatch: false, canAddAthletes: false, message: 'Conta gratuita de Responsável Legal.',
+      status: 'EXEMPT', target: 'RESPONSAVEL', planId: null, matchesUsed: input.matchesCount, matchesLimit: null,
+      daysRemaining: null, daysLimit: null, canCreateMatch: false, canAddAthletes: false,
+      message: 'Conta gratuita de Responsável Legal.',
     };
   }
   return null;
@@ -64,6 +66,7 @@ export function calculateBillingState(input: QuotaEvaluationInput): BillingAccou
     return {
       status: 'EXPIRED', target, planId: null, matchesUsed: input.matchesCount, matchesLimit: 0,
       daysRemaining: 0, daysLimit: 0, canCreateMatch: false, canAddAthletes: false,
+      exemptionKind: 'EXEMPT_ENDED',
       message: 'Sua isenção foi encerrada. Escolha um plano para continuar.',
     };
   }

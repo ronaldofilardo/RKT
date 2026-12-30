@@ -38,6 +38,12 @@ export interface PlanDefinition {
   isActive?: boolean;
 }
 
+export interface ActiveFeeDiscountInfo {
+  discountPercent: number | null;
+  discountFixedCents: number | null;
+  durationCycles: number | null;
+}
+
 export interface BillingAccountState {
   status: BillingStatus;
   target: BillingTarget | null;
@@ -57,5 +63,7 @@ export interface BillingAccountState {
   trialNoticeMilestone?: 'D+0' | 'D+15' | 'D+23' | 'D+29' | null;
   trialReadOnlyEndsAt?: string | null;
   trialRetentionEndsAt?: string | null;
+  activeFeeDiscount?: ActiveFeeDiscountInfo | null;
+  exemptionKind?: 'ACTIVE_LIMITED' | 'ACTIVE_RENEWING' | 'CYCLE_QUOTA_REACHED' | 'EXEMPT_ENDED' | null;
   message: string;
 }

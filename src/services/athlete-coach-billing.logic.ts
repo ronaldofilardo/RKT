@@ -1,6 +1,7 @@
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { evaluateDelinquencyStage } from '@/domain/delinquency-rules';
 import { hasPersonalActiveSubscription } from './ct-billing-guard';
+import { loadTargetExemptionState, type TargetExemptionState } from './billing-exemption-eval.service';
 import {
   findActiveCoachLinksForUser,
   getLatestPersonalSubscription,
@@ -18,23 +19,32 @@ function buildCoachActiveState(coachName: string): BillingAccountState {
   };
 }
 
-function isCoachSubscriptionWritable(coach: {
+async function isCoachSubscriptionWritable(coach: {
+  id?: string;
   billingExempt?: boolean;
   subscriptions: Array<{ status: string; pastDueSince: Date | null }>;
-}): boolean {
-  if (coach.billingExempt) return true;
+}): Promise<boolean> {
+  if (coach.id) {
+    const coachEx = await loadTargetExemptionState({ userId: coach.id });
+    if (coachEx.accessEvaluation?.active) return true;
+    if (coachEx.accessEvaluation || coachEx.trialBlockedByExemption) {
+      // Existe política explícita (expirada/revogada): não usar fallback legado.
+    } else if (coach.billingExempt) {
+      return true;
+    }
+  } else if (coach.billingExempt) {
+    return true;
+  }
   const sub = coach.subscriptions[0];
   if (!sub) return false;
   if (sub.status === 'ACTIVE') return true;
-  if (sub.status === 'PAST_DUE') {
-    return evaluateDelinquencyStage(sub.pastDueSince).stage === 'GRACE_D0_D5';
-  }
+  if (sub.status === 'PAST_DUE') return evaluateDelinquencyStage(sub.pastDueSince).stage === 'GRACE_D0_D5';
   return false;
 }
 
 /**
  * Resolve o estado de billing para atleta vinculado a Treinador Particular.
- * Apenas treinador isento, pagante ativo ou em carência D0-D5 concede acesso ao atleta.
+ * Apenas treinador isento ativo, pagante ativo ou em carência D0-D5 concede acesso ao atleta.
  */
 export async function resolveCoachLinkedAthleteBilling(opts: {
   userId: string;
@@ -43,14 +53,18 @@ export async function resolveCoachLinkedAthleteBilling(opts: {
   userCreatedAt: Date;
   userBillingExempt?: boolean;
   playerId?: string | null;
+  preloadedUserEx?: TargetExemptionState | null;
 }): Promise<BillingAccountState | null> {
   if (opts.activeArea !== 'ATLETA') return null;
-  if (opts.userBillingExempt) {
-    return {
-      status: 'EXEMPT', target: 'ATLETA_INDEPENDENTE', planId: null, matchesUsed: opts.personalMatchesCount,
-      matchesLimit: null, daysRemaining: null, daysLimit: null, canCreateMatch: true, canAddAthletes: true,
-      message: 'Conta isenta de cobrança.',
-    };
+  const userEx = opts.preloadedUserEx ?? await loadTargetExemptionState({ userId: opts.userId });
+  const hasUserPolicy = Boolean(userEx.accessEvaluation || userEx.trialBlockedByExemption);
+  if (userEx.accessEvaluation?.active || (!hasUserPolicy && opts.userBillingExempt)) {
+    return calculateBillingState({
+      activeArea: 'ATLETA', activeContextId: null,
+      isBillingExempt: !hasUserPolicy && Boolean(opts.userBillingExempt),
+      accessExemption: userEx.accessEvaluation, trialBlockedByExemption: userEx.trialBlockedByExemption,
+      matchesCount: opts.personalMatchesCount, accountCreatedAt: opts.userCreatedAt,
+    });
   }
   const links = await findActiveCoachLinksForUser(opts.userId);
   if (!links || links.length === 0) return null;
@@ -63,8 +77,9 @@ export async function resolveCoachLinkedAthleteBilling(opts: {
     };
   }
 
-  const activeCoach = links.find(({ coach }) => isCoachSubscriptionWritable(coach));
-  if (activeCoach) return buildCoachActiveState(activeCoach.coach.name);
+  const writableChecks = await Promise.all(links.map((l) => isCoachSubscriptionWritable(l.coach)));
+  const activeIdx = writableChecks.findIndex(Boolean);
+  if (activeIdx >= 0) return buildCoachActiveState(links[activeIdx].coach.name);
 
   const coachWithEndedSub = links.find(({ coach }) => coach.subscriptions.length > 0);
   if (!coachWithEndedSub) return null;
@@ -73,6 +88,7 @@ export async function resolveCoachLinkedAthleteBilling(opts: {
   const notice = firstSubStatus === 'CANCELED' || firstSubStatus === 'INACTIVE' ? 'COACH_CANCELED' : 'COACH_EXPIRED';
   const personalState = calculateBillingState({
     activeArea: 'ATLETA', activeContextId: null, hasActivePaidPlan: false,
+    trialBlockedByExemption: userEx.trialBlockedByExemption,
     matchesCount: opts.personalMatchesCount, accountCreatedAt: opts.userCreatedAt,
   });
 

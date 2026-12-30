@@ -49,15 +49,22 @@ export function AvulsoUsersTable({ users, emptyMessage, title, onManageExemption
                     {u.cpf?.startsWith('PLACEHOLDER_') ? 'Não informado' : u.cpf}
                   </td>
                   <td className="px-3 py-3 text-sm hidden md:table-cell">
-                    <span
-                      className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                        u.isActive
-                          ? 'bg-telemetry-volt/20 text-telemetry-volt'
-                          : 'bg-telemetry-text-muted/20 text-telemetry-text-muted'
-                      }`}
-                    >
-                      {u.isActive ? 'Ativo' : 'Inativo'}
-                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                          u.isActive
+                            ? 'bg-telemetry-volt/20 text-telemetry-volt'
+                            : 'bg-telemetry-text-muted/20 text-telemetry-text-muted'
+                        }`}
+                      >
+                        {u.isActive ? 'Ativo' : 'Inativo'}
+                      </span>
+                      {u.billingExempt && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-purple/20 text-telemetry-purple border border-telemetry-purple/30">
+                          Isento
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-3 py-3 text-sm text-telemetry-text-muted hidden lg:table-cell">
                     {formatDate(u.createdAt)}

@@ -15,10 +15,11 @@ interface ClubeDetailsDrawerProps {
   onEditGestor: (user: UserItem) => void;
   onRevokeGestorSessions: (user: UserItem) => void;
   onGenerateGestorLink: (user: UserItem) => void;
+  onRefresh?: () => void;
 }
 
 export function ClubeDetailsDrawer({
-  club, gestores, onClose, onEditGestor, onRevokeGestorSessions, onGenerateGestorLink,
+  club, gestores, onClose, onEditGestor, onRevokeGestorSessions, onGenerateGestorLink, onRefresh,
 }: ClubeDetailsDrawerProps) {
   const [exemptionOpen, setExemptionOpen] = useState(false);
   const athletesState = useClubAthletes(club?.id ?? null);
@@ -80,7 +81,7 @@ export function ClubeDetailsDrawer({
         </section>
 
         <ClubeDrawerAthletesList state={athletesState} />
-        <GerenciarIsencaoModal open={exemptionOpen} onOpenChange={setExemptionOpen} targetType="CT" targetId={club.id} targetName={club.name} />
+        <GerenciarIsencaoModal open={exemptionOpen} onOpenChange={setExemptionOpen} targetType="CT" targetId={club.id} targetName={club.name} onChanged={onRefresh} />
       </aside>
     </div>
   );

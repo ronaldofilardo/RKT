@@ -45,6 +45,7 @@ export interface FinancialOverviewData {
     accessGrantCount: number;
     feeDiscountCount: number;
     longRunningRenewingCount: number;
+    expiredCount?: number;
   };
 }
 

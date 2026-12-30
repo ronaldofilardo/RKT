@@ -58,6 +58,11 @@ export function FinanceiroOverviewSubtab() {
               Acesso gratuito: <strong className="text-telemetry-volt">{data.exemptions.accessGrantCount}</strong> · Desconto mensalidade: <strong className="text-telemetry-blue">{data.exemptions.feeDiscountCount}</strong>
             </span>
           </div>
+          {(data.exemptions.expiredCount ?? 0) > 0 && (
+            <div role="status" className="p-3 rounded-lg bg-telemetry-error/10 border border-telemetry-error/30 text-xs text-telemetry-error">
+              <strong>{data.exemptions.expiredCount}</strong> isenção(ões) vencida(s) — acesse <strong>Assinaturas &amp; Usuários</strong> e filtre por <strong>Isenção vencida</strong> para revisar.
+            </div>
+          )}
           {data.exemptions.longRunningRenewingCount > 0 && (
             <div role="status" className="p-3 rounded-lg bg-telemetry-alert/10 border border-telemetry-alert/30 text-xs text-telemetry-alert">
               Atenção: <strong>{data.exemptions.longRunningRenewingCount}</strong> isenção(ões) por prazo renovável sem teto ativa(s) há mais de 90 dias.

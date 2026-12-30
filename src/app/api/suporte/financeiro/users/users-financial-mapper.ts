@@ -81,6 +81,9 @@ export function mapUserFinancialStatus(user: RawFinancialUserData) {
   const sub = user.subscription;
   if (user.isActive === false) return { ...base, status: 'CLOSED', planTier: sub?.planTier ?? null, planName: 'Conta Encerrada', canCreateMatch: false, message: 'Conta encerrada.' };
   if (user.isBillingExempt === true) return { ...base, status: 'EXEMPT', planName: user.clubName ? 'Isento (Clube)' : 'Isento', canCreateMatch: true, message: user.exemptionSummary ?? 'Conta isenta de cobrança.' };
+  if (user.isExemptionExpired === true && sub?.status !== 'ACTIVE' && sub?.status !== 'PAST_DUE') {
+    return { ...base, status: 'EXEMPTION_EXPIRED', planName: 'Isenção Vencida', canCreateMatch: false, message: 'Isenção vencida — requer renovação ou assinatura.' };
+  }
   if (user.isBasicGuardian === true) return { ...base, status: 'BASIC_GUARDIAN', planName: 'Conta Básica (ECA)', canCreateMatch: false, message: 'Supervisão ECA gratuita · sem anotação.' };
   if (sub?.status === 'CANCELED' || sub?.status === 'INACTIVE') return mapCanceledOrInactiveSub(base, sub);
   if (user.isLinkedToClubPlan === true) return { ...base, status: 'ACTIVE', planName: 'Via clube', canCreateMatch: true, message: 'Acesso ativo via clube.' };

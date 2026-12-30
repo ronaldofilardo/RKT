@@ -27,6 +27,7 @@ export interface TrainingCenter {
   closureReason?: string | null;
   closureDecidedAt?: string | null;
   closureDecidedByUserId?: string | null;
+  billingExempt?: boolean;
 }
 
 export interface UserItem {
@@ -41,6 +42,7 @@ export interface UserItem {
   hasPlayer?: boolean;
   hasPlayerCt?: boolean;
   hasGuardianLink?: boolean;
+  billingExempt?: boolean;
 }
 
 export interface MembershipItem {

@@ -48,6 +48,7 @@ export function LastFreeAccessModal({
           onSelectPlan={setSelectedPlanId}
           cycle={cycle}
           onCycleChange={setCycle}
+          activeFeeDiscount={billing.activeFeeDiscount}
         />
 
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 pt-4 border-t border-telemetry-border/10">

@@ -1,7 +1,7 @@
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 import { hasPersonalActiveSubscription } from './ct-billing-guard';
-import { loadTargetExemptionState } from './billing-exemption-eval.service';
+import { loadTargetExemptionState, type TargetExemptionState } from './billing-exemption-eval.service';
 import { findClubLinksForAthleteUser } from './athlete-club-billing-queries.logic';
 import type { BillingAccountState } from '@/types/billing';
 
@@ -11,42 +11,38 @@ function buildPersonalFallbackState(
   clubName: string | null,
 ): BillingAccountState {
   const personalState = calculateBillingState({
-    activeArea: 'ATLETA',
-    activeContextId: null,
-    hasActivePaidPlan: false,
+    activeArea: 'ATLETA', activeContextId: null, hasActivePaidPlan: false,
     trialBlockedByExemption: opts.trialBlockedByExemption ?? false,
-    matchesCount: opts.personalMatchesCount ?? 0,
-    accountCreatedAt: opts.userCreatedAt ?? new Date(),
+    matchesCount: opts.personalMatchesCount ?? 0, accountCreatedAt: opts.userCreatedAt ?? new Date(),
   });
   return { ...personalState, linkedEntityNotice: notice, linkedEntityName: clubName };
 }
 
-/**
- * Resolve o estado de billing para atleta vinculado a clube(s) via PlayerCT.
- * Retorna null quando o atleta está em contexto PARTICULAR ou não possui vínculo ativo com clube.
- */
+function resolvePersonalExemptionIfActive(
+  userEx: TargetExemptionState,
+  opts: { userBillingExempt?: boolean; personalMatchesCount?: number; userCreatedAt?: Date },
+): BillingAccountState | null {
+  const hasUserPolicy = Boolean(userEx.accessEvaluation || userEx.trialBlockedByExemption);
+  if (!userEx.accessEvaluation?.active && (hasUserPolicy || !opts.userBillingExempt)) return null;
+  return calculateBillingState({
+    activeArea: 'ATLETA', activeContextId: null, isBillingExempt: !hasUserPolicy && Boolean(opts.userBillingExempt),
+    accessExemption: userEx.accessEvaluation, trialBlockedByExemption: userEx.trialBlockedByExemption,
+    matchesCount: opts.personalMatchesCount ?? 0, accountCreatedAt: opts.userCreatedAt ?? new Date(),
+  });
+}
+
 export async function resolveClubLinkedAthleteBilling(opts: {
-  userId: string;
-  activeContextId: string | null;
-  activeArea: string | null;
-  personalMatchesCount?: number;
-  userCreatedAt?: Date;
-  userBillingExempt?: boolean;
-  playerId?: string | null;
+  userId: string; activeContextId: string | null; activeArea: string | null;
+  personalMatchesCount?: number; userCreatedAt?: Date; userBillingExempt?: boolean;
+  playerId?: string | null; preloadedUserEx?: TargetExemptionState | null;
 }): Promise<BillingAccountState | null> {
-  if (opts.userBillingExempt && opts.activeArea === 'ATLETA') {
-    return {
-      status: 'EXEMPT', target: 'ATLETA_INDEPENDENTE', planId: null,
-      matchesUsed: opts.personalMatchesCount ?? 0, matchesLimit: null, daysRemaining: null, daysLimit: null,
-      canCreateMatch: true, canAddAthletes: true, message: 'Conta isenta de cobrança.',
-    };
-  }
-  if (opts.activeContextId === 'PARTICULAR' || opts.activeArea !== 'ATLETA') return null;
+  if (opts.activeArea !== 'ATLETA') return null;
+  const userEx = opts.preloadedUserEx ?? await loadTargetExemptionState({ userId: opts.userId });
+  const directEx = resolvePersonalExemptionIfActive(userEx, opts);
+  if (directEx) return directEx;
+  if (opts.activeContextId === 'PARTICULAR') return null;
 
-  const normalizedCtId = opts.activeContextId?.startsWith('ct_')
-    ? opts.activeContextId.slice(3)
-    : opts.activeContextId;
-
+  const normalizedCtId = opts.activeContextId?.startsWith('ct_') ? opts.activeContextId.slice(3) : opts.activeContextId;
   const links = await findClubLinksForAthleteUser(opts.userId, normalizedCtId);
   if (!links || links.length === 0) return null;
 
@@ -58,7 +54,6 @@ export async function resolveClubLinkedAthleteBilling(opts: {
     };
   }
 
-  const userEx = await loadTargetExemptionState({ userId: opts.userId });
   const fallbackOpts = { ...opts, trialBlockedByExemption: userEx.trialBlockedByExemption };
   const states = await Promise.all(links.map(async ({ ct }) => {
     if (ct.status === 'SUSPENDED') {

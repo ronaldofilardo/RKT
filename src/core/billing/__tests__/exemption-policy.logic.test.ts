@@ -33,7 +33,13 @@ describe('exemption-policy.logic (2 camadas ortogonais)', () => {
 
     expect(windowStart.toISOString()).toBe(expectedStart.toISOString());
     expect(evaluateAccessGrant(mix, 9, day35)?.isLastFree).toBe(true);
-    expect(evaluateAccessGrant(mix, 10, day35)?.exhausted).toBe(true);
+    const quotaHit = evaluateAccessGrant(mix, 10, day35);
+    expect(quotaHit?.active).toBe(false);
+    expect(quotaHit?.exhausted).toBe(false);
+    expect(quotaHit?.cycleQuotaReached).toBe(true);
+
+    const singlePack: AccessGrantExemptionRecord = { ...mix, timeEnabled: false, autoRenew: false };
+    expect(evaluateAccessGrant(singlePack, 10, day35)?.exhausted).toBe(true);
   });
 
   it('aplica desconto percentual e fixo respeitando piso mínimo de R$ 5,00', () => {

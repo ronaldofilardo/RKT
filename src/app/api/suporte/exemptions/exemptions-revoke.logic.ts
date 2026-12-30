@@ -2,40 +2,43 @@ import { prisma } from '@/lib/prisma';
 import { ApiError } from '@/lib/errors';
 import { computeCycleWindow } from '@/core/billing/exemption-policy.logic';
 import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
+import { invalidateActor } from '@/services/accessService';
 import { notifyExemptionRecipients } from './exemptions-notify.logic';
+import { restoreSubscriptionsAfterDiscountRevoke } from './exemptions-asaas-sync.logic';
 import type { RevokeExemptionInput } from '@/schemas/billing-exemption';
 
-async function applyEndOfCycleRevoke(
+async function recordRevokeAuditAndNotify(
   tx: any,
   existing: any,
   actorUserId: string,
-  revokeReason: string | null,
-  now: Date,
+  meta: Record<string, unknown>,
 ) {
+  const targetId = existing.ctId ?? existing.userId ?? existing.id;
+  await tx.auditLog.create({
+    data: {
+      actorUserId, action: 'BILLING_EXEMPT_REVOKED',
+      resourceType: existing.targetType === 'CT' ? 'TrainingCenter' : 'User',
+      resourceId: targetId, ctId: existing.ctId,
+      meta: { exemptionId: existing.id, layer: existing.layer, ...meta },
+    },
+  });
+  await notifyExemptionRecipients(
+    tx, existing.targetType as 'CT' | 'USER', existing.ctId ?? existing.userId ?? '',
+    'BILLING_EXEMPT_REVOKED', { exemptionId: existing.id, layer: existing.layer, ...meta },
+  );
+}
+
+async function applyEndOfCycleRevoke(tx: any, existing: any, actorUserId: string, revokeReason: string | null, now: Date) {
   const { cycleNumber } = computeCycleWindow(existing.grantedAt, existing.cycleDays, now);
   const item = await tx.billingExemption.update({
     where: { id: existing.id },
     data: { autoRenew: false, maxCycles: cycleNumber, revokeMode: 'END_OF_CYCLE', revokeReason, revokedByUserId: actorUserId },
   });
-  await tx.auditLog.create({
-    data: {
-      actorUserId, action: 'BILLING_EXEMPT_REVOKED',
-      resourceType: existing.targetType === 'CT' ? 'TrainingCenter' : 'User',
-      resourceId: existing.ctId ?? existing.userId ?? existing.id,
-      ctId: existing.ctId,
-      meta: { exemptionId: existing.id, layer: existing.layer, revokeMode: 'END_OF_CYCLE', finalCycle: cycleNumber },
-    },
-  });
+  await recordRevokeAuditAndNotify(tx, existing, actorUserId, { revokeMode: 'END_OF_CYCLE', finalCycle: cycleNumber });
   return item;
 }
 
-async function applyImmediateRevoke(
-  tx: any,
-  existing: any,
-  actorUserId: string,
-  revokeReason: string | null,
-  now: Date,
-) {
+async function applyImmediateRevoke(tx: any, existing: any, actorUserId: string, revokeReason: string | null, now: Date) {
   const item = await tx.billingExemption.update({
     where: { id: existing.id },
     data: { status: 'REVOKED', autoRenew: false, revokedAt: now, revokedByUserId: actorUserId, revokeMode: 'IMMEDIATE', revokeReason },
@@ -47,22 +50,7 @@ async function applyImmediateRevoke(
       await tx.user.update({ where: { id: existing.userId }, data: { billingExempt: false, trialExpiredAt: now } });
     }
   }
-  await tx.auditLog.create({
-    data: {
-      actorUserId, action: 'BILLING_EXEMPT_REVOKED',
-      resourceType: existing.targetType === 'CT' ? 'TrainingCenter' : 'User',
-      resourceId: existing.ctId ?? existing.userId ?? existing.id,
-      ctId: existing.ctId,
-      meta: { exemptionId: existing.id, layer: existing.layer, revokeMode: 'IMMEDIATE', reason: revokeReason },
-    },
-  });
-  await notifyExemptionRecipients(
-    tx,
-    existing.targetType as 'CT' | 'USER',
-    existing.ctId ?? existing.userId ?? '',
-    'BILLING_EXEMPT_REVOKED',
-    { exemptionId: existing.id, layer: existing.layer, revokeMode: 'IMMEDIATE' },
-  );
+  await recordRevokeAuditAndNotify(tx, existing, actorUserId, { revokeMode: 'IMMEDIATE', reason: revokeReason });
   return item;
 }
 
@@ -86,5 +74,9 @@ export async function revokeBillingExemption(
       : applyImmediateRevoke(tx, existing, actorUserId, reason, now)
   ));
   if (existing.ctId) invalidateCtAccessCache(existing.ctId);
+  if (existing.userId) invalidateActor(existing.userId);
+  if (existing.layer === 'FEE_DISCOUNT') {
+    await restoreSubscriptionsAfterDiscountRevoke(existing.id);
+  }
   return updated;
 }

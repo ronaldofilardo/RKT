@@ -46,7 +46,7 @@ export async function isMatchReadOnlyExpired(
           memberships: { where: { status: 'ACTIVE' }, select: { kind: true, ctId: true, status: true } },
         },
   });
-  if (!dbUser || dbUser.billingExempt) return false;
+  if (!dbUser) return false;
 
   const billing = await resolveUserBillingState({
     userId: user.id,

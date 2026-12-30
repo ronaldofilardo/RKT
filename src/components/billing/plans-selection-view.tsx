@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import type { PlanDefinition, BillingTarget, PlanTier, BillingCycle } from '@/types/billing';
+import type { PlanDefinition, BillingTarget, PlanTier, BillingCycle, ActiveFeeDiscountInfo } from '@/types/billing';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
 import { getRecommendedPlanIdForTarget } from '@/core/billing/plan-recommendation.logic';
 import { PlanCardItem } from './plan-card-item';
@@ -13,14 +13,11 @@ interface PlansSelectionViewProps {
   onSelectPlan: (id: PlanTier) => void;
   cycle: BillingCycle;
   onCycleChange: (cycle: BillingCycle) => void;
+  activeFeeDiscount?: ActiveFeeDiscountInfo | null;
 }
 
 export function PlansSelectionView({
-  target,
-  selectedPlanId,
-  onSelectPlan,
-  cycle,
-  onCycleChange,
+  target, selectedPlanId, onSelectPlan, cycle, onCycleChange, activeFeeDiscount,
 }: PlansSelectionViewProps) {
   const [catalog, setCatalog] = useState<PlanDefinition[]>(BILLING_PLANS);
   const [catalogWarning, setCatalogWarning] = useState<string | null>(null);
@@ -91,6 +88,7 @@ export function PlansSelectionView({
             cycle={cycle}
             isSelected={selectedPlanId === plan.id}
             isRecommended={recommendedPlanId === plan.id}
+            activeFeeDiscount={activeFeeDiscount}
             onSelect={onSelectPlan}
           />
         ))}

@@ -45,7 +45,12 @@ export function GerenciarIsencaoModal({
     catch (err) { setError(err instanceof Error ? err.message : 'Erro ao carregar isenções'); }
   }, [targetType, targetId]);
 
-  useEffect(() => { if (open) void load(); }, [open, load]);
+  useEffect(() => {
+    if (!open) return;
+    setForm(INITIAL_FORM);
+    setData(null);
+    void load();
+  }, [open, targetType, targetId, load]);
 
   const handleGrant = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,6 +85,9 @@ export function GerenciarIsencaoModal({
         <ExemptionActiveCards data={data} busy={busy} onRevoke={(id, mode) => void handleRevoke(id, mode)} />
         <form onSubmit={handleGrant} className="space-y-4">
           <ExemptionFormFields form={form} onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))} />
+          {Boolean((data?.accessGrant && (form.timeEnabled || form.matchesEnabled)) || (data?.feeDiscount && form.discountEnabled)) && (
+            <p className="text-[11px] text-telemetry-alert">Atenção: aplicar esta política substituirá a isenção ativa na(s) mesma(s) camada(s).</p>
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => onOpenChange(false)} className="px-4 py-2 text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Fechar</button>
             <button type="submit" disabled={busy} className="px-5 py-2 text-xs font-semibold rounded-xl bg-telemetry-blue text-white hover:opacity-90 disabled:opacity-50">{busy ? 'Salvando...' : 'Aplicar Política'}</button>

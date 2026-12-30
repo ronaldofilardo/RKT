@@ -52,3 +52,19 @@ export async function isFirstInvoiceUnderpaid(
   const expected = plan ? (subscription.cycle === 'YEARLY' ? plan.yearlyPrice : plan.monthlyPrice) : NaN;
   return Number.isFinite(expected) && shouldBlockUnderpayment(expected, payment.id, payment.value, true, event);
 }
+
+export async function validatePaymentUnderpayment(
+  existingInvoice: { id: string; value: unknown } | null,
+  prefetched: { planTier?: string | null; cycle?: string | null; effectiveValue?: unknown } | null,
+  payment: NonNullable<AsaasWebhookPayload['payment']>,
+  isPaid: boolean,
+  event: string,
+): Promise<string | null> {
+  if (existingInvoice && shouldBlockUnderpayment(Number(existingInvoice.value), existingInvoice.id, payment.value, isPaid, event)) {
+    return 'UNDERPAYMENT_EXISTING_INVOICE';
+  }
+  if (!existingInvoice && isPaid && await isFirstInvoiceUnderpaid(prefetched, payment, event)) {
+    return 'UNDERPAYMENT_FIRST_INVOICE';
+  }
+  return null;
+}
