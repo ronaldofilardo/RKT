@@ -4,20 +4,13 @@ import { deriveCourtSide, type CourtSide } from '@/app/match/[id]/scoring/derive
 
 export type DemoPendingPique =
   | { kind: 'how-ended'; option: HowPointEnded }
-  | { kind: 'fault'; faultType: 'out' | 'net' }
-  | { kind: 'rally'; howEnded: HowPointEnded; whereWinner: WhereWinner | null; winner: 'player1' | 'player2' };
+  | { kind: 'fault'; faultType: 'out' | 'net' };
 
 export function isDemoAwaitingCardWinner(howEnded: HowPointEnded | null, whereWinner: WhereWinner | null): boolean {
   return Boolean(howEnded && whereWinner && whereWinner !== 'sacando' && whereWinner !== 'devolvendo');
 }
 
 export function resolveDemoPiqueSide(pending: DemoPendingPique | null, currentServer: 'player1' | 'player2'): CourtSide {
-  if (pending?.kind === 'rally') {
-    return deriveCourtSide({
-      howEnded: pending.howEnded, whereWinner: pending.whereWinner,
-      step: 'details', winner: pending.winner, currentServer,
-    });
-  }
   return deriveCourtSide({
     howEnded: pending?.kind === 'fault' ? 'SERVE_FAULT' : (pending?.option ?? null),
     faultType: pending?.kind === 'fault' ? pending.faultType : undefined,
@@ -26,9 +19,7 @@ export function resolveDemoPiqueSide(pending: DemoPendingPique | null, currentSe
 }
 
 export function resolveDemoPiqueLabel(pending: DemoPendingPique | null, serveStep: PiqueServeStep): string | undefined {
-  if (!pending) return undefined;
-  const trigger = pending.kind === 'rally' ? { kind: 'how-ended' as const, option: pending.howEnded } : pending;
-  return formatPiqueActionLabel(trigger, serveStep);
+  return formatPiqueActionLabel(pending, serveStep);
 }
 
 export function canInvertDemoPiqueSide(pending: DemoPendingPique | null): boolean {

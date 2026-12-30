@@ -39,6 +39,7 @@ export function createServeFaultDirectActions({
         errorType,
         serveEffect: undefined,
         direction: undefined,
+        ...(courtZone ? { courtZone } : {}),
       });
       closeServeErrorModal();
       setServeStep("second");

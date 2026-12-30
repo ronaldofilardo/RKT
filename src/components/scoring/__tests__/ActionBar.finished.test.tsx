@@ -36,6 +36,7 @@ describe('ActionBar — pós-término da partida', () => {
   it('mantém Voltar e Comentar habilitados quando isFinished=true e canUndo=true', () => {
     const { onVoltar, onComment } = renderFinishedBar();
     const undoBtn = screen.getByTestId('undo-button');
+    fireEvent.click(screen.getByTestId('more-actions-button'));
     const commentBtn = screen.getByRole('button', { name: 'Adicionar comentário' });
 
     expect(undoBtn).not.toBeDisabled();
@@ -50,6 +51,7 @@ describe('ActionBar — pós-término da partida', () => {
 
   it('desabilita Voltar e Comentar durante isProcessing=true', () => {
     renderFinishedBar({ isProcessing: true });
+    fireEvent.click(screen.getByTestId('more-actions-button'));
     expect(screen.getByTestId('undo-button')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Adicionar comentário' })).toBeDisabled();
   });

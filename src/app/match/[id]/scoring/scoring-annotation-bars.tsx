@@ -57,6 +57,7 @@ export function ScoringAnnotationBarsBlock({
         whereWinner={annotation.flow.whereWinner}
         hasFirstServeError={annotation.hasFirstServeError}
         disabled={annotation.disabled}
+        isProcessing={annotation.isProcessing}
         openServeAction={serveControls?.openAction}
         aceDetailsEnabled={serveOptions?.aceDetailsEnabled}
         dfDetailsEnabled={serveOptions?.dfDetailsEnabled}

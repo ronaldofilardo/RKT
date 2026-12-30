@@ -1,3 +1,4 @@
+import type { FirstFaultDetail } from '@/schemas/contracts';
 import type { TimelinePoint } from '@/core/scoring/types';
 
 export type CourtScope = 'target' | 'own';
@@ -45,5 +46,26 @@ export function resolvePointCourtZone(p: TimelinePoint): ResolvedPointCourtZone 
     courtScope: side === targetSide ? 'target' : 'own',
     actorIsP1,
     rally,
+  };
+}
+
+/**
+ * Extrai `courtZone` de `firstFault` (com fallback para `rawAnnotations.firstFaultDetail`)
+ * atribuindo sempre ao sacador (`actorIsP1 = server === 'player1'`).
+ */
+export function resolveFirstFaultCourtZone(p: TimelinePoint): ResolvedPointCourtZone | null {
+  const ann = p.rawAnnotations as { firstFaultDetail?: FirstFaultDetail } | null | undefined;
+  const firstFault = p.firstFault ?? ann?.firstFaultDetail;
+  const zone = firstFault?.courtZone;
+  if (!firstFault || !zone || typeof zone.x !== 'number' || typeof zone.y !== 'number') return null;
+
+  const side: 'server' | 'receiver' = zone.side ?? 'receiver';
+  return {
+    x: zone.x,
+    y: zone.y,
+    side,
+    courtScope: side === 'receiver' ? 'target' : 'own',
+    actorIsP1: p.server === 'player1',
+    rally: firstFault as Record<string, unknown>,
   };
 }

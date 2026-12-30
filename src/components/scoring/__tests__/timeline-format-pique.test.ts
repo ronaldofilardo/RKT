@@ -1,5 +1,5 @@
 import type { TimelinePoint } from '@/core/scoring/types';
-import { formatPiqueBadge } from '../timeline-format-pique.logic';
+import { formatFirstFaultPiqueBadge, formatPiqueBadge } from '../timeline-format-pique.logic';
 
 function makePoint(overrides: Partial<TimelinePoint> = {}): TimelinePoint {
   return {
@@ -48,6 +48,26 @@ describe('formatPiqueBadge', () => {
     expect(formatPiqueBadge(pt)).toEqual({
       label: 'Própria',
       title: 'Quique: própria quadra · metade sacador (50%, 12%)',
+    });
+  });
+
+  it('formatFirstFaultPiqueBadge classifica 1º saque OUT como 1º: Alvo e NET como 1º: Própria', () => {
+    expect(formatFirstFaultPiqueBadge(makePoint())).toBeNull();
+
+    const outPt = makePoint({
+      firstFault: { errorType: 'out', courtZone: { x: 25, y: 80, side: 'receiver' } },
+    });
+    expect(formatFirstFaultPiqueBadge(outPt)).toEqual({
+      label: '1º: Alvo',
+      title: 'Quique 1º saque: quadra alvo (adversária) · metade recebedor (25%, 80%)',
+    });
+
+    const netPt = makePoint({
+      firstFault: { errorType: 'net', courtZone: { x: 50, y: 10, side: 'server' } },
+    });
+    expect(formatFirstFaultPiqueBadge(netPt)).toEqual({
+      label: '1º: Própria',
+      title: 'Quique 1º saque: própria quadra · metade sacador (50%, 10%)',
     });
   });
 });

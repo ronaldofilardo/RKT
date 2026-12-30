@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { RallyDetailsSchema } from '@/schemas/contracts';
+import { RallyDetailsSchema, FirstFaultDetailSchema } from '@/schemas/contracts';
 
 export const AnnotationUpdateSchema = z.object({
   annotations: z.object({
@@ -9,14 +9,7 @@ export const AnnotationUpdateSchema = z.object({
     rallyLength: z.number().int().min(0).optional(),
     isFirstServe: z.boolean().optional(),
     isSecondServe: z.boolean().optional(),
-    firstFaultDetail: z
-      .object({
-        errorType: z.string().optional(),
-        serveEffect: z.string().optional(),
-        direction: z.string().optional(),
-      })
-      .nullable()
-      .optional(),
+    firstFaultDetail: FirstFaultDetailSchema.nullable().optional(),
     note: z.string().max(500).optional(),
     zone: z.string().optional(),
     stroke: z.string().optional(),

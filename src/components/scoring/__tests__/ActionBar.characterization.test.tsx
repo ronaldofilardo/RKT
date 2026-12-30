@@ -56,17 +56,20 @@ describe('ActionBar - Editar Placar bloqueado durante anotação de 2º saque', 
   // no /report. Agora o botão fica desabilitado nesse estado.
   it('desabilita o botão ✏️ quando serveStep é "second" (erro de 1º saque pendente)', () => {
     renderBar({ secondServe: true, serveStep: 'second', canEdit: true });
+    fireEvent.click(screen.getByTestId('more-actions-button'));
     expect(screen.getByRole('button', { name: 'Corrigir placar' })).toBeDisabled();
   });
 
   it('mantém o botão ✏️ habilitado quando serveStep é "none"', () => {
     renderBar({ canEdit: true });
+    fireEvent.click(screen.getByTestId('more-actions-button'));
     expect(screen.getByRole('button', { name: 'Corrigir placar' })).not.toBeDisabled();
   });
 
   it('onEditScore não é chamado ao clicar no botão desabilitado', () => {
     const onEditScore = jest.fn();
     renderBar({ secondServe: true, serveStep: 'second', canEdit: true, onEditScore });
+    fireEvent.click(screen.getByTestId('more-actions-button'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Corrigir placar' }));
     expect(onEditScore).not.toHaveBeenCalled();

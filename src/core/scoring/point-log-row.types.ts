@@ -1,3 +1,4 @@
+import type { FirstFaultDetail } from '@/schemas/contracts';
 import type { RallyDetails } from './types';
 
 /**
@@ -22,7 +23,7 @@ export interface PointLogRow {
         rallyLength?: number;
         isFirstServe?: boolean;
         isSecondServe?: boolean;
-        firstFaultDetail?: { errorType?: string; serveEffect?: string; direction?: string } | null;
+        firstFaultDetail?: FirstFaultDetail | null;
         note?: string;
         zone?: string;
         stroke?: string;

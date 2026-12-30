@@ -24,6 +24,14 @@ export const CourtZoneSchema = z.object({
 });
 export type CourtZone = z.infer<typeof CourtZoneSchema>;
 
+export const FirstFaultDetailSchema = z.object({
+  errorType: z.string().optional(),
+  serveEffect: z.string().optional(),
+  direction: z.string().optional(),
+  courtZone: CourtZoneSchema.optional(),
+});
+export type FirstFaultDetail = z.infer<typeof FirstFaultDetailSchema>;
+
 export const RallyDetailsSchema = z.object({
   vencedor: VencedorSchema,
   situacao: RallySituacaoSchema,

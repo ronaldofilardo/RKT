@@ -57,7 +57,7 @@ test.describe('TEST-03.3: Offline Sync Conflict Reconciliation (TD-013 + seq rac
 
     await page.goto(`/match/${matchId}/scoring`);
     await page.waitForURL(/\/match\/.*\/scoring/);
-    await page.getByTestId('edit-score-button').first().waitFor({ state: 'visible', timeout: 30_000 });
+    await page.getByTestId('undo-button').first().waitFor({ state: 'visible', timeout: 30_000 });
 
     // 1. Backend recebe ponto concorrente enquanto ainda online (simula cliente paralelo)
     //    sequenceNumber=1 implicito (db tem 0 pontos persistidos).

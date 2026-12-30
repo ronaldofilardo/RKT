@@ -100,6 +100,6 @@ test.describe('Fluxo de Retomada: Dashboard -> Modal -> Scoring', () => {
     await page.waitForLoadState('networkidle');
 
     // 4. Validar que a tela de scoring foi carregada
-    await expect(page.getByTestId('edit-score-button').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('undo-button').first()).toBeVisible({ timeout: 20_000 });
   });
 });

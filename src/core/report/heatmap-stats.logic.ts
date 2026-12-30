@@ -1,5 +1,5 @@
 import type { TimelinePoint } from '@/core/scoring/types';
-import { resolvePointCourtZone, type CourtScope } from './court-zone-scope.logic';
+import { resolveFirstFaultCourtZone, resolvePointCourtZone, type CourtScope } from './court-zone-scope.logic';
 
 /** Pique em % do viewBox da meia quadra (0–100) com contexto do ponto e escopo alvo/própria. */
 export interface HeatmapSpot {
@@ -38,6 +38,23 @@ export function computeHeatmapData(points: TimelinePoint[]): HeatmapData {
   const player2: HeatmapSpot[] = [];
 
   for (const p of points) {
+    const ff = resolveFirstFaultCourtZone(p);
+    if (ff) {
+      const ffSpot: HeatmapSpot = {
+        x: ff.x,
+        y: ff.y,
+        side: ff.side,
+        courtScope: ff.courtScope,
+        pointType: 'FAULT_FIRST',
+        situacao: 'saque',
+        golpe: 'saque',
+        direcao: optStr(ff.rally.direction),
+        efeito: optStr(ff.rally.serveEffect),
+      };
+      all.push(ffSpot);
+      (ff.actorIsP1 ? player1 : player2).push(ffSpot);
+    }
+
     const resolved = resolvePointCourtZone(p);
     if (!resolved) continue;
     const spot: HeatmapSpot = {

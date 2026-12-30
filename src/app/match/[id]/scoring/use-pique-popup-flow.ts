@@ -46,36 +46,28 @@ export function usePiquePopupFlow({
       serveControls.onCancel(); annotation.cancelServe(); return;
     }
     closeOpenServe();
-    if (!piqueEnabled || option !== 'ACE') { annotation.selectHowEnded(option); return; }
+    if (!piqueEnabled || option === 'SERVE_FAULT') { annotation.selectHowEnded(option); return; }
     if (annotation.disabled) return;
-    setPending({ kind: 'how-ended', option: 'ACE' });
+    setPending({ kind: 'how-ended', option });
   }, [annotation, closeOpenServe, piqueEnabled, serveControls]);
 
   const onSelectFault = useCallback((faultType: 'out' | 'net') => {
     if (serveControls?.openAction === faultType) {
       serveControls.onCancel(); annotation.cancelServe(); return;
     }
-    // 1ª falta não gera ponto nem entra no Heatmap — só abre o modal no 2º saque (DF).
-    if (!piqueEnabled || !isSecondServe) { serveControls?.onAction(faultType, undefined); return; }
+    if (!piqueEnabled) { serveControls?.onAction(faultType, undefined); return; }
     if (annotation.disabled) return;
     closeOpenServe();
     setPending({ kind: 'fault', faultType });
-  }, [annotation, closeOpenServe, isSecondServe, piqueEnabled, serveControls]);
+  }, [annotation, closeOpenServe, piqueEnabled, serveControls]);
 
   const onSelectWhereWinner = useCallback((where: WhereWinner) => {
-    if (!piqueEnabled || (where !== 'sacando' && where !== 'devolvendo')) {
-      annotation.selectWhereWinner(where); return;
-    }
-    if (annotation.disabled) return;
-    const winner = where === 'sacando' ? currentServer : (currentServer === 'player1' ? 'player2' : 'player1');
-    setPending({ kind: 'rally', howEnded: annotation.flow.howEnded ?? 'WINNER', whereWinner: where, winner });
-  }, [annotation, currentServer, piqueEnabled]);
+    annotation.selectWhereWinner(where);
+  }, [annotation]);
 
   const onSelectWinnerFromCard = useCallback((side: 'player1' | 'player2') => {
-    if (annotation.disabled || annotation.flow.step !== 'select-winner') return;
-    if (!piqueEnabled) { annotation.selectWinnerFromCard(side); return; }
-    setPending({ kind: 'rally', howEnded: annotation.flow.howEnded ?? 'WINNER', whereWinner: annotation.flow.whereWinner, winner: side });
-  }, [annotation, piqueEnabled]);
+    annotation.selectWinnerFromCard(side);
+  }, [annotation]);
 
   const onRegister = useCallback((zone: CourtZone) => {
     const current = pending;

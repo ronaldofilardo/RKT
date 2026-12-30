@@ -54,6 +54,7 @@ describe('sem vazamento de firstServeError.courtZone para o ponto final', () => 
 
     confirm({ tipo: 'winner', situacao: 'fundo', golpe: 'fh', vencedor: 'sacador', previewBalls: 2 } as never);
     expect(applyPoint).toHaveBeenCalledWith(expect.objectContaining({
+      firstFaultDetail: expect.objectContaining({ courtZone: staleZone }),
       rallyDetails: expect.not.objectContaining({ courtZone: expect.anything() }),
     }));
   });
@@ -73,6 +74,7 @@ describe('sem vazamento de firstServeError.courtZone para o ponto final', () => 
     expect(applyPoint.mock.calls.map(([p]) => p.rallyDetails?.courtZone)).toEqual([undefined, undefined, undefined, undefined]);
 
     createServeFaultDirectActions(deps).recordDirectServeError('out', 'first', staleZone);
-    expect(setFirstServeError).toHaveBeenCalledWith(expect.not.objectContaining({ courtZone: expect.anything() }));
+    expect(setFirstServeError).toHaveBeenCalledWith(expect.objectContaining({ courtZone: staleZone }));
+    expect(applyPoint.mock.calls.every(([p]) => p.firstFaultDetail?.courtZone === staleZone)).toBe(true);
   });
 });

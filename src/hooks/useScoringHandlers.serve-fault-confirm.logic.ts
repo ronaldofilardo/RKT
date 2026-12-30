@@ -34,6 +34,7 @@ export function createServeFaultConfirmActions({
         errorType: serveErrorState.pendingServeError.errorType,
         serveEffect: effect,
         direction,
+        ...(courtZone ? { courtZone } : {}),
       });
       closeServeErrorModal();
       setServeStep("second");

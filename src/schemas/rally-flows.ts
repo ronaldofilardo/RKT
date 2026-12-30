@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { flexibleIdValidator } from "./common";
-import { RallyDetailsSchema, PointTypeSchema } from "./rally-details";
+import { RallyDetailsSchema, PointTypeSchema, FirstFaultDetailSchema } from "./rally-details";
 
 export const PointFlowInputSchema = z.object({
   winnerId: flexibleIdValidator,
@@ -11,13 +11,7 @@ export const PointFlowInputSchema = z.object({
   clientEventId: z.string().min(1).max(128).optional(),
   isFirstServe: z.boolean().optional(),
   isSecondServe: z.boolean().optional(),
-  firstFaultDetail: z
-    .object({
-      errorType: z.string().optional(),
-      serveEffect: z.string().optional(),
-      direction: z.string().optional(),
-    })
-    .optional(),
+  firstFaultDetail: FirstFaultDetailSchema.optional(),
   rallyDetails: RallyDetailsSchema.optional(),
   rallyLength: z.number().int().min(0).optional(),
   hitterId: flexibleIdValidator.optional(),
@@ -35,13 +29,7 @@ export const PointFlowInputSchema = z.object({
       hitterId: flexibleIdValidator.optional(),
       receiverId: flexibleIdValidator.optional(),
       courtSide: z.enum(["deuce", "ad"]).optional(),
-      firstFaultDetail: z
-        .object({
-          errorType: z.string().optional(),
-          serveEffect: z.string().optional(),
-          direction: z.string().optional(),
-        })
-        .optional(),
+      firstFaultDetail: FirstFaultDetailSchema.optional(),
     })
     .optional(),
 });

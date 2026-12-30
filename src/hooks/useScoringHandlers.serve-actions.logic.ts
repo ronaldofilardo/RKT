@@ -14,5 +14,6 @@ export function buildFirstFaultDetail(firstServeError: FirstServeError) {
     errorType: firstServeError.errorType,
     serveEffect: firstServeError.serveEffect,
     direction: firstServeError.direction,
+    ...(firstServeError.courtZone ? { courtZone: firstServeError.courtZone } : {}),
   };
 }

@@ -1,4 +1,4 @@
-import type { RallyDetails as ContractRallyDetails } from '@/schemas/contracts';
+import type { RallyDetails as ContractRallyDetails, FirstFaultDetail } from '@/schemas/contracts';
 import type { PointDetails } from './scoring-state.types';
 
 // Timeline types
@@ -33,7 +33,7 @@ export interface TimelinePoint {
   gameAdvantage?: 'player1' | 'player2' | null;
   serveEffect?: string;
   serveDirection?: string;
-  firstFault?: { errorType?: string; serveEffect?: string; direction?: string } | null;
+  firstFault?: FirstFaultDetail | null;
   firstServeOutcome?: 'ace' | 'out' | 'net' | null;
   secondServeOutcome?: 'ace' | 'out' | 'net' | null;
   pointDetails: PointDetails;

@@ -13,6 +13,7 @@ export interface PointAnnotationBarsProps {
   whereWinner: WhereWinner | null;
   hasFirstServeError: boolean;
   disabled?: boolean;
+  isProcessing?: boolean;
   openServeAction?: 'ace' | 'out' | 'net' | null;
   aceDetailsEnabled?: boolean;
   dfDetailsEnabled?: boolean;
@@ -30,7 +31,7 @@ export interface PointAnnotationBarsProps {
 
 export function PointAnnotationBars({
   isDoubles = false,
-  isSelectWinner, howEnded, whereWinner, hasFirstServeError, disabled = false,
+  isSelectWinner, howEnded, whereWinner, hasFirstServeError, disabled = false, isProcessing = false,
   openServeAction, aceDetailsEnabled, dfDetailsEnabled, detailsDisabled,
   onAceDetailsToggle, onDfDetailsToggle,
   onSelectHowEnded, onSelectFault, onConfirmServe, onCancelServe,
@@ -48,6 +49,7 @@ export function PointAnnotationBars({
         selected={howEnded}
         firstServeErrorRegistered={hasFirstServeError}
         disabled={disabled}
+        isProcessing={isProcessing}
         activeFault={openServeAction === 'out' || openServeAction === 'net' ? openServeAction : null}
         aceDetailsEnabled={aceDetailsEnabled}
         dfDetailsEnabled={dfDetailsEnabled}

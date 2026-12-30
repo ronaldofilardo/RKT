@@ -1,3 +1,4 @@
+import type { FirstFaultDetail } from '@/schemas/contracts';
 import type { ScoringEngine } from '@/core/scoring/engine';
 import type { HistoryEntry, RallyDetails, ScoringState } from '@/core/scoring/types';
 import type { ScoreAction } from '@/hooks/useScoreReducer';
@@ -11,7 +12,7 @@ export type ScoreStateEnvelope = { state?: ScoringState; history?: HistoryEntry[
  * omitir os campos opcionais; por isso todos são `| null`/opcional.
  */
 export type PointLogAnnotations = {
-  firstFaultDetail?: { errorType?: string; serveEffect?: string; direction?: string } | null;
+  firstFaultDetail?: FirstFaultDetail | null;
   rallyDetails?: RallyDetails | null;
   rallyLength?: number;
   isFirstServe?: boolean;

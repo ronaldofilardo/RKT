@@ -105,7 +105,11 @@ describe('Dual Theme Design System (Light & Dark)', () => {
     });
 
     it('inclui o botao unico de tema (ThemeToggleButton) no rodape ActionFooter para alternar tema diretamente no scoring', () => {
-      const controls = fs.readFileSync(path.resolve(process.cwd(), 'src/components/scoring/action-bar-secondary-controls.tsx'), 'utf-8');
+      const controls = [
+        'src/components/scoring/action-bar-secondary-controls.tsx',
+        'src/components/scoring/action-bar-more-menu.tsx',
+        'src/components/scoring/action-bar-more-items.tsx',
+      ].map((file) => fs.readFileSync(path.resolve(process.cwd(), file), 'utf-8')).join('\n');
       expect(controls).toContain('<ThemeToggleButton');
       const matchHeader = fs.readFileSync(path.resolve(process.cwd(), 'src/components/scoring/MatchHeader.tsx'), 'utf-8');
       expect(matchHeader).not.toContain('<ThemeToggle');

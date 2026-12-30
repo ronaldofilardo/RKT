@@ -30,7 +30,7 @@ export function HowPointEndedServeRow({
     return (
       <button
         key={type} type="button" disabled={disabled} onClick={() => onSelectFault(type)}
-        className={`rounded-lg border py-1.5 text-xs font-bold tracking-wide transition-colors active:scale-95 flex items-center justify-center min-h-[34px] sm:min-h-[40px] ${isActive ? activeCls : idleCls}`}
+        className={`rounded-lg border py-1.5 text-xs font-bold tracking-wide transition-colors active:scale-95 disabled:cursor-not-allowed flex items-center justify-center min-h-[34px] sm:min-h-[40px] ${isActive ? activeCls : idleCls}`}
       >
         {type.toUpperCase()}
       </button>
@@ -51,7 +51,7 @@ export function HowPointEndedServeRow({
           disabled={disabled}
           aria-pressed={isAceSelected}
           onClick={onSelectAce}
-          className="flex-1 w-full flex items-center justify-center text-base sm:text-lg font-bold tracking-wide active:scale-[0.98] transition-transform"
+          className="flex-1 w-full flex items-center justify-center text-base sm:text-lg font-bold tracking-wide active:scale-[0.98] disabled:cursor-not-allowed transition-transform"
         >
           ACE
         </button>
@@ -63,7 +63,7 @@ export function HowPointEndedServeRow({
         )}
       </div>
 
-      <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-1.5 gap-1">
+      <div className={`flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-1.5 gap-1 ${disabled ? 'opacity-40' : ''}`}>
         <span className="text-[11px] font-semibold text-telemetry-text-primary leading-none text-center">
           {firstServeErrorRegistered ? '2º saque' : '1º saque'}
         </span>

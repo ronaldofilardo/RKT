@@ -78,6 +78,7 @@ export function useScoringAnnotationFlow(
     hasFirstServeError,
     serveStep: state.serveErrorState?.serveStep ?? 'none',
     disabled,
+    isProcessing: Boolean(derived.isProcessingPoint),
     tipo: resolveRallyTipo(flow.howEnded),
     situacao: resolveRallySituacao(flow.whereWinner),
     ...deriveAnnotationStepFlags(isActive, annotation, state.activeModal),

@@ -2,6 +2,7 @@
 
 import type { HowPointEnded } from './usePointAnnotationFlow';
 import { HowPointEndedServeRow } from './how-point-ended-serve-row';
+import { HowPointEndedHeader } from './how-point-ended-header';
 
 interface HowPointEndedBarProps {
   onSelect: (option: HowPointEnded) => void;
@@ -9,6 +10,7 @@ interface HowPointEndedBarProps {
   selected: HowPointEnded | null;
   firstServeErrorRegistered: boolean;
   disabled?: boolean;
+  isProcessing?: boolean;
   activeFault?: 'out' | 'net' | null;
   aceDetailsEnabled?: boolean;
   dfDetailsEnabled?: boolean;
@@ -41,6 +43,7 @@ export function HowPointEndedBar({
   selected,
   firstServeErrorRegistered,
   disabled = false,
+  isProcessing = false,
   activeFault,
   aceDetailsEnabled,
   dfDetailsEnabled,
@@ -51,11 +54,10 @@ export function HowPointEndedBar({
   return (
     <section
       aria-label="Como terminou o ponto"
+      aria-busy={isProcessing || undefined}
       className="rounded-xl bg-telemetry-card/90 backdrop-blur-sm border border-white/10 px-2 sm:px-3 py-2 flex flex-col gap-1.5 sm:gap-2"
     >
-      <h2 className="text-center text-xs sm:text-sm font-semibold tracking-normal text-telemetry-text-primary">
-        Como terminou o ponto?
-      </h2>
+      <HowPointEndedHeader isProcessing={isProcessing} />
 
       <HowPointEndedServeRow
         isAceSelected={selected === 'ACE'}

@@ -71,7 +71,7 @@ test.describe('TEST-02.3: Offline — indicador visual, fila IndexedDB e mecanis
     await setBrowserAuth(page, { token: athlete1Token, userId: athlete1Id, role: 'ATHLETE' });
 
     await page.goto(`/match/${matchId}/scoring`);
-    await page.getByTestId('edit-score-button').first().waitFor({ state: 'visible', timeout: 20_000 });
+    await page.getByTestId('undo-button').first().waitFor({ state: 'visible', timeout: 20_000 });
 
     await expect(page.locator('text=Modo Offline')).toHaveCount(0);
 

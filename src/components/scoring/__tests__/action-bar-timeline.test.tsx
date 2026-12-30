@@ -20,6 +20,7 @@ describe('ActionSecondaryControls — botão Timeline no footer de /scoring', ()
       />,
     );
 
+    fireEvent.click(screen.getByTestId('more-actions-button'));
     const btn = screen.getByTestId('timeline-button');
     expect(btn).toBeEnabled();
     fireEvent.mouseEnter(btn);
@@ -43,6 +44,7 @@ describe('ActionSecondaryControls — botão Timeline no footer de /scoring', ()
       />,
     );
 
+    fireEvent.click(screen.getByTestId('more-actions-button'));
     const btn = screen.getByTestId('timeline-button');
     expect(btn).toBeDisabled();
     fireEvent.mouseEnter(btn);

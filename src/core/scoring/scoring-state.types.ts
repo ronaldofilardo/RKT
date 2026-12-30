@@ -1,4 +1,4 @@
-import type { PointType as ContractPointType, RallyDetails as ContractRallyDetails, MatchFormat as ContractMatchFormat } from '@/schemas/contracts';
+import type { PointType as ContractPointType, RallyDetails as ContractRallyDetails, MatchFormat as ContractMatchFormat, FirstFaultDetail } from '@/schemas/contracts';
 
 export type TennisFormat = ContractMatchFormat;
 
@@ -51,7 +51,7 @@ export interface PointDetails {
   timestamp: number;
   rallyDetails?: ContractRallyDetails | null;
   rallyLength?: number;
-  firstFaultDetail?: { errorType?: string; serveEffect?: string; direction?: string } | null;
+  firstFaultDetail?: FirstFaultDetail | null;
   receiverId?: string;
   courtSide?: 'deuce' | 'ad';
   hitterId?: string;
@@ -84,7 +84,7 @@ export interface PointFlow {
   firstFault?: boolean;
   rallyDetails?: ContractRallyDetails | null;
   rallyLength?: number;
-  firstFaultDetail?: { errorType?: string; serveEffect?: string; direction?: string } | null;
+  firstFaultDetail?: FirstFaultDetail | null;
   clientEventId?: string;
   receiverId?: string;
   courtSide?: 'deuce' | 'ad';
