@@ -43,7 +43,7 @@ export default function DashboardPage() {
         title={VIEW_TITLES[model.view] ?? 'Início'} onBack={() => model.navigateToTarget('dashboard')} showBackButton={model.view !== 'dashboard'}
       />
 
-      <BillingOverlayOrchestrator billing={auth.billing} activeArea={auth.activeArea} initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />
+      <BillingOverlayOrchestrator hideBar billing={auth.billing} activeArea={auth.activeArea} initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />
       <DashboardLegalGate activeArea={auth.activeArea} billingTarget={auth.billing?.target ?? null} />
       <DashboardEmancipationNotice emancipationStatus={auth.emancipationStatus} activeArea={auth.activeArea} userId={auth.userId} />
 

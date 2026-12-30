@@ -44,6 +44,7 @@ export function GuardianBillingSection({
 
   return (
     <BillingOverlayOrchestrator
+      hideBar
       billing={billing}
       activeArea="RESPONSAVEL"
       onRefreshBilling={handleRefreshBilling}

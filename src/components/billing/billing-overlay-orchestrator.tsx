@@ -15,6 +15,7 @@ interface BillingOverlayOrchestratorProps {
   initialCheckoutCycle?: BillingCycle | null;
   onInitialCheckoutHandled?: () => void;
   openPlansToken?: number;
+  hideBar?: boolean;
 }
 
 export function BillingOverlayOrchestrator({
@@ -25,6 +26,7 @@ export function BillingOverlayOrchestrator({
   initialCheckoutCycle,
   onInitialCheckoutHandled,
   openPlansToken = 0,
+  hideBar = false,
 }: BillingOverlayOrchestratorProps) {
   const [showLastFreeModal, setShowLastFreeModal] = useState(false);
   const [showPaywallModal, setShowPaywallModal] = useState(false);
@@ -69,7 +71,7 @@ export function BillingOverlayOrchestrator({
 
   return (
     <>
-      <TrialCounterBar billing={billing} activeArea={activeArea} onOpenPlans={() => setShowPaywallModal(true)} />
+      {!hideBar && <TrialCounterBar billing={billing} activeArea={activeArea} onOpenPlans={() => setShowPaywallModal(true)} />}
       <LastFreeAccessModal isOpen={showLastFreeModal} billing={billing} onProceedLastFree={handleProceedLastFree} onSubscribe={handleSubscribe} />
       <PaywallModal isOpen={showPaywallModal} billing={billing} onClose={() => setShowPaywallModal(false)} onSubscribe={handleSubscribe} />
 

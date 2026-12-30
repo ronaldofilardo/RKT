@@ -1,4 +1,5 @@
 import { createMatchRequest } from './new-match-submit.logic';
+import { refreshAuthMe } from '@/lib/auth-me-client';
 
 export async function submitOnlineMatch(payload: Record<string, unknown>) {
   const { response, data } = await createMatchRequest(payload);
@@ -8,5 +9,6 @@ export async function submitOnlineMatch(payload: Record<string, unknown>) {
   // deseja continuar mesmo assim?" nunca era acionado e o 409 virava um Error genérico não tratado.
   if (response.status === 409 && data.error === 'CONFLICT') return { duplicate: true, data };
   if (!response.ok) throw new Error(data.message || 'Erro ao criar partida');
+  void refreshAuthMe();
   return { duplicate: false, data };
 }

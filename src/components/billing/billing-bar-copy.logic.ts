@@ -1,5 +1,6 @@
 import type { BillingAccountState } from '@/types/billing';
 import { resolveBillingNoticePrefix } from './billing-notice-prefix.logic';
+import { formatFeeDiscountPill, resolveExemptionBarCopy } from './billing-exemption-bar-copy.logic';
 import { POST_TRIAL_SUMMARY_SHORT, TRIAL_RULE_SHORT } from './trial-copy.constants';
 
 export interface BillingBarCopy {
@@ -7,15 +8,21 @@ export interface BillingBarCopy {
   message: string;
   ctaLabel: string;
   showCta: boolean;
-  tone: 'red' | 'amber' | 'neutral';
+  tone: 'red' | 'amber' | 'info' | 'neutral';
+  discountPill: string | null;
 }
 
-function resolveExpiredCopy(billing: BillingAccountState, prefix: string, isClubCoach: boolean): BillingBarCopy {
+function resolveExpiredCopy(
+  billing: BillingAccountState,
+  prefix: string,
+  isClubCoach: boolean,
+  discountPill: string | null,
+): BillingBarCopy {
   const daysLeft = billing.daysSinceTrialEnd != null ? Math.max(0, 30 - billing.daysSinceTrialEnd) : 30;
   const message = isClubCoach
     ? `${prefix}O período de teste do clube encerrou. Fale com o gestor para assinar e liberar novas partidas.`
     : `${prefix}Teste encerrado (${TRIAL_RULE_SHORT}). Restam ${daysLeft} dias para consultar e baixar seus dados; depois a conta fica pausada por mais 30 dias (60 no total) antes da remoção dos dados pessoais e dos áudios.`;
-  return { badgeText: 'Somente Consulta', message, ctaLabel: 'Assinar Agora', showCta: !isClubCoach, tone: 'red' };
+  return { badgeText: 'Somente Consulta', message, ctaLabel: 'Assinar Agora', showCta: !isClubCoach, tone: 'red', discountPill };
 }
 
 export function resolveBillingBarCopy(
@@ -24,12 +31,16 @@ export function resolveBillingBarCopy(
 ): BillingBarCopy {
   const prefix = resolveBillingNoticePrefix(billing);
   const isClubCoach = activeArea === 'TREINADOR_CLUBE';
+  const discountPill = formatFeeDiscountPill(billing.activeFeeDiscount);
+
+  const exemptionCopy = resolveExemptionBarCopy(billing, prefix, isClubCoach, discountPill);
+  if (exemptionCopy) return exemptionCopy;
 
   if (billing.status === 'INACTIVE') {
     return {
       badgeText: 'Conta Inativa',
       message: `${prefix}Assinatura cancelada ou inativa. Apenas consulta está disponível.`,
-      ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'red',
+      ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'red', discountPill,
     };
   }
   if (billing.status === 'PAST_DUE') {
@@ -38,10 +49,10 @@ export function resolveBillingBarCopy(
       message: isClubCoach
         ? `${prefix}A assinatura do clube está com pagamento pendente. Fale com o gestor para regularizar.`
         : `${prefix}Assinatura com pagamento pendente. Regularize para liberar novas partidas.`,
-      ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'red',
+      ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'red', discountPill,
     };
   }
-  if (billing.status === 'EXPIRED') return resolveExpiredCopy(billing, prefix, isClubCoach);
+  if (billing.status === 'EXPIRED') return resolveExpiredCopy(billing, prefix, isClubCoach, discountPill);
 
   const limit = billing.matchesLimit ?? 3;
   const days = billing.daysRemaining ?? 30;
@@ -49,7 +60,7 @@ export function resolveBillingBarCopy(
     return {
       badgeText: 'Último Acesso Livre',
       message: `${prefix}Último acesso gratuito (${billing.matchesUsed}/${limit} partidas · ${days} dia(s) restante(s)). ${POST_TRIAL_SUMMARY_SHORT}`,
-      ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'amber',
+      ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'amber', discountPill,
     };
   }
 
@@ -58,6 +69,6 @@ export function resolveBillingBarCopy(
     message: isClubCoach
       ? `${prefix}Teste do clube: ${billing.matchesUsed}/${limit} partidas ou ${days} dias restantes (o que acontecer primeiro).`
       : `${prefix}Teste gratuito: ${TRIAL_RULE_SHORT} (${billing.matchesUsed}/${limit} partidas · ${days} dias restantes). ${POST_TRIAL_SUMMARY_SHORT}`,
-    ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'neutral',
+    ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'neutral', discountPill,
   };
 }
