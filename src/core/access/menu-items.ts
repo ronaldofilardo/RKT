@@ -66,10 +66,9 @@ export function atletaItems(athlete: AthleteContext): MenuItem[] {
     link('atleta-estatisticas', 'Minhas Estatísticas', '/atleta/estatisticas', '📈', true, 'Em breve'),
     link('atleta-treinador', 'Meu Treinador', '/atleta/treinador', '🧑‍🏫', true, 'Em breve'),
   ];
-  if (!athlete.isMinor) {
-    items.push(
-      link('atleta-clubes', athlete.ctIds.length > 0 ? 'Meus Clubes' : 'Vincular a clube', '/atleta/clubes', '🏟️'),
-    );
+  const hasActiveLink = isClubAthlete || Boolean(athlete.hasCoachLink);
+  if (!athlete.isMinor && !hasActiveLink) {
+    items.push(link('atleta-clubes', 'Vincular a clube', '/atleta/clubes', '🏟️'));
   }
   if (athlete.isMinor) {
     items.push(link('atleta-responsaveis', 'Responsáveis', '/atleta/responsaveis', '👪', true, 'Em breve'));

@@ -31,8 +31,10 @@ export interface MenuSection {
 
 export interface AthleteContext {
   playerId: string;
-  /** CTs com vínculo ativo. Vazio = atleta avulso. */
+  /** CTs com vínculo ativo. Vazio = sem vínculo de clube. */
   ctIds: string[];
+  /** true quando possui vínculo ativo com treinador particular. */
+  hasCoachLink?: boolean;
   isMinor: boolean;
 }
 

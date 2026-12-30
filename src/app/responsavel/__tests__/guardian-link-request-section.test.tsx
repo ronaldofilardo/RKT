@@ -70,4 +70,33 @@ describe('GuardianLinkRequestSection (droplist com linha de busca)', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
+
+  it('oculta a seção quando todos os dependentes já possuem vínculo ativo', () => {
+    const linked: DependentSummary = {
+      ...DEPENDENT,
+      trainingCenterName: 'Clube Alpha',
+      trainingCenterId: 'ct-1',
+      acceptedLinks: [{ id: 'l-1', kind: 'CT', name: 'Clube Alpha', since: '2026-01-01T00:00:00.000Z' }],
+    };
+    const { container } = render(<GuardianLinkRequestSection dependents={[linked]} />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('lista apenas dependentes sem vínculo quando há dependentes vinculados e não vinculados', () => {
+    const linked: DependentSummary = {
+      ...DEPENDENT,
+      playerId: 'p-linked',
+      name: 'Filho Vinculado',
+      acceptedLinks: [{ id: 'l-2', kind: 'COACH', name: 'Coach Bob', since: '2026-01-01T00:00:00.000Z' }],
+    };
+    const unlinked: DependentSummary = {
+      ...DEPENDENT,
+      playerId: 'p-free',
+      name: 'Filho Sem Vínculo',
+      acceptedLinks: [],
+    };
+    render(<GuardianLinkRequestSection dependents={[linked, unlinked]} />);
+    expect(screen.getByText(/Filho Sem Vínculo/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Filho Vinculado/i)).not.toBeInTheDocument();
+  });
 });

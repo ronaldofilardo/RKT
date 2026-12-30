@@ -44,7 +44,10 @@ export async function listClubAndCoachTargets(userId: string, q: string) {
     city: null, state: null, linkStatus: coachMap.get(m.user.id) ?? null,
   }));
   const activeLink = items.find((i) => i.linkStatus === 'ACTIVE') ?? coaches.find((c) => c.linkStatus === 'ACTIVE') ?? null;
-  return { player, items, coaches, activeLink };
+  const hasPending =
+    (player?.playerCts ?? []).some((l) => l.status === 'PENDING') ||
+    (player?.coachAthleteLinks ?? []).some((l) => l.status === 'PENDING');
+  return { player, items, coaches, activeLink, hasPending };
 }
 
 export async function hasAnyActiveLink(playerId: string): Promise<boolean> {

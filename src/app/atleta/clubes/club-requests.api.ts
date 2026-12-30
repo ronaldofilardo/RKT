@@ -3,6 +3,7 @@ import type { ClubOption } from './club-request-item';
 export interface ClubTargetsResponse {
   isMinor: boolean;
   activeLink: ClubOption | null;
+  hasPending: boolean;
   items: ClubOption[];
 }
 
@@ -15,6 +16,7 @@ export async function fetchClubRequestTargets(query: string): Promise<ClubTarget
   return {
     isMinor: Boolean(data.isMinor),
     activeLink: data.activeLink ?? null,
+    hasPending: Boolean(data.hasPending),
     items: [
       ...(Array.isArray(data.items) ? data.items : []),
       ...(Array.isArray(data.coaches) ? data.coaches : []),

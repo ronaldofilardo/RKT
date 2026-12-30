@@ -20,12 +20,13 @@ export async function GET(request: NextRequest) {
       const result = await listClubAndCoachTargets(user.id, q);
       const minor = isMinor(result.player?.birthDate ?? null);
       if (minor) {
-        return NextResponse.json({ items: [], coaches: [], activeLink: null, isMinor: true, hasPersonalPlayer: Boolean(result.player) });
+        return NextResponse.json({ items: [], coaches: [], activeLink: null, hasPending: false, isMinor: true, hasPersonalPlayer: Boolean(result.player) });
       }
       return NextResponse.json({
         items: result.activeLink ? [] : result.items,
         coaches: result.activeLink ? [] : result.coaches,
         activeLink: result.activeLink,
+        hasPending: result.activeLink ? false : result.hasPending,
         isMinor: false,
         hasPersonalPlayer: Boolean(result.player),
       });

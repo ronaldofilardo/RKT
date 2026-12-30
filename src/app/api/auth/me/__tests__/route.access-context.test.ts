@@ -39,6 +39,7 @@ describe('GET /api/auth/me — contexto de acesso (Fase 1)', () => {
     expect(select.canOperate).toBe(true);
     expect(select.memberships.select.preset).toBe(true);
     expect(select.athleteProfile.select.playerCts.where).toEqual({ status: 'ACTIVE' });
+    expect(select.athleteProfile.select.coachAthleteLinks.where).toEqual({ status: 'ACTIVE' });
   });
 
   it('conta acumulando gestor + treinador avulso + atleta de clube', async () => {
@@ -63,7 +64,7 @@ describe('GET /api/auth/me — contexto de acesso (Fase 1)', () => {
     expect(data.isAdmin).toBe(false);
     expect(data.isSuporte).toBe(false);
     expect(data.coach).toEqual({ ctIds: [] });
-    expect(data.athlete).toEqual({ playerId: 'p-1', ctIds: ['ct-1'], isMinor: false });
+    expect(data.athlete).toEqual({ playerId: 'p-1', ctIds: ['ct-1'], hasCoachLink: false, isMinor: false });
     expect(data.memberships).toEqual([
       { kind: 'GESTOR', ctId: 'ct-1', status: 'ACTIVE' },
       { kind: 'TREINADOR', ctId: null, status: 'ACTIVE' },

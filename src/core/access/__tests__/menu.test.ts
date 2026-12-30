@@ -95,10 +95,10 @@ describe('buildMenu — combinações do plano (§7)', () => {
     expect(clubes).toEqual(expect.objectContaining({ label: 'Vincular a clube', href: '/atleta/clubes' }));
   });
 
-  it('9. Atleta de clube: "Meus Clubes"', () => {
+  it('9. Atleta de clube: oculta "Vincular a clube"', () => {
     const menu = buildMenu(ctx({ athlete: { ...adult, ctIds: ['ct-1'] } }));
     const clubes = find(menu, 'atleta')!.items.find((i) => i.key === 'atleta-clubes');
-    expect(clubes!.label).toBe('Meus Clubes');
+    expect(clubes).toBeUndefined();
   });
 
   it('10. Responsáveis só para atleta menor de idade; Vincular a clube só para maior', () => {

@@ -12,6 +12,7 @@ export const ME_USER_SELECT = {
   role: true,
   cpf: true,
   billingExempt: true,
+  trialExpiredAt: true,
   createdAt: true,
   onboardedAt: true,
   mustChangePassword: true,
@@ -33,6 +34,7 @@ export const ME_USER_SELECT = {
           createdAt: true,
           billingExempt: true,
           billingExemptRevokedAt: true,
+          trialExpiredAt: true,
           subscriptions: {
             where: { status: { in: ['ACTIVE', 'PAST_DUE', 'CANCELED', 'INACTIVE'] } },
             orderBy: { updatedAt: 'desc' },
@@ -70,6 +72,11 @@ export const ME_USER_SELECT = {
           ctId: true,
           ct: { select: { id: true, name: true, status: true, closureStatus: true, closureDecidedAt: true } },
         },
+      },
+      coachAthleteLinks: {
+        where: { status: 'ACTIVE' },
+        select: { coachUserId: true },
+        take: 1,
       },
     },
   },

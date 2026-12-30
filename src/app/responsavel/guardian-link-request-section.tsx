@@ -14,19 +14,24 @@ function formatIndicateFeedback(resOk: boolean, json: Record<string, unknown>, d
   return `Solicitação enviada para ${targetName} (${dependentName}). Acompanhe na aba Avisos.`;
 }
 
+function isDependentUnlinked(dependent: DependentSummary): boolean {
+  return dependent.acceptedLinks ? dependent.acceptedLinks.length === 0 : !dependent.trainingCenterId;
+}
+
 export function GuardianLinkRequestSection({ dependents }: { dependents: DependentSummary[] }) {
-  const [playerId, setPlayerId] = useState(dependents[0]?.playerId ?? '');
+  const unlinkedDependents = dependents.filter(isDependentUnlinked);
+  const [playerId, setPlayerId] = useState(unlinkedDependents[0]?.playerId ?? '');
   const [selectedEntity, setSelectedEntity] = useState<EntitySearchItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    if (dependents.length > 0 && !dependents.some((d) => d.playerId === playerId)) {
-      setPlayerId(dependents[0].playerId);
+    if (unlinkedDependents.length > 0 && !unlinkedDependents.some((d) => d.playerId === playerId)) {
+      setPlayerId(unlinkedDependents[0].playerId);
     }
-  }, [dependents, playerId]);
+  }, [unlinkedDependents, playerId]);
 
-  const selected = dependents.find((d) => d.playerId === playerId) ?? dependents[0];
+  const selected = unlinkedDependents.find((d) => d.playerId === playerId) ?? unlinkedDependents[0];
   if (!selected) return null;
 
   const handleRequest = async () => {
@@ -49,14 +54,16 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
     <section className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-5 space-y-3 shadow-sm">
       <div>
         <h3 className="text-sm font-bold text-telemetry-text-primary">Solicitar Vínculo a Clube ou Treinador</h3>
-        <p className="text-xs text-telemetry-text-muted">Solicite o ingresso de qualquer dependente em um ou mais clubes/treinadores.</p>
+        <p className="text-xs text-telemetry-text-muted">
+          Solicite o ingresso de {selected.name} em um clube ou treinador particular (um vínculo ativo por dependente).
+        </p>
       </div>
       {!selected.consents.DATA && (
         <p className="text-xs text-amber-400">O consentimento DATA precisa estar ativo para que o clube ou treinador aceite a solicitação.</p>
       )}
-      {dependents.length > 1 && (
+      {unlinkedDependents.length > 1 && (
         <select value={selected.playerId} onChange={(e) => setPlayerId(e.target.value)} className="w-full rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-2 text-xs text-telemetry-text-primary">
-          {dependents.map((d) => <option key={d.playerId} value={d.playerId}>{d.name}</option>)}
+          {unlinkedDependents.map((d) => <option key={d.playerId} value={d.playerId}>{d.name}</option>)}
         </select>
       )}
       <div className="flex flex-col sm:flex-row gap-2">

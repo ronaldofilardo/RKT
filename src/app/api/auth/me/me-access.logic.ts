@@ -9,6 +9,7 @@ export interface MeAccessRow {
     id: string;
     birthDate: Date | null;
     playerCts?: { ctId: string }[] | null;
+    coachAthleteLinks?: { coachUserId: string }[] | null;
   } | null;
 }
 
@@ -43,6 +44,7 @@ export function buildMeAccess(
       ? {
           playerId: athlete.id,
           ctIds: (athlete.playerCts ?? []).map((link) => link.ctId),
+          hasCoachLink: (athlete.coachAthleteLinks ?? []).length > 0,
           isMinor: isMinor(athlete.birthDate, now),
         }
       : null,

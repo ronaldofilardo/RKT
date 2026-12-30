@@ -53,7 +53,22 @@ describe('buildMeAccess', () => {
       { athleteProfile: { id: 'p-1', birthDate: new Date('1990-01-01T00:00:00Z'), playerCts: [] } },
       NOW,
     );
-    expect(me.athlete).toEqual({ playerId: 'p-1', ctIds: [], isMinor: false });
+    expect(me.athlete).toEqual({ playerId: 'p-1', ctIds: [], hasCoachLink: false, isMinor: false });
+  });
+
+  it('atleta vinculado a treinador particular: hasCoachLink true', () => {
+    const me = buildMeAccess(
+      {
+        athleteProfile: {
+          id: 'p-1',
+          birthDate: new Date('1990-01-01T00:00:00Z'),
+          playerCts: [],
+          coachAthleteLinks: [{ coachUserId: 'coach-1' }],
+        },
+      },
+      NOW,
+    );
+    expect(me.athlete).toEqual({ playerId: 'p-1', ctIds: [], hasCoachLink: true, isMinor: false });
   });
 
   it('atleta de clube e menor de idade', () => {
@@ -67,11 +82,11 @@ describe('buildMeAccess', () => {
       },
       NOW,
     );
-    expect(me.athlete).toEqual({ playerId: 'p-2', ctIds: ['ct-1'], isMinor: true });
+    expect(me.athlete).toEqual({ playerId: 'p-2', ctIds: ['ct-1'], hasCoachLink: false, isMinor: true });
   });
 
   it('atleta sem data de nascimento é tratado como menor (proteção)', () => {
     const me = buildMeAccess({ athleteProfile: { id: 'p-3', birthDate: null } }, NOW);
-    expect(me.athlete).toEqual({ playerId: 'p-3', ctIds: [], isMinor: true });
+    expect(me.athlete).toEqual({ playerId: 'p-3', ctIds: [], hasCoachLink: false, isMinor: true });
   });
 });

@@ -12,10 +12,11 @@ export interface ClubOption {
 interface ClubRequestItemProps {
   club: ClubOption;
   submitting: boolean;
+  hasPending?: boolean;
   onRequest: (targetId: string, kind: 'CT' | 'COACH') => void;
 }
 
-export function ClubRequestItem({ club, submitting, onRequest }: ClubRequestItemProps) {
+export function ClubRequestItem({ club, submitting, hasPending = false, onRequest }: ClubRequestItemProps) {
   return (
     <li className="flex items-center justify-between gap-3 rounded-xl border border-telemetry-border/30 bg-telemetry-card p-4">
       <div>
@@ -36,7 +37,8 @@ export function ClubRequestItem({ club, submitting, onRequest }: ClubRequestItem
       ) : (
         <button
           type="button"
-          disabled={submitting}
+          disabled={submitting || hasPending}
+          title={hasPending ? 'Você já possui uma solicitação pendente aguardando aprovação.' : undefined}
           onClick={() => onRequest(club.id, club.kind)}
           className="px-3 py-1.5 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 text-white text-xs font-semibold disabled:opacity-50"
         >
