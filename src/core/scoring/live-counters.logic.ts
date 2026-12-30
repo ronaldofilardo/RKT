@@ -5,6 +5,7 @@ import type { LiveMatchCounters } from './live-tactical-insights.types';
 const EMPTY_COUNTERS: LiveMatchCounters = {
   aces: { p1: 0, p2: 0 },
   doubleFaults: { p1: 0, p2: 0 },
+  winners: { p1: 0, p2: 0 },
   breakPoints: {
     p1: { converted: 0, total: 0, pct: 0 },
     p2: { converted: 0, total: 0, pct: 0 },
@@ -55,6 +56,10 @@ export function computeLiveCounters(points: TimelinePoint[], format?: TennisForm
     doubleFaults: {
       p1: stats.serve.player1.doubleFaults,
       p2: stats.serve.player2.doubleFaults,
+    },
+    winners: {
+      p1: stats.shots.player1.winners,
+      p2: stats.shots.player2.winners,
     },
     breakPoints: {
       p1: { converted: bpConvP1, total: bpOppP1, pct: pctOf(bpConvP1, bpOppP1) },

@@ -35,6 +35,10 @@ export interface ScoreboardCardProps {
   displayNames?: { player1?: string; player2?: string };
   /** Coluna extra com o placar do game em andamento (15, 30, 40, AD). */
   gamePoints?: { player1: string; player2: string; title?: string } | null;
+  /** Rótulo compacto exibido no canto superior esquerdo do cabeçalho (ex.: formato no /scoring). */
+  headerLabel?: string;
+  /** Tooltip completo associado a headerLabel. */
+  headerTitle?: string;
   /** Substitui as margens/largura padrão do cartão (padrão: "mx-4 sm:mx-auto max-w-md"). */
   className?: string;
 }

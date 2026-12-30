@@ -26,6 +26,7 @@ export const DEMO_MATCH: any = {
 export const DEMO_LIVE_COUNTERS: LiveMatchCounters = {
   aces: { p1: 2, p2: 1 },
   doubleFaults: { p1: 0, p2: 1 },
+  winners: { p1: 5, p2: 3 },
   breakPoints: {
     p1: { converted: 1, total: 2, pct: 50 },
     p2: { converted: 0, total: 1, pct: 0 },

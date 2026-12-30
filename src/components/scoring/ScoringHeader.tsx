@@ -3,6 +3,7 @@
 import { ScoreboardCard } from './ScoreboardCard';
 import { LiveCountersBar, hasAnyLiveCounters } from './LiveCountersBar';
 import { ScoringHeaderMeta } from './scoring-header-meta';
+import { getFormatLabel, getFormatShortLabel } from '@/core/scoring/format-labels';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import type { ScoringState } from '@/core/scoring/types';
 import type { LiveMatchCounters } from '@/core/scoring/live-tactical-insights';
@@ -56,6 +57,8 @@ export function ScoringHeader({
             scoreState={effectiveScoreState}
             isSuspended={isSuspended}
             format={match.format}
+            headerLabel={getFormatShortLabel(match.format)}
+            headerTitle={getFormatLabel(match.format)}
             className="w-full h-full"
           />
         </div>
@@ -74,7 +77,6 @@ export function ScoringHeader({
       )}
 
       <ScoringHeaderMeta
-        format={match.format}
         tournamentName={match.tournamentName}
         round={match.round}
       />

@@ -4,7 +4,7 @@ import { useScoreboardCardData } from './use-scoreboard-card-data';
 import { ScoreboardPlayerRow } from './scoreboard-player-row';
 import { abbreviateDoublesName } from './doubles-name-abbreviation.logic';
 
-export function ScoreboardCard({ player1, player2, player1Partner, player2Partner, scoreState, isSuspended, format, displayNames, gamePoints, className }: ScoreboardCardProps) {
+export function ScoreboardCard({ player1, player2, player1Partner, player2Partner, scoreState, isSuspended, format, displayNames, gamePoints, headerLabel, headerTitle, className }: ScoreboardCardProps) {
   const {
     tennisFormat,
     setsWon,
@@ -39,7 +39,14 @@ export function ScoreboardCard({ player1, player2, player1Partner, player2Partne
       <table className="w-full table-fixed border-collapse">
         <thead>
           <tr className="text-[10px] font-sans font-medium uppercase tracking-wider text-telemetry-text-muted">
-            <th scope="col" aria-label="Jogador" className="text-left py-0.5 px-1.5 sm:px-2 w-[90px] sm:w-[120px] bg-telemetry-elevated border-b border-telemetry-border/10"></th>
+            <th
+              scope="col"
+              aria-label={headerTitle ?? headerLabel ?? 'Jogador'}
+              title={headerTitle}
+              className="text-left py-0.5 px-1.5 sm:px-2 w-[90px] sm:w-[120px] bg-telemetry-elevated border-b border-telemetry-border/10 truncate"
+            >
+              {headerLabel ?? null}
+            </th>
             <th scope="col" aria-label="Vencedor" className="w-5 sm:w-6 bg-telemetry-elevated border-l border-b border-telemetry-border/10"></th>
             {Array.from({ length: numSets }).map((_, i) => {
               const title = columnTitles[i] ?? `Set ${i + 1}`;

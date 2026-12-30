@@ -89,4 +89,14 @@ describe('AthletesTable — filtros de Meus atletas', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Carregar mais atletas' }));
     expect(onLoadMore).toHaveBeenCalledTimes(1);
   });
+
+  it('alinha busca, localidade e rankings na mesma linha flex', () => {
+    renderTable();
+    const searchRow = screen.getByLabelText('Buscar atleta').parentElement?.parentElement;
+    const locationRow = screen.getByRole('combobox', { name: /localidade/i }).parentElement?.parentElement;
+    const rankingRow = screen.getByRole('combobox', { name: /rankings/i }).parentElement?.parentElement;
+    expect(searchRow).toBe(locationRow);
+    expect(searchRow).toBe(rankingRow);
+    expect(searchRow).toHaveClass('flex', 'flex-wrap', 'items-center');
+  });
 });

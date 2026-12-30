@@ -11,6 +11,7 @@ describe('LiveCountersBar e TacticalInsightBanner', () => {
   const mockCounters: LiveMatchCounters = {
     aces: { p1: 3, p2: 1 },
     doubleFaults: { p1: 0, p2: 2 },
+    winners: { p1: 4, p2: 2 },
     breakPoints: {
       p1: { converted: 1, total: 2, pct: 50 },
       p2: { converted: 0, total: 1, pct: 0 },
@@ -29,6 +30,7 @@ describe('LiveCountersBar e TacticalInsightBanner', () => {
       const emptyCounters: LiveMatchCounters = {
         aces: { p1: 0, p2: 0 },
         doubleFaults: { p1: 0, p2: 0 },
+        winners: { p1: 0, p2: 0 },
         breakPoints: { p1: { converted: 0, total: 0, pct: 0 }, p2: { converted: 0, total: 0, pct: 0 } },
         breakPointsSaved: { p1: { saved: 0, total: 0, pct: 0 }, p2: { saved: 0, total: 0, pct: 0 } },
         forcedErrors: { p1: 0, p2: 0 },
@@ -62,7 +64,8 @@ describe('LiveCountersBar e TacticalInsightBanner', () => {
 
       expect(screen.getByText('Aces')).toBeInTheDocument();
       expect(screen.getByText('Duplas Faltas')).toBeInTheDocument();
-      expect(screen.getByText('Break Points')).toBeInTheDocument();
+      expect(screen.getByText('Winners')).toBeInTheDocument();
+      expect(screen.queryByText('Break Points')).toBeNull();
 
       fireEvent.click(screen.getByRole('button', { name: /Recolher estatísticas ao vivo/i }));
       expect(screen.queryByText('Aces')).toBeNull();

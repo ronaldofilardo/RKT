@@ -45,21 +45,15 @@ export function buildLiveStatItems({
     );
   }
 
-  if (counters.breakPoints.p1.total > 0 || counters.breakPoints.p2.total > 0) {
+  if (counters.winners.p1 > 0 || counters.winners.p2 > 0) {
     items.push(
       <StatCell
-        key="bp"
-        label="Break Points"
+        key="winners"
+        label="Winners"
         p1Class={p1Class}
         p2Class={p2Class}
-        p1={{
-          value: `${counters.breakPoints.p1.converted}/${counters.breakPoints.p1.total}`,
-          title: `${p1Short}: ${counters.breakPoints.p1.converted}/${counters.breakPoints.p1.total}`,
-        }}
-        p2={{
-          value: `${counters.breakPoints.p2.converted}/${counters.breakPoints.p2.total}`,
-          title: `${p2Short}: ${counters.breakPoints.p2.converted}/${counters.breakPoints.p2.total}`,
-        }}
+        p1={{ value: counters.winners.p1, title: `${p1Short}: ${counters.winners.p1}` }}
+        p2={{ value: counters.winners.p2, title: `${p2Short}: ${counters.winners.p2}` }}
       />,
     );
   }

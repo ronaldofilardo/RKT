@@ -19,7 +19,7 @@ export function hasAnyLiveCounters(counters?: LiveMatchCounters | null): boolean
   return Boolean(
     counters.aces.p1 > 0 || counters.aces.p2 > 0 ||
     counters.doubleFaults.p1 > 0 || counters.doubleFaults.p2 > 0 ||
-    counters.breakPoints.p1.total > 0 || counters.breakPoints.p2.total > 0 ||
+    counters.winners.p1 > 0 || counters.winners.p2 > 0 ||
     counters.forcedErrors.p1 > 0 || counters.forcedErrors.p2 > 0 ||
     counters.unforcedErrors.p1 > 0 || counters.unforcedErrors.p2 > 0
   );

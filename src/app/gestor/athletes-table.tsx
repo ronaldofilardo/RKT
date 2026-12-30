@@ -60,7 +60,7 @@ export function AthletesTable({
       </div>
       {statusFilter !== 'ENDED' && athletes.length > 0 && (
         <AffiliatesFilterBar
-          idPrefix="my-athletes-filter" showAffiliation={false} searchPlaceholder="Buscar por nome, @nickname ou cidade..."
+          idPrefix="my-athletes-filter" showAffiliation={false} inlineSearch searchPlaceholder="Buscar por nome, @nickname ou cidade..."
           filters={filters} onFilterChange={onFilterChange} onReset={onReset}
           clubs={[]} states={states} rankingOrgs={rankingOrgs}
           filteredCount={filteredAthletes.length} totalCount={athletes.length}

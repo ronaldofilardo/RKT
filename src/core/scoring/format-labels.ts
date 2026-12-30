@@ -10,6 +10,22 @@ const FORMAT_LABELS: Record<string, string> = {
   MATCH_TB_10: 'Match Tie break',
 };
 
+export const FORMAT_SHORT_LABELS: Record<string, string> = {
+  BEST_OF_3: 'M3',
+  BEST_OF_3_MATCH_TB: 'M3 + MT',
+  BEST_OF_5: 'M5',
+  BEST_OF_3_NO_AD: 'M3 No-Ad',
+  SHORT_SET_2V2_NO_AD: 'M3 2/2 No-Ad + MT',
+  SINGLE_SET: '1 Set',
+  SINGLE_SET_NO_AD: '1 Set No-Ad',
+  PRO_SET_8: 'Pro 8',
+  MATCH_TB_10: 'MT 10',
+};
+
 export function getFormatLabel(format: string): string {
   return FORMAT_LABELS[format] || format;
+}
+
+export function getFormatShortLabel(format: string): string {
+  return FORMAT_SHORT_LABELS[format] ?? getFormatLabel(format);
 }

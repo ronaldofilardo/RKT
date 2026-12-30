@@ -6,6 +6,7 @@
 export interface LiveMatchCounters {
   aces: { p1: number; p2: number };
   doubleFaults: { p1: number; p2: number };
+  winners: { p1: number; p2: number };
   breakPoints: {
     p1: { converted: number; total: number; pct: number };
     p2: { converted: number; total: number; pct: number };

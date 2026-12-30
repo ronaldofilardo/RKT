@@ -1,3 +1,5 @@
+import type { LiveMatchCounters } from "@/core/scoring/live-tactical-insights";
+
 export const baseMatch = {
   id: "design-test-match",
   format: "BEST_OF_3",
@@ -69,9 +71,10 @@ export function createPlayAreaBaseProps(): any {
   };
 }
 
-export const mockLiveCounters = {
+export const mockLiveCounters: LiveMatchCounters = {
   aces: { p1: 2, p2: 1 },
   doubleFaults: { p1: 1, p2: 0 },
+  winners: { p1: 3, p2: 2 },
   breakPoints: {
     p1: { converted: 1, total: 2, pct: 50 },
     p2: { converted: 0, total: 1, pct: 0 },
