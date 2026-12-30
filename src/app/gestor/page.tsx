@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
+import { subscribeAuthMe } from '@/lib/auth-me-client';
 import type { MeResponse, GestorTab } from './types';
 import { fetchMe } from './data-logic';
 import { GestorLoading } from './loading';
@@ -21,6 +22,10 @@ export default function GestorPage() {
       setError(err instanceof Error ? err.message : 'Erro ao carregar perfil');
     }
   }, []);
+
+  useEffect(() => subscribeAuthMe((updated) => {
+    if (updated) setMe(updated as unknown as MeResponse);
+  }), []);
 
   useEffect(() => {
     fetchMeData();

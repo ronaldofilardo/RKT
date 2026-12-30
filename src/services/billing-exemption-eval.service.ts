@@ -9,6 +9,7 @@ import type {
   FeeDiscountExemptionRecord,
 } from '@/core/billing/exemption-policy.types';
 import { invalidateCtAccessCache } from './ct-billing-cache.logic';
+import { clearActorCache } from './access-actor-cache.logic';
 
 export interface TargetExemptionState {
   accessGrant: AccessGrantExemptionRecord | null;
@@ -53,6 +54,7 @@ async function markExemptionExhausted(
       where: { id: target.userId },
       data: { billingExempt: false, trialExpiredAt: now },
     }).catch(() => null);
+    clearActorCache(target.userId);
   }
 }
 

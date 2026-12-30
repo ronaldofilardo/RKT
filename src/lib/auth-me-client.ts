@@ -13,6 +13,16 @@ let cachedAt = 0;
 let lastUnauthorized = false;
 let lastAuthErrorCode: string | null = null;
 const CACHE_TTL_MS = 30_000;
+const listeners = new Set<(data: AuthMePayload | null) => void>();
+
+export function subscribeAuthMe(listener: (data: AuthMePayload | null) => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function notifyAuthMeListeners(data: AuthMePayload | null): void {
+  listeners.forEach((fn) => fn(data));
+}
 
 async function handleAuthMeResponse(res: Response): Promise<AuthMePayload | null> {
   lastUnauthorized = res.status === 401;
@@ -36,6 +46,7 @@ export function fetchAuthMe(): Promise<AuthMePayload | null> {
       if (data) {
         cached = data;
         cachedAt = Date.now();
+        notifyAuthMeListeners(data);
       }
       return data;
     })
@@ -54,6 +65,7 @@ export function clearAuthMeCache(): void {
   cachedAt = 0;
   lastUnauthorized = false;
   lastAuthErrorCode = null;
+  notifyAuthMeListeners(null);
 }
 
 /** Força uma nova leitura (ex.: logo após trocar de contexto). */

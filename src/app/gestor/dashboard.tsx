@@ -42,7 +42,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
   const [matchToDelete, setMatchToDelete] = useState<ClubMatchItem | null>(null);
   const gestorCtId = me.memberships.find((m) => m.kind === 'GESTOR' && m.status === 'ACTIVE')?.ctId
     ?? me.memberships.find((m) => m.kind === 'GESTOR')?.ctId ?? null;
-  const isReadOnly = me.billing?.status === 'EXPIRED';
+  const isReadOnly = me.billing?.status === 'EXPIRED' || me.billing?.status === 'PAST_DUE' || me.billing?.status === 'INACTIVE';
 
   if (loading) return <div className="min-h-dvh flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-telemetry-blue" /></div>;
 
@@ -50,7 +50,7 @@ export function GestorDashboard({ me, tab, setTab }: { me: MeResponse; tab: Gest
     <div className="min-h-dvh bg-telemetry-base">
       <TourAutoGate userId={me.user.id} activeArea="GESTOR" returnTo="/clube/gestor" />
       <DashboardChrome title="Painel do Gestor" showMenu={false} initialMe={me} maxWidthClass="max-w-7xl" />
-      <BillingOverlayOrchestrator billing={me.billing ?? null} activeArea="GESTOR" initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />
+      <BillingOverlayOrchestrator hideBar billing={me.billing ?? null} activeArea="GESTOR" initialCheckoutPlan={checkout.initialPlan} initialCheckoutCycle={checkout.initialCycle} onInitialCheckoutHandled={checkout.clearParams} />
       {me.ctClosureStatus === 'PENDING' && (
         <div role="status" className="bg-telemetry-alert/15 border-b border-telemetry-alert/35 px-4 py-2 text-xs text-telemetry-alert text-center font-medium">
           Pedido de encerramento de conta em análise pelo suporte (prazo de resposta: até 5 dias úteis).

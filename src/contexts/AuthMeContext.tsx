@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { fetchAuthMe, refreshAuthMe, type AuthMePayload } from '@/lib/auth-me-client';
+import { fetchAuthMe, refreshAuthMe, subscribeAuthMe, type AuthMePayload } from '@/lib/auth-me-client';
 import { isPublicClientPath, redirectIfAuthMeUnauthorized } from './auth-me-public-paths.logic';
 
 const VISIBILITY_REVALIDATE_MS = 20_000;
@@ -34,9 +34,15 @@ export function AuthMeProvider({ children }: { children: ReactNode }) {
     return data;
   }, [isPublicPath]);
 
+  useEffect(() => subscribeAuthMe((data) => {
+    if (data) lastCheckAtRef.current = Date.now();
+    setMe(data);
+  }), []);
+
   useEffect(() => {
     if (isPublicPath) {
       fetchedRef.current = false;
+      setMe(null);
       setLoading(false);
       return;
     }

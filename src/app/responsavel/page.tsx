@@ -27,7 +27,8 @@ function LazyAddDependentModal({ open, onClose, onCreated }: { open: boolean; on
   return open ? <AddDependentModal open={open} onClose={onClose} onCreated={onCreated} /> : null;
 }
 
-const isPaidBilling = (b: BillingAccountState | null) => b?.status === 'ACTIVE' || b?.status === 'EXEMPT';
+const isPaidBilling = (b: BillingAccountState | null) =>
+  b?.status === 'ACTIVE' || (b?.status === 'EXEMPT' && Boolean(b?.canCreateMatch));
 export default function ResponsavelPage() {
   const [tab, setTab] = useState<GuardianTab>('autorizacoes');
   const [selectedPlayerId, setSelectedPlayerId] = useState('');

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
+import { evaluateTrialRetention } from '@/domain/trial-retention-rules';
 import type { TargetExemptionState } from '@/services/billing-exemption-eval.service';
 import type { BillingAccountState } from '@/types/billing';
 
@@ -9,23 +10,50 @@ export interface ResolveBillingOptions {
   role: string;
   createdAt: Date;
   userBillingExempt?: boolean;
+  userTrialExpiredAt?: Date | null;
   canOperate?: boolean;
   playerId?: string | null;
   activeContextId: string | null;
   activeArea: string | null;
   memberships: Array<{ kind: string; ctId: string | null; status: string }>;
   activeCt?: {
+    id?: string;
     createdAt: Date;
     billingExempt: boolean;
     billingExemptRevokedAt: Date | null;
+    trialExpiredAt?: Date | null;
     subscriptions: Array<{ status: string; pastDueSince: Date | null }>;
   } | null;
 }
 
+export function toFeeDiscountInfo(
+  fd?: { discountPercent: number | null; discountFixedCents: number | null; durationCycles: number | null } | null,
+) {
+  return fd ? { discountPercent: fd.discountPercent, discountFixedCents: fd.discountFixedCents, durationCycles: fd.durationCycles } : null;
+}
+
+export function attachTrialRetention(
+  billing: BillingAccountState,
+  trialExpiredAt?: Date | null,
+): BillingAccountState {
+  if (billing.status !== 'EXPIRED' || !trialExpiredAt) return billing;
+  const ret = evaluateTrialRetention(trialExpiredAt);
+  return {
+    ...billing,
+    trialStage: ret.stage,
+    daysSinceTrialEnd: ret.daysSinceTrialEnd,
+    trialNoticeMilestone: ret.noticeMilestone,
+    trialReadOnlyEndsAt: ret.readOnlyEndsAt,
+    trialRetentionEndsAt: ret.retentionEndsAt,
+  };
+}
+
 export function shouldSkipMatchCount(opts: ResolveBillingOptions, ctId: string | null): boolean {
-  if (opts.userBillingExempt) return true;
-  if (!ctId || !opts.activeCt) return false;
-  return isCtBillingExemptActive(opts.activeCt) || opts.activeCt.subscriptions[0]?.status === 'ACTIVE';
+  if (ctId) {
+    if (!opts.activeCt) return false;
+    return isCtBillingExemptActive(opts.activeCt) || opts.activeCt.subscriptions[0]?.status === 'ACTIVE';
+  }
+  return Boolean(opts.userBillingExempt);
 }
 
 export async function countBillingMatches(
@@ -45,7 +73,7 @@ export function buildCtBillingState(
   const ct = opts.activeCt ?? null;
   const latestSub = ct?.subscriptions?.[0];
   const hasPolicyRecord = Boolean(exemption?.accessEvaluation || exemption?.trialBlockedByExemption);
-  return calculateBillingState({
+  const billing = calculateBillingState({
     role: opts.role,
     activeContextId: opts.activeContextId,
     activeArea: opts.activeArea,
@@ -59,4 +87,9 @@ export function buildCtBillingState(
     matchesCount,
     accountCreatedAt: ct?.createdAt ?? opts.createdAt,
   });
+  const fd = exemption?.feeDiscount;
+  return attachTrialRetention({
+    ...billing,
+    activeFeeDiscount: fd ? { discountPercent: fd.discountPercent, discountFixedCents: fd.discountFixedCents, durationCycles: fd.durationCycles } : null,
+  }, ct?.trialExpiredAt ?? null);
 }

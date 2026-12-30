@@ -5,6 +5,7 @@ import { SESSION_CACHE_TTL_MS } from '@/lib/session-version.logic';
 import { buildActor } from './access-actor.logic';
 import { buildActorUserSelect } from './access-select.logic';
 import { isDatabaseConnectionError, DatabaseConnectionError } from './access-error.logic';
+import { loadTargetExemptionState } from './billing-exemption-eval.service';
 
 interface CacheEntry {
   actor: Actor | null;
@@ -30,7 +31,13 @@ async function loadActorRow(
       where: { id: userId },
       select: buildActorUserSelect(activeArea),
     });
-    return row ? buildActor(row as any, now, contextId, activeArea) : null;
+    if (!row) return null;
+    let effectiveRow = row as any;
+    if (!effectiveRow.canOperate && Array.isArray(effectiveRow.guardianLinks) && effectiveRow.guardianLinks.length > 0) {
+      const ex = await loadTargetExemptionState({ userId }, now).catch(() => null);
+      if (ex?.accessEvaluation?.active) effectiveRow = { ...effectiveRow, canOperate: true };
+    }
+    return buildActor(effectiveRow, now, contextId, activeArea);
   } catch (err) {
     if (isDatabaseConnectionError(err)) {
       throw new DatabaseConnectionError('Falha transitória ao consultar autorização no banco', err);

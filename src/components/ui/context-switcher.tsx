@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { SessionContextOption } from '@/lib/auth-client-login';
 import { purgeOfflineCaches } from '@/lib/offline-storage-purge';
+import { refreshAuthMe } from '@/lib/auth-me-client';
 import { ContextSwitcherMenu } from './context-switcher-menu';
 import { activateCoachParticularContext, switchSessionContext } from './context-switcher.api';
 
@@ -41,6 +42,7 @@ export function ContextSwitcher({
         if (result.targetUrl && typeof window !== 'undefined') {
           window.location.href = result.targetUrl;
         } else if (onContextSwitched) {
+          void refreshAuthMe();
           onContextSwitched();
         } else {
           window.location.reload();

@@ -55,7 +55,14 @@ function buildMePayload(
     billing,
     emancipationStatus,
     personalDataReadOnlyReason: resolvePersonalDataReadOnlyReason(dbUser),
-    ...buildMeAccess(dbUser, new Date(), user.contextId),
+    ...buildMeAccess(
+      {
+        ...dbUser,
+        canOperate: Boolean(dbUser.canOperate || ((billing as any)?.status === 'EXEMPT' && (billing as any)?.canCreateMatch)),
+      },
+      new Date(),
+      user.contextId,
+    ),
   };
 }
 
@@ -76,6 +83,7 @@ export async function GET(request: NextRequest) {
       resolveUserBillingState({
         userId: dbUser.id, role: dbUser.role, createdAt: dbUser.createdAt,
         userBillingExempt: Boolean((dbUser as any).billingExempt),
+        userTrialExpiredAt: (dbUser as any).trialExpiredAt ?? null,
         canOperate: Boolean(dbUser.canOperate),
         playerId: dbUser.athleteProfile?.id ?? null,
         activeContextId: user.contextId ?? null, activeArea, memberships, activeCt,
