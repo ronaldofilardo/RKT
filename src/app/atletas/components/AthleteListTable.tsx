@@ -10,6 +10,7 @@ interface AthleteListTableProps {
   currentUserId?: string | null;
   userRole?: string | null;
   isClubCoach?: boolean;
+  isGuardian?: boolean;
   onEditAthlete: (athlete: Athlete) => void;
   onDeleteAthlete: (athlete: Athlete) => void;
   onGenerateLink?: (athlete: Athlete) => void;
@@ -17,7 +18,7 @@ interface AthleteListTableProps {
 }
 
 export function AthleteListTable({
-  athletes, currentUserId, userRole, isClubCoach,
+  athletes, currentUserId, userRole, isClubCoach, isGuardian,
   onEditAthlete, onDeleteAthlete, onGenerateLink, loadingLinkId,
 }: AthleteListTableProps) {
   if (athletes.length === 0) {
@@ -25,24 +26,23 @@ export function AthleteListTable({
   }
 
   const byId = new Map(athletes.map((a) => [a.id, a]));
+  const readOnlyMode = Boolean(isClubCoach || isGuardian);
 
   const actions = (row: AthleteTableRowData) => {
     const a = byId.get(row.id);
     if (!a) return { onEdit: () => {}, onDelete: () => {} };
 
-    // Maioridade civil: só a data completa decide. Sem ela o atleta é tratado
-    // como menor (§10.1) — a `age` gravada (por ano) não prova maioridade.
     const isUnder18 = isMinor(a.birthDate);
     const isCreator = !a.createdByUserId || (currentUserId ? a.createdByUserId === currentUserId : true);
-    const canDelete = !isClubCoach && (isCreator || userRole === 'ADMIN');
+    const canDelete = !readOnlyMode && (isCreator || userRole === 'ADMIN');
 
     return {
       onEdit: () => onEditAthlete(a),
       onDelete: () => onDeleteAthlete(a),
-      onGenerateLink: onGenerateLink ? () => onGenerateLink(a) : undefined,
+      onGenerateLink: !isGuardian && onGenerateLink ? () => onGenerateLink(a) : undefined,
       loadingLink: loadingLinkId === a.id,
       canDelete,
-      isClubCoach,
+      isClubCoach: readOnlyMode,
       isUnder18,
       hasAccount: Boolean(a.user),
     };

@@ -2,7 +2,7 @@
 
 import { Tabs } from '@/components/ui/tabs';
 
-export type GuardianTab = 'autorizacoes' | 'partidas' | 'avisos' | 'acessos' | 'meus-dados' | 'ajuda';
+export type GuardianTab = 'autorizacoes' | 'partidas' | 'avisos' | 'acessos' | 'financeiro' | 'meus-dados' | 'ajuda';
 
 interface GuardianTabsNavProps {
   currentTab: GuardianTab;
@@ -22,6 +22,7 @@ export function GuardianTabsNav({
     { key: 'partidas', label: 'Partidas', badge: matchesCount, dataTour: 'guardian-tab-partidas' },
     { key: 'avisos', label: 'Avisos', badge: avisosCount, dataTour: 'guardian-tab-avisos' },
     { key: 'acessos', label: 'Acessos', dataTour: 'guardian-tab-acessos' },
+    { key: 'financeiro', label: 'Financeiro', dataTour: 'guardian-tab-financeiro' },
     { key: 'meus-dados', label: 'Meus Dados', dataTour: 'guardian-tab-meus-dados' },
     { key: 'ajuda', label: 'Ajuda', dataTour: 'guardian-tab-ajuda' },
   ];

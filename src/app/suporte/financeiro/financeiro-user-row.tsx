@@ -3,6 +3,7 @@
 import React from 'react';
 import type { FinancialUserItem } from './financeiro-types';
 import { FinanceiroReajusteBadge } from './financeiro-reajuste-badge';
+import { FinanceiroUserIdentityCell } from './financeiro-user-identity-cell';
 import {
   formatFinancialFee,
   formatFinancialQuota,
@@ -14,9 +15,10 @@ interface FinanceiroUserRowProps {
   user: FinancialUserItem;
   onReajusteNotified?: (subscriptionId: string, notifiedAt: string) => void;
   onManageExemption?: (user: FinancialUserItem) => void;
+  onInspectExemption?: (user: FinancialUserItem) => void;
 }
 
-export function FinanceiroUserRow({ user, onReajusteNotified, onManageExemption }: FinanceiroUserRowProps) {
+export function FinanceiroUserRow({ user, onReajusteNotified, onManageExemption, onInspectExemption }: FinanceiroUserRowProps) {
   const quotaText = formatFinancialQuota(user);
   const feeText = formatFinancialFee(user);
   const dueDateText = user.dueDate ? new Date(user.dueDate).toLocaleDateString('pt-BR') : '—';
@@ -26,11 +28,7 @@ export function FinanceiroUserRow({ user, onReajusteNotified, onManageExemption 
   return (
     <tr className="border-b border-telemetry-border/10 hover:bg-telemetry-elevated/40 transition-colors">
       <td className="p-3">
-        <div className="flex flex-col">
-          <span className="font-semibold text-sm text-telemetry-text-primary">{user.name}</span>
-          <span className="text-xs text-telemetry-text-muted">{user.email}</span>
-          {user.clubName && <span className="text-[10px] text-telemetry-blue-light">{user.clubName}</span>}
-        </div>
+        <FinanceiroUserIdentityCell user={user} onInspectExemption={onInspectExemption} />
       </td>
       <td className="p-3">
         <div className="flex flex-wrap gap-1">

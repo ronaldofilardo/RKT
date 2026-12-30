@@ -82,6 +82,11 @@ export const ME_USER_SELECT = {
   },
   guardianLinks: {
     where: { status: 'ACTIVE', revokedAt: null },
-    select: { playerId: true },
+    select: {
+      playerId: true,
+      confirmedAt: true,
+      revokedAt: true,
+      player: { select: { id: true, birthDate: true } },
+    },
   },
 } satisfies Prisma.UserSelect;

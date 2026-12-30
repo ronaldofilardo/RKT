@@ -1,4 +1,4 @@
-export type FinanceiroSubtab = 'visao-geral' | 'usuarios' | 'cobrancas';
+export type FinanceiroSubtab = 'visao-geral' | 'usuarios' | 'isencoes' | 'cobrancas';
 
 export interface FinancialUserItem {
   id: string;

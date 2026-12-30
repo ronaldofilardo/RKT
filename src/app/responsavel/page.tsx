@@ -2,25 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ResponsavelMajorityClosedCard, ResponsavelNoDependentsCard } from './responsavel-empty-states';
+import { ResponsavelMajorityClosedCard } from './responsavel-empty-states';
 import { useGuardianDependents } from './use-guardian-dependents';
 import { useGuardianMatches } from './use-guardian-matches';
 import { GuardianTopBar } from './guardian-topbar';
 import { GuardianBillingSection } from './guardian-billing-section';
 import { GuardianTabsNav, type GuardianTab } from './guardian-tabs-nav';
-import { GuardianTabAutorizacoes } from './guardian-tab-autorizacoes';
+import { GuardianTabPanel } from './guardian-tab-panel';
 import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
-import { DependentSelector } from './dependent-selector';
 import { GuardianAnnotatorTourTrigger } from '@/components/tour/guardian-annotator-tour-trigger';
-import { TourReplayButton } from '@/components/tour/tour-replay-button';
+import { GuardianHeaderActions } from './guardian-header-actions';
 import { TourAutoGate } from '@/components/tour/tour-auto-gate';
 import type { BillingAccountState } from '@/types/billing';
+import { isOperationalExemptionBilling } from '@/core/billing/exemption-policy.types';
 
-const GuardianTabPartidas = dynamic(() => import('./guardian-tab-partidas').then((m) => m.GuardianTabPartidas));
-const GuardianTabAvisos = dynamic(() => import('./guardian-tab-avisos').then((m) => m.GuardianTabAvisos));
-const GuardianTabAcessos = dynamic(() => import('./guardian-tab-acessos').then((m) => m.GuardianTabAcessos));
-const GuardianTabDadosPessoais = dynamic(() => import('./guardian-tab-dados-pessoais').then((m) => m.GuardianTabDadosPessoais));
-const GuardianTabAjuda = dynamic(() => import('./guardian-tab-ajuda').then((m) => m.GuardianTabAjuda));
 const AddDependentModal = dynamic(() => import('./add-dependent-modal').then((m) => m.AddDependentModal));
 
 function LazyAddDependentModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (id: string) => void }) {
@@ -28,7 +23,8 @@ function LazyAddDependentModal({ open, onClose, onCreated }: { open: boolean; on
 }
 
 const isPaidBilling = (b: BillingAccountState | null) =>
-  b?.status === 'ACTIVE' || (b?.status === 'EXEMPT' && Boolean(b?.canCreateMatch));
+  b?.status === 'ACTIVE' || isOperationalExemptionBilling(b);
+
 export default function ResponsavelPage() {
   const [tab, setTab] = useState<GuardianTab>('autorizacoes');
   const [selectedPlayerId, setSelectedPlayerId] = useState('');
@@ -37,12 +33,11 @@ export default function ResponsavelPage() {
   const [billing, setBilling] = useState<BillingAccountState | null>(null);
   const { dependents, canOperate, accountClosedByMajority, loading, error, mutatingId, toggleConsent, refetch } = useGuardianDependents();
   const { matches, loading: matchesLoading } = useGuardianMatches();
-  const hasActivePaidPlan = isPaidBilling(billing);
-  const canCreateMatch = Boolean(billing?.canCreateMatch);
 
   useEffect(() => {
     if (dependents.length > 0 && !dependents.some((d) => d.playerId === selectedPlayerId)) setSelectedPlayerId(dependents[0].playerId);
   }, [dependents, selectedPlayerId]);
+
   const activePlayerId = selectedPlayerId || dependents[0]?.playerId;
   const handleDependentCreated = (newPlayerId: string) => { setAddModalOpen(false); setSelectedPlayerId(newPlayerId); void refetch(); };
 
@@ -58,10 +53,7 @@ export default function ResponsavelPage() {
             <h2 className="text-xl font-bold tracking-tight flex items-center gap-2"><span>👪</span> Meus Dependentes</h2>
             <p className="text-xs text-telemetry-text-muted">Supervisão parental e acompanhamento sob o ECA Digital (Lei 15.211/2025) e LGPD.</p>
           </div>
-          <div className="flex items-center gap-2">
-            <TourReplayButton area="RESPONSAVEL" next="/responsavel" />
-            <button type="button" onClick={() => setAddModalOpen(true)} className="px-3.5 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/90 text-white text-xs font-semibold cursor-pointer">+ Adicionar dependente</button>
-          </div>
+          <GuardianHeaderActions canOperate={canOperate} onAddDependent={() => setAddModalOpen(true)} />
         </div>
 
         <GuardianAnnotatorTourTrigger canOperate={canOperate} />
@@ -73,21 +65,12 @@ export default function ResponsavelPage() {
         ) : (
           <div className="space-y-6">
             <GuardianTabsNav currentTab={tab} onSelectTab={setTab} matchesCount={matches.length} />
-            {tab === 'ajuda' ? <GuardianTabAjuda /> : tab === 'meus-dados' ? <GuardianTabDadosPessoais dependents={dependents} onDependentUpdated={() => { void refetch(); }} /> : dependents.length === 0 ? (
-              <ResponsavelNoDependentsCard />
-            ) : (
-              <>
-                {tab === 'autorizacoes' && (
-                  <GuardianTabAutorizacoes dependents={dependents} canOperate={canOperate} showUpgradeBanner={!hasActivePaidPlan} upgrading={false} mutatingId={mutatingId} onUpgrade={() => setOpenPlansToken((n) => n + 1)} onToggleConsent={toggleConsent} />
-                )}
-                {tab === 'partidas' && <GuardianTabPartidas matches={matches} loading={matchesLoading} canCreateMatch={canCreateMatch} />}
-                {(tab === 'avisos' || tab === 'acessos') && (
-                  <DependentSelector dependents={dependents} selectedPlayerId={activePlayerId ?? ''} onChange={setSelectedPlayerId} />
-                )}
-                {tab === 'avisos' && <GuardianTabAvisos playerId={activePlayerId} onClubLinked={() => { void refetch(); }} />}
-                {tab === 'acessos' && <GuardianTabAcessos playerId={activePlayerId} />}
-              </>
-            )}
+            <GuardianTabPanel
+              tab={tab} dependents={dependents} activePlayerId={activePlayerId} onSelectPlayer={setSelectedPlayerId}
+              canOperate={canOperate} canCreateMatch={Boolean(billing?.canCreateMatch)} hasActivePaidPlan={isPaidBilling(billing)}
+              mutatingId={mutatingId} matches={matches} matchesLoading={matchesLoading}
+              onOpenPlans={() => setOpenPlansToken((n) => n + 1)} onToggleConsent={toggleConsent} onRefetch={() => { void refetch(); }}
+            />
           </div>
         )}
       </main>

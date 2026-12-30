@@ -1,5 +1,5 @@
 import type { BillingTarget } from '@/types/billing';
-import type { AccessGrantEvaluation } from './exemption-policy.types';
+import { isGrantedGuardianPlanTier, type AccessGrantEvaluation } from './exemption-policy.types';
 
 export interface QuotaEvaluationInput {
   role?: string;
@@ -41,4 +41,13 @@ export function resolveBillingTarget(
   if (input.activeContextId === 'PARTICULAR') return 'TREINADOR_PARTICULAR';
   if (input.activeContextId) return 'GESTOR_CT';
   return 'ATLETA_INDEPENDENTE';
+}
+
+export function hasEligibleAccessExemption(input: QuotaEvaluationInput): boolean {
+  const ex = input.accessExemption;
+  if (!ex || (!ex.active && !ex.cycleQuotaReached)) return false;
+  if (input.activeArea === 'RESPONSAVEL' && input.canOperate === false) {
+    return isGrantedGuardianPlanTier(ex.grantedPlanTier);
+  }
+  return true;
 }

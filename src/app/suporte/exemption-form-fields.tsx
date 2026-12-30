@@ -1,6 +1,15 @@
 'use client';
 
-import { EXEMPTION_REASON_LABELS, type ExemptionReasonCode } from '@/core/billing/exemption-policy.types';
+import {
+  EXEMPTION_REASON_LABELS,
+  type ExemptionCombineMode,
+  type ExemptionReasonCode,
+  type GrantedGuardianPlanTier,
+} from '@/core/billing/exemption-policy.types';
+import type { ExemptionTargetProfile } from './exemptions.api';
+import { ExemptionGuardianPlanField } from './exemption-guardian-plan-field';
+import { ExemptionDiscountFields } from './exemption-discount-fields';
+import { ExemptionCombineSelector } from './exemption-combine-selector';
 import { buildExemptionSummaryFromForm } from './gerenciar-isencao.logic';
 
 export interface ExemptionFormState {
@@ -9,6 +18,8 @@ export interface ExemptionFormState {
   maxCycles: string;
   matchesEnabled: boolean;
   matchLimit: string;
+  combineMode: ExemptionCombineMode;
+  grantedPlanTier: GrantedGuardianPlanTier | '';
   discountEnabled: boolean;
   discountMode: 'PERCENT' | 'FIXED';
   discountValue: string;
@@ -19,13 +30,20 @@ export interface ExemptionFormState {
 
 interface ExemptionFormFieldsProps {
   form: ExemptionFormState;
+  targetProfile?: ExemptionTargetProfile;
   onChange: (patch: Partial<ExemptionFormState>) => void;
 }
 
-export function ExemptionFormFields({ form, onChange }: ExemptionFormFieldsProps) {
+export function ExemptionFormFields({ form, targetProfile, onChange }: ExemptionFormFieldsProps) {
   const inputCls = 'w-full bg-telemetry-elevated/40 border border-telemetry-border/30 rounded-lg px-2.5 py-1.5 text-xs text-telemetry-text-primary';
   const summary = buildExemptionSummaryFromForm(form);
-  const isPercent = form.discountMode === 'PERCENT';
+  const bothEnabled = form.timeEnabled && form.matchesEnabled;
+  const isAndMode = bothEnabled && form.combineMode === 'AND';
+  const showGuardianPlan = Boolean(targetProfile?.isGuardian && !targetProfile?.hasActiveSubscription && (form.timeEnabled || form.matchesEnabled));
+
+  const handleCombineChange = (combineMode: ExemptionCombineMode) => {
+    onChange(combineMode === 'AND' ? { combineMode, autoRenew: false, maxCycles: form.maxCycles || '2' } : { combineMode });
+  };
 
   return (
     <div className="space-y-4">
@@ -37,47 +55,32 @@ export function ExemptionFormFields({ form, onChange }: ExemptionFormFieldsProps
         </label>
         {form.timeEnabled && (
           <div className="pl-5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="flex items-center gap-2 text-xs text-telemetry-text-muted">
-              <input type="checkbox" checked={form.autoRenew} onChange={(e) => onChange({ autoRenew: e.target.checked })} />
+            <label className={`flex items-center gap-2 text-xs ${isAndMode ? 'text-telemetry-text-muted/50' : 'text-telemetry-text-muted'}`}>
+              <input type="checkbox" checked={!isAndMode && form.autoRenew} disabled={isAndMode} onChange={(e) => onChange({ autoRenew: e.target.checked })} />
               Renovar a cada 30 dias automaticamente
             </label>
-            <input type="number" min={1} max={120} placeholder="Máx. ciclos (opcional)" value={form.maxCycles} onChange={(e) => onChange({ maxCycles: e.target.value })} className={inputCls} />
+            <input type="number" min={1} max={120} placeholder={isAndMode ? 'Qtd. ciclos de 30d (ex.: 2 = 60d)' : 'Máx. ciclos (opcional)'} value={form.maxCycles} onChange={(e) => onChange({ maxCycles: e.target.value })} className={inputCls} />
           </div>
         )}
+        {bothEnabled && <ExemptionCombineSelector value={form.combineMode} onChange={handleCombineChange} />}
         <label className="flex items-center gap-2 text-xs text-telemetry-text-primary">
           <input type="checkbox" checked={form.matchesEnabled} onChange={(e) => onChange({ matchesEnabled: e.target.checked })} />
           Isenção por Número de Partidas
         </label>
         {form.matchesEnabled && (
           <div className="pl-5 space-y-1">
-            <input type="number" min={1} max={10000} placeholder="Quantidade de partidas (ex.: 10)" value={form.matchLimit} onChange={(e) => onChange({ matchLimit: e.target.value })} className={inputCls} />
-            {form.timeEnabled && form.autoRenew && (
+            <input type="number" min={1} max={10000} placeholder={isAndMode ? 'Total de partidas do pacote (ex.: 30)' : 'Quantidade de partidas (ex.: 10)'} value={form.matchLimit} onChange={(e) => onChange({ matchLimit: e.target.value })} className={inputCls} />
+            {form.timeEnabled && form.autoRenew && !isAndMode && (
               <p className="text-[11px] text-telemetry-text-muted">Com prazo renovável ativo, a franquia reinicia a cada ciclo de 30 dias.</p>
             )}
           </div>
         )}
-      </fieldset>
-
-      <fieldset className="p-3 rounded-xl bg-telemetry-card border border-telemetry-border/20 space-y-2.5">
-        <legend className="text-xs font-semibold text-telemetry-text-primary px-1">Camada 2 — Desconto na Mensalidade / Anuidade</legend>
-        <label className="flex items-center gap-2 text-xs text-telemetry-text-primary">
-          <input type="checkbox" checked={form.discountEnabled} onChange={(e) => onChange({ discountEnabled: e.target.checked })} />
-          Aplicar desconto na mensalidade/anuidade (checkout e assinatura ativa)
-        </label>
-        {form.discountEnabled && (
-          <div className="pl-5 space-y-1.5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <select aria-label="Tipo de desconto" value={form.discountMode} onChange={(e) => onChange({ discountMode: e.target.value as 'PERCENT' | 'FIXED' })} className={inputCls}>
-                <option value="PERCENT">Percentual (1–99%)</option>
-                <option value="FIXED">Valor fixo (R$)</option>
-              </select>
-              <input type="number" min={1} max={isPercent ? 99 : 5000} placeholder={isPercent ? '% off' : 'R$ off'} value={form.discountValue} onChange={(e) => onChange({ discountValue: e.target.value })} className={inputCls} />
-              <input type="number" min={1} max={120} placeholder="Nº faturas (vazio = contínuo)" value={form.durationCycles} onChange={(e) => onChange({ durationCycles: e.target.value })} className={inputCls} />
-            </div>
-            <p className="text-[11px] text-telemetry-text-muted">Nº faturas: no plano Mensal = meses; no plano Anual = anos (faturas anuais).</p>
-          </div>
+        {showGuardianPlan && (
+          <ExemptionGuardianPlanField value={form.grantedPlanTier} isBasicGuardian={Boolean(targetProfile?.isBasicGuardian)} onChange={(grantedPlanTier) => onChange({ grantedPlanTier })} />
         )}
       </fieldset>
+
+      <ExemptionDiscountFields discountEnabled={form.discountEnabled} discountMode={form.discountMode} discountValue={form.discountValue} durationCycles={form.durationCycles} inputCls={inputCls} onChange={onChange} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <select aria-label="Motivo da isenção" value={form.reasonCode} onChange={(e) => onChange({ reasonCode: e.target.value as ExemptionReasonCode })} className={inputCls}>

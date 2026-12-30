@@ -5,6 +5,7 @@ import {
   createGuardianTutelaBundle,
   GuardianSignupError,
 } from '@/app/api/auth/signup/signup-guardian-tutela.logic';
+import { createFamilyAdultBeneficiary } from './family-adult-create.logic';
 import type { AddDependentInput } from '@/schemas/guardian-dependent';
 
 export interface CreateGuardianDependentParams {
@@ -16,14 +17,18 @@ export interface CreateGuardianDependentParams {
 }
 
 export type CreateGuardianDependentResult =
-  | { ok: true; playerId: string }
+  | { ok: true; playerId: string; adultBeneficiary?: boolean; firstAccessToken?: string; expiresAt?: string; recipientName?: string }
   | { ok: false; status: number; error: string; message: string };
 
-/** Cria e vincula um novo dependente menor ao responsável autenticado, com ECA individual. */
+/** Cria e vincula um dependente menor (ECA) ou beneficiário 18+ (Plano Família). */
 export async function createGuardianDependent(
   params: CreateGuardianDependentParams,
 ): Promise<CreateGuardianDependentResult> {
   const { guardianUserId, canOperate, input, ipHash, userAgent } = params;
+
+  if (!isMinor(input.minorBirthDate)) {
+    return createFamilyAdultBeneficiary({ guardianUserId, input });
+  }
 
   const ownPlayer = await prisma.player.findFirst({
     where: { userId: guardianUserId },

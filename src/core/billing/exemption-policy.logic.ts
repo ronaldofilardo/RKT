@@ -1,4 +1,10 @@
 import type { AccessGrantEvaluation, AccessGrantExemptionRecord } from './exemption-policy.types';
+import {
+  buildActiveEvaluation,
+  buildCycleQuotaEvaluation,
+  buildExhaustedEvaluation,
+  type CycleWindowInfo,
+} from './exemption-eval-builders.logic';
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -18,47 +24,35 @@ export function computeCycleWindow(
 }
 
 export function resolveMatchCountWindowStart(exemption: AccessGrantExemptionRecord, now: Date = new Date()): Date {
-  if (exemption.timeEnabled && exemption.autoRenew) {
+  if (exemption.combineMode !== 'AND' && exemption.timeEnabled && exemption.autoRenew) {
     return computeCycleWindow(exemption.grantedAt, exemption.cycleDays, now).cycleStartAt;
   }
   return new Date(exemption.grantedAt);
 }
 
-function buildActiveMessage(
-  ex: AccessGrantExemptionRecord,
-  cycleNumber: number,
-  daysRemaining: number | null,
-  matchesUsed: number,
-  matchLimit: number | null,
-): string {
-  const parts: string[] = [];
-  if (ex.timeEnabled) {
-    parts.push(ex.autoRenew ? `ciclo ${cycleNumber} (${daysRemaining}d)` : `${daysRemaining}d restante(s)`);
+function resolveTimeWindow(ex: AccessGrantExemptionRecord, now: Date): CycleWindowInfo {
+  const grantedAt = new Date(ex.grantedAt);
+  const expiresMs = ex.expiresAt ? new Date(ex.expiresAt).getTime() : null;
+  if (!ex.timeEnabled) {
+    return {
+      cycleNumber: 1, cycleStartAt: grantedAt, cycleEndAt: ex.expiresAt ? new Date(ex.expiresAt) : null,
+      daysRemaining: null, timeExhausted: expiresMs !== null && now.getTime() >= expiresMs,
+    };
   }
-  if (matchLimit !== null) {
-    parts.push(`${matchesUsed}/${matchLimit} partidas${ex.timeEnabled && ex.autoRenew ? '/ciclo' : ''}`);
+  const safeDays = Math.max(1, ex.cycleDays || 30);
+  if (ex.autoRenew && ex.combineMode !== 'AND') {
+    const c = computeCycleWindow(grantedAt, safeDays, now);
+    const overCap = ex.maxCycles !== null && c.cycleNumber > ex.maxCycles;
+    const expired = expiresMs !== null && now.getTime() >= expiresMs;
+    return { ...c, timeExhausted: overCap || expired };
   }
-  return parts.length > 0 ? `Isenção ativa: ${parts.join(' · ')}.` : 'Conta isenta de cobrança.';
-}
-
-function isDefinitivelyExhausted(
-  ex: AccessGrantExemptionRecord,
-  cycleNumber: number,
-  matchLimit: number | null,
-  matchesInWindow: number,
-  now: Date,
-): boolean {
-  if (ex.expiresAt && now.getTime() >= new Date(ex.expiresAt).getTime()) return true;
-  if (ex.timeEnabled) {
-    const cap = ex.autoRenew ? ex.maxCycles : (ex.maxCycles ?? 1);
-    if (cap !== null && cycleNumber > cap) return true;
-  }
-  const hasNextRenewableCycle = ex.timeEnabled && ex.autoRenew && (ex.maxCycles === null || cycleNumber < ex.maxCycles);
-  return !hasNextRenewableCycle && matchLimit !== null && matchesInWindow >= matchLimit;
-}
-
-function resolveActiveExemptionKind(ex: AccessGrantExemptionRecord): 'ACTIVE_RENEWING' | 'ACTIVE_LIMITED' {
-  return ex.timeEnabled && ex.autoRenew && ex.maxCycles === null && !ex.matchesEnabled ? 'ACTIVE_RENEWING' : 'ACTIVE_LIMITED';
+  const cap = Math.max(1, ex.maxCycles ?? 1);
+  const finalEndMs = grantedAt.getTime() + cap * safeDays * MS_PER_DAY;
+  const effectiveEndMs = expiresMs !== null ? Math.min(finalEndMs, expiresMs) : finalEndMs;
+  const timeExhausted = now.getTime() >= effectiveEndMs;
+  const daysRemaining = Math.max(0, Math.ceil((effectiveEndMs - now.getTime()) / MS_PER_DAY));
+  const cycleNumber = Math.min(cap, Math.floor(Math.max(0, now.getTime() - grantedAt.getTime()) / (safeDays * MS_PER_DAY)) + 1);
+  return { cycleNumber, cycleStartAt: grantedAt, cycleEndAt: new Date(effectiveEndMs), daysRemaining, timeExhausted };
 }
 
 export function evaluateAccessGrant(
@@ -67,33 +61,25 @@ export function evaluateAccessGrant(
   now: Date = new Date(),
 ): AccessGrantEvaluation | null {
   if (!exemption || exemption.status !== 'ACTIVE') return null;
-  const grantedAt = new Date(exemption.grantedAt);
-  const cycle = exemption.timeEnabled
-    ? computeCycleWindow(grantedAt, exemption.cycleDays, now)
-    : { cycleNumber: 1, cycleStartAt: grantedAt, cycleEndAt: null, daysRemaining: null };
+  const time = resolveTimeWindow(exemption, now);
   const matchLimit = exemption.matchesEnabled ? (exemption.matchLimit ?? 0) : null;
+  const isAnd = exemption.combineMode === 'AND' && exemption.timeEnabled && exemption.matchesEnabled && matchLimit !== null;
 
-  if (isDefinitivelyExhausted(exemption, cycle.cycleNumber, matchLimit, matchesInWindow, now)) {
-    return {
-      active: false, exhausted: true, cycleQuotaReached: false, exemptionKind: 'EXEMPT_ENDED',
-      cycleNumber: cycle.cycleNumber, cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
-      matchesLimit: matchLimit, matchesUsed: matchesInWindow, daysRemaining: 0, isLastFree: false,
-      message: 'Sua isenção foi encerrada. Escolha um plano para continuar.',
-    };
+  if (isAnd) {
+    if (time.timeExhausted && matchesInWindow >= matchLimit) {
+      return buildExhaustedEvaluation(exemption, time, matchLimit, matchesInWindow);
+    }
+    return buildActiveEvaluation(exemption, time, matchLimit, matchesInWindow);
+  }
+
+  const hasNextRenewableCycle = exemption.timeEnabled && exemption.autoRenew
+    && (exemption.maxCycles === null || time.cycleNumber < exemption.maxCycles);
+  const exhaustedByMatches = !hasNextRenewableCycle && matchLimit !== null && matchesInWindow >= matchLimit;
+  if (time.timeExhausted || exhaustedByMatches) {
+    return buildExhaustedEvaluation(exemption, time, matchLimit, matchesInWindow);
   }
   if (matchLimit !== null && matchesInWindow >= matchLimit) {
-    return {
-      active: false, exhausted: false, cycleQuotaReached: true, exemptionKind: 'CYCLE_QUOTA_REACHED',
-      cycleNumber: cycle.cycleNumber, cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
-      matchesLimit: matchLimit, matchesUsed: matchesInWindow, daysRemaining: cycle.daysRemaining, isLastFree: false,
-      message: `Franquia do ciclo ${cycle.cycleNumber} atingida (${matchesInWindow}/${matchLimit} partidas). Renova em ${cycle.daysRemaining ?? 0} dia(s).`,
-    };
+    return buildCycleQuotaEvaluation(exemption, time, matchLimit, matchesInWindow);
   }
-  const isLastFree = matchLimit !== null && matchLimit > 0 && matchesInWindow === matchLimit - 1;
-  return {
-    active: true, exhausted: false, cycleQuotaReached: false, exemptionKind: resolveActiveExemptionKind(exemption),
-    cycleNumber: cycle.cycleNumber, cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
-    matchesLimit: matchLimit, matchesUsed: matchesInWindow, daysRemaining: cycle.daysRemaining,
-    isLastFree, message: buildActiveMessage(exemption, cycle.cycleNumber, cycle.daysRemaining, matchesInWindow, matchLimit),
-  };
+  return buildActiveEvaluation(exemption, time, matchLimit, matchesInWindow);
 }

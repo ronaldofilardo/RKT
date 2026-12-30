@@ -1,4 +1,5 @@
 import { deriveFinancialUserProfiles } from './users-financial-profiles';
+import { isGrantedGuardianPlanTier } from '@/core/billing/exemption-policy.types';
 import type { ActiveExemptionBadgeInfo } from './users-financial-exemptions.logic';
 import type {
   CtSummary,
@@ -72,15 +73,21 @@ export function buildRawFinancialUserData(
   const isBasicGuardian = isBasicGuardianAccount(user, activeGestorMembership, effectiveSub);
   const activeArea = activeGestorMembership ? 'GESTOR' : (isBasicGuardian ? 'RESPONSAVEL' : null);
 
+  const hasValidBasicExemption = Boolean(exInfo?.accessSummary && isGrantedGuardianPlanTier(exInfo.grantedPlanTier));
+  const isBillingExempt = isBasicGuardian
+    ? hasValidBasicExemption
+    : Boolean(exInfo?.accessSummary || (!exInfo?.exemptionExpired && (user.billingExempt || isActiveClubExempt)));
+
   return {
     id: user.id, name: user.name, email: user.email, cpf: user.cpf, role: user.role,
     profiles, createdAt: user.createdAt, matchesCount, clubName,
     isLinkedToPayingEntity: isLinkedToClubPlan, subscription: effectiveSub, isActive: user.isActive,
-    isBillingExempt: Boolean(exInfo?.accessSummary || (!exInfo?.exemptionExpired && (user.billingExempt || isActiveClubExempt))),
-    isExemptionExpired: Boolean(exInfo?.exemptionExpired && !exInfo?.accessSummary),
+    isBillingExempt,
+    isExemptionExpired: !isBasicGuardian && Boolean(exInfo?.exemptionExpired && !exInfo?.accessSummary),
     isLinkedToClubPlan, isBasicGuardian, isClubOnlyMember,
     exemptionTargetType: targetType, exemptionTargetId: targetId,
-    exemptionSummary: exInfo?.accessSummary ?? null,
+    exemptionSummary: isBillingExempt ? (exInfo?.accessSummary ?? null) : null,
+    exemptionGrantedPlanTier: isBillingExempt ? (exInfo?.grantedPlanTier ?? null) : null,
     feeDiscountSummary: exInfo?.discountSummary ?? null,
     activeArea,
     activeContextId: activeGestorMembership?.ctId ?? null,

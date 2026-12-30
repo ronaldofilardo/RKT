@@ -33,6 +33,7 @@ export async function loadActiveContext(setters: ActiveContextSetters): Promise<
     }
     const particular =
       (data?.activeContextId ?? null) === 'PARTICULAR' ||
+      (data?.activeContextId ?? null) === 'RESPONSAVEL' ||
       data?.activeArea === 'TREINADOR_AVULSO' ||
       data?.activeArea === 'RESPONSAVEL';
     setters.setIsParticular(particular);

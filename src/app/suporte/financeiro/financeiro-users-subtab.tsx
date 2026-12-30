@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import type { FinancialUserItem } from './financeiro-types';
 import { FinanceiroUserRow } from './financeiro-user-row';
 import { fetchFinancialUsers } from './financeiro.api';
-import { GerenciarIsencaoModal } from '../gerenciar-isencao-modal';
+import { FinanceiroUsersOverlays } from './financeiro-users-overlays';
 import {
   FinanceiroUsersFilters,
   matchesFinancialUserFilter,
@@ -18,6 +18,7 @@ export function FinanceiroUsersSubtab() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<FinancialUserFilterStatus>('TODOS');
   const [profileFilter, setProfileFilter] = useState<FinancialUserProfileFilter>('TODOS');
+  const [inspectUser, setInspectUser] = useState<FinancialUserItem | null>(null);
   const [exemptionUser, setExemptionUser] = useState<FinancialUserItem | null>(null);
 
   const loadUsers = useCallback(() => {
@@ -66,6 +67,7 @@ export function FinanceiroUsersSubtab() {
                 <FinanceiroUserRow
                   key={user.id}
                   user={user}
+                  onInspectExemption={setInspectUser}
                   onManageExemption={setExemptionUser}
                   onReajusteNotified={(subId, notifiedAt) =>
                     setUsers((prev) =>
@@ -81,16 +83,14 @@ export function FinanceiroUsersSubtab() {
         </table>
       </div>
 
-      {exemptionUser && (
-        <GerenciarIsencaoModal
-          open={Boolean(exemptionUser)}
-          onOpenChange={(open) => !open && setExemptionUser(null)}
-          targetType={exemptionUser.exemptionTargetType ?? 'USER'}
-          targetId={exemptionUser.exemptionTargetId ?? exemptionUser.id}
-          targetName={exemptionUser.exemptionTargetType === 'CT' && exemptionUser.clubName ? `Academia: ${exemptionUser.clubName}` : exemptionUser.name}
-          onChanged={loadUsers}
-        />
-      )}
+      <FinanceiroUsersOverlays
+        inspectUser={inspectUser}
+        manageUser={exemptionUser}
+        onCloseInspect={() => setInspectUser(null)}
+        onCloseManage={() => setExemptionUser(null)}
+        onSwitchToManage={(u) => { setInspectUser(null); setExemptionUser(u); }}
+        onChanged={loadUsers}
+      />
     </div>
   );
 }

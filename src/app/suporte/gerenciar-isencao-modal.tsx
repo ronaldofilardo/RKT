@@ -3,16 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { useToast } from '@/components/Toast';
-import type { ExemptionRevokeMode, ExemptionTargetType } from '@/core/billing/exemption-policy.types';
-import {
-  fetchTargetExemptions,
-  grantExemptionApi,
-  revokeExemptionApi,
-  type TargetExemptionsResponse,
-} from './exemptions.api';
+import { isGrantedGuardianPlanTier, type ExemptionRevokeMode, type ExemptionTargetType } from '@/core/billing/exemption-policy.types';
+import { fetchTargetExemptions, grantExemptionApi, revokeExemptionApi, type TargetExemptionsResponse } from './exemptions.api';
 import { ExemptionActiveCards } from './exemption-active-cards';
 import { ExemptionFormFields, type ExemptionFormState } from './exemption-form-fields';
-import { buildGrantExemptionPayload } from './gerenciar-isencao.logic';
+import { ExemptionModalHistorySection } from './exemption-modal-history-section';
+import { buildGrantExemptionPayload, INITIAL_EXEMPTION_FORM } from './gerenciar-isencao.logic';
 
 interface GerenciarIsencaoModalProps {
   open: boolean;
@@ -23,31 +19,29 @@ interface GerenciarIsencaoModalProps {
   onChanged?: () => void;
 }
 
-const INITIAL_FORM: ExemptionFormState = {
-  timeEnabled: true, autoRenew: true, maxCycles: '',
-  matchesEnabled: false, matchLimit: '',
-  discountEnabled: false, discountMode: 'PERCENT', discountValue: '', durationCycles: '',
-  reasonCode: 'COURTESY', notes: '',
-};
-
 export function GerenciarIsencaoModal({
   open, onOpenChange, targetType, targetId, targetName, onChanged,
 }: GerenciarIsencaoModalProps) {
   const [data, setData] = useState<TargetExemptionsResponse | null>(null);
-  const [form, setForm] = useState<ExemptionFormState>(INITIAL_FORM);
+  const [form, setForm] = useState<ExemptionFormState>(INITIAL_EXEMPTION_FORM);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const load = useCallback(async () => {
     setError(null);
-    try { setData(await fetchTargetExemptions(targetType, targetId)); }
-    catch (err) { setError(err instanceof Error ? err.message : 'Erro ao carregar isenções'); }
+    try {
+      const res = await fetchTargetExemptions(targetType, targetId);
+      setData(res);
+      const existingPlan = res.accessGrant?.grantedPlanTier;
+      const defaultPlan = isGrantedGuardianPlanTier(existingPlan) ? existingPlan : (res.targetProfile?.isBasicGuardian ? 'RESPONSAVEL_PRO' : '');
+      if (defaultPlan) setForm((prev) => ({ ...prev, grantedPlanTier: prev.grantedPlanTier || defaultPlan }));
+    } catch (err) { setError(err instanceof Error ? err.message : 'Erro ao carregar isenções'); }
   }, [targetType, targetId]);
 
   useEffect(() => {
     if (!open) return;
-    setForm(INITIAL_FORM);
+    setForm(INITIAL_EXEMPTION_FORM);
     setData(null);
     void load();
   }, [open, targetType, targetId, load]);
@@ -65,10 +59,10 @@ export function GerenciarIsencaoModal({
     } finally { setBusy(false); }
   };
 
-  const handleRevoke = async (exemptionId: string, revokeMode: ExemptionRevokeMode) => {
+  const handleRevoke = async (exemptionId: string, revokeMode: ExemptionRevokeMode, revokeReason?: string) => {
     setBusy(true); setError(null);
     try {
-      await revokeExemptionApi(exemptionId, { revokeMode });
+      await revokeExemptionApi(exemptionId, { revokeMode, revokeReason });
       toast({ type: 'success', message: revokeMode === 'END_OF_CYCLE' ? 'Renovação desabilitada ao fim do ciclo atual.' : 'Isenção encerrada imediatamente.' });
       await load();
       onChanged?.();
@@ -82,9 +76,9 @@ export function GerenciarIsencaoModal({
     <Modal open={open} onClose={() => onOpenChange(false)} title="Política de Isenção" subtitle={targetName} size="lg">
       {error && <div role="alert" className="mb-3 p-3 rounded-lg bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs">{error}</div>}
       <div className="space-y-4">
-        <ExemptionActiveCards data={data} busy={busy} onRevoke={(id, mode) => void handleRevoke(id, mode)} />
+        <ExemptionActiveCards data={data} busy={busy} onRevoke={(id, mode, reason) => void handleRevoke(id, mode, reason)} />
         <form onSubmit={handleGrant} className="space-y-4">
-          <ExemptionFormFields form={form} onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))} />
+          <ExemptionFormFields form={form} targetProfile={data?.targetProfile} onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))} />
           {Boolean((data?.accessGrant && (form.timeEnabled || form.matchesEnabled)) || (data?.feeDiscount && form.discountEnabled)) && (
             <p className="text-[11px] text-telemetry-alert">Atenção: aplicar esta política substituirá a isenção ativa na(s) mesma(s) camada(s).</p>
           )}
@@ -93,6 +87,7 @@ export function GerenciarIsencaoModal({
             <button type="submit" disabled={busy} className="px-5 py-2 text-xs font-semibold rounded-xl bg-telemetry-blue text-white hover:opacity-90 disabled:opacity-50">{busy ? 'Salvando...' : 'Aplicar Política'}</button>
           </div>
         </form>
+        <ExemptionModalHistorySection history={data?.history ?? []} />
       </div>
     </Modal>
   );

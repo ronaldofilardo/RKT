@@ -1,4 +1,4 @@
-import type { FeeDiscountExemptionRecord } from './exemption-policy.types';
+import type { ExemptionCombineMode, FeeDiscountExemptionRecord } from './exemption-policy.types';
 
 const MIN_DISCOUNTED_PRICE = 5;
 
@@ -23,6 +23,7 @@ export interface ExemptionSummaryInput {
   maxCycles?: number | null;
   matchesEnabled?: boolean;
   matchLimit?: number | null;
+  combineMode?: ExemptionCombineMode | null;
   discountEnabled?: boolean;
   discountPercent?: number | null;
   discountFixedCents?: number | null;
@@ -31,13 +32,20 @@ export interface ExemptionSummaryInput {
 
 function describeAccessLayer(input: ExemptionSummaryInput): string | null {
   const days = input.cycleDays ?? 30;
+  const cycles = Math.max(1, input.maxCycles ?? 1);
+  const totalDays = cycles * days;
   if (input.timeEnabled && input.matchesEnabled && input.matchLimit) {
-    return input.autoRenew
-      ? `Franquia gratuita de até ${input.matchLimit} partidas por ciclo de ${days} dias (renovável até desabilitar)`
-      : `Acesso gratuito por até ${days} dias ou ${input.matchLimit} partidas (o que vencer primeiro)`;
+    if (input.combineMode === 'AND') {
+      return `Acesso gratuito por ${totalDays} dias (${cycles} ciclo(s) de ${days}d) E ${input.matchLimit} partidas (encerra somente quando ambos terminarem)`;
+    }
+    if (input.autoRenew) {
+      const capText = input.maxCycles ? `até ${input.maxCycles} ciclos` : 'renovável até desabilitar';
+      return `Franquia gratuita de até ${input.matchLimit} partidas por ciclo de ${days} dias (${capText})`;
+    }
+    return `Acesso gratuito por até ${totalDays} dias OU ${input.matchLimit} partidas (o que vencer primeiro)`;
   }
   if (input.timeEnabled) {
-    if (!input.autoRenew) return `Acesso gratuito por ${input.maxCycles ?? 1} ciclo(s) de ${days} dias`;
+    if (!input.autoRenew) return `Acesso gratuito por ${cycles} ciclo(s) de ${days} dias (${totalDays} dias)`;
     return input.maxCycles
       ? `Acesso gratuito por até ${input.maxCycles} ciclos de ${days} dias`
       : `Acesso gratuito em ciclos de ${days} dias (renovável até desabilitar)`;

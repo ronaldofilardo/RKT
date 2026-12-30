@@ -8,8 +8,7 @@ import type {
   AccessGrantExemptionRecord,
   FeeDiscountExemptionRecord,
 } from '@/core/billing/exemption-policy.types';
-import { invalidateCtAccessCache } from './ct-billing-cache.logic';
-import { clearActorCache } from './access-actor-cache.logic';
+import { countExemptionMatchesSince, markExemptionExhausted } from './billing-exemption-eval-helpers.logic';
 
 export interface TargetExemptionState {
   accessGrant: AccessGrantExemptionRecord | null;
@@ -24,39 +23,6 @@ const EMPTY_STATE: TargetExemptionState = {
   feeDiscount: null,
   trialBlockedByExemption: false,
 };
-
-async function countMatchesSince(
-  target: { ctId?: string | null; userId?: string | null },
-  since: Date,
-): Promise<number> {
-  if (typeof prisma.match?.count !== 'function') return 0;
-  const owner = target.ctId ? { ctId: target.ctId } : { createdByUserId: target.userId ?? '', ctId: null };
-  // Não filtra deletedAt: null — impede fraude de apagar partidas para ganhar créditos infinitos.
-  return prisma.match.count({
-    where: { ...owner, isTemplate: false, isPublicTemplate: false, createdAt: { gte: since } },
-  });
-}
-
-async function markExemptionExhausted(
-  exemptionId: string,
-  target: { ctId?: string | null; userId?: string | null },
-  now: Date,
-): Promise<void> {
-  await prisma.billingExemption.update({ where: { id: exemptionId }, data: { status: 'EXHAUSTED' } }).catch(() => null);
-  if (target.ctId) {
-    await prisma.trainingCenter.update({
-      where: { id: target.ctId },
-      data: { billingExempt: false, trialExpiredAt: now },
-    }).catch(() => null);
-    invalidateCtAccessCache(target.ctId);
-  } else if (target.userId) {
-    await prisma.user.update({
-      where: { id: target.userId },
-      data: { billingExempt: false, trialExpiredAt: now },
-    }).catch(() => null);
-    clearActorCache(target.userId);
-  }
-}
 
 export async function loadTargetExemptionState(
   target: { ctId?: string | null; userId?: string | null },
@@ -76,11 +42,16 @@ export async function loadTargetExemptionState(
   let accessEvaluation: AccessGrantEvaluation | null = null;
   if (activeAccess) {
     const matchesInWindow = activeAccess.matchesEnabled
-      ? await countMatchesSince(target, resolveMatchCountWindowStart(activeAccess, now))
+      ? await countExemptionMatchesSince(target, resolveMatchCountWindowStart(activeAccess, now), activeAccess.grantedPlanTier ?? null)
       : 0;
     accessEvaluation = evaluateAccessGrant(activeAccess, matchesInWindow, now);
     if (accessEvaluation?.exhausted) {
-      await markExemptionExhausted(activeAccess.id, target, now);
+      await markExemptionExhausted(
+        activeAccess.id,
+        target,
+        now,
+        activeAccess.matchesEnabled ? matchesInWindow : undefined,
+      );
       trialBlockedByExemption = true;
     }
   }

@@ -1,5 +1,6 @@
 import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { BILLING_PLANS } from '@/core/billing/billing-plans';
+import { GRANTED_GUARDIAN_PLAN_LABELS, isGrantedGuardianPlanTier } from '@/core/billing/exemption-policy.types';
 import { evaluateNextPriceAdjustment, type AdjustmentUrgency } from '@/domain/ipca-adjustment-rules';
 import type { RawFinancialSubscription, RawFinancialUserData } from './users-financial-types';
 
@@ -80,7 +81,12 @@ export function mapUserFinancialStatus(user: RawFinancialUserData) {
   const base = buildBaseUserItem(user);
   const sub = user.subscription;
   if (user.isActive === false) return { ...base, status: 'CLOSED', planTier: sub?.planTier ?? null, planName: 'Conta Encerrada', canCreateMatch: false, message: 'Conta encerrada.' };
-  if (user.isBillingExempt === true) return { ...base, status: 'EXEMPT', planName: user.clubName ? 'Isento (Clube)' : 'Isento', canCreateMatch: true, message: user.exemptionSummary ?? 'Conta isenta de cobrança.' };
+  if (user.isBillingExempt === true) {
+    const exemptPlanName = isGrantedGuardianPlanTier(user.exemptionGrantedPlanTier)
+      ? `${GRANTED_GUARDIAN_PLAN_LABELS[user.exemptionGrantedPlanTier]} (Isento)`
+      : (user.clubName ? 'Isento (Clube)' : 'Isento');
+    return { ...base, status: 'EXEMPT', planTier: user.exemptionGrantedPlanTier ?? null, planName: exemptPlanName, canCreateMatch: true, message: user.exemptionSummary ?? 'Conta isenta de cobrança.' };
+  }
   if (user.isExemptionExpired === true && sub?.status !== 'ACTIVE' && sub?.status !== 'PAST_DUE') {
     return { ...base, status: 'EXEMPTION_EXPIRED', planName: 'Isenção Vencida', canCreateMatch: false, message: 'Isenção vencida — requer renovação ou assinatura.' };
   }

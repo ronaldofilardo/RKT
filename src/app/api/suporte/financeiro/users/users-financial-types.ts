@@ -29,6 +29,7 @@ export interface RawFinancialUserData {
   exemptionTargetType?: 'CT' | 'USER' | null;
   exemptionTargetId?: string | null;
   exemptionSummary?: string | null;
+  exemptionGrantedPlanTier?: 'RESPONSAVEL_PRO' | 'FAMILY' | null;
   feeDiscountSummary?: string | null;
   isExemptionExpired?: boolean;
   activeArea?: string | null;

@@ -17,13 +17,18 @@ const AccessGrantInputSchema = z.object({
   maxCycles: z.number().int().min(1).max(120).nullable().optional(),
   matchesEnabled: z.boolean().default(false),
   matchLimit: z.number().int().min(1).max(10_000).nullable().optional(),
+  combineMode: z.enum(['OR', 'AND']).default('OR'),
   expiresAt: z.string().datetime().nullable().optional(),
+  grantedPlanTier: z.enum(['RESPONSAVEL_PRO', 'FAMILY']).nullable().optional(),
 }).refine(
   (v) => v.timeEnabled || v.matchesEnabled,
   { message: 'Ative prazo e/ou limite de partidas na camada de acesso gratuito.' },
 ).refine(
   (v) => !v.matchesEnabled || (v.matchLimit != null && v.matchLimit >= 1),
   { message: 'Informe um número válido de partidas.' },
+).refine(
+  (v) => !(v.combineMode === 'AND' && v.timeEnabled && v.autoRenew),
+  { message: "No modo 'E' (ambos devem encerrar), desative a renovação automática e informe a quantidade de ciclos." },
 );
 
 const FeeDiscountInputSchema = z.object({

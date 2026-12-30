@@ -909,6 +909,7 @@ enum GuardianGateStatus {
   LIBERADO
   RESTRITO
   LIBERADO_MAIOR
+  FAMILY_ADULT
 }
 
 enum InviteKind {
@@ -1222,7 +1223,10 @@ model BillingExemption {
   maxCycles          Int?      @map("max_cycles")
   matchesEnabled     Boolean   @default(false) @map("matches_enabled")
   matchLimit         Int?      @map("match_limit")
+  combineMode        String    @default("OR") @map("combine_mode")
   expiresAt          DateTime? @map("expires_at")
+  grantedPlanTier    String?   @map("granted_plan_tier")
+  matchesUsedAtClose Int?      @map("matches_used_at_close")
   discountPercent    Int?      @map("discount_percent")
   discountFixedCents Int?      @map("discount_fixed_cents")
   durationCycles     Int?      @map("duration_cycles")
@@ -1246,5 +1250,6 @@ model BillingExemption {
   @@index([ctId, layer, status])
   @@index([userId, layer, status])
   @@index([status, layer])
+  @@index([grantedAt(sort: Desc)])
   @@map("billing_exemptions")
 }

@@ -5,6 +5,7 @@ import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import { invalidateActor } from '@/services/accessService';
 import { notifyExemptionRecipients } from './exemptions-notify.logic';
 import { restoreSubscriptionsAfterDiscountRevoke } from './exemptions-asaas-sync.logic';
+import { computeExemptionMatchesUsedSnapshot } from './exemptions-close-snapshot.logic';
 import type { RevokeExemptionInput } from '@/schemas/billing-exemption';
 
 async function recordRevokeAuditAndNotify(
@@ -38,16 +39,30 @@ async function applyEndOfCycleRevoke(tx: any, existing: any, actorUserId: string
   return item;
 }
 
-async function applyImmediateRevoke(tx: any, existing: any, actorUserId: string, revokeReason: string | null, now: Date) {
+async function applyImmediateRevoke(
+  tx: any,
+  existing: any,
+  actorUserId: string,
+  revokeReason: string | null,
+  now: Date,
+  matchesUsedAtClose: number | null,
+) {
+  const baseData = { status: 'REVOKED', autoRenew: false, revokedAt: now, revokedByUserId: actorUserId, revokeMode: 'IMMEDIATE', revokeReason };
   const item = await tx.billingExemption.update({
     where: { id: existing.id },
-    data: { status: 'REVOKED', autoRenew: false, revokedAt: now, revokedByUserId: actorUserId, revokeMode: 'IMMEDIATE', revokeReason },
+    data: matchesUsedAtClose === null ? baseData : { ...baseData, matchesUsedAtClose },
   });
   if (existing.layer === 'ACCESS_GRANT') {
     if (existing.ctId) {
       await tx.trainingCenter.update({ where: { id: existing.ctId }, data: { billingExempt: false, trialExpiredAt: now } });
     } else if (existing.userId) {
-      await tx.user.update({ where: { id: existing.userId }, data: { billingExempt: false, trialExpiredAt: now } });
+      const targetUser = typeof tx.user?.findUnique === 'function'
+        ? await tx.user.findUnique({ where: { id: existing.userId }, select: { canOperate: true } })
+        : null;
+      const userData = targetUser?.canOperate === false
+        ? { billingExempt: false }
+        : { billingExempt: false, trialExpiredAt: now };
+      await tx.user.update({ where: { id: existing.userId }, data: userData });
     }
   }
   await recordRevokeAuditAndNotify(tx, existing, actorUserId, { revokeMode: 'IMMEDIATE', reason: revokeReason });
@@ -68,10 +83,11 @@ export async function revokeBillingExemption(
   const reason = input.revokeReason?.trim() || null;
   const canEndOfCycle = input.revokeMode === 'END_OF_CYCLE' && existing.layer === 'ACCESS_GRANT' && existing.timeEnabled && existing.autoRenew;
 
+  const matchesUsedAtClose = canEndOfCycle ? null : await computeExemptionMatchesUsedSnapshot(existing, now);
   const updated = await prisma.$transaction((tx) => (
     canEndOfCycle
       ? applyEndOfCycleRevoke(tx, existing, actorUserId, reason, now)
-      : applyImmediateRevoke(tx, existing, actorUserId, reason, now)
+      : applyImmediateRevoke(tx, existing, actorUserId, reason, now, matchesUsedAtClose)
   ));
   if (existing.ctId) invalidateCtAccessCache(existing.ctId);
   if (existing.userId) invalidateActor(existing.userId);

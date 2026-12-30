@@ -11,6 +11,7 @@ export function useAtletasContext() {
   const [ctName, setCtName] = useState<string | null>(null);
 
   const isParticular = activeContextId === 'PARTICULAR' || activeArea === 'TREINADOR_AVULSO';
+  const isGuardian = activeContextId === 'RESPONSAVEL' || activeArea === 'RESPONSAVEL';
 
   const loadContext = useCallback(async () => {
     try {
@@ -21,8 +22,8 @@ export function useAtletasContext() {
         setActiveContextId(ctxId);
         setActiveArea(area);
         setAvailableContexts(data.availableContexts ?? []);
-        const particular = ctxId === 'PARTICULAR' || area === 'TREINADOR_AVULSO';
-        if (!particular && ctxId) {
+        const particularOrGuardian = ctxId === 'PARTICULAR' || ctxId === 'RESPONSAVEL' || area === 'TREINADOR_AVULSO' || area === 'RESPONSAVEL';
+        if (!particularOrGuardian && ctxId) {
           const currentCtx = (data.availableContexts as any[])?.find((c: any) => c.id === ctxId);
           setCtName(currentCtx?.label?.split(' (')[0] || null);
         } else {
@@ -44,6 +45,7 @@ export function useAtletasContext() {
     availableContexts,
     ctName,
     isParticular,
+    isGuardian,
     loadContext,
   };
 }

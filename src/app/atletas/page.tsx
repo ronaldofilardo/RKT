@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { LinkCopyModal } from '@/app/gestor/link-copy-modal';
 import { EditAthleteModal } from './EditAthleteModal';
 import { AthleteSearchHeader } from './components/AthleteSearchHeader';
@@ -21,47 +22,47 @@ export default function AtletasPage() {
   const ctx = useAtletasContext();
   const { linkData, loadingLinkId, linkError, generateLink, closeLinkModal } = useAthleteLink();
 
+  const router = useRouter();
   const isTreinador = userRole === 'TREINADOR';
   const isClubCoach = isTreinador && !ctx.isParticular;
-  const headerTitle = ctx.activeArea === 'ATLETA'
-    ? 'Meus Atletas Avulsos'
-    : isTreinador
-      ? ctx.isParticular ? 'Meus Atletas (Particulares)' : ctx.ctName ? `Atletas · ${ctx.ctName}` : 'Atletas'
-      : undefined;
+  const headerTitle = ctx.isGuardian
+    ? 'Meus Atletas (Dependentes)'
+    : ctx.activeArea === 'ATLETA'
+      ? 'Meus Atletas Avulsos'
+      : isTreinador
+        ? ctx.isParticular ? 'Meus Atletas (Particulares)' : ctx.ctName ? `Atletas · ${ctx.ctName}` : 'Atletas'
+        : undefined;
 
-  if (loading) {
-    return <RouteSkeleton label="Carregando atletas..." />;
-  }
-
+  if (loading) return <RouteSkeleton label="Carregando atletas..." />;
   const activeError = error || linkError;
 
   return (
     <div className="min-h-dvh bg-telemetry-base">
       <AthleteSearchHeader
         title={headerTitle} athleteCount={athletes.length}
-        onNewAthlete={() => setShowNewAthleteModal(true)}
+        backHref={ctx.isGuardian ? '/responsavel' : undefined}
+        newAthleteLabel={ctx.isGuardian ? 'Adicionar dependente' : undefined}
+        onNewAthlete={() => (ctx.isGuardian ? router.push('/responsavel') : setShowNewAthleteModal(true))}
         activeContextId={ctx.activeContextId} availableContexts={ctx.availableContexts}
         onContextSwitched={() => { ctx.loadContext(); loadAthletes(); }}
       />
 
       <main className="max-w-5xl mx-auto px-2 sm:px-4 py-4 sm:py-6">
         {activeError && (
-          <div className="mb-4 p-4 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert rounded-lg flex items-center gap-2">
-            <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
+          <div role="alert" className="mb-4 p-4 bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert rounded-lg text-sm">
             {activeError}
           </div>
         )}
 
         <AthleteListTable
-          athletes={athletes} currentUserId={currentUserId} userRole={userRole} isClubCoach={isClubCoach}
+          athletes={athletes} currentUserId={currentUserId} userRole={userRole}
+          isClubCoach={isClubCoach} isGuardian={ctx.isGuardian}
           onEditAthlete={setEditingAthlete} onDeleteAthlete={setAthleteToDelete}
           onGenerateLink={generateLink} loadingLinkId={loadingLinkId}
         />
       </main>
 
-      <EditAthleteModal athlete={editingAthlete} isOpen={!!editingAthlete} readOnly={isClubCoach} onClose={() => setEditingAthlete(null)} onSave={saveAthleteChanges} />
+      <EditAthleteModal athlete={editingAthlete} isOpen={!!editingAthlete} readOnly={isClubCoach || ctx.isGuardian} onClose={() => setEditingAthlete(null)} onSave={saveAthleteChanges} />
       <EditAthleteModal
         isOpen={showNewAthleteModal}
         athlete={null}

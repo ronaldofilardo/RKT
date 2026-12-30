@@ -1,6 +1,10 @@
 import type { AthleteContext, MenuItem } from './menu-types';
 import { link, soon } from './menu-factory.logic';
 
+export const FINANCEIRO = link('financeiro', 'Financeiro', '/financeiro', '💰');
+export const GESTAO_FINANCEIRO = link('financeiro', 'Financeiro', '/gestor?tab=club&subtab=financeiro', '💰');
+export const TORNEIOS = soon('torneios', 'Torneios', '🏆');
+
 export const OPERACAO: readonly MenuItem[] = [
   link('inicio', 'Início', '/dashboard', '🏠'),
   link('historico', 'Histórico', '/historico', '📜'),
@@ -10,11 +14,8 @@ export const OPERACAO: readonly MenuItem[] = [
   link('partidas-publicas', 'Partidas Públicas', '/partidas-publicas', '📡'),
   link('atletas', 'Atletas', '/atletas', '📋'),
   link('nova-partida', 'Nova Partida', '/match/new', '➕'),
+  FINANCEIRO,
 ];
-
-export const FINANCEIRO = soon('financeiro', 'Financeiro', '💰');
-export const GESTAO_FINANCEIRO = link('financeiro', 'Financeiro', '/gestor?tab=club&subtab=financeiro', '💰');
-export const TORNEIOS = soon('torneios', 'Torneios', '🏆');
 
 export const TREINADOR: readonly MenuItem[] = [
   link('treinador-inicio', 'Início', '/dashboard', '🏠'),
@@ -67,6 +68,9 @@ export function atletaItems(athlete: AthleteContext): MenuItem[] {
     link('atleta-treinador', 'Meu Treinador', '/atleta/treinador', '🧑‍🏫', true, 'Em breve'),
   ];
   const hasActiveLink = isClubAthlete || Boolean(athlete.hasCoachLink);
+  if (!athlete.isMinor) {
+    items.push(FINANCEIRO);
+  }
   if (!athlete.isMinor && !hasActiveLink) {
     items.push(link('atleta-clubes', 'Vincular a clube', '/atleta/clubes', '🏟️'));
   }

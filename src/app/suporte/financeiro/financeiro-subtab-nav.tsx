@@ -11,6 +11,7 @@ interface FinanceiroSubtabNavProps {
 const SUBTABS: Array<{ id: FinanceiroSubtab; label: string }> = [
   { id: 'visao-geral', label: 'Visão Geral' },
   { id: 'usuarios', label: 'Assinaturas & Usuários' },
+  { id: 'isencoes', label: 'Isenções' },
   { id: 'cobrancas', label: 'Cobranças' },
 ];
 

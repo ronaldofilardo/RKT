@@ -6,13 +6,14 @@ export interface RawDependentProfilePlayer {
   gender?: string | null;
   dominance?: string | null;
   backhand?: string | null;
-  user?: { cpf?: string | null; email?: string | null } | null;
+  user?: { cpf?: string | null; email?: string | null; mustChangePassword?: boolean | null } | null;
 }
 
 export interface DependentProfileFields {
   cpf: string | null;
   cpfLast2: string | null;
   hasAccount: boolean;
+  mustChangePassword: boolean;
   email: string | null;
   gender: string | null;
   dominance: string | null;
@@ -39,6 +40,7 @@ export function mapDependentProfileFields(player: RawDependentProfilePlayer): De
     cpf: sanitizeRealCpf(player.user?.cpf) ?? sanitizeRealCpf(player.cpf),
     cpfLast2: player.cpfLast2 ?? null,
     hasAccount: Boolean(player.userId),
+    mustChangePassword: Boolean(player.user?.mustChangePassword),
     email: sanitizeRealEmail(player.user?.email) ?? sanitizeRealEmail(player.email),
     gender: player.gender ?? null,
     dominance: player.dominance ?? null,

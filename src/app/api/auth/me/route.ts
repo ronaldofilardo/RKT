@@ -13,6 +13,7 @@ import { resolveUserBillingState } from './me-billing.logic';
 import { resolveActiveCtForMe } from './me-active-ct.logic';
 import { reconcileAthleteEmancipationOnAccess } from '@/core/access/athlete-emancipation.logic';
 import { resolvePersonalDataReadOnlyReason } from '@/core/access/club-only-personal-data.logic';
+import { isOperationalExemptionBilling } from '@/core/billing/exemption-policy.types';
 
 function mapMembershipForAreas(m: { kind: string; preset: string | null; ctId: string | null; status: string; ct?: { name?: string | null; status?: string | null } | null }) {
   return { kind: m.kind, preset: m.preset, ctId: m.ctId, ctName: m.ct?.name ?? null, status: m.status, ctStatus: m.ct?.status ?? null };
@@ -58,7 +59,7 @@ function buildMePayload(
     ...buildMeAccess(
       {
         ...dbUser,
-        canOperate: Boolean(dbUser.canOperate || ((billing as any)?.status === 'EXEMPT' && (billing as any)?.canCreateMatch)),
+        canOperate: Boolean(dbUser.canOperate || isOperationalExemptionBilling(billing as any)),
       },
       new Date(),
       user.contextId,

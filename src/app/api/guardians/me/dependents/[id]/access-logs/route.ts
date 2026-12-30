@@ -35,7 +35,23 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     );
 
     if (!link) {
-      return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem tutela ativa sobre o menor.' }, { status: 403 });
+      const adult = typeof prisma.player?.findFirst === 'function'
+        ? await prisma.player.findFirst({
+            where: { id: playerId, createdByUserId: auth.id, guardianGate: 'FAMILY_ADULT' as any },
+            select: { user: { select: { email: true, mustChangePassword: true, createdAt: true } } },
+          })
+        : null;
+      if (!adult) {
+        return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem tutela ativa sobre o menor.' }, { status: 403 });
+      }
+      // LGPD: adultos 18+ têm privacidade plena — nunca expor histórico de login/logout ao titular do plano.
+      return NextResponse.json({
+        account: adult.user
+          ? { hasAccount: true, email: adult.user.email, mustChangePassword: adult.user.mustChangePassword, createdAt: adult.user.createdAt.toISOString() }
+          : { hasAccount: false, email: null, mustChangePassword: true, createdAt: null },
+        logs: [],
+        adultPrivacyRestricted: true,
+      });
     }
 
     const minorUser = link.player.user;

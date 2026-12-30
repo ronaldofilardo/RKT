@@ -27,6 +27,15 @@ export function resolvePlayersListScope(params: {
 }) {
   const { user, actor, requestedUserId } = params;
   const scopedUserId = isPlatformStaffUser(user.role, actor.memberships) ? requestedUserId : user.id;
+  const isGuardianCtx = user.activeArea === 'RESPONSAVEL' || user.contextId === 'RESPONSAVEL';
+  if (isGuardianCtx) {
+    return {
+      scopedUserId,
+      activeClubId: null,
+      isClubCoach: false,
+      followedIds: actor.guardianOfPlayerIds,
+    };
+  }
   const isParticularCtx = user.contextId === 'PARTICULAR' || user.activeArea === 'TREINADOR_AVULSO';
   const activeClubId = !isParticularCtx && user.contextId && user.activeArea !== 'ATLETA' ? user.contextId : null;
   const isClubCoach = isClubCoachMember(actor.memberships, activeClubId);

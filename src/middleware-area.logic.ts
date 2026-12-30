@@ -6,7 +6,7 @@ import { appPath, isNeutralRoute } from '@/core/access/app-path.logic';
 
 export const LEGACY_UNPREFIXED_ROUTES = [
   '/dashboard', '/painel', '/partidasaovivo', '/partidasanotadas',
-  '/aguardandoanotador', '/historico', '/atletas', '/match', '/relatorios',
+  '/aguardandoanotador', '/historico', '/atletas', '/match', '/relatorios', '/financeiro',
 ];
 
 export function resolveUserActiveArea(decoded: DecodedJwt): AreaCode {

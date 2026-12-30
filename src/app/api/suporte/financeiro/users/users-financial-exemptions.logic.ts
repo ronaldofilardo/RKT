@@ -1,39 +1,31 @@
 import { prisma } from '@/lib/prisma';
-import { computeCycleWindow, evaluateAccessGrant } from '@/core/billing/exemption-policy.logic';
+import { evaluateAccessGrant } from '@/core/billing/exemption-policy.logic';
+import { isGrantedGuardianPlanTier, type AccessGrantEvaluation, type GrantedGuardianPlanTier } from '@/core/billing/exemption-policy.types';
 
 export interface ActiveExemptionBadgeInfo {
   accessSummary: string | null;
   discountSummary: string | null;
   exemptionExpired: boolean;
+  grantedPlanTier: GrantedGuardianPlanTier | null;
 }
 
-function formatAccessSummary(r: {
-  timeEnabled: boolean;
-  cycleDays: number;
-  autoRenew: boolean;
-  matchesEnabled: boolean;
-  matchLimit: number | null;
-  grantedAt: Date;
-}, now: Date): string {
+function formatAccessSummary(
+  r: { timeEnabled: boolean; cycleDays: number; autoRenew: boolean; matchesEnabled: boolean; matchLimit: number | null; combineMode?: string | null },
+  evalRes: AccessGrantEvaluation,
+): string {
+  const isRenewingOr = r.autoRenew && r.combineMode !== 'AND';
   const parts: string[] = [];
-  if (r.timeEnabled) {
-    const { cycleNumber, daysRemaining } = computeCycleWindow(r.grantedAt, r.cycleDays, now);
-    parts.push(r.autoRenew ? `Prazo ${r.cycleDays}d (ciclo ${cycleNumber} · ${daysRemaining}d)` : `Prazo (${daysRemaining}d)`);
+  if (r.timeEnabled && evalRes.daysRemaining !== null) {
+    parts.push(isRenewingOr ? `Prazo ${r.cycleDays}d (ciclo ${evalRes.cycleNumber} · ${evalRes.daysRemaining}d)` : `Prazo (${evalRes.daysRemaining}d)`);
   }
   if (r.matchesEnabled && r.matchLimit) {
-    parts.push(r.timeEnabled && r.autoRenew ? `Franquia ${r.matchLimit} jogos/ciclo` : `Pacote ${r.matchLimit} jogos`);
+    parts.push(r.timeEnabled && isRenewingOr ? `Franquia ${r.matchLimit} jogos/ciclo` : `Pacote ${r.matchLimit} jogos`);
   }
-  return parts.join(' + ') || 'Isento';
+  return parts.join(r.combineMode === 'AND' ? ' E ' : ' OU ') || 'Isento';
 }
 
-function formatDiscountSummary(r: {
-  discountPercent: number | null;
-  discountFixedCents: number | null;
-  durationCycles: number | null;
-}): string {
-  const amount = r.discountPercent
-    ? `${r.discountPercent}% OFF`
-    : `R$ ${((r.discountFixedCents ?? 0) / 100).toFixed(0)} OFF`;
+function formatDiscountSummary(r: { discountPercent: number | null; discountFixedCents: number | null; durationCycles: number | null }): string {
+  const amount = r.discountPercent ? `${r.discountPercent}% OFF` : `R$ ${((r.discountFixedCents ?? 0) / 100).toFixed(0)} OFF`;
   return r.durationCycles ? `${amount} (${r.durationCycles} fat.)` : amount;
 }
 
@@ -43,8 +35,10 @@ function applyExemptionRowToInfo(prev: ActiveExemptionBadgeInfo, r: any, now: Da
     return;
   }
   if (r.layer !== 'ACCESS_GRANT') return;
-  if (r.status === 'ACTIVE' && evaluateAccessGrant(r, 0, now)?.active) {
-    prev.accessSummary = formatAccessSummary(r, now);
+  const evalRes = r.status === 'ACTIVE' ? evaluateAccessGrant(r, 0, now) : null;
+  if (evalRes?.active) {
+    prev.accessSummary = formatAccessSummary(r, evalRes);
+    prev.grantedPlanTier = isGrantedGuardianPlanTier(r.grantedPlanTier) ? r.grantedPlanTier : null;
     prev.exemptionExpired = false;
     return;
   }
@@ -72,7 +66,8 @@ export async function loadActiveExemptionsMap(
     select: {
       id: true, status: true, userId: true, ctId: true, layer: true,
       timeEnabled: true, cycleDays: true, autoRenew: true, maxCycles: true,
-      matchesEnabled: true, matchLimit: true, expiresAt: true, grantedAt: true,
+      matchesEnabled: true, matchLimit: true, combineMode: true, expiresAt: true,
+      grantedAt: true, grantedPlanTier: true,
       discountPercent: true, discountFixedCents: true, durationCycles: true,
     },
   });
@@ -80,7 +75,7 @@ export async function loadActiveExemptionsMap(
   for (const r of rows) {
     const key = r.ctId ? `CT:${r.ctId}` : r.userId ? `USER:${r.userId}` : null;
     if (!key) continue;
-    const prev = map.get(key) ?? { accessSummary: null, discountSummary: null, exemptionExpired: false };
+    const prev = map.get(key) ?? { accessSummary: null, discountSummary: null, exemptionExpired: false, grantedPlanTier: null };
     applyExemptionRowToInfo(prev, r, now);
     map.set(key, prev);
   }

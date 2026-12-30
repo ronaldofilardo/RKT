@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { ProvisionAccountModal } from './provision-account-modal';
+import { LinkCopyModal } from '@/app/gestor/link-copy-modal';
+import { issueDependentFirstAccessLinkApi } from './guardian-actions.api';
 
 interface AccountStatusCardProps {
   playerId?: string;
@@ -16,16 +18,31 @@ interface AccountStatusCardProps {
 
 export function GuardianAccountStatusCard({ playerId, account, onReload }: AccountStatusCardProps) {
   const [showModal, setShowModal] = useState(false);
+  const [reissuing, setReissuing] = useState(false);
+  const [reissueError, setReissueError] = useState<string | null>(null);
+  const [linkModal, setLinkModal] = useState<{ token: string; expiresAt: string; recipientName: string } | null>(null);
   const hasAccount = account?.hasAccount;
+
+  const handleReissueLink = async () => {
+    if (!playerId) return;
+    setReissuing(true); setReissueError(null);
+    try {
+      const res = await issueDependentFirstAccessLinkApi(playerId);
+      setLinkModal({ token: res.token, expiresAt: res.expiresAt, recipientName: res.playerName });
+      onReload();
+    } catch (err) {
+      setReissueError(err instanceof Error ? err.message : 'Não foi possível reemitir o link.');
+    } finally { setReissuing(false); }
+  };
 
   return (
     <>
       <div className="bg-telemetry-card border border-telemetry-border/30 rounded-xl p-5 space-y-3 shadow-sm">
         <div className="flex justify-between items-start gap-2">
           <div>
-            <h2 className="text-sm font-bold text-telemetry-text-primary">Status da Conta do Menor</h2>
+            <h2 className="text-sm font-bold text-telemetry-text-primary">Status da Conta de Acesso</h2>
             <p className="text-xs text-telemetry-text-muted mt-0.5">
-              Supervisão e transparência de acesso sob o ECA Digital (Lei 15.211/2025).
+              Liberação e status de ativação do login individual no aplicativo.
             </p>
           </div>
           <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
@@ -35,26 +52,33 @@ export function GuardianAccountStatusCard({ playerId, account, onReload }: Accou
           </span>
         </div>
 
+        {reissueError && <p role="alert" className="text-xs text-telemetry-error">{reissueError}</p>}
+
         {hasAccount ? (
-          <div className="text-xs text-telemetry-text-muted space-y-1 pt-2 border-t border-telemetry-border/20">
-            <p>E-mail de login: <span className="text-telemetry-text-primary font-medium">{account.email}</span></p>
-            <p>Primeiro acesso: <span className="text-telemetry-text-primary font-medium">{account.mustChangePassword ? 'Pendente de troca de senha inicial' : 'Concluído'}</span></p>
+          <div className="text-xs text-telemetry-text-muted space-y-2 pt-2 border-t border-telemetry-border/20">
+            <p>Login: <span className="text-telemetry-text-primary font-medium">{account.email}</span></p>
+            <p>Primeiro acesso: <span className="text-telemetry-text-primary font-medium">{account.mustChangePassword ? 'Pendente de criação/troca de senha' : 'Concluído'}</span></p>
             {account.createdAt && (
               <p>Habilitada em: <span className="text-telemetry-text-primary font-medium">{new Date(account.createdAt).toLocaleDateString('pt-BR')}</span></p>
+            )}
+            {playerId && account.mustChangePassword && (
+              <button
+                type="button" disabled={reissuing} onClick={() => void handleReissueLink()}
+                className="mt-1 px-3 py-1.5 text-xs rounded-lg border border-telemetry-blue/40 text-telemetry-blue hover:bg-telemetry-blue/10 font-semibold disabled:opacity-50"
+              >
+                {reissuing ? 'Gerando link...' : '🔄 Reemitir Link de Primeiro Acesso'}
+              </button>
             )}
           </div>
         ) : (
           <div className="pt-2 border-t border-telemetry-border/20 space-y-2.5">
-            <p className="text-xs text-telemetry-text-muted">
-              O dependente ainda não possui login individual para acessar o app.
-            </p>
+            <p className="text-xs text-telemetry-text-muted">O dependente ainda não possui login individual para acessar o app.</p>
             {playerId && (
               <button
-                type="button"
-                onClick={() => setShowModal(true)}
+                type="button" onClick={() => setShowModal(true)}
                 className="px-3.5 py-2 text-xs bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-lg shadow-sm"
               >
-                🔑 Habilitar Login do Menor no Aplicativo
+                🔑 Habilitar Login no Aplicativo
               </button>
             )}
           </div>
@@ -62,11 +86,13 @@ export function GuardianAccountStatusCard({ playerId, account, onReload }: Accou
       </div>
 
       {playerId && (
-        <ProvisionAccountModal
-          open={showModal}
-          playerId={playerId}
-          onClose={() => setShowModal(false)}
-          onSuccess={() => { setShowModal(false); onReload(); }}
+        <ProvisionAccountModal open={showModal} playerId={playerId} onClose={() => setShowModal(false)} onSuccess={onReload} />
+      )}
+      {linkModal && (
+        <LinkCopyModal
+          open title="Link de Primeiro Acesso" recipientName={linkModal.recipientName}
+          token={linkModal.token} expiresAt={linkModal.expiresAt}
+          onOpenChange={(o) => { if (!o) setLinkModal(null); }}
         />
       )}
     </>

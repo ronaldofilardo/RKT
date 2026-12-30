@@ -20,7 +20,7 @@ export async function getExemptionsOverviewSummary(now: Date = new Date()): Prom
     select: {
       id: true, status: true, layer: true, timeEnabled: true, cycleDays: true,
       autoRenew: true, maxCycles: true, matchesEnabled: true, matchLimit: true,
-      expiresAt: true, grantedAt: true,
+      combineMode: true, expiresAt: true, grantedAt: true,
     },
   });
   const cutoffMs = now.getTime() - NINETY_DAYS_MS;
@@ -39,7 +39,11 @@ export async function getExemptionsOverviewSummary(now: Date = new Date()): Prom
       expiredCount += 1;
       continue;
     }
-    const evalRes = evaluateAccessGrant(r, 0, now);
+    const evalRes = evaluateAccessGrant(
+      { ...r, combineMode: r.combineMode === 'AND' ? 'AND' : 'OR' },
+      0,
+      now,
+    );
     if (evalRes?.exhausted) {
       expiredCount += 1;
       continue;

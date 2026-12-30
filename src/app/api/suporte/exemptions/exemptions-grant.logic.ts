@@ -1,6 +1,4 @@
 import { prisma } from '@/lib/prisma';
-import { ApiError } from '@/lib/errors';
-import { isProtectedTarget } from '@/app/api/support/access-requests/support-access.logic';
 import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import { invalidateActor } from '@/services/accessService';
 import {
@@ -8,26 +6,18 @@ import {
   notifyExemptionRecipients,
 } from './exemptions-notify.logic';
 import { applyDiscountToActiveSubscription } from './exemptions-asaas-sync.logic';
+import { assertEligibleExemptionTarget } from './exemptions-target-guard.logic';
+import { supersedeActiveLayerExemptions } from './exemptions-close-snapshot.logic';
 import type { GrantExemptionInput } from '@/schemas/billing-exemption';
 
-async function assertEligibleTarget(actorUserId: string, targetType: 'CT' | 'USER', targetId: string) {
-  if (targetType === 'CT') {
-    const ct = await prisma.trainingCenter.findUnique({ where: { id: targetId }, select: { id: true } });
-    if (!ct) throw new ApiError('NOT_FOUND', { targetId }, 404, 'Academia não encontrada.');
-    return;
-  }
-  if (actorUserId === targetId) {
-    throw new ApiError('FORBIDDEN', { targetId }, 403, 'Operador de suporte não pode conceder isenção para si mesmo.');
-  }
-  if (await isProtectedTarget(targetId)) {
-    throw new ApiError('FORBIDDEN', { targetId }, 403, 'Contas de Suporte e Administração não podem receber isenção.');
-  }
-  const user = await prisma.user.findUnique({ where: { id: targetId }, select: { id: true } });
-  if (!user) throw new ApiError('NOT_FOUND', { targetId }, 404, 'Usuário não encontrado.');
-}
-
 export async function grantBillingExemption(actorUserId: string, input: GrantExemptionInput) {
-  await assertEligibleTarget(actorUserId, input.targetType, input.targetId);
+  await assertEligibleExemptionTarget(
+    actorUserId,
+    input.targetType,
+    input.targetId,
+    Boolean(input.accessGrant),
+    input.accessGrant?.grantedPlanTier ?? null,
+  );
   if (input.accessGrant) {
     await assertNoActiveSubscriptionForAccessGrant(input.targetType, input.targetId);
   }
@@ -37,17 +27,16 @@ export async function grantBillingExemption(actorUserId: string, input: GrantExe
   const created = await prisma.$transaction(async (tx) => {
     const items = [];
     if (input.accessGrant) {
-      await tx.billingExemption.updateMany({
-        where: { ...targetWhere, layer: 'ACCESS_GRANT', status: 'ACTIVE' },
-        data: { status: 'REVOKED', revokedAt: now, revokedByUserId: actorUserId, revokeMode: 'IMMEDIATE', revokeReason: 'Substituída por nova política' },
-      });
+      await supersedeActiveLayerExemptions(tx, targetWhere, 'ACCESS_GRANT', actorUserId, now);
       const ag = input.accessGrant;
       items.push(await tx.billingExemption.create({
         data: {
           targetType: input.targetType, ...targetWhere, layer: 'ACCESS_GRANT', status: 'ACTIVE',
           timeEnabled: ag.timeEnabled, cycleDays: ag.cycleDays, autoRenew: ag.autoRenew,
           maxCycles: ag.maxCycles ?? null, matchesEnabled: ag.matchesEnabled,
-          matchLimit: ag.matchLimit ?? null, expiresAt: ag.expiresAt ? new Date(ag.expiresAt) : null,
+          matchLimit: ag.matchLimit ?? null, combineMode: ag.combineMode ?? 'OR',
+          expiresAt: ag.expiresAt ? new Date(ag.expiresAt) : null,
+          grantedPlanTier: ag.grantedPlanTier ?? null,
           reasonCode: input.reasonCode, notes: input.notes?.trim() || null,
           grantedByUserId: actorUserId, grantedAt: now,
         },
@@ -60,10 +49,7 @@ export async function grantBillingExemption(actorUserId: string, input: GrantExe
     }
 
     if (input.feeDiscount) {
-      await tx.billingExemption.updateMany({
-        where: { ...targetWhere, layer: 'FEE_DISCOUNT', status: 'ACTIVE' },
-        data: { status: 'REVOKED', revokedAt: now, revokedByUserId: actorUserId, revokeMode: 'IMMEDIATE', revokeReason: 'Substituída por nova política' },
-      });
+      await supersedeActiveLayerExemptions(tx, targetWhere, 'FEE_DISCOUNT', actorUserId, now);
       const fd = input.feeDiscount;
       items.push(await tx.billingExemption.create({
         data: {
@@ -80,7 +66,11 @@ export async function grantBillingExemption(actorUserId: string, input: GrantExe
         actorUserId, action: 'BILLING_EXEMPT_GRANTED',
         resourceType: input.targetType === 'CT' ? 'TrainingCenter' : 'User',
         resourceId: input.targetId, ctId: input.targetType === 'CT' ? input.targetId : null,
-        meta: { reasonCode: input.reasonCode, layers: items.map((i) => i.layer) },
+        meta: {
+          reasonCode: input.reasonCode,
+          layers: items.map((i) => i.layer),
+          grantedPlanTier: input.accessGrant?.grantedPlanTier ?? null,
+        },
       },
     });
     await notifyExemptionRecipients(tx, input.targetType, input.targetId, 'BILLING_EXEMPT_GRANTED', {

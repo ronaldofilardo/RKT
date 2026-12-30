@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { formatBillingType } from '@/components/billing/billing-formatters.logic';
 
 export interface BillingInvoice {
   id: string;
   dueDate: string;
   value: string;
   status: string;
+  billingType?: string | null;
   invoiceUrl: string | null;
   bankSlipUrl: string | null;
   pixCopiaECola: string | null;
@@ -51,6 +53,7 @@ export function ClubInvoicesTable({ invoices }: { invoices: BillingInvoice[] }) 
             <tr>
               <th className="text-left px-4 py-2 font-semibold">Vencimento</th>
               <th className="text-left px-4 py-2 font-semibold">Valor</th>
+              <th className="text-left px-4 py-2 font-semibold">Forma</th>
               <th className="text-left px-4 py-2 font-semibold">Status</th>
               <th className="text-left px-4 py-2 font-semibold">Pago em</th>
               <th className="text-right px-4 py-2 font-semibold">Links</th>
@@ -63,6 +66,7 @@ export function ClubInvoicesTable({ invoices }: { invoices: BillingInvoice[] }) 
                 <tr key={inv.id} className="hover:bg-telemetry-elevated/20">
                   <td className="px-4 py-3 tabular-nums text-telemetry-text-primary">{formatBillingDate(inv.dueDate)}</td>
                   <td className="px-4 py-3 tabular-nums text-telemetry-text-primary">{formatCurrency(inv.value)}</td>
+                  <td className="px-4 py-3 text-xs text-telemetry-text-secondary">{formatBillingType(inv.billingType)}</td>
                   <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded text-xs font-semibold ${badge.className}`}>{badge.label}</span></td>
                   <td className="px-4 py-3 tabular-nums text-telemetry-text-muted">{formatBillingDate(inv.paidAt)}</td>
                   <td className="px-4 py-3 text-right space-x-2">

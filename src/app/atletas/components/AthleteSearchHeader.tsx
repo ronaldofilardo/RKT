@@ -7,6 +7,8 @@ interface AthleteSearchHeaderProps {
   athleteCount: number;
   onNewAthlete: () => void;
   title?: string;
+  backHref?: string;
+  newAthleteLabel?: string;
   activeContextId?: string | null;
   availableContexts?: SessionContextOption[];
   onContextSwitched?: () => void;
@@ -16,6 +18,8 @@ export function AthleteSearchHeader({
   athleteCount,
   onNewAthlete,
   title = 'Atletas',
+  backHref,
+  newAthleteLabel = 'Novo Atleta',
   activeContextId,
   availableContexts,
   onContextSwitched,
@@ -28,7 +32,7 @@ export function AthleteSearchHeader({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any)}
+            onClick={() => router.push((backHref ?? homeForProfileString(sessionStorage.getItem('user_role'))) as any)}
             aria-label="Voltar para o dashboard"
             className="text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors"
           >
@@ -55,7 +59,7 @@ export function AthleteSearchHeader({
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
-          Novo Atleta
+          {newAthleteLabel}
         </button>
       </div>
     </header>

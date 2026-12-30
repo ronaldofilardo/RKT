@@ -19,6 +19,7 @@ export async function loadGestorBillingPayload(ctId: string) {
           planTier: true,
           cycle: true,
           status: true,
+          effectiveValue: true,
           pastDueSince: true,
           currentPeriodEnd: true,
           invoices: {
@@ -29,6 +30,7 @@ export async function loadGestorBillingPayload(ctId: string) {
               dueDate: true,
               value: true,
               status: true,
+              billingType: true,
               invoiceUrl: true,
               bankSlipUrl: true,
               pixCopiaECola: true,
@@ -73,6 +75,8 @@ export async function loadGestorBillingPayload(ctId: string) {
       ? {
           planTier: sub.planTier,
           cycle: sub.cycle,
+          effectiveValue: sub.effectiveValue?.toString() ?? null,
+          paymentMethod: sub.invoices.find((inv) => inv.billingType)?.billingType ?? null,
           currentPeriodEnd: sub.currentPeriodEnd?.toISOString() ?? null,
           pastDueSince: sub.pastDueSince?.toISOString() ?? null,
         }
@@ -82,6 +86,7 @@ export async function loadGestorBillingPayload(ctId: string) {
       dueDate: inv.dueDate.toISOString(),
       value: inv.value.toString(),
       status: inv.status,
+      billingType: inv.billingType ?? null,
       invoiceUrl: inv.invoiceUrl,
       bankSlipUrl: inv.bankSlipUrl,
       pixCopiaECola: inv.pixCopiaECola,

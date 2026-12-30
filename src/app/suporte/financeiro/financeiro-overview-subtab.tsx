@@ -4,7 +4,11 @@ import React, { useEffect, useState } from 'react';
 import type { FinancialOverviewData } from './financeiro-types';
 import { fetchFinancialOverview } from './financeiro.api';
 
-export function FinanceiroOverviewSubtab() {
+interface FinanceiroOverviewSubtabProps {
+  onOpenExemptions?: (statusFilter?: string) => void;
+}
+
+export function FinanceiroOverviewSubtab({ onOpenExemptions }: FinanceiroOverviewSubtabProps = {}) {
   const [data, setData] = useState<FinancialOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -54,13 +58,25 @@ export function FinanceiroOverviewSubtab() {
         <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wider">Governança de Isenções</span>
-            <span className="text-xs text-telemetry-text-muted">
-              Acesso gratuito: <strong className="text-telemetry-volt">{data.exemptions.accessGrantCount}</strong> · Desconto mensalidade: <strong className="text-telemetry-blue">{data.exemptions.feeDiscountCount}</strong>
-            </span>
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="text-xs text-telemetry-text-muted">
+                Acesso gratuito: <strong className="text-telemetry-volt">{data.exemptions.accessGrantCount}</strong> · Desconto mensalidade: <strong className="text-telemetry-blue">{data.exemptions.feeDiscountCount}</strong>
+              </span>
+              {onOpenExemptions && (
+                <button type="button" onClick={() => onOpenExemptions()} className="text-xs font-semibold text-telemetry-blue hover:underline">
+                  Ver histórico
+                </button>
+              )}
+            </div>
           </div>
           {(data.exemptions.expiredCount ?? 0) > 0 && (
-            <div role="status" className="p-3 rounded-lg bg-telemetry-error/10 border border-telemetry-error/30 text-xs text-telemetry-error">
-              <strong>{data.exemptions.expiredCount}</strong> isenção(ões) vencida(s) — acesse <strong>Assinaturas &amp; Usuários</strong> e filtre por <strong>Isenção vencida</strong> para revisar.
+            <div role="status" className="p-3 rounded-lg bg-telemetry-error/10 border border-telemetry-error/30 text-xs text-telemetry-error flex items-center justify-between gap-2 flex-wrap">
+              <span><strong>{data.exemptions.expiredCount}</strong> isenção(ões) vencida(s) — acesse <strong>Isenções</strong> ou <strong>Assinaturas &amp; Usuários</strong> para revisar.</span>
+              {onOpenExemptions && (
+                <button type="button" onClick={() => onOpenExemptions('EXPIRED_OR_EXHAUSTED')} className="font-semibold underline whitespace-nowrap">
+                  Ver vencidas
+                </button>
+              )}
             </div>
           )}
           {data.exemptions.longRunningRenewingCount > 0 && (

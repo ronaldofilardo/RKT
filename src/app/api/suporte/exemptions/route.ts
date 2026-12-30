@@ -6,6 +6,8 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { GrantExemptionSchema } from '@/schemas/billing-exemption';
 import { loadTargetExemptionState } from '@/services/billing-exemption-eval.service';
 import { grantBillingExemption } from './exemptions-grant.logic';
+import { loadExemptionTargetProfile } from './exemptions-target-guard.logic';
+import { mapExemptionHistoryItem, type PrismaExemptionHistoryRow } from './history/exemptions-history-mapper.logic';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,20 +20,29 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Informe targetType (CT|USER) e targetId.' }, { status: 400 });
       }
       const target = targetType === 'CT' ? { ctId: targetId } : { userId: targetId };
-      const [state, history] = await Promise.all([
-        loadTargetExemptionState(target),
+      // Executa loadTargetExemptionState antes de ler history para refletir EXHAUSTED + matchesUsedAtClose
+      const state = await loadTargetExemptionState(target);
+      const [rawHistory, targetProfile] = await Promise.all([
         prisma.billingExemption.findMany({
           where: target,
           orderBy: { grantedAt: 'desc' },
-          take: 10,
-          include: { grantedBy: { select: { name: true } }, revokedBy: { select: { name: true } } },
+          take: 25,
+          include: {
+            ct: { select: { id: true, name: true, cnpj: true } },
+            user: { select: { id: true, name: true, email: true } },
+            grantedBy: { select: { name: true } },
+            revokedBy: { select: { name: true } },
+          },
         }),
+        loadExemptionTargetProfile(targetType, targetId),
       ]);
+      const history = (rawHistory as unknown as PrismaExemptionHistoryRow[]).map((row) => mapExemptionHistoryItem(row));
       return NextResponse.json({
         accessGrant: state.accessGrant,
         accessEvaluation: state.accessEvaluation,
         feeDiscount: state.feeDiscount,
         trialBlockedByExemption: state.trialBlockedByExemption,
+        targetProfile,
         history,
       });
     } catch (error) {

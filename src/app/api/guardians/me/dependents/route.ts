@@ -50,7 +50,16 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: result.error, message: result.message }, { status: result.status });
       }
 
-      return NextResponse.json({ ok: true, playerId: result.playerId }, { status: 201 });
+      return NextResponse.json({
+        ok: true,
+        playerId: result.playerId,
+        ...(result.adultBeneficiary ? {
+          adultBeneficiary: true,
+          firstAccessToken: result.firstAccessToken,
+          expiresAt: result.expiresAt,
+          recipientName: result.recipientName,
+        } : {}),
+      }, { status: 201 });
     } catch (error) {
       logger.error('[GUARDIAN DEPENDENTS POST]', error);
       return reportApiError(error);

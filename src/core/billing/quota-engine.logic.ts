@@ -1,6 +1,6 @@
 import type { BillingAccountState } from '@/types/billing';
 import { buildDelinquencyBillingState } from './delinquency-state.logic';
-import { resolveBillingTarget, type QuotaEvaluationInput } from './billing-target.logic';
+import { hasEligibleAccessExemption, resolveBillingTarget, type QuotaEvaluationInput } from './billing-target.logic';
 
 export { resolveBillingTarget, type QuotaEvaluationInput };
 
@@ -10,11 +10,11 @@ export const TRIAL_MAX_MATCHES = 3;
 
 function buildExemptOrInternalState(input: QuotaEvaluationInput): BillingAccountState | null {
   const target = resolveBillingTarget(input);
-  if (input.accessExemption?.active || input.accessExemption?.cycleQuotaReached) {
+  if (hasEligibleAccessExemption(input) && input.accessExemption) {
     const ex = input.accessExemption;
     const isQuota = Boolean(ex.cycleQuotaReached);
     return {
-      status: isQuota ? 'EXPIRED' : (ex.isLastFree ? 'LAST_FREE' : 'EXEMPT'), target, planId: null,
+      status: isQuota ? 'EXPIRED' : (ex.isLastFree ? 'LAST_FREE' : 'EXEMPT'), target, planId: ex.grantedPlanTier ?? null,
       matchesUsed: ex.matchesUsed, matchesLimit: ex.matchesLimit, daysRemaining: ex.daysRemaining, daysLimit: null,
       canCreateMatch: !isQuota, canAddAthletes: !isQuota, exemptionKind: ex.exemptionKind ?? null, message: ex.message,
     };
