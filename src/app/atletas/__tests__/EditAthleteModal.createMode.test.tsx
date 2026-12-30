@@ -39,9 +39,7 @@ describe('EditAthleteModal — Modo Novo Atleta (athlete=null)', () => {
     fireEvent.change(screen.getByLabelText(/Apelido/i), { target: { value: 'mateusinho' } });
     fireEvent.change(screen.getByLabelText(/CPF/i), { target: { value: '12345678901' } });
     fireEvent.change(screen.getByLabelText(/Sexo/i), { target: { value: 'MALE' } });
-    fireEvent.change(screen.getByPlaceholderText('DD'), { target: { value: '10' } });
-    fireEvent.change(screen.getByPlaceholderText('MM'), { target: { value: '08' } });
-    fireEvent.change(screen.getByPlaceholderText('AAAA'), { target: { value: '2005' } });
+    fireEvent.change(screen.getByPlaceholderText('DD/MM/AAAA'), { target: { value: '10/08/2005' } });
 
     // 2. Dados Técnicos
     fireEvent.click(screen.getByRole('tab', { name: /2\. Dados Técnicos/i }));

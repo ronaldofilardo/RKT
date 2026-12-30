@@ -23,7 +23,7 @@ export default function AdminPage() {
     router, loading, users, error,
     editingUser, setEditingUser, newRole, setNewRole,
     logoutConfirmOpen, setLogoutConfirmOpen,
-    userToDelete, setUserToDelete, deletingUser, togglingExemptUserId,
+    userToDelete, setUserToDelete, deletingUser, savingRoleUserId, togglingExemptUserId,
     endSession, confirmLogout, loadUsers, updateUserRole, removeUserAccount, confirmDeleteUser, toggleUserBillingExempt,
   } = useAdminPage();
   const { clubs, clubsLoading, clubsError, loaded: clubsLoaded, togglingClubId, loadClubs, toggleBillingExempt } = useAdminClubs();
@@ -50,7 +50,7 @@ export default function AdminPage() {
 
         {activeTab === 'users' && (
           <AdminUsersTable
-            users={users} editingUser={editingUser} newRole={newRole} togglingExemptUserId={togglingExemptUserId}
+            users={users} editingUser={editingUser} newRole={newRole} savingRoleUserId={savingRoleUserId} togglingExemptUserId={togglingExemptUserId}
             setNewRole={setNewRole} setEditingUser={setEditingUser} updateUserRole={updateUserRole}
             removeUserAccount={removeUserAccount} onToggleBillingExempt={toggleUserBillingExempt}
             onRefresh={() => void loadUsers()}

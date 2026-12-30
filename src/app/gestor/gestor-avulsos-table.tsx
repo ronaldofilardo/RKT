@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AvulsoBadge } from '@/components/athlete/avulso-badge';
+import { normalizeSearchText } from '@/lib/validators/postel';
 import { EditAthleteModal, type EditAthleteSavePayload } from '@/app/atletas/EditAthleteModal';
 import {
   deleteGestorAvulso,
@@ -32,7 +33,7 @@ export function GestorAvulsosTable() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const filtered = items.filter((a) => !search.trim() || a.name.toLowerCase().includes(search.trim().toLowerCase()));
+  const filtered = items.filter((a) => !normalizeSearchText(search) || normalizeSearchText(a.name).includes(normalizeSearchText(search)));
 
   const handleSave = async (payload: EditAthleteSavePayload) => {
     if (!editing) return;
@@ -85,7 +86,7 @@ export function GestorAvulsosTable() {
                   Editar / Vincular
                 </button>
                 <button type="button" disabled={deletingId === item.id} onClick={() => handleDelete(item)} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-telemetry-border/30 text-telemetry-text-secondary hover:bg-telemetry-elevated disabled:opacity-50 cursor-pointer">
-                  Excluir
+                  {deletingId === item.id ? 'Excluindo...' : 'Excluir'}
                 </button>
               </div>
             </div>

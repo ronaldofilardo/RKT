@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import type { PlanDefinition, BillingTarget } from '@/types/billing';
+import { parseBrlCurrency } from '@/lib/validators/postel';
+import { validateAdminPlanForm } from './admin-plan-validation.logic';
 
 export function useAdminPlanEdit(plan: PlanDefinition | null, onSaved: () => void, onClose: () => void) {
   const isNew = !plan;
@@ -21,6 +23,11 @@ export function useAdminPlanEdit(plan: PlanDefinition | null, onSaved: () => voi
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const validationError = validateAdminPlanForm({
+      monthlyPrice, yearlyPrice, extraAthletePrice, quotaAthletes, quotaCoaches, poolMinGames, poolMinAthletes,
+    });
+    if (validationError) { setError(validationError); return; }
+
     setSaving(true);
     setError(null);
     try {
@@ -28,14 +35,14 @@ export function useAdminPlanEdit(plan: PlanDefinition | null, onSaved: () => voi
         tierCode: tierCode.trim().toUpperCase(),
         name: name.trim(),
         target,
-        monthlyPrice: parseFloat(monthlyPrice),
-        yearlyPrice: parseFloat(yearlyPrice),
-        quotaAthletes: quotaAthletes ? parseInt(quotaAthletes, 10) : null,
-        quotaCoaches: quotaCoaches ? parseInt(quotaCoaches, 10) : null,
-        extraAthletePrice: extraAthletePrice ? parseFloat(extraAthletePrice) : null,
+        monthlyPrice: parseBrlCurrency(monthlyPrice),
+        yearlyPrice: parseBrlCurrency(yearlyPrice),
+        quotaAthletes: quotaAthletes.trim() ? parseInt(quotaAthletes, 10) : null,
+        quotaCoaches: quotaCoaches.trim() ? parseInt(quotaCoaches, 10) : null,
+        extraAthletePrice: extraAthletePrice.trim() ? parseBrlCurrency(extraAthletePrice) : null,
         tooltip: tooltip.trim(),
         poolMinGames: Math.max(1, parseInt(poolMinGames, 10) || 10),
-        poolMinAthletes: Math.max(1, parseInt(poolMinAthletes, 10) || 10),
+        poolMinAthletes: Math.max(10, parseInt(poolMinAthletes, 10) || 10),
         features: plan?.features ?? [{ title: 'Anotação de partidas', included: true }],
       };
       const res = await fetch('/api/admin/plans', {
@@ -62,3 +69,5 @@ export function useAdminPlanEdit(plan: PlanDefinition | null, onSaved: () => voi
     saving, error, handleSubmit,
   };
 }
+
+export type AdminPlanEditForm = ReturnType<typeof useAdminPlanEdit>;

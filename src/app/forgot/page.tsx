@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { FormField } from '@/components/ui/form-field';
 import { requestPasswordRecovery } from '@/lib/auth-password.api';
+import { maskPhone } from '@/lib/validators/masks';
+import { validatePhoneField } from '@/lib/validators/field-validators';
+import { formatIdentifierInput, validateIdentifier } from '@/app/signup/signup-validation.logic';
+
+const validateOptionalPhone = (v: string) => (v.trim() ? validatePhoneField(v) : null);
 
 export default function ForgotPasswordPage() {
   const [identifier, setIdentifier] = useState('');
@@ -14,10 +20,14 @@ export default function ForgotPasswordPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const idErr = validateIdentifier(identifier);
+    if (idErr) { setError(idErr); return; }
+    const phoneErr = validateOptionalPhone(contact);
+    if (phoneErr) { setError(phoneErr); return; }
     setError(null);
     setLoading(true);
     try {
-      const result = await requestPasswordRecovery(identifier, contact || undefined);
+      const result = await requestPasswordRecovery(identifier.trim(), contact.trim() || undefined);
       if (!result.ok) setError(result.message);
       else setSuccess(true);
     } catch {
@@ -45,25 +55,30 @@ export default function ForgotPasswordPage() {
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <label htmlFor="forgot-identifier" className="sr-only">Seu e-mail ou CPF</label>
-            <input
+          <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <FormField
               id="forgot-identifier"
-              type="text"
+              label="Seu e-mail ou CPF"
+              labelClassName="sr-only"
               placeholder="Seu e-mail ou CPF"
               required
               value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              className="w-full border border-telemetry-border/20 bg-telemetry-elevated/40 text-telemetry-text-primary rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-telemetry-blue"
+              onChange={setIdentifier}
+              mask={formatIdentifierInput}
+              validate={validateIdentifier}
+              className="p-3 bg-telemetry-elevated/40"
             />
-            <label htmlFor="forgot-contact" className="sr-only">WhatsApp ou telefone (opcional)</label>
-            <input
+            <FormField
               id="forgot-contact"
-              type="text"
+              label="WhatsApp ou telefone (opcional)"
+              labelClassName="sr-only"
               placeholder="WhatsApp ou telefone (opcional)"
+              inputMode="tel"
               value={contact}
-              onChange={(e) => setContact(e.target.value)}
-              className="w-full border border-telemetry-border/20 bg-telemetry-elevated/40 text-telemetry-text-primary rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-telemetry-blue"
+              onChange={setContact}
+              mask={maskPhone}
+              validate={validateOptionalPhone}
+              className="p-3 bg-telemetry-elevated/40"
             />
             <button
               type="submit"

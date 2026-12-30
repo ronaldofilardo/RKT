@@ -37,9 +37,7 @@ describe('NewAthleteModal — validação e campos básicos', () => {
 
   it('renders birth date inputs (DD/MM/AAAA)', () => {
     setupModal();
-    expect(screen.getAllByPlaceholderText('DD').length).toBeGreaterThan(0);
-    expect(screen.getAllByPlaceholderText('MM').length).toBeGreaterThan(0);
-    expect(screen.getAllByPlaceholderText('AAAA').length).toBeGreaterThan(0);
+    expect(screen.getByPlaceholderText('DD/MM/AAAA')).toBeInTheDocument();
   });
 
   it('calculates age correctly from valid birth date', () => {

@@ -80,11 +80,11 @@ export function UnlinkRequestsPanel({ items, loading, error, onRefresh }: Unlink
           </div>
           {item.reason && <p className="text-xs text-telemetry-text-muted">{item.reason}</p>}
           <div className="flex justify-end gap-2 pt-1">
-            <button type="button" disabled={submittingId === item.id} onClick={() => decide(item.id, 'REJECT')} className="rounded-lg border border-telemetry-border/30 px-3 py-1 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary">
+            <button type="button" disabled={submittingId === item.id} aria-busy={submittingId === item.id || undefined} onClick={() => decide(item.id, 'REJECT')} className="rounded-lg border border-telemetry-border/30 px-3 py-1 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary disabled:opacity-50 disabled:cursor-not-allowed">
               Rejeitar
             </button>
-            <button type="button" disabled={submittingId === item.id} onClick={() => decide(item.id, 'APPROVE')} className="rounded-lg bg-telemetry-error/90 px-3 py-1 text-xs font-semibold text-white hover:bg-telemetry-error">
-              Aprovar desvinculação
+            <button type="button" disabled={submittingId === item.id} aria-busy={submittingId === item.id || undefined} onClick={() => decide(item.id, 'APPROVE')} className="rounded-lg bg-telemetry-error/90 px-3 py-1 text-xs font-semibold text-white hover:bg-telemetry-error disabled:opacity-50 disabled:cursor-not-allowed">
+              {submittingId === item.id ? 'Processando...' : 'Aprovar desvinculação'}
             </button>
           </div>
         </div>

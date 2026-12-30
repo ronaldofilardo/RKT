@@ -13,6 +13,7 @@ export function useDashboardChromeSession(
 ) {
   const router = useRouter();
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [meData, setMeData] = useState<AuthMePayload | null>(initialMe ?? null);
 
   const refreshMe = useCallback(() => {
@@ -34,12 +35,20 @@ export function useDashboardChromeSession(
   const endSession = onLogout ?? internalEndSession;
 
   const confirmLogout = useCallback(async () => {
-    setLogoutConfirmOpen(false);
-    try { await performLogout(); } catch (err) { logger.error('[logout] Erro', err); }
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await performLogout();
+    } catch (err) {
+      logger.error('[logout] Erro', err);
+    } finally {
+      setLoggingOut(false);
+      setLogoutConfirmOpen(false);
+    }
     if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
       window.location.replace('/login?exit=1');
     } else { router.replace('/login'); }
-  }, [router]);
+  }, [loggingOut, router]);
 
-  return { meData, refreshMe, logoutConfirmOpen, setLogoutConfirmOpen, endSession, confirmLogout };
+  return { meData, refreshMe, logoutConfirmOpen, setLogoutConfirmOpen, loggingOut, endSession, confirmLogout };
 }

@@ -17,9 +17,7 @@ function renderModal() {
 
 function fillAdultBirthDate() {
   const year = new Date().getFullYear() - 25;
-  fireEvent.change(screen.getByPlaceholderText('DD'), { target: { value: '01' } });
-  fireEvent.change(screen.getByPlaceholderText('MM'), { target: { value: '01' } });
-  fireEvent.change(screen.getByPlaceholderText('AAAA'), { target: { value: String(year) } });
+  fireEvent.change(screen.getByPlaceholderText('DD/MM/AAAA'), { target: { value: `01/01/${year}` } });
   fireEvent.change(screen.getByLabelText('Sexo'), { target: { value: 'MALE' } });
 }
 
@@ -66,9 +64,7 @@ describe('NewAthleteModal — regressões reais', () => {
   it('exibe Posição Ranking Juvenil para atleta juvenil de 17 anos', () => {
     renderModal();
     const year = new Date().getFullYear() - 17;
-    fireEvent.change(screen.getByPlaceholderText('DD'), { target: { value: '01' } });
-    fireEvent.change(screen.getByPlaceholderText('MM'), { target: { value: '05' } });
-    fireEvent.change(screen.getByPlaceholderText('AAAA'), { target: { value: String(year) } });
+    fireEvent.change(screen.getByPlaceholderText('DD/MM/AAAA'), { target: { value: `01/05/${year}` } });
     fireEvent.change(screen.getByLabelText('Sexo'), { target: { value: 'MALE' } });
 
     fireEvent.click(screen.getByLabelText('Estadual'));

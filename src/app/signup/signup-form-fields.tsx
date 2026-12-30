@@ -44,7 +44,7 @@ export function SignupFormFields({ form, onOpenTermsModal, planPicker, onRoleInt
           id="signup-identifier"
           type="text"
           autoComplete="username"
-          inputMode={identifierIsEmail ? 'email' : 'numeric'}
+          inputMode={form.identifier.trim().length > 0 && !identifierIsEmail ? 'numeric' : 'email'}
           placeholder="E-mail ou CPF"
           required={!isGestor}
           value={form.identifier}

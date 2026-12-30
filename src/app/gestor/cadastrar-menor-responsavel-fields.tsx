@@ -1,6 +1,6 @@
 'use client';
 
-import { maskCpf } from '@/lib/validators/masks';
+import { maskCpf, maskPhone } from '@/lib/validators/masks';
 import type { MembroFormData } from './cadastrar-membro-form';
 
 interface CadastrarMenorResponsavelFieldsProps {
@@ -71,7 +71,7 @@ export function CadastrarMenorResponsavelFields({
             type="tel"
             placeholder="(00) 00000-0000"
             value={formData.guardianPhone || ''}
-            onChange={(e) => handleChange('guardianPhone', e.target.value)}
+            onChange={(e) => handleChange('guardianPhone', maskPhone(e.target.value))}
             className="w-full bg-telemetry-base border border-telemetry-border/30 text-telemetry-text-primary rounded-lg p-2 text-xs focus:border-telemetry-blue focus:outline-none"
           />
         </div>

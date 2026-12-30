@@ -1,13 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import type { TrainingCenter } from './types';
 
 interface ClubeCardProps {
   club: TrainingCenter;
   gestoresCount: number;
   onOpenDrawer: (club: TrainingCenter) => void;
-  onSuspend: (ctId: string) => void;
-  onReactivate: (ctId: string) => void;
+  onSuspend: (ctId: string) => Promise<void> | void;
+  onReactivate: (ctId: string) => Promise<void> | void;
   onEditClub: (ct: TrainingCenter) => void;
   onConfirmClosure: (ct: TrainingCenter) => void;
   onRejectClosure: (ct: TrainingCenter) => void;
@@ -24,8 +25,14 @@ export function ClubeCard({
   club: ct, gestoresCount, onOpenDrawer,
   onSuspend, onReactivate, onEditClub, onConfirmClosure, onRejectClosure,
 }: ClubeCardProps) {
+  const [pendingAction, setPendingAction] = useState<'suspend' | 'reactivate' | null>(null);
   const badge = resolveClubBadge(ct);
   const gestorLabel = gestoresCount === 1 ? '1 gestor' : `${gestoresCount} gestores`;
+  const runAction = async (kind: 'suspend' | 'reactivate', fn: () => Promise<void> | void) => {
+    if (pendingAction) return;
+    setPendingAction(kind);
+    try { await Promise.resolve(fn()); } finally { setPendingAction(null); }
+  };
 
   return (
     <article className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 flex flex-col justify-between transition-colors hover:border-telemetry-blue/50">
@@ -64,10 +71,10 @@ export function ClubeCard({
         ) : (
           <>
             {ct.status === 'ACTIVE' && (
-              <button type="button" onClick={() => onSuspend(ct.id)} className="text-telemetry-error hover:underline font-medium">Bloquear</button>
+              <button type="button" disabled={pendingAction !== null} aria-busy={pendingAction === 'suspend' || undefined} onClick={() => void runAction('suspend', () => onSuspend(ct.id))} className="text-telemetry-error hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed">{pendingAction === 'suspend' ? 'Bloqueando...' : 'Bloquear'}</button>
             )}
             {ct.status === 'SUSPENDED' && ct.closureStatus !== 'APPROVED' && (
-              <button type="button" onClick={() => onReactivate(ct.id)} className="text-telemetry-volt hover:underline font-semibold">Desbloquear</button>
+              <button type="button" disabled={pendingAction !== null} aria-busy={pendingAction === 'reactivate' || undefined} onClick={() => void runAction('reactivate', () => onReactivate(ct.id))} className="text-telemetry-volt hover:underline font-semibold disabled:opacity-50 disabled:cursor-not-allowed">{pendingAction === 'reactivate' ? 'Desbloqueando...' : 'Desbloquear'}</button>
             )}
           </>
         )}

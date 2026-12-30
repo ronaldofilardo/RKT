@@ -38,7 +38,7 @@ export function DashboardChrome({
   const activeArea = useActiveArea();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const { meData, refreshMe, logoutConfirmOpen, setLogoutConfirmOpen, endSession, confirmLogout } =
+  const { meData, refreshMe, logoutConfirmOpen, setLogoutConfirmOpen, loggingOut, endSession, confirmLogout } =
     useDashboardChromeSession(initialMe, onLogout, onContextSwitched);
 
   const resolvedName = user?.name || meData?.user?.name || '';
@@ -79,7 +79,8 @@ export function DashboardChrome({
       {!onLogout && (
         <ConfirmAlertDialog
           open={logoutConfirmOpen} title="Sair?" description="Deseja realmente sair?" confirmLabel="Sair"
-          onConfirm={confirmLogout} onCancel={() => setLogoutConfirmOpen(false)}
+          loading={loggingOut} loadingLabel="Saindo..."
+          onConfirm={confirmLogout} onCancel={() => { if (!loggingOut) setLogoutConfirmOpen(false); }}
         />
       )}
     </>

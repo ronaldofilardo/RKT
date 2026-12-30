@@ -20,7 +20,12 @@ export function maskCnpj(value: string): string {
 }
 
 export function maskPhone(value: string): string {
-  const digits = value.replace(/\D/g, '').slice(0, 11);
+  const trimmed = value.trim();
+  const rawDigits = value.replace(/\D/g, '');
+  const hasExplicitDdi = trimmed.startsWith('+55');
+  const isPastedDdi = !trimmed.startsWith('(55)') && rawDigits.length >= 12 && rawDigits.startsWith('55');
+  const normalized = hasExplicitDdi || isPastedDdi ? rawDigits.slice(2) : rawDigits;
+  const digits = normalized.slice(0, 11);
   if (digits.length <= 2) return digits.length > 0 ? `(${digits}` : '';
   if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
   if (digits.length <= 10) {

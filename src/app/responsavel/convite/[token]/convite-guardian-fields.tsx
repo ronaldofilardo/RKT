@@ -1,6 +1,8 @@
 'use client';
 
-import { formatCpf } from '@/lib/validators/cpf.validator';
+import { FormField } from '@/components/ui/form-field';
+import { maskCpf } from '@/lib/validators/masks';
+import { validateCpfField } from '@/lib/validators/field-validators';
 
 interface ConviteGuardianFieldsProps {
   guardianName: string;
@@ -12,18 +14,15 @@ interface ConviteGuardianFieldsProps {
   preGuardianCpfMasked?: string | null;
 }
 
+const validateGuardianName = (v: string) =>
+  v.trim().length < 3 ? 'Informe seu nome completo (mín. 3 caracteres)' : null;
+
 export function ConviteGuardianFields({
   guardianName, setGuardianName,
   guardianCpf, setGuardianCpf,
   relationship, setRelationship,
   preGuardianCpfMasked,
 }: ConviteGuardianFieldsProps) {
-  const handleCpfChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    const formatted = formatCpf(raw);
-    setGuardianCpf(formatted);
-  };
-
   return (
     <div className="bg-telemetry-elevated/20 border border-telemetry-border/30 rounded-xl p-3.5 space-y-3">
       <div>
@@ -41,37 +40,32 @@ export function ConviteGuardianFields({
       </div>
 
       <div className="space-y-2.5">
-        <div>
-          <label htmlFor="guardianName" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
-            Nome Completo do Responsável <span className="text-rose-400">*</span>
-          </label>
-          <input
-            id="guardianName"
-            type="text"
-            required
-            value={guardianName}
-            onChange={(e) => setGuardianName(e.target.value)}
-            placeholder="Ex: João Carlos da Silva"
-            className="w-full bg-telemetry-base border border-telemetry-border/30 rounded-lg p-2 text-xs text-telemetry-text-primary focus:border-telemetry-blue focus:outline-none"
-          />
-        </div>
+        <FormField
+          id="guardianName"
+          label="Nome Completo do Responsável *"
+          value={guardianName}
+          onChange={setGuardianName}
+          validate={validateGuardianName}
+          placeholder="Ex: João Carlos da Silva"
+          required
+          labelClassName="text-[11px] font-medium text-telemetry-text-muted"
+          className="bg-telemetry-base p-2 text-xs"
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label htmlFor="guardianCpf" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
-              CPF do Responsável <span className="text-rose-400">*</span>
-            </label>
-            <input
-              id="guardianCpf"
-              type="text"
-              required
-              value={guardianCpf}
-              onChange={handleCpfChange}
-              placeholder="000.000.000-00"
-              maxLength={14}
-              className="w-full bg-telemetry-base border border-telemetry-border/30 rounded-lg p-2 text-xs font-sans tabular-nums text-telemetry-text-primary focus:border-telemetry-blue focus:outline-none"
-            />
-          </div>
+          <FormField
+            id="guardianCpf"
+            label="CPF do Responsável *"
+            value={guardianCpf}
+            onChange={setGuardianCpf}
+            mask={maskCpf}
+            validate={validateCpfField}
+            inputMode="numeric"
+            placeholder="000.000.000-00"
+            required
+            labelClassName="text-[11px] font-medium text-telemetry-text-muted"
+            className="bg-telemetry-base p-2 text-xs font-sans tabular-nums"
+          />
 
           <div>
             <label htmlFor="relationship" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
@@ -81,7 +75,7 @@ export function ConviteGuardianFields({
               id="relationship"
               value={relationship}
               onChange={(e) => setRelationship(e.target.value)}
-              className="w-full bg-telemetry-base border border-telemetry-border/30 rounded-lg p-2 text-xs text-telemetry-text-primary focus:border-telemetry-blue focus:outline-none"
+              className="w-full bg-telemetry-base border border-telemetry-border/30 rounded-lg p-2.5 text-xs text-telemetry-text-primary focus:border-telemetry-blue focus:outline-none"
             >
               <option value="PAI">Pai</option>
               <option value="MAE">Mãe</option>

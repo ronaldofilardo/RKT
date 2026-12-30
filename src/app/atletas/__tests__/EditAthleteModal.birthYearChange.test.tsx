@@ -58,8 +58,8 @@ describe('EditAthleteModal — alteração dinâmica de ano de nascimento', () =
       />
     );
 
-    const yearInput = screen.getByLabelText('Ano de nascimento');
-    fireEvent.change(yearInput, { target: { value: youthYear } });
+    const birthInput = screen.getByLabelText(/Data de Nascimento/i);
+    fireEvent.change(birthInput, { target: { value: `01/05/${youthYear}` } });
 
     // Agora rankings juvenis devem aparecer dinamicamente
     expect(screen.getByLabelText('CBT')).toBeInTheDocument();

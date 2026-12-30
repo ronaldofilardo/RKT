@@ -41,11 +41,7 @@ export function useCommentModal({ isOpen, onClose, onSave, initialText = '' }: U
         await notes.voiceRecorder.stopRecording();
       }
       const result = await notes.saveNotes();
-      const savePromise = Promise.resolve(onSave(result.text, result.audio));
-      await Promise.all([
-        savePromise,
-        new Promise((resolve) => setTimeout(resolve, 500)),
-      ]);
+      await Promise.resolve(onSave(result.text, result.audio));
       notes.clearNotes();
       onClose();
     } catch {

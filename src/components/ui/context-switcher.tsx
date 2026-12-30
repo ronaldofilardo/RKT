@@ -1,11 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import type { SessionContextOption } from '@/lib/auth-client-login';
-import { purgeOfflineCaches } from '@/lib/offline-storage-purge';
-import { refreshAuthMe } from '@/lib/auth-me-client';
 import { ContextSwitcherMenu } from './context-switcher-menu';
-import { activateCoachParticularContext, switchSessionContext } from './context-switcher.api';
+import { useContextSwitcher } from './use-context-switcher';
 
 interface ContextSwitcherProps {
   activeContextId?: string | null;
@@ -20,8 +17,8 @@ export function ContextSwitcher({
   onContextSwitched,
   fullWidth = false,
 }: ContextSwitcherProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isSwitching, setIsSwitching] = useState(false);
+  const { isOpen, setIsOpen, isSwitching, switchingTargetId, handleSwitch, handleActivateParticular } =
+    useContextSwitcher({ activeContextId, onContextSwitched });
 
   const hasParticular = availableContexts.some((c) => c.type === 'PARTICULAR');
   const isCoach = availableContexts.some((c) => c.role === 'TREINADOR');
@@ -31,46 +28,16 @@ export function ContextSwitcher({
 
   const current = availableContexts.find((c) => c.id === activeContextId || c.ctId === activeContextId) || availableContexts[0];
 
-  async function handleSwitch(contextId: string) {
-    if (contextId === activeContextId) { setIsOpen(false); return; }
-    setIsSwitching(true);
-    try {
-      const result = await switchSessionContext(contextId);
-      if (result.ok) {
-        setIsOpen(false);
-        await purgeOfflineCaches();
-        if (result.targetUrl && typeof window !== 'undefined') {
-          window.location.href = result.targetUrl;
-        } else if (onContextSwitched) {
-          void refreshAuthMe();
-          onContextSwitched();
-        } else {
-          window.location.reload();
-        }
-      }
-    } finally {
-      setIsSwitching(false);
-    }
-  }
-
-  async function handleActivateParticular() {
-    setIsSwitching(true);
-    try {
-      if (await activateCoachParticularContext()) await handleSwitch('PARTICULAR');
-    } finally {
-      setIsSwitching(false);
-    }
-  }
-
   return (
     <div className={fullWidth ? 'relative block w-full text-left' : 'relative inline-block text-left'}>
       <button
         type="button"
         disabled={isSwitching}
+        aria-busy={isSwitching || undefined}
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-label="Trocar clube ou contexto"
-        className={`${fullWidth ? 'w-full justify-between py-2 ' : 'py-1 '}flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium border border-telemetry-border/20 bg-telemetry-elevated/60 text-telemetry-text-primary hover:border-telemetry-blue/40 transition-colors cursor-pointer`}
+        className={`${fullWidth ? 'w-full justify-between py-2 ' : 'py-1 '}flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium border border-telemetry-border/20 bg-telemetry-elevated/60 text-telemetry-text-primary hover:border-telemetry-blue/40 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer`}
       >
         <span className="flex items-center gap-1.5 min-w-0">
           <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
@@ -87,6 +54,8 @@ export function ContextSwitcher({
           activeContextId={activeContextId}
           isCoach={isCoach}
           hasParticular={hasParticular}
+          isSwitching={isSwitching}
+          switchingTargetId={switchingTargetId}
           onSwitch={handleSwitch}
           onActivateParticular={handleActivateParticular}
           fullWidth={fullWidth}

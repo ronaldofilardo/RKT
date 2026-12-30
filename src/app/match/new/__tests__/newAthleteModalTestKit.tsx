@@ -31,9 +31,8 @@ export function seedSessionStorage() {
 }
 
 export function fillBirthDate(day: string, month: string, year: string | number) {
-  fireEvent.change(screen.getAllByPlaceholderText('DD')[0], { target: { value: day } });
-  fireEvent.change(screen.getAllByPlaceholderText('MM')[0], { target: { value: month } });
-  fireEvent.change(screen.getAllByPlaceholderText('AAAA')[0], { target: { value: String(year) } });
+  const value = day || month ? `${day}/${month}/${year}` : String(year);
+  fireEvent.change(screen.getAllByPlaceholderText('DD/MM/AAAA')[0], { target: { value } });
 }
 
 export function fillBirthDateForAge(age: number) {

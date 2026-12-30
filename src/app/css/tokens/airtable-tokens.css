@@ -73,7 +73,7 @@
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
 
   /* 2.10 Movimento e Layout */
-  --motion-fast: 150ms;
+  --motion-fast: 100ms;
   --motion-base: 200ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --container-max: 1200px;

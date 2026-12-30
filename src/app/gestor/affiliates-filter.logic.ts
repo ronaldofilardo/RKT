@@ -1,3 +1,5 @@
+import { normalizeSearchText } from '@/lib/validators/postel';
+
 export interface FilterableAthlete {
   name: string;
   nickname?: string | null;
@@ -42,9 +44,10 @@ export function extractUniqueRankingOrgs(athletes: FilterableAthlete[]): string[
 }
 
 function matchSearch(a: FilterableAthlete, q: string): boolean {
-  if (!q) return true;
-  const target = `${a.name} ${a.nickname ?? ''} ${a.clubName ?? ''} ${a.coachName ?? ''} ${a.city ?? ''} ${a.state ?? ''}`.toLowerCase();
-  return target.includes(q.toLowerCase());
+  const normQ = normalizeSearchText(q.replace(/^@+/, ''));
+  if (!normQ) return true;
+  const target = `${a.name} ${a.nickname ?? ''} ${a.clubName ?? ''} ${a.coachName ?? ''} ${a.city ?? ''} ${a.state ?? ''}`;
+  return normalizeSearchText(target).includes(normQ);
 }
 
 function matchAffiliation(a: FilterableAthlete, filter: string): boolean {

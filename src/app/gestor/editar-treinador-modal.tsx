@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Modal } from '@/components/ui/modal';
+import { maskCpf } from '@/lib/validators/masks';
 
 interface EditarTreinadorModalProps {
   open: boolean;
@@ -70,7 +71,7 @@ export function EditarTreinadorModal({ open, onOpenChange, treinador, onSave }: 
         </div>
         <div>
           <label htmlFor="editar-treinador-cpf" className="text-xs font-medium text-telemetry-text-muted block mb-1">CPF</label>
-          <input id="editar-treinador-cpf" type="text" required value={formData.cpf} onChange={(e) => setFormData((p) => ({ ...p, cpf: e.target.value }))} className={inputCls('cpf')} />
+          <input id="editar-treinador-cpf" type="text" required value={formData.cpf} onChange={(e) => setFormData((p) => ({ ...p, cpf: maskCpf(e.target.value) }))} className={inputCls('cpf')} />
         </div>
         <div>
           <label htmlFor="editar-treinador-email" className="text-xs font-medium text-telemetry-text-muted block mb-1">E-mail</label>

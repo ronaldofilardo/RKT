@@ -18,3 +18,9 @@ body {
 }
 
 /* .tabular-nums movido para @layer utilities em globals.css para preservar cascata Tailwind */
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}

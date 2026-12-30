@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Modal } from '@/components/ui/modal';
+import { maskCpf } from '@/lib/validators/masks';
 import type { UserItem } from './types';
 
 interface EditarGestorModalProps {
@@ -55,7 +56,7 @@ export function EditarGestorModal({ open, onOpenChange, user, onSave }: EditarGe
           </div>
           <div>
             <label htmlFor="gestor-cpf" className="text-xs font-medium text-telemetry-text-secondary">CPF</label>
-            <input id="gestor-cpf" type="text" value={formData.cpf} onChange={(e) => setFormData((p) => ({ ...p, cpf: e.target.value }))} className="w-full bg-telemetry-elevated/40 border border-telemetry-border/30 rounded-lg p-2.5 text-sm text-telemetry-text-primary" />
+            <input id="gestor-cpf" type="text" value={formData.cpf} onChange={(e) => setFormData((p) => ({ ...p, cpf: maskCpf(e.target.value) }))} className="w-full bg-telemetry-elevated/40 border border-telemetry-border/30 rounded-lg p-2.5 text-sm text-telemetry-text-primary" />
           </div>
         </div>
         <div className="space-y-2 pt-2 border-t border-telemetry-border/20">

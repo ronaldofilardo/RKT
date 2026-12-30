@@ -28,7 +28,7 @@ export function formatCpfInput(value: string): string {
 
 /** Mantém texto de e-mail intacto e aplica máscara apenas em entradas numéricas de CPF. */
 export function formatIdentifierInput(value: string): string {
-  return /^[\d.-]*$/.test(value) ? formatCpfInput(value) : value;
+  return /\d/.test(value) && /^[\d.\-\s]*$/.test(value) ? formatCpfInput(value) : value;
 }
 
 /** Valida o identificador híbrido: e-mail quando contém letras/"@", CPF caso contrário. */

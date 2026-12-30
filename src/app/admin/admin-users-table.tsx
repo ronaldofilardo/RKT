@@ -15,6 +15,7 @@ interface AdminUsersTableProps {
   users: AdminUser[];
   editingUser: string | null;
   newRole: string;
+  savingRoleUserId?: string | null;
   togglingExemptUserId?: string | null;
   setNewRole: (v: string) => void;
   setEditingUser: (v: string | null) => void;
@@ -26,7 +27,7 @@ interface AdminUsersTableProps {
 
 /** Tabela de usuários cadastrados com rolagem horizontal segura em telas estreitas. */
 export function AdminUsersTable({
-  users, editingUser, newRole, togglingExemptUserId,
+  users, editingUser, newRole, savingRoleUserId, togglingExemptUserId,
   setNewRole, setEditingUser, updateUserRole, removeUserAccount, onToggleBillingExempt, onRefresh,
 }: AdminUsersTableProps) {
   const [sortState, setSortState] = useState<{ field: AdminUsersSortField; direction: AdminUsersSortDirection }>({ field: null, direction: 'asc' });
@@ -75,7 +76,7 @@ export function AdminUsersTable({
             <tbody className="divide-y divide-telemetry-border/10">
               {visibleUsers.map((u) => (
                 <AdminUserRow
-                  key={u.id} user={u} editingUser={editingUser} newRole={newRole} togglingExempt={togglingExemptUserId === u.id}
+                  key={u.id} user={u} editingUser={editingUser} newRole={newRole} savingRole={savingRoleUserId === u.id} togglingExempt={togglingExemptUserId === u.id}
                   setNewRole={setNewRole} setEditingUser={setEditingUser} updateUserRole={updateUserRole} removeUserAccount={removeUserAccount} onToggleBillingExempt={onToggleBillingExempt}
                 />
               ))}

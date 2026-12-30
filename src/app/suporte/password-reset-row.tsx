@@ -25,16 +25,18 @@ export function PasswordResetRow({ item, busy, onIssue, onReject }: PasswordRese
         <button
           type="button"
           disabled={busy}
+          aria-busy={busy || undefined}
           onClick={() => onIssue(item)}
-          className="px-3 py-1.5 rounded-lg bg-telemetry-blue text-white text-xs font-semibold hover:bg-telemetry-blue/90 disabled:pointer-events-none"
+          className="px-3 py-1.5 rounded-lg bg-telemetry-blue text-white text-xs font-semibold hover:bg-telemetry-blue/90 disabled:opacity-50 disabled:pointer-events-none"
         >
-          Emitir link (30 min)
+          {busy ? 'Processando...' : 'Emitir link (30 min)'}
         </button>
         <button
           type="button"
           disabled={busy}
+          aria-busy={busy || undefined}
           onClick={() => onReject(item)}
-          className="px-3 py-1.5 rounded-lg bg-telemetry-error/20 text-telemetry-error text-xs font-semibold hover:bg-telemetry-error/30 disabled:pointer-events-none"
+          className="px-3 py-1.5 rounded-lg bg-telemetry-error/20 text-telemetry-error text-xs font-semibold hover:bg-telemetry-error/30 disabled:opacity-50 disabled:pointer-events-none"
         >
           Rejeitar
         </button>

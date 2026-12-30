@@ -42,9 +42,7 @@ describe('NewAthleteModal — render inicial e acessibilidade', () => {
     setupModal();
     expect(screen.getByPlaceholderText('Ex: João Silva')).toBeInTheDocument();
     expect(screen.getByLabelText('Sexo')).toBeInTheDocument();
-    expect(screen.getByLabelText('Dia')).toBeInTheDocument();
-    expect(screen.getByLabelText('Mês')).toBeInTheDocument();
-    expect(screen.getByLabelText('Ano')).toBeInTheDocument();
+    expect(screen.getByLabelText('Data de Nascimento')).toBeInTheDocument();
     expect(screen.getByLabelText('Dominância')).toBeInTheDocument();
     expect(screen.getByLabelText('Backhand')).toBeInTheDocument();
   });

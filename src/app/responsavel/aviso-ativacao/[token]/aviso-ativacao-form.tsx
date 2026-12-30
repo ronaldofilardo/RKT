@@ -6,6 +6,7 @@ import type { PlanDefinition } from '@/types/billing';
 import { GuardianModeCards, type GuardianAccessMode } from '@/components/guardian/guardian-mode-cards';
 import { TermsAcceptanceCheckbox } from '@/components/legal/terms-acceptance-checkbox';
 import { activateGuardianInvite } from '../../guardian-invites.api';
+import { AvisoPasswordFields } from './aviso-password-fields';
 
 interface AvisoAtivacaoFormProps {
   token: string;
@@ -63,22 +64,19 @@ export function AvisoAtivacaoForm({ token, minorName, guardianName, plans }: Avi
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {error && <div className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
+    <form noValidate onSubmit={handleSubmit} className="space-y-4">
+      {error && <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
       <div className="space-y-2">
         <span className="text-xs font-semibold text-telemetry-text-primary block">Escolha seu Modo de Acesso:</span>
         <GuardianModeCards value={accessMode} onChange={setAccessMode} plans={plans} name="aviso-access-mode" />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label htmlFor="password" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">Crie sua Senha (mín. 6 dígitos)</label>
-          <input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="w-full bg-telemetry-base border border-telemetry-border/30 rounded-lg p-2 text-xs text-telemetry-text-primary" />
-        </div>
-        <div>
-          <label htmlFor="confirmPassword" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">Confirme a Senha</label>
-          <input id="confirmPassword" type="password" required minLength={6} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" className="w-full bg-telemetry-base border border-telemetry-border/30 rounded-lg p-2 text-xs text-telemetry-text-primary" />
-        </div>
-      </div>
+      <AvisoPasswordFields
+        password={password}
+        setPassword={setPassword}
+        confirmPassword={confirmPassword}
+        setConfirmPassword={setConfirmPassword}
+        disabled={submitting}
+      />
       <TermsAcceptanceCheckbox
         id="aviso-accept-terms"
         checked={acceptTerms}

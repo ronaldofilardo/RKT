@@ -1,3 +1,5 @@
+import { normalizeSearchText } from '@/lib/validators/postel';
+
 export interface Match {
   id: string;
   matchType?: 'SINGLES' | 'DOUBLES' | string;
@@ -19,6 +21,7 @@ export function filterMatches(
   filterStatus: LocateFilterStatus,
   filterTournament: string,
 ): Match[] {
+  const q = normalizeSearchText(searchTerm);
   return matches.filter(match => {
     const player1Name = match.player1?.name || '';
     const player2Name = match.player2?.name || '';
@@ -26,11 +29,7 @@ export function filterMatches(
     const player2PartnerName = match.player2Partner?.name || '';
     const tournament = match.tournamentName || '';
 
-    const matchesSearch = player1Name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          player2Name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          player1PartnerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          player2PartnerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          tournament.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = !q || [player1Name, player2Name, player1PartnerName, player2PartnerName, tournament].some((s) => normalizeSearchText(s).includes(q));
     const matchesStatus = filterStatus === 'ALL' || match.state === filterStatus;
     const matchesTournament = !filterTournament || tournament === filterTournament;
     return matchesSearch && matchesStatus && matchesTournament;

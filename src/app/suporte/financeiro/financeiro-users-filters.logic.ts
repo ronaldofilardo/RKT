@@ -1,3 +1,4 @@
+import { digitsOnly, normalizeSearchText } from '@/lib/validators/postel';
 import type { FinancialUserItem } from './financeiro-types';
 
 export type FinancialUserFilterStatus =
@@ -51,14 +52,15 @@ export function matchesFinancialUserFilter(
   statusFilter: FinancialUserFilterStatus,
   profileFilter: FinancialUserProfileFilter = 'TODOS',
 ): boolean {
-  const term = search.trim().toLowerCase();
+  const term = normalizeSearchText(search);
+  const termDigits = digitsOnly(search);
   const profiles = user.profiles ?? [];
   const matchSearch =
     term === '' ||
-    user.name.toLowerCase().includes(term) ||
-    user.email.toLowerCase().includes(term) ||
-    Boolean(user.cpf && user.cpf.includes(term)) ||
-    profiles.some((p) => p.toLowerCase().includes(term));
+    normalizeSearchText(user.name).includes(term) ||
+    normalizeSearchText(user.email).includes(term) ||
+    (termDigits.length > 0 && digitsOnly(user.cpf ?? '').includes(termDigits)) ||
+    profiles.some((p) => normalizeSearchText(p).includes(term));
   if (!matchSearch || !matchesProfile(profiles, profileFilter)) return false;
   if (statusFilter === 'TODOS') return true;
   return STATUS_GROUPS[statusFilter].includes(user.status);

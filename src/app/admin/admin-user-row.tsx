@@ -6,7 +6,7 @@ import { isUserExemptEligible } from './admin-user-exempt-eligibility';
 import { AdminUserStatusBadge } from './admin-user-status-badge';
 
 interface AdminUserRowProps {
-  user: AdminUser; editingUser: string | null; newRole: string; togglingExempt: boolean;
+  user: AdminUser; editingUser: string | null; newRole: string; savingRole?: boolean; togglingExempt: boolean;
   setNewRole: (v: string) => void; setEditingUser: (v: string | null) => void;
   updateUserRole: (userId: string) => Promise<void>; removeUserAccount: (u: AdminUser) => void;
   onToggleBillingExempt?: (u: AdminUser) => void;
@@ -18,17 +18,17 @@ function truncate30(val?: string | null): string {
 }
 
 function AdminUserRowActions({
-  user: u, editing, updateUserRole, setEditingUser, setNewRole, removeUserAccount,
+  user: u, editing, savingRole, updateUserRole, setEditingUser, setNewRole, removeUserAccount,
 }: {
-  user: AdminUser; editing: boolean;
+  user: AdminUser; editing: boolean; savingRole: boolean;
   updateUserRole: (userId: string) => Promise<void>; setEditingUser: (v: string | null) => void;
   setNewRole: (v: string) => void; removeUserAccount: (u: AdminUser) => void;
 }) {
   if (editing) {
     return (
       <>
-        <button onClick={() => updateUserRole(u.id)} className="text-xs font-semibold text-telemetry-volt hover:underline">Salvar</button>
-        <button onClick={() => setEditingUser(null)} className="text-xs text-telemetry-text-muted hover:underline">Cancelar</button>
+        <button type="button" disabled={savingRole} aria-busy={savingRole || undefined} onClick={() => updateUserRole(u.id)} className="text-xs font-semibold text-telemetry-volt hover:underline disabled:opacity-50 disabled:cursor-not-allowed">{savingRole ? 'Salvando...' : 'Salvar'}</button>
+        <button type="button" disabled={savingRole} onClick={() => setEditingUser(null)} className="text-xs text-telemetry-text-muted hover:underline disabled:opacity-50 disabled:cursor-not-allowed">Cancelar</button>
       </>
     );
   }
@@ -41,7 +41,7 @@ function AdminUserRowActions({
 }
 
 export function AdminUserRow({
-  user: u, editingUser, newRole,
+  user: u, editingUser, newRole, savingRole = false,
   setNewRole, setEditingUser, updateUserRole, removeUserAccount,
 }: AdminUserRowProps) {
   const isExempt = Boolean(u.billingExempt);
@@ -76,7 +76,7 @@ export function AdminUserRow({
       </td>
       <td className="px-2.5 py-2 text-right">
         <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-          <AdminUserRowActions user={u} editing={editing} updateUserRole={updateUserRole} setEditingUser={setEditingUser} setNewRole={setNewRole} removeUserAccount={removeUserAccount} />
+          <AdminUserRowActions user={u} editing={editing} savingRole={savingRole} updateUserRole={updateUserRole} setEditingUser={setEditingUser} setNewRole={setNewRole} removeUserAccount={removeUserAccount} />
         </div>
       </td>
     </tr>

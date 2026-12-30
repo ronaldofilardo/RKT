@@ -19,6 +19,7 @@ export function useAdminPage() {
   const [newRole, setNewRole] = useState('');
   const [userToDelete, setUserToDelete] = useState<AdminUser | null>(null);
   const [deletingUser, setDeletingUser] = useState(false);
+  const [savingRoleUserId, setSavingRoleUserId] = useState<string | null>(null);
   const [togglingExemptUserId, setTogglingExemptUserId] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
@@ -33,8 +34,9 @@ export function useAdminPage() {
   const session = useAdminPageSession(loadUsers);
 
   const updateUserRole = async (userId: string) => {
-    if (!newRole) return;
+    if (!newRole || savingRoleUserId) return;
     setError(null);
+    setSavingRoleUserId(userId);
     try {
       await submitAdminUserRoleUpdate(userId, newRole);
       setEditingUser(null);
@@ -42,6 +44,8 @@ export function useAdminPage() {
       await loadUsers();
     } catch {
       setError('Erro ao atualizar role');
+    } finally {
+      setSavingRoleUserId(null);
     }
   };
 
@@ -79,7 +83,7 @@ export function useAdminPage() {
     ...session,
     showUsers, setShowUsers, users, error,
     editingUser, setEditingUser, newRole, setNewRole,
-    userToDelete, setUserToDelete, deletingUser, togglingExemptUserId,
+    userToDelete, setUserToDelete, deletingUser, savingRoleUserId, togglingExemptUserId,
     loadUsers, updateUserRole, removeUserAccount, confirmDeleteUser, toggleUserBillingExempt,
   };
 }

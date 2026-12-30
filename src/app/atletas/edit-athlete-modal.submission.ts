@@ -50,7 +50,7 @@ export function buildSavePayload(form: AthleteForm, rankings: Record<RankingType
   const birthDate = evaluateAthleteFormAge(form.birthYear, form.birthMonth, form.birthDay).birthDateIso ?? undefined;
   return {
     name: form.name.trim(), nickname: form.nickname?.trim() || undefined,
-    cpf: form.cpf ? form.cpf.trim() : undefined, gender: form.gender || undefined,
+    cpf: form.cpf ? form.cpf.replace(/\D/g, '') : undefined, gender: form.gender || undefined,
     birthDate, dominance: form.dominance || undefined, backhand: form.backhand || undefined,
     rankings: rankingsStateToPayload(rankings), club: form.club || undefined,
     city: form.city || undefined, state: form.uf || undefined, isExternalClub: !form.club ? undefined : true,

@@ -20,6 +20,7 @@ export function AccountDeletionSection({ userId, minor = false, clubOnly = false
   const [clubLinks, setClubLinks] = useState<ClubLinkOption[]>([]);
   const [handoffOpen, setHandoffOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [checkingPreflight, setCheckingPreflight] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,16 +34,16 @@ export function AccountDeletionSection({ userId, minor = false, clubOnly = false
   if (minor || !userId) return null;
 
   const openFlow = async () => {
+    if (checkingPreflight) return;
+    setCheckingPreflight(true);
     setError(null);
-    const res = await fetch(`/api/users/${encodeURIComponent(userId)}/closure-preflight`).catch(() => null);
-    const data = res ? await res.json().catch(() => ({})) : {};
-    if (Array.isArray(data.dependents) && data.dependents.length > 0) {
-      setHandoffDeps(data.dependents);
-      setHandoffOpen(true);
-      return;
-    }
-    if (res && res.ok && data.canRequest === false && data.blockMessage) { setError(data.blockMessage); return; }
-    setConfirmOpen(true);
+    try {
+      const res = await fetch(`/api/users/${encodeURIComponent(userId)}/closure-preflight`).catch(() => null);
+      const data = res ? await res.json().catch(() => ({})) : {};
+      if (Array.isArray(data.dependents) && data.dependents.length > 0) { setHandoffDeps(data.dependents); setHandoffOpen(true); return; }
+      if (res && res.ok && data.canRequest === false && data.blockMessage) { setError(data.blockMessage); return; }
+      setConfirmOpen(true);
+    } finally { setCheckingPreflight(false); }
   };
 
   const handleConfirm = async () => {
@@ -75,8 +76,8 @@ export function AccountDeletionSection({ userId, minor = false, clubOnly = false
         <AccountDeletionClubLinks clubLinks={clubLinks} />
       ) : (
         <div className="flex justify-end">
-          <button type="button" onClick={openFlow} className="rounded-lg border border-telemetry-error/40 bg-telemetry-error/10 px-4 py-1.5 text-xs font-semibold text-telemetry-error hover:bg-telemetry-error/20 transition-colors">
-            Encerrar minha conta
+          <button type="button" onClick={openFlow} disabled={checkingPreflight} aria-busy={checkingPreflight || undefined} className="rounded-lg border border-telemetry-error/40 bg-telemetry-error/10 px-4 py-1.5 text-xs font-semibold text-telemetry-error hover:bg-telemetry-error/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            {checkingPreflight ? 'Verificando...' : 'Encerrar minha conta'}
           </button>
         </div>
       )}

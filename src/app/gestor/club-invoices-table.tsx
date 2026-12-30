@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 export interface BillingInvoice {
   id: string;
   dueDate: string;
@@ -30,6 +32,13 @@ function invoiceStatusLabel(status: string): { label: string; className: string 
 
 /** Tabela de histórico de faturas da sub-aba Financeiro do Gestor. */
 export function ClubInvoicesTable({ invoices }: { invoices: BillingInvoice[] }) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const handleCopyPix = (id: string, code: string) => {
+    setCopiedId(id);
+    void navigator.clipboard?.writeText(code)?.catch(() => {});
+    setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
+  };
+
   if (invoices.length === 0) {
     return <p className="text-sm text-telemetry-text-muted">Nenhuma fatura encontrada.</p>;
   }
@@ -60,7 +69,9 @@ export function ClubInvoicesTable({ invoices }: { invoices: BillingInvoice[] }) 
                     {inv.invoiceUrl && <a href={inv.invoiceUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-telemetry-blue hover:underline">Fatura</a>}
                     {inv.bankSlipUrl && <a href={inv.bankSlipUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-telemetry-blue hover:underline">Boleto</a>}
                     {inv.pixCopiaECola && (
-                      <button type="button" onClick={() => navigator.clipboard.writeText(inv.pixCopiaECola!)} className="text-xs text-telemetry-blue hover:underline">PIX</button>
+                      <button type="button" aria-live="polite" onClick={() => handleCopyPix(inv.id, inv.pixCopiaECola!)} className="text-xs text-telemetry-blue hover:underline active:scale-95 transition-transform">
+                        {copiedId === inv.id ? 'Copiado!' : 'PIX'}
+                      </button>
                     )}
                     {!inv.invoiceUrl && !inv.bankSlipUrl && !inv.pixCopiaECola && <span className="text-xs text-telemetry-text-muted">—</span>}
                   </td>

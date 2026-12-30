@@ -1,4 +1,5 @@
 import type { AdminUser } from '@/services/adminClient';
+import { digitsOnly, normalizeSearchText } from '@/lib/validators/postel';
 import type { AdminUserStatusFilter } from './admin-users-filters';
 
 export type AdminUsersSortField = 'name' | 'cpf' | 'club' | null;
@@ -28,16 +29,17 @@ export function filterAndSortAdminUsers(
   profileFilter: string,
   sortState: { field: AdminUsersSortField; direction: AdminUsersSortDirection },
 ): AdminUser[] {
-  const q = search.trim().toLowerCase();
+  const q = normalizeSearchText(search);
+  const qDigits = digitsOnly(search);
   const filtered = users.filter((u) => {
     if (!matchesAdminUserStatusFilter(u, statusFilter)) return false;
     if (profileFilter !== 'ALL' && (u.profile || u.role) !== profileFilter) return false;
     if (!q) return true;
     return (
-      u.name.toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q) ||
-      (u.cpf ?? '').includes(q) ||
-      (u.club ?? '').toLowerCase().includes(q)
+      normalizeSearchText(u.name).includes(q) ||
+      normalizeSearchText(u.email).includes(q) ||
+      normalizeSearchText(u.club ?? '').includes(q) ||
+      (qDigits.length > 0 && digitsOnly(u.cpf ?? '').includes(qDigits))
     );
   });
   if (!sortState.field) return filtered;

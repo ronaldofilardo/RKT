@@ -1,5 +1,7 @@
 'use client';
 
+import { maskCpf } from '@/lib/validators/masks';
+
 interface AddDependentFieldsProps {
   minorName: string;
   setMinorName: (v: string) => void;
@@ -37,7 +39,7 @@ export function AddDependentFields({
       </div>
       <div>
         <label htmlFor="dep-cpf" className="block text-xs font-medium text-telemetry-text-muted mb-1">CPF do menor (opcional)</label>
-        <input id="dep-cpf" value={minorCpf} onChange={(e) => setMinorCpf(e.target.value)} placeholder="Somente números" className="w-full rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-2 text-xs text-telemetry-text-primary" />
+        <input id="dep-cpf" value={minorCpf} onChange={(e) => setMinorCpf(maskCpf(e.target.value))} inputMode="numeric" placeholder="000.000.000-00" className="w-full rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-2 text-xs text-telemetry-text-primary" />
       </div>
     </>
   );
