@@ -96,7 +96,9 @@ describe('GuardianLinkRequestSection (droplist com linha de busca)', () => {
       acceptedLinks: [],
     };
     render(<GuardianLinkRequestSection dependents={[linked, unlinked]} />);
-    expect(screen.getByText(/Filho Sem Vínculo/i)).toBeInTheDocument();
+    const highlighted = screen.getByText('Filho Sem Vínculo');
+    expect(highlighted.tagName).toBe('STRONG');
+    expect(highlighted).toHaveClass('uppercase', 'text-telemetry-volt');
     expect(screen.queryByText(/Filho Vinculado/i)).not.toBeInTheDocument();
   });
 });
