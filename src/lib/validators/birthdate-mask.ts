@@ -39,25 +39,24 @@ export function parseBirthDateInput(raw: string): ParsedBirthDate {
   return { display, birthDay, birthMonth, birthYear };
 }
 
-export function validateBirthDateParts(birthDay: string, birthMonth: string, birthYear: string): string | null {
-  if (!birthDay && !birthMonth && !birthYear) return null;
-  const currentYear = new Date().getFullYear();
-
-  if (!birthDay && !birthMonth && birthYear) {
-    const y = Number(birthYear);
-    return /^\d{4}$/.test(birthYear) && y >= 1900 && y <= currentYear ? null : 'Ano inválido (1900–atual)';
-  }
-
-  if (birthDay.length < 2 || birthMonth.length < 2 || birthYear.length < 4) {
-    return 'Informe DD/MM/AAAA ou apenas o ano (AAAA)';
-  }
-
-  const d = Number(birthDay);
-  const m = Number(birthMonth);
+function validateYearOnly(birthYear: string): string | null {
   const y = Number(birthYear);
+  const currentYear = new Date().getFullYear();
+  return /^\d{4}$/.test(birthYear) && y >= 1900 && y <= currentYear ? null : 'Ano inválido (1900–atual)';
+}
+
+function validateFullCalendarDate(d: number, m: number, y: number): string | null {
   const date = new Date(y, m - 1, d);
   const isValidCal = y >= 1900 && m >= 1 && m <= 12 && date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
   if (!isValidCal) return 'Data de nascimento inválida';
-  if (date > new Date()) return 'A data de nascimento não pode ser futura';
-  return null;
+  return date > new Date() ? 'A data de nascimento não pode ser futura' : null;
+}
+
+export function validateBirthDateParts(birthDay: string, birthMonth: string, birthYear: string): string | null {
+  if (!birthDay && !birthMonth && !birthYear) return null;
+  if (!birthDay && !birthMonth && birthYear) return validateYearOnly(birthYear);
+  if (birthDay.length < 2 || birthMonth.length < 2 || birthYear.length < 4) {
+    return 'Informe DD/MM/AAAA ou apenas o ano (AAAA)';
+  }
+  return validateFullCalendarDate(Number(birthDay), Number(birthMonth), Number(birthYear));
 }

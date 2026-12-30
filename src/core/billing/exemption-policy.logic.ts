@@ -57,6 +57,10 @@ function isDefinitivelyExhausted(
   return !hasNextRenewableCycle && matchLimit !== null && matchesInWindow >= matchLimit;
 }
 
+function resolveActiveExemptionKind(ex: AccessGrantExemptionRecord): 'ACTIVE_RENEWING' | 'ACTIVE_LIMITED' {
+  return ex.timeEnabled && ex.autoRenew && ex.maxCycles === null && !ex.matchesEnabled ? 'ACTIVE_RENEWING' : 'ACTIVE_LIMITED';
+}
+
 export function evaluateAccessGrant(
   exemption: AccessGrantExemptionRecord | null | undefined,
   matchesInWindow: number,
@@ -85,11 +89,9 @@ export function evaluateAccessGrant(
       message: `Franquia do ciclo ${cycle.cycleNumber} atingida (${matchesInWindow}/${matchLimit} partidas). Renova em ${cycle.daysRemaining ?? 0} dia(s).`,
     };
   }
-  const isUnlimitedRenewing = exemption.timeEnabled && exemption.autoRenew && exemption.maxCycles === null && !exemption.matchesEnabled;
   const isLastFree = matchLimit !== null && matchLimit > 0 && matchesInWindow === matchLimit - 1;
   return {
-    active: true, exhausted: false, cycleQuotaReached: false,
-    exemptionKind: isUnlimitedRenewing ? 'ACTIVE_RENEWING' : 'ACTIVE_LIMITED',
+    active: true, exhausted: false, cycleQuotaReached: false, exemptionKind: resolveActiveExemptionKind(exemption),
     cycleNumber: cycle.cycleNumber, cycleStartAt: cycle.cycleStartAt, cycleEndAt: cycle.cycleEndAt,
     matchesLimit: matchLimit, matchesUsed: matchesInWindow, daysRemaining: cycle.daysRemaining,
     isLastFree, message: buildActiveMessage(exemption, cycle.cycleNumber, cycle.daysRemaining, matchesInWindow, matchLimit),
