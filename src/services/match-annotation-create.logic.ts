@@ -4,6 +4,8 @@ import { buildCreateMatchData } from './match-create-build.logic';
 import { buildAnnotationInput } from './match-template-payload.logic';
 import { resolveMatchCtId, type MatchCtUser } from './match-ct-id.logic';
 import { writeAuditLog } from './audit-log.service';
+import { safeRevalidateTag } from '@/lib/server-cache.logic';
+import { PUBLIC_MATCH_POOL_TAG } from '@/app/api/matches/pool/pool-list.logic';
 
 const ANNOTATION_INCLUDE = { player1: true, player2: true } as const;
 
@@ -46,6 +48,7 @@ export async function createAnnotationFromTemplate(
     data: { ...data, sourceMatchId: templateId, isOfficialClubAnnotation: isOfficial, ctId: resolvedCtId },
     include: ANNOTATION_INCLUDE,
   });
+  if (template.isPublicTemplate) safeRevalidateTag(PUBLIC_MATCH_POOL_TAG);
   await writeAuditLog({
     actorUserId, action: 'MATCH_ANNOTATION_CREATED',
     resourceType: 'Match', resourceId: derived.id, ctId: resolvedCtId, meta: { sourceMatchId: templateId },

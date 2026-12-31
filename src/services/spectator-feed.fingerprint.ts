@@ -13,57 +13,67 @@ export interface FeedAggregation {
   scoreEditCount: number;
 }
 
-/**
- * Passo 0 de pré-checagem barata: lê apenas escalares agregados no Postgres (< 150 bytes).
- * Protege contra estouro da cota de 5 GB de egress do Neon.
- */
+interface RawFeedRow {
+  id: string;
+  state: string;
+  version: number;
+  updatedAt: Date;
+  pointCount: bigint | number;
+  maxSeq: number | null;
+  maxPtUpd: Date | null;
+  lastReceivedAt: Date | null;
+  lastHeartbeatAt: Date | null;
+  annotatorName: string | null;
+  hasActiveSession: boolean;
+  lastSessionChangeAt: Date | null;
+  scoreEditCount: bigint | number;
+}
+
+/** Pré-checagem em 1 query SQL parametrizada (< 150 bytes) para polling ao vivo no Neon. */
 export async function getFeedAggregation(matchId: string): Promise<FeedAggregation | null> {
-  const match = await prisma.match.findFirst({
-    where: { id: matchId, deletedAt: null },
-    select: { id: true, state: true, version: true, updatedAt: true },
-  });
-  if (!match) return null;
-
-  const [ptAgg, activeSession, latestSession, scoreEditCount] = await Promise.all([
-    prisma.pointLog.aggregate({
-      where: { matchId, voidedAt: null },
-      _count: { id: true },
-      _max: { sequenceNumber: true, updatedAt: true, receivedAt: true },
-    }),
-    prisma.matchAnnotationSession.findFirst({
-      where: { matchId, isActive: true },
-      orderBy: { startedAt: 'desc' },
-      select: { lastHeartbeatAt: true, annotator: { select: { name: true } } },
-    }),
-    prisma.matchAnnotationSession.findFirst({
-      where: { matchId },
-      orderBy: { updatedAt: 'desc' },
-      select: { updatedAt: true },
-    }),
-    prisma.matchScoreEdit.count({ where: { matchId } }),
-  ]);
-
-  const maxPtUpd = ptAgg._max.updatedAt ? new Date(ptAgg._max.updatedAt).getTime() : 0;
-  const lastHeartbeatAt = activeSession?.lastHeartbeatAt ?? null;
-
+  const rows = await prisma.$queryRaw<RawFeedRow[]>`
+    SELECT m.id, m.state::text AS state, m.version, m."updatedAt",
+      COALESCE(pt.cnt, 0) AS "pointCount", pt.max_seq AS "maxSeq", pt.max_upd AS "maxPtUpd",
+      pt.max_rcv AS "lastReceivedAt", act."lastHeartbeatAt", act.annotator_name AS "annotatorName",
+      (act.session_id IS NOT NULL) AS "hasActiveSession", lat."updatedAt" AS "lastSessionChangeAt",
+      COALESCE(se.cnt, 0) AS "scoreEditCount"
+    FROM "Match" m
+    LEFT JOIN LATERAL (
+      SELECT COUNT(*)::bigint AS cnt, MAX("sequenceNumber") AS max_seq, MAX("updatedAt") AS max_upd, MAX("receivedAt") AS max_rcv
+      FROM "PointLog" WHERE "matchId" = m.id AND "voidedAt" IS NULL
+    ) pt ON true
+    LEFT JOIN LATERAL (
+      SELECT s.id AS session_id, s."lastHeartbeatAt", u.name AS annotator_name
+      FROM "match_annotation_sessions" s LEFT JOIN "users" u ON u.id = s."annotatorUserId"
+      WHERE s."matchId" = m.id AND s."isActive" = true ORDER BY s."startedAt" DESC LIMIT 1
+    ) act ON true
+    LEFT JOIN LATERAL (
+      SELECT s."updatedAt" FROM "match_annotation_sessions" s
+      WHERE s."matchId" = m.id ORDER BY s."updatedAt" DESC LIMIT 1
+    ) lat ON true
+    LEFT JOIN LATERAL (
+      SELECT COUNT(*)::bigint AS cnt FROM "match_score_edits" WHERE "matchId" = m.id
+    ) se ON true
+    WHERE m.id = ${matchId} AND m."deletedAt" IS NULL LIMIT 1`;
+  const row = rows[0];
+  if (!row) return null;
   return {
-    match,
-    pointCount: ptAgg._count.id,
-    maxSeq: ptAgg._max.sequenceNumber ?? 0,
-    maxPtUpdMs: maxPtUpd,
-    lastReceivedAt: ptAgg._max.receivedAt ?? null,
-    lastHeartbeatAt,
-    annotatorName: activeSession?.annotator?.name ?? null,
-    hasActiveSession: Boolean(activeSession),
-    lastSessionChangeAt: latestSession?.updatedAt ?? null,
-    scoreEditCount,
+    match: { id: row.id, state: row.state, version: Number(row.version), updatedAt: row.updatedAt },
+    pointCount: Number(row.pointCount),
+    maxSeq: row.maxSeq ?? 0,
+    maxPtUpdMs: row.maxPtUpd ? new Date(row.maxPtUpd).getTime() : 0,
+    lastReceivedAt: row.lastReceivedAt ?? null,
+    lastHeartbeatAt: row.lastHeartbeatAt ?? null,
+    annotatorName: row.annotatorName ?? null,
+    hasActiveSession: Boolean(row.hasActiveSession),
+    lastSessionChangeAt: row.lastSessionChangeAt ?? null,
+    scoreEditCount: Number(row.scoreEditCount),
   };
 }
 
 export function computeFeedFingerprint(agg: FeedAggregation): string {
   const matchUpdMs = new Date(agg.match!.updatedAt).getTime();
-  // `lastHeartbeatAt` e `lastSessionChangeAt` (`session.updatedAt`) NÃO podem entrar no `rev`:
-  // o heartbeat altera ambos a cada ~20 s sem mudar a `view` e forçaria rebuild completo.
+  // `lastHeartbeatAt` e `lastSessionChangeAt` não entram no `rev` (evita rebuild a cada heartbeat).
   const annotatorKey = encodeURIComponent(agg.annotatorName ?? '');
   return `${agg.match!.version}_${agg.match!.state}_${agg.pointCount}_${agg.maxSeq}_${agg.maxPtUpdMs}_${matchUpdMs}_${agg.scoreEditCount}_${annotatorKey}`;
 }

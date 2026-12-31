@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { withAccessHandler } from '@/lib/access-handler';
+import { safeRevalidateTag } from '@/lib/server-cache.logic';
+import { CLUBS_CACHE_TAG, listClubsCached } from '@/services/clubs-cache.logic';
 import { can } from '@/core/access/can';
 import { getProfiles } from '@/core/access/profiles';
 
@@ -16,11 +18,7 @@ const BodySchema = z.object({
 export async function GET(request: NextRequest) {
   return withAccessHandler(request, 'report:view', null, async () => {
     try {
-      const items = await prisma.club.findMany({
-        orderBy: { name: 'asc' },
-        take: 100,
-        select: { id: true, name: true, city: true, ctId: true, createdAt: true },
-      });
+      const items = await listClubsCached();
       return NextResponse.json({ items }, { status: 200 });
     } catch (error) {
       logger.error('[CLUBS GET]', error);
@@ -46,6 +44,7 @@ export async function POST(request: NextRequest) {
       const club = await prisma.club.create({
         data: { name: parsed.data.name, city: parsed.data.city ?? null, ctId: parsed.data.ctId ?? null },
       });
+      safeRevalidateTag(CLUBS_CACHE_TAG);
       return NextResponse.json(club, { status: 201 });
     } catch (error) {
       logger.error('[CLUB POST]', error);

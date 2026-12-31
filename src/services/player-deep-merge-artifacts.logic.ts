@@ -14,9 +14,9 @@ export async function rewriteMatchArtifactsPlayerId(
   sourceId: string,
   targetId: string,
 ): Promise<void> {
-  await tx.pointLog.updateMany({ where: { winnerId: sourceId }, data: { winnerId: targetId } });
-  await tx.pointLog.updateMany({ where: { serverId: sourceId }, data: { serverId: targetId } });
   if (matchIds.length === 0) return;
+  await tx.pointLog.updateMany({ where: { matchId: { in: matchIds }, winnerId: sourceId }, data: { winnerId: targetId } });
+  await tx.pointLog.updateMany({ where: { matchId: { in: matchIds }, serverId: sourceId }, data: { serverId: targetId } });
 
   const annotatedPoints = await tx.pointLog.findMany({
     where: { matchId: { in: matchIds }, annotations: { not: Prisma.AnyNull } },

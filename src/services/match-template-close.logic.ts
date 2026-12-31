@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { writeAuditLog } from './audit-log.service';
+import { safeRevalidateTag } from '@/lib/server-cache.logic';
+import { PUBLIC_MATCH_POOL_TAG } from '@/app/api/matches/pool/pool-list.logic';
 
 export type CloseTemplateResult =
   | { ok: true }
@@ -53,6 +55,7 @@ export async function closePublicTemplate(
     where: { id: templateId },
     data: { deletedAt: new Date(), deletedBy: actorUserId },
   });
+  if (match.isPublicTemplate) safeRevalidateTag(PUBLIC_MATCH_POOL_TAG);
 
   await writeAuditLog({
     actorUserId,

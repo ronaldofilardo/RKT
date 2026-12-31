@@ -37,7 +37,11 @@ describe('GET /api/matches/tournament-suggestions', () => {
 
     expect(res.status).toBe(200);
     expect(body).toEqual(suggestions);
-    expect(mockGetSuggestions).toHaveBeenCalledWith('');
+    expect(mockGetSuggestions).toHaveBeenCalledWith('', {
+      userId: 'user-1',
+      activeCtId: null,
+      isPlatform: false,
+    });
   });
 
   it('deve repassar o query param tournamentName para o service', async () => {
@@ -48,7 +52,11 @@ describe('GET /api/matches/tournament-suggestions', () => {
     );
     await GET(req);
 
-    expect(mockGetSuggestions).toHaveBeenCalledWith('Aberto');
+    expect(mockGetSuggestions).toHaveBeenCalledWith('Aberto', {
+      userId: 'user-1',
+      activeCtId: null,
+      isPlatform: false,
+    });
   });
 
   it('deve retornar 500 quando o service lança erro', async () => {
@@ -72,6 +80,10 @@ describe('GET /api/matches/tournament-suggestions', () => {
     );
     await GET(req);
 
-    expect(mockGetSuggestions).toHaveBeenCalledWith('');
+    expect(mockGetSuggestions).toHaveBeenCalledWith('', {
+      userId: 'user-1',
+      activeCtId: null,
+      isPlatform: false,
+    });
   });
 });

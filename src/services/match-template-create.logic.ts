@@ -6,6 +6,8 @@ import { assertCreateMatchEcaGuards } from './match-create-eca-guard.logic';
 import { notifyPoolMatchCreated } from './notification-create.logic';
 import { resolveMatchCtId, type MatchCtUser } from './match-ct-id.logic';
 import { writeAuditLog } from './audit-log.service';
+import { safeRevalidateTag } from '@/lib/server-cache.logic';
+import { PUBLIC_MATCH_POOL_TAG } from '@/app/api/matches/pool/pool-list.logic';
 
 export { createAnnotationFromTemplate } from './match-annotation-create.logic';
 
@@ -41,7 +43,7 @@ export async function createEventTemplate(
   // Contexto ativo do criador vence o `ctId` vindo do formulário (Fase C).
   const ctId = resolveMatchCtId(user, data.ctId);
 
-  return prisma.$transaction(async (tx) => {
+  const created = await prisma.$transaction(async (tx) => {
     const match = await tx.match.create({
       data: buildCreateMatchData(
         {
@@ -68,6 +70,8 @@ export async function createEventTemplate(
     await notifyPoolMatchCreated(match, createdByUserId, tx, isPublic);
     return match;
   });
+  if (isPublic) safeRevalidateTag(PUBLIC_MATCH_POOL_TAG);
+  return created;
 }
 
 export async function createPublicTemplate(data: CreateMatchInput, createdByUserId: string) {

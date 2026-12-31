@@ -6,6 +6,8 @@ import { normalizeNickname } from '@/core/athlete/nickname';
 import { cleanCpf, getCpfLast2 } from '@/core/athlete/cpf';
 import { hashCpf } from '@/core/athlete/cpf-hash';
 import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
+import { safeRevalidateTag } from '@/lib/server-cache.logic';
+import { PUBLIC_MATCH_POOL_TAG } from '@/app/api/matches/pool/pool-list.logic';
 
 export { createPlayer } from './player-create.logic';
 
@@ -33,11 +35,15 @@ function buildPlayerUpdateData(data: UpdatePlayerInput): Prisma.PlayerUpdateInpu
 
 export async function updatePlayer(id: string, data: UpdatePlayerInput) {
   try {
-    return await prisma.player.update({
+    const updated = await prisma.player.update({
       where: { id },
       data: buildPlayerUpdateData(data),
       select: { id: true, name: true, gender: true, age: true, birthDate: true, dominance: true, backhand: true, ranking: true, rankings: true, club: true, city: true, state: true, nickname: true },
     });
+    if (data.birthDate !== undefined || data.name !== undefined || data.nickname !== undefined) {
+      safeRevalidateTag(PUBLIC_MATCH_POOL_TAG);
+    }
+    return updated;
   } catch (error) {
     if (getPrismaErrorCode(error) === 'P2002') {
       throw new ConflictError('Apelido já está em uso', { code: 'NICKNAME_TAKEN' });

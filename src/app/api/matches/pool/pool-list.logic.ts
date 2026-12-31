@@ -1,6 +1,10 @@
 import { prisma } from '@/lib/prisma';
+import { cachedQuery } from '@/lib/server-cache.logic';
 import { isMinor } from '@/core/access/age';
 import { resolvePlayerDisplayName } from '@/core/access/minor-name-resolver';
+
+export const PUBLIC_MATCH_POOL_TAG = 'public-match-pool';
+const DEFAULT_POOL_LIMIT = 20;
 
 type PoolPlayerRow = {
   id: string;
@@ -19,13 +23,9 @@ function formatPublicPoolPlayer(player: PoolPlayerRow, matchId: string) {
   };
 }
 
-/**
- * Lista o pool global de cartazes públicos (sem filtro de CT),
- * com pseudonimização obrigatória de menores (ECA Digital).
- */
-export async function listPublicPool({
+async function queryPublicPool({
   cursor,
-  limit = 20,
+  limit = DEFAULT_POOL_LIMIT,
 }: {
   cursor?: string | null;
   limit?: number;
@@ -64,6 +64,30 @@ export async function listPublicPool({
     player2Partner: formatPublicPoolPlayer(rest.player2Partner, rest.id),
     annotationCount: _count.annotations,
   }));
+}
+
+const queryPublicPoolFirstPageCached = cachedQuery(
+  () => queryPublicPool({ cursor: null, limit: DEFAULT_POOL_LIMIT }),
+  ['public-match-pool-p1'],
+  { revalidate: 30, tags: [PUBLIC_MATCH_POOL_TAG] },
+);
+
+/**
+ * Lista o pool global de cartazes públicos (sem filtro de CT),
+ * com pseudonimização obrigatória de menores (ECA Digital).
+ * Cacheia apenas a primeira página padrão para evitar explosão de cardinalidade.
+ */
+export async function listPublicPool({
+  cursor,
+  limit = DEFAULT_POOL_LIMIT,
+}: {
+  cursor?: string | null;
+  limit?: number;
+}) {
+  if (!cursor && limit === DEFAULT_POOL_LIMIT) {
+    return queryPublicPoolFirstPageCached();
+  }
+  return queryPublicPool({ cursor, limit });
 }
 
 export type PublicPoolItem = Awaited<ReturnType<typeof listPublicPool>>[number];

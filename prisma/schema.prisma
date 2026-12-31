@@ -151,6 +151,7 @@ model Player {
   matchesAsPlayer2Partner Match[] @relation("Player2Partner")
 
   @@index([name])
+  @@index([email])
   @@index([createdByUserId])
   @@index([poolVisible], name: "Player_poolVisible_idx")
   @@map("Player")
@@ -240,6 +241,7 @@ model Match {
   @@index([sourceMatchId], name: "Match_sourceMatchId_idx")
   @@index([assignedCoachId], name: "Match_assignedCoachId_idx")
   @@index([isTemplate, eventScope])
+  @@index([isTemplate, eventScope, deletedAt, scheduledAt(sort: Desc), createdAt(sort: Desc)])
   @@index([createdByUserId, sourceMatchId])
   @@index([ctId, deletedAt])
   @@index([createdByUserId, deletedAt, state])
@@ -276,8 +278,6 @@ model PointLog {
 
   @@unique([matchId, clientEventId])
   @@unique([matchId, sequenceNumber])
-  @@index([matchId])
-  @@index([matchId, voidedAt])
   @@index([matchId, voidedAt, sequenceNumber])
 }
 
@@ -329,6 +329,7 @@ model MatchComment {
   audioNoteDuration Int?
 
   @@index([matchId, createdAt])
+  @@index([authorId])
   @@map("match_comments")
 }
 
@@ -671,6 +672,7 @@ model GuardianInvite {
   @@index([playerId])
   @@index([playerId, createdAt(sort: Desc)])
   @@index([ctId])
+  @@index([createdByUserId])
   @@index([preGuardianCpfHash])
   @@map("guardian_invites")
 }
@@ -711,6 +713,7 @@ model AthleteClaim {
 
   @@index([status])
   @@index([playerId])
+  @@index([userId, status])
   @@map("athlete_claims")
 }
 
@@ -997,7 +1000,6 @@ model Notification {
   recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
 
   @@index([recipientId, readAt], name: "Notification_recipient_unread_idx")
-  @@index([recipientId], name: "Notification_recipient_idx")
   @@index([createdAt], name: "Notification_createdAt_idx")
 }
 
@@ -1062,6 +1064,7 @@ model Subscription {
   @@index([ctId, status, updatedAt(sort: Desc)])
   @@index([userId, ctId, status, updatedAt(sort: Desc)])
   @@index([playerId, status, updatedAt(sort: Desc)])
+  @@index([billingExemptionId, status])
   @@map("subscriptions")
 }
 

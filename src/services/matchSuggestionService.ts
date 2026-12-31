@@ -1,8 +1,29 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
-export async function getTournamentSuggestions(query: string) {
+export interface TournamentSuggestionScope {
+  userId: string;
+  activeCtId: string | null;
+  isPlatform: boolean;
+}
+
+function buildSuggestionScopeWhere(scope?: TournamentSuggestionScope): Prisma.MatchWhereInput {
+  const base: Prisma.MatchWhereInput = { deletedAt: null };
+  if (!scope || scope.isPlatform) {
+    return base;
+  }
+  const visibilityBranches: Prisma.MatchWhereInput[] = scope.activeCtId
+    ? [{ ctId: scope.activeCtId }, { isPublicTemplate: true }, { createdByUserId: scope.userId }]
+    : [{ isPublicTemplate: true }, { createdByUserId: scope.userId }];
+  return { ...base, OR: visibilityBranches };
+}
+
+export async function getTournamentSuggestions(query: string, scope?: TournamentSuggestionScope) {
+  const scopeWhere = buildSuggestionScopeWhere(scope);
+
   const tournaments = await prisma.match.findMany({
     where: {
+      ...scopeWhere,
       tournamentName: {
         contains: query,
         mode: 'insensitive',
@@ -15,6 +36,7 @@ export async function getTournamentSuggestions(query: string) {
 
   const rounds = await prisma.match.findMany({
     where: {
+      ...scopeWhere,
       tournamentName: {
         contains: query,
         mode: 'insensitive',

@@ -55,7 +55,7 @@ export async function checkAthleteExistingAccount(rawCpf: string): Promise<Accou
   const pepper = process.env.CPF_HASH_PEPPER ?? '';
   const cpfHash = hashCpf(normalizedCpf, pepper);
   const dependentPlayer = await prisma.player.findFirst({
-    where: { OR: [{ cpf: normalizedCpf }, { cpfHash }], userId: null },
+    where: { cpfHash, userId: null },
     include: {
       guardianLinks: {
         where: { status: 'ACTIVE', revokedAt: null },

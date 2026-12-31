@@ -8,8 +8,26 @@ export async function markAllAssignedNotificationsRead(matchIds: string[]): Prom
   try {
     const validIds = Array.from(new Set(matchIds.filter(Boolean)));
     if (validIds.length === 0) return;
+    const [coaches, matches] = await Promise.all([
+      prisma.matchAssignedCoach.findMany({
+        where: { matchId: { in: validIds } },
+        select: { coachId: true },
+      }),
+      prisma.match.findMany({
+        where: { id: { in: validIds }, assignedCoachId: { not: null } },
+        select: { assignedCoachId: true },
+      }),
+    ]);
+    const recipientIds = Array.from(
+      new Set([
+        ...coaches.map((c) => c.coachId),
+        ...matches.map((m) => m.assignedCoachId).filter((id): id is string => Boolean(id)),
+      ]),
+    );
+    if (recipientIds.length === 0) return;
     const assigned = await prisma.notification.findMany({
       where: {
+        recipientId: { in: recipientIds },
         type: 'ASSIGNED_TO_ANNOTATE',
         readAt: null,
       },

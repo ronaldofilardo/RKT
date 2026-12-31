@@ -9,7 +9,10 @@ export async function GET(request: NextRequest) {
   return withAccessHandler(request, null, null, async () => {
     try {
       const items = await fetchAllPlans();
-      return NextResponse.json({ items }, { status: 200 });
+      return NextResponse.json(
+        { items },
+        { status: 200, headers: { 'Cache-Control': 'private, max-age=300' } },
+      );
     } catch (error) {
       return reportApiError(error);
     }
