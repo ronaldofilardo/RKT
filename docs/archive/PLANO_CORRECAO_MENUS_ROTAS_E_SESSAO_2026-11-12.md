@@ -4,7 +4,7 @@
 > **Data:** 2026-11-12  
 > **Framework:** Elephant-Goldfish Model (EGM)  
 > **Status:** **APROVADO APÓS AUDITORIA CRÍTICA (PASS)**  
-> **Documentos Canônicos:** [PRD.md](./PRD.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [RULES.md](./RULES.md), [DESIGN.md](./DESIGN.md), [TASKS.md](./TASKS.md), [MEMORY.md](./MEMORY.md).
+> **Documentos Canônicos:** [PRD.md](../PRD.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [RULES.md](../RULES.md), [DESIGN.md](../DESIGN.md), [TASKS.md](../TASKS.md), [MEMORY.md](../MEMORY.md).
 
 ---
 

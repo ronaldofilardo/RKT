@@ -37,7 +37,7 @@ O módulo de **Acompanhamento de Partidas ao Vivo** permite que acompanhantes au
 Antes ou durante a implementação das rotas de transmissão, três correções cirúrgicas em arquivos existentes devem ser aplicadas:
 
 ### 2.1 Correção do Redirecionamento de Login com Parâmetro `next`
-- **Problema:** [`src/middleware-auth.logic.ts`](file:///c:/apps/RKT/src/middleware-auth.logic.ts#L37) redireciona usuários deslogados para `/login` sem anexar a URL de origem, fazendo com que o convidado perca o convite após autenticar.
+- **Problema:** [`src/middleware-auth.logic.ts`](../../src/middleware-auth.logic.ts) redireciona usuários deslogados para `/login` sem anexar a URL de origem, fazendo com que o convidado perca o convite após autenticar.
 - **Solução:**
   1. Em `src/middleware-auth.logic.ts`: quando redirecionar para `/login`, injetar `?next=${encodeURIComponent(pathname + search)}`.
   2. Em `src/app/login/use-login-form.ts` (75L): ler `searchParams.get('next')`, validar se é caminho interno seguro (iniciado com `/` e sem `//`), e redirecionar para ele com `router.push(nextPath)` em vez da home padrão.

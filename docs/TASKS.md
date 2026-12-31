@@ -66,7 +66,7 @@
 ### A0.24. Integração com Gateway Asaas para Cobrança Recorrente ✅
 - **Prioridade:** Alta (SaaS, Pagamentos, Webhooks e Automatização)
 - **Status:** **Concluído** (2026-11-26, MEMORY §2.48)
-- **Documento:** [`docs/archive/PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md`](file:///c:/apps/RKT/docs/archive/PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md)
+- **Documento:** [`docs/archive/PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md`](archive/PLANO_INTEGRACAO_GATEWAY_ASAAS_COBRANCA_2026-11-25.md)
 - **Contexto:** Automação de faturamento recorrente com o gateway Asaas v3 (base de conhecimento `C:\apps\mundoas`). Suporte a Pix e Cartão de Crédito, resolução de pagador menor via Responsável Legal (ECA Digital), webhooks com prevenção contra timing attacks e idempotência, e transição instantânea de degustação para assinatura ativa.
 - **DoD:**
   1. [x] **Infraestrutura e Cliente Asaas (Fatia 1):** Migrations (`subscriptions`, `invoices`, `asaas_webhook_events`), cliente HTTP nativo em `src/lib/asaas/` e deduplicação de customer por CPF/CNPJ.
@@ -90,7 +90,7 @@
 ### A0.22. Proteção de Menores (ECA Digital), Onboarding do Treinador Particular e Detecção de Contas no Gestor ✅
 - **Prioridade:** Alta (Governança, ECA Digital, LGPD Art. 14 e UX)
 - **Status:** **Concluído** (2026-11-18, MEMORY §2.61)
-- **Documento:** [`docs/archive/PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md`](file:///c:/apps/RKT/docs/archive/PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md)
+- **Documento:** [`docs/archive/PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md`](archive/PLANO_PROTECAO_MENORES_TREINADOR_E_GESTOR_2026-11-18.md)
 - **Contexto:** Blindagem jurídica e de UX em 3 frentes: (1) bloqueio reativo de menores e termo de concordância formal no 1º acesso de Treinador Particular; (2) saneamento de autocadastro com exigência de data de nascimento para atletas em `/signup` e habilitação de login pelo responsável; (3) classificador inteligente de CPF no `/gestor` (diferenciando atletas adultos, menores sob tutela, responsáveis legais e dependentes sem login).
 - **DoD:**
   1. [x] **Treinador Particular (Fatia 1):** Termo de concordância do ECA Digital no 1º acesso em `/treinador` com gravação em `AuditLog`; banner fixo no modal de novo atleta e bloqueio instantâneo do botão "Salvar" ao digitar data $< 18$ anos.
@@ -102,7 +102,7 @@
 ### A0.21. Desmembramento de Espectador/Responsável em /signup e Indicação de Equipe Técnica ✅
 - **Prioridade:** Alta (Governança, ECA Digital e UX)
 - **Status:** **Concluído** (2026-11-18, MEMORY §2.45)
-- **Documento:** [`docs/archive/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md`](file:///c:/apps/RKT/docs/archive/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md)
+- **Documento:** [`docs/archive/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md`](archive/PLANO_CADASTRO_RESPONSAVEL_ESPECTADOR_E_INDICACAO_2026-11-18.md)
 - **Contexto:** Desmembrar a opção "Responsável / Espectador" em duas contas independentes: (1) Espectador comum (cria, anota e compartilha partidas sem tutela) e (2) Responsável Legal (tutela de menor, escolha entre Conta Básica e Espectador/Anotador, dados do dependente, consentimentos LGPD e indicação de clube/treinador via pool ou WhatsApp).
 - **DoD:**
   1. [x] **Backend (Fase 1):** `SignupSchema` com suporte a `role: 'RESPONSAVEL'` e payload `guardianProfile` com transação atômica (`User`, `Player`, `GuardianLink`, `ConsentRecord`) e trava de monotutela estrita (`signup-guardian-tutela.logic.ts` → 409 `MONOTUTELA_CONFLICT`).
@@ -130,7 +130,7 @@
 
 ### A0.12. Cadastro de Atleta de Outro Clube (UF, Cidade e Clube) ✅
 - **Status:** **Concluído** — Fases 1 a 4 entregues (2026-11-01/09, `docs/MEMORY.md` §2.3, verificado no código em 2026-11-14), **plano arquivado em 2026-11-14** e resíduos dos itens 5 e 6 do DoD resolvidos em 2026-11-14 (MEMORY §2.45).
-- **Documento:** [`docs/archive/PLANO_CADASTRO_ATLETA_OUTRO_CLUBE_UF_CIDADE_2026-11-01.md`](file:///c:/apps/RKT/docs/archive/PLANO_CADASTRO_ATLETA_OUTRO_CLUBE_UF_CIDADE_2026-11-01.md)
+- **Documento:** [`docs/archive/PLANO_CADASTRO_ATLETA_OUTRO_CLUBE_UF_CIDADE_2026-11-01.md`](archive/PLANO_CADASTRO_ATLETA_OUTRO_CLUBE_UF_CIDADE_2026-11-01.md)
 - **Contexto:** Permitir cadastro de atletas de outros clubes ou avulsos/independentes nas 4 situações do sistema (Gestor, Treinador de Clube, Treinador Avulso e Modal Novo Atleta em `/match/new`), com UF padronizada (27 UFs), cidade livre e clube livre, preservando a regra de não vincular indevidamente via `PlayerCT`.
 - **DoD:**
   1. [x] Módulo puro `brazilian-states.ts` com validação de 27 UFs (`src/core/athlete/brazilian-states.ts`).
@@ -142,7 +142,7 @@
 
 ### A0.13. Pool de Partidas Públicas (S1) ✅
 - **Status:** **Concluído** — backend e frontend entregues (2026-11-09, `docs/MEMORY.md` §2.31), **plano arquivado em 2026-11-14** e resíduos (E2E `08` + migrations) resolvidos em 2026-11-14 (MEMORY §2.46).
-- **Documento:** [`docs/archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md`](file:///c:/apps/RKT/docs/archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md)
+- **Documento:** [`docs/archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md`](archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md)
 - **Contexto:** múltiplos anotadores para a mesma partida real. O template (`Match.isPublicTemplate = true`) é apenas um cartaz no pool, sem `PointLog`; cada usuário gera sua própria anotação derivada (`sourceMatchId`), isolada e soberana.
 - **DoD:**
   1. [x] Schema: `isPublicTemplate`, `sourceMatchId` (auto-relação `MatchAnnotations`), índices e migration `20261109000000_add_public_match_template`.
@@ -157,7 +157,7 @@
 
 ### A0.14. Nickname de Atleta no Pool (S2) ✅
 - **Status:** **Concluído** — fluxo de maiores de idade entregue (2026-11-09, `docs/MEMORY.md` §2.31), plano arquivado em 2026-11-14; item 7 encerrado em 2026-12-06 por política ECA Digital (menores nunca aparecem com `@nickname` no pool público, conforme `src/core/access/pool.ts:48` e Política de Privacidade de Menores v2.0).
-- **Documento:** [`docs/archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md`](file:///c:/apps/RKT/docs/archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md)
+- **Documento:** [`docs/archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md`](archive/PLANO_POOL_PARTIDAS_PUBLICAS_E_NICKNAME_ATLETA_2026-11-09.md)
 - **Contexto:** apelido legível e único (`@unique`), escolhido pelo atleta, distinto do `athleteCode`. Visibilidade no pool é opt-in (`poolVisible: false` por padrão).
 - **DoD:**
   1. [x] Schema: `Player.nickname`, `poolVisible`, `poolVisibleSince`, enum `ConsentPurpose.POOL_VISIBILITY` e migration `20261109010000_add_player_nickname_pool`.
@@ -180,7 +180,7 @@
 
 ### A0.18. Isolamento de Anotações por Anotador (Partida-Mãe × Anotações Soberanas) ✅
 - **Status:** Implementado (2026-11-11); migration `20261111000000_add_match_event_scope_and_template` pronta para deploy em dev/test (`pnpm db:migrate:deploy` / `pnpm db:test:push`).
-- **Documento:** [`docs/archive/PLANO_ISOLAMENTO_ANOTACOES_POR_ANOTADOR_2026-11-11.md`](file:///c:/apps/RKT/docs/archive/PLANO_ISOLAMENTO_ANOTACOES_POR_ANOTADOR_2026-11-11.md)
+- **Documento:** [`docs/archive/PLANO_ISOLAMENTO_ANOTACOES_POR_ANOTADOR_2026-11-11.md`](archive/PLANO_ISOLAMENTO_ANOTACOES_POR_ANOTADOR_2026-11-11.md)
 - **Contexto:** múltiplos anotadores na mesma partida real (`[12421]`) sem vazamento de leitura ou escrita cruzada, com visão agregada agrupada no painel do Gestor do clube.
 - **DoD:**
   1. [x] Fase 0–1: Characterization tests + Schema `MatchEventScope`, `isTemplate`, `eventScope`, `isOfficialClubAnnotation` + migration `20261111000000_add_match_event_scope_and_template` com índice único parcial `(sourceMatchId, createdByUserId)`.
@@ -193,7 +193,7 @@
 
 ### A0.19. Correção de Menus, Rotas e Blindagem de Sessão ✅
 - **Status:** Concluído (2026-11-12)
-- **Documento:** [`docs/archive/PLANO_CORRECAO_MENUS_ROTAS_E_SESSAO_2026-11-12.md`](file:///c:/apps/RKT/docs/archive/PLANO_CORRECAO_MENUS_ROTAS_E_SESSAO_2026-11-12.md)
+- **Documento:** [`docs/archive/PLANO_CORRECAO_MENUS_ROTAS_E_SESSAO_2026-11-12.md`](archive/PLANO_CORRECAO_MENUS_ROTAS_E_SESSAO_2026-11-12.md)
 - **Contexto:** Eliminação de logouts acidentais ao abrir nova aba/PWA ou por oscilações temporárias de banco; alinhamento de rotas de menu (Aguardando para subvisão correta; inclusão de Início e Histórico para Treinador e Atleta; menus de Suporte e Espectador); e correção de URLs duplicadas de Gestor (`/clube/gestor/gestor`).
 - **DoD:**
   1. [x] Fase 1: Blindagem de sessão (desacoplar `redirectToLogin` de `clearAuthState`/logout; hidratar `sessionStorage` a partir de `/api/auth/me`; diferenciar falha de banco em `loadActor` para evitar falso 401).
@@ -243,9 +243,9 @@
   4. [x] Frontend: `useAssignedNotifications`, `AssignedNotifCard` e `AssignedNotifSection` acima dos atalhos no `DashboardHomeSection`.
   5. [x] Ações "Ver Partida" e "Dispensar" funcionando com marcação de leitura e designação mantida.
 
-### A0.11. Landing Page Institucional e de Captação (c:\apps\RKT-LP) 📋
+### A0.11. Landing Page Institucional e de Captação (`C:\apps\RKT-LP`) 📋
 - **Status:** Planejada / Pronta para Execução (2026-11-01)
-- **Documento:** [`c:\apps\RKT-LP\PLANO_LANDING_PAGE.md`](file:///c:/apps/RKT-LP/PLANO_LANDING_PAGE.md)
+- **Documento:** `C:\apps\RKT-LP\PLANO_LANDING_PAGE.md`
 - **Contexto:** Landing page para divulgação e captação de usuários (Atletas, Treinadores, Gestores de CT e Espectadores/Pais), com foco em telemetria esportiva profissional.
 - **DoD:**
   1. [ ] Configuração de rota pública e middleware no sistema `c:\apps\RKT`.
@@ -269,9 +269,9 @@
 
 ### A0.9. Área Ativa e URLs por Área (Roteamento Semântico e Contexto) ✅
 - **Status:** Concluída (2026-11-01)
-- **Documento:** [`docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md`](docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md)
+- **Documento:** [`docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md`](archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md)
 - **DoD:** Implementação do roteamento por área ativa em 8 fases (Fase 0 a Fase 7):
-  1. *Fase 0 (Spike):* [x] Prova de compatibilidade de reescrita no Next.js 15.3 (`usePathname`, `<Link>`, modal stack) documentada em [`docs/archive/SPIKE_NEXTJS_URL_REWRITE.md`](docs/archive/SPIKE_NEXTJS_URL_REWRITE.md).
+  1. *Fase 0 (Spike):* [x] Prova de compatibilidade de reescrita no Next.js 15.3 (`usePathname`, `<Link>`, modal stack) documentada em [`docs/archive/SPIKE_NEXTJS_URL_REWRITE.md`](archive/SPIKE_NEXTJS_URL_REWRITE.md).
   2. *Fase 1 (Token & Claims):* [x] Correção de `/api/auth/refresh` com preservação integral de claims, novos claims `ax`, `ct`, `ars`, `POST /api/auth/area` e feature flag `AREA_URLS`.
   3. *Fase 2 (Middleware & Helper):* [x] Helper puro `appPath(area, path)`, `middleware-area.logic.ts` com reescrita transparente e redirecionamento temporário 307 para rotas legadas, matcher atualizado com `/login`.
   4. *Fase 3 (Isolamento por Área):* [x] `getActor` com `activeArea` e contexto, filtro estrito por `Match.ctId`, contexto particular avulso e segregação de atletas em `access-actor.logic.ts`.
@@ -283,7 +283,7 @@
 
 ### A0.8. LGPD, Proteção de Menores e Governança do Sistema ✅
 - **Status:** Concluída (auditada em 2026-12-06 — Fases 1–4 entregues em produção e evoluídas em A0.20–A0.22; plano arquivado)
-- **Documento:** [`docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md`](docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md)
+- **Documento:** [`docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md`](archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md)
 - **DoD:** Implementação completa de governança e proteção de dados em 4 fases:
   1. *Fase 1 (Proteção de Menores & Convite):* Mascaramento de nomes de menores de 18 anos sem consentimento `BROADCAST` no feed e placar ao vivo (`spectator-projection.ts`); correção de retorno para `/` nas páginas de convite.
   2. *Fase 2 (Direitos dos Titulares):* Anonimização em cascata alcançando a tabela `Player` em `/api/users/[id]/anonymize`; exportação completa do histórico esportivo com adversários minimizados em `/api/users/[id]/export`.
@@ -536,7 +536,7 @@
 ### TD-062. Fase D do PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11 — Círculo Completo e Cartazes no Histórico ✅
 - **Prioridade:** Alta
 - **Status:** Concluído (2026-11-12)
-- **Documento:** [`docs/archive/PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md`](file:///c:/apps/RKT/docs/archive/PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md)
+- **Documento:** [`docs/archive/PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md`](archive/PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md)
 - **Contexto:** O Cartaz pertence ao círculo e é visível a todos os envolvidos (Gestor criador, Treinador designado, Atletas participantes e Treinadores particulares de atletas participantes) em "Minhas Partidas" (`/historico`). As anotações são 100% isoladas e soberanas. Ao clicar em "Anotar minha versão", cria-se a anotação derivada exclusiva do usuário, e o cartaz é substituído por sua anotação no Histórico.
 - **DoD:**
   1. [x] **D.1 — Descoberta de cartazes por treinador particular:** em `src/core/access/match-event-visibility.ts`, permitir descoberta em `PRIVATE_CLUB`, `PRIVATE_COACH` e `PRIVATE_PLAYERS` quando `actor.followedPlayerIds` contiver participante da partida.
@@ -574,7 +574,7 @@
 ### TD-065. Fase E do PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11 (Fases A-D concluídas) ✅
 - **Prioridade:** Média
 - **Status:** **Resolvido em 2026-11-14** — Fases A, B, C e D concluídas (D via TD-062 em 2026-11-12; A, B e C verificadas e commitadas em 2026-11-14 - C no commit `9334796`) e **Fase E entregue em 2026-11-14** (MEMORY §2.46, commit `6ba508c`).
-- **Documento:** [`docs/archive/PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md`](file:///c:/apps/RKT/docs/archive/PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md) (arquivado em 2026-11-14)
+- **Documento:** [`docs/archive/PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md`](archive/PLANO_CORRECAO_FILTROS_PARTIDAS_2026-11-11.md) (arquivado em 2026-11-14)
 - **Pendências:**
   - [x] **Fase A** — Paginação com cursor (`nextCursor` + "Carregar mais" em `src/app/dashboard/hooks/useDashboardMatches.ts`), resultado discriminado `{ ok: true, matches, nextCursor } | { ok: false, errorMessage }` em `use-dashboard-matches-fetch.ts` (erro deixa de virar `[]`).
   - [x] **Fase B** — Cartazes do criador visíveis em "Minhas Partidas": `ownTemplates` (`isTemplate: true`) em `src/services/match-repository-where.logic.ts` + cartazes do círculo em `match-repository-circle.logic.ts`.
@@ -587,7 +587,7 @@
 ### TD-066. Resíduos do PLANO_USABILIDADE_OUTDOOR_E_CORES_PERCEPTUAIS_2026-11-03 (arquivado) ✅
 - **Prioridade:** Alta (contraste/acessibilidade)
 - **Status:** **Resolvido em 2026-11-14** — os 3 resíduos corrigidos e validados (MEMORY §2.42 e §2.44).
-- **Documento:** [`docs/archive/PLANO_USABILIDADE_OUTDOOR_E_CORES_PERCEPTUAIS_2026-11-03.md`](file:///c:/apps/RKT/docs/archive/PLANO_USABILIDADE_OUTDOOR_E_CORES_PERCEPTUAIS_2026-11-03.md)
+- **Documento:** [`docs/archive/PLANO_USABILIDADE_OUTDOOR_E_CORES_PERCEPTUAIS_2026-11-03.md`](archive/PLANO_USABILIDADE_OUTDOOR_E_CORES_PERCEPTUAIS_2026-11-03.md)
 - **Contexto:** Tokens OKLCH (`--telemetry-score-*` em `globals.css`), acentos de quadra e o teste `src/__tests__/contrast-wcag.test.ts` foram entregues, mas havia 3 lacunas verificadas no código em 2026-11-14:
 - [x] ~~**`text-telemetry-score-*` não gera CSS:**~~ **CORRIGIDO (2026-11-14):** chave `score` adicionada em `tailwind.config.ts` (`main`/`secondary`/`accent` apontando para `--telemetry-score-*`) e criado o guard `src/__tests__/tailwind-utilities.guard.test.ts`, que compila o Tailwind com os arquivos consumidores (`scoreboard-card-cells.tsx`, `ScoreboardCard.tsx`, `match-card-set-cells.tsx`, `match-card-score-grid.tsx`, `match-card-live-points.tsx`) e falha se alguma classe `text-telemetry-*` usada não gerar regra CSS. Validação: guard 3/3, `test:design` 29/29 (4 suítes, incluindo o guard), `contrast-wcag` 23/23, `typecheck` 0 erros, `check:r03` 0 violações.
 - [x] ~~**Modo outdoor/high-contrast inexistente:**~~ **CORRIGIDO (2026-11-14):** `ThemePreference` agora inclui `'outdoor'` (`src/contexts/use-theme-provider-state.ts`, resolve para claro), com botão em `src/components/theme-toggle-options.tsx` (opções extraídas do `ThemeToggle.tsx` por R-03), bloco `:root[data-theme='outdoor']:not(.dark)` em `globals.css` (branco puro, texto preto 21:1, score AAA, bordas `#64748B`) e restauração sem flash no script inline de `layout.tsx`. Testes: `outdoor-theme.test.ts` 5/5 + 5 casos outdoor no `contrast-wcag` (≥7:1).
@@ -599,7 +599,7 @@
 ### TD-067. Resíduo do PLANO_ONBOARDING_UX_FEEDBACK_2026-11-07 — §3.4 Modal do Gestor (arquivado) ✅
 - **Prioridade:** Média
 - **Status:** **Resolvido em 2026-11-14** (MEMORY §2.45) — commit `ddaf9cb`.
-- **Documento:** [`docs/archive/PLANO_ONBOARDING_UX_FEEDBACK_2026-11-07.md`](file:///c:/apps/RKT/docs/archive/PLANO_ONBOARDING_UX_FEEDBACK_2026-11-07.md)
+- **Documento:** [`docs/archive/PLANO_ONBOARDING_UX_FEEDBACK_2026-11-07.md`](archive/PLANO_ONBOARDING_UX_FEEDBACK_2026-11-07.md)
 - **Contexto:** Frentes 1, 3, 4 e 5 e a validação inline de `/login`, `/signup` e `/trocar-senha` foram entregues (toast, empty states, `/onboarding` com gate e E2E `e2e/flows/07-onboarding-first-login.spec.ts`). Falta o item §3.4:
 - [x] ~~`src/app/signup/gestor-onboarding-modal.tsx`: barra de progresso por etapa e validação `onBlur` de CNPJ, CEP e telefone.~~ **RESOLVIDO (2026-11-14):** barra de progresso com `role="progressbar"` no `modal-header.tsx` (Etapa 1 = 50%, Etapa 2 = 100%, conforme §3.4 do plano — a DoD abaixo dizia "3 etapas", mas o modal tem 2); a validação `onBlur` de CNPJ/Telefone/CEP **já existia** via `FormField.validate` + `handleBlur` (afirmação do TASKS defasada — hoje `signup-form-fields.tsx` e as seções do step1 usam `FormField`).
 - **DoD (2026-11-14):** barra de progresso visível nas **2 etapas do modal** (50%/100%) + `onBlur` validado nos 3 campos (coberto por teste) + teste de componente novo `src/app/signup/__tests__/gestor-onboarding-progress.test.tsx` 6/6.

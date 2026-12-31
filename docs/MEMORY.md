@@ -1108,9 +1108,9 @@
 
 ## 2.17 Plano da Landing Page Institucional e Captação — 2026-11-01
 - **Origem:** Demanda de divulgação institucional e captação de usuários segmentada por perfis.
-- **Diretório da LP:** [`c:\apps\RKT-LP`](file:///c:/apps/RKT-LP)
-  - Plano mestre salvo em: [`c:\apps\RKT-LP\PLANO_LANDING_PAGE.md`](file:///c:/apps/RKT-LP/PLANO_LANDING_PAGE.md).
-  - Ponto de entrada e referências: [`c:\apps\RKT-LP\README.md`](file:///c:/apps/RKT-LP/README.md).
+- **Diretório da LP:** `C:\apps\RKT-LP`
+  - Plano mestre salvo em: `C:\apps\RKT-LP\PLANO_LANDING_PAGE.md`.
+  - Ponto de entrada e referências: `C:\apps\RKT-LP\README.md`.
 - **Referências Canônicas:**
   - Fonte única de verdade para Design System, tokens `telemetry-*`, regras R-03 ($\le 100$ linhas), tipos de telemetria esportiva e fluxos de autenticação (`/signup` com `?perfil=` e `?origem=`) é o sistema principal em `c:\apps\RKT`.
 - **Decisões Arquiteturais:**
@@ -1155,9 +1155,9 @@
 ---
 
 ## 2.12 Área Ativa e Roteamento Semântico por URLs (Fases 0 a 7 Concluídas) — 2026-11-01
-- **Origem:** Plano [`docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md`](docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md).
+- **Origem:** Plano [`docs/archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md`](archive/PLANO_AREAS_ATIVAS_E_URLS_POR_AREA_2026-11-01.md).
 - **Fase 0 (Spike de Compatibilidade App Router Next.js 15.3):**
-  - Documentado em [`docs/archive/SPIKE_NEXTJS_URL_REWRITE.md`](docs/archive/SPIKE_NEXTJS_URL_REWRITE.md).
+  - Documentado em [`docs/archive/SPIKE_NEXTJS_URL_REWRITE.md`](archive/SPIKE_NEXTJS_URL_REWRITE.md).
   - Comprovada a preservação da URL externa visível via `usePathname()`, integridade da navegação SPA com `<Link>` e funcionamento transparente da pilha de modais (`useRouterModalStack`).
 - **Fase 1 (Claims de Sessão, Token & Refresh):**
   - `src/lib/jwt-client.ts`: Suporte aos novos claims de área `ax` (área ativa), `ct` (clube ativo) e `ars` (áreas disponíveis).
@@ -1236,7 +1236,7 @@
 ---
 
 ## 2.11 Auditoria & Homologação: LGPD, Proteção de Menores e Governança — 2026-11-01
-- **Origem:** Plano [`docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md`](docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md).
+- **Origem:** Plano [`docs/archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md`](archive/PLANO_LGPD_PROTECAO_MENORES_E_GOVERNANCA_2026-10-31.md).
 - **Fase 1 (Proteção de Menores na Transmissão):**
   - `src/core/spectate/spectator-projection.ts`: Parâmetro `broadcastConsentPlayerIds` obriga mascaramento para iniciais (`A. S.`) de menores sem autorização ativa.
   - `src/services/spectator-feed.service.ts` e `builder`: Repasse de consentimentos ativos.
@@ -1382,7 +1382,7 @@
 ---
 
 ## 2.4 Correção de Roteamento por Perfil, Autorização de Partidas e Inconsistências — 2026-10-27
-- **Diagnóstico e Planejamento:** Salvo o plano [`docs/PLANO_CORRECAO_ROTEAMENTO_AUTORIZACAO_E_PERFIS_2026-10-27.md`](file:///C:/apps/RKT/docs/PLANO_CORRECAO_ROTEAMENTO_AUTORIZACAO_E_PERFIS_2026-10-27.md) e registrado em `docs/TASKS.md` (A0.6).
+- **Diagnóstico e Planejamento:** Salvo o plano [`docs/archive/PLANO_CORRECAO_ROTEAMENTO_AUTORIZACAO_E_PERFIS_2026-10-27.md`](archive/PLANO_CORRECAO_ROTEAMENTO_AUTORIZACAO_E_PERFIS_2026-10-27.md) e registrado em `docs/TASKS.md` (A0.6).
 - **Escopo Mapeado:**
   1. Comparação incorreta de `Player.id` com `User.id` em endpoints de partida (`/matches/[id]`, `point`, `state`, `finish`);
   2. Autorização "falha aberta" caso o modelo de sessão esteja indisponível;
@@ -1654,9 +1654,9 @@ Leitura completa: `docs/TASKS.md` — **Anexo A** (dívida técnica, 50 entradas
 ## 7. Histórico Recente de Entregas
 
 - **2026-10-17:**
-  - **Editar Placar direto (sem interrupção por Análise do Set):** Em [use-scoring-page-chrome.ts](file:///c:/apps/RKT/src/app/match/[id]/scoring/use-scoring-page-chrome.ts), inibida a abertura automática do modal `SetSummaryModal` durante o carregamento inicial da partida e quando no fluxo de edição de placar (`state.activeModal === 'edit-score'` ou `?modal=edit-score`). Garante transição imediata para o modal de edição de placar. Testes de regressão adicionados em `useScoringPageChrome.edit-score-modal.test.ts`.
-  - **Droplist de Rodada e Simplificação em Editar Informações:** Em [edit-match-info-sections.tsx](file:///c:/apps/RKT/src/components/dashboard/edit-match-info-sections.tsx), substituído o campo de texto `<TextInput>` por `<SelectField>` com a lista de opções padronizadas de rodadas (`ROUND_OPTIONS`), mantendo fallback seguro para rodadas customizadas pré-existentes. Removidos os campos desnecessários do formulário: **Categoria**, **Chave** e **Tipo de Quadra** (em [edit-match-info-grid-sections.tsx](file:///c:/apps/RKT/src/components/dashboard/edit-match-info-grid-sections.tsx)), mantendo o layout enxuto e preservando valores pré-existentes no envio. Testes de componentes atualizados em `EditMatchInfoModal.test.tsx`.
-  - **Winner jamais cadastrado como ACE via detalhes do ponto:** Em [useScoringHandlers.point-processor.service.ts](file:///c:/apps/RKT/src/hooks/useScoringHandlers.point-processor.service.ts), removida a conversão indevida que transformava pontos com `tipo === 'winner'` do sacador e `rallyLength === 1` em `ACE`. Um ACE é registrado exclusivamente direto em `/scoring` ou via modal de detalhes do saque (`ServerEffectModal`). Todo ponto cadastrado via modal de detalhes do ponto com `tipo === 'winner'` é registrado como `WINNER`. Teste de regressão adicionado em `useScoringHandlers.test.ts`.
+  - **Editar Placar direto (sem interrupção por Análise do Set):** Em [use-scoring-page-chrome.ts](../src/app/match/[id]/scoring/use-scoring-page-chrome.ts), inibida a abertura automática do modal `SetSummaryModal` durante o carregamento inicial da partida e quando no fluxo de edição de placar (`state.activeModal === 'edit-score'` ou `?modal=edit-score`). Garante transição imediata para o modal de edição de placar. Testes de regressão adicionados em `useScoringPageChrome.edit-score-modal.test.ts`.
+  - **Droplist de Rodada e Simplificação em Editar Informações:** Em [edit-match-info-sections.tsx](../src/components/dashboard/edit-match-info-sections.tsx), substituído o campo de texto `<TextInput>` por `<SelectField>` com a lista de opções padronizadas de rodadas (`ROUND_OPTIONS`), mantendo fallback seguro para rodadas customizadas pré-existentes. Removidos os campos desnecessários do formulário: **Categoria**, **Chave** e **Tipo de Quadra** (em [edit-match-info-grid-sections.tsx](../src/components/dashboard/edit-match-info-grid-sections.tsx)), mantendo o layout enxuto e preservando valores pré-existentes no envio. Testes de componentes atualizados em `EditMatchInfoModal.test.tsx`.
+  - **Winner jamais cadastrado como ACE via detalhes do ponto:** Em [useScoringHandlers.point-processor.service.ts](../src/hooks/useScoringHandlers.point-processor.service.ts), removida a conversão indevida que transformava pontos com `tipo === 'winner'` do sacador e `rallyLength === 1` em `ACE`. Um ACE é registrado exclusivamente direto em `/scoring` ou via modal de detalhes do saque (`ServerEffectModal`). Todo ponto cadastrado via modal de detalhes do ponto com `tipo === 'winner'` é registrado como `WINNER`. Teste de regressão adicionado em `useScoringHandlers.test.ts`.
 
 ---
 
@@ -1870,14 +1870,14 @@ Leitura completa: `docs/TASKS.md` — **Anexo A** (dívida técnica, 50 entradas
 
 ## 2.49 Correção de Sequestro de Tutela de Menores por Sessão Ativa — 2026-11-16
 - **Contexto & Demanda:**
-  - Usuário identificou que ao acessar a conta do responsável em `/responsavel`, estavam sendo listados múltiplos menores de famílias diferentes (`john piper` e `Lucas Luke`).
-  - No modal "Editar Atleta" de `john piper`, os dados do responsável exibiam indevidamente `Johns father` (CPF `33897624001`) em vez do verdadeiro pai cadastrado pelo clube (`DAD JON`, CPF `56335306085`).
+  - Usuário identificou que ao acessar a conta do responsável em `/responsavel`, estavam sendo listados menores de famílias diferentes.
+  - No modal "Editar Atleta" de um menor sintético, os dados do responsável exibiam indevidamente a conta de outro responsável em vez do responsável cadastrado pelo clube.
 - **Causa Raiz Identificada:**
   - Em `src/app/api/guardians/invites/[token]/accept/accept-validation.logic.ts`:
     A função `resolveGuardianUser` continha `if (sessionUser) return sessionUser;` logo no início.
-  - Se um usuário no navegador estivesse com qualquer cookie de sessão ativo (ex: o pai de Lucas Luke ou o gestor do CT) ao abrir o link de consentimento do menor `john piper`:
-    O sistema ignorava totalmente o CPF informado no formulário de aceite e o `preGuardianCpf` do convite (`56335306085`), associando o menor à conta do usuário logado na sessão (`sessionUser`).
-  - Como resultado, os dois menores foram gravados em `guardianLink` apontando para o mesmo `guardianUserId` (`cmwjjmnhb000i112hdgcsfdm3`), misturando tutelas de menores distintos na mesma conta e corrompendo a exibição no modal do gestor.
+  - Se um usuário no navegador estivesse com qualquer cookie de sessão ativo ao abrir o link de consentimento do menor:
+    O sistema ignorava totalmente o CPF informado no formulário de aceite e o CPF do convite, associando o menor à conta do usuário logado na sessão (`sessionUser`).
+  - Como resultado, dois menores poderiam ser gravados em vínculos apontando para o mesmo responsável, misturando tutelas distintas na mesma conta e corrompendo a exibição no modal do gestor.
 - **Resolução Implementada:**
   - `src/app/api/guardians/invites/[token]/accept/accept-validation.logic.ts`:
     - `resolveGuardianUser` agora prioriza estritamente o `cleanedCpf` informado/validado. O usuário do responsável é SEMPRE consultado ou criado com base no CPF do responsável.
@@ -1885,9 +1885,9 @@ Leitura completa: `docs/TASKS.md` — **Anexo A** (dívida técnica, 50 entradas
   - `src/app/api/guardians/invites/[token]/accept/route.ts`:
     - Resolução de usuário garantida usando `targetCpf = crossCheck.cleanedCpf || invite.preGuardianCpf`.
   - **Saneamento do Banco de Dados:**
-    - Criado e executado o usuário legítimo `DAD JON` (CPF `56335306085`) para `john piper`.
-    - `GuardianLink`, `GuardianInvite`, `ConsentRecord` e `ConsentEvent` de `john piper` foram reatribuídos para o usuário `DAD JON`.
-    - A conta de `Johns father` (`33897624001`) agora possui exclusivamente o seu filho menor `Lucas Luke`.
+    - Criado e executado o usuário responsável legítimo de teste para o menor sintético.
+    - `GuardianLink`, `GuardianInvite`, `ConsentRecord` e `ConsentEvent` foram reatribuídos para o responsável correto.
+    - A conta do responsável incorreto deixou de ter vínculo com o menor sintético.
 - **Validação:**
   - Suíte de testes `resolve-guardian-user.test.ts` criada e 100% verde (4/4 testes).
   - 27 testes de `src/app/api/guardians/` passando (0 falhas).

@@ -2,7 +2,7 @@
 
 **Data:** 03/11/2026  
 **Status:** Planejamento Aprovado / Pronto para Execução  
-**Documentos de Referência:** [docs/DESIGN.md](DESIGN.md) | [src/app/globals.css](../src/app/globals.css)
+**Documentos de Referência:** [docs/DESIGN.md](../DESIGN.md) | [src/app/globals.css](../../src/app/globals.css)
 
 ---
 

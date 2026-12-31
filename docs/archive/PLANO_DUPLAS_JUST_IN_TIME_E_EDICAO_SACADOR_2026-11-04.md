@@ -2,7 +2,7 @@
 
 **Data:** 04/11/2026  
 **Status:** Planejado / Pronto para Execução  
-**Documentos de Referência:** [docs/RULES.md](RULES.md) | [docs/DESIGN.md](DESIGN.md) | [docs/ARCHITECTURE.md](ARCHITECTURE.md) | [docs/MEMORY.md](MEMORY.md)
+**Documentos de Referência:** [docs/RULES.md](../RULES.md) | [docs/DESIGN.md](../DESIGN.md) | [docs/ARCHITECTURE.md](../ARCHITECTURE.md) | [docs/MEMORY.md](../MEMORY.md)
 
 ---
 

@@ -1,7 +1,7 @@
 # PLANO DE ANÁLISE E CORREÇÃO DOS FILTROS DE PARTIDAS (RKT)
 
 > **Data:** 2026-11-11  
-> **Origem:** Análise crítica do plano externo *"bkpRKT — Plano de correção dos filtros de partidas"* confrontada linha a linha com a base real de `c:\apps\RKT` e com o modelo vigente em [docs/archive/PLANO_ISOLAMENTO_ANOTACOES_POR_ANOTADOR_2026-11-11.md](./archive/PLANO_ISOLAMENTO_ANOTACOES_POR_ANOTADOR_2026-11-11.md).  
+> **Origem:** Análise crítica do plano externo *"bkpRKT — Plano de correção dos filtros de partidas"* confrontada linha a linha com a base real de `c:\apps\RKT` e com o modelo vigente em [docs/archive/PLANO_ISOLAMENTO_ANOTACOES_POR_ANOTADOR_2026-11-11.md](./PLANO_ISOLAMENTO_ANOTACOES_POR_ANOTADOR_2026-11-11.md).
 > **Status:** Analisado e salvo para revisão/decisão antes da execução (nenhuma alteração de código foi aplicada nesta etapa).
 
 ---

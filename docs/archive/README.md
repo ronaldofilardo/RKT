@@ -84,6 +84,9 @@ A raiz da pasta `docs/` permanece rigorosamente limpa e higienizada, contendo ap
 - `legal/` — Documentos jurídicos e contratos (`POLITICA_DE_PRIVACIDADE.md`, `POLITICA_DE_PRIVACIDADE_MENORES.md`, `TERMOS_DE_USO.md`, `TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md`, `TERMO_B1_TREINADOR_PARTICULAR.md`, `TERMO_B2_ATLETA_INDEPENDENTE.md`, `TERMO_B3_RESPONSAVEL_MENOR.md`, `TERMO_B4_ANOTADOR.md` e `CONTRATO_A1_CLUBE_ACADEMIA.md`, este último lido em runtime por `src/app/api/gestor/contract/contract-clauses.ts`)
 - `plans/` — Planos de execução ativos / a executar (`PLANO_PIQUE_QUADRA_2026-12-05.md`)
 - `archive/` — Planos e artefatos concluídos e imutáveis (este diretório)
-- `golden/` — Snapshots dourados de regressão
+- `golden/` — Snapshots dourados de regressão, sem credenciais ou dados pessoais
+- `lgpd/` — Runbooks operacionais de LGPD, separados das migrations
+- `rls/` — Rascunhos RLS bloqueados até a conclusão do checklist
+- `legal/` — Políticas, contratos e termos vigentes
 
 > **Não usar `.gitignore` para planos concluídos:** o histórico versionado é a auditoria do que foi entregue (critério acima). Ignorar arquivos já rastreados exigiria `git rm --cached` e quebraria os links de `MEMORY.md`/`TASKS.md`.
