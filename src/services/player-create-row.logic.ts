@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { ConflictError, getPrismaErrorCode } from '@/lib/errors';
+import { resolvePlayerUniqueConflict } from '@/lib/prisma-error.logic';
 import type { Rankings } from '@/schemas/contracts';
 
 export type CreatePlayerActor = 'ATLETA' | 'GESTOR' | 'TREINADOR' | null;
@@ -24,14 +24,13 @@ export const PLAYER_CREATE_SELECT = {
   userId: true, createdByUserId: true,
 } as const;
 
-/** Cria o Player mapeando apelido duplicado (P2002 em nickname) para 409. */
+/** Cria o Player mapeando P2002 por alvo (cpfHash vs nickname) para 409. */
 export async function createPlayerRow(args: Parameters<typeof prisma.player.create>[0]) {
   try {
     return await prisma.player.create(args);
   } catch (error) {
-    if (getPrismaErrorCode(error) === 'P2002') {
-      throw new ConflictError('Apelido já está em uso', { code: 'NICKNAME_TAKEN' });
-    }
+    const conflict = resolvePlayerUniqueConflict(error);
+    if (conflict) throw conflict;
     throw error;
   }
 }

@@ -7,13 +7,13 @@ import { ApiError } from './errors.api-error';
  * throw new ConflictError('Partida já existe', { existing: duplicate });
  */
 export class ConflictError extends ApiError {
-  constructor(_message: string, existing?: unknown) {
+  constructor(message: string, existing?: unknown) {
     // `details` fica com o objeto `existing` "cru" (ex.: { id, playerP1, playerP2 }),
     // sem embrulhar em { message, existing }: o front-end (online-match-submit.helpers.ts /
     // useNewMatchSubmissionActions.ts) espera `data.details` já no formato plano usado
     // para popular o modal de partida duplicada (duplicateInfo: { id, playerP1, playerP2 }).
     // A mensagem já viaja separadamente em `error.message` / `data.message`.
-    super('CONFLICT', existing, 409);
+    super('CONFLICT', existing, 409, message);
     this.name = 'ConflictError';
   }
 }

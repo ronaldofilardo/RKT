@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { formatZodMessage } from '@/lib/api-response.logic';
+import { getPrismaUniqueTarget } from '@/lib/prisma-error.logic';
 import { withAccessHandler } from '@/lib/access-handler';
 import { AthleteCreateSchema } from '@/lib/validators/athlete-create.schema';
 import { getGestorCtId, denyGestor } from '../_logic';
@@ -81,6 +82,13 @@ export async function POST(request: NextRequest) {
         ...(quotaWarning ? { quotaWarning } : {}),
       }, { status: 201 });
     } catch (error) {
+      const uniqueTarget = getPrismaUniqueTarget(error);
+      if (uniqueTarget?.includes('email')) {
+        return NextResponse.json({ error: 'CONFLICT', message: 'Este e-mail já está cadastrado em outra conta.' }, { status: 409 });
+      }
+      if (uniqueTarget?.includes('cpf')) {
+        return NextResponse.json({ error: 'CONFLICT', message: 'Este CPF já está cadastrado no sistema.' }, { status: 409 });
+      }
       logger.error('[GESTOR ATHLETES POST]', error);
       return reportApiError(error);
     }

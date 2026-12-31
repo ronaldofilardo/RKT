@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { getPrismaUniqueTarget } from '@/lib/prisma-error.logic';
+import { PUBLIC_SIGNUP_CONFLICT_MESSAGE } from './signup-conflict.constants';
 import { createGuardianTutelaBundle, GuardianSignupError } from './signup-guardian-tutela.logic';
 import { respondGuardianSignup } from './signup-session.logic';
 import type { SignupInput } from './signup-post.logic';
@@ -56,10 +57,17 @@ export async function registerGuardianSignup(deps: GuardianSignupDeps): Promise<
     if (error instanceof GuardianSignupError) {
       return NextResponse.json({ error: error.code, message: error.message }, { status: error.status });
     }
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      return NextResponse.json({ error: 'CONFLICT', message: 'Conta já existe' }, { status: 409 });
+    const uniqueTarget = getPrismaUniqueTarget(error);
+    if (uniqueTarget !== null) {
+      if (uniqueTarget.includes('guardian_links')) {
+        return NextResponse.json(
+          { error: 'MONOTUTELA_CONFLICT', message: 'Este menor já possui um responsável legal ativo.' },
+          { status: 409 },
+        );
+      }
+      return NextResponse.json({ error: 'CONFLICT', message: PUBLIC_SIGNUP_CONFLICT_MESSAGE }, { status: 409 });
     }
     logger.error('[SIGNUP GUARDIAN POST]', error);
-    return NextResponse.json({ error: 'INTERNAL_ERROR' }, { status: 500 });
+    return NextResponse.json({ error: 'INTERNAL_ERROR', message: 'Erro interno do servidor' }, { status: 500 });
   }
 }

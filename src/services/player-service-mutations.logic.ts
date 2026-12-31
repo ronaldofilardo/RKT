@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import { Rankings } from '@/schemas/contracts';
-import { ConflictError, getPrismaErrorCode } from '@/lib/errors';
+import { resolvePlayerUniqueConflict } from '@/lib/prisma-error.logic';
 import { normalizeNickname } from '@/core/athlete/nickname';
 import { cleanCpf, getCpfLast2 } from '@/core/athlete/cpf';
 import { hashCpf } from '@/core/athlete/cpf-hash';
@@ -45,9 +45,8 @@ export async function updatePlayer(id: string, data: UpdatePlayerInput) {
     }
     return updated;
   } catch (error) {
-    if (getPrismaErrorCode(error) === 'P2002') {
-      throw new ConflictError('Apelido já está em uso', { code: 'NICKNAME_TAKEN' });
-    }
+    const conflict = resolvePlayerUniqueConflict(error);
+    if (conflict) throw conflict;
     throw error;
   }
 }

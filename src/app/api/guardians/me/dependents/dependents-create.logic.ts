@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { isMinor } from '@/core/access/age';
+import { getPrismaUniqueTarget } from '@/lib/prisma-error.logic';
 import { invalidateActor } from '@/services/accessService';
 import {
   createGuardianTutelaBundle,
@@ -69,6 +70,13 @@ export async function createGuardianDependent(
   } catch (error) {
     if (error instanceof GuardianSignupError) {
       return { ok: false, status: error.status, error: error.code, message: error.message };
+    }
+    const uniqueTarget = getPrismaUniqueTarget(error);
+    if (uniqueTarget?.includes('guardian_links')) {
+      return { ok: false, status: 409, error: 'MONOTUTELA_CONFLICT', message: 'Este menor já possui um responsável legal ativo.' };
+    }
+    if (uniqueTarget?.includes('cpf')) {
+      return { ok: false, status: 409, error: 'CPF_ALREADY_IN_USE', message: 'Este CPF já está cadastrado para outro atleta.' };
     }
     throw error;
   }

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { reportApiError } from '@/lib/api.logic';
 import { formatZodMessage } from '@/lib/api-response.logic';
+import { getPrismaUniqueTarget } from '@/lib/prisma-error.logic';
 import { PatchSchema } from './patch-logic';
 import { handleAthleteStatusPatch } from './athletes-status.logic';
 import { assertAthleteUserCpfChangeAllowed } from './patch-identity-guard.logic';
@@ -59,6 +60,10 @@ export async function handleAthletePatch(
     });
     return NextResponse.json({ ok: true }, { status: 200 });
   } catch (error) {
+    const uniqueTarget = getPrismaUniqueTarget(error);
+    if (uniqueTarget?.includes('cpf')) {
+      return NextResponse.json({ error: 'CONFLICT', message: 'CPF já cadastrado para outro atleta.' }, { status: 409 });
+    }
     logger.error('[ATHLETE PATCH]', error);
     return reportApiError(error);
   }

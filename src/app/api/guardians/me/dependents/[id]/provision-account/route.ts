@@ -4,6 +4,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
 import { logger } from '@/lib/logger';
 import { extractClientIp, hashIp } from '@/lib/hash-ip';
+import { getPrismaUniqueTarget } from '@/lib/prisma-error.logic';
 import { provisionDependentUserTx } from './provision-account.logic';
 
 const BodySchema = z.object({
@@ -61,8 +62,18 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       if (err instanceof Error && err.message === 'ACCOUNT_ALREADY_EXISTS') {
         return NextResponse.json({ error: 'ACCOUNT_ALREADY_EXISTS', message: 'Conta já habilitada.' }, { status: 409 });
       }
+      const uniqueTarget = getPrismaUniqueTarget(err);
+      if (uniqueTarget !== null) {
+        if (uniqueTarget.includes('cpf')) {
+          return NextResponse.json({ error: 'CPF_ALREADY_IN_USE', message: 'Este CPF já está cadastrado em outra conta.' }, { status: 409 });
+        }
+        if (uniqueTarget.includes('email')) {
+          return NextResponse.json({ error: 'EMAIL_ALREADY_IN_USE', message: 'Este e-mail já está cadastrado em outra conta.' }, { status: 409 });
+        }
+        return NextResponse.json({ error: 'CONFLICT', message: 'Já existe uma conta com estes dados.' }, { status: 409 });
+      }
       logger.error('[PROVISION ACCOUNT]', err);
-      return NextResponse.json({ error: 'INTERNAL_ERROR' }, { status: 500 });
+      return NextResponse.json({ error: 'INTERNAL_ERROR', message: 'Erro interno do servidor' }, { status: 500 });
     }
   });
 }

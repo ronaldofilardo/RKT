@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z, ZodError } from 'zod';
 import { ApiError } from './errors';
 import { logger } from './logger';
-import { logPrismaSchemaDrift } from './prisma-error.logic';
+import { isPrismaUniqueConflict, logPrismaSchemaDrift } from './prisma-error.logic';
 
 /** Resposta JSON padronizada para APIs. */
 export function jsonResponse<T>(
@@ -77,6 +77,11 @@ export function reportApiError(error: unknown): NextResponse {
       response.headers.set('Retry-After', String((error as any).retryAfterSeconds));
     }
     return response;
+  }
+
+  if (isPrismaUniqueConflict(error)) {
+    const conflict = { error: 'CONFLICT', message: 'Registro já existe ou conflita com dados existentes.' };
+    return NextResponse.json({ ...conflict, data: conflict }, { status: 409 });
   }
 
   // Erro inesperado — não expor detalhes

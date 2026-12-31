@@ -422,7 +422,16 @@
         "src/services/player-service-mutations.logic.ts",
         "src/services/player-deep-merge-artifacts.logic.ts",
         "src/app/api/matches/[id]/finish/finish-notify.logic.ts",
-        "src/app/api/gestor/athletes-account-check.logic.ts"
+        "src/app/api/gestor/athletes-account-check.logic.ts",
+        "src/services/player-create-row.logic.ts",
+        "src/app/api/auth/signup/signup-conflict.constants.ts",
+        "src/app/api/auth/signup/signup-post.logic.ts",
+        "src/app/api/auth/signup/signup-claim.logic.ts",
+        "src/app/api/auth/signup/signup-guardian.logic.ts",
+        "src/app/api/auth/signup-gestor-service.ts",
+        "src/app/api/guardians/me/dependents/[id]/provision-account/route.ts",
+        "src/app/api/gestor/athletes/[id]/patch-handler.logic.ts",
+        "src/app/api/gestor/athletes/route.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 15 }],
@@ -530,7 +539,12 @@
         "src/app/api/matches/pool/__tests__/pool-cache.test.ts",
         "src/services/__tests__/spectator-feed.fingerprint.parity.test.ts",
         "src/services/__tests__/player-deep-merge-artifacts.scope.test.ts",
-        "src/app/api/matches/[id]/finish/__tests__/finish-notify.scope.test.ts"
+        "src/app/api/matches/[id]/finish/__tests__/finish-notify.scope.test.ts",
+        "src/lib/__tests__/prisma-p2002-response.test.ts",
+        "src/services/__tests__/player-p2002-conflict.test.ts",
+        "src/app/api/auth/signup/__tests__/signup-cpf-conflict.test.ts",
+        "src/app/api/guardians/me/dependents/__tests__/dependents-p2002.test.ts",
+        "src/app/api/gestor/athletes/[id]/__tests__/patch-handler-p2002.test.ts"
       ],
       "rules": {
         "complexity": ["error", { "max": 6 }],

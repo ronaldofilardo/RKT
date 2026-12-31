@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import type { GestorSignupInput } from '@/lib/validators/gestor-signup.schema';
 import { resolveUniqueSlug } from './signup-gestor-logic';
+import { PUBLIC_SIGNUP_CONFLICT_MESSAGE } from './signup/signup-conflict.constants';
 import { recordTermsAcceptance } from '@/services/terms-acceptance.service';
 
 type GestorClubInput = GestorSignupInput & { ipHash?: string | null; userAgent?: string | null };
@@ -75,13 +76,13 @@ export async function createGestorClub(input: GestorClubInput) {
 
 async function validateGestorClubDuplicates(cnpj: string, responsibleCpf: string, legalRepCpf: string, responsibleEmail: string) {
   const existingCnpj = await prisma.trainingCenter.findUnique({ where: { cnpj } });
-  if (existingCnpj) return { error: 'CONFLICT', message: 'CNPJ já cadastrado', status: 409 } as const;
+  if (existingCnpj) return { error: 'CONFLICT', message: PUBLIC_SIGNUP_CONFLICT_MESSAGE, status: 409 } as const;
 
   const existingCpf = await prisma.user.findFirst({ where: { OR: [{ cpf: responsibleCpf }, { cpf: legalRepCpf }] } });
-  if (existingCpf) return { error: 'CONFLICT', message: 'CPF já cadastrado no sistema', status: 409 } as const;
+  if (existingCpf) return { error: 'CONFLICT', message: PUBLIC_SIGNUP_CONFLICT_MESSAGE, status: 409 } as const;
 
   const existingEmail = await prisma.user.findUnique({ where: { email: responsibleEmail } });
-  if (existingEmail) return { error: 'CONFLICT', message: 'E-mail já cadastrado no sistema', status: 409 } as const;
+  if (existingEmail) return { error: 'CONFLICT', message: PUBLIC_SIGNUP_CONFLICT_MESSAGE, status: 409 } as const;
 
   return null;
 }

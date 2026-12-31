@@ -102,6 +102,7 @@ describe('Characterization & Security: POST /api/auth/signup', () => {
         id: 'p-prov',
         cpfHash: 'hash-qualquer',
         cpfLast2: '25',
+        birthDate: new Date(birthDateAdulto),
         userId: null,
         identityStatus: 'PROVISIONAL',
       });

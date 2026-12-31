@@ -97,7 +97,7 @@ describe('createGestorClub', () => {
     mockPrisma.trainingCenter.findUnique.mockResolvedValue({ id: 'ct-existing' });
     const result = await mod.createGestorClub(baseInput);
     expect((result as any).error).toBe('CONFLICT');
-    expect((result as any).message).toBe('CNPJ já cadastrado');
+    expect((result as any).message).toBe('Não foi possível concluir o cadastro com os dados informados. Se você já possui conta, tente entrar ou recuperar sua senha.');
     expect(mockPrisma.trainingCenter.create).not.toHaveBeenCalled();
   });
 
@@ -105,14 +105,14 @@ describe('createGestorClub', () => {
     mockPrisma.user.findFirst.mockResolvedValue({ id: 'u-existing', cpf: '11144477735' });
     const result = await mod.createGestorClub(baseInput);
     expect((result as any).error).toBe('CONFLICT');
-    expect((result as any).message).toBe('CPF já cadastrado no sistema');
+    expect((result as any).message).toBe('Não foi possível concluir o cadastro com os dados informados. Se você já possui conta, tente entrar ou recuperar sua senha.');
   });
 
   it('rejeita e-mail duplicado', async () => {
     mockPrisma.user.findUnique.mockResolvedValue({ id: 'u-existing', email: 'joao@teste.com' });
     const result = await mod.createGestorClub(baseInput);
     expect((result as any).error).toBe('CONFLICT');
-    expect((result as any).message).toBe('E-mail já cadastrado no sistema');
+    expect((result as any).message).toBe('Não foi possível concluir o cadastro com os dados informados. Se você já possui conta, tente entrar ou recuperar sua senha.');
   });
 
   it('cria TrainingCenter com status ACTIVE', async () => {
