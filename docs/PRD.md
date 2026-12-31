@@ -1,6 +1,6 @@
 # PRD — RKT (RKT App)
 
-> **Atualizado em:** 2026-12-30 · **Commit:** `2fbd325e` (regras de schema em [ESQUEMA_BANCO.md](ESQUEMA_BANCO.md); arquitetura em [ARCHITECTURE.md](ARCHITECTURE.md))
+> **Atualizado em:** 2026-12-30 · **Commit:** `7b1d4137` (regras de schema em [ESQUEMA_BANCO.md](ESQUEMA_BANCO.md); arquitetura em [ARCHITECTURE.md](ARCHITECTURE.md))
 
 ## 1. Visão Geral
 
@@ -10,8 +10,8 @@
 
 ## 2. O que o app faz
 
-- Autenticação JWT (login/logout) com **sessão única ativa entre dispositivos** (`sessionVersion`), controle de acesso por papel (RBAC), fluxo de onboarding inicial (`User.onboardedAt`), **aceite legal Camada 1 obrigatório no primeiro acesso de convidados**, **validação inline orientada pela Lei de Postel** e trilha de auditoria de acessos e termos versionados.
-- Gestão de atletas (cadastro, edição, busca inline alinhada a Localidade/Rankings, aba somente leitura **Atletas encerrados** com mascaramento LGPD, distinção canônica **Atleta Independente × Atleta Avulso** com badges de origem, deep merge transacional pós-cadastro via `AthleteClaim`, solicitações bilaterais `PlayerCT.initiatedBy` e cadastro multi-filhos ECA).
+- Autenticação JWT (login/logout) com **sessão única ativa entre dispositivos** (`sessionVersion`), controle de acesso por papel (RBAC), fluxo de onboarding inicial (`User.onboardedAt`), **aceite legal Camada 1 obrigatório no primeiro acesso de convidados**, **validação inline orientada pela Lei de Postel**, **blindagem CWE-598** (`method="post"` em todos os formulários, guarda pré-hidratação, redirect `303` no middleware para credenciais em query string e redação de segredos nos logs) e trilha de auditoria de acessos e termos versionados.
+- Gestão de atletas (cadastro, edição, busca inline alinhada a Localidade/Rankings, aba somente leitura **Atletas encerrados** com mascaramento LGPD, distinção canônica **Atleta Independente × Atleta Avulso** com badges de origem, deep merge transacional pós-cadastro via `AthleteClaim`, solicitações bilaterais `PlayerCT.initiatedBy`, cadastro multi-filhos ECA + beneficiários 18+ no Plano Família com Link de Primeiro Acesso, grupo familiar unificado em `Meu Atleta` e Pool `"Outros"` com origem estruturada e pseudonimização ECA de menores).
 - Criação de partidas de simples e duplas (formato, atletas, formação, torneio, saque inicial, condição de quadra), além de cartazes/templates de partidas para o pool e soft-delete (arquivamento) de partidas finalizadas pelo Gestor.
 - Anotação ao vivo ponto a ponto com placar em tempo real (formato curto + tooltip no cabeçalho), **`Winners` ao vivo** em *Estatísticas ao Vivo*, menu **`Mais`** no rodapé, indicador real de salvamento (`"Salvando ponto..."`), timeline, undo/redo, anulação auditada de ponto, marcação de **Quique/Pique na Quadra** (incluindo **1º saque e registro imediato**) e edição de placar sem perder o histórico.
 - Comentários por partida e por ponto (com exclusão auditada) e notas de áudio.
@@ -26,7 +26,8 @@
 - **Cobrança, Degustação e Assinaturas (Asaas):**
   - Catálogo dinâmico persistido no banco (`Plan`) com 5 planos (`Atleta Pro`, `Coach Start`, `Coach Pro`, `Academia Performance`, `Academia Full`) em ciclos mensal e anual.
   - **Degustação unificada (`561c614d`):** **30 dias** para Academias (`GESTOR_CT`) e **3 partidas / 30 dias** (o que ocorrer primeiro) para contas pessoais (`ATLETA_INDEPENDENTE`, `TREINADOR_PARTICULAR`, `ANOTADOR`). Contas `RESPONSAVEL` (modo básico) são gratuitas; `ADMIN` e `SUPORTE` são isentos. Um **banner persistente** exibe o status de degustação ou isenção em todas as telas.
-  - **Política de Isenção em 2 Camadas (`BillingExemption`):** concessões ortogonais de acesso (`ACCESS_GRANT`: tempo e/ou partidas) e desconto financeiro (`FEE_DISCOUNT`: percentual/fixo e ciclos), geridas exclusivamente pelo Suporte e sincronizadas com o Asaas.
+  - **Política de Isenção em 2 Camadas (`BillingExemption`):** concessões ortogonais de acesso (`ACCESS_GRANT`: tempo e/ou partidas com combinador `E`/`OU`, promoção opcional de Conta Básica para `Responsável Pro`/`Família` via `grantedPlanTier`) e desconto financeiro (`FEE_DISCOUNT`: percentual/fixo e ciclos), geridas exclusivamente pelo Suporte com histórico global/por conta (`matchesUsedAtClose`) e sincronizadas com o Asaas.
+  - **Módulo Financeiro global (`/financeiro` + aba em `/responsavel`):** exibe plano atual, cobertura, método de pagamento, descontos e histórico de faturas para todas as contas pagantes (bloqueado para menores tutelados com `403 MINOR_NO_BILLING`).
   - **Encerramento com carência de 7 dias:** encerramento self-service de conta aplica janela de arrependimento de 7 dias com handoff obrigatório de menores e fluxo bilateral `ClubUnlinkRequest`.
   - **Bloqueio de exclusão em degustação:** partidas não podem ser excluídas (`DELETE`) durante o período de degustação (`FREE_TRIAL`/`LAST_FREE`).
   - **Hierarquia PF e tutela:** planos de Treinador Particular (`COACH_START`/`COACH_PRO`) também liberam a área `ATLETA` (o inverso não se aplica); Responsáveis podem assinar por dependentes menores (`Subscription.playerId`).

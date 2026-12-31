@@ -2,7 +2,7 @@
 
 > Gerado por engenharia reversa (RE-DOC) a partir do código-fonte.
 > **Este é um dos 6 arquivos-canônicos do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
-> **Data da atualização:** 2026-12-30 · **Commit:** `2fbd325e` (Sincronizado com `ESQUEMA_BANCO.md` e `MEMORY.md` §2.73)
+> **Data da atualização:** 2026-12-30 · **Commit:** `7b1d4137` (Sincronizado com `ESQUEMA_BANCO.md` e `MEMORY.md` §2.74)
 
 ---
 
@@ -44,13 +44,13 @@ rkt/
 ├── prisma/
 │   ├── schema.prisma       # 40 models + 29 enums (ver docs/ESQUEMA_BANCO.md)
 │   ├── seed.ts             # Seed do banco
-│   ├── migrations/         # 68 migrações (init → billing_exemptions_check_constraints)
+│   ├── migrations/         # 73 migrações (init → backfill_adult_pool_visible)
 │   └── legacy_sql/         # SQL legado de migração anterior
 ├── public/                 # Assets estáticos (24 snapshots .webp em images/academy/)
 ├── scripts/                # Infra de teste/build: run-tests, check-no-skipped-tests,
 │                           # validate-spec-drift, check-r03-line-limit, help:index, mutation runner
 ├── src/
-│   ├── app/                # App Router (48 pages + 183 API routes + error/not-found)
+│   ├── app/                # App Router (49 pages + 186 API routes + error/not-found)
 │   │   ├── api/            # Backend HTTP (auth, admin, players, matches/*)
 │   │   ├── admin/          # Gestão de usuários (somente ADMIN)
 │   │   ├── atletas/        # CRUD de atletas e rankings
@@ -79,7 +79,7 @@ rkt/
 │   ├── schemas/            # Contratos Zod (match, player, user, annotation, rally)
 │   ├── services/           # Camada de negócio: matchService, playerService,
 │   │                       # annotationSessionService, matchRepository, adminService
-│   ├── middleware.ts       # Guard de rota JWT + injeção x-user-* + RBAC
+│   ├── middleware.ts       # Guard de rota JWT + sanitização CWE-598 (303) + x-user-* + RBAC
 │   ├── test-helpers/       # Fábricas de token/header para testes
 │   └── types/              # Declarações ambient (bcryptjs.d.ts)
 ├── tests/setup.ts          # Setup global do Jest

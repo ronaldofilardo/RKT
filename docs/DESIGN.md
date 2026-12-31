@@ -2,7 +2,7 @@
 
 > Design System extraído de `src/app/css/tokens/` (`dark-theme.css`, `light-theme-media.css`, `light-theme-class.css`), importados por `src/app/globals.css`, além de `src/app/design-system.css` e `tailwind.config.ts` (RE-DOC).
 > **Este é um dos 6 arquivos-canônicos do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
-> **Data da análise:** 2026-12-30 · **Commit:** `2fbd325e` (inclui Ondas 1–11 de UI, Lei de Postel/feedback 0,1s e alinhamento Hallmark Floor na Academy)
+> **Data da análise:** 2026-12-30 · **Commit:** `7b1d4137` (inclui Ondas 1–11 de UI, Lei de Postel/feedback 0,1s, alinhamento Hallmark Floor na Academy e redesign do Painel do Responsável `/responsavel`)
 > Identidade vigente: **Telemetry Design System (Broadcast-Grade)** com **Dual-Theme** (Light/Dark via `ThemeContext`).
 
 ---

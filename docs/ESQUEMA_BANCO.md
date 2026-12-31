@@ -1,8 +1,8 @@
 # Esquema do Banco de Dados — RKT
 
-> **Atualizado em:** 2026-12-30 · **Commit:** `2fbd325e`
+> **Atualizado em:** 2026-12-30 · **Commit:** `7b1d4137`
 
-PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **40 models + 29 enums**, **68 migrations**).
+PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **40 models + 29 enums**, **73 migrations** — incluindo `billing_exemptions_granted_plan_tier`, `billing_exemptions_combine_mode`, `billing_exemptions_matches_used_at_close`, `guardian_gate_family_adult` e `backfill_adult_pool_visible`).
 
 Regras de leitura por tabela aplicadas conforme a estratégia híbrida em 2 fases ([ste-dev.md](ste-dev.md)):
 

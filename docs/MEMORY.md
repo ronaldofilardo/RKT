@@ -3,8 +3,26 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-12-30 · **Commit:** `2fbd325e`
+**Última Atualização:** 2026-12-30 · **Commit:** `7b1d4137`
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+## 2.74 Consolidação 2026-12-30 (Isenções Avançadas, Financeiro Global, Plano Família 18+, Pool Outros/ECA, Acesso do Gestor e Blindagem CWE-598) — 2026-12-30
+- **Isenções Avançadas, Financeiro Global e Acesso de Dependentes (`de1b79fa`):**
+  - Promoção temporária de Conta Básica do Responsável para `Responsável Pro` ou `Família` via isenção (`BillingExemption.grantedPlanTier`, migration `20261230020000`), combinador `E`/`OU` na Camada 1 (`combineMode`, `20261230030000`) e histórico global/por conta no `/suporte` com snapshot `matchesUsedAtClose` (`20261230040000`).
+  - Módulo **Financeiro** global (`/financeiro` + aba dedicada em `/responsavel`, bloqueado para menores tutelados com `403 MINOR_NO_BILLING`) e enriquecimento de método de pagamento/desconto no Gestor.
+  - Link de Primeiro Acesso para dependentes (`POST /api/guardians/me/dependents/[id]/first-access-link` com guarda anti-takeover `409`) e suporte a beneficiários maiores de 18 anos no Plano Família (`GuardianGateStatus.FAMILY_ADULT`, migration `20261230050000`).
+- **Grupo Familiar em `/match/new` e Pool `"Outros"` com Origem e Conformidade ECA (`02b353f5`):**
+  - Grupo familiar resolvido para titular e membros em `Meu Atleta` (`/match/new`, `family-group.logic.ts`, `me-family.logic.ts`, `players-get-scope.logic.ts`).
+  - Pool `"Outros"` (`src/core/access/pool.ts`, `player-service-pool.logic.ts`): exibe origem estruturada (`Clube · <Nome>`, `Treinador · <Nome>`, `Independente` ou `Atleta menor (Pool)`), corrige conflito ECA (pseudonimização estrita de menores via `@nickname` / `Atleta #<código>` sem nome civil nem clube), busca por `name` restrita a adultos no pool global, `poolVisible = true` por padrão para novos adultos 18+ e migration de backfill `20261230060000_backfill_adult_pool_visible`.
+- **Painel do Responsável — Redesign Hallmark, Dependente 18+ e UX/Privacidade (`e80fbfb1`):**
+  - `AddDependentModal` com parentesco 18+ (`CONJUGE`, `FILHO_MAIOR`, `PAI_MAE`, `OUTRO_FAMILIAR`) e `DiscardConfirmDialog`; redesign Hallmark Floor de `/responsavel` e aba `Autorizações` (`dependent-consent-rows.tsx`); importação estática de `GuardianTabFinanceiro` (fix de `ChunkLoadError`).
+  - Nomenclatura atualizada para menores e 18+ (`Painel do Responsável`, `Família e Dependentes`, `Responsável / Família`), cabeçalho unificado em `Partidas`, ocultação de `Log de Acessos Recentes` (LGPD) em `Acessos` e aviso sem `403` em `Avisos` para beneficiários 18+.
+- **Acesso do Gestor a Partidas Externas Não-Privadas e Isolamento Multi-CT (`36561b8c`):**
+  - `Ao vivo` liberado para gestor de atleta em partida externa não-privada (`canWatchMatch` com `allowParticipantClubGestor` + `isViewerDirectlyInvolved = false` preservando pseudonimização ECA para adversários menores).
+  - Bloqueio completo de partidas `PRIVATE` de terceiros em `Meu clube`, `Outros`, `/feed`, `/report`, `/assign` e `/annotate`.
+  - `Indicar` (designar treinador) isolado por `ctId` em `match-assign.logic.ts` (multi-clube sem clobbering); `isClubOwned` calculado no servidor ocultando `Editar`/`Excluir` em partidas externas e restringindo `Finalizar` à própria anotação do gestor.
+- **Blindagem CWE-598 — Credenciais em GET/URL e Redação de Logs (`7b1d4137`):**
+  - `method="post"` em todos os 22 `<form>` do projeto + teste estático anti-regressão (`form-method-post-guard.test.ts`); guarda pré-hidratação `useHydrated` em `/login`, `/signup` e `/trocar-senha`; `stripSensitiveQueryRedirect` no `middleware.ts` (`303`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`); redação automática de senhas/tokens/Bearer em `logger-redact.logic.ts` (`logger.ts` e `logger-dev-env.ts`).
 
 ## 2.73 Consolidação 2026-12-26..2026-12-30 (Encerramento 7d, Camada 1, Ondas UI 1–11, Sessão Única, Isenção 2 Camadas, Quique 1º Saque e Lei de Postel) — 2026-12-30
 - **Encerramento 7d, Handoff de Menores e Termos Camada 1 (`89ea2c7d`, `5be2222d`, `f37a26d0`, `8b4bd8bf`, `367449b0`):**

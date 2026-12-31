@@ -1,6 +1,6 @@
 # 📋 Tarefas do Projeto RKT
 
-> **Última atualização:** 2026-12-24
+> **Última atualização:** 2026-12-30 · **Commit:** `7b1d4137`
 > **Fonte única de verdade para o backlog do projeto.**
 
 ---

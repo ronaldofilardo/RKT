@@ -1,6 +1,6 @@
 # Fluxo do Usuário — RKT
 
-> **Atualizado em:** 2026-12-30 · **Commit:** `2fbd325e` — baseado nas telas e rotas reais de `src/app/` e `src/core/access/areas.ts`.
+> **Atualizado em:** 2026-12-30 · **Commit:** `7b1d4137` — baseado nas telas e rotas reais de `src/app/` e `src/core/access/areas.ts`.
 
 Do login ao fim da partida, incluindo sessão única, aceite legal Camada 1, degustação/isenção com banner persistente, vínculos ECA, encerramento 7d, Quique no 1º saque/imediato e roteamento por área.
 
@@ -44,10 +44,10 @@ graph TD
 
 | # | Tela | Caminho | Função |
 |---|------|---------|--------|
-| 1 | Login | `/login` | Autenticação JWT (cookies `rkt_access_token`, `access_token`) |
+| 1 | Login | `/login` | Autenticação JWT (`method="post"` + guarda pré-hidratação + sanitização CWE-598 no middleware; cookies `rkt_access_token`, `access_token`) |
 | 2 | Onboarding | `/onboarding` | Boas-vindas iniciais (`POST /api/auth/onboarding/complete`, grava `User.onboardedAt`) |
-| 3 | Dashboard | `/dashboard` | Hub principal: partidas finalizadas, ao vivo, pendentes, barra de degustação |
-| 4 | Criação de partida | `/match/new` | Formato, atletas, torneio, saque inicial, condição de quadra; bloqueado para atleta de clube (`ClubAthleteBlockedView`) |
+| 3 | Dashboard | `/dashboard` | Hub principal: partidas finalizadas, ao vivo, pendentes, barra de degustação e atalho para `/financeiro` |
+| 4 | Criação de partida | `/match/new` | Formato, atletas (grupo familiar em `Meu Atleta` + Pool `"Outros"` com origem e pseudonimização ECA), torneio, saque inicial, condição de quadra; bloqueado para atleta de clube (`ClubAthleteBlockedView`) |
 | 5 | Detalhe / Pré-jogo | `/match/[id]` | Destino de partidas agendadas no futuro, visualização pré-jogo e sessões |
 | 6 | Scoring ao vivo | `/match/[id]/scoring` | Anotação ponto a ponto, Quique/Pique na quadra (**1º saque e registro imediato**), placar (formato curto + tooltip), `Winners` ao vivo, menu **`Mais`**, status real `"Salvando ponto..."`, timeline, undo/redo, edição de placar |
 | 7 | Relatório | `/match/[id]/report` | Estatísticas por set, Fio do Jogo, radar, saque/recepção, **Heatmap de Pique na Quadra** e exportação |
