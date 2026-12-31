@@ -58,7 +58,7 @@ export function Tabs<T extends string = string>({
             data-tour={item.dataTour}
             onClick={() => onChange(item.key)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`px-3 py-2 text-xs sm:text-sm font-medium border-b-2 flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded-t-md ${
+            className={`px-3 py-2 text-xs sm:text-sm font-medium border-b-2 flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded-t-md ${
               isActive
                 ? 'border-telemetry-blue-light text-telemetry-text-primary font-semibold'
                 : 'border-transparent text-telemetry-text-muted hover:text-telemetry-text-primary'
@@ -66,7 +66,7 @@ export function Tabs<T extends string = string>({
           >
             <span>{item.label}</span>
             {hasBadge && (
-              <span className="ml-0.5 inline-flex items-center justify-center min-w-[18px] h-4 px-1.5 rounded-full bg-telemetry-elevated text-telemetry-text-primary border border-telemetry-border/20 text-[10px] font-bold tabular-nums">
+              <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-4 px-2 rounded-full bg-telemetry-elevated text-telemetry-text-primary border border-telemetry-border/20 text-[10px] font-bold tabular-nums">
                 {item.badge}
               </span>
             )}

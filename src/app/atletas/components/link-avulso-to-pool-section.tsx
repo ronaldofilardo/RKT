@@ -63,23 +63,23 @@ export function LinkAvulsoToPoolSection({ avulsoPlayerId, avulsoName }: LinkAvul
             Vincule &ldquo;{avulsoName}&rdquo; ao perfil no pool público para unificar o histórico após confirmação.
           </p>
         </div>
-        <button type="button" onClick={() => setExpanded((v) => !v)} className="px-2.5 py-1 rounded-lg text-xs font-medium border border-telemetry-border text-telemetry-text-secondary hover:bg-telemetry-card">
+        <button type="button" onClick={() => setExpanded((v) => !v)} className="px-2.5 py-1 rounded-lg text-xs font-medium border border-telemetry-border/20 text-telemetry-text-secondary hover:bg-telemetry-card">
           {expanded ? 'Fechar' : 'Vincular conta'}
         </button>
       </div>
       {expanded && (
         <div className="mt-2.5 space-y-2">
           <div className="flex gap-2">
-            <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar nome no pool público..." className="flex-1 px-2.5 py-1.5 text-xs rounded-lg bg-telemetry-bg-base border border-telemetry-border text-telemetry-text-primary" />
-            <button type="button" onClick={handleSearch} disabled={searching || query.trim().length < 2} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-telemetry-accent text-telemetry-bg-base disabled:opacity-50">
+            <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar nome no pool público..." className="flex-1 px-2.5 py-1.5 text-xs rounded-lg bg-telemetry-base border border-telemetry-border/20 text-telemetry-text-primary" />
+            <button type="button" onClick={handleSearch} disabled={searching || query.trim().length < 2} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-telemetry-blue text-white disabled:opacity-50">
               {searching ? 'Buscando...' : 'Buscar'}
             </button>
           </div>
           {statusMsg && <p className="text-xs text-telemetry-text-secondary">{statusMsg}</p>}
           {candidates.map((c) => (
-            <div key={c.id} className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-telemetry-bg-base border border-telemetry-border/40 text-xs">
+            <div key={c.id} className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-telemetry-base border border-telemetry-border/40 text-xs">
               <span className="truncate text-telemetry-text-primary">{c.name}{c.club ? ` · ${c.club}` : ''}</span>
-              <button type="button" disabled={submittingId === c.id} onClick={() => handleRequestLink(c)} className="px-2.5 py-1 rounded bg-telemetry-accent/15 text-telemetry-accent font-medium hover:bg-telemetry-accent/25 disabled:opacity-50">
+              <button type="button" disabled={submittingId === c.id} onClick={() => handleRequestLink(c)} className="px-2.5 py-1 rounded bg-telemetry-blue/15 text-telemetry-blue-light font-medium hover:bg-telemetry-blue/25 disabled:opacity-50">
                 Solicitar vínculo
               </button>
             </div>

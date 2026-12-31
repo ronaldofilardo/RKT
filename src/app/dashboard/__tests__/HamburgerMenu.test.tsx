@@ -332,18 +332,16 @@ describe('DashboardPage - Menu Hamburguer (TD-046)', () => {
 
     await openMenu();
 
-    // Verifica que o menu tem múltiplos itens de navegação
-    // Busca todos os botões que contêm emojis (padrão dos itens do menu)
-    const allButtons = screen.getAllByRole('button');
-    const menuButtons = allButtons.filter(btn => 
-      btn.textContent?.match(/[🏠📜📝🔴⏳👤⚙️🚪]/)
-    );
+    // Verifica que o menu tem múltiplos itens de navegação com ícones SVG
+    const nav = screen.getByRole('navigation', { name: 'Menu' });
+    const menuButtons = Array.from(nav.querySelectorAll('ul li button'));
     
     // Deve ter pelo menos 6 itens de menu
     expect(menuButtons.length).toBeGreaterThanOrEqual(6);
     
-    // Verifica que os botões têm classes de estilo adequadas
+    // Verifica que os botões têm ícone SVG e classes de estilo adequadas
     menuButtons.forEach(btn => {
+      expect(btn.querySelector('svg')).toBeInTheDocument();
       expect(btn.className).toContain('rounded-lg');
       expect(btn.className).toContain('transition-colors');
     });

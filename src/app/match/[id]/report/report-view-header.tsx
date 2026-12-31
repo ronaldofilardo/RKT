@@ -1,6 +1,7 @@
 import type { ReportData } from './report.types';
 import { formatDate } from './report-view.logic';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { ArrowLeftIcon } from '@/components/help/help-icons';
 import { usePlayerColors } from '@/components/ui/player-color.context';
 import { getMatchFormatDisplayLabel } from '@/app/gestor/club-matches.logic';
 
@@ -40,7 +41,7 @@ export function ReportHeader({ report, onContinue, onDashboard, onStartTour, sho
   const stateLabel = STATE_LABELS[report.state] ?? 'Aguardando';
 
   return (
-    <header className="sticky top-0 z-30 bg-telemetry-card/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-3 sm:py-4 shadow-md">
+    <header className="sticky top-0 z-30 bg-telemetry-card/95 backdrop-blur-md border-b border-telemetry-border/15 px-4 sm:px-6 py-3 sm:py-4 shadow-md">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
         <div className="flex items-start sm:items-center gap-3 sm:gap-5 min-w-0">
           <BrandLogo size="xl" href="/dashboard" priority />
@@ -61,13 +62,13 @@ export function ReportHeader({ report, onContinue, onDashboard, onStartTour, sho
         </div>
         <div className="flex flex-wrap justify-start md:justify-end gap-2 sm:gap-3 shrink-0">
           {onStartTour && (
-            <button type="button" onClick={onStartTour} className="relative px-3.5 py-2 bg-telemetry-blue/10 border border-telemetry-blue/40 hover:bg-telemetry-blue/20 text-telemetry-blue-light font-semibold rounded-xl text-sm transition-colors cursor-pointer">
+            <button type="button" onClick={onStartTour} className="relative px-4 py-2 bg-telemetry-blue/10 border border-telemetry-blue/40 hover:bg-telemetry-blue/20 text-telemetry-blue-light font-semibold rounded-xl text-sm transition-colors cursor-pointer">
               ? Tour do relatório
-              {showTourBadge && <span className="absolute -top-2 -right-2 rounded-full bg-telemetry-volt px-1.5 py-0.5 text-[10px] font-bold text-telemetry-base">Novo</span>}
+              {showTourBadge && <span className="absolute -top-2 -right-2 rounded-full bg-telemetry-volt px-2 py-1 text-xs font-bold text-telemetry-base">Novo</span>}
             </button>
           )}
           {report.state !== 'FINISHED' && <button onClick={onContinue} className="px-4 py-2 bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-xl text-sm transition-opacity shadow-sm cursor-pointer">Continuar Anotação</button>}
-          <button onClick={onDashboard} className="px-4 py-2 bg-transparent border border-white/10 hover:bg-white/5 text-telemetry-text-primary font-semibold rounded-xl text-sm transition-colors cursor-pointer">← Dashboard</button>
+          <button onClick={onDashboard} className="inline-flex items-center gap-2 px-4 py-2 bg-transparent border border-telemetry-border/15 hover:bg-telemetry-elevated text-telemetry-text-primary font-semibold rounded-xl text-sm transition-colors cursor-pointer"><ArrowLeftIcon className="h-4 w-4 shrink-0" />Dashboard</button>
         </div>
       </div>
     </header>

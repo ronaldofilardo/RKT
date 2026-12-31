@@ -16,7 +16,7 @@ export function StrokeMatrixSection({ stats, player1Name, player2Name }: Advance
   return (
     <Section title="8. Estatísticas dos Golpes">
       <PlayerColumnHeader player1Name={player1Name} player2Name={player2Name} centerLabel="Golpes" />
-      <div className="text-[11px] text-telemetry-text-muted text-center mb-3">
+      <div className="text-xs text-telemetry-text-muted text-center mb-3">
         Formato: <span className="text-telemetry-text-primary font-bold">W</span> |{' '}
         <span className="text-telemetry-alert font-bold">EF</span> |{' '}
         <span className="text-telemetry-error font-bold">ENF</span> &bull;{' '}

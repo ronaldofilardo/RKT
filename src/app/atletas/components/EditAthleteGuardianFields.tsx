@@ -29,7 +29,7 @@ export function EditAthleteGuardianFields({
   return (
     <div className="bg-telemetry-elevated/40 border border-telemetry-border/30 rounded-xl p-3.5 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-telemetry-blue uppercase tracking-wide">
+        <span className="text-xs font-semibold text-telemetry-blue">
           Responsável Legal (Atleta Menor de Idade)
         </span>
         {immutable && (

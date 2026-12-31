@@ -177,34 +177,12 @@ const config: Config = {
         geist: ['var(--font-geist-sans)', 'var(--font-geist)', 'Geist', 'Segoe UI', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         'space-grotesk': ['var(--font-geist-sans)', 'Geist', 'Segoe UI', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'sans-serif'],
       },
-      fontSize: {
-        /**
-         * Escala Tipográfica (mobile-first)
-         * Uso: text-airtable-base, text-airtable-lg, etc.
-         */
-        'airtable-xs': ['12px', { lineHeight: '1.35', letterSpacing: '0.28px' }],
-        'airtable-sm': ['14px', { lineHeight: '1.35', letterSpacing: '0.28px' }],
-        'airtable-base': ['16px', { lineHeight: '1.35', letterSpacing: '0.18px' }],
-        'airtable-lg': ['20px', { lineHeight: '1.35', letterSpacing: '0.1px' }],
-        'airtable-xl': ['24px', { lineHeight: '1.25', letterSpacing: '0.12px' }],
-        'airtable-2xl': ['32px', { lineHeight: '1.25' }],
-        'airtable-3xl': ['40px', { lineHeight: '1.25' }],
-        'airtable-4xl': ['48px', { lineHeight: '1.15' }],
-      },
       /**
        * SPACING
-       * Uso: space-4, section-y-desktop, etc.
+       * Uso: section-y-desktop, etc.
        * Base: 4px (1rem = 16px)
        */
       spacing: {
-        'space-1': '4px',   // 0.25rem
-        'space-2': '8px',   // 0.5rem
-        'space-3': '12px',  // 0.75rem
-        'space-4': '16px',  // 1rem
-        'space-5': '20px',  // 1.25rem
-        'space-6': '24px',  // 1.5rem
-        'space-8': '32px',  // 2rem
-        'space-12': '48px', // 3rem
         'section-y-desktop': '96px',  // Espaçamento vertical de seção (desktop)
         'section-y-tablet': '64px',   // Espaçamento vertical de seção (tablet)
         'section-y-phone': '48px',    // Espaçamento vertical de seção (mobile)

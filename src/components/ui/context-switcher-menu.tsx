@@ -29,9 +29,9 @@ export function ContextSwitcherMenu({
     <div
       role="menu"
       aria-busy={isSwitching || undefined}
-      className={`absolute ${fullWidth ? 'left-0 w-full' : 'right-0 w-64'} mt-2 rounded-xl shadow-2xl bg-telemetry-card border border-telemetry-border/20 py-1.5 z-50 text-xs`}
+      className={`absolute ${fullWidth ? 'left-0 w-full' : 'right-0 w-64'} mt-2 rounded-xl shadow-2xl bg-telemetry-card border border-telemetry-border/20 py-2 z-50 text-xs`}
     >
-      <div className="px-3 py-1.5 text-telemetry-text-muted font-semibold uppercase tracking-wider text-[10px] border-b border-telemetry-border/10">
+      <div className="px-3 py-2 text-telemetry-text-muted font-semibold uppercase tracking-wider text-[10px] border-b border-telemetry-border/10">
         Alternar contexto
       </div>
       {availableContexts.map((ctx) => {

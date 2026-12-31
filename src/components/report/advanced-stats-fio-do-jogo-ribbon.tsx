@@ -23,7 +23,7 @@ function renderDivider(entry: Exclude<RibbonItem, { kind: 'point' }>) {
     );
   }
   const badge = (
-    <span data-testid={entry.isInitial ? 'ribbon-set-marker' : undefined} className="text-[9px] font-bold uppercase px-1 py-0.5 rounded bg-telemetry-elevated dark:bg-white/10 text-telemetry-text-muted self-center">
+    <span data-testid={entry.isInitial ? 'ribbon-set-marker' : undefined} className="text-[9px] font-semibold px-1 py-0.5 rounded bg-telemetry-elevated text-telemetry-text-muted self-center">
       {entry.label}
     </span>
   );
@@ -42,23 +42,23 @@ export function FioDoJogoRibbon({ ribbonPoints, inspectedPoint, onInspect, playe
   if (ribbonPoints.length === 0) return null;
 
   return (
-    <div className="bg-telemetry-card/70 dark:bg-black/20 rounded-xl border border-telemetry-border/15 dark:border-white/5 p-3.5">
+    <div className="bg-telemetry-card rounded-xl border border-telemetry-border/15 p-3.5">
       <div className="flex items-center justify-between text-xs mb-2">
-        <span className="font-bold text-telemetry-text-primary uppercase tracking-wider text-[11px]">
+        <span className="font-bold text-telemetry-text-primary text-xs">
           Ponto a Ponto
         </span>
-        <span className="text-[10px] text-telemetry-text-muted">Passe o mouse ou toque para inspecionar cada ponto</span>
+        <span className="text-xs text-telemetry-text-muted">Passe o mouse ou toque para inspecionar cada ponto</span>
       </div>
       <div className="overflow-x-auto pb-2 pt-1">
         <div className="flex items-stretch gap-1 min-w-max">
-          <div className="sticky left-0 z-20 flex flex-col justify-between gap-1.5 pr-2.5 mr-1 w-28 sm:w-36 shrink-0 bg-telemetry-card border-r border-telemetry-border/20 dark:border-white/10">
+          <div className="sticky left-0 z-20 flex flex-col justify-between gap-1.5 pr-2.5 mr-1 w-28 sm:w-36 shrink-0 bg-telemetry-card border-r border-telemetry-border/20">
             <div className="h-6 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-telemetry-volt shrink-0" />
-              <span className="text-[11px] font-semibold text-telemetry-text-primary truncate" title={player1Name}>{player1Name}</span>
+              <span className="text-xs font-semibold text-telemetry-text-primary truncate" title={player1Name}>{player1Name}</span>
             </div>
             <div className="h-6 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-telemetry-text-muted/60 dark:bg-white/90 shrink-0" />
-              <span className="text-[11px] font-semibold text-telemetry-text-muted truncate" title={player2Name}>{player2Name}</span>
+              <span className="text-xs font-semibold text-telemetry-text-muted truncate" title={player2Name}>{player2Name}</span>
             </div>
           </div>
           {items.map((entry) => {

@@ -21,7 +21,7 @@ export function MatchCardDates({ match }: MatchCardDatesProps) {
   return (
     <div
       data-testid="match-card-dates"
-      className="px-4 pb-2 pt-1 flex flex-wrap gap-x-3 text-[11px] font-medium text-telemetry-text-muted/70"
+      className="px-4 pb-2 pt-1 flex flex-wrap gap-x-3 text-xs font-medium text-telemetry-text-muted/70"
     >
       {createdAt && (
         <span title="Data de criação da partida">

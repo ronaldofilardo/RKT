@@ -37,9 +37,9 @@ export function ContextSwitcher({
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-label="Trocar clube ou contexto"
-        className={`${fullWidth ? 'w-full justify-between py-2 ' : 'py-1 '}flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium border border-telemetry-border/20 bg-telemetry-elevated/60 text-telemetry-text-primary hover:border-telemetry-blue/40 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer`}
+        className={`${fullWidth ? 'w-full justify-between py-2 ' : 'py-1 '}flex items-center gap-2 px-3 rounded-lg text-xs font-medium border border-telemetry-border/20 bg-telemetry-elevated text-telemetry-text-primary hover:border-telemetry-blue/40 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer`}
       >
-        <span className="flex items-center gap-1.5 min-w-0">
+        <span className="flex items-center gap-2 min-w-0">
           <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
           <span className={`${fullWidth ? '' : 'max-w-[130px] '}truncate`}>{current?.label ?? 'Contexto'}</span>
         </span>

@@ -15,9 +15,9 @@ export function MatchInfoDates({ match }: { match: DashboardMatchPayload }) {
   return (
     <div
       data-testid="edit-match-info-dates"
-      className="rounded-xl border border-white/10 bg-telemetry-card/60 px-4 py-3 space-y-1.5"
+      className="rounded-xl border border-telemetry-border/15 bg-telemetry-card px-4 py-3 space-y-1.5"
     >
-      <p className="text-[11px] font-bold uppercase tracking-wide text-telemetry-text-muted">
+      <p className="text-xs font-semibold text-telemetry-text-muted">
         Datas automáticas
       </p>
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-telemetry-text-muted">

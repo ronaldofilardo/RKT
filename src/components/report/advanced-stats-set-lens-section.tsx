@@ -39,8 +39,8 @@ export function SetLensSection({ stats, player1Name, player2Name, report }: Prem
             />
           )}
 
-          <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-black/25 border border-white/5">
-            <div className="text-[11px] font-bold text-telemetry-text-muted uppercase tracking-wider mb-2 text-center">
+          <div className="flex flex-col items-center justify-center p-3 rounded-xl bg-telemetry-card border border-telemetry-border/15">
+            <div className="text-xs font-semibold text-telemetry-text-muted mb-2 text-center">
               Radar de Desempenho ({scopeLabel})
             </div>
             <MiniRadarSvg
@@ -55,12 +55,12 @@ export function SetLensSection({ stats, player1Name, player2Name, report }: Prem
           </div>
         </div>
 
-        <div className="rounded-xl bg-black/20 border border-white/5 p-4 space-y-1">
+        <div className="rounded-xl bg-telemetry-card border border-telemetry-border/15 p-4 space-y-1">
           <div className="mb-2 space-y-1.5">
-            <div className="text-[11px] font-bold text-telemetry-text-muted uppercase tracking-wider text-center">
+            <div className="text-xs font-semibold text-telemetry-text-muted text-center">
               Estatísticas Comparativas ({scopeLabel})
             </div>
-            <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider">
+            <div className="flex items-center justify-between gap-3 text-xs font-semibold">
               <span className="min-w-0 truncate" style={{ color: p1Hex }}>{player1Name}</span>
               <span className="min-w-0 truncate text-right" style={{ color: p2Hex }}>{player2Name}</span>
             </div>

@@ -37,7 +37,7 @@ export function ScheduledNotifCard({ notification, onDismiss }: ScheduledNotifCa
     <div data-testid="scheduled-notif-card" className="p-4 rounded-lg border border-telemetry-volt/30 bg-telemetry-card relative space-y-2 shadow-sm">
       <div className="flex items-center gap-2">
         <span className="text-lg leading-none" aria-hidden="true">🎾</span>
-        <span className="text-xs font-bold uppercase tracking-wider text-telemetry-volt">Partida Criada por Outro Usuário</span>
+        <span className="text-xs font-semibold text-telemetry-volt">Partida criada por outro usuário</span>
       </div>
 
       <div className="space-y-0.5">
@@ -51,7 +51,7 @@ export function ScheduledNotifCard({ notification, onDismiss }: ScheduledNotifCa
           <p className="text-xs text-telemetry-text-muted flex items-center gap-1.5 flex-wrap">
             <span>Criado por: <span className="text-telemetry-text-primary font-medium">{payload.createdByName}</span></span>
             {payload.creatorRole && (
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30">
+              <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30">
                 {payload.creatorRole}
               </span>
             )}
@@ -65,7 +65,7 @@ export function ScheduledNotifCard({ notification, onDismiss }: ScheduledNotifCa
       </div>
 
       <div className="flex items-center justify-end gap-2 pt-1">
-        <button type="button" onClick={() => onDismiss(id)} className="px-3 py-1.5 text-xs font-medium rounded text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/5 transition-colors">
+        <button type="button" onClick={() => onDismiss(id)} className="px-3 py-1.5 text-xs font-medium rounded text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors">
           Dispensar
         </button>
         <button type="button" disabled={viewing} onClick={handleAnnotateOrView} className="px-3 py-1.5 text-xs font-semibold rounded bg-telemetry-volt text-telemetry-base hover:bg-telemetry-volt/90 shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">

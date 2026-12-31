@@ -21,7 +21,7 @@ export function PasswordInput({
         id={id}
         name={name}
         type={showPassword ? 'text' : 'password'}
-        className={`w-full px-3 py-2.5 pr-11 text-sm border rounded-lg bg-telemetry-elevated text-telemetry-text-primary placeholder:text-telemetry-text-muted/70 focus:outline-none focus:ring-2 transition-colors ${
+        className={`w-full px-3 py-2 min-h-[44px] pr-11 text-sm border rounded-lg bg-telemetry-elevated text-telemetry-text-primary placeholder:text-telemetry-text-muted/70 focus:outline-none focus:ring-2 transition-colors ${
           error
             ? 'border-telemetry-error focus:border-telemetry-error focus:ring-telemetry-error/30 bg-telemetry-error/10'
             : 'border-telemetry-border/20 focus:border-telemetry-blue focus:ring-telemetry-blue/30'

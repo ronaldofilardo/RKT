@@ -3,8 +3,16 @@
 import Link from 'next/link';
 import { appPath } from '@/core/access/app-path.logic';
 import { NotifBadge } from '@/components/ui/notif-badge';
+import { NavIcon } from '@/components/ui/nav-icons';
 import type { Shortcut } from './dashboard-shortcuts.logic';
 import type { DashboardView } from '../dashboard.types';
+
+function resolveCardStyle(shortcut: Shortcut) {
+  const accentTextClass = shortcut.highlight ? 'text-telemetry-blue-light' : 'text-telemetry-text-primary';
+  if (shortcut.soon) return { containerClass: 'border-telemetry-border/10 bg-telemetry-elevated opacity-50 cursor-default', accentTextClass };
+  if (shortcut.highlight) return { containerClass: 'border-telemetry-blue/50 bg-telemetry-blue/10 hover:bg-telemetry-blue/20 cursor-pointer', accentTextClass };
+  return { containerClass: 'border-telemetry-border/15 bg-telemetry-card hover:bg-telemetry-elevated hover:border-telemetry-border/30 cursor-pointer', accentTextClass };
+}
 
 export function ShortcutCard({
   shortcut,
@@ -20,17 +28,11 @@ export function ShortcutCard({
   onCardClick?: () => void;
 }) {
   const isAction = !shortcut.soon && !shortcut.href;
+  const { containerClass, accentTextClass } = resolveCardStyle(shortcut);
 
   const content = (
     <div
-      className={[
-        'relative flex flex-col items-center gap-2 p-4 rounded-lg border transition-colors duration-150 select-none',
-        shortcut.soon
-          ? 'border-white/5 bg-telemetry-elevated/40 opacity-50 cursor-default'
-          : shortcut.highlight
-          ? 'border-telemetry-blue/50 bg-telemetry-blue/10 hover:bg-telemetry-blue/20 shadow-sm shadow-telemetry-blue/10 cursor-pointer'
-          : 'border-white/10 bg-telemetry-card hover:bg-telemetry-elevated hover:border-white/20 cursor-pointer',
-      ].join(' ')}
+      className={`relative flex flex-col items-center gap-2 p-4 rounded-lg border transition-colors duration-150 select-none ${containerClass}`}
       role={isAction ? 'button' : undefined}
       tabIndex={isAction ? 0 : shortcut.soon ? -1 : undefined}
       aria-label={shortcut.label}
@@ -54,15 +56,15 @@ export function ShortcutCard({
         <NotifBadge count={badgeCount} />
       )}
       {shortcut.soon && (
-        <span className="absolute top-2 right-2 text-[9px] font-bold text-telemetry-text-muted/60 uppercase tracking-wider bg-white/5 px-1.5 py-0.5 rounded">
+        <span className="absolute top-2 right-2 text-xs font-medium text-telemetry-text-muted/70 bg-telemetry-elevated px-1.5 py-0.5 rounded">
           Em breve
         </span>
       )}
-      <span className="text-2xl leading-none" aria-hidden="true">{shortcut.icon}</span>
-      <span className={`text-[13px] font-semibold text-center leading-tight ${shortcut.highlight ? 'text-telemetry-blue-light' : 'text-telemetry-text-primary'}`}>
+      <NavIcon itemKey={shortcut.key} className={`h-6 w-6 shrink-0 ${accentTextClass}`} />
+      <span className={`text-[13px] font-semibold text-center leading-tight ${accentTextClass}`}>
         {shortcut.label}
       </span>
-      <span className="text-[10px] text-telemetry-text-muted text-center leading-tight">
+      <span className="text-xs text-telemetry-text-muted text-center leading-tight">
         {shortcut.sublabel}
       </span>
     </div>

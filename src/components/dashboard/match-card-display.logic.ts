@@ -85,6 +85,6 @@ export function formatCompactSetScore(
     'span',
     null,
     gameScore,
-    React.createElement('sup', { className: 'text-[9px] leading-none opacity-80' }, tbScore),
+    React.createElement('sup', { className: 'text-xs leading-none opacity-80' }, tbScore),
   );
 }

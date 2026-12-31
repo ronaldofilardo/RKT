@@ -31,13 +31,13 @@ export function ComparativeBarRow({
   const p2Class = p2Wins ? 'scale-105' : 'text-telemetry-text-muted';
 
   return (
-    <div className="py-2 border-b border-white/5 last:border-0">
+    <div className="py-2 border-b border-telemetry-border/10 last:border-0">
       <div className="flex justify-between items-center text-xs mb-1">
         <span className={`font-sans tabular-nums font-bold text-sm ${p1Class}`} style={{ color: p1Wins ? p1ColorHex : undefined }}>{p1Value}</span>
-        <span className="text-[11px] font-semibold text-telemetry-text-muted px-2 uppercase tracking-wide text-center">{label}</span>
+        <span className="text-xs font-medium text-telemetry-text-muted px-2 text-center">{label}</span>
         <span className={`font-sans tabular-nums font-bold text-sm ${p2Class}`} style={{ color: p2Wins ? p2ColorHex : undefined }}>{p2Value}</span>
       </div>
-      <div className="grid grid-cols-2 gap-1 items-center h-2 bg-black/20 rounded-full px-0.5 overflow-hidden">
+      <div className="grid grid-cols-2 gap-1 items-center h-2 bg-telemetry-base/60 rounded-full px-0.5 overflow-hidden">
         <div className="flex justify-end h-full overflow-hidden rounded-l-full">
           <div className="h-full w-full rounded-l-full origin-right transition-transform duration-500 ease-out" style={{ transform: `scaleX(${clampBarPct(p1Num, total) / 100})`, backgroundColor: resolveBarColor(isErrorTone, p1Wins, p1ColorHex) }} />
         </div>

@@ -32,7 +32,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
   const filled = strength === 'weak' ? 1 : strength === 'medium' ? 2 : 3;
 
   return (
-    <div className="mt-1.5">
+    <div className="mt-2">
       <div className="flex gap-1" aria-hidden="true">
         {SEGMENTS.map((index) => (
           <span

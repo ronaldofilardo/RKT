@@ -18,7 +18,7 @@ const BADGE_TONES: Record<PressureBadge['tone'], string> = {
 };
 
 const NAV_BTN_CLASS =
-  'w-6 h-6 rounded border border-telemetry-border/30 dark:border-white/15 flex items-center justify-center text-[11px] font-bold text-telemetry-text-primary hover:bg-telemetry-card disabled:opacity-30 disabled:pointer-events-none';
+  'w-6 h-6 rounded border border-telemetry-border/30 dark:border-white/15 flex items-center justify-center text-xs font-bold text-telemetry-text-primary hover:bg-telemetry-card disabled:opacity-30 disabled:pointer-events-none';
 
 /** Two-row telemetry summary card with pressure, momentum, and shot chips. */
 export function FioDoJogoRibbonInspect({
@@ -31,7 +31,7 @@ export function FioDoJogoRibbonInspect({
 }: Props) {
   if (!inspectedPoint) {
     return (
-      <div className="mt-2 text-[10px] text-telemetry-text-muted italic">
+      <div className="mt-2 text-xs text-telemetry-text-muted italic">
         Dica: clique em qualquer ponto para abrir a telemetria do lance.
       </div>
     );
@@ -59,12 +59,12 @@ export function FioDoJogoRibbonInspect({
             {vm.setLabel} · {vm.gamesScoreText} · {vm.gameScoreText}
           </span>
           {vm.pressureBadges.map((badge) => (
-            <span key={badge.label} data-testid="ribbon-pressure-badge" className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${BADGE_TONES[badge.tone]}`}>
+            <span key={badge.label} data-testid="ribbon-pressure-badge" className={`px-1.5 py-0.5 rounded text-xs font-bold uppercase ${BADGE_TONES[badge.tone]}`}>
               {badge.label}
             </span>
           ))}
           {vm.momentumLabel && (
-            <span data-testid="ribbon-momentum-badge" className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-card dark:bg-white/10 text-telemetry-text-primary border border-telemetry-border/25">
+            <span data-testid="ribbon-momentum-badge" className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-card dark:bg-white/10 text-telemetry-text-primary border border-telemetry-border/25">
               {vm.momentumLabel}
             </span>
           )}
@@ -78,7 +78,7 @@ export function FioDoJogoRibbonInspect({
           </button>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-telemetry-text-muted">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-telemetry-text-muted">
         <span className="font-medium text-telemetry-text-primary">Sacador: {vm.serverName} ({vm.serveOrderLabel})</span>
         {vm.hitterName && <span className="px-1.5 py-0.5 rounded bg-telemetry-card/80 dark:bg-white/5">Definição: {vm.hitterName}</span>}
         {vm.detailChips.map((chip) => (

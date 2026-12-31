@@ -11,6 +11,6 @@ export interface SectionProps {
 }
 
 export const SECTION_TITLE_CLASS =
-  'text-xs font-bold uppercase tracking-wider text-telemetry-text-muted mb-2';
+  'text-xs font-semibold text-telemetry-text-muted mb-2';
 
 export const GRID_2 = 'grid grid-cols-2 gap-3';

@@ -8,7 +8,7 @@ export function AssignedNotifSection() {
 
   if (isLoading) {
     return (
-      <div className="p-4 rounded-lg border border-white/5 bg-telemetry-elevated/20 animate-pulse h-24" />
+      <div className="p-4 rounded-lg border border-telemetry-border/10 bg-telemetry-elevated/50 animate-pulse h-24" />
     );
   }
 
@@ -19,7 +19,7 @@ export function AssignedNotifSection() {
   return (
     <section aria-label="Mural de Avisos do Treinador" className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold text-telemetry-text-muted uppercase tracking-wider">
+        <h3 className="text-xs font-semibold text-telemetry-text-muted">
           Avisos de Designação ({notifications.length})
         </h3>
       </div>

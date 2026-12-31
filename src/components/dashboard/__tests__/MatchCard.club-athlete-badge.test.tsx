@@ -85,7 +85,7 @@ describe("MatchCard - Badges de Clube e Atleta ('Meu Clube' vs 'Meu Atleta')", (
     );
 
     expect(screen.getByText("Meu Atleta")).toBeInTheDocument();
-    expect(screen.getByText("Outros")).toBeInTheDocument();
+    expect(screen.getByText("Independente")).toBeInTheDocument();
   });
 
   it("exibe badge 'Criada por [nome]' ao lado do adversário quando a partida possui createdByName", () => {

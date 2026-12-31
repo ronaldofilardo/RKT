@@ -36,7 +36,7 @@ export function MatchStatusBadge({ isSuspended, state }: MatchStatusBadgeProps) 
         />
         <span className="sr-only">{info.title}</span>
         {state === 'FINISHED' ? (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-400 dark:bg-telemetry-volt/15 dark:text-telemetry-volt dark:border-telemetry-volt/40 inline-flex items-center gap-1 shadow-sm">
+          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-400 dark:bg-telemetry-volt/15 dark:text-telemetry-volt dark:border-telemetry-volt/40 inline-flex items-center gap-1 shadow-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-telemetry-volt dark:shadow-[0_0_8px_rgba(204,255,0,0.8)]"></span>
             Finalizada
           </span>

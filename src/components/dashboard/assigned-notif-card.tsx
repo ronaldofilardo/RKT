@@ -49,7 +49,7 @@ export function AssignedNotifCard({ notification, onDismiss }: AssignedNotifCard
     <div data-testid="assigned-notif-card" className="p-4 rounded-lg border border-telemetry-blue/40 bg-telemetry-card relative space-y-2 shadow-sm">
       <div className="flex items-center gap-2">
         <span className="text-lg leading-none" aria-hidden="true">🎾</span>
-        <span className="text-xs font-bold uppercase tracking-wider text-telemetry-blue-light">Você foi designado para anotar</span>
+        <span className="text-xs font-semibold text-telemetry-blue-light">Você foi designado para anotar</span>
       </div>
 
       <div className="space-y-0.5">
@@ -70,7 +70,7 @@ export function AssignedNotifCard({ notification, onDismiss }: AssignedNotifCard
       </div>
 
       <div className="flex items-center justify-end gap-2 pt-1">
-        <button type="button" onClick={() => onDismiss(id)} className="px-3 py-1.5 text-xs font-medium rounded text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/5 transition-colors">
+        <button type="button" onClick={() => onDismiss(id)} className="px-3 py-1.5 text-xs font-medium rounded text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors">
           Dispensar
         </button>
         <button type="button" disabled={viewing} onClick={handleOpen} className="px-3 py-1.5 text-xs font-semibold rounded bg-telemetry-blue hover:bg-telemetry-blue/80 text-white shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">

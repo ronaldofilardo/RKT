@@ -23,7 +23,7 @@ export function StatRow({ label, p1, p2, format = 'number', tone = 'default' }: 
   const p1Class = tone === 'error' ? 'text-telemetry-error' : colors.p1;
   const p2Class = tone === 'error' ? 'text-telemetry-error' : colors.p2;
   return (
-    <div className="grid grid-cols-[1fr_minmax(180px,280px)_1fr] sm:grid-cols-[1fr_280px_1fr] gap-3 sm:gap-4 items-center py-1.5 border-b border-white/5 last:border-0">
+    <div className="grid grid-cols-[1fr_minmax(180px,280px)_1fr] sm:grid-cols-[1fr_280px_1fr] gap-3 sm:gap-4 items-center py-1.5 border-b border-telemetry-border/10 last:border-0">
       <span className={`text-right font-sans tabular-nums text-sm ${p1Class}`}>{fmt(p1)}</span>
       <span className="text-xs text-telemetry-text-muted text-center px-1 leading-snug">{label}</span>
       <span className={`font-sans tabular-nums text-sm ${p2Class}`}>{fmt(p2)}</span>
@@ -33,9 +33,9 @@ export function StatRow({ label, p1, p2, format = 'number', tone = 'default' }: 
 
 export function Section({ title, headerRight, children }: { title: string; headerRight?: ReactNode; children: ReactNode }) {
   return (
-    <div className="bg-telemetry-elevated rounded-xl border border-white/10 p-4 mb-4">
+    <div className="bg-telemetry-elevated rounded-xl border border-telemetry-border/15 p-4 mb-4">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h3 className="text-sm font-bold text-telemetry-text-primary uppercase tracking-wide">{title}</h3>
+        <h3 className="text-sm font-bold text-telemetry-text-primary">{title}</h3>
         {headerRight}
       </div>
       {children}

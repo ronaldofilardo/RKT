@@ -31,7 +31,7 @@ export function SetLensScoreCard({ setBreakdown, player1Name, player2Name, winne
       <div className="rounded-xl border border-telemetry-border/10 shadow-md bg-telemetry-card overflow-hidden w-full">
         <table className="w-full table-fixed border-collapse">
           <thead>
-            <tr className="text-[10px] font-sans font-medium uppercase tracking-wider text-telemetry-text-muted">
+            <tr className="text-xs font-sans font-medium text-telemetry-text-muted">
               <th scope="col" className="text-left py-1 px-2.5 bg-telemetry-elevated border-b border-telemetry-border/10">Jogador</th>
               <th scope="col" aria-label="Vencedor" className="w-7 bg-telemetry-elevated border-l border-b border-telemetry-border/10" />
               <th scope="col" className="text-center px-2 py-1 w-16 bg-telemetry-elevated border-l border-b border-telemetry-border/10 font-bold text-telemetry-score-accent">
@@ -66,7 +66,7 @@ export function SetLensScoreCard({ setBreakdown, player1Name, player2Name, winne
         </table>
       </div>
       {setBreakdown.duration != null && (
-        <div className="text-[11px] text-telemetry-text-muted font-sans tabular-nums text-right">
+        <div className="text-xs text-telemetry-text-muted font-sans tabular-nums text-right">
           ⏱️ {setBreakdown.duration} min
         </div>
       )}

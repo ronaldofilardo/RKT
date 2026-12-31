@@ -16,7 +16,7 @@ export function FormatLabel({ format, matchType, courtType }: FormatLabelProps) 
       {courtType && (
         <span
           data-court={ct.toLowerCase()}
-          className="court-pill inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+          className="court-pill inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold"
         >
           {courtLabel}
         </span>
