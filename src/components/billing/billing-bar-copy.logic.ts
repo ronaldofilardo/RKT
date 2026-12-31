@@ -6,6 +6,8 @@ import { POST_TRIAL_SUMMARY_SHORT, TRIAL_RULE_SHORT } from './trial-copy.constan
 export interface BillingBarCopy {
   badgeText: string;
   message: string;
+  summary?: string;
+  details?: string;
   ctaLabel: string;
   showCta: boolean;
   tone: 'red' | 'amber' | 'info' | 'neutral';
@@ -19,10 +21,17 @@ function resolveExpiredCopy(
   discountPill: string | null,
 ): BillingBarCopy {
   const daysLeft = billing.daysSinceTrialEnd != null ? Math.max(0, 30 - billing.daysSinceTrialEnd) : 30;
-  const message = isClubCoach
-    ? `${prefix}O período de teste do clube encerrou. Fale com o gestor para assinar e liberar novas partidas.`
-    : `${prefix}Teste encerrado (${TRIAL_RULE_SHORT}). Restam ${daysLeft} dias para consultar e baixar seus dados; depois a conta fica pausada por mais 30 dias (60 no total) antes da remoção dos dados pessoais e dos áudios.`;
-  return { badgeText: 'Somente Consulta', message, ctaLabel: 'Assinar Agora', showCta: !isClubCoach, tone: 'red', discountPill };
+  if (isClubCoach) {
+    return {
+      badgeText: 'Somente Consulta',
+      message: `${prefix}O período de teste do clube encerrou. Fale com o gestor para assinar e liberar novas partidas.`,
+      ctaLabel: 'Assinar Agora', showCta: false, tone: 'red', discountPill,
+    };
+  }
+  const summary = `${prefix}Teste encerrado (${TRIAL_RULE_SHORT}). Restam ${daysLeft} dias para consultar e baixar seus dados.`;
+  const details = 'Depois desse prazo, a conta fica pausada por mais 30 dias (60 no total) antes da remoção dos dados pessoais e dos áudios.';
+  const message = `${prefix}Teste encerrado (${TRIAL_RULE_SHORT}). Restam ${daysLeft} dias para consultar e baixar seus dados; depois a conta fica pausada por mais 30 dias (60 no total) antes da remoção dos dados pessoais e dos áudios.`;
+  return { badgeText: 'Somente Consulta', message, summary, details, ctaLabel: 'Assinar Agora', showCta: true, tone: 'red', discountPill };
 }
 
 export function resolveBillingBarCopy(
@@ -57,18 +66,24 @@ export function resolveBillingBarCopy(
   const limit = billing.matchesLimit ?? 3;
   const days = billing.daysRemaining ?? 30;
   if (billing.status === 'LAST_FREE') {
+    const summary = `${prefix}Último acesso gratuito (${billing.matchesUsed}/${limit} partidas · ${days} dia(s) restante(s)).`;
     return {
       badgeText: 'Último Acesso Livre',
-      message: `${prefix}Último acesso gratuito (${billing.matchesUsed}/${limit} partidas · ${days} dia(s) restante(s)). ${POST_TRIAL_SUMMARY_SHORT}`,
+      message: `${summary} ${POST_TRIAL_SUMMARY_SHORT}`,
+      summary,
+      details: POST_TRIAL_SUMMARY_SHORT,
       ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'amber', discountPill,
     };
   }
 
+  const trialSummary = `${prefix}Teste gratuito: ${TRIAL_RULE_SHORT} (${billing.matchesUsed}/${limit} partidas · ${days} dias restantes).`;
   return {
     badgeText: `${billing.matchesUsed}/${limit} · ${days}d`,
     message: isClubCoach
       ? `${prefix}Teste do clube: ${billing.matchesUsed}/${limit} partidas ou ${days} dias restantes (o que acontecer primeiro).`
-      : `${prefix}Teste gratuito: ${TRIAL_RULE_SHORT} (${billing.matchesUsed}/${limit} partidas · ${days} dias restantes). ${POST_TRIAL_SUMMARY_SHORT}`,
+      : `${trialSummary} ${POST_TRIAL_SUMMARY_SHORT}`,
+    summary: isClubCoach ? undefined : trialSummary,
+    details: isClubCoach ? undefined : POST_TRIAL_SUMMARY_SHORT,
     ctaLabel: 'Ver Planos', showCta: !isClubCoach, tone: 'neutral', discountPill,
   };
 }

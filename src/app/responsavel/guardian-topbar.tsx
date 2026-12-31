@@ -52,9 +52,16 @@ export function GuardianTopBar() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <BrandLogo size="sm" href="/responsavel" />
-          <h1 className="text-sm sm:text-base font-medium text-telemetry-text-secondary truncate">
-            Painel do Responsável
-          </h1>
+          <div className="min-w-0">
+            <h1 className="text-sm sm:text-base font-medium text-telemetry-text-secondary truncate leading-tight">
+              Painel do Responsável
+            </h1>
+            {firstName && (
+              <p className="text-xs text-telemetry-text-muted font-medium truncate leading-tight">
+                {firstName}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
@@ -65,11 +72,6 @@ export function GuardianTopBar() {
             />
           )}
           <ThemeToggle />
-          {firstName && (
-            <span className="hidden sm:inline text-xs sm:text-sm text-telemetry-text-muted font-medium truncate max-w-[96px] sm:max-w-[160px]">
-              {firstName}
-            </span>
-          )}
           <button
             type="button"
             onClick={handleLogout}

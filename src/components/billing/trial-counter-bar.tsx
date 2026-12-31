@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import type { BillingAccountState } from '@/types/billing';
 import { resolveBillingBarCopy } from './billing-bar-copy.logic';
 import { shouldShowBillingBanner } from './billing-banner-visibility.logic';
@@ -19,9 +19,12 @@ const TONE_CLASSES: Record<'red' | 'amber' | 'info' | 'neutral', string> = {
 };
 
 export function TrialCounterBar({ billing, activeArea, onOpenPlans }: TrialCounterBarProps) {
+  const [expanded, setExpanded] = useState(false);
+
   if (!shouldShowBillingBanner(billing) || !billing) return null;
 
   const copy = resolveBillingBarCopy(billing, activeArea);
+  const hasDetails = Boolean(copy.summary && copy.details);
 
   return (
     <aside aria-label="Status da franquia" className={`border-b transition-colors ${TONE_CLASSES[copy.tone]}`}>
@@ -35,9 +38,26 @@ export function TrialCounterBar({ billing, activeArea, onOpenPlans }: TrialCount
               {copy.discountPill}
             </span>
           )}
-          <p title={copy.message} className="text-xs sm:text-sm text-telemetry-text-secondary leading-snug min-w-0">
-            {copy.message}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p title={copy.message} className="text-xs sm:text-sm text-telemetry-text-secondary leading-snug min-w-0">
+              {hasDetails ? copy.summary : copy.message}
+              {hasDetails && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  aria-expanded={expanded}
+                  className="ml-1.5 inline text-xs sm:text-sm font-semibold text-telemetry-blue-light underline underline-offset-2 hover:opacity-80 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
+                >
+                  {expanded ? 'Ler menos' : 'Ler mais'}
+                </button>
+              )}
+            </p>
+            {hasDetails && expanded && (
+              <p className="mt-1 text-xs sm:text-sm text-telemetry-text-secondary leading-snug">
+                {copy.details}
+              </p>
+            )}
+          </div>
         </div>
         {copy.showCta && (
           <button

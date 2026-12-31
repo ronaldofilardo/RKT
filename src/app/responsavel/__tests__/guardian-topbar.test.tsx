@@ -27,7 +27,9 @@ describe('GuardianTopBar', () => {
     render(<GuardianTopBar />);
 
     expect(screen.getByText('Painel do Responsável')).toBeInTheDocument();
-    expect(await screen.findByText('Maria')).toBeInTheDocument();
+    const userNameEl = await screen.findByText('Maria');
+    expect(userNameEl).toBeInTheDocument();
+    expect(userNameEl).not.toHaveClass('hidden');
     expect(screen.getByTestId('theme-toggle-button')).toBeInTheDocument();
     expect(screen.queryByText(/Responsável Anotador/i)).toBeNull();
     expect(screen.queryByText(/Acompanhante/i)).toBeNull();
