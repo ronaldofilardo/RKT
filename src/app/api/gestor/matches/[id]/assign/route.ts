@@ -8,7 +8,7 @@ import { flexibleIdValidator } from '@/schemas/common';
 import { logger } from '@/lib/logger';
 import { getGestorCtId, denyGestor } from '../../../_logic';
 import { executeMatchCoachAssignmentTx } from './match-assign.logic';
-import { canGestorAssignTargetMatch } from './match-assign-scope.logic';
+import { buildAssignTargetScope, canGestorAssignTargetMatch } from './match-assign-scope.logic';
 import { loadActiveCoachMemberships } from './match-assign-loader.logic';
 import { assertCtWritable } from '@/services/ct-billing-guard';
 
@@ -52,7 +52,7 @@ export async function POST(
           where: { id: matchId },
           include: {
             player1: true, player2: true, player1Partner: true, player2Partner: true,
-            sourceMatch: { select: { id: true, ctId: true, createdByUserId: true } },
+            sourceMatch: { select: { id: true, ctId: true, createdByUserId: true, visibility: true } },
           },
         }),
         loadActiveCoachMemberships(targetCoachIds, ctId),
@@ -60,7 +60,7 @@ export async function POST(
 
       if (!match || match.deletedAt) throw new NotFoundError('Match', matchId);
       const targetId = match.sourceMatchId ?? matchId;
-      const targetScope = match.sourceMatch ?? match;
+      const targetScope = buildAssignTargetScope(match);
       const canAssign = await canGestorAssignTargetMatch(targetScope, ctId);
       if (!canAssign) {
         throw new ApiError('FORBIDDEN', { message: 'Partida não pertence à Academia do gestor' }, 403);
@@ -75,7 +75,7 @@ export async function POST(
 
       const updated = await prisma.$transaction(async (tx: any) =>
         executeMatchCoachAssignmentTx(tx, {
-          match, targetId, primaryCoachId, targetCoachIds,
+          match, targetId, targetCtId: targetScope.ctId, primaryCoachId, targetCoachIds,
           actorUserId: actor.userId, actorName, ctId,
         }),
       );

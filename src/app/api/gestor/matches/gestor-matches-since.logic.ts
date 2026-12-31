@@ -24,11 +24,12 @@ function createdAtRange(since: Date, endedAt?: Date | null) {
 export function buildPlayerSinceConditions(links: readonly PlayerSinceLink[]) {
   return links.flatMap(({ playerId, since, endedAt }) => {
     const createdAt = createdAtRange(since, endedAt);
+    const visibility = { not: 'PRIVATE' as const };
     return [
-      { player1Id: playerId, createdAt },
-      { player2Id: playerId, createdAt },
-      { player1PartnerId: playerId, createdAt },
-      { player2PartnerId: playerId, createdAt },
+      { player1Id: playerId, createdAt, visibility },
+      { player2Id: playerId, createdAt, visibility },
+      { player1PartnerId: playerId, createdAt, visibility },
+      { player2PartnerId: playerId, createdAt, visibility },
     ];
   });
 }
@@ -37,6 +38,7 @@ export function buildAthleteCreatorSinceConditions(links: readonly AthleteUserSi
   return links.map(({ userId, since, endedAt }) => ({
     createdByUserId: userId,
     createdAt: createdAtRange(since, endedAt),
+    visibility: { not: 'PRIVATE' as const },
   }));
 }
 

@@ -77,4 +77,5 @@ export interface MatchAccess {
   participantCtIds: readonly string[];
   isTemplate?: boolean;
   isOfficialClubAnnotation?: boolean;
+  visibility?: string | null;
 }

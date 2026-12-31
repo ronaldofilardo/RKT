@@ -8,9 +8,11 @@ export function mapClubMatchRows(
   clubPlayerSet: Set<string>,
   coachMap: Map<string, string>,
   liveActivityMap?: Map<string, MatchLiveActivity>,
+  gestorCtId?: string,
 ) {
   return pageRows.map(({ _count, ...m }) => ({
     ...m,
+    isClubOwned: Boolean(gestorCtId && (m.ctId === gestorCtId || m.sourceMatch?.ctId === gestorCtId)),
     scoreState: stripMatchScoreHistory(m.scoreState),
     pointCount: _count?.pointLog ?? 0,
     liveActivity: liveActivityMap?.get(m.id) ?? null,

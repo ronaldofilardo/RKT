@@ -2,9 +2,29 @@ import type { ClubMatchItem } from './types';
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import { getGroupScheduledDate } from './club-matches-sort.logic';
 
+import { canFinishClubMatchGroup } from './club-match-formatters';
+
 function formatSideName(primary?: { name?: string | null }, partner?: { name?: string | null } | null, fallback = 'Jogador'): string {
   const base = primary?.name || fallback;
   return partner ? `${base} / ${partner.name}` : base;
+}
+
+export function resolveClubMatchFinishTarget(
+  group: ClubMatchGroup,
+  rootTarget: ClubMatchItem,
+  currentUserId: string | undefined,
+  isManager: boolean,
+  isReadOnly: boolean,
+  isClubOwned: boolean,
+): ClubMatchItem | null {
+  if (isReadOnly) return null;
+  if (isClubOwned) {
+    return canFinishClubMatchGroup(group, currentUserId, isManager, isReadOnly) ? rootTarget : null;
+  }
+  if (!currentUserId) return null;
+  return group.matches.find(
+    (item) => item.createdByUserId === currentUserId && (item.state === 'SCHEDULED' || item.state === 'IN_PROGRESS'),
+  ) ?? null;
 }
 
 export function deriveClubMatchRowMeta(
@@ -12,6 +32,7 @@ export function deriveClubMatchRowMeta(
   match: ClubMatchItem,
   currentUserId?: string,
   currentUserRole?: string,
+  isReadOnly = false,
 ) {
   const scheduledDate = getGroupScheduledDate(group);
   const formattedDate = scheduledDate
@@ -29,6 +50,10 @@ export function deriveClubMatchRowMeta(
   const isCreator = currentUserId ? rootTarget.createdByUserId === currentUserId : true;
   const isManager = currentUserRole === 'GESTOR';
   const scope = group.source?.eventScope ?? match.eventScope;
+  const isClubOwned = typeof rootTarget.isClubOwned === 'boolean'
+    ? rootTarget.isClubOwned
+    : Boolean(rootTarget.ctId || isCreator);
+  const finishTarget = resolveClubMatchFinishTarget(group, rootTarget, currentUserId, isManager, isReadOnly, isClubOwned);
 
-  return { formattedDate, isDoubles, matchTitle, hasDesignated, rootTarget, isCreator, isManager, scope };
+  return { formattedDate, isDoubles, matchTitle, hasDesignated, rootTarget, isCreator, isManager, scope, isClubOwned, finishTarget };
 }

@@ -4,16 +4,18 @@ export function deriveClubMatchActionFlags(params: {
   match: ClubMatchItem;
   isManager: boolean;
   isCreator: boolean;
+  isClubOwned?: boolean;
   canAnnotate?: boolean;
   isAnnotateInProgress?: boolean;
   canFinish?: boolean;
   hasOnAssign: boolean;
   hasOnAnnotate: boolean;
   hasOnFinish: boolean;
+  hasOnEditInfo?: boolean;
   hasOnDelete: boolean;
   hasOnDeleteRequest: boolean;
 }) {
-  const { match: m, isManager, isCreator, canAnnotate, isAnnotateInProgress, canFinish } = params;
+  const { match: m, isManager, isCreator, isClubOwned = true, canAnnotate, isAnnotateInProgress, canFinish } = params;
   const isUnfinished = m.state !== 'FINISHED' && m.state !== 'CANCELLED';
   return {
     isUnfinished,
@@ -21,7 +23,8 @@ export function deriveClubMatchActionFlags(params: {
     showAssign: params.hasOnAssign && (isManager || !m.sourceMatchId),
     showAnnotate: params.hasOnAnnotate && (isManager || isCreator) && (canAnnotate ?? isUnfinished),
     showFinish: params.hasOnFinish && Boolean(canFinish),
-    showDelete: isManager && params.hasOnDelete,
+    showEdit: Boolean(params.hasOnEditInfo) && isClubOwned,
+    showDelete: isManager && isClubOwned && params.hasOnDelete,
     showDeleteRequest: !isManager && isCreator && params.hasOnDeleteRequest,
   };
 }

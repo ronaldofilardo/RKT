@@ -3,7 +3,7 @@
 import type { ClubMatchItem } from './types';
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import { getMatchFormatDisplayLabel, getMatchFormatShortLabel } from './club-matches.logic';
-import { canFinishClubMatchGroup, resolveRowAnnotateAction } from './club-match-formatters';
+import { resolveRowAnnotateAction } from './club-match-formatters';
 import { resolvePlayerAffiliation } from './gestor-match-display.logic';
 import { deriveClubMatchRowMeta } from './club-match-row-view.logic';
 import { ClubMatchPlayersCell } from './club-match-players-cell';
@@ -32,9 +32,8 @@ export function ClubMatchRow({
   const m = group.matches[0] ?? group.template;
   if (!m) return null;
 
-  const meta = deriveClubMatchRowMeta(group, m, currentUserId, currentUserRole);
+  const meta = deriveClubMatchRowMeta(group, m, currentUserId, currentUserRole, isReadOnly);
   const annotateAction = resolveRowAnnotateAction(group, m, currentUserId);
-  const canFinish = canFinishClubMatchGroup(group, currentUserId, meta.isManager, isReadOnly);
 
   return (
     <tr className="hover:bg-telemetry-elevated/40 transition-colors">
@@ -66,11 +65,11 @@ export function ClubMatchRow({
       />
       <ClubMatchAnnotatorsCell group={group} matchTitle={meta.matchTitle} currentUserId={currentUserId} floating={floating} />
       <ClubMatchActionsCell
-        match={m} isReadOnly={isReadOnly} hasDesignated={meta.hasDesignated} isCreator={meta.isCreator} isManager={meta.isManager}
-        canAnnotate={annotateAction.canAnnotate} isAnnotateInProgress={annotateAction.isInProgress} canFinish={canFinish}
+        match={m} isReadOnly={isReadOnly} hasDesignated={meta.hasDesignated} isCreator={meta.isCreator} isManager={meta.isManager} isClubOwned={meta.isClubOwned}
+        canAnnotate={annotateAction.canAnnotate} isAnnotateInProgress={annotateAction.isInProgress} canFinish={Boolean(meta.finishTarget)}
         onAssign={onAssign ? () => onAssign(meta.rootTarget) : undefined}
         onAnnotate={onAnnotate ? () => onAnnotate(annotateAction.target) : undefined}
-        onFinish={onFinish ? () => onFinish(meta.rootTarget) : undefined}
+        onFinish={onFinish && meta.finishTarget ? () => onFinish(meta.finishTarget!) : undefined}
         onDelete={onDelete} onRequestDelete={onRequestDelete} onEditInfo={onEditInfo}
       />
     </tr>

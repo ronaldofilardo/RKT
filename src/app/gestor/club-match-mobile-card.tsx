@@ -3,7 +3,7 @@
 import type { ClubMatchItem } from './types';
 import type { ClubMatchGroup } from './group-club-matches.logic';
 import { getMatchFormatShortLabel } from './club-matches.logic';
-import { canFinishClubMatchGroup, resolveRowAnnotateAction } from './club-match-formatters';
+import { resolveRowAnnotateAction } from './club-match-formatters';
 import { deriveClubMatchRowMeta } from './club-match-row-view.logic';
 import { ClubMatchScopeBadge } from './club-match-scope-badge';
 import { ClubMatchActionButtons } from './club-match-action-buttons';
@@ -31,9 +31,8 @@ export function ClubMatchMobileCard({
   const m = group.matches[0] ?? group.template;
   if (!m) return null;
 
-  const meta = deriveClubMatchRowMeta(group, m, currentUserId, currentUserRole);
+  const meta = deriveClubMatchRowMeta(group, m, currentUserId, currentUserRole, isReadOnly);
   const annotateAction = resolveRowAnnotateAction(group, m, currentUserId);
-  const canFinish = canFinishClubMatchGroup(group, currentUserId, meta.isManager, isReadOnly);
   const statusLabel = m.state === 'FINISHED' ? 'Finalizada' : m.state === 'IN_PROGRESS' ? 'Em andamento' : 'Agendada';
   const statusClass = m.state === 'FINISHED'
     ? 'bg-telemetry-volt/15 text-telemetry-volt border-telemetry-volt/35'
@@ -78,12 +77,12 @@ export function ClubMatchMobileCard({
       <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-telemetry-border/10">
         <ClubMatchActionButtons
           match={m} isReadOnly={isReadOnly} hasDesignated={meta.hasDesignated}
-          isCreator={meta.isCreator} isManager={meta.isManager}
+          isCreator={meta.isCreator} isManager={meta.isManager} isClubOwned={meta.isClubOwned}
           canAnnotate={annotateAction.canAnnotate} isAnnotateInProgress={annotateAction.isInProgress}
-          canFinish={canFinish}
+          canFinish={Boolean(meta.finishTarget)}
           onAssign={onAssign ? () => onAssign(meta.rootTarget) : undefined}
           onAnnotate={onAnnotate ? () => onAnnotate(annotateAction.target) : undefined}
-          onFinish={onFinish ? () => onFinish(meta.rootTarget) : undefined}
+          onFinish={onFinish && meta.finishTarget ? () => onFinish(meta.finishTarget!) : undefined}
           onDelete={onDelete} onEditInfo={onEditInfo}
         />
       </div>

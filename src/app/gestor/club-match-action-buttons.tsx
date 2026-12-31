@@ -10,6 +10,7 @@ export interface ClubMatchActionButtonsProps {
   hasDesignated: boolean;
   isCreator: boolean;
   isManager: boolean;
+  isClubOwned?: boolean;
   canAnnotate?: boolean;
   isAnnotateInProgress?: boolean;
   canFinish?: boolean;
@@ -23,13 +24,13 @@ export interface ClubMatchActionButtonsProps {
 
 /** Botões de ação da célula: designar, anotar, finalizar, editar e excluir a partida. */
 export function ClubMatchActionButtons({
-  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, canAnnotate, isAnnotateInProgress, canFinish,
+  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, isClubOwned, canAnnotate, isAnnotateInProgress, canFinish,
   onOpenDeleteRequest, onAssign, onAnnotate, onFinish, onDelete, onEditInfo,
 }: ClubMatchActionButtonsProps) {
   const f = deriveClubMatchActionFlags({
-    match: m, isManager, isCreator, canAnnotate, isAnnotateInProgress, canFinish,
+    match: m, isManager, isCreator, isClubOwned, canAnnotate, isAnnotateInProgress, canFinish,
     hasOnAssign: Boolean(onAssign), hasOnAnnotate: Boolean(onAnnotate), hasOnFinish: Boolean(onFinish),
-    hasOnDelete: Boolean(onDelete), hasOnDeleteRequest: Boolean(onOpenDeleteRequest),
+    hasOnEditInfo: Boolean(onEditInfo), hasOnDelete: Boolean(onDelete), hasOnDeleteRequest: Boolean(onOpenDeleteRequest),
   });
 
   if (isReadOnly) {
@@ -57,8 +58,8 @@ export function ClubMatchActionButtons({
           Finalizar
         </button>
       )}
-      {onEditInfo && (
-        <button type="button" onClick={() => onEditInfo(m)} title="Editar informações da partida" aria-label="Editar informações da partida" className="inline-flex items-center justify-center p-1.5 bg-telemetry-elevated border border-telemetry-border/15 text-telemetry-text-primary text-xs rounded-lg hover:bg-telemetry-active transition-colors cursor-pointer">
+      {f.showEdit && (
+        <button type="button" onClick={() => onEditInfo!(m)} title="Editar informações da partida" aria-label="Editar informações da partida" className="inline-flex items-center justify-center p-1.5 bg-telemetry-elevated border border-telemetry-border/15 text-telemetry-text-primary text-xs rounded-lg hover:bg-telemetry-active transition-colors cursor-pointer">
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
         </button>
       )}

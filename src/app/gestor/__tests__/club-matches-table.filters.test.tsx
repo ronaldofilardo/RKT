@@ -61,21 +61,24 @@ describe('ClubMatchesTable — filtros, ordenação e permissões', () => {
     expect(screen.queryByText(/Maria Costa/)).toBeNull();
   });
 
-  it('exibe botão de exclusão apenas para gestor', () => {
+  it('exibe botão de exclusão para gestor em partida do clube e oculta em partida externa', () => {
     const onDelete = jest.fn();
-    const ownMatch = { ...makeMatch('m-own', 'SCHEDULED'), createdByUserId: 'gestor-1' };
-    const otherMatch = { ...makeMatch('m-other', 'SCHEDULED'), createdByUserId: 'other-user' };
+    const ownMatch = { ...makeMatch('m-own', 'SCHEDULED'), createdByUserId: 'gestor-1', isClubOwned: true };
+    const clubMatch = { ...makeMatch('m-club', 'SCHEDULED'), createdByUserId: 'coach-1', isClubOwned: true };
+    const extMatch = { ...makeMatch('m-ext', 'SCHEDULED'), createdByUserId: 'third-party', isClubOwned: false };
     const { rerender } = render(
       <ClubMatchesTable matches={[ownMatch]} currentUserId="gestor-1" currentUserRole="GESTOR" onDeleteMatch={onDelete} />
     );
-    const deleteBtn = screen.getByTitle('Excluir partida');
-    expect(deleteBtn).toBeInTheDocument();
-    fireEvent.click(deleteBtn);
+    fireEvent.click(screen.getByTitle('Excluir partida'));
     expect(onDelete).toHaveBeenCalledWith(ownMatch);
     rerender(
-      <ClubMatchesTable matches={[otherMatch]} currentUserId="gestor-1" currentUserRole="GESTOR" onDeleteMatch={onDelete} />
+      <ClubMatchesTable matches={[clubMatch]} currentUserId="gestor-1" currentUserRole="GESTOR" onDeleteMatch={onDelete} />
     );
     expect(screen.getByTitle('Excluir partida')).toBeInTheDocument();
+    rerender(
+      <ClubMatchesTable matches={[extMatch]} currentUserId="gestor-1" currentUserRole="GESTOR" onDeleteMatch={onDelete} />
+    );
+    expect(screen.queryByTitle('Excluir partida')).toBeNull();
   });
 
   it('exibe botão Indicar/Alterar para gestor mesmo em partida em andamento ou derivada', () => {

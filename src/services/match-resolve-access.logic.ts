@@ -19,8 +19,12 @@ function isDirectMatchActor(target: TemplateRecord, actor: Actor): boolean {
 
 async function hasStaffClubRelation(target: TemplateRecord, pIds: readonly string[], staffCts: string[]): Promise<boolean> {
   if (staffCts.length === 0) return false;
+  if (target.visibility === 'PRIVATE' || (target.eventScope === 'PRIVATE_PERSONAL' && !target.ctId)) return false;
   if (prisma?.playerCT?.findFirst) {
-    const aff = await prisma.playerCT.findFirst({ where: { playerId: { in: [...pIds] }, ctId: { in: staffCts } }, select: { id: true } });
+    const aff = await prisma.playerCT.findFirst({
+      where: { playerId: { in: [...pIds] }, ctId: { in: staffCts }, status: 'ACTIVE' },
+      select: { id: true },
+    });
     if (aff) return true;
   }
   if (target.createdByUserId && prisma?.membership?.findFirst) {

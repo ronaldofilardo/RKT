@@ -38,6 +38,7 @@ export interface ClubMatchItem {
   clubName?: string | null;
   version?: number;
   ctId?: string | null;
+  isClubOwned?: boolean;
   createdByUserId: string | null;
   assignedCoachId?: string | null;
   assignedCoach?: { id: string; name: string; email?: string } | null;

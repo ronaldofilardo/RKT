@@ -3,6 +3,7 @@ import { notifyCoachAssigned } from '@/services/notification-create.logic';
 interface AssignCoachesTxParams {
   match: any;
   targetId: string;
+  targetCtId?: string | null;
   primaryCoachId: string;
   targetCoachIds: string[];
   actorUserId: string;
@@ -15,6 +16,7 @@ export async function executeMatchCoachAssignmentTx(
   {
     match,
     targetId,
+    targetCtId,
     primaryCoachId,
     targetCoachIds,
     actorUserId,
@@ -22,15 +24,23 @@ export async function executeMatchCoachAssignmentTx(
     ctId,
   }: AssignCoachesTxParams,
 ) {
-  const res = await tx.match.update({
-    where: { id: targetId },
-    data: { assignedCoachId: primaryCoachId },
-  });
+  const isExternalTemplate = targetCtId === null;
+  const res = isExternalTemplate
+    ? { id: targetId, assignedCoachId: primaryCoachId }
+    : await tx.match.update({
+        where: { id: targetId },
+        data: { assignedCoachId: primaryCoachId },
+      });
 
   if (tx.matchAssignedCoach) {
-    await tx.matchAssignedCoach.deleteMany({
-      where: { matchId: targetId, coachId: { notIn: targetCoachIds } },
-    });
+    const clubMembers = tx.membership?.findMany
+      ? await tx.membership.findMany({ where: { ctId }, select: { userId: true } })
+      : null;
+    const clubUserIds = Array.isArray(clubMembers) ? clubMembers.map((m: { userId: string }) => m.userId) : null;
+    const deleteWhere = clubUserIds
+      ? { matchId: targetId, coachId: { in: clubUserIds, notIn: targetCoachIds } }
+      : { matchId: targetId, coachId: { notIn: targetCoachIds } };
+    await tx.matchAssignedCoach.deleteMany({ where: deleteWhere });
     for (const coachId of targetCoachIds) {
       await tx.matchAssignedCoach.upsert({
         where: {
@@ -44,11 +54,11 @@ export async function executeMatchCoachAssignmentTx(
 
   if (typeof tx.match.updateMany === 'function') {
     await tx.match.updateMany({
-      where: { sourceMatchId: targetId, createdByUserId: { notIn: targetCoachIds }, deletedAt: null },
+      where: { sourceMatchId: targetId, ctId, createdByUserId: { notIn: targetCoachIds }, deletedAt: null },
       data: { isOfficialClubAnnotation: false },
     });
     await tx.match.updateMany({
-      where: { sourceMatchId: targetId, createdByUserId: { in: targetCoachIds }, deletedAt: null },
+      where: { sourceMatchId: targetId, ctId, createdByUserId: { in: targetCoachIds }, deletedAt: null },
       data: { isOfficialClubAnnotation: true },
     });
   }

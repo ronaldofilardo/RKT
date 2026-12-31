@@ -43,6 +43,7 @@ describe('loadGestorExternalScheduledMatches', () => {
         where: expect.objectContaining({
           deletedAt: null,
           sourceMatchId: null,
+          visibility: { not: 'PRIVATE' },
           OR: [
             { player1Id: { in: ['athlete-x'] } },
             { player2Id: { in: ['athlete-x'] } },

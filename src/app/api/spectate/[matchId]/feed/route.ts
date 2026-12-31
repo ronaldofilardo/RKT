@@ -47,7 +47,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const [matchAccess, actor, isSpectatorGranted] = await timer.measure('auth', () =>
     Promise.all([
       resolveMatchAccess(matchId),
-      getActor(user.id),
+      getActor(user.id, user.contextId, undefined, user.activeArea),
       hasActiveSpectatorConcession(matchId, user.id),
     ]),
   );
@@ -64,10 +64,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         }).then((b) => b.status === 'ACTIVE' || b.status === 'FREE_TRIAL' || b.status === 'LAST_FREE' || b.status === 'EXEMPT'),
       )
     : false;
-  const authorized = actor && canWatchMatch(actor, matchAccess, isSpectatorGranted, allowGuardianLive);
+  const allowParticipantClubGestor = matchAccess.visibility !== 'PRIVATE';
+  const authorized = actor && canWatchMatch(actor, matchAccess, isSpectatorGranted, allowGuardianLive, allowParticipantClubGestor);
   if (!authorized) return NextResponse.json({ error: 'FORBIDDEN', message: 'Você não tem permissão para acompanhar esta partida' }, { status: 403 });
 
-  const isDirectlyInvolved = actor ? isDirectlyInvolvedInMatch(actor, matchAccess) : false;
+  const isExternalGestorOnly = Boolean(
+    actor && !canWatchMatch(actor, matchAccess, isSpectatorGranted, allowGuardianLive, false),
+  );
+  const isDirectlyInvolved = actor && !isExternalGestorOnly ? isDirectlyInvolvedInMatch(actor, matchAccess) : false;
   const feed = await getSpectatorFeed({
     matchId, clientRev, isViewerDirectlyInvolved: isDirectlyInvolved, onMeasure: timer.measure,
   });

@@ -84,7 +84,7 @@ export async function loadGestorMatchesData(ctId: string, options: LoadGestorMat
   ]);
 
   return {
-    items: mapClubMatchRows(clubPage.rows, clubPlayerSet, coachMap, liveActivityMap),
+    items: mapClubMatchRows(clubPage.rows, clubPlayerSet, coachMap, liveActivityMap, ctId),
     externalItems, total: clubPage.total, hasMore: clubPage.hasMore,
     nextOffset: clubPage.hasMore ? safeOffset + safeLimit : null,
   };

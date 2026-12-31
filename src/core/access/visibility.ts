@@ -80,9 +80,10 @@ export function canWatchMatch(
   m: MatchAccess,
   hasExplicitShareGrant = false,
   allowGuardianLive = false,
+  allowParticipantClubGestor = false,
 ): boolean {
   if (!actor || !actor.isActive || m.isTemplate) return false;
   if (hasExplicitShareGrant) return true;
   if (allowGuardianLive && actor.guardianOfPlayerIds?.some((id) => m.participantPlayerIds.includes(id))) return true;
-  return canReadMatch(actor, m);
+  return canReadMatch(actor, m, allowParticipantClubGestor ? { allowParticipantClubGestor: true } : undefined);
 }

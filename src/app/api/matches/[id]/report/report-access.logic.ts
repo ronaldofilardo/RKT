@@ -8,7 +8,7 @@ import { can, canReadMatch, type Actor, type MatchAccess } from '@/core/access';
  */
 export function checkReportAccess(
   actor: Actor | null,
-  match: { state: string; sourceMatchId?: string | null; isOfficialClubAnnotation?: boolean } | null,
+  match: { state: string; sourceMatchId?: string | null; isOfficialClubAnnotation?: boolean; visibility?: string | null } | null,
   matchAccess: MatchAccess | null,
 ): NextResponse | null {
   if (!match) {
@@ -28,7 +28,7 @@ export function checkReportAccess(
 
   const allowParticipantSanitizedReport = !match.sourceMatchId || Boolean(match.isOfficialClubAnnotation);
   const canRead = canReadMatch(actor, matchAccess, {
-    allowParticipantClubGestor: true,
+    allowParticipantClubGestor: match.visibility !== 'PRIVATE',
     allowParticipantSanitizedReport,
   });
   if (!can(actor, 'report:view').allow || !canRead) {

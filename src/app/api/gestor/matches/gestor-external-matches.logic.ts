@@ -31,6 +31,7 @@ export async function loadGestorExternalScheduledMatches(
     where: {
       deletedAt: null,
       sourceMatchId: null,
+      visibility: { not: 'PRIVATE' },
       OR: orCond,
       AND: [
         { OR: [{ ctId: null }, { ctId: { not: ctId } }] },

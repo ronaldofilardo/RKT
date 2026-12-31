@@ -35,28 +35,28 @@ export async function findClubMatchIdsPage(
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player1Id" = pct."playerId"
-      WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+      WHERE m."deletedAt" IS NULL AND m."visibility"::text <> 'PRIVATE' AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
         AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player2Id" = pct."playerId"
-      WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+      WHERE m."deletedAt" IS NULL AND m."visibility"::text <> 'PRIVATE' AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
         AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player1PartnerId" = pct."playerId"
-      WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+      WHERE m."deletedAt" IS NULL AND m."visibility"::text <> 'PRIVATE' AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
         AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player2PartnerId" = pct."playerId"
-      WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+      WHERE m."deletedAt" IS NULL AND m."visibility"::text <> 'PRIVATE' AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
         AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "Player" p ON p."userId" = m."createdByUserId"
       JOIN "player_cts" pct ON pct."playerId" = p.id AND pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED')
-      WHERE m."deletedAt" IS NULL AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
+      WHERE m."deletedAt" IS NULL AND m."visibility"::text <> 'PRIVATE' AND m."createdAt" >= COALESCE(pct."since", '1970-01-01'::timestamptz)
         AND (pct."endedAt" IS NULL OR m."createdAt" <= pct."endedAt")
     ),
     page AS (
