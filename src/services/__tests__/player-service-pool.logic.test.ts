@@ -13,14 +13,24 @@ describe('listPoolPlayers (D1=B pool público estrito + mergedIntoId null)', () 
     mockFindMany.mockResolvedValue([]);
   });
 
-  it('exige poolVisible=true e mergedIntoId=null no pool global', async () => {
+  it('exige poolVisible=true, mergedIntoId=null, exclui provisionais e protege busca por nome de menores no pool global', async () => {
     await listPoolPlayers({ q: 'Carlos', limit: 20 });
     expect(mockFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
           mergedIntoId: null,
           poolVisible: true,
-          name: { contains: 'Carlos', mode: 'insensitive' },
+          NOT: expect.arrayContaining([{ identityStatus: 'PROVISIONAL', userId: null }]),
+          OR: expect.arrayContaining([
+            { nickname: { contains: 'Carlos', mode: 'insensitive' } },
+            { athleteCode: { contains: 'Carlos', mode: 'insensitive' } },
+            {
+              AND: [
+                { birthDate: { lte: expect.any(Date) } },
+                { name: { contains: 'Carlos', mode: 'insensitive' } },
+              ],
+            },
+          ]),
         }),
       }),
     );

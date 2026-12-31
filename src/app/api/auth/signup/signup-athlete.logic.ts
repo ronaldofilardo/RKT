@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { buildAdultPoolDefaults } from '@/core/access/pool';
 import { handleSignupPlayerClaim } from './signup-claim.logic';
 
 /** Garante que exista um Player CONFIRMED vinculado à conta do atleta.
@@ -61,6 +62,8 @@ export async function ensureAthletePlayer({
       userId,
       createdByUserId: userId,
       identityStatus: 'CONFIRMED',
+      ...(birthDate ? { birthDate } : {}),
+      ...buildAdultPoolDefaults(birthDate),
     },
     select: { id: true },
   });

@@ -46,10 +46,10 @@ function OptionList({
         >
           <div className="min-w-0">
             <span className="font-medium text-telemetry-text-primary">{a.name}</span>
-            {a.nickname && <span className="ml-1 text-xs text-telemetry-volt">@{a.nickname}</span>}
+            {a.nickname && a.name !== `@${a.nickname}` && <span className="ml-1 text-xs text-telemetry-volt">@{a.nickname}</span>}
             {a.isCreatorAvulso && <AvulsoBadge className="ml-1.5" />}
             {affiliation !== 'OWN' && !a.isCreatorAvulso && (
-              <p className="text-xs text-telemetry-text-muted truncate">{a.club || 'Independente'}</p>
+              <p className="text-xs text-telemetry-text-muted truncate">{a.originLabel || a.club || 'Independente'}</p>
             )}
           </div>
           {a.ranking && (

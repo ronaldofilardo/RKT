@@ -25,4 +25,6 @@ export interface Athlete {
   /** Apelido público (exibido apenas quando o atleta optou pelo pool). */
   nickname?: string | null;
   playerCts?: { ctId: string }[];
+  originType?: 'CLUB' | 'COACH' | 'INDEPENDENT' | 'MINOR_PROTECTED';
+  originLabel?: string | null;
 }

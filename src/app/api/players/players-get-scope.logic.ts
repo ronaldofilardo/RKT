@@ -24,17 +24,17 @@ export function resolvePlayersListScope(params: {
   user: { id: string; role: string; contextId?: string | null; activeArea?: string | null };
   actor: Actor;
   requestedUserId?: string;
+  familyPlayerIds?: readonly string[];
 }) {
-  const { user, actor, requestedUserId } = params;
+  const { user, actor, requestedUserId, familyPlayerIds } = params;
   const scopedUserId = isPlatformStaffUser(user.role, actor.memberships) ? requestedUserId : user.id;
   const isGuardianCtx = user.activeArea === 'RESPONSAVEL' || user.contextId === 'RESPONSAVEL';
   if (isGuardianCtx) {
-    return {
-      scopedUserId,
-      activeClubId: null,
-      isClubCoach: false,
-      followedIds: actor.guardianOfPlayerIds,
-    };
+    const ids = familyPlayerIds && familyPlayerIds.length > 0 ? familyPlayerIds : actor.guardianOfPlayerIds;
+    return { scopedUserId, activeClubId: null, isClubCoach: false, followedIds: ids };
+  }
+  if (user.activeArea === 'ATLETA' && familyPlayerIds && familyPlayerIds.length > 0) {
+    return { scopedUserId, activeClubId: null, isClubCoach: false, followedIds: familyPlayerIds };
   }
   const isParticularCtx = user.contextId === 'PARTICULAR' || user.activeArea === 'TREINADOR_AVULSO';
   const activeClubId = !isParticularCtx && user.contextId && user.activeArea !== 'ATLETA' ? user.contextId : null;

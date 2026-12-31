@@ -8,15 +8,14 @@ type CtsSetter = (value: CtOption[]) => void;
 
 interface ActiveContextSetters {
   setIsParticular: BooleanSetter;
+  setIsParticularCoach?: BooleanSetter;
   setFollowedPlayerIds: ListSetter;
   setCtId: CtIdSetter;
   setAvailableCts: CtsSetter;
 }
 
 /**
- * Carrega o contexto ativo (particular/CT) e as CTs disponíveis.
- * Falha em qualquer etapa cai no mesmo fallback silencioso do fluxo original:
- * tenta carregar as CTs de novo e, em último caso, segue sem CTs.
+ * Carrega o contexto ativo (particular/CT/família) e as CTs disponíveis.
  */
 export async function loadActiveContext(setters: ActiveContextSetters): Promise<void> {
   if (typeof fetch !== 'function') return;
@@ -31,14 +30,19 @@ export async function loadActiveContext(setters: ActiveContextSetters): Promise<
       await applyCts().catch(() => undefined);
       return;
     }
-    const particular =
+    const ids = Array.isArray(data?.followedPlayerIds) ? data.followedPlayerIds : [];
+    const particularCoach =
       (data?.activeContextId ?? null) === 'PARTICULAR' ||
+      data?.activeArea === 'TREINADOR_AVULSO';
+    const isGuardianOrFamilyAthlete =
       (data?.activeContextId ?? null) === 'RESPONSAVEL' ||
-      data?.activeArea === 'TREINADOR_AVULSO' ||
-      data?.activeArea === 'RESPONSAVEL';
+      data?.activeArea === 'RESPONSAVEL' ||
+      (data?.activeArea === 'ATLETA' && ids.length > 0);
+    const particular = particularCoach || isGuardianOrFamilyAthlete;
+
     setters.setIsParticular(particular);
-    const ids = data?.followedPlayerIds ?? [];
-    if (Array.isArray(ids)) setters.setFollowedPlayerIds(ids);
+    setters.setIsParticularCoach?.(particularCoach);
+    setters.setFollowedPlayerIds(ids);
 
     const cts = buildAvailableCts(data);
     setters.setAvailableCts(cts);

@@ -1,4 +1,5 @@
 import { withMinorTenantTx } from '@/lib/db/minor-tenant-dal';
+import { loadGuardianFamilyPlayers } from './matches-family-players.logic';
 
 export interface GuardianDependentMatchItem {
   id: string;
@@ -34,13 +35,9 @@ function toIso(value: Date | null): string | null {
 
 export async function getGuardianMatches(guardianUserId: string): Promise<GuardianDependentMatchItem[]> {
   return withMinorTenantTx({ userId: guardianUserId, activeArea: 'RESPONSAVEL' }, async (tx) => {
-    const links = await tx.guardianLink.findMany({
-      where: { guardianUserId, status: 'ACTIVE', revokedAt: null },
-      select: { playerId: true, player: { select: { id: true, name: true } } },
-    });
-    if (links.length === 0) return [];
+    const dependentMap = await loadGuardianFamilyPlayers(tx, guardianUserId);
+    if (dependentMap.size === 0) return [];
 
-    const dependentMap = new Map(links.map((l) => [l.playerId, l.player.name]));
     const playerIds = Array.from(dependentMap.keys());
     const matches = await tx.match.findMany({
       where: {

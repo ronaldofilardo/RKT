@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Athlete } from '../types';
-import { isAvulsoAthlete } from '@/core/athlete/athlete-kind';
 
 type PoolRow = Athlete & { identityStatus?: string | null; userId?: string | null };
 
@@ -9,8 +8,9 @@ function mergeCreatorAndPool(creatorRows: PoolRow[], poolRows: Athlete[]): Athle
   const taggedCreator: Athlete[] = [];
   for (const row of creatorRows) {
     seen.add(row.id);
-    const avulso = isAvulsoAthlete(row);
-    taggedCreator.push({ ...row, isAvulso: avulso, isCreatorAvulso: avulso, isSelfPlayer: !avulso });
+    const isSelf = Boolean(row.userId);
+    const avulso = !isSelf;
+    taggedCreator.push({ ...row, isAvulso: avulso, isCreatorAvulso: avulso, isSelfPlayer: isSelf });
   }
   const uniquePool = poolRows.filter((p) => !seen.has(p.id));
   return [...taggedCreator, ...uniquePool];

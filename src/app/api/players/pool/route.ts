@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { logger } from '@/lib/logger';
 import { getActor } from '@/services/accessService';
 import { listPoolPlayers } from '@/services/player-service-pool.logic';
-import { resolvePoolScope, toPoolPlayerView, actorCtIds } from '@/core/access/pool';
+import { resolvePoolScope, toPoolPlayerView, actorCtIds, type PoolOriginType } from '@/core/access/pool';
 
 const PoolListQuerySchema = z.object({
   q: z.string().min(1).max(100).optional(),
@@ -16,7 +16,16 @@ const PoolListQuerySchema = z.object({
 
 export type PoolPlayerListResponse = {
   data: {
-    players: { id: string; name: string; athleteCode: string | null; club: string | null; nickname: string | null; minor: boolean }[];
+    players: {
+      id: string;
+      name: string;
+      athleteCode: string | null;
+      club: string | null;
+      nickname: string | null;
+      minor: boolean;
+      originType: PoolOriginType;
+      originLabel: string;
+    }[];
     nextCursor: string | null;
   };
 };
@@ -39,7 +48,7 @@ export async function GET(request: NextRequest) {
 
       const { q, myClub, excludeMyClub, cursor, limit } = parsed.data;
       const myClubEnabled = myClub === 'true';
-      const actor = await getActor(user.id);
+      const actor = await getActor(user.id, user.contextId, undefined, user.activeArea);
       if (!actor || !actor.isActive) return NextResponse.json({ error: 'FORBIDDEN', message: 'Conta inativa ou inexistente' }, { status: 403 });
 
       const scope = resolvePoolScope(actor, myClubEnabled);

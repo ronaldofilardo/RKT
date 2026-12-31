@@ -49,7 +49,9 @@ export function useNewMatchState() {
   const [slotAffiliation, setSlotAffiliation] = useState<SlotAffiliationMap>(initialSlotAffiliation());
   const [ctId, setCtId] = useState(''); const [clubNameMatch, setClubNameMatch] = useState('');
   const [availableCts, setAvailableCts] = useState<CtOption[]>([]);
-  const [isParticular, setIsParticular] = useState(false); const [followedPlayerIds, setFollowedPlayerIds] = useState<string[]>([]);
+  const [isParticular, setIsParticular] = useState(false);
+  const [isParticularCoach, setIsParticularCoach] = useState(false);
+  const [followedPlayerIds, setFollowedPlayerIds] = useState<string[]>([]);
   const { poolAthletes, poolSearch, setPoolSearch, poolLoading, addCreatorAvulso } = usePoolAthletes();
   const updateSlotAffiliation = useCallback((slot: SlotId, value: SlotAffiliation) => {
     setSlotAffiliation((prev) => ({ ...prev, [slot]: value }));
@@ -60,7 +62,7 @@ export function useNewMatchState() {
   }, []);
 
   useEffect(() => {
-    void loadActiveContext({ setIsParticular, setFollowedPlayerIds, setCtId, setAvailableCts });
+    void loadActiveContext({ setIsParticular, setIsParticularCoach, setFollowedPlayerIds, setCtId, setAvailableCts });
   }, []);
 
   useEffect(() => {
@@ -90,7 +92,7 @@ export function useNewMatchState() {
     startingMatch, setStartingMatch, pendingPayload, setPendingPayload, showDuplicateModal,
     setShowDuplicateModal, duplicateInfo, setDuplicateInfo, slotAffiliation, setSlotAffiliation,
     updateSlotAffiliation, ctId, setCtId, clubNameMatch, setClubNameMatch, availableCts, setAvailableCts,
-    isParticular, followedPlayerIds, setFollowedPlayerIds, poolAthletes, poolSearch, setPoolSearch, poolLoading, addCreatorAvulso,
+    isParticular, isParticularCoach, followedPlayerIds, setFollowedPlayerIds, poolAthletes, poolSearch, setPoolSearch, poolLoading, addCreatorAvulso,
   };
 }
 

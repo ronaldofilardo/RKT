@@ -65,7 +65,7 @@ describe('Core Access: pool (regras puras)', () => {
     expect(maskNameForMinor('X')).toBe('X***');
   });
 
-  it('toPoolPlayerView adulto devolve dados minimos completos', () => {
+  it('toPoolPlayerView adulto devolve dados minimos completos com origem', () => {
     const view = toPoolPlayerView(
       {
         id: 'p-1',
@@ -83,10 +83,12 @@ describe('Core Access: pool (regras puras)', () => {
       club: 'Clube A',
       nickname: null,
       minor: false,
+      originType: 'CLUB',
+      originLabel: 'Clube · Clube A',
     });
   });
 
-  it('toPoolPlayerView menor preserva nome completo e remove clube/codigo', () => {
+  it('toPoolPlayerView menor pseudonimiza nome, preserva athleteCode e oculta clube (ECA)', () => {
     const view = toPoolPlayerView(
       {
         id: 'p-2',
@@ -99,20 +101,24 @@ describe('Core Access: pool (regras puras)', () => {
     );
     expect(view).toEqual({
       id: 'p-2',
-      name: 'Maria Menor',
+      name: 'Atleta #XYZ99999',
       nickname: null,
-      athleteCode: null,
+      athleteCode: 'XYZ99999',
       club: null,
       minor: true,
+      originType: 'MINOR_PROTECTED',
+      originLabel: 'Atleta menor (Pool)',
     });
   });
 
-  it('toPoolPlayerView sem data de nascimento trata como menor mantendo nome completo', () => {
+  it('toPoolPlayerView sem data de nascimento trata como menor pseudonimizado', () => {
     const view = toPoolPlayerView(
       { id: 'p-3', name: 'Sem Nascimento', birthDate: null, athleteCode: null, club: null },
       new Date('2026-10-27T00:00:00Z'),
     );
     expect(view.minor).toBe(true);
-    expect(view.name).toBe('Sem Nascimento');
+    expect(view.name).toBe('Atleta #P-3');
+    expect(view.originType).toBe('MINOR_PROTECTED');
+    expect(view.originLabel).toBe('Atleta menor (Pool)');
   });
 });

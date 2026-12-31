@@ -6,6 +6,7 @@ import { buildActor } from './access-actor.logic';
 import { buildActorUserSelect } from './access-select.logic';
 import { isDatabaseConnectionError, DatabaseConnectionError } from './access-error.logic';
 import { loadTargetExemptionState } from './billing-exemption-eval.service';
+import { hasFamilyAdultBeneficiaries } from './family-group.logic';
 import { isGrantedGuardianPlanTier } from '@/core/billing/exemption-policy.types';
 
 interface CacheEntry {
@@ -34,10 +35,14 @@ async function loadActorRow(
     });
     if (!row) return null;
     let effectiveRow = row as any;
-    if (!effectiveRow.canOperate && Array.isArray(effectiveRow.guardianLinks) && effectiveRow.guardianLinks.length > 0) {
-      const ex = await loadTargetExemptionState({ userId }, now).catch(() => null);
-      if (ex?.accessEvaluation?.active && isGrantedGuardianPlanTier(ex.accessGrant?.grantedPlanTier)) {
-        effectiveRow = { ...effectiveRow, canOperate: true };
+    if (!effectiveRow.canOperate) {
+      const isFamilyHolder = (Array.isArray(effectiveRow.guardianLinks) && effectiveRow.guardianLinks.length > 0)
+        || (await hasFamilyAdultBeneficiaries(userId).catch(() => false));
+      if (isFamilyHolder) {
+        const ex = await loadTargetExemptionState({ userId }, now).catch(() => null);
+        if (ex?.accessEvaluation?.active && isGrantedGuardianPlanTier(ex.accessGrant?.grantedPlanTier)) {
+          effectiveRow = { ...effectiveRow, canOperate: true };
+        }
       }
     }
     return buildActor(effectiveRow, now, contextId, activeArea);

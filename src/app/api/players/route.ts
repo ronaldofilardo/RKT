@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAccessHandler } from '@/lib/access-handler';
 import { listPlayers } from '@/services/playerService';
 import { listCreatorAvulsos } from '@/services/player-avulsos-query.logic';
+import { resolveFamilyPlayerIdsForUser } from '@/services/family-group.logic';
 import { createPlayerFromPost } from './players-post.logic';
 import { resolvePlayersListScope } from './players-get-scope.logic';
 
@@ -29,10 +30,18 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ data: { players, nextCursor } }, { status: 200 });
       }
 
+      const familyPlayerIds = await resolveFamilyPlayerIdsForUser({
+        userId: user.id,
+        athletePlayerId: actor.athletePlayerId,
+        activeArea: user.activeArea,
+        contextId: user.contextId,
+      });
+
       const scope = resolvePlayersListScope({
         user,
         actor,
         requestedUserId: searchParams.get('userId') ?? undefined,
+        familyPlayerIds,
       });
 
       const players = scope.isClubCoach

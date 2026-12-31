@@ -19,12 +19,16 @@ export function PlayerSelection({
 }: PlayerSelectionProps & { isParticular?: boolean; followedPlayerIds?: readonly string[] }) {
   const isDoubles = matchType === 'DOUBLES';
   const effectiveCtId = isParticular ? null : (ctId || null);
+  const followedSet = new Set(followedPlayerIds);
   // Cada slot tem sua própria afiliação: filtra a lista e decide vinculo de novos atletas.
   const binding = (slot: SlotId) => {
     const affiliation = slotAffiliation?.[slot] ?? 'NOT_OWN';
     const usePool = affiliation === 'NOT_OWN' && poolAthletes !== undefined;
+    const poolFiltered = usePool && followedSet.size > 0
+      ? poolAthletes.filter((a) => !followedSet.has(a.id))
+      : poolAthletes;
     return {
-      athletes: usePool ? poolAthletes : filterAthletesForSlot(athletes, affiliation, effectiveCtId, followedPlayerIds),
+      athletes: usePool ? (poolFiltered ?? []) : filterAthletesForSlot(athletes, affiliation, effectiveCtId, followedPlayerIds),
       affiliation, canSelectOwn: !!effectiveCtId || isParticular, isParticular,
       onAffiliationChange: setSlotAffiliation ? (v: SlotAffiliation) => setSlotAffiliation(slot, v) : undefined,
       ...(usePool ? { searchQuery: poolSearch, onSearchChange: onPoolSearchChange, isLoading: poolLoading } : {}),

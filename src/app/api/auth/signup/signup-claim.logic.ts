@@ -3,6 +3,7 @@ import { cleanCpf, getCpfLast2 } from '@/core/athlete/cpf';
 import { hashCpf } from '@/core/athlete/cpf-hash';
 import { getCpfHashPepper } from '@/lib/env-cpf-pepper.logic';
 import { isMinor } from '@/core/access/age';
+import { buildAdultPoolDefaults } from '@/core/access/pool';
 
 export type ClaimResult =
   | { kind: 'claimed'; playerId: string }
@@ -13,6 +14,7 @@ function buildPlayerIdentityFields(cpfRaw?: string | null, birthDate?: Date | nu
   const digits = cpfRaw ? cleanCpf(cpfRaw) : '';
   return {
     ...(birthDate ? { birthDate } : {}),
+    ...buildAdultPoolDefaults(birthDate),
     ...(digits ? { cpf: digits, cpfHash: hashCpf(digits, getCpfHashPepper()), cpfLast2: getCpfLast2(digits) } : {}),
   };
 }

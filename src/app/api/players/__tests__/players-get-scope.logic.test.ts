@@ -34,4 +34,18 @@ describe('resolvePlayersListScope — RESPONSAVEL', () => {
     expect(scope.activeClubId).toBeNull();
     expect(scope.followedIds).toEqual(['dep-1', 'dep-2']);
   });
+
+  it('retorna familyPlayerIds completo para ATLETA pertencente a uma família', () => {
+    const scope = resolvePlayersListScope({
+      user: { id: 'spouse-1', role: 'ANNOTATOR', contextId: null, activeArea: 'ATLETA' },
+      actor: { ...GUARDIAN_ACTOR, userId: 'spouse-1', guardianOfPlayerIds: [], followedPlayerIds: [] },
+      familyPlayerIds: ['dep-1', 'spouse-player', 'holder-player'],
+    });
+    expect(scope).toEqual({
+      scopedUserId: 'spouse-1',
+      activeClubId: null,
+      isClubCoach: false,
+      followedIds: ['dep-1', 'spouse-player', 'holder-player'],
+    });
+  });
 });

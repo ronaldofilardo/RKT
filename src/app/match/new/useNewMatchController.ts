@@ -34,7 +34,7 @@ export function useNewMatchController() {
       return;
     }
     if (broadcastEligibility.hasAvulso) {
-      const circleScope = state.ctId ? 'PRIVATE_CLUB' : state.isParticular ? 'PRIVATE_COACH' : 'PRIVATE_PLAYERS';
+      const circleScope = state.ctId ? 'PRIVATE_CLUB' : state.isParticularCoach ? 'PRIVATE_COACH' : 'PRIVATE_PLAYERS';
       if (visibility === 'PUBLIC' || visibility === 'PRIVATE') setVisibility('CIRCLE');
       if (isPublicTemplate) setIsPublicTemplate(false);
       if (eventScope === 'PUBLIC' || eventScope === 'PRIVATE_PERSONAL') setEventScope(circleScope);
@@ -42,7 +42,7 @@ export function useNewMatchController() {
   }, [
     broadcastEligibility.hasBlockedMinors,
     broadcastEligibility.hasAvulso,
-    state.ctId, state.isParticular,
+    state.ctId, state.isParticularCoach,
     visibility, isPublicTemplate, eventScope,
     setVisibility, setIsPublicTemplate, setEventScope,
   ]);

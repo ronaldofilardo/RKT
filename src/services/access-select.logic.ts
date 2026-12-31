@@ -39,6 +39,7 @@ const COACH_LINKS_SELECT = {
     },
   },
   createdPlayers: {
+    where: { NOT: { identityStatus: 'PROVISIONAL' as const, userId: null } },
     select: {
       id: true,
       playerCts: { where: { status: 'ACTIVE' as const }, select: { ctId: true, status: true } },

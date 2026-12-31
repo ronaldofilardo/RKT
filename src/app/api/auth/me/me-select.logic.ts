@@ -57,6 +57,7 @@ export const ME_USER_SELECT = {
     },
   },
   createdPlayers: {
+    where: { NOT: { identityStatus: 'PROVISIONAL', userId: null } },
     select: {
       id: true,
       playerCts: { where: { status: 'ACTIVE' }, select: { ctId: true, status: true } },
