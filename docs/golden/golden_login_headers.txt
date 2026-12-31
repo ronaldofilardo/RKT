@@ -1,5 +1,0 @@
-﻿Synthetic HTTP response fixture
-Content-Type: application/json
-Set-Cookie: rkt_access_token=<synthetic-expired-token>; HttpOnly; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT
-
-

@@ -1,4 +1,0 @@
-Synthetic cookies only; no live values are retained.
-
-rkt_access_token=<synthetic-expired-token>
-access_token=<synthetic-expired-token>

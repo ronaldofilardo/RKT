@@ -1331,7 +1331,6 @@
 - **Etapa 0 (Endurecimento e Baseline Verde):**
   - Gerado `docs/BASELINE-2026-10-29.md` com 397 suítes, 3904 testes (100% verde), 0 skipped, 0 typecheck errors, 0 lint warnings, 0 violações R-03.
   - Backup Neon criado: branch `backup-pre-onda1` (`br-patient-queen-ac275d7i`) a partir de `production` (`br-weathered-bird-ac5auqof`).
-  - Golden snapshots em `docs/golden/` validados.
 - **Onda 1 (Contas, Perfis, Roteamento, Autorização e Chrome Compartilhado):**
   - **1.1 Segurança Crítica de Partidas:** Validadas rotas de autorização (`GET /api/matches/[id]`, `/state`, `/point`, `/finish`) operando sob `canReadMatch`/`canAnnotateMatch` com checagem estrita de `athletePlayerId` e autorização falha fechada (*fail-closed*).
   - **1.2 Roteamento Canônico e Middleware:**
