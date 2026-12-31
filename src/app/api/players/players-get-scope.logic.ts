@@ -20,22 +20,11 @@ function isCoachOnlyUser(role: string, memberships: Actor['memberships']): boole
   return hasCoach && !hasGestor;
 }
 
-export function resolvePlayersListScope(params: {
-  user: { id: string; role: string; contextId?: string | null; activeArea?: string | null };
-  actor: Actor;
-  requestedUserId?: string;
-  familyPlayerIds?: readonly string[];
-}) {
-  const { user, actor, requestedUserId, familyPlayerIds } = params;
-  const scopedUserId = isPlatformStaffUser(user.role, actor.memberships) ? requestedUserId : user.id;
-  const isGuardianCtx = user.activeArea === 'RESPONSAVEL' || user.contextId === 'RESPONSAVEL';
-  if (isGuardianCtx) {
-    const ids = familyPlayerIds && familyPlayerIds.length > 0 ? familyPlayerIds : actor.guardianOfPlayerIds;
-    return { scopedUserId, activeClubId: null, isClubCoach: false, followedIds: ids };
-  }
-  if (user.activeArea === 'ATLETA' && familyPlayerIds && familyPlayerIds.length > 0) {
-    return { scopedUserId, activeClubId: null, isClubCoach: false, followedIds: familyPlayerIds };
-  }
+function resolveCoachOrClubScope(
+  user: { id: string; role: string; contextId?: string | null; activeArea?: string | null },
+  actor: Actor,
+  scopedUserId: string | undefined,
+) {
   const isParticularCtx = user.contextId === 'PARTICULAR' || user.activeArea === 'TREINADOR_AVULSO';
   const activeClubId = !isParticularCtx && user.contextId && user.activeArea !== 'ATLETA' ? user.contextId : null;
   const isClubCoach = isClubCoachMember(actor.memberships, activeClubId);
@@ -51,4 +40,24 @@ export function resolvePlayersListScope(params: {
     isClubCoach,
     followedIds: includeFollowed ? actor.followedPlayerIds : undefined,
   };
+}
+
+export function resolvePlayersListScope(params: {
+  user: { id: string; role: string; contextId?: string | null; activeArea?: string | null };
+  actor: Actor;
+  requestedUserId?: string;
+  familyPlayerIds?: readonly string[];
+}) {
+  const { user, actor, requestedUserId, familyPlayerIds } = params;
+  const scopedUserId = isPlatformStaffUser(user.role, actor.memberships) ? requestedUserId : user.id;
+  const hasFamily = Boolean(familyPlayerIds && familyPlayerIds.length > 0);
+  const isGuardianCtx = user.activeArea === 'RESPONSAVEL' || user.contextId === 'RESPONSAVEL';
+
+  if (isGuardianCtx) {
+    return { scopedUserId, activeClubId: null, isClubCoach: false, followedIds: hasFamily ? familyPlayerIds : actor.guardianOfPlayerIds };
+  }
+  if (user.activeArea === 'ATLETA' && hasFamily) {
+    return { scopedUserId, activeClubId: null, isClubCoach: false, followedIds: familyPlayerIds };
+  }
+  return resolveCoachOrClubScope(user, actor, scopedUserId);
 }

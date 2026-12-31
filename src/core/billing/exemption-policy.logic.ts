@@ -55,6 +55,14 @@ function resolveTimeWindow(ex: AccessGrantExemptionRecord, now: Date): CycleWind
   return { cycleNumber, cycleStartAt: grantedAt, cycleEndAt: new Date(effectiveEndMs), daysRemaining, timeExhausted };
 }
 
+function hasNextRenewableCycle(ex: AccessGrantExemptionRecord, cycleNumber: number): boolean {
+  return ex.timeEnabled && ex.autoRenew && (ex.maxCycles === null || cycleNumber < ex.maxCycles);
+}
+
+function isAndCombineActive(ex: AccessGrantExemptionRecord, matchLimit: number | null): boolean {
+  return ex.combineMode === 'AND' && ex.timeEnabled && ex.matchesEnabled && matchLimit !== null;
+}
+
 export function evaluateAccessGrant(
   exemption: AccessGrantExemptionRecord | null | undefined,
   matchesInWindow: number,
@@ -63,22 +71,19 @@ export function evaluateAccessGrant(
   if (!exemption || exemption.status !== 'ACTIVE') return null;
   const time = resolveTimeWindow(exemption, now);
   const matchLimit = exemption.matchesEnabled ? (exemption.matchLimit ?? 0) : null;
-  const isAnd = exemption.combineMode === 'AND' && exemption.timeEnabled && exemption.matchesEnabled && matchLimit !== null;
+  const reachedMatches = matchLimit !== null && matchesInWindow >= matchLimit;
 
-  if (isAnd) {
-    if (time.timeExhausted && matchesInWindow >= matchLimit) {
-      return buildExhaustedEvaluation(exemption, time, matchLimit, matchesInWindow);
-    }
-    return buildActiveEvaluation(exemption, time, matchLimit, matchesInWindow);
+  if (isAndCombineActive(exemption, matchLimit)) {
+    return time.timeExhausted && reachedMatches
+      ? buildExhaustedEvaluation(exemption, time, matchLimit, matchesInWindow)
+      : buildActiveEvaluation(exemption, time, matchLimit, matchesInWindow);
   }
 
-  const hasNextRenewableCycle = exemption.timeEnabled && exemption.autoRenew
-    && (exemption.maxCycles === null || time.cycleNumber < exemption.maxCycles);
-  const exhaustedByMatches = !hasNextRenewableCycle && matchLimit !== null && matchesInWindow >= matchLimit;
+  const exhaustedByMatches = !hasNextRenewableCycle(exemption, time.cycleNumber) && reachedMatches;
   if (time.timeExhausted || exhaustedByMatches) {
     return buildExhaustedEvaluation(exemption, time, matchLimit, matchesInWindow);
   }
-  if (matchLimit !== null && matchesInWindow >= matchLimit) {
+  if (reachedMatches && matchLimit !== null) {
     return buildCycleQuotaEvaluation(exemption, time, matchLimit, matchesInWindow);
   }
   return buildActiveEvaluation(exemption, time, matchLimit, matchesInWindow);

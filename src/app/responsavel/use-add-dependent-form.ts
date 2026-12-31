@@ -14,6 +14,19 @@ export interface CreatedAdultLinkState {
   playerId: string;
 }
 
+function isValidAdultBirthDate(birthDate: string): boolean {
+  return Boolean(birthDate) && !Number.isNaN(new Date(birthDate).getTime()) && !isMinor(birthDate);
+}
+
+function normalizeRelationshipForAge(prev: DependentRelationship, isAdult: boolean): DependentRelationship {
+  if (isAdult) return ADULT_REL_SET.has(prev) ? prev : 'CONJUGE';
+  return ADULT_REL_SET.has(prev) ? 'PAI' : prev;
+}
+
+function hasAnyFormInput(fields: Array<string | boolean>): boolean {
+  return fields.some((v) => (typeof v === 'string' ? Boolean(v.trim()) : v));
+}
+
 export function useAddDependentForm(onCreated: (playerId: string) => void) {
   const [minorName, setMinorName] = useState('');
   const [minorBirthDate, setMinorBirthDate] = useState('');
@@ -28,12 +41,12 @@ export function useAddDependentForm(onCreated: (playerId: string) => void) {
   const [error, setError] = useState<string | null>(null);
   const [createdLink, setCreatedLink] = useState<CreatedAdultLinkState | null>(null);
 
-  const isAdultDate = Boolean(minorBirthDate) && !Number.isNaN(new Date(minorBirthDate).getTime()) && !isMinor(minorBirthDate);
+  const isAdultDate = isValidAdultBirthDate(minorBirthDate);
   useEffect(() => {
-    setRelationship((prev) => (isAdultDate ? (ADULT_REL_SET.has(prev) ? prev : 'CONJUGE') : (ADULT_REL_SET.has(prev) ? 'PAI' : prev)));
+    setRelationship((prev) => normalizeRelationshipForAge(prev, isAdultDate));
   }, [isAdultDate]);
 
-  const hasChanges = Boolean(minorName.trim() || minorBirthDate || minorCpf.trim() || adultEmail.trim() || dataConsent || broadcastConsent || statsConsent || declaration);
+  const hasChanges = hasAnyFormInput([minorName, minorBirthDate, minorCpf, adultEmail, dataConsent, broadcastConsent, statsConsent, declaration]);
   const canSubmit = isAdultDate ? Boolean(minorName && minorBirthDate && adultEmail.trim()) : Boolean(minorName && minorBirthDate && dataConsent && declaration);
 
   const reset = () => {

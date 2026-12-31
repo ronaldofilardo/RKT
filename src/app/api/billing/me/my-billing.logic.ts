@@ -24,6 +24,27 @@ async function assertNotMinorOrTutored(
   }
 }
 
+function mapSubscriptionDto(
+  sub: { id: string; planTier: string; cycle: 'MONTHLY' | 'YEARLY'; status: string; effectiveValue: { toString(): string } | null; currentPeriodEnd: Date | null; pastDueSince: Date | null } | null,
+  showPersonalSub: boolean,
+  paymentMethod: string | null,
+) {
+  if (!showPersonalSub || !sub) return null;
+  return {
+    id: sub.id, planTier: sub.planTier, planLabel: formatPlanName(sub.planTier), cycle: sub.cycle,
+    status: sub.status, effectiveValue: sub.effectiveValue?.toString() ?? null, paymentMethod,
+    currentPeriodEnd: sub.currentPeriodEnd?.toISOString() ?? null, pastDueSince: sub.pastDueSince?.toISOString() ?? null,
+  };
+}
+
+function mapInvoiceDto(inv: { id: string; dueDate: Date; value: { toString(): string }; status: string; billingType: string | null; invoiceUrl: string | null; bankSlipUrl: string | null; pixCopiaECola: string | null; paidAt: Date | null }) {
+  return {
+    id: inv.id, dueDate: inv.dueDate.toISOString(), value: inv.value.toString(), status: inv.status,
+    billingType: inv.billingType ?? null, invoiceUrl: inv.invoiceUrl, bankSlipUrl: inv.bankSlipUrl,
+    pixCopiaECola: inv.pixCopiaECola, paidAt: inv.paidAt?.toISOString() ?? null,
+  };
+}
+
 export async function loadMyBillingPayload(
   sessionUser: { id: string; contextId?: string | null; activeArea?: string | null },
   now: Date = new Date(),
@@ -67,15 +88,7 @@ export async function loadMyBillingPayload(
   return {
     billingState,
     coverage,
-    subscription: showPersonalSub && sub ? {
-      id: sub.id, planTier: sub.planTier, planLabel: formatPlanName(sub.planTier), cycle: sub.cycle,
-      status: sub.status, effectiveValue: sub.effectiveValue?.toString() ?? null, paymentMethod,
-      currentPeriodEnd: sub.currentPeriodEnd?.toISOString() ?? null, pastDueSince: sub.pastDueSince?.toISOString() ?? null,
-    } : null,
-    invoices: invoices.map((inv) => ({
-      id: inv.id, dueDate: inv.dueDate.toISOString(), value: inv.value.toString(), status: inv.status,
-      billingType: inv.billingType ?? null, invoiceUrl: inv.invoiceUrl, bankSlipUrl: inv.bankSlipUrl,
-      pixCopiaECola: inv.pixCopiaECola, paidAt: inv.paidAt?.toISOString() ?? null,
-    })),
+    subscription: mapSubscriptionDto(sub, showPersonalSub, paymentMethod),
+    invoices: invoices.map(mapInvoiceDto),
   };
 }

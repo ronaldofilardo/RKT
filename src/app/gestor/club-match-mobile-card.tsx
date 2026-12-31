@@ -24,6 +24,15 @@ interface ClubMatchMobileCardProps {
   onEditInfo?: (match: ClubMatchItem) => void;
 }
 
+function getMobileStatusBadge(state: ClubMatchItem['state']) {
+  if (state === 'FINISHED') return { label: 'Finalizada', className: 'bg-telemetry-volt/15 text-telemetry-volt border-telemetry-volt/35' };
+  return { label: state === 'IN_PROGRESS' ? 'Em andamento' : 'Agendada', className: 'bg-telemetry-alert/15 text-telemetry-alert border-telemetry-alert/35' };
+}
+
+function isOwnStaleInProgress(m: ClubMatchItem, currentUserId?: string): boolean {
+  return Boolean(currentUserId && m.createdByUserId === currentUserId) && m.state === 'IN_PROGRESS' && m.liveActivity?.status === 'STALE';
+}
+
 export function ClubMatchMobileCard({
   group, isReadOnly = false, currentUserId, currentUserRole, floating,
   onAssign, onAnnotate, onFinish, onDelete, onEditInfo,
@@ -33,11 +42,7 @@ export function ClubMatchMobileCard({
 
   const meta = deriveClubMatchRowMeta(group, m, currentUserId, currentUserRole, isReadOnly);
   const annotateAction = resolveRowAnnotateAction(group, m, currentUserId);
-  const statusLabel = m.state === 'FINISHED' ? 'Finalizada' : m.state === 'IN_PROGRESS' ? 'Em andamento' : 'Agendada';
-  const statusClass = m.state === 'FINISHED'
-    ? 'bg-telemetry-volt/15 text-telemetry-volt border-telemetry-volt/35'
-    : 'bg-telemetry-alert/15 text-telemetry-alert border-telemetry-alert/35';
-  const isOwn = Boolean(currentUserId && m.createdByUserId === currentUserId);
+  const statusBadge = getMobileStatusBadge(m.state);
 
   return (
     <article className="rounded-xl border border-telemetry-border/20 bg-telemetry-card p-3.5 space-y-2.5">
@@ -46,8 +51,8 @@ export function ClubMatchMobileCard({
           <span className="font-semibold text-telemetry-text-primary">{meta.formattedDate}</span>
           <span className="ml-1.5">· {getMatchFormatShortLabel(m.format)}</span>
         </div>
-        <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold shrink-0 ${statusClass}`}>
-          {statusLabel}
+        <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold shrink-0 ${statusBadge.className}`}>
+          {statusBadge.label}
         </span>
       </div>
 
@@ -66,9 +71,9 @@ export function ClubMatchMobileCard({
             Duplas
           </span>
         )}
-        {isOwn && m.state === 'IN_PROGRESS' && m.liveActivity?.status === 'STALE' && (
+        {isOwnStaleInProgress(m, currentUserId) && (
           <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-telemetry-elevated text-telemetry-alert border border-telemetry-alert/30">
-            {formatStaleLabel(m.liveActivity)}
+            {formatStaleLabel(m.liveActivity!)}
           </span>
         )}
         <ClubMatchViewLinks match={m} matchTitle={meta.matchTitle} currentUserId={currentUserId} floating={floating} />

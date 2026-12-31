@@ -16,21 +16,42 @@ export interface PrismaExemptionHistoryRow extends ExemptionHistorySourceRecord 
   revokedBy?: { name: string } | null;
 }
 
+function resolveHistoryTarget(row: PrismaExemptionHistoryRow) {
+  if (row.targetType === 'CT') {
+    return {
+      targetType: 'CT' as const,
+      targetId: row.ctId ?? row.ct?.id ?? '',
+      targetName: row.ct?.name ?? 'Academia',
+      targetSubtitle: row.ct?.cnpj ?? null,
+    };
+  }
+  return {
+    targetType: 'USER' as const,
+    targetId: row.userId ?? row.user?.id ?? '',
+    targetName: row.user?.name ?? 'Usuário',
+    targetSubtitle: row.user?.email ?? null,
+  };
+}
+
+function resolveHistoryAuditFields(row: PrismaExemptionHistoryRow) {
+  return {
+    notes: row.notes ?? null,
+    grantedByName: row.grantedBy?.name ?? null,
+    grantedAt: new Date(row.grantedAt).toISOString(),
+    revokedByName: row.revokedBy?.name ?? null,
+    revokedAt: row.revokedAt ? new Date(row.revokedAt).toISOString() : null,
+    revokeMode: row.revokeMode ?? null,
+    revokeReason: row.revokeReason ?? null,
+  };
+}
+
 export function mapExemptionHistoryItem(
   row: PrismaExemptionHistoryRow,
   now: Date = new Date(),
 ): ExemptionHistoryItemDto {
-  const isCt = row.targetType === 'CT';
-  const targetId = isCt ? (row.ctId ?? row.ct?.id ?? '') : (row.userId ?? row.user?.id ?? '');
-  const targetName = isCt ? (row.ct?.name ?? 'Academia') : (row.user?.name ?? 'Usuário');
-  const targetSubtitle = isCt ? (row.ct?.cnpj ?? null) : (row.user?.email ?? null);
-
   return {
     id: row.id,
-    targetType: isCt ? 'CT' : 'USER',
-    targetId,
-    targetName,
-    targetSubtitle,
+    ...resolveHistoryTarget(row),
     layer: row.layer === 'FEE_DISCOUNT' ? 'FEE_DISCOUNT' : 'ACCESS_GRANT',
     status: row.status,
     effectiveStatus: resolveEffectiveExemptionStatus(row, now),
@@ -41,12 +62,6 @@ export function mapExemptionHistoryItem(
     matchLimit: row.matchLimit ?? null,
     matchesUsedAtClose: row.matchesUsedAtClose ?? null,
     reasonCode: row.reasonCode,
-    notes: row.notes ?? null,
-    grantedByName: row.grantedBy?.name ?? null,
-    grantedAt: new Date(row.grantedAt).toISOString(),
-    revokedByName: row.revokedBy?.name ?? null,
-    revokedAt: row.revokedAt ? new Date(row.revokedAt).toISOString() : null,
-    revokeMode: row.revokeMode ?? null,
-    revokeReason: row.revokeReason ?? null,
+    ...resolveHistoryAuditFields(row),
   };
 }

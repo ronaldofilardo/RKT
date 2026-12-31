@@ -22,6 +22,22 @@ async function hasActivePersonalExemption(opts: GuardianLinkedAthleteBillingInpu
   return Boolean(ex?.accessEvaluation?.active || !hasPolicy);
 }
 
+async function resolveHolderEffectivePlan(
+  holderUserId: string,
+): Promise<{ planTier: string; viaExemption: boolean } | null> {
+  const activeSub = await prisma.subscription?.findFirst?.({
+    where: { userId: holderUserId, ctId: null, playerId: null, status: 'ACTIVE' },
+    select: { planTier: true },
+    orderBy: { updatedAt: 'desc' },
+  });
+  if (activeSub?.planTier) return { planTier: activeSub.planTier, viaExemption: false };
+  const guardianEx = await loadTargetExemptionState({ userId: holderUserId });
+  if (guardianEx.accessEvaluation?.active && guardianEx.accessGrant?.grantedPlanTier === 'FAMILY') {
+    return { planTier: 'FAMILY', viaExemption: true };
+  }
+  return null;
+}
+
 /**
  * Concede acesso Atleta Pro ao dependente (menor sob tutela ou beneficiário 18+ Família)
  * cujo titular possui plano `RESPONSAVEL` com cota de dependentes > 0 (ex.: `FAMILY`, teto 3).
@@ -35,30 +51,18 @@ export async function resolveGuardianLinkedAthleteBilling(
   const holderUserId = await findFamilyHolderUserId(opts.playerId);
   if (!holderUserId) return null;
 
-  const activeSub = await prisma.subscription?.findFirst?.({
-    where: { userId: holderUserId, ctId: null, playerId: null, status: 'ACTIVE' },
-    select: { planTier: true },
-    orderBy: { updatedAt: 'desc' },
-  });
-  let effectivePlanTier: string | null = activeSub?.planTier ?? null;
-  let viaExemption = false;
-  if (!effectivePlanTier) {
-    const guardianEx = await loadTargetExemptionState({ userId: holderUserId });
-    if (guardianEx.accessEvaluation?.active && guardianEx.accessGrant?.grantedPlanTier === 'FAMILY') {
-      effectivePlanTier = 'FAMILY';
-      viaExemption = true;
-    }
-  }
-  if (!effectivePlanTier) return null;
+  const resolved = await resolveHolderEffectivePlan(holderUserId);
+  if (!resolved) return null;
 
   const plans = await fetchAllPlans();
-  const plan = plans.find((p) => p.id === effectivePlanTier && p.isActive !== false);
+  const plan = plans.find((p) => p.id === resolved.planTier && p.isActive !== false);
   const dependentQuota = plan?.target === 'RESPONSAVEL' ? (plan.quotaAthletes ?? 0) : 0;
   if (dependentQuota <= 0) return null;
 
   const isCovered = await isPlayerCoveredByFamilyQuota(holderUserId, opts.playerId, dependentQuota);
   if (!isCovered) return null;
 
+  const planName = plan?.name ?? 'Família';
   return {
     ...calculateBillingState({
       activeArea: 'ATLETA',
@@ -67,9 +71,9 @@ export async function resolveGuardianLinkedAthleteBilling(
       matchesCount: opts.personalMatchesCount,
       accountCreatedAt: opts.userCreatedAt,
     }),
-    planId: plan?.id ?? effectivePlanTier,
-    message: viaExemption
-      ? `Acesso liberado pela isenção ${plan?.name ?? 'Família'} do responsável.`
-      : `Acesso liberado pelo plano ${plan?.name ?? 'Família'} do responsável.`,
+    planId: plan?.id ?? resolved.planTier,
+    message: resolved.viaExemption
+      ? `Acesso liberado pela isenção ${planName} do responsável.`
+      : `Acesso liberado pelo plano ${planName} do responsável.`,
   };
 }

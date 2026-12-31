@@ -38,10 +38,9 @@ export function ExemptionGuardianPlanField({
           const checked = value === opt.id;
           const inputId = `exemption-guardian-plan-${opt.id.toLowerCase()}`;
           return (
-            <label
+            <div
               key={opt.id}
-              htmlFor={inputId}
-              className={`flex items-start gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+              className={`flex items-start gap-2 p-2 rounded-lg border text-xs transition-colors ${
                 checked
                   ? 'border-telemetry-volt/60 bg-telemetry-volt/10 text-telemetry-text-primary'
                   : 'border-telemetry-border/30 bg-telemetry-card text-telemetry-text-muted'
@@ -54,13 +53,13 @@ export function ExemptionGuardianPlanField({
                 value={opt.id}
                 checked={checked}
                 onChange={() => onChange(opt.id)}
-                className="mt-0.5"
+                className="mt-0.5 cursor-pointer"
               />
-              <span>
-                <strong className="block text-telemetry-text-primary">{opt.title}</strong>
-                <span className="text-[11px] leading-snug">{opt.desc}</span>
-              </span>
-            </label>
+              <label htmlFor={inputId} className="cursor-pointer flex-1">
+                <span className="block font-semibold text-telemetry-text-primary">{opt.title}</span>
+                <span className="block text-[11px] leading-snug">{opt.desc}</span>
+              </label>
+            </div>
           );
         })}
       </div>
