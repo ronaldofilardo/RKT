@@ -47,24 +47,15 @@ Thumbs.db
 !.vscode/settings.json.example
 .idea/
 
-# Tooling caches
-.kilo/
-
-# Agent working dirs
-.agents/*.local.md
-
 .vercel
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
 
 # AI scratch/design artifacts
-.gemini-scratch/
 scratch/
 playwright-report/
 test-results/
 test-results.json
 
 backups/
-
-.agent-os/
