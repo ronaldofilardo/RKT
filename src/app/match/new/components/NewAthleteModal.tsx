@@ -62,7 +62,7 @@ export function NewAthleteModal({
             ×
           </button>
         </div>
-        <form onSubmit={submitNewAthleteForm} className="p-6 space-y-4">
+        <form method="post" onSubmit={submitNewAthleteForm} className="p-6 space-y-4">
           {error && (
             <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg">{error}</div>
           )}

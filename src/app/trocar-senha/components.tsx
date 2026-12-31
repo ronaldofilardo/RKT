@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { PasswordInput } from '@/components/ui/password-input';
 import { TermsAcceptanceCheckbox } from '@/components/legal/terms-acceptance-checkbox';
+import { useHydrated } from '@/hooks/use-hydrated';
 
 interface TrocarSenhaFormProps {
   currentPassword: string;
@@ -28,9 +29,10 @@ export function TrocarSenhaForm({
   showTermsCheckbox = false, acceptTerms = false, setAcceptTerms,
   onSubmit, onCancel,
 }: TrocarSenhaFormProps) {
+  const hydrated = useHydrated();
   const passwordsMatch = !confirmPassword || newPassword === confirmPassword;
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-3">
       {error && (
         <div role="alert" className="mb-2 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg flex flex-col gap-1.5">
           <span>{error}</span>
@@ -44,7 +46,7 @@ export function TrocarSenhaForm({
         {!passwordsMatch && <span id="trocar-confirm-error" role="status" className="text-xs text-telemetry-error dark:text-red-300 mt-1 block font-medium">As senhas não coincidem</span>}
       </div>
       {showTermsCheckbox && setAcceptTerms && <TermsAcceptanceCheckbox id="trocar-accept-terms" checked={acceptTerms} onChange={setAcceptTerms} disabled={loading} />}
-      <Button type="submit" fullWidth isLoading={loading} disabled={!passwordsMatch || (showTermsCheckbox && !acceptTerms)}>
+      <Button type="submit" fullWidth isLoading={loading} disabled={!hydrated || !passwordsMatch || (showTermsCheckbox && !acceptTerms)}>
         {loading ? 'Alterando senha...' : 'Trocar Senha'}
       </Button>
       <div className="text-center text-xs text-telemetry-text-muted mt-3 border-t border-telemetry-border/15 pt-3">

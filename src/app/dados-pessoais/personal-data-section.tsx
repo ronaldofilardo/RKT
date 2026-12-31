@@ -53,7 +53,7 @@ export function PersonalDataSection({
       {isReadOnly ? (
         <ReadOnlyPersonalGrid name={name} cpfLabel={cpfLabel} birthDateLabel={birthDateLabel} />
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4 text-sm">
+        <form method="post" onSubmit={handleSubmit} className="space-y-4 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="user-name" className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">Nome</label>

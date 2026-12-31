@@ -77,7 +77,7 @@ export function GerenciarIsencaoModal({
       {error && <div role="alert" className="mb-3 p-3 rounded-lg bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs">{error}</div>}
       <div className="space-y-4">
         <ExemptionActiveCards data={data} busy={busy} onRevoke={(id, mode, reason) => void handleRevoke(id, mode, reason)} />
-        <form onSubmit={handleGrant} className="space-y-4">
+        <form method="post" onSubmit={handleGrant} className="space-y-4">
           <ExemptionFormFields form={form} targetProfile={data?.targetProfile} onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))} />
           {Boolean((data?.accessGrant && (form.timeEnabled || form.matchesEnabled)) || (data?.feeDiscount && form.discountEnabled)) && (
             <p className="text-[11px] text-telemetry-alert">Atenção: aplicar esta política substituirá a isenção ativa na(s) mesma(s) camada(s).</p>

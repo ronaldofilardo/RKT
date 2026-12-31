@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useLoginForm } from './use-login-form';
 import { useLoginLockout } from './use-login-lockout';
 import { LoginFormFields } from './login-form-fields';
@@ -10,6 +11,7 @@ import { LoginContextSelector } from './login-context-selector';
 import { ClosedAccountNotice, LoginErrorAlert, LoginLockoutAlert, PasswordChangeNotice, SessionRevokedNotice } from './login-alerts';
 
 function LoginFormContent() {
+  const hydrated = useHydrated();
   const { isLockedOut, countdown, startLockout } = useLoginLockout();
   const {
     formRef, error, errorField, isLoading, pendingContexts, closedContexts,
@@ -42,12 +44,12 @@ function LoginFormContent() {
           <p className="text-sm text-center text-telemetry-text-muted mb-6">
             Entre com e-mail ou CPF
           </p>
-          <form ref={formRef} onSubmit={submitLoginForm} className="flex flex-col gap-4">
+          <form method="post" ref={formRef} onSubmit={submitLoginForm} className="flex flex-col gap-4">
             <LoginFormFields errorField={errorField} />
 
             <button
               type="submit"
-              disabled={isLoading || passwordChangeNotice || isLockedOut}
+              disabled={!hydrated || isLoading || passwordChangeNotice || isLockedOut}
               className="w-full bg-telemetry-blue hover:opacity-90 text-white font-semibold py-3 rounded-lg disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
             >
               {passwordChangeNotice ? 'Redirecionando...' : isLockedOut ? `Aguarde ${countdown}` : isLoading ? 'Entrando...' : 'Entrar'}

@@ -64,7 +64,7 @@ export function EditarTreinadorModal({ open, onOpenChange, treinador, onSave }: 
   return (
     <Modal open={open} onClose={() => onOpenChange(false)} title={treinador ? 'Editar Treinador' : 'Novo Treinador'} size="md">
       {error && <div role="alert" className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form method="post" onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="editar-treinador-nome" className="text-xs font-medium text-telemetry-text-muted block mb-1">Nome completo</label>
           <input id="editar-treinador-nome" type="text" required value={formData.name} onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))} className={inputCls('name')} />

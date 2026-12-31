@@ -3,12 +3,16 @@ import type { NextRequest } from 'next/server';
 import { enforceOriginCheck } from './middleware-csrf.logic';
 import { handleAuthenticated } from './middleware-auth.logic';
 import { PUBLIC_ROUTES } from './middleware-public-routes.data';
+import { stripSensitiveQueryRedirect } from './middleware-sensitive-query.logic';
 
 const BYPASS_ROUTES = ['/_next/', '/favicon'];
 
 export { getAuthToken } from './middleware-csrf.logic';
 
 export async function middleware(request: NextRequest) {
+  const sanitizedRedirect = stripSensitiveQueryRedirect(request);
+  if (sanitizedRedirect) return sanitizedRedirect;
+
   const { pathname } = request.nextUrl;
 
   if (pathname === '/') {

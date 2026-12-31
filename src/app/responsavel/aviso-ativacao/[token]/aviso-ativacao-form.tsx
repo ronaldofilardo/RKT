@@ -64,7 +64,7 @@ export function AvisoAtivacaoForm({ token, minorName, guardianName, plans }: Avi
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="space-y-4">
+    <form method="post" noValidate onSubmit={handleSubmit} className="space-y-4">
       {error && <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
       <div className="space-y-2">
         <span className="text-xs font-semibold text-telemetry-text-primary block">Escolha seu Modo de Acesso:</span>

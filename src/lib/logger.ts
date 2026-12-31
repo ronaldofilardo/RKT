@@ -19,20 +19,21 @@
 import { devLog, devDebug, shouldLog } from "./logger-dev-env";
 import { pointLogger } from "./logger-point";
 import { matchLogger, sessionLogger, syncLogger, persistLogger } from "./logger-domain";
+import { redactLogArgs } from "./logger-redact.logic";
 
 export const logger = {
   log: (...args: unknown[]) => devLog(...args),
 
   info: (...args: unknown[]) => {
-    if (shouldLog('info')) console.info(...args);
+    if (shouldLog('info')) console.info(...redactLogArgs(args));
   },
 
   warn: (...args: unknown[]) => {
-    if (shouldLog('warn')) console.warn(...args);
+    if (shouldLog('warn')) console.warn(...redactLogArgs(args));
   },
 
   error: (...args: unknown[]) => {
-    console.error(...args);
+    console.error(...redactLogArgs(args));
   },
 
   debug: (...args: unknown[]) => devDebug(...args),

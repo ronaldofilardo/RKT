@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { SignupFormFields } from './signup-form-fields';
 import { SignupPlanPicker } from './signup-plan-picker';
 import { SignupModals } from './signup-modals';
@@ -18,6 +19,7 @@ import {
 } from './signup-plan-mapping.logic';
 
 export default function SignupPage() {
+  const hydrated = useHydrated();
   const router = useRouter();
   const searchParams = useSearchParams();
   const form = useSignupForm(resolveInitialPerfil(searchParams));
@@ -65,9 +67,9 @@ export default function SignupPage() {
             {form.error}
           </div>
         )}
-        <form onSubmit={(e) => form.handleSubmit(e, postSignupRedirect, { planId: plans.selectedPlanId, cycle: plans.cycle })} className="flex flex-col gap-3">
+        <form method="post" onSubmit={(e) => form.handleSubmit(e, postSignupRedirect, { planId: plans.selectedPlanId, cycle: plans.cycle })} className="flex flex-col gap-3">
           <SignupFormFields form={form} onOpenTermsModal={setTermsModalTab} planPicker={planPicker} onRoleInteract={plans.openForRole} />
-          <button type="submit" disabled={form.loading} className="w-full bg-telemetry-blue hover:opacity-90 text-white font-semibold py-3 rounded-lg disabled:opacity-50 mt-2 transition-colors cursor-pointer shadow-sm">
+          <button type="submit" disabled={!hydrated || form.loading} className="w-full bg-telemetry-blue hover:opacity-90 text-white font-semibold py-3 rounded-lg disabled:opacity-50 mt-2 transition-colors cursor-pointer shadow-sm">
             {submitLabel}
           </button>
           <div className="text-center text-xs text-telemetry-text-muted mt-3 border-t border-telemetry-border/10 pt-3">

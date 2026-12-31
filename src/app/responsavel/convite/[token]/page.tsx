@@ -58,7 +58,7 @@ export default function ResponsavelConvitePage({ params: paramsPromise }: { para
         </div>
         <ConviteMinorCard minorName={inviteData.minorName} trainingCenterName={inviteData.trainingCenterName} />
         {error && <div className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" onSubmit={handleSubmit} className="space-y-4">
           <ConviteGuardianFields guardianName={guardianName} setGuardianName={setGuardianName} guardianCpf={guardianCpf} setGuardianCpf={setGuardianCpf} relationship={relationship} setRelationship={setRelationship} preGuardianCpfMasked={inviteData.preGuardianCpfMasked} />
           <ConviteConsentBoxes dataConsent={dataConsent} setDataConsent={setDataConsent} broadcastConsent={broadcastConsent} setBroadcastConsent={setBroadcastConsent} statsConsent={statsConsent} setStatsConsent={setStatsConsent} declaration={declaration} setDeclaration={setDeclaration} />
           <div className="bg-telemetry-alert/10 border border-telemetry-alert/30 rounded-lg p-2 text-[11px] text-telemetry-alert">ℹ️ Apenas 1 responsável legal é registrado para cada atleta menor (Monotutela Estrita). Os dados são cruzados com o cadastro do clube.</div>

@@ -21,7 +21,7 @@ export function AdminPlanEditModal({ open, plan, onClose, onSaved }: AdminPlanEd
     <Modal open={open} onClose={onClose} title={form.isNew ? 'Novo Plano' : `Editar ${plan?.name}`} size="lg">
       <div className="space-y-4">
         {form.error && <div role="alert" className="p-2.5 bg-telemetry-error/15 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{form.error}</div>}
-        <form noValidate onSubmit={form.handleSubmit} className="space-y-3 text-xs">
+        <form method="post" noValidate onSubmit={form.handleSubmit} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="admin-plan-tier-code" className="text-telemetry-text-muted block mb-1">Código do Tier</label>

@@ -16,7 +16,7 @@ type NewMatchController = ReturnType<typeof useNewMatchController>;
 
 export function MatchNewFormSections({ c }: { c: NewMatchController }) {
   return (
-    <form onSubmit={c.submitNewMatchForm} className="space-y-3">
+    <form method="post" onSubmit={c.submitNewMatchForm} className="space-y-3">
       <SportFormatSection
         sportType={c.sportType}
         format={c.format}

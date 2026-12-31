@@ -75,7 +75,7 @@ export function EditMatchInfoModal({ match, onClose, onSuccess }: EditMatchInfoM
           </button>
         </div>
 
-        <form onSubmit={submitMatchInfoForm} className="p-6 overflow-y-auto space-y-4 scrollbar-thin">
+        <form method="post" onSubmit={submitMatchInfoForm} className="p-6 overflow-y-auto space-y-4 scrollbar-thin">
           <DateTimeSection values={values} onChange={updateFieldValue} />
           <MatchInfoDates match={match} />
           <TournamentSection values={values} onChange={updateFieldValue} />

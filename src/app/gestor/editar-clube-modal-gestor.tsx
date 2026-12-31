@@ -56,7 +56,7 @@ export function EditarClubeModalGestor({ open, onOpenChange, ct, onSave }: Edita
   return (
     <Modal open={open} onClose={() => onOpenChange(false)} title="Editar Minha Academia" subtitle={`CNPJ: ${ct.cnpj || '-'} (não editável)`} size="lg">
       {error && <div role="alert" className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form method="post" onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1"><label htmlFor="clube-nome" className="text-sm font-medium text-telemetry-text-muted block">Nome da Academia</label><input id="clube-nome" type="text" value={formData.name} onChange={(e) => handleChange('name', e.target.value)} className={inputCls} /></div>
         <div className="grid grid-cols-1 gap-3">
           <div><label htmlFor="clube-razao-social" className="text-sm font-medium text-telemetry-text-muted block mb-1">Razão Social</label><input id="clube-razao-social" type="text" value={formData.razaoSocial} onChange={(e) => handleChange('razaoSocial', e.target.value)} className={inputCls} /></div>

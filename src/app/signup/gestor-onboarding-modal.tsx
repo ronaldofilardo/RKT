@@ -74,7 +74,7 @@ export function GestorOnboardingModal({ open, onOpenChange, onSuccess }: GestorO
       <div className="bg-telemetry-card text-telemetry-text-primary border border-telemetry-border/20 rounded-2xl shadow-2xl w-full max-w-lg p-6 m-4">
         <ModalHeader step={step} onClose={() => onOpenChange(false)} />
         <ModalError error={error} />
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" onSubmit={handleSubmit} className="space-y-4">
           {step === 1 ? (
             <GestorOnboardingStep1 form={form} onChange={handleChange} onAddressChange={handleAddressChange} onNext={handleNext} submitting={submitting} />
           ) : (

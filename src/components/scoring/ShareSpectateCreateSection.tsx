@@ -23,7 +23,7 @@ export function ShareSpectateCreateSection({
   const isForbidden = Boolean(error && error.toLowerCase().includes('apenas o criador'));
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-3">
       {error && (
         <div className="flex items-center gap-2 p-2.5 rounded-lg bg-telemetry-error/15 border border-telemetry-error/30 text-telemetry-error text-xs">
           <AlertCircleIcon className="w-4 h-4 flex-none" />

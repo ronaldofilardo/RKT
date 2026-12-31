@@ -46,7 +46,7 @@ export function EditarClubeModal({ open, onOpenChange, ct, onSave }: EditarClube
   return (
     <Modal open={open} onClose={() => onOpenChange(false)} title="Editar Academia" subtitle={`CNPJ: ${ct.cnpj || '-'} (não editável)`} size="lg">
       {error && <div role="alert" className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form method="post" onSubmit={handleSubmit} className="space-y-4">
         <ClubeInputField id="clube-suporte-nome" label="Nome da Academia" value={formData.name} hasError={fieldError === 'name'} onChange={(v) => handleChange('name', v)} />
         <div className="grid grid-cols-1 gap-3">
           <ClubeInputField id="clube-suporte-slug" label="Slug" value={formData.slug} hasError={fieldError === 'slug'} onChange={(v) => handleChange('slug', v)} />

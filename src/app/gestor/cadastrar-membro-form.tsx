@@ -41,7 +41,7 @@ export function CadastrarMembroForm({
   const isAthleteMinor = isAthleteMinorDate(type, formData.birthDate);
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form method="post" onSubmit={onSubmit} className="space-y-4">
       {!fixedType && (
         <div className="grid grid-cols-2 gap-2 pb-2 border-b border-telemetry-border/20">
           {(['TREINADOR', 'ATLETA'] as MemberType[]).map((t) => (

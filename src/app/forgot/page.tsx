@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
             </Link>
           </div>
         ) : (
-          <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <form method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
             <FormField
               id="forgot-identifier"
               label="Seu e-mail ou CPF"

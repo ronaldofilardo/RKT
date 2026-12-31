@@ -1,3 +1,5 @@
+import { redactLogArgs } from './logger-redact.logic';
+
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
 const LOG_PRIORITY: Record<LogLevel, number> = {
@@ -23,18 +25,18 @@ export function shouldLog(level: LogLevel): boolean {
 
 export function devLog(...args: unknown[]) {
   if (process.env.NODE_ENV === 'development') {
-    console.log(...args);
+    console.log(...redactLogArgs(args));
   }
 }
 
 export function devDebug(...args: unknown[]) {
   if (process.env.NODE_ENV === 'development') {
-    console.debug(...args);
+    console.debug(...redactLogArgs(args));
   }
 }
 
 export function devError(...args: unknown[]) {
   if (process.env.NODE_ENV === 'development') {
-    console.error(...args);
+    console.error(...redactLogArgs(args));
   }
 }

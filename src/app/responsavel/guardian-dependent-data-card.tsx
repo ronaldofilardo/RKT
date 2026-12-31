@@ -52,7 +52,7 @@ export function GuardianDependentDataCard({ dependent, onUpdated }: GuardianDepe
           Beneficiário maior de 18 anos gerencia os próprios dados pessoais (LGPD). CPF: <span className="text-telemetry-text-primary">{cpfLabel}</span> · Nascimento: <span className="text-telemetry-text-primary">{birthDateLabel}</span>.
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4 text-sm">
+        <form method="post" onSubmit={handleSubmit} className="space-y-4 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor={`dep-name-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">Nome</label>

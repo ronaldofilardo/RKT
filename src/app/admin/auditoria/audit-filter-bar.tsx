@@ -34,6 +34,7 @@ export function AuditFilterBar({ filters, showSearch = false, onChange, onApply,
   const setField = (key: keyof AuditFilterState, value: string) => onChange({ ...filters, [key]: value });
   return (
     <form
+      method="post"
       onSubmit={(e) => { e.preventDefault(); onApply(); }}
       className="bg-telemetry-card border border-telemetry-border/20 rounded-lg p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
     >

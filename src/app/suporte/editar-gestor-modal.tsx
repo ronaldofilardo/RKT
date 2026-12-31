@@ -43,7 +43,7 @@ export function EditarGestorModal({ open, onOpenChange, user, onSave }: EditarGe
   return (
     <Modal open={open} onClose={() => onOpenChange(false)} title="Editar Gestor" subtitle={`CPF: ${user.cpf}`} size="lg">
       {error && <div role="alert" className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form method="post" onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="gestor-nome" className="text-xs font-medium text-telemetry-text-secondary">Nome completo</label>
           <input id="gestor-nome" type="text" value={formData.name} onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))} className="w-full bg-telemetry-elevated/40 border border-telemetry-border/30 rounded-lg p-2.5 text-sm text-telemetry-text-primary" />
