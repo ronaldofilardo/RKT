@@ -48,16 +48,16 @@ export function GuardianTopBar() {
   };
 
   return (
-    <header className="bg-telemetry-card border-b border-telemetry-border/10 sticky top-0 z-40">
-      <div className="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2 sm:gap-3">
+    <header className="bg-telemetry-card border-b border-telemetry-border/15 sticky top-0 z-40">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <BrandLogo size="sm" href="/responsavel" />
-          <h1 className="text-base sm:text-lg font-bold text-telemetry-text-primary tracking-wide truncate">
-            Acompanhamento do Menor
+          <h1 className="text-sm sm:text-base font-medium text-telemetry-text-secondary truncate">
+            Painel do Responsável
           </h1>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {contextState.availableContexts.length > 1 && (
             <ContextSwitcher
               activeContextId={contextState.activeContextId}
@@ -74,7 +74,7 @@ export function GuardianTopBar() {
             type="button"
             onClick={handleLogout}
             aria-label="Sair da conta"
-            className="text-xs sm:text-sm text-telemetry-error hover:opacity-80 font-semibold transition-opacity cursor-pointer px-2 py-1 rounded"
+            className="text-xs sm:text-sm text-telemetry-error hover:opacity-80 font-semibold transition-opacity cursor-pointer px-2 py-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-error/60"
           >
             Sair
           </button>

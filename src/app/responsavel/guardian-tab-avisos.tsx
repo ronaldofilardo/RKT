@@ -3,13 +3,15 @@
 import { useState } from 'react';
 import { useGuardianIndications } from './use-guardian-indications';
 import { GuardianAvisosCtCard } from './guardian-avisos-ct-card';
+import { GuardianAvisosAdultNotice } from './responsavel-empty-states';
 import { decideGuardianClubRequest } from './guardian-actions.api';
 
-export function GuardianTabAvisos({ playerId, onClubLinked }: { playerId?: string; onClubLinked?: () => void }) {
-  const { data, loading, refetch } = useGuardianIndications(playerId);
+export function GuardianTabAvisos({ playerId, isAdultBeneficiary, onClubLinked }: { playerId?: string; isAdultBeneficiary?: boolean; onClubLinked?: () => void }) {
+  const { data, loading, refetch } = useGuardianIndications(isAdultBeneficiary ? undefined : playerId);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  if (isAdultBeneficiary) return <GuardianAvisosAdultNotice />;
   if (loading) return <div className="py-8 text-center text-xs text-telemetry-text-muted">Carregando avisos...</div>;
 
   const hasItems = (data?.trainingCenters.length ?? 0) > 0 || (data?.coaches.length ?? 0) > 0 || (data?.invites.length ?? 0) > 0;

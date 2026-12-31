@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { isMinor } from '@/core/access/age';
-import { GuardianPurposeSchema, GuardianRelationshipSchema } from './guardian';
+import { GUARDIAN_RELATIONSHIPS, GuardianPurposeSchema } from './guardian';
 import { NicknameSchema } from './player';
+
+export const FAMILY_ADULT_RELATIONSHIPS = ['CONJUGE', 'FILHO_MAIOR', 'PAI_MAE', 'OUTRO_FAMILIAR'] as const;
+export const ALL_DEPENDENT_RELATIONSHIPS = [...GUARDIAN_RELATIONSHIPS, ...FAMILY_ADULT_RELATIONSHIPS] as const;
+export type DependentRelationship = (typeof ALL_DEPENDENT_RELATIONSHIPS)[number];
+
+const MINOR_REL_SET = new Set<string>(GUARDIAN_RELATIONSHIPS);
 
 /** Payload de cadastro direto de dependente menor (ECA) ou beneficiário 18+ (Plano Família). */
 export const AddDependentSchema = z.object({
@@ -14,13 +20,16 @@ export const AddDependentSchema = z.object({
     .optional()
     .transform((value) => (value ? value.replace(/\D/g, '') : undefined)),
   adultEmail: z.string().trim().email('Informe um e-mail válido para o beneficiário maior de 18 anos.').max(160).optional(),
-  relationship: GuardianRelationshipSchema.default('PAI'),
+  relationship: z.enum(ALL_DEPENDENT_RELATIONSHIPS).default('PAI'),
   purposes: z.array(GuardianPurposeSchema).optional().default([]),
   declaration: z.boolean().optional().default(false),
   termsVersion: z.string().default('2.0'),
   contentHash: z.string().default('v2.0-initial-hash'),
 }).superRefine((data, ctx) => {
   if (isMinor(data.minorBirthDate)) {
+    if (!MINOR_REL_SET.has(data.relationship)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['relationship'], message: 'Para menores, selecione Pai, Mãe ou Tutor Legal.' });
+    }
     if (!data.purposes.includes('DATA')) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['purposes'], message: 'O consentimento DATA é obrigatório.' });
     }

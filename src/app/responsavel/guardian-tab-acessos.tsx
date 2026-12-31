@@ -5,19 +5,27 @@ import { GuardianAccountStatusCard } from './guardian-account-status-card';
 
 interface TabAcessosProps {
   playerId?: string;
+  isAdultBeneficiary?: boolean;
 }
 
-export function GuardianTabAcessos({ playerId }: TabAcessosProps) {
+export function GuardianTabAcessos({ playerId, isAdultBeneficiary }: TabAcessosProps) {
   const { data, loading, refetch } = useGuardianAccessLogs(playerId);
 
   if (loading) {
-    return <div className="py-8 text-center text-xs text-telemetry-text-muted">Carregando log de acessos do menor...</div>;
+    return <div className="py-8 text-center text-xs text-telemetry-text-muted">Carregando histórico de acessos...</div>;
   }
+
+  const hideLogsForAdult = Boolean(isAdultBeneficiary || data?.adultPrivacyRestricted);
 
   return (
     <div className="space-y-6">
       <GuardianAccountStatusCard playerId={playerId} account={data?.account} onReload={refetch} />
 
+      {hideLogsForAdult ? (
+        <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-5 text-xs text-telemetry-text-muted leading-relaxed">
+          Histórico de logins e logouts é exclusivo para menores sob tutela ECA. Beneficiários maiores de 18 anos gerenciam sua própria conta e privacidade (LGPD).
+        </div>
+      ) : (
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-telemetry-text-primary flex items-center gap-2">
@@ -54,6 +62,7 @@ export function GuardianTabAcessos({ playerId }: TabAcessosProps) {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

@@ -24,18 +24,18 @@ export function TrialCounterBar({ billing, activeArea, onOpenPlans }: TrialCount
   const copy = resolveBillingBarCopy(billing, activeArea);
 
   return (
-    <aside aria-label="Status da franquia" className={`border-b px-4 py-2.5 transition-colors ${TONE_CLASSES[copy.tone]}`}>
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="shrink-0 px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-telemetry-elevated/80 border border-telemetry-border/15">
+    <aside aria-label="Status da franquia" className={`border-b transition-colors ${TONE_CLASSES[copy.tone]}`}>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+          <span className="shrink-0 px-2.5 py-0.5 rounded-md text-xs font-medium bg-telemetry-elevated/80 border border-telemetry-border/15">
             {copy.badgeText}
           </span>
           {copy.discountPill && (
-            <span className="shrink-0 px-2 py-0.5 rounded text-xs font-bold bg-telemetry-volt/20 text-telemetry-volt border border-telemetry-volt/35">
+            <span className="shrink-0 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-telemetry-volt/20 text-telemetry-volt border border-telemetry-volt/35">
               {copy.discountPill}
             </span>
           )}
-          <p title={copy.message} className="text-xs sm:text-sm text-telemetry-text-secondary truncate">
+          <p title={copy.message} className="text-xs sm:text-sm text-telemetry-text-secondary leading-snug min-w-0">
             {copy.message}
           </p>
         </div>
@@ -43,7 +43,7 @@ export function TrialCounterBar({ billing, activeArea, onOpenPlans }: TrialCount
           <button
             type="button"
             onClick={onOpenPlans}
-            className="shrink-0 self-start sm:self-auto px-3 py-1 rounded text-xs font-medium bg-telemetry-blue hover:bg-telemetry-blue/80 text-white transition-colors"
+            className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-telemetry-blue hover:bg-telemetry-blue/85 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
           >
             {copy.ctaLabel}
           </button>

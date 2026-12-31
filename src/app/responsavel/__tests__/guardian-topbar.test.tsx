@@ -26,7 +26,7 @@ describe('GuardianTopBar', () => {
   it('exibe título, nome do usuário e botão único de tema sem badge ou link Minhas Partidas', async () => {
     render(<GuardianTopBar />);
 
-    expect(screen.getByText('Acompanhamento do Menor')).toBeInTheDocument();
+    expect(screen.getByText('Painel do Responsável')).toBeInTheDocument();
     expect(await screen.findByText('Maria')).toBeInTheDocument();
     expect(screen.getByTestId('theme-toggle-button')).toBeInTheDocument();
     expect(screen.queryByText(/Responsável Anotador/i)).toBeNull();

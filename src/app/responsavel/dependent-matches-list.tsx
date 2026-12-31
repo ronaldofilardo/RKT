@@ -9,7 +9,6 @@ import type { GuardianDependentMatchItem } from '@/app/api/guardians/me/matches/
 interface DependentMatchesListProps {
   matches: GuardianDependentMatchItem[];
   loading: boolean;
-  canCreateMatch?: boolean;
   currentUserId?: string | null;
 }
 
@@ -29,31 +28,15 @@ function stateBadge(state: string) {
   }
 }
 
-export function DependentMatchesList({ matches, loading, canCreateMatch, currentUserId }: DependentMatchesListProps) {
+export function DependentMatchesList({ matches, loading, currentUserId }: DependentMatchesListProps) {
   return (
     <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-5 space-y-4 shadow-lg">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-telemetry-border/20 pb-3">
-        <div>
-          <h2 className="text-base font-bold text-telemetry-text-primary flex items-center gap-2">
-            <span>🎾</span> Partidas do Menor (Acompanhamento)
-          </h2>
-          <p className="text-xs text-telemetry-text-muted">
-            {canCreateMatch
-              ? 'Crie, anote e acompanhe partidas do menor com supervisão ECA.'
-              : 'Acompanhe quais partidas estão sendo criadas e anotadas pelo clube ou treinadores.'}
-          </p>
-        </div>
-        <span className="text-[11px] font-medium text-telemetry-blue bg-telemetry-blue/10 border border-telemetry-blue/30 px-2.5 py-1 rounded-lg self-start sm:self-auto">
-          {canCreateMatch ? 'Supervisão e Anotação' : 'Conta de Acompanhante'}
-        </span>
-      </div>
-
       {loading ? (
         <div className="text-center py-6 text-xs text-telemetry-text-muted">Carregando partidas...</div>
       ) : matches.length === 0 ? (
         <div className="text-center py-8 text-telemetry-text-muted space-y-2">
-          <p className="text-sm font-medium">Nenhuma partida criada ou anotada para o menor até o momento.</p>
-          <p className="text-xs">Assim que você, o clube ou treinador agendar um jogo com o atleta, ele aparecerá aqui.</p>
+          <p className="text-sm font-medium">Nenhuma partida registrada para os dependentes ou beneficiários até o momento.</p>
+          <p className="text-xs">Assim que você, um membro da família, o clube ou treinador agendar um jogo, ele aparecerá aqui.</p>
         </div>
       ) : (
         <div className="space-y-3">

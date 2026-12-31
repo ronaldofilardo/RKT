@@ -2,6 +2,7 @@ import { randomBytes, randomInt } from 'crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { cleanCpf } from '@/core/athlete/cpf';
+import { buildAdultPoolDefaults } from '@/core/access/pool';
 import { loadTargetExemptionState } from '@/services/billing-exemption-eval.service';
 import { issueAthleteFirstAccessLink } from '@/services/athlete-first-access-link.logic';
 import { invalidateActor } from '@/services/accessService';
@@ -62,12 +63,13 @@ export async function createFamilyAdultBeneficiary(params: {
       data: {
         name: input.minorName.trim(), email: normalizedEmail, cpf: clean || null, cpfLast2: clean ? clean.slice(-2) : null,
         birthDate, userId: createdUser.id, createdByUserId: guardianUserId, identityStatus: 'CONFIRMED', guardianGate: 'FAMILY_ADULT' as any,
+        ...buildAdultPoolDefaults(birthDate),
       },
     });
     await tx.auditLog.create({
       data: {
         actorUserId: guardianUserId, action: 'FAMILY_ADULT_BENEFICIARY_CREATED', resourceType: 'Player', resourceId: createdPlayer.id,
-        meta: { beneficiaryUserId: createdUser.id, beneficiaryName: createdPlayer.name },
+        meta: { beneficiaryUserId: createdUser.id, beneficiaryName: createdPlayer.name, relationship: input.relationship },
       },
     });
     return { player: createdPlayer, user: createdUser };

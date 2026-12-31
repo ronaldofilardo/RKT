@@ -12,9 +12,9 @@ export function GuardianDependentsDataList({ dependents, onDependentUpdated }: G
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-base font-semibold text-telemetry-text-primary">Dados dos Dependentes</h2>
+        <h2 className="text-base font-semibold text-telemetry-text-primary">Dependentes e Beneficiários</h2>
         <p className="text-xs text-telemetry-text-muted">
-          Você pode atualizar nome e apelido dos dependentes menores. CPF e data de nascimento não são editáveis.
+          Atualize nome e apelido de dependentes menores. Beneficiários 18+ gerenciam seus próprios dados.
         </p>
       </div>
 

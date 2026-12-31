@@ -41,7 +41,7 @@ export function LoginContextSelector({
                 {ctx.type === 'PARTICULAR'
                   ? 'Atuação particular'
                   : ctx.type === 'RESPONSAVEL'
-                    ? 'Supervisão parental'
+                    ? 'Responsável / Família'
                     : `${ctx.role} em ${ctx.label}`}
               </span>
             </div>

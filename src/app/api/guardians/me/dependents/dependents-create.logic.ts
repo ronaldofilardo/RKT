@@ -52,7 +52,7 @@ export async function createGuardianDependent(
           minorName: input.minorName,
           minorBirthDate: input.minorBirthDate,
           minorCpf: input.minorCpf,
-          relationship: input.relationship,
+          relationship: input.relationship as 'PAI' | 'MAE' | 'TUTOR_LEGAL',
           purposes: input.purposes,
           declaration: input.declaration,
           termsVersion: input.termsVersion,

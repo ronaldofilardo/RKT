@@ -14,7 +14,7 @@ export function DependentSelector({
   dependents,
   selectedPlayerId,
   onChange,
-  label = 'Dependente selecionado:',
+  label = 'Atleta selecionado:',
 }: DependentSelectorProps) {
   if (dependents.length <= 1) return null;
 

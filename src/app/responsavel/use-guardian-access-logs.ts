@@ -15,6 +15,7 @@ export interface AccessLogsData {
     createdAt: string;
     userAgent: string;
   }>;
+  adultPrivacyRestricted?: boolean;
 }
 
 export function useGuardianAccessLogs(playerId?: string) {

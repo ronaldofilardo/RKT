@@ -12,7 +12,7 @@ export function GuardianUpgradeBanner({ upgrading, onUpgrade }: GuardianUpgradeB
         <div className="flex items-center gap-2">
           <span className="text-base">🛡️</span>
           <span className="text-xs font-bold uppercase tracking-wider text-telemetry-blue">
-            Supervisão ECA & Planos do Responsável
+            Acompanhamento & Planos do Responsável
           </span>
         </div>
         <p className="text-xs text-telemetry-text-muted leading-relaxed max-w-xl">

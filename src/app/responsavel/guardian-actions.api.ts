@@ -1,3 +1,5 @@
+import type { DependentRelationship } from '@/schemas/guardian-dependent';
+
 export interface CreateGuardianDependentSuccess {
   ok: true;
   playerId: string;
@@ -12,7 +14,7 @@ export async function createGuardianDependent(payload: {
   minorBirthDate: string;
   minorCpf?: string;
   adultEmail?: string;
-  relationship: 'PAI' | 'MAE' | 'TUTOR_LEGAL';
+  relationship: DependentRelationship;
   purposes: string[];
   declaration: boolean;
   termsVersion: string;

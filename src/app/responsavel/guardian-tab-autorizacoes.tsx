@@ -30,8 +30,6 @@ export function GuardianTabAutorizacoes({
         <GuardianUpgradeBanner upgrading={upgrading} onUpgrade={onUpgrade} />
       )}
 
-      <GuardianLinkRequestSection dependents={dependents} />
-
       <div className="space-y-4">
         {dependents.map((dependent) => (
           <DependentCard
@@ -43,6 +41,8 @@ export function GuardianTabAutorizacoes({
           />
         ))}
       </div>
+
+      <GuardianLinkRequestSection dependents={dependents} />
     </div>
   );
 }

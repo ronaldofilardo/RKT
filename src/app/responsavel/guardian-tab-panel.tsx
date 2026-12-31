@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import type { GuardianTab } from './guardian-tabs-nav';
 import { GuardianTabAutorizacoes } from './guardian-tab-autorizacoes';
+import { GuardianTabFinanceiro } from './guardian-tab-financeiro';
 import { DependentSelector } from './dependent-selector';
 import { ResponsavelNoDependentsCard } from './responsavel-empty-states';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
@@ -11,7 +12,6 @@ import type { GuardianDependentMatchItem } from '@/app/api/guardians/me/matches/
 const GuardianTabPartidas = dynamic(() => import('./guardian-tab-partidas').then((m) => m.GuardianTabPartidas));
 const GuardianTabAvisos = dynamic(() => import('./guardian-tab-avisos').then((m) => m.GuardianTabAvisos));
 const GuardianTabAcessos = dynamic(() => import('./guardian-tab-acessos').then((m) => m.GuardianTabAcessos));
-const GuardianTabFinanceiro = dynamic(() => import('./guardian-tab-financeiro').then((m) => m.GuardianTabFinanceiro));
 const GuardianTabDadosPessoais = dynamic(() => import('./guardian-tab-dados-pessoais').then((m) => m.GuardianTabDadosPessoais));
 const GuardianTabAjuda = dynamic(() => import('./guardian-tab-ajuda').then((m) => m.GuardianTabAjuda));
 
@@ -36,6 +36,8 @@ export function GuardianTabPanel(p: GuardianTabPanelProps) {
   if (p.tab === 'financeiro') return <GuardianTabFinanceiro onOpenPlans={p.onOpenPlans} />;
   if (p.tab === 'meus-dados') return <GuardianTabDadosPessoais dependents={p.dependents} onDependentUpdated={p.onRefetch} />;
   if (p.dependents.length === 0) return <ResponsavelNoDependentsCard />;
+  const activeDependent = p.dependents.find((d) => d.playerId === p.activePlayerId);
+  const isAdultBeneficiary = Boolean(activeDependent?.isAdultBeneficiary);
 
   return (
     <>
@@ -49,8 +51,8 @@ export function GuardianTabPanel(p: GuardianTabPanelProps) {
       {(p.tab === 'avisos' || p.tab === 'acessos') && (
         <DependentSelector dependents={p.dependents} selectedPlayerId={p.activePlayerId ?? ''} onChange={p.onSelectPlayer} />
       )}
-      {p.tab === 'avisos' && <GuardianTabAvisos playerId={p.activePlayerId} onClubLinked={p.onRefetch} />}
-      {p.tab === 'acessos' && <GuardianTabAcessos playerId={p.activePlayerId} />}
+      {p.tab === 'avisos' && <GuardianTabAvisos playerId={p.activePlayerId} isAdultBeneficiary={isAdultBeneficiary} onClubLinked={p.onRefetch} />}
+      {p.tab === 'acessos' && <GuardianTabAcessos playerId={p.activePlayerId} isAdultBeneficiary={isAdultBeneficiary} />}
     </>
   );
 }

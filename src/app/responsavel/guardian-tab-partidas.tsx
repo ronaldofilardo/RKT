@@ -30,24 +30,29 @@ export function GuardianTabPartidas({ matches, loading, canCreateMatch }: TabPar
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-telemetry-text-primary">
-            Partidas do Menor (Supervisão)
+            Partidas da Família e Dependentes
           </h2>
           <p className="text-xs text-telemetry-text-muted">
-            Histórico das partidas que o menor participou, quem anotou e status.
+            Histórico de partidas dos dependentes e beneficiários da conta, anotadores e status.
           </p>
         </div>
 
-        {canCreateMatch && (
-          <Link
-            href={appPath('RESPONSAVEL', '/match/new') as Route}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-telemetry-blue text-white px-3 py-2 rounded-lg hover:bg-telemetry-blue/90 shadow transition-colors self-start sm:self-auto"
-          >
-            <span>🎾</span> Anotar partida
-          </Link>
-        )}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <span className="text-[11px] font-medium text-telemetry-blue bg-telemetry-blue/10 border border-telemetry-blue/30 px-2.5 py-1 rounded-lg">
+            {canCreateMatch ? 'Supervisão e Anotação' : 'Acompanhamento'}
+          </span>
+          {canCreateMatch && (
+            <Link
+              href={appPath('RESPONSAVEL', '/match/new') as Route}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold bg-telemetry-blue text-white px-3 py-2 rounded-lg hover:bg-telemetry-blue/90 shadow transition-colors"
+            >
+              <span>🎾</span> Anotar partida
+            </Link>
+          )}
+        </div>
       </div>
 
-      <DependentMatchesList matches={matches} loading={loading} canCreateMatch={canCreateMatch} currentUserId={currentUserId} />
+      <DependentMatchesList matches={matches} loading={loading} currentUserId={currentUserId} />
     </div>
   );
 }

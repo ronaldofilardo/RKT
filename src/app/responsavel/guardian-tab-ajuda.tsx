@@ -14,7 +14,7 @@ export function GuardianTabAjuda() {
         <div className="rounded-xl border border-telemetry-border/30 bg-telemetry-surface/40 p-5">
           <h2 className="text-lg font-semibold text-telemetry-text-primary mb-1">Central de Ajuda do Responsável</h2>
           <p className="text-xs text-telemetry-text-muted mb-4">
-            Pesquise dúvidas sobre autorizações, privacidade de menores, partidas compartilhadas e uso da plataforma.
+            Pesquise dúvidas sobre autorizações, privacidade (ECA/LGPD), partidas compartilhadas e beneficiários do Plano Família.
           </p>
           <HelpSearch />
         </div>
@@ -27,7 +27,7 @@ export function GuardianTabAjuda() {
               Mapa visual do Responsável
             </h2>
             <p className="text-xs text-telemetry-text-muted leading-relaxed">
-              Veja em um desenho simples como funcionam autorizações, avisos e acessos do menor.
+              Veja em um desenho simples como funcionam autorizações, avisos e acessos da família.
             </p>
           </div>
           <FlowchartModal perfilSlug="responsavel" flowchart={RESPONSAVEL_FLOWCHART} />

@@ -47,11 +47,15 @@ export default function ResponsavelPage() {
       <ResponsavelB3Acceptance />
       <GuardianTopBar />
       <GuardianBillingSection openPlansToken={openPlansToken} onBillingChange={setBilling} />
-      <main className="max-w-4xl mx-auto p-4 sm:p-8 space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="text-xl font-bold tracking-tight flex items-center gap-2"><span>👪</span> Meus Dependentes</h2>
-            <p className="text-xs text-telemetry-text-muted">Supervisão parental e acompanhamento sob o ECA Digital (Lei 15.211/2025) e LGPD.</p>
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <h2 className="text-2xl font-semibold tracking-tight text-telemetry-text-primary">
+              Família e Dependentes
+            </h2>
+            <p className="text-xs sm:text-sm text-telemetry-text-muted">
+              Gestão de dependentes menores (ECA Digital) e beneficiários do Plano Família sob a LGPD.
+            </p>
           </div>
           <GuardianHeaderActions canOperate={canOperate} onAddDependent={() => setAddModalOpen(true)} />
         </div>

@@ -51,9 +51,9 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
   };
 
   return (
-    <section className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-5 space-y-3 shadow-sm">
-      <div>
-        <h3 className="text-sm font-bold text-telemetry-text-primary">Solicitar Vínculo a Clube ou Treinador</h3>
+    <section className="bg-telemetry-card border border-telemetry-border/20 rounded-2xl p-5 space-y-3">
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold text-telemetry-text-primary">Solicitar Vínculo a Clube ou Treinador</h3>
         <p className="text-xs text-telemetry-text-muted leading-relaxed">
           Solicite o ingresso de{' '}
           <strong className="inline-block uppercase font-bold tracking-wide text-telemetry-volt bg-telemetry-volt/15 border border-telemetry-volt/30 px-1.5 py-0.5 rounded">
@@ -66,7 +66,7 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
         <p className="text-xs text-amber-400">O consentimento DATA precisa estar ativo para que o clube ou treinador aceite a solicitação.</p>
       )}
       {unlinkedDependents.length > 1 && (
-        <select value={selected.playerId} onChange={(e) => setPlayerId(e.target.value)} className="w-full rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-2 text-xs font-semibold uppercase text-telemetry-volt">
+        <select value={selected.playerId} onChange={(e) => setPlayerId(e.target.value)} className="w-full rounded-lg border border-telemetry-border/30 bg-telemetry-surface px-3 py-2 text-xs font-semibold uppercase text-telemetry-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60">
           {unlinkedDependents.map((d) => <option key={d.playerId} value={d.playerId}>{d.name.toUpperCase()}</option>)}
         </select>
       )}
@@ -76,7 +76,7 @@ export function GuardianLinkRequestSection({ dependents }: { dependents: Depende
           type="button"
           onClick={handleRequest}
           disabled={!selectedEntity || submitting}
-          className="px-3.5 py-2 rounded-lg bg-telemetry-blue text-white text-xs font-semibold disabled:opacity-50 whitespace-nowrap"
+          className="px-4 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/90 text-white text-xs font-semibold transition-colors disabled:opacity-50 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
         >
           {submitting ? 'Enviando...' : 'Solicitar vínculo'}
         </button>
