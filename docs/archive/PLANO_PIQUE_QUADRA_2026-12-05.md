@@ -1,7 +1,7 @@
 # PLANO — Marcação de Pique na Quadra (CourtZone)
 
 > **Destinatário:** agente executor (IA ou dev). Este documento é auto-suficiente — não requer a conversa que o originou.
-> **Data:** 2026-12-05 · **Status:** **Implementado em 2026-12-13** (Fases 1–6 + Apêndice A/heatmap) · QA manual (§9) pendente.
+> **Data:** 2026-12-05 · **Status:** **Concluído (100% executado; arquivado em 2026-12-31)** (Fases 1–6 + Apêndice A/heatmap).
 
 ---
 

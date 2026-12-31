@@ -41,6 +41,7 @@ Um documento vai para `archive/` quando:
 | `PLANO_CENTRAL_DE_AJUDA_2026-11-26.md` | Central de Ajuda (`/help`) | Concluído (2026-11-26, MEMORY §2.61–§2.62) | Fatias 1–4 entregues (MDX por perfil, busca Fuse.js e botão flutuante) |
 | `PLANO_SEGURANCA.md` | Checklist dos 15 testes de segurança | Concluído (2026-12-02, commit `c1f7fbf8`; auditado em 2026-12-06) | RLS, rate-limit, IDOR, CSRF, concorrência, AuditLog e audit no CI |
 | `SPIKE_NEXTJS_URL_REWRITE.md` | Spike Next.js 15.3 URL Rewrite | Concluído / Validado (2026-11-01, TASKS A0.9 Fase 0) | Prova de compatibilidade com `usePathname()`, `<Link>` e modais |
+| `PLANO_PIQUE_QUADRA_2026-12-05.md` | Marcação de pique na quadra (`CourtZone`) + heatmap | Concluído (100% executado; arquivado em 2026-12-31) | Fases 1–6, Apêndice A/heatmap e QA encerrados |
 
 ## Estrutura da raiz de `docs/`
 
@@ -64,7 +65,7 @@ A raiz da pasta `docs/` permanece rigorosamente limpa e higienizada, contendo ap
 
 ### Subdiretórios
 - `legal/` — Documentos jurídicos e contratos (`POLITICA_DE_PRIVACIDADE.md`, `POLITICA_DE_PRIVACIDADE_MENORES.md`, `TERMOS_DE_USO.md`, `TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md`, `TERMO_B1_TREINADOR_PARTICULAR.md`, `TERMO_B2_ATLETA_INDEPENDENTE.md`, `TERMO_B3_RESPONSAVEL_MENOR.md`, `TERMO_B4_ANOTADOR.md` e `CONTRATO_A1_CLUBE_ACADEMIA.md`, este último lido em runtime por `src/app/api/gestor/contract/contract-clauses.ts`)
-- `plans/` — Planos de execução ativos / a executar (`PLANO_PIQUE_QUADRA_2026-12-05.md`)
+- `plans/` — Planos de execução ativos / a executar
 - `archive/` — Planos e artefatos concluídos e imutáveis (este diretório)
 - `lgpd/` — Runbooks operacionais de LGPD, separados das migrations
 - `rls/` — Rascunhos RLS bloqueados até a conclusão do checklist
