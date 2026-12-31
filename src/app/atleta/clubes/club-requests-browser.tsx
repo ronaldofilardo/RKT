@@ -41,7 +41,7 @@ export function ClubRequestsBrowser({
             key={opt.key}
             type="button"
             onClick={() => onFilterChange(opt.key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${filter === opt.key ? 'bg-telemetry-blue text-white border-telemetry-blue' : 'bg-telemetry-card text-telemetry-text-muted border-telemetry-border/30'}`}
+            className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg text-xs font-semibold border whitespace-nowrap ${filter === opt.key ? 'bg-telemetry-blue text-white border-telemetry-blue' : 'bg-telemetry-card text-telemetry-text-muted border-telemetry-border/30'}`}
           >
             {opt.label}
           </button>
@@ -53,9 +53,9 @@ export function ClubRequestsBrowser({
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder="Buscar clube ou treinador por nome..."
-          className="flex-1 rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-2 text-sm text-telemetry-text-primary"
+          className="flex-1 min-w-0 min-h-[44px] rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-2 text-base sm:text-sm text-telemetry-text-primary"
         />
-        <button type="button" onClick={onSearch} className="px-4 py-2 rounded-lg bg-telemetry-blue text-white text-sm font-medium">
+        <button type="button" onClick={onSearch} className="shrink-0 min-h-[44px] px-4 py-2 rounded-lg bg-telemetry-blue text-white text-sm font-medium whitespace-nowrap">
           Buscar
         </button>
       </div>

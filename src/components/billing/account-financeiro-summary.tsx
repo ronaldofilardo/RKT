@@ -28,14 +28,14 @@ export function AccountFinanceiroSummary({ data, onOpenPlans }: AccountFinanceir
   return (
     <section className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-telemetry-text-primary uppercase tracking-wide">
-          Plano Atual &amp; Pagamento
+        <h3 className="text-sm font-semibold text-telemetry-text-primary">
+          Plano Atual e Pagamento
         </h3>
         {canShowUpgrade && (
           <button
             type="button"
             onClick={onOpenPlans}
-            className="px-3.5 py-1.5 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/90 text-white text-xs font-semibold transition-colors"
+            className="min-h-[44px] sm:min-h-[36px] px-4 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/90 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
             Ver Planos
           </button>
@@ -49,7 +49,7 @@ export function AccountFinanceiroSummary({ data, onOpenPlans }: AccountFinanceir
       )}
 
       {subscription ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <p className="text-xs text-telemetry-text-muted">Plano</p>
             <p className="text-sm font-semibold text-telemetry-text-primary">{subscription.planLabel}</p>

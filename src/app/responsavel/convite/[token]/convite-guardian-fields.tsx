@@ -24,17 +24,17 @@ export function ConviteGuardianFields({
   preGuardianCpfMasked,
 }: ConviteGuardianFieldsProps) {
   return (
-    <div className="bg-telemetry-elevated/20 border border-telemetry-border/30 rounded-xl p-3.5 space-y-3">
+    <div className="bg-telemetry-elevated border border-telemetry-border/20 rounded-xl p-3.5 space-y-3">
       <div>
         <span className="text-xs font-semibold block text-telemetry-text-primary">
           Seus Dados Pessoais (Responsável Legal):
         </span>
-        <p className="text-[11px] text-telemetry-text-muted mt-0.5">
+        <p className="text-xs text-telemetry-text-muted mt-0.5">
           Insira seu nome completo e CPF para cruzamento e validação de segurança com o cadastro do clube.
         </p>
         {preGuardianCpfMasked && (
-          <span className="inline-block mt-1 text-[11px] text-telemetry-blue bg-telemetry-blue/10 px-2 py-0.5 rounded font-sans tabular-nums">
-            ℹ️ CPF cadastrado pelo clube: {preGuardianCpfMasked}
+          <span className="inline-block mt-1 text-xs text-telemetry-blue bg-telemetry-blue/10 px-2 py-0.5 rounded font-sans tabular-nums">
+            CPF cadastrado pelo clube: {preGuardianCpfMasked}
           </span>
         )}
       </div>
@@ -48,8 +48,8 @@ export function ConviteGuardianFields({
           validate={validateGuardianName}
           placeholder="Ex: João Carlos da Silva"
           required
-          labelClassName="text-[11px] font-medium text-telemetry-text-muted"
-          className="bg-telemetry-base p-2 text-xs"
+          labelClassName="text-xs font-medium text-telemetry-text-muted"
+          className="bg-telemetry-base"
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -63,19 +63,19 @@ export function ConviteGuardianFields({
             inputMode="numeric"
             placeholder="000.000.000-00"
             required
-            labelClassName="text-[11px] font-medium text-telemetry-text-muted"
-            className="bg-telemetry-base p-2 text-xs font-sans tabular-nums"
+            labelClassName="text-xs font-medium text-telemetry-text-muted"
+            className="bg-telemetry-base font-sans tabular-nums"
           />
 
           <div>
-            <label htmlFor="relationship" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+            <label htmlFor="relationship" className="text-xs font-medium text-telemetry-text-muted block mb-1">
               Grau de Parentesco <span className="text-rose-400">*</span>
             </label>
             <select
               id="relationship"
               value={relationship}
               onChange={(e) => setRelationship(e.target.value)}
-              className="w-full bg-telemetry-base border border-telemetry-border/30 rounded-lg p-2.5 text-xs text-telemetry-text-primary focus:border-telemetry-blue focus:outline-none"
+              className="w-full min-h-[44px] bg-telemetry-base border border-telemetry-border/30 rounded-lg px-3 py-2 text-base sm:text-sm text-telemetry-text-primary focus:border-telemetry-blue focus:outline-none"
             >
               <option value="PAI">Pai</option>
               <option value="MAE">Mãe</option>

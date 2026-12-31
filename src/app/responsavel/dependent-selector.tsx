@@ -27,7 +27,7 @@ export function DependentSelector({
         id="dependent-selector"
         value={selectedPlayerId}
         onChange={(e) => onChange(e.target.value)}
-        className="flex-1 min-w-[200px] rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-1.5 text-xs text-telemetry-text-primary"
+        className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] min-h-[44px] rounded-lg border border-telemetry-border/40 bg-telemetry-surface px-3 py-2 text-base sm:text-sm text-telemetry-text-primary"
       >
         {dependents.map((d) => (
           <option key={d.playerId} value={d.playerId}>

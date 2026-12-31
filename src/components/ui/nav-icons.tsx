@@ -22,6 +22,17 @@ const ICON_PATHS: Record<string, string> = {
   user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01',
   logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  key: 'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4',
+  refresh: 'M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15',
+  link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+  calendar: 'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6zM16 2v4M8 2v4M3 10h18',
+  alert: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01',
+  'arrow-right': 'M5 12h14M12 5l7 7-7 7',
+  edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z',
+  tennis: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM4.93 4.93c4.2 4.2 4.2 10 0 14.14M19.07 4.93c-4.2 4.2-4.2 10 0 14.14',
+  lock: 'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4',
+  bolt: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
   fallback: 'M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
 };
 
@@ -48,7 +59,7 @@ const KEY_TO_ICON: Record<string, string> = {
 };
 
 export function NavIcon({ itemKey, className = 'h-4 w-4 shrink-0' }: NavIconProps) {
-  const iconName = KEY_TO_ICON[itemKey] ?? 'fallback';
+  const iconName = KEY_TO_ICON[itemKey] ?? (ICON_PATHS[itemKey] ? itemKey : 'fallback');
   const d = ICON_PATHS[iconName] ?? ICON_PATHS.fallback;
   return (
     <svg

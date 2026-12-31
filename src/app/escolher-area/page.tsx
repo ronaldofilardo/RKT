@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { NavIcon } from '@/components/ui/nav-icons';
 import { useAreaSelection } from './use-area-selection';
 
 export default function EscolherAreaPage() {
@@ -60,14 +61,15 @@ export default function EscolherAreaPage() {
                   type="button"
                   disabled={switching !== null}
                   onClick={() => selectArea(opt.code, opt.ctId, opt.home)}
-                  className="w-full text-left p-4 rounded-xl border border-telemetry-border/20 bg-telemetry-card hover:border-telemetry-blue/50 hover:bg-telemetry-elevated transition-colors flex items-center justify-between cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-[56px] text-left p-4 rounded-xl border border-telemetry-border/20 bg-telemetry-card hover:border-telemetry-blue/50 hover:bg-telemetry-elevated transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:opacity-50"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-semibold text-base text-telemetry-text-primary">{opt.label}</div>
                     <div className="text-xs text-telemetry-text-muted mt-0.5">{opt.prefix}</div>
                   </div>
-                  <div className="text-telemetry-blue font-bold text-sm">
-                    {isCurrentSwitching ? 'Entrando...' : 'Entrar →'}
+                  <div className="inline-flex items-center gap-1 shrink-0 text-telemetry-blue font-bold text-sm whitespace-nowrap">
+                    <span>{isCurrentSwitching ? 'Entrando...' : 'Entrar'}</span>
+                    {!isCurrentSwitching && <NavIcon itemKey="arrow-right" className="h-4 w-4 shrink-0" />}
                   </div>
                 </button>
               );

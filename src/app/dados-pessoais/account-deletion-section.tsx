@@ -76,7 +76,7 @@ export function AccountDeletionSection({ userId, minor = false, clubOnly = false
         <AccountDeletionClubLinks clubLinks={clubLinks} />
       ) : (
         <div className="flex justify-end">
-          <button type="button" onClick={openFlow} disabled={checkingPreflight} aria-busy={checkingPreflight || undefined} className="rounded-lg border border-telemetry-error/40 bg-telemetry-error/10 px-4 py-1.5 text-xs font-semibold text-telemetry-error hover:bg-telemetry-error/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+          <button type="button" onClick={openFlow} disabled={checkingPreflight} aria-busy={checkingPreflight || undefined} className="w-full sm:w-auto min-h-[44px] sm:min-h-[36px] rounded-lg border border-telemetry-error/40 bg-telemetry-error/10 px-4 py-2 text-xs font-semibold text-telemetry-error hover:bg-telemetry-error/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
             {checkingPreflight ? 'Verificando...' : 'Encerrar minha conta'}
           </button>
         </div>

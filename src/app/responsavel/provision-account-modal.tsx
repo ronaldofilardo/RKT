@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Modal } from '@/components/ui/modal';
+import { NavIcon } from '@/components/ui/nav-icons';
 import { issueDependentFirstAccessLinkApi, provisionDependentAccount } from './guardian-actions.api';
 import { ProvisionAccountResult, type ProvisionResultData } from './provision-account-result';
 
@@ -48,20 +49,20 @@ export function ProvisionAccountModal({ open, playerId, onClose, onSuccess }: Pr
         {error && <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
         {!result ? (
           <>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button" onClick={() => setMode('link')}
-                className={`p-2.5 rounded-xl border text-left text-xs transition-colors ${mode === 'link' ? 'border-telemetry-volt/60 bg-telemetry-volt/10 text-telemetry-text-primary' : 'border-telemetry-border/30 bg-telemetry-base text-telemetry-text-muted'}`}
+                className={`min-h-[44px] p-3 rounded-xl border text-left text-xs transition-colors ${mode === 'link' ? 'border-telemetry-volt/60 bg-telemetry-volt/10 text-telemetry-text-primary' : 'border-telemetry-border/30 bg-telemetry-base text-telemetry-text-muted'}`}
               >
-                <p className="font-semibold">🔗 Link de 1º Acesso</p>
-                <p className="text-[11px] opacity-80 mt-0.5">Dependente cria a própria senha</p>
+                <p className="font-semibold flex items-center gap-1.5"><NavIcon itemKey="link" className="h-3.5 w-3.5 shrink-0" />Link de 1º Acesso</p>
+                <p className="text-xs opacity-80 mt-0.5">Dependente cria a própria senha</p>
               </button>
               <button
                 type="button" onClick={() => setMode('password')}
-                className={`p-2.5 rounded-xl border text-left text-xs transition-colors ${mode === 'password' ? 'border-telemetry-blue/60 bg-telemetry-blue/10 text-telemetry-text-primary' : 'border-telemetry-border/30 bg-telemetry-base text-telemetry-text-muted'}`}
+                className={`min-h-[44px] p-3 rounded-xl border text-left text-xs transition-colors ${mode === 'password' ? 'border-telemetry-blue/60 bg-telemetry-blue/10 text-telemetry-text-primary' : 'border-telemetry-border/30 bg-telemetry-base text-telemetry-text-muted'}`}
               >
-                <p className="font-semibold">🔑 Senha Temporária</p>
-                <p className="text-[11px] opacity-80 mt-0.5">Gera login e senha imediata</p>
+                <p className="font-semibold flex items-center gap-1.5"><NavIcon itemKey="key" className="h-3.5 w-3.5 shrink-0" />Senha Temporária</p>
+                <p className="text-xs opacity-80 mt-0.5">Gera login e senha imediata</p>
               </button>
             </div>
             <div>
@@ -71,12 +72,12 @@ export function ProvisionAccountModal({ open, playerId, onClose, onSuccess }: Pr
               <input
                 id="provision-minor-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
                 placeholder="deixe em branco para gerar login automático"
-                className="w-full border border-telemetry-border/30 rounded-lg p-2.5 text-xs bg-telemetry-base text-telemetry-text-primary"
+                className="w-full min-h-[44px] border border-telemetry-border/30 rounded-lg px-3 py-2.5 text-base sm:text-sm bg-telemetry-base text-telemetry-text-primary"
               />
             </div>
-            <div className="flex gap-2 justify-end pt-2">
-              <button type="button" onClick={handleClose} disabled={loading} className="px-3 py-2 text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Cancelar</button>
-              <button type="button" onClick={handleConfirm} disabled={loading} className="px-4 py-2 text-xs bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-xl shadow-sm">
+            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end pt-2">
+              <button type="button" onClick={handleClose} disabled={loading} className="w-full sm:w-auto min-h-[44px] px-3 py-2 text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Cancelar</button>
+              <button type="button" onClick={handleConfirm} disabled={loading} className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-xs bg-telemetry-blue hover:opacity-90 text-white font-semibold rounded-xl">
                 {loading ? 'Gerando...' : mode === 'link' ? 'Gerar Link de Acesso' : 'Confirmar e Habilitar'}
               </button>
             </div>

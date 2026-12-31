@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useGuardianIndications } from './use-guardian-indications';
+import { NavIcon } from '@/components/ui/nav-icons';
 import { GuardianAvisosCtCard } from './guardian-avisos-ct-card';
 import { GuardianAvisosAdultNotice } from './responsavel-empty-states';
 import { decideGuardianClubRequest } from './guardian-actions.api';
@@ -60,11 +61,11 @@ export function GuardianTabAvisos({ playerId, isAdultBeneficiary, onClubLinked }
         ))}
 
         {data?.coaches.map((c) => (
-          <div key={c.id} className="bg-telemetry-card border border-telemetry-border/30 rounded-xl p-4 flex justify-between items-center gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-telemetry-text-primary">🎾 Treinador {c.name}</span>
-                <span className="text-[10px] text-telemetry-text-muted uppercase">Treinador Particular</span>
+          <div key={c.id} className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-telemetry-text-primary"><NavIcon itemKey="coach" className="h-4 w-4 shrink-0 text-telemetry-text-muted" />Treinador {c.name}</span>
+                <span className="text-xs text-telemetry-text-muted">Treinador Particular</span>
               </div>
               <p className="text-xs text-telemetry-text-muted mt-1">
                 {c.status === 'ACTIVE' && 'Vínculo ativo de acompanhamento técnico.'}
@@ -72,21 +73,21 @@ export function GuardianTabAvisos({ playerId, isAdultBeneficiary, onClubLinked }
                 {c.status === 'REJECTED' && 'Solicitação não aceita pelo treinador.'}
               </p>
             </div>
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${badgeClass(c.status)}`}>
+            <span className={`self-start sm:self-center shrink-0 whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded border ${badgeClass(c.status)}`}>
               {c.status === 'ACTIVE' ? 'Aceito' : c.status === 'PENDING' ? 'Pendente' : 'Recusado'}
             </span>
           </div>
         ))}
 
         {data?.invites.map((inv) => (
-          <div key={inv.id} className="bg-telemetry-card border border-telemetry-border/30 rounded-xl p-4 flex justify-between items-center gap-3">
-            <div>
-              <span className="text-sm font-bold text-telemetry-text-primary">🔗 Convite Externo: {inv.coachName || 'Treinador'}</span>
+          <div key={inv.id} className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-telemetry-text-primary"><NavIcon itemKey="link" className="h-4 w-4 shrink-0 text-telemetry-text-muted" />Convite Externo: {inv.coachName || 'Treinador'}</span>
               <p className="text-xs text-telemetry-text-muted mt-1">
                 {inv.usedAt ? `Convite resgatado em ${new Date(inv.usedAt).toLocaleDateString('pt-BR')}.` : `Convite enviado via WhatsApp/Link (válido até ${new Date(inv.expiresAt).toLocaleDateString('pt-BR')}).`}
               </p>
             </div>
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${inv.usedAt ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-telemetry-blue/15 text-telemetry-blue border-telemetry-blue/30'}`}>
+            <span className={`self-start sm:self-center shrink-0 whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded border ${inv.usedAt ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-telemetry-blue/15 text-telemetry-blue border-telemetry-blue/30'}`}>
               {inv.usedAt ? 'Resgatado' : 'Link Enviado'}
             </span>
           </div>

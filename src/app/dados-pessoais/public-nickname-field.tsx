@@ -30,13 +30,13 @@ export function PublicNicknameField({ nickname, saving, disabled = false, onSave
           maxLength={30}
           disabled={isDisabled}
           placeholder="Ex: joao.silva"
-          className="flex-1 px-3 py-2 border border-white/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 disabled:opacity-60"
+          className="flex-1 min-h-[44px] px-3 py-2 border border-telemetry-border/20 rounded-lg bg-telemetry-elevated text-base sm:text-sm text-telemetry-text-primary placeholder-telemetry-text-muted/50 disabled:opacity-60"
         />
         <button
           type="button"
           onClick={() => onSave(draft)}
           disabled={isDisabled}
-          className="rounded-lg bg-telemetry-blue px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="min-h-[44px] rounded-lg bg-telemetry-blue px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 whitespace-nowrap"
         >
           Salvar apelido
         </button>

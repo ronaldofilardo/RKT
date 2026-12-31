@@ -24,7 +24,7 @@ export function DependentConsentRows({
 }: DependentConsentRowsProps) {
   const linkCls = 'inline-flex items-center gap-1 text-xs font-medium text-telemetry-text-primary hover:text-telemetry-blue-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60 rounded';
   const toggleCls = (active: boolean) =>
-    `shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60 ${
+    `shrink-0 self-start sm:self-center whitespace-nowrap min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60 ${
       active
         ? 'bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/40 hover:bg-telemetry-volt/25'
         : 'bg-telemetry-elevated text-telemetry-text-muted border border-telemetry-border/20 hover:text-telemetry-text-primary'
@@ -32,16 +32,16 @@ export function DependentConsentRows({
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-medium text-telemetry-text-muted">Autorizações de uso (Termo v2.0)</h3>
-        <a href="/termos/responsavel" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-telemetry-blue-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60 rounded">
+        <a href="/termos/responsavel" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-telemetry-blue-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60 rounded whitespace-nowrap">
           <span>Ver termo completo</span>
           <ExternalIcon />
         </a>
       </div>
 
       <ul className="divide-y divide-telemetry-border/10 border-t border-telemetry-border/15">
-        <li className="py-3 flex items-center justify-between gap-4">
+        <li className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <a href="/termos/responsavel#autorizacao-1-dados" target="_blank" rel="noopener noreferrer" className={linkCls}>
               <span>Dados Esportivos e Equipe da Academia</span>
@@ -49,12 +49,12 @@ export function DependentConsentRows({
             </a>
             <p className="text-xs text-telemetry-text-muted mt-0.5">Permite registro de partidas pelo gestor e treinador anotador.</p>
           </div>
-          <span className="shrink-0 text-xs font-medium text-telemetry-volt bg-telemetry-volt/15 px-2.5 py-1 rounded-md">
+          <span className="shrink-0 self-start sm:self-center whitespace-nowrap text-xs font-medium text-telemetry-volt bg-telemetry-volt/15 px-2.5 py-1 rounded-md">
             Ativo (Obrigatório)
           </span>
         </li>
 
-        <li className="py-3 flex items-center justify-between gap-4">
+        <li className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <a href="/termos/responsavel#autorizacao-2-transmissao" target="_blank" rel="noopener noreferrer" className={linkCls}>
               <span>Transmissão e Compartilhamento</span>
@@ -71,7 +71,7 @@ export function DependentConsentRows({
           </button>
         </li>
 
-        <li className="py-3 flex items-center justify-between gap-4">
+        <li className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <a href="/termos/responsavel#autorizacao-3-pool" target="_blank" rel="noopener noreferrer" className={linkCls}>
               <span>Pool de Estatísticas Agregadas</span>

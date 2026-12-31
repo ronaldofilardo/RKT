@@ -40,7 +40,7 @@ export function PublicProfileSection({
   const locked = minor || clubOnly;
 
   return (
-    <section className="rounded-xl border border-white/10 bg-telemetry-card p-4 space-y-4">
+    <section className="rounded-xl border border-telemetry-border/20 bg-telemetry-card p-4 space-y-4">
       <div>
         <h2 className="text-base font-semibold text-telemetry-text-primary">Perfil Público</h2>
         <p className="text-xs text-telemetry-text-muted">

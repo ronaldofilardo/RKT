@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { formatBillingType } from '@/components/billing/billing-formatters.logic';
+import { ClubInvoiceMobileCards } from './club-invoice-mobile-card';
 
 export interface BillingInvoice {
   id: string;
@@ -47,7 +48,11 @@ export function ClubInvoicesTable({ invoices }: { invoices: BillingInvoice[] }) 
 
   return (
     <div className="bg-telemetry-card rounded-xl border border-telemetry-border/20 overflow-hidden">
-      <div className="overflow-x-auto">
+      <ClubInvoiceMobileCards
+        invoices={invoices} copiedId={copiedId} onCopyPix={handleCopyPix}
+        formatBillingDate={formatBillingDate} formatCurrency={formatCurrency} invoiceStatusLabel={invoiceStatusLabel}
+      />
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full min-w-[500px] text-sm">
           <thead className="bg-telemetry-elevated/30 border-b border-telemetry-border/20 text-telemetry-text-muted">
             <tr>

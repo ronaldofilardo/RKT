@@ -17,7 +17,7 @@ export function GuardianHeaderActions({ canOperate, onAddDependent }: GuardianHe
       {canOperate && (
         <Link
           href={appPath('RESPONSAVEL', '/atletas') as Route}
-          className="px-3.5 py-2 rounded-lg border border-telemetry-border/25 bg-telemetry-card hover:bg-telemetry-elevated text-telemetry-text-primary text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
+          className="min-h-[44px] inline-flex items-center justify-center px-3.5 py-2 rounded-lg border border-telemetry-border/25 bg-telemetry-card hover:bg-telemetry-elevated text-telemetry-text-primary text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
         >
           Meus Atletas
         </Link>
@@ -25,7 +25,7 @@ export function GuardianHeaderActions({ canOperate, onAddDependent }: GuardianHe
       <button
         type="button"
         onClick={onAddDependent}
-        className="px-4 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/90 text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
+        className="min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/90 text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
       >
         + Adicionar dependente
       </button>

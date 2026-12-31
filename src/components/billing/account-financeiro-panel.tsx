@@ -70,7 +70,7 @@ export function AccountFinanceiroPanel({ onOpenPlans, onMinorBlocked }: AccountF
       />
 
       <section className="space-y-3">
-        <h3 className="text-sm font-semibold text-telemetry-text-primary uppercase tracking-wide">
+        <h3 className="text-sm font-semibold text-telemetry-text-primary">
           Histórico de Pagamentos
         </h3>
         <ClubInvoicesTable invoices={data.invoices} />

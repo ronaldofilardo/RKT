@@ -27,7 +27,7 @@ export interface ModalProps {
 
 export function Modal({
   open, onClose, title, subtitle, size = 'md', role = 'dialog',
-  ariaLabel, ariaLabelledBy, descriptionId, panelClassName = 'p-6 overflow-y-auto',
+  ariaLabel, ariaLabelledBy, descriptionId, panelClassName = 'p-4 sm:p-6 overflow-y-auto',
   showCloseButton = true, closeOnBackdrop = true, closeOnEscape = true,
   zIndexClassName = 'z-50', children,
 }: ModalProps) {
@@ -41,7 +41,7 @@ export function Modal({
   const describedBy = descriptionId ?? (subtitle ? internalSubtitleId : undefined);
 
   return createPortal(
-    <div className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center p-4`}>
+    <div className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center p-2 sm:p-4 pb-[max(0.5rem,env(safe-area-inset-bottom))]`}>
       {closeOnBackdrop ? (
         <button
           type="button"

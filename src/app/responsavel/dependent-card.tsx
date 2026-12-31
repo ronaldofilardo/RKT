@@ -49,7 +49,7 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
         </div>
         <Link
           href="/historico"
-          className="shrink-0 self-start inline-flex items-center text-xs font-medium bg-telemetry-elevated hover:bg-telemetry-border/15 text-telemetry-text-primary px-3 py-1.5 rounded-lg border border-telemetry-border/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
+          className="shrink-0 self-start inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] text-xs font-medium bg-telemetry-elevated hover:bg-telemetry-border/15 text-telemetry-text-primary px-3 py-2 rounded-lg border border-telemetry-border/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
         >
           Ver Partidas
         </Link>

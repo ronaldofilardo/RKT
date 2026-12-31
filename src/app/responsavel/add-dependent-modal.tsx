@@ -66,9 +66,9 @@ export function AddDependentModal({ open, onClose, onCreated }: AddDependentModa
                 declaration={form.declaration} setDeclaration={form.setDeclaration}
               />
             )}
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={requestClose} disabled={form.submitting} className="px-4 py-2 rounded-xl border border-telemetry-border/30 text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Cancelar</button>
-              <button type="submit" disabled={form.submitting || !form.canSubmit} aria-busy={form.submitting} className="px-4 py-2 rounded-xl bg-telemetry-blue hover:opacity-90 text-white text-xs font-semibold disabled:opacity-50">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+              <button type="button" onClick={requestClose} disabled={form.submitting} className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl border border-telemetry-border/30 text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Cancelar</button>
+              <button type="submit" disabled={form.submitting || !form.canSubmit} aria-busy={form.submitting} className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-telemetry-blue hover:opacity-90 text-white text-xs font-semibold disabled:opacity-50">
                 {form.submitting ? 'Salvando...' : form.isAdultDate ? 'Cadastrar e Gerar Link' : 'Salvar Dependente'}
               </button>
             </div>

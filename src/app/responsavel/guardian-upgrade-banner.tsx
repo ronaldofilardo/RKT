@@ -1,5 +1,7 @@
 'use client';
 
+import { NavIcon } from '@/components/ui/nav-icons';
+
 interface GuardianUpgradeBannerProps {
   upgrading: boolean;
   onUpgrade: () => void;
@@ -7,12 +9,12 @@ interface GuardianUpgradeBannerProps {
 
 export function GuardianUpgradeBanner({ upgrading, onUpgrade }: GuardianUpgradeBannerProps) {
   return (
-    <div data-tour="guardian-upgrade-banner" className="bg-gradient-to-r from-telemetry-elevated/80 to-telemetry-blue/10 border border-telemetry-blue/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
-      <div className="space-y-1">
+    <div data-tour="guardian-upgrade-banner" className="bg-telemetry-elevated border border-telemetry-blue/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="space-y-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-base">🛡️</span>
-          <span className="text-xs font-bold uppercase tracking-wider text-telemetry-blue">
-            Acompanhamento & Planos do Responsável
+          <NavIcon itemKey="shield" className="h-4 w-4 shrink-0 text-telemetry-blue" />
+          <span className="text-xs font-bold text-telemetry-blue">
+            Acompanhamento e Planos do Responsável
           </span>
         </div>
         <p className="text-xs text-telemetry-text-muted leading-relaxed max-w-xl">
@@ -24,9 +26,9 @@ export function GuardianUpgradeBanner({ upgrading, onUpgrade }: GuardianUpgradeB
         type="button"
         disabled={upgrading}
         onClick={onUpgrade}
-        className="shrink-0 bg-telemetry-blue hover:bg-telemetry-blue/90 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+        className="shrink-0 w-full sm:w-auto min-h-[44px] bg-telemetry-blue hover:bg-telemetry-blue/90 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
       >
-        <span>⚡</span>
+        <NavIcon itemKey="bolt" className="h-3.5 w-3.5 shrink-0" />
         {upgrading ? 'Abrindo planos...' : 'Ver Planos (Pro / Família)'}
       </button>
     </div>

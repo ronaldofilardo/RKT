@@ -31,13 +31,13 @@ export function GuardianDependentDataCard({ dependent, onUpdated }: GuardianDepe
   const handleSubmit = (e: React.FormEvent) => { e.preventDefault(); if (edit.name.trim().length >= 2) void edit.submit(); };
 
   return (
-    <article className="rounded-xl border border-white/10 bg-telemetry-card p-4 space-y-4">
+    <article className="rounded-xl border border-telemetry-border/20 bg-telemetry-card p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-sm font-semibold text-telemetry-text-primary">{dependent.name}</h3>
             {dependent.isAdultBeneficiary && (
-              <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/30">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/30">
                 Beneficiário 18+ (Família)
               </span>
             )}
@@ -55,20 +55,20 @@ export function GuardianDependentDataCard({ dependent, onUpdated }: GuardianDepe
         <form method="post" onSubmit={handleSubmit} className="space-y-4 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor={`dep-name-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">Nome</label>
-              <input id={`dep-name-${dependent.playerId}`} type="text" value={edit.name} onChange={(e) => edit.setName(e.target.value)} disabled={edit.saving} minLength={2} maxLength={120} className="w-full rounded-lg border border-white/10 bg-telemetry-elevated px-3 py-1.5 text-sm text-telemetry-text-primary focus:border-telemetry-volt focus:outline-none" />
+              <label htmlFor={`dep-name-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted mb-1">Nome</label>
+              <input id={`dep-name-${dependent.playerId}`} type="text" value={edit.name} onChange={(e) => edit.setName(e.target.value)} disabled={edit.saving} minLength={2} maxLength={120} className="w-full min-h-[44px] rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-2.5 text-base sm:text-sm text-telemetry-text-primary focus:border-telemetry-volt focus:outline-none" />
             </div>
             <div>
-              <label htmlFor={`dep-nick-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">Apelido (nickname)</label>
-              <input id={`dep-nick-${dependent.playerId}`} type="text" value={edit.nickname} onChange={(e) => edit.setNickname(e.target.value)} disabled={edit.saving} maxLength={30} placeholder="Ex: joao.silva" className="w-full rounded-lg border border-white/10 bg-telemetry-elevated px-3 py-1.5 text-sm text-telemetry-text-primary placeholder-telemetry-text-muted/50 focus:border-telemetry-volt focus:outline-none" />
+              <label htmlFor={`dep-nick-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted mb-1">Apelido (nickname)</label>
+              <input id={`dep-nick-${dependent.playerId}`} type="text" value={edit.nickname} onChange={(e) => edit.setNickname(e.target.value)} disabled={edit.saving} maxLength={30} placeholder="Ex: joao.silva" className="w-full min-h-[44px] rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-2.5 text-base sm:text-sm text-telemetry-text-primary placeholder-telemetry-text-muted/50 focus:border-telemetry-volt focus:outline-none" />
             </div>
             <div>
-              <label htmlFor={`dep-cpf-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">CPF (não editável)</label>
-              <input id={`dep-cpf-${dependent.playerId}`} type="text" value={cpfLabel} disabled className="w-full rounded-lg border border-white/5 bg-white/5 px-3 py-1.5 text-sm text-telemetry-text-muted font-sans tabular-nums cursor-not-allowed" />
+              <label htmlFor={`dep-cpf-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted mb-1">CPF (não editável)</label>
+              <input id={`dep-cpf-${dependent.playerId}`} type="text" value={cpfLabel} disabled className="w-full min-h-[44px] rounded-lg border border-telemetry-border/15 bg-telemetry-elevated/60 px-3 py-2.5 text-base sm:text-sm text-telemetry-text-muted font-sans tabular-nums cursor-not-allowed" />
             </div>
             <div>
-              <label htmlFor={`dep-birth-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted uppercase tracking-wider mb-1">Data de nascimento (não editável)</label>
-              <input id={`dep-birth-${dependent.playerId}`} type="text" value={birthDateLabel} disabled className="w-full rounded-lg border border-white/5 bg-white/5 px-3 py-1.5 text-sm text-telemetry-text-muted font-sans tabular-nums cursor-not-allowed" />
+              <label htmlFor={`dep-birth-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted mb-1">Data de nascimento (não editável)</label>
+              <input id={`dep-birth-${dependent.playerId}`} type="text" value={birthDateLabel} disabled className="w-full min-h-[44px] rounded-lg border border-telemetry-border/15 bg-telemetry-elevated/60 px-3 py-2.5 text-base sm:text-sm text-telemetry-text-muted font-sans tabular-nums cursor-not-allowed" />
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -78,7 +78,7 @@ export function GuardianDependentDataCard({ dependent, onUpdated }: GuardianDepe
             )}
           </div>
           <div className="flex justify-end">
-            <button type="submit" disabled={edit.saving || !edit.hasChanges || edit.name.trim().length < 2} className="rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 px-4 py-1.5 text-xs font-semibold text-white transition-colors disabled:opacity-50">
+            <button type="submit" disabled={edit.saving || !edit.hasChanges || edit.name.trim().length < 2} className="w-full sm:w-auto min-h-[44px] sm:min-h-[36px] rounded-lg bg-telemetry-blue hover:bg-telemetry-blue/80 px-4 py-2 text-xs font-semibold text-white transition-colors disabled:opacity-50">
               {edit.saving ? 'Salvando...' : 'Salvar Alterações'}
             </button>
           </div>
