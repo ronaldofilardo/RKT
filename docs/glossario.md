@@ -8,7 +8,7 @@
 > `src/core/spectate/` (transmissão e projeção de partida), `src/core/billing/` (quotas, planos e cobrança),
 > `src/core/legal/` (instrumentos jurídicos) e `src/app/help/` (Central de Ajuda).
 >
-> **Atualizado em:** 2026-12-24 (alinhamento com ondas EGM/STE-DEV 1–15, remoção da área `ESPECTADOR`, hardening de billing e rate limit atômico de login/troca de senha).
+> **Atualizado em:** 2026-12-31 (`HEAD a7d58a3b` — alinhamento com `MatchFormat` 10 formatos, `FAMILY_ADULT`, `BillingExemption` avançado, `ClubUnlinkRequest`, Grupo Familiar, Camada 1, Sessão Única, Carência 7d, Quique 1º Saque e Cache Compartilhado).
 >
 > **Codificação: UTF-8.** Se você editar este arquivo, mantenha UTF-8 sem BOM.
 
@@ -88,7 +88,7 @@
 |---|---|
 | **MatchState** | `SCHEDULED`, `IN_PROGRESS`, `FINISHED`, `CANCELLED` |
 | **MatchFinishReason** | `COMPLETED`, `ABANDONED`, `WALKOVER`, `INJURY`, `OUTRO` |
-| **MatchFormat** | `BEST_OF_3`, `BEST_OF_3_MATCH_TB`, `BEST_OF_5`, `BEST_OF_5_MATCH_TB`, `BEST_OF_3_NO_AD`, `SHORT_SET_2V2_NO_AD`, `MATCH_TB_10`, `PRO_SET_8` (8 formatos) |
+| **MatchFormat** | `BEST_OF_3`, `BEST_OF_3_MATCH_TB`, `BEST_OF_5`, `BEST_OF_5_MATCH_TB`, `BEST_OF_3_NO_AD`, `SHORT_SET_2V2_NO_AD`, `MATCH_TB_10`, `PRO_SET_8`, `SINGLE_SET`, `SINGLE_SET_NO_AD` (**10 formatos**) |
 | **MatchType** | `SINGLES` (simples), `DOUBLES` (duplas) |
 | **PointType** | `ACE`, `WINNER`, `FORCED_ERROR`, `UNFORCED_ERROR`, `DOUBLE_FAULT`, `FAULT_FIRST`, `FAULT_SECOND` |
 | **AnnotationSessionStatus** | `IN_PROGRESS`, `COMPLETED`, `ABANDONED` |
@@ -125,7 +125,7 @@
 | Enum | Valores |
 |---|---|
 | **GuardianLinkStatus** | `INVITED`, `ACTIVE`, `REVOKED`, `EMANCIPATED`, `DORMANT` |
-| **GuardianGateStatus** | `AGUARDANDO_RESPONSAVEL`, `LIBERADO`, `RESTRITO`, `LIBERADO_MAIOR` |
+| **GuardianGateStatus** | `AGUARDANDO_RESPONSAVEL`, `LIBERADO`, `RESTRITO`, `LIBERADO_MAIOR`, `FAMILY_ADULT` (beneficiário maior de 18 anos no Plano Família) |
 | **GuardianInviteStatus** | `PENDING`, `USED`, `EXPIRED`, `REVOKED`, `SUPERSEDED` |
 | **ConsentPurpose** | `DATA` (operação esportiva), `BROADCAST` (transmissão/compartilhamento externo **sempre** com pseudonimização obrigatória `Atleta #XXXXXX` para menores), `POOL_VISIBILITY` (opt-in explícito para visibilidade no Pool Público por `athleteCode`/`nickname`, oculto por padrão), `STATS` (estatísticas agregadas e anonimizadas, $N \ge 10$) |
 | **ConsentAction** | `GRANT`, `REVOKE` |
@@ -311,7 +311,10 @@ Conceitos e mecanismos implementados para conformidade rigorosa com a LGPD (Lei 
 | **Webhook Asaas** | Endpoint de eventos do gateway (bypass de CSRF/auth por assinatura) que atualiza `Subscription`/`Invoice` com idempotência por `asaasEventId` (`AsaasWebhookEvent`). |
 | **Cancelamento Self-Service PF** | Endpoint `POST /api/billing/subscription/cancel` e UI em `/dados-pessoais` permitindo ao assinante pessoa física cancelar a própria assinatura recorrente sem acionar o suporte (`dc2db03f`). |
 | **Aviso de Soft-Cap (`quotaWarning`)** | Sinalização retornada por `/api/gestor/athletes` e `/api/gestor/coaches` e exibida na UI do Gestor quando o CT se aproxima ou atinge a cota do plano contratado. |
-| **Política de Isenção em 2 Camadas (`BillingExemption`)** | Concessão ortogonal gerida pelo Suporte combinando **acesso gratuito** (`ACCESS_GRANT`: tempo e/ou partidas) e **desconto financeiro** (`FEE_DISCOUNT`: percentual/fixo e ciclos), sincronizada com Asaas (`exemption-policy.logic.ts`). |
+| **Política de Isenção em 2 Camadas (`BillingExemption`)** | Concessão ortogonal gerida pelo Suporte combinando **acesso gratuito** (`ACCESS_GRANT`: tempo e/ou partidas com combinador `combineMode` `E`/`OU` e promoção opcional `grantedPlanTier` para `Responsável Pro`/`Família`) e **desconto financeiro** (`FEE_DISCOUNT`: percentual/fixo e ciclos), com snapshot `matchesUsedAtClose` no histórico e sincronização com Asaas (`exemption-policy.logic.ts`). |
+| **ClubUnlinkRequest** | Solicitação bilateral de desvínculo entre atleta/treinador e Academia (`PENDING`, `APPROVED`, `REJECTED`, `AUTO_APPROVED`), preservando histórico e disparando transição de franquia quando aplicável. |
+| **Grupo Familiar** | Conjunto resolvido de titular e dependentes (menores sob tutela e beneficiários adultos 18+ `FAMILY_ADULT`) exibido em `Meu Atleta` na criação de partida (`/match/new`, `family-group.logic.ts`). |
+| **Cache Compartilhado** | Camada server-side em `src/lib/server-cache.logic.ts` (`unstable_cache` + `revalidateTag`) usada para planos, clubes e 1ª página do pool público (`9d1db229`). |
 | **Sessão Única Ativa** | Regra de segurança (`sessionVersion`) em que um novo login encerra automaticamente sessões abertas em outros dispositivos (`622878ff`). |
 | **Aceite Legal Camada 1** | Confirmação obrigatória dos Termos de Uso e da Política de Privacidade no primeiro acesso de usuários convidados ou ativados (`terms-layer1.service.ts`, `/api/legal/layer1`). |
 | **Carência de Encerramento (7 dias)** | Janela de arrependimento (`deletionRequestedAt` / `deletionScheduledFor`) no encerramento self-service de conta, com handoff obrigatório de menores (`89ea2c7d`). |

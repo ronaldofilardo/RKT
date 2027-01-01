@@ -3,8 +3,16 @@
 > Diário de bordo técnico · Metodologia RE-DOC (Fase 4 — Auditoria de Qualidade e Histórico)
 > **Este é um dos 6 arquivos-canônico do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
 
-**Última Atualização:** 2026-12-30 · **Commit:** `7b1d4137`
+**Última Atualização:** 2026-12-31 · **Commit:** `a7d58a3b`
 **Analisado por:** engenharia reversa e implementação sobre `main`
+
+## 2.75 Consolidação 2026-12-30..2026-12-31 (UI Hierarquia/Mobile, Financeiro/Isenções, Performance DB/Cache, CPF P2002 e Higiene de Docs) — 2026-12-31
+- **UI Hierarquia & Mobile (`d72139be`, `3fb91676`, `a7d58a3b`):** fatias 1–3 com piso 12px, grade 4/8pt, remoção de `--font-main`/`text-airtable-*`/`space-1..12` e criação de `nav-icons.tsx`; responsividade mobile em Responsável, Atleta e Gestor (`club-invoice-mobile-card.tsx`, `tabs.tsx`); disclosure mobile no `TrialCounterBar` (`src/components/billing/trial-counter-bar.tsx`) e ajustes em `guardian-topbar` / `guardian-tab-partidas`.
+- **Financeiro, Isenções & Acesso (`774cb83e`):** refino de `my-billing`, `players-get-scope`, concessão/histórico de isenções, mapeamento financeiro de usuários no Suporte e avaliação de `exemption-policy.logic.ts`.
+- **Performance DB & Cache Compartilhado (`9d1db229`):** migration `20261231003000_optimize_indexes_and_trgm` (74ª migration: 6 B-tree, 2 parciais, extensão `pg_trgm` + 6 GIN trigram, 4 redundantes removidos); cache compartilhado (`src/lib/server-cache.logic.ts`: `unstable_cache` + `revalidateTag`) em planos, clubes e 1ª página do pool público; `getFeedAggregation` em 1 query SQL; `getTournamentSuggestions` isolado por CT/público/criador; remoção de Seq Scans (`cpfHash`) + `scripts/backfill-player-cpf-hash.ts`.
+- **Conflitos `P2002` & Anti-Enumeração (`8cb0a80a`):** `ConflictError` corrigido para preservar `message` no `ApiError`, helpers em `src/lib/prisma-error.logic.ts`, separação `cpfHash` vs `nickname` e mensagem unificada anti-enumeração (ADR-0011) em signup/gestor/dependentes/provision-account.
+- **Higiene do Repositório (`56edf4b5`, `29e9fe76`, `033220c2`, `34ef3939`, `4416a679`, `d2e3a50f`):** higienização de links/índices em `docs/`, remoção de 18 planos arquivados sem referências, remoção de `docs/golden/` e `CLAUDE.md`, arquivamento de `PLANO_PIQUE_QUADRA_2026-12-05.md` e limpeza de entradas obsoletas no `.gitignore`.
+- **Docs & Jurídico (2026-12-31):** sincronização dos 13 documentos técnicos em `docs/` e atualização dos 9 instrumentos em `docs/legal/` para **v2.2 (31/12/2026)**.
 
 ## 2.74 Consolidação 2026-12-30 (Isenções Avançadas, Financeiro Global, Plano Família 18+, Pool Outros/ECA, Acesso do Gestor e Blindagem CWE-598) — 2026-12-30
 - **Isenções Avançadas, Financeiro Global e Acesso de Dependentes (`de1b79fa`):**

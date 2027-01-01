@@ -1,6 +1,6 @@
 # Política de Privacidade Geral — RKT
 
-Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
+Versão 2.2 · Vigência a partir de 31/12/2026 · Atualizada em 31/12/2026
 
 ## Resumo em um minuto
 
@@ -64,7 +64,9 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 2.3. **Prevenção em Campos Livres e Notas de Áudio:** Solicitamos aos anotadores e usuários que não incluam dados médicos ou de saúde (como diagnósticos detalhados de lesões) nos comentários ou notas de voz. Caso um registro contenha informações sensíveis por equívoco, o titular ou responsável poderá requerer a **exclusão pontual da nota de áudio ou do comentário (`clearAudioNote`)**, mantendo a integridade estritamente desportiva da pontuação da partida.
 
-2.4. **Pool Público de Atletas (`POOL_VISIBILITY`):** O atleta maior (ou o responsável legal, no caso de menores, mediante autorização específica) poderá ativar voluntariamente a opção de visibilidade no Pool de Atletas (`poolVisible`). Esta funcionalidade permite que outros clubes ou treinadores localizem o perfil desportivo por meio do código único (`athleteCode`) ou apelido (`nickname`), sem exposição pública de documentos ou dados de contato civil.
+2.4. **Pool Público de Atletas (`POOL_VISIBILITY` / Pool `"Outros"`):** Novos cadastros de **atletas adultos (18+) não-provisionais** nascem com visibilidade ativa no Pool (`poolVisible = true` por padrão), com **direito de opt-out imediato** nas configurações da conta (`Dados Pessoais`). Atletas **menores de 18 anos** permanecem em **opt-in estrito** pelo responsável legal (`poolVisible = false` por padrão) e, mesmo quando exibidos no pool `"Outros"`, são **sempre pseudonimizados** (sem nome civil nem clube). A localização ocorre por código único (`athleteCode`) ou apelido (`nickname`), sem exposição pública de documentos ou dados de contato civil.
+
+2.5. **Beneficiários Maiores de 18 Anos no Plano Família (`FAMILY_ADULT`):** Familiares adultos incluídos pelo titular em um Plano Família não estão sujeitos à tutela ECA de menor; o titular **não visualiza logs individuais de acesso** do beneficiário adulto no painel `Acessos`.
 
 ---
 
@@ -79,7 +81,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 | **Registrar, computar pontos e armazenar o histórico desportivo de adultos** | Execução de contrato (art. 7º, V) ou Legítimo interesse (art. 7º, IX) | Isolamento rigoroso multi-tenant entre CTs; controle de perfis de acesso (RBAC) |
 | **Tratamento de dados de atletas menores de 18 anos (`DATA`)** | Consentimento específico e destacado do responsável (art. 14, § 1º) no melhor interesse do menor (art. 14, *caput*) | Validação via fluxo de tutela; bloqueio de operação desportiva sem autorização prévia ativa (sem uso de legítimo interesse como atalho) |
 | **Transmissão e compartilhamento de partidas para espectadores (`BROADCAST`)** | Legítimo interesse com direito de oposição para adultos (art. 7º, IX); Consentimento específico do responsável para menores (art. 14, § 1º) | **Pseudonimização obrigatória para menores (`Atleta #XXXXXX`)** para qualquer espectador, link público ou anotador fora do grupo da partida |
-| **Visibilidade no Pool Público de Atletas (`POOL_VISIBILITY`)** | Consentimento (art. 7º, I) para adultos; Consentimento específico do responsável (art. 14, § 1º) para menores | Opt-in explícito (`poolVisible`); oculto por padrão (*privacy by default*) |
+| **Visibilidade no Pool Público de Atletas (`POOL_VISIBILITY`)** | Legítimo interesse com opt-out para adultos 18+ não-provisionais (art. 7º, IX); Consentimento específico do responsável para menores (art. 14, § 1º) | Adultos: `poolVisible = true` por padrão com opt-out imediato; Menores: opt-in estrito (*privacy by default*) e pseudonimização obrigatória no pool `"Outros"` |
 | **Inclusão em pool estatístico e anonimização para métricas agregadas (`STATS`)** | Legítimo interesse (art. 7º, IX) na etapa prévia de agregação/anonimização para adultos; Consentimento específico do responsável (art. 14, § 1º) para menores. *Após anonimização irreversível, os dados deixam de ser pessoais (art. 12 LGPD).* | Amostra mínima de segurança ($N \ge 10$ jogos/atletas); impossibilidade de reidentificação individual |
 | **Segurança cibernética, prevenção a fraudes e auditoria de ações** | Legítimo interesse (art. 7º, IX) e Cumprimento de obrigação legal (art. 7º, II) | Logs imutáveis em auditoria (`AuditLog`); rate limiting contra força bruta |
 | **Guarda obrigatória de registros de acesso a aplicações** | Cumprimento de obrigação legal (art. 7º, II; Marco Civil da Internet, art. 15) | Retenção segura de registros de IP ofuscado, data e hora pelo prazo mínimo de 6 meses |
@@ -125,7 +127,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 | Categoria do Dado | Período de Retenção | Destinação ao Fim do Período |
 | :--- | :--- | :--- |
-| **Dados civis da conta de usuário** | Enquanto ativa; **até 30 dias** após solicitação de encerramento | Anonimização irreversível dos dados civis |
+| **Dados civis da conta de usuário** | Enquanto ativa; **carência de arrependimento de 7 dias** no encerramento *self-service* (`deletionRequestedAt`/`deletionScheduledFor`) e anonimização em **até 30 dias** após efetivação | Anonimização irreversível dos dados civis (ex-atletas de CT permanecem listados na aba somente leitura *Atletas encerrados* com mascaramento LGPD) |
 | **Histórico técnico de partidas** | Permanente na base do CT/Plataforma para integridade desportiva dos adversários | Sem dados civis nem voz após anonimização da conta |
 | **Notas de áudio de partidas** | Vinculadas à partida enquanto a conta estiver ativa ou até exclusão pontual (`clearAudioNote`) | **Descartadas na anonimização da conta** (sem retenção perpétua de voz) |
 | **Logs de acesso à aplicação** | Mínimo de **6 meses** (Marco Civil da Internet, art. 15) | Expurgo automático programado |
@@ -190,6 +192,8 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 9.1. Implementamos medidas técnicas e organizacionais rigorosas para proteção dos dados:
 - Identificadores técnicos opacos (`cuid()`), minimização do uso de CPF (hash HMAC-SHA256) e senhas em hash irreversível de alta entropia;
+- **Sessão única ativa entre dispositivos** (`sessionVersion` — novo login encerra sessões anteriores), **Aceite Legal Camada 1** no primeiro acesso de convidados e **anti-enumeração** em conflitos de cadastro por CPF/e-mail (`cpfHash`);
+- **Blindagem CWE-598:** formulários com `method="post"`, remoção de credenciais em query string/URL no middleware (`303`) e redação automática de senhas/tokens nos logs do servidor;
 - Isolamento lógico *multi-tenant* restrito entre clubes e centros de treinamento;
 - Rate limiting e controles contra força bruta em rotas de autenticação (limites contra rajadas por IP, bloqueio temporário por excesso de falhas com contagem regressiva e limitação de tentativas na troca de senha);
 - Registro auditável de concessão e revogação de consentimentos (`AuditLog`, `ConsentEvent`);
@@ -231,16 +235,17 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 ## Histórico de Alterações
 
-- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Detalhados qualitativamente os controles de rate limiting contra força bruta na seção `9.1` (rajadas por IP, bloqueio temporário com contagem regressiva e limitação na troca de senha).
+- **Versão 2.2 (31/12/2026 — pendente de revisão jurídica formal e sincronização em `src/core/legal/`):** Atualização para refletir implementações em produção até `HEAD a7d58a3b`: carência de arrependimento de 7 dias no encerramento *self-service* (`deletionRequestedAt`/`deletionScheduledFor`) e aba somente leitura *Atletas encerrados* com mascaramento LGPD; sessão única ativa (`sessionVersion`), Aceite Legal Camada 1, blindagem CWE-598 e redação de segredos em logs; anti-enumeração em conflitos de CPF (`cpfHash`); beneficiários adultos 18+ no Plano Família (`FAMILY_ADULT`, com ocultação de logs de acesso individuais ao titular); Pool `"Outros"` com `poolVisible = true` por padrão (opt-out) para novos adultos 18+ e opt-in estrito/pseudonimização para menores; e harmonização da degustação unificada (**3 partidas ou 30 dias** B2C / **30 dias** B2B) no adendo de pós-degustação.
+- **Nota de esclarecimento (24/12/2026):** Detalhados qualitativamente os controles de rate limiting contra força bruta na seção `9.1` (rajadas por IP, bloqueio temporário com contagem regressiva e limitação na troca de senha).
 - **Versão 2.1 (19/12/2026):** Correção de CEP para `80610-265`; inclusão de *Omni Sistemas*; remoção de terminologia paralela não prevista na LGPD e atualização da tabela 1.2 de papéis LGPD; padronização de `Atleta #XXXXXX`; esclarecimento de CPF minimizado (`cuid()` + hash); inclusão de **Asaas**, armazenamento de áudio em PostgreSQL/Neon e ausência atual de provedor automático de e-mail; inclusão de `POOL_VISIBILITY`; correção de bases legais de `STATS` e remoção de menção ao regime simplificado da Res. CD/ANPD nº 2/2022; inclusão do fluxo completo da Resolução CD/ANPD nº 15/2024; retenção harmonizada de 5 anos e descarte de áudios na anonimização; protocolo cautelar de monotutela e revogação pós-partida `IN_PROGRESS`; links para toda a família documental.
 - **Versão 2.0 (17/12/2026):** Adequação ao ECA Digital, monotutela e tríade de consentimentos.
 
 
 ---
 
-### Adendo — Pós-Degustação sem Assinatura (Rascunho v2.2 para revisão jurídica)
+### Adendo — Pós-Degustação sem Assinatura (v2.2 — pendente de revisão jurídica formal)
 
-Encerrada a degustação gratuita (**3 partidas** nos planos individuais B2C/Responsável ou **30 dias** para Clubes/CTs) sem contratação de plano ativo, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29) conforme a seguinte régua:
+Encerrada a degustação gratuita (**3 partidas ou 30 dias**, o que ocorrer primeiro, nos planos individuais B2C; ou **30 dias** para Clubes/CTs) sem contratação de plano ativo, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29) conforme a seguinte régua:
 - **D+0 a D+30 (Modo Consulta):** bloqueio de novas criações, anotações e acompanhamento ao vivo (**sem congelar partidas `IN_PROGRESS`**), com exportação gratuita de dados pessoais (LGPD Arts. 18 e 19, § 2º).
 - **D+30 a D+60 (Carência Fria):** sem acesso operacional; reativação mediante contratação de plano e exercício gratuito dos direitos LGPD via `suporte@omni-sistemas.com`.
 - **Após D+60 (+ até 30 dias técnicos):** anonimização irreversível dos dados civis e **descarte das notas de áudio**, mantendo-se histórico técnico neutro/anonimizado, registros de acesso Marco Civil (**6 meses**, art. 15) e `AuditLog`/aceites (**5 anos**; tutela de menor: **5 anos pós-maioridade**). Usuários existentes recebem aviso prévio de **15 dias**.

@@ -1,6 +1,6 @@
 # Termo de Uso da Plataforma — RKT
 
-Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
+Versão 2.2 · Vigência a partir de 31/12/2026 · Atualizada em 31/12/2026
 
 ## Resumo em um minuto
 
@@ -28,7 +28,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 - [Termo de Adesão — Responsável Legal de Menor (B.3)](TERMO_B3_RESPONSAVEL_MENOR.md);
 - [Termo de Adesão — Anotador (B.4)](TERMO_B4_ANOTADOR.md).
 
-1.3. O aceite das versões dos documentos é registrado de forma auditável e imutável pelo sistema (`AuditLog` e `TermsAcceptance`), armazenando identificador opaco do usuário, versão dos termos (`2.1`), hash SHA-256 do conteúdo aceito (`contentHash`), IP ofuscado e timestamp UTC para fins de prova jurídica.
+1.3. O aceite das versões dos documentos é registrado de forma auditável e imutável pelo sistema (`AuditLog` e `TermsAcceptance`), armazenando identificador opaco do usuário, versão dos termos (`2.2`), hash SHA-256 do conteúdo aceito (`contentHash`), IP ofuscado e timestamp UTC para fins de prova jurídica. No primeiro acesso de usuários convidados ou ativados por convite, o sistema exige **Aceite Legal Camada 1** obrigatório dos Termos de Uso e da Política de Privacidade antes de liberar a operação da Plataforma.
 
 ---
 
@@ -41,7 +41,9 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 | **Gestor** | Usuário administrador que representa legalmente e gerencia as atividades de um CT na Plataforma. |
 | **Treinador de Clube** | Treinador desportivo vinculado institucionalmente a um CT cadastrado. |
 | **Treinador Particular / Autônomo** | Profissional de tênis que atua de forma autônoma fora da estrutura institucional de um CT. |
-| **Atleta** | Praticante de tênis que disputa partidas registradas na Plataforma, com ou sem conta de acesso individual. |
+| **Atleta Independente** | Praticante maior de 18 anos com conta própria na Plataforma, sem vínculo ativo com CT (`PlayerCT`). |
+| **Atleta Avulso** | Adversário ocasional sem conta no sistema (`PROVISIONAL`), cadastrado apenas com o nome para registro privado da partida (sem login, convite ou exposição pública em `PUBLIC`). |
+| **Beneficiário Adulto (Plano Família)** | Familiar maior de 18 anos vinculado a um Plano Família (`FAMILY_ADULT`), não sujeito à tutela ECA de menor e com proteção de privacidade individual. |
 | **Anotador** | Usuário com plano próprio credenciado para registrar pontos, games, sets, comentários e notas de áudio durante uma partida. |
 | **Responsável Legal** | Pai, mãe ou tutor legal civilmente responsável por atleta menor de 18 anos. |
 | **Espectador** | Modo de acompanhamento em leitura via link ou QR code autorizado de uma partida (não constitui perfil ou área de conta autônoma). |
@@ -67,7 +69,9 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 4.2. **Credenciais Temporárias e Senhas:** Senhas são armazenadas exclusivamente através de funções de hash criptográfico irreversível e de alta entropia. Senhas provisórias geradas pelo sistema para ativação de contas são aleatórias, seguras (mínimo de 12 caracteres) e entregues de forma privada ao titular por link de ativação, devendo ser alteradas no primeiro acesso.
 
-4.3. **Dever de Guarda e Notificação:** O usuário é o único responsável pela guarda de sua senha. Qualquer suspeita de comprometimento de credenciais deve ser comunicada imediatamente ao RKT para invalidação preventiva da sessão (`sessionVersion`).
+4.3. **Dever de Guarda, Sessão Única e Notificação:** O usuário é o único responsável pela guarda de sua senha. A Plataforma aplica política de **sessão única ativa entre dispositivos** (`sessionVersion`): um novo login invalida automaticamente sessões abertas anteriormente em outros dispositivos. Qualquer suspeita de comprometimento de credenciais deve ser comunicada imediatamente ao RKT para revogação preventiva da sessão.
+
+4.4. **Proteção de Credenciais e Anti-Enumeração:** Todos os formulários de autenticação e cadastro utilizam envio seguro (`POST`), com proteção contra exposição de credenciais em URL/GET (CWE-598) e mensagens padronizadas anti-enumeração em conflitos de cadastro (CPF/e-mail), sem confirmar previamente a existência de contas de terceiros.
 
 ---
 
@@ -177,11 +181,11 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 ## 13. Suspensão, Encerramento e Rescisão
 
-13.1. O usuário pode requerer o encerramento de sua conta a qualquer momento pelas configurações do sistema ou pelo canal de suporte.
+13.1. O usuário pode requerer o encerramento *self-service* de sua conta pelas configurações do sistema ou pelo canal de suporte, aplicando-se **carência de arrependimento de 7 (sete) dias** (`deletionScheduledFor`) antes da efetivação. Vínculos institucionais com Academias podem ser encerrados por solicitação bilateral (`ClubUnlinkRequest`). Caso o usuário exerça tutela sobre atletas menores, é obrigatório realizar o **handoff prévio da tutela** (ou encerramento do vínculo do menor) antes da conclusão do encerramento da conta.
 
 13.2. O RKT reserva-se o direito de suspender ou rescindir preventivamente o acesso de qualquer usuário ou CT em caso de suspeita fundada de fraude, violação das normas do ECA Digital, quebra de segurança ou inadimplemento contratual grave. Em caso de inadimplência financeira nos planos pagos, o modo consulta (D+5) impede novas partidas e novos cadastros **sem congelar partidas já em andamento (`IN_PROGRESS`)**.
 
-13.3. **Pós-Degustação sem Assinatura (aviso prévio e retenção harmonizada — rascunho v2.2 para revisão jurídica):** encerrada a degustação gratuita (**3 partidas** nos planos individuais B2C/Responsável ou **30 dias** no B2B/CT), sem contratação de plano ativo, aplica-se a seguinte régua com **avisos in-app**:
+13.3. **Degustação Unificada, Isenções em 2 Camadas e Pós-Degustação:** a degustação gratuita é de **30 dias corridos** para Academias/CTs (B2B) e de **3 partidas ou 30 dias** (o que ocorrer primeiro) para contas pessoais (B2C: Atleta Independente, Treinador Particular e Anotador). Durante o período de degustação (`FREE_TRIAL`/`LAST_FREE`), **não é permitida a exclusão de partidas** (`TRIAL_DELETE_FORBIDDEN`). A Plataforma pode conceder **isenções administrativas em 2 camadas ortogonais** (`BillingExemption`: liberação temporária de acesso `ACCESS_GRANT` e/ou desconto financeiro `FEE_DISCOUNT`), geridas pelo Suporte. Encerrada a degustação sem contratação de plano ativo, aplica-se a seguinte régua com **avisos in-app**:
 - **D+0 a D+30 (Modo Consulta):** bloqueio de novas criações, anotações e acompanhamento ao vivo (**sem congelar partidas `IN_PROGRESS`**), com exportação gratuita dos dados pessoais (LGPD Arts. 18 e 19, § 2º) e avisos nos marcos **D+0, D+15, D+23 e D+29**;
 - **D+30 a D+60 (Carência Fria):** sem acesso operacional ao aplicativo; reativação mediante assinatura e exercício gratuito dos direitos LGPD via `suporte@omni-sistemas.com`;
 - **Após D+60 (execução técnica em até 30 dias):** anonimização irreversível dos dados civis e **descarte das notas de áudio**, preservando-se apenas histórico técnico neutro/anonimizado, registros de acesso do Marco Civil (**6 meses**, art. 15) e `AuditLog`/aceites (**5 anos**; tutela de menor: **5 anos pós-maioridade**). Usuários existentes serão avisados com **15 dias de antecedência**.
@@ -209,6 +213,7 @@ Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
 
 ## Histórico de Alterações
 
-- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Esclarecido que **Espectador** corresponde ao modo de acompanhamento em leitura via link/QR code autorizado (não constitui perfil ou área de conta autônoma). Eventual promoção para `2.2` aguarda revisão jurídica junto ao rascunho de pós-degustação.
+- **Versão 2.2 (31/12/2026 — pendente de revisão jurídica formal e sincronização em `src/core/legal/`):** Atualização para refletir implementações em produção até `HEAD a7d58a3b`: sessão única ativa entre dispositivos (`sessionVersion`), Aceite Legal Camada 1 obrigatório no primeiro acesso de convidados, degustação unificada (**30 dias** para Academias e **3 partidas ou 30 dias** para contas pessoais) com bloqueio de exclusão em degustação (`TRIAL_DELETE_FORBIDDEN`), política de isenções em 2 camadas (`ACCESS_GRANT` / `FEE_DISCOUNT`), encerramento *self-service* com carência de 7 dias e handoff obrigatório de menores, desvínculo bilateral (`ClubUnlinkRequest`), distinção canônica **Atleta Independente × Atleta Avulso**, beneficiários 18+ no Plano Família (`FAMILY_ADULT`), blindagem CWE-598 e recusa padronizada anti-enumeração em conflitos de cadastro (CPF/e-mail).
+- **Nota de esclarecimento (24/12/2026):** Esclarecido que **Espectador** corresponde ao modo de acompanhamento em leitura via link/QR code autorizado (não constitui perfil ou área de conta autônoma).
 - **Versão 2.1 (19/12/2026):** Adequação integral ao parecer jurídico e à auditoria EGM: inclusão do endereço completo (CEP 80610-265) e nome fantasia *Omni Sistemas*; alinhamento de links relativos `.md` para toda a família A.1/B.1–B.4; matriz única de papéis LGPD; esclarecimento de que o CPF não é chave primária (`cuid()`); fluxo de vínculo de menor com Treinador Particular; regra de visibilidade do Anotador (grupo vs. fora do grupo); protocolo administrativo cautelar de monotutela; revogação de consentimento com efeito pós-partida para jogos `IN_PROGRESS`; ressalvas LGPD/CDC na licença (8.3) e regresso (6.6); inclusão de `POOL_VISIBILITY`; descarte de áudios na anonimização e vedação a aceite tácito em alterações substanciais.
 - **Versão 2.0 (17/12/2026):** Incorporação do ECA Digital (Lei nº 15.211/2025), monotutela, tríade de consentimentos e pseudonimização `Atleta #XXXXXX`.

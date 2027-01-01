@@ -1,7 +1,7 @@
 # RULES — RKT (RKT App)
 
 > Diretrizes de código do sistema. **Este é um dos 6 arquivos-canônico** (ver `AGENTS.md`).
-> **Data da análise:** 2026-12-24 · **Referência:** pós `51b0eb33` + hardening CI/Stryker
+> **Data da análise:** 2026-12-31 · **Referência:** `HEAD a7d58a3b` (CI/Stryker, R-03/R-15, CWE-598, `P2002`/ADR-0011 e cache compartilhado)
 
 ---
 
@@ -16,11 +16,11 @@
 
 2. **Núcleo agnóstico e testável** — `ScoringEngine`, `access`, `billing` e `legal-acceptance.logic.ts` são os alvos puros de mutation testing (`stryker.config.json`, 13 módulos, sem `types.ts`).
 
-3. **Fail loud com erro tipado** — `ApiError` + `reportApiError` (`src/lib/errors.ts` + `src/lib/api-response.logic.ts`, usados em todas as rotas) centralizam a resposta de erro das APIs.
+3. **Fail loud com erro tipado** — `ApiError` (`src/lib/errors.ts`, `src/lib/errors.domain.ts`) + `reportApiError` (`src/lib/api-response.logic.ts`) + `src/lib/prisma-error.logic.ts` (`P2002` → `ConflictError`, incluindo mensagem anti-enumeração ADR-0011 em cadastros) centralizam o tratamento de erro das APIs.
 
 4. **Idempotência e auditabilidade** — `PointLog.clientEventId` e `sequenceNumber` são únicos por partida; `voidedAt`/`voidedByUserId`/`voidReason` registram anulação de ponto; `MatchComment.deletedByUserId` registra autoria de exclusão; `MatchScoreEdit` guarda snapshots antes/depois; `AuditLog` mantém hash-chain imutável (`chainSeq`/`prevHash`/`hash`).
 
-5. **Segurança por padrão** — 110 das 161 rotas passam por `withAccessHandler` (que executa `runWithRLS`) e 3 por `withRLSHandler` direto; autorização efetiva pelas matrizes `can`/`ROLE_PERMISSIONS`; headers de segurança globais; middleware limpa headers forjados.
+5. **Segurança por padrão** — **121 das 186 rotas** passam por `withAccessHandler` (que executa `runWithRLS`), **2** por `withRLSHandler` direto e **1** por `withPermissionHandler`; autorização efetiva pelas matrizes `can`/`ROLE_PERMISSIONS`; headers de segurança globais; middleware limpa headers forjados e aplica blindagem CWE-598 (`stripSensitiveQueryRedirect`).
 
 6. **Acessibilidade como requisito** — `jsx-a11y` com regras `error` + testes E2E com `expectNoAxeViolations`.
 
@@ -58,9 +58,17 @@ Comando: `pnpm typecheck`.
 - **Base:** `next/core-web-vitals` + `plugin:jsx-a11y/recommended`.
 - **Plugin ativo:** `jsx-a11y`.
 
-**Regras em nível `error`:** `alt-text`, `anchor-has-content`, `anchor-is-valid`, `aria-activedescendant-has-tabindex`, `aria-role`, `aria-props`, `heading-has-content`, `html-has-lang`, `interactive-supports-focus`, `role-has-required-aria-props`, `role-supports-aria-props`, `tabindex-no-positive`.
+**Regras em nível `error`:** `alt-text`, `anchor-has-content`, `anchor-is-valid`, `aria-activedescendant-has-tabindex`, `aria-role`, `aria-props`, `heading-has-content`, `html-has-lang`, `interactive-supports-focus`, `role-has-required-aria-props`, `role-supports-aria-props`.
 
-**Regras em nível `warn`:** `click-events-have-key-events`, `control-has-associated-label`, `label-has-associated-control`, `no-autofocus`, `no-noninteractive-element-interactions`, `no-noninteractive-element-to-interactive-role`, `no-noninteractive-tabindex`, `no-redundant-roles`, `no-static-element-interactions`.
+**Regras em nível `warn`:** `click-events-have-key-events`, `control-has-associated-label`, `label-has-associated-control`, `no-autofocus`, `no-noninteractive-element-interactions`, `no-noninteractive-element-to-interactive-role`, `no-noninteractive-tabindex`, `no-redundant-roles`, `no-static-element-interactions`, `tabindex-no-positive`.
+
+**Overrides ativos em `.eslintrc.json` (4 blocos):**
+1. **Global produção** (`src/**/*.{ts,tsx}`, excluindo `**/*.test.*`, `**/*.spec.*`, `**/*.d.ts`, `**/__tests__/**`): `complexity: warn` (`max: 15`), `max-lines: warn` (`max: 100`, `skipBlankLines`, `skipComments`).
+2. **Exceção declarativa:** `src/schemas/match.ts` (`max-lines: off`, marcada com `ste-exception R-03`).
+3. **Lista ratcheted de produção:** `complexity: error` (`max: 15`), `max-lines: error` (`max: 100`), `max-lines-per-function: warn` (`max: 100`).
+4. **Lista ratcheted de testes (R-15):** `complexity: error` (`max: 6`), `max-lines: error` (`max: 120`), `no-restricted-syntax: error` (proíbe `if`, `switch`, `for`, `for...of`, `for...in`, `while`, `do/while`, `try/catch` e operador ternário).
+
+**Guardrails adicionais pós-24/12:** blindagem CWE-598 (`form-method-post-guard.test.ts`, `logger-redact.logic.ts`, `stripSensitiveQueryRedirect` no middleware), cache compartilhado no servidor (`src/lib/server-cache.logic.ts` com `unstable_cache`/`revalidateTag`) e tratamento padronizado `P2002`/`ConflictError` (`src/lib/prisma-error.logic.ts`).
 
 Comando: `pnpm lint` (`next lint`). O build **não ignora** lint (`eslint.ignoreDuringBuilds: false`).
 
@@ -154,7 +162,7 @@ Characterization tests **não testam se o código está certo** — testam **o q
 
 | Métrica | Limite | Ação ao estourar |
 |---|---|---|
-| Linhas por arquivo | **≤ 500** | avaliar divisão a partir de 400+ |
+| Linhas por arquivo | **≤ 100** *(STE-DEV R-03, §8.1 — prevalece sobre o limite legado de 500L)* | dividir em módulos coesos (ou `ste-exception R-03` aprovada) |
 | Linhas por função/método | **≤ 30** (ideal ≤ 15) | extrair função |
 | Complexidade ciclomática | **≤ 10** | simplificar lógica |
 | Cobertura de código | ≥ 80% (alvo) — piso real do Jest: 65/80/60/65 (seção 5) | — |
@@ -177,7 +185,7 @@ Characterization tests **não testam se o código está certo** — testam **o q
 
 **Anti-patterns proibidos:** God Class · Shotgun Surgery · Divergent Change · Spaghetti Code · Magic Numbers · Deep Nesting (>3 níveis → early returns/extrair métodos).
 
-**Critérios de PR com refatoração:** sem aumento de complexidade acidental · ≤ 500 linhas/arquivo · ≤ 30 linhas/função · nenhum novo code smell · cobertura mantida ou aumentada · revisão de 1 peer.
+**Critérios de PR com refatoração:** sem aumento de complexidade acidental · ≤ 100 linhas/arquivo (R-03, §8.1; baseline em `scripts/r03-baseline.json`) · ≤ 30 linhas/função · nenhum novo code smell · cobertura mantida ou aumentada · revisão de 1 peer.
 
 **Armadilhas ao dividir/criar suítes de teste:** nunca combinar `jest.mock` com `import { jest } from '@jest/globals'` (desativa o hoist do SWC e captura o módulo real) e manter `@jest-environment` em docblock de linha única — validado por `pnpm check:mock-traps` (detalhes na seção 5).
 

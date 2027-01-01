@@ -1,6 +1,6 @@
 # A.1 — Contrato de Prestação de Serviços
 
-**Plataforma RKT ↔ Clube/Academia | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
+**Plataforma RKT ↔ Clube/Academia | Versão 2.2 | Vigência: 31/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
@@ -34,7 +34,7 @@ Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o repr
 
 ## Cláusula 2 — Plano Contratado e Billing
 
-2.1 O Clube contrata o plano identificado no momento do aceite digital — *Academia Performance* ou *Academia Full* — cujas condições, quota de treinadores, quota de atletas ativos, recursos incluídos e valores são os informados na Plataforma na data da contratação.
+2.1 O Clube contrata o plano identificado no momento do aceite digital — *Academia Performance* ou *Academia Full* — cujas condições, quota de treinadores, quota de atletas ativos, recursos incluídos e valores são os informados na Plataforma na data da contratação. Novas Academias contam com **degustação gratuita de 30 (trinta) dias** exibida em banner persistente (durante a qual não é permitida a exclusão de partidas).
 
 2.2 A inclusão de treinadores ou atletas além das quotas do plano contratado está sujeita ao pagamento de valores adicionais por treinador e por atleta, conforme tabela vigente na Plataforma.
 
@@ -119,6 +119,11 @@ Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o repr
 
 8.4 O Clube declara ciência de que a Plataforma registra aceites, consentimentos e autorizações em sistema auditável (`TermsAcceptance`, `ConsentEvent`, `AuditLog`) para fins de prova jurídica.
 
+8.5 **Desvínculo Bilateral, Atletas Encerrados, Camada 1 e Isolamento Multi-CT:**
+- a) O desligamento de atletas e treinadores observa o fluxo bilateral de desvínculo (`ClubUnlinkRequest`) e preserva os ex-atletas na aba somente leitura **Atletas encerrados**, com mascaramento LGPD dos dados sensíveis;
+- b) Treinadores e atletas convidados pelo Clube devem concluir obrigatoriamente o **Aceite Legal Camada 1** no primeiro acesso, aplicando-se política de **sessão única ativa entre dispositivos** (`sessionVersion`);
+- c) Em partidas externas não-privadas envolvendo atletas do Clube, o Gestor pode acompanhar em modo `Ao vivo` (preservando pseudonimização ECA `Atleta #XXXXXX` de adversários menores), sendo vedada a edição ou exclusão de partidas de terceiros (`isClubOwned`). Partidas `PRIVATE` de terceiros permanecem estritamente isoladas.
+
 ## Cláusula 9 — Proteção de Dados de Atletas Menores (ECA Digital)
 
 9.1 O cadastro de atletas menores de 18 anos observa o **ECA Digital (Lei nº 15.211/2025)**, o Art. 14 da LGPD e a [Política de Privacidade para Menores](POLITICA_DE_PRIVACIDADE_MENORES.md). O convite ao responsável legal (`GuardianInvite`) tem validade de **7 (sete) dias** (ficando o menor impedido de disputar novas partidas até a validação); sem validação em até **30 (trinta) dias**, os dados pré-cadastrais são anonimizados ou expurgados.
@@ -149,7 +154,7 @@ Ao concluir o fluxo de contratação e clicar em "Li e aceito os termos", o repr
 
 ## Cláusula 11 — Isenção Administrativa
 
-11.1 A Plataforma reserva-se o direito de conceder isenção de cobrança (cortesia) a clubes e academias selecionados, mediante registro formal do critério e termo de concessão, a critério administrativo interno.
+11.1 A Plataforma reserva-se o direito de conceder isenção de cobrança (cortesia) a clubes e academias selecionados, mediante registro formal em **política de isenções em 2 camadas ortogonais** (`BillingExemption`: acesso temporário `ACCESS_GRANT` e/ou desconto financeiro `FEE_DISCOUNT`, sincronizada com o gateway Asaas), a critério administrativo interno.
 
 11.2 A isenção não gera direito adquirido ao Clube beneficiado e poderá ser revogada mediante notificação prévia de 30 (trinta) dias, findos os quais o Clube passará a ser cobrado conforme plano vigente ou poderá rescindir o Contrato sem multa.
 
@@ -232,21 +237,22 @@ Ao clicar em "Li e aceito os termos", o representante legal do Clube declara:
 - estar ciente das condições de billing, inadimplência (sem congelamento de partidas `IN_PROGRESS`), SLA, créditos de serviço e rescisão (Cláusulas 2 a 6 e 10);
 - que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com identificador opaco do representante, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT, nos termos do **art. 10, § 2º, da MP nº 2.200-2/2001**, da **Lei nº 14.063/2020** e do **art. 107 do Código Civil**.
+Aceite registrado com identificador opaco do representante, versão (`2.2`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT, nos termos do **art. 10, § 2º, da MP nº 2.200-2/2001**, da **Lei nº 14.063/2020** e do **art. 107 do Código Civil**.
 
 ---
 
 ## Histórico de Alterações
 
-- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Alinhada a descrição qualitativa dos controles de rate limiting contra força bruta no Anexo I (`I.2`).
+- **Versão 2.2 (31/12/2026 — pendente de revisão jurídica formal e sincronização em `src/core/legal/`):** Atualização para refletir implementações em produção até `HEAD a7d58a3b`: degustação de 30 dias com banner persistente e política de isenções em 2 camadas (`ACCESS_GRANT` / `FEE_DISCOUNT`) sincronizada com Asaas; fluxo bilateral de desvínculo (`ClubUnlinkRequest`) e aba somente leitura *Atletas encerrados* com mascaramento LGPD; sessão única ativa (`sessionVersion`) e Aceite Legal Camada 1 para convidados; e isolamento multi-CT em partidas externas não-privadas (visualização `Ao vivo` com pseudonimização ECA de adversários menores e bloqueio de edição/exclusão em partidas de terceiros).
+- **Nota de esclarecimento (24/12/2026):** Alinhada a descrição qualitativa dos controles de rate limiting contra força bruta no Anexo I (`I.2`).
 - **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão do **Anexo I — Adendo de Tratamento de Dados (DPA — LGPD)**; correção da fundamentação eletrônica (MP nº 2.200-2/2001 e Lei nº 14.063/2020 em vez de art. 10 MCI); D+5 sem congelar partidas `IN_PROGRESS` e ressalva de falha de faturamento em 4.4; efeito do cancelamento em 5.1.b na data do pedido; inclusão de culpa exclusiva da Contratada em 6.2; isenção expressa do art. 18 LGPD na taxa de R$ 150,00 (7.2); retenção harmonizada sem citação a suspensão prescricional de menores de 16 anos; prazo de menores unificado em 7/30 dias (em vez de 72h) + ECA Digital + `POOL_VISIBILITY` + revogação pós-partida `IN_PROGRESS`; SLA 99% com créditos (5%/10%/20%) e definição de descumprimento reiterado; substituição de referências `4.1–4.4` por links `.md`; re-aceite expresso para alterações substanciais.
 - **Versão 1.0:** Versão inicial comercial.
 
-*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
+*Versão 2.2 — 31/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
 
 
 ---
 
-### Adendo — Pós-Degustação B2B (Rascunho v2.2 para revisão jurídica)
+### Adendo — Pós-Degustação B2B (v2.2 — pendente de revisão jurídica formal)
 
 Encerrado o período de degustação de **30 dias** sem contratação de plano ativo, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29): **D+0 a D+30** em modo consulta (**sem congelar `IN_PROGRESS`**, com exportação comercial e LGPD gratuitas); **D+30 a D+60** carência fria (reativação mediante assinatura; taxa comercial de R$ 150,00 aplica-se somente a extração comercial em lote pós-30d, nunca a direitos do Art. 18 LGPD); **após D+60 (+ até 30d técnicos)** anonimização irreversível dos dados civis e **descarte das notas de áudio**, preservando histórico técnico anonimizado, logs Marco Civil (6 meses) e `AuditLog`/aceites (5 anos; menores: 5 anos pós-maioridade).

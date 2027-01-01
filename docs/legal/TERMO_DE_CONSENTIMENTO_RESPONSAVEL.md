@@ -1,6 +1,6 @@
 # Termo de Consentimento do Responsável Legal — RKT
 
-Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
+Versão 2.2 · Vigência a partir de 31/12/2026 · Atualizada em 31/12/2026
 
 Este Termo formaliza o consentimento específico, destacado e informado emitido pelo pai, pela mãe ou pelo tutor legal para o tratamento de dados pessoais de atleta menor de 18 anos na plataforma RKT, operada por **BE SMART LTDA** (nome fantasia **Omni Sistemas**, CNPJ nº **55.405.487/0001-84**, Av. República Argentina, 2773 – Portão, Curitiba/PR, CEP **80610-265**), em estrito cumprimento ao **Art. 14, § 1º, da Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD)**, ao **ECA Digital (Lei nº 15.211/2025)** e às diretrizes do **Enunciado CD/ANPD nº 1/2023**.
 
@@ -24,7 +24,7 @@ Os campos entre chaves duplas `{{...}}` são preenchidos dinamicamente pela Plat
 | **Centro de Treinamento Vinculado (CT / quando aplicável)** | {{ct_nome}} |
 | **Data e Hora UTC do Aceite** | {{data_hora_aceite}} |
 | **Hash SHA-256 do Comprovante** | {{content_hash}} |
-| **Versão Homologada deste Termo** | 2.1 |
+| **Versão Homologada deste Termo** | 2.2 |
 
 1.1. **Papéis de Tratamento (LGPD):**
 - **Quando o menor está vinculado a um Centro de Treinamento (CT):** o **CT** é o **Controlador** dos dados desportivos e do cadastro institucional do atleta; a **BE SMART LTDA** (RKT) atua exclusivamente como **Operadora** técnica (sob o Anexo I — DPA do [Contrato A.1](CONTRATO_A1_CLUBE_ACADEMIA.md)) e como **Controladora Autônoma** apenas para gestão das contas de acesso, segurança/auditoria (`AuditLog`) e estatísticas agregadas/anonimizadas ($N \ge 10$).
@@ -33,6 +33,8 @@ Os campos entre chaves duplas `{{...}}` são preenchidos dinamicamente pela Plat
 1.2. **Monotutela Operacional e Protocolo Administrativo Cautelar:** O sistema admite **1 (um) único responsável legal ativo** por atleta menor como limitação operacional de governança de conta (sem afastar o poder familiar civil). Em caso de **contestação documentada** (certidão de nascimento, termo de guarda ou indício de fraude cadastral), a BE SMART LTDA aplica **bloqueio preventivo imediato de `BROADCAST` e `POOL_VISIBILITY`**, condicionando a transferência ou substituição da tutela à **ordem judicial OU comprovação documental inequívoca de fraude ou guarda exclusiva**, observado prazo administrativo de manifestação de 5 (cinco) dias úteis.
 
 1.3. **Bloqueio de Treinador Particular:** Treinadores particulares **não conseguem cadastrar atletas menores de 18 anos**. O vínculo com um treinador particular somente ocorre mediante cadastro prévio pelo próprio Responsável Legal e posterior solicitação/aceite do convite.
+
+1.4. **Escopo (Menores vs. Beneficiários 18+), Link de Primeiro Acesso e Handoff:** Este Termo aplica-se exclusivamente a dependentes **menores de 18 anos**; familiares maiores de 18 anos incluídos no Plano Família (`FAMILY_ADULT`) não estão sujeitos à tutela parental. Quando habilitado pelo Responsável, o acesso próprio do dependente ocorre via **Link de Primeiro Acesso** com proteção anti-takeover (`409` se já houver conta ativa). Em caso de pedido de encerramento *self-service* da conta do Responsável (carência de arrependimento de 7 dias), é obrigatório o **handoff prévio da tutela** dos menores vinculados antes da efetivação.
 
 ---
 
@@ -43,7 +45,7 @@ O consentimento parental no RKT é estruturado de forma granular em **4 (quatro)
 ### Autorização 1 — Gestão Desportiva e Operação (`DATA`) [Obrigatória]
 - **Finalidade:** Permite a criação do perfil esportivo do atleta menor, inclusão nas listas de treino, anotação técnica de pontos de partidas e cálculo de rankings desportivos internos.
 - **Caráter Obrigatório:** Sem esta autorização, o menor não pode ser cadastrado ou participar de partidas operadas pelo sistema.
-- **Revogação:** Pode ser revogada a qualquer tempo. A revogação bloqueia a participação em novos jogos. **Para partidas já em andamento (`IN_PROGRESS`), o corte/efeito da revogação ocorre somente após o término da partida**, preservando a continuidade técnica do placar e mantendo o pseudônimo `Atleta #XXXXXX` para espectadores externos.
+- **Revogação:** A finalidade `DATA` é indispensável para a operação do menor na Plataforma e **não pode ser revogada de forma isolada enquanto a conta/vínculo estiver ativo** (sua cessação ocorre mediante encerramento/desativação da conta ou vínculo, respeitado o handoff quando aplicável). Para partidas já em andamento (`IN_PROGRESS`), qualquer corte/efeito ocorre somente após o término da partida, preservando a continuidade técnica do placar e mantendo o pseudônimo `Atleta #XXXXXX` para espectadores externos.
 
 ### Autorização 2 — Transmissão e Compartilhamento de Partidas (`BROADCAST`) [Opcional]
 - **Finalidade:** Autoriza o acompanhamento em tempo real dos lances e placares das partidas do menor por terceiros (familiares, amigos e torcida) via link público ou QR code.
@@ -119,5 +121,6 @@ Ao assinar eletronicamente este Termo no fluxo de validação da Plataforma (com
 
 ## Histórico de Alterações
 
+- **Versão 2.2 (31/12/2026 — pendente de revisão jurídica formal e sincronização em `src/core/legal/`):** Atualização para refletir implementações em produção até `HEAD a7d58a3b`: distinção expressa entre dependentes menores e beneficiários adultos 18+ no Plano Família (`FAMILY_ADULT`); habilitação via Link de Primeiro Acesso com proteção anti-takeover; handoff obrigatório de menores no pedido de encerramento *self-service* do Responsável (carência de 7 dias); e alinhamento da não-revogação isolada do consentimento obrigatório `DATA` (vinculada ao encerramento/desativação).
 - **Versão 2.1 (19/12/2026):** Substituição do regime anterior pela separação estrita CT Controlador / RKT Operador (ou RKT Controlador no fluxo autônomo); substituição da variável legada do clube por `{{ct_nome}}`; inclusão de endereço completo (CEP `80610-265`) e *Omni Sistemas*; inclusão de `POOL_VISIBILITY`; remoção de caixas pré-marcadas na Seção 6; protocolo administrativo cautelar de monotutela; revogação com efeito pós-partida `IN_PROGRESS`; descarte de áudios na anonimização; correção de `idade >= 18`; referência a `TERMO_B3_RESPONSAVEL_MENOR.md`.
 - **Versão 2.0 (17/12/2026):** Publicação sob ECA Digital (Lei nº 15.211/2025).

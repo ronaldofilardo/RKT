@@ -1,6 +1,6 @@
 # B.3 — Termo de Adesão — Responsável Legal por Atleta Menor
 
-**Plataforma RKT | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
+**Plataforma RKT | Versão 2.2 | Vigência: 31/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
@@ -27,9 +27,9 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsá
 
 ## Cláusula 2 — Supervisão Gratuita, Degustação e Planos Opcionais
 
-2.1 A supervisão ECA Digital, gestão das autorizações granulares e consulta ao histórico de partidas do menor vinculado são **gratuitas**. Para **criar, anotar e acompanhar partidas ao vivo** do dependente menor (sempre sujeitas às travas ECA Digital: visibilidades `PUBLIC` e `CIRCLE` exigem consentimento `BROADCAST` ativo; atletas avulsos nunca podem participar de partidas `PUBLIC`), a conta conta com franquia única de **3 (três) partidas de degustação**; após o término da franquia, tais recursos exigem contratação opcional dos planos **Responsável Pro** ou **Família** (rascunho v2.2 para revisão jurídica).
+2.1 A supervisão ECA Digital, gestão das autorizações granulares e consulta ao histórico de partidas do menor vinculado são **gratuitas**. Para **criar, anotar e acompanhar partidas ao vivo** do dependente menor (sempre sujeitas às travas ECA Digital: visibilidades `PUBLIC` e `CIRCLE` exigem consentimento `BROADCAST` ativo; atletas avulsos nunca podem participar de partidas `PUBLIC`), a conta conta com franquia única de **3 (três) partidas ou 30 (trinta) dias** de degustação (o que ocorrer primeiro); após o término da franquia, tais recursos exigem contratação opcional dos planos **Responsável Pro** ou **Família** (ou **promoção temporária via isenção administrativa** `grantedPlanTier`). O painel `/responsavel` disponibiliza aba **Financeiro** dedicada ao titular (contas de menores tutelados permanecem bloqueadas para cobrança com `MINOR_NO_BILLING`) e permite incluir **beneficiários maiores de 18 anos no Plano Família (`FAMILY_ADULT`)**, sem sujeitá-los à tutela parental e com ocultação de seus logs individuais de acesso no painel do titular.
 
-2.2 **Pós-Degustação sem Assinatura (avisos in-app):** esgotadas as 3 partidas sem assinatura ativa, aplicam-se **30 dias em modo consulta** (avisos em **D+0, D+15, D+23 e D+29**, com exportação gratuita LGPD e sem congelar partidas `IN_PROGRESS`), seguidos de **carência fria (D+30 a D+60)** para recursos pagos. A supervisão ECA e as autorizações do menor permanecem acessíveis gratuitamente.
+2.2 **Pós-Degustação sem Assinatura (avisos in-app):** esgotada a degustação sem assinatura ativa, aplicam-se **30 dias em modo consulta** (avisos em **D+0, D+15, D+23 e D+29**, com exportação gratuita LGPD e sem congelar partidas `IN_PROGRESS`), seguidos de **carência fria (D+30 a D+60)** para recursos pagos. A supervisão ECA e as autorizações do menor permanecem acessíveis gratuitamente.
 
 2.3 São vedadas ao Responsável as seguintes ações administrativas ou técnicas de arbitragem:
 - a) criar, editar placares ou encerrar partidas oficiais em nome de terceiros;
@@ -38,7 +38,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsá
 - d) acessar dados de atletas, treinadores ou partidas que não envolvam o menor vinculado;
 - e) exercer qualquer função administrativa global na Plataforma.
 
-2.4 O Responsável **pode** cadastrar diretamente o atleta menor sob sua tutela legal, **indicar/solicitar vínculo** com CT ou Treinador Particular pelo painel parental (`/responsavel`) e criar/anotar partidas envolvendo o dependente menor dentro das travas ECA Digital descritas no item 2.1.
+2.4 O Responsável **pode** cadastrar diretamente o atleta menor sob sua tutela legal, habilitar o acesso próprio do dependente via **Link de Primeiro Acesso** (com proteção anti-takeover), **indicar/solicitar vínculo** com CT ou Treinador Particular pelo painel parental (`/responsavel`) e criar/anotar partidas envolvendo o dependente menor dentro das travas ECA Digital descritas no item 2.1.
 
 ## Cláusula 3 — Vínculo, Prazos e Monotutela Operacional
 
@@ -51,7 +51,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsá
 4.1 O Responsável compromete-se a:
 - a) manter seus dados cadastrais e os do menor atualizados (nome completo, CPF de forma minimizada, e-mail e telefone/WhatsApp);
 - b) comunicar à Plataforma, no prazo de 15 (quinze) dias, qualquer alteração na situação de guarda, tutela ou curatela, mediante envio de documentação comprobatória ao canal de suporte/DPO (`suporte@omni-sistemas.com`);
-- c) não compartilhar suas credenciais de acesso com terceiros;
+- c) não compartilhar suas credenciais de acesso com terceiros (**sessão única ativa entre dispositivos** via `sessionVersion`);
 - d) utilizar a Plataforma exclusivamente para as finalidades previstas neste Termo.
 
 4.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar bloqueio cautelar ou encerramento da conta do Responsável, sem prejuízo das demais medidas legais cabíveis.
@@ -81,7 +81,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Responsá
 7.1 **Desvinculação e Encerramento da Conta do Responsável:**
 - a) **Maioridade (idade ≥ 18 anos):** no dia do aniversário de 18 anos do jovem, o vínculo de tutela é encerrado automaticamente (`status = EMANCIPATED`) e **os poderes parentais cessam de imediato**, evitando acesso indevido após a maioridade. Nos 30 (trinta) dias anteriores, a Plataforma exibe **aviso administrativo** sobre a transição (sem prolongar poderes parentais);
 - b) quando todos os atletas menores vinculados tiverem seus cadastros encerrados/anonimizados;
-- c) por solicitação do próprio Responsável, a qualquer tempo, pelo suporte (`suporte@omni-sistemas.com`).
+- c) por solicitação *self-service* do próprio Responsável (com **carência de arrependimento de 7 dias**, `deletionScheduledFor`), mediante **handoff obrigatório prévio** de quaisquer atletas menores ainda sob tutela antes da efetivação, ou pelo suporte (`suporte@omni-sistemas.com`).
 
 7.2 **Retenção Harmonizada:**
 - a) **Dados civis após encerramento:** anonimizados irreversivelmente em até **30 (trinta) dias** (com descarte das notas de áudio vinculadas);
@@ -124,14 +124,15 @@ Ao clicar em "Li e aceito os termos", o Responsável declara:
 - ser pai, mãe ou tutor legal do atleta menor indicado no cadastro;
 - que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
+Aceite registrado com identificador opaco, versão (`2.2`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
 
 ---
 
 ## Histórico de Alterações
 
-- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Corrigida a numeração duplicada (`2.3` → `2.4`) e explicitadas as travas ECA Digital aplicáveis à criação/anotação de partidas pelo Responsável para o dependente menor (`PUBLIC`/`CIRCLE` exigem consentimento `BROADCAST` ativo; atleta avulso nunca em `PUBLIC`).
+- **Versão 2.2 (31/12/2026 — pendente de revisão jurídica formal e sincronização em `src/core/legal/`):** Atualização para refletir implementações em produção até `HEAD a7d58a3b`: **beneficiários maiores de 18 anos no Plano Família (`FAMILY_ADULT`)**, promoção temporária via isenção administrativa (`grantedPlanTier`), aba **Financeiro** dedicada (bloqueada para contas de menores `MINOR_NO_BILLING`), **Link de Primeiro Acesso** para dependentes com proteção anti-takeover, **handoff obrigatório de menores** na carência de 7 dias de encerramento *self-service*, degustação unificada (**3 partidas ou 30 dias**) e **sessão única ativa** (`sessionVersion`).
+- **Nota de esclarecimento (24/12/2026):** Corrigida a numeração duplicada (`2.3` → `2.4`) e explicitadas as travas ECA Digital aplicáveis à criação/anotação de partidas pelo Responsável para o dependente menor (`PUBLIC`/`CIRCLE` exigem consentimento `BROADCAST` ativo; atleta avulso nunca em `PUBLIC`).
 - **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão de `TERMOS_DE_USO.md` e papéis LGPD; correção da contradição de 2.2(b) (permitindo cadastro do menor pelo Responsável e solicitação de vínculo a CT/Treinador Particular); unificação do prazo de validação em **7/30 dias** (em vez de 72h); protocolo administrativo cautelar de monotutela; inclusão da tríade + `POOL_VISIBILITY`; substituição de iniciais por **`Atleta #XXXXXX`** e regra do Anotador; revogação com efeito pós-partida `IN_PROGRESS`; notas de áudio e `clearAudioNote`; emancipação imediata aos 18 anos com aviso administrativo de 30 dias (sem apagar conta emancipada ativa aos 23 anos); retenção harmonizada; re-aceite expresso (sem aceite tácito); links `.md` reais e evidência de aceite com SHA-256 e IP ofuscado.
 - **Versão 1.0:** Versão inicial.
 
-*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
+*Versão 2.2 — 31/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*

@@ -1,6 +1,6 @@
 # Fluxo do Usuário — RKT
 
-> **Atualizado em:** 2026-12-30 · **Commit:** `7b1d4137` — baseado nas telas e rotas reais de `src/app/` e `src/core/access/areas.ts`.
+> **Atualizado em:** 2026-12-31 · **Commit:** `a7d58a3b` — baseado nas telas e rotas reais de `src/app/` e `src/core/access/areas.ts`.
 
 Do login ao fim da partida, incluindo sessão única, aceite legal Camada 1, degustação/isenção com banner persistente, vínculos ECA, encerramento 7d, Quique no 1º saque/imediato e roteamento por área.
 
@@ -59,7 +59,7 @@ graph TD
 | Autenticado? | Redireciona para área ativa (`/escolher-area` se múltiplas áreas) ou `/onboarding` no 1º acesso |
 | Atleta vinculado a clube em `/match/new`? | Se `activeArea === 'ATLETA'` com `athleteCtIds.length > 0`, exibe `ClubAthleteBlockedView` (`403 CLUB_ATHLETE_CANNOT_CREATE_MATCH`), permitindo apenas anotar cartazes do pool (`sourceMatchId`) |
 | Destino pós-criação de partida | **5 destinos:** Gestor → `/gestor?tab=matches`; Cartaz (`isTemplate`) → `/historico`; Agendada futura → `/match/[id]`; Imediata → `/match/[id]/scoring`; Offline sem ID → `/dashboard` |
-| Degustação, Isenção e Paywall | **Banner persistente** de degustação (`3 partidas / 30 dias`) ou isenção em 2 camadas em todas as telas. `BillingOverlayOrchestrator` (`/dashboard` e `/gestor`) exibe `LastFreeAccessModal`, `PaywallModal` e `CheckoutModal` (Pix QR Code com polling em `/api/checkout/pix-status` ou Cartão hospedado Asaas via `invoiceUrl`). Durante `FREE_TRIAL`/`LAST_FREE`, `DELETE /api/matches/[id]` é bloqueado (`403 TRIAL_DELETE_FORBIDDEN`) |
+| Degustação, Isenção e Paywall | **Banner persistente** de degustação (`3 partidas / 30 dias`) ou isenção em 2 camadas em todas as telas (com **disclosure compacto em telas móveis**, `a7d58a3b`). `BillingOverlayOrchestrator` (`/dashboard` e `/gestor`) exibe `LastFreeAccessModal`, `PaywallModal` e `CheckoutModal` (Pix QR Code com polling em `/api/checkout/pix-status` ou Cartão hospedado Asaas via `invoiceUrl`). Durante `FREE_TRIAL`/`LAST_FREE`, `DELETE /api/matches/[id]` é bloqueado (`403 TRIAL_DELETE_FORBIDDEN`) |
 | Sessão Única Ativa | Novo login incrementa `sessionVersion`, invalidando sessões abertas em outros dispositivos (`622878ff`) |
 | Saída de academia & vínculo | Seção `Solicitar vínculo` é ocultada quando o usuário/dependente já possui vínculo (`2ee04eab`); saída da academia exibe aviso de transição para degustação (`/vinculo-encerrado`, `f37a26d0`) |
 
@@ -67,10 +67,10 @@ graph TD
 
 | Fluxo | Rotas principais | Objetivo |
 |---|---|---|
-| Cadastro, Camada 1 & Gate de menor | `/signup` → `/aguardando-responsavel` (menor) ou `/onboarding`; convidados passam pelo `Layer1TermsGate` (`/api/legal/layer1`) | Criação de conta, aceite legal obrigatório no 1º acesso, trava `MINOR_REQUIRES_GUARDIAN` e aceites versionados |
+| Cadastro, Camada 1 & Gate de menor | `/signup` → `/aguardando-responsavel` (menor) ou `/onboarding`; convidados passam pelo `Layer1TermsGate` (`/api/legal/layer1`) | Criação de conta, aceite legal obrigatório no 1º acesso, trava `MINOR_REQUIRES_GUARDIAN`, recusa amigável anti-enumeração para conflitos de CPF/e-mail (`8cb0a80a`) e aceites versionados |
 | Roteamento por 8 áreas | `/escolher-area` → `/admin`, `/suporte`, `/clube/gestor`, `/clube/treinador`, `/treinador`, `/atleta`, `/anotador`, `/responsavel` | Seleção e redirecionamento para os prefixos canônicos do perfil ativo (`ESPECTADOR` removida em `ec8e3068`) |
-| Responsável Legal & ECA | `/responsavel`, `/responsavel/convite/[token]`, `/responsavel/aviso-ativacao/[token]` | Gestão multi-filhos (`POST /api/guardians/me/dependents`), destaque do dependente em caixa alta, aceite/recusa de solicitações de academia (`PlayerCT.initiatedBy = 'GESTOR'`), trava `ACCOUNT_ALREADY_ACTIVE`, assinatura `Atleta Pro` para dependente e upgrade opcional (`canOperate`) |
-| Academia, Treinador e Atleta | `/clube/gestor`, `/clube/treinador`, `/treinador`, `/treinador/solicitacoes`, `/atleta`, `/atleta/clubes`, `/atletas` | Gestão de atletas/avulsos/encerrados (LGPD), badge `Ao vivo` diferenciado, busca inline, solicitações bilaterais, soft-delete de `FINISHED`, financeiro e encerramento |
+| Responsável Legal & ECA | `/responsavel`, `/responsavel/convite/[token]`, `/responsavel/aviso-ativacao/[token]` | Gestão multi-filhos e beneficiários 18+ (`POST /api/guardians/me/dependents`), destaque do dependente em caixa alta, responsividade mobile (`3fb91676`, `a7d58a3b`), aceite/recusa de solicitações de academia (`PlayerCT.initiatedBy = 'GESTOR'`), trava `ACCOUNT_ALREADY_ACTIVE`, assinatura `Atleta Pro` para dependente e upgrade opcional (`canOperate`) |
+| Academia, Treinador e Atleta | `/clube/gestor`, `/clube/treinador`, `/treinador`, `/treinador/solicitacoes`, `/atleta`, `/atleta/clubes`, `/atletas` | Gestão de atletas/avulsos/encerrados (LGPD), badge `Ao vivo` diferenciado, busca inline, solicitações bilaterais, soft-delete de `FINISHED`, financeiro/faturas mobile (`club-invoice-mobile-card.tsx`) e encerramento |
 | Encerramento com carência 7d | `/dados-pessoais`, `/encerramento-agendado`, `/vinculo-encerrado` | Pedido de encerramento com janela de arrependimento de 7 dias, handoff obrigatório de menores e transição pós-saída de academia |
 | Acompanhamento ao vivo / Público | `/matches/convite/[token]` → `/matches/acompanhar/[matchId]`, `/matches/locate`, `/partidas-publicas` | Visualização gratuita em modo somente leitura via link compartilhável (`MatchShareLink`) |
 | Suporte, Admin & Academy | `/suporte`, `/admin`, `/forgot`, `/trocar-senha`, `/help` (`/help/[perfil]`, `/help/[perfil]/[slug]`, `/help/planos`, `/help/faq`, `/help/glosario`) | Cards clicáveis de Academias com drawer, isenção em 2 camadas, auditoria, encerramentos, recuperação de senha e Academy (`/help`) |

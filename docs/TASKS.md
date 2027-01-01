@@ -1,6 +1,6 @@
 # 📋 Tarefas do Projeto RKT
 
-> **Última atualização:** 2026-12-30 · **Commit:** `7b1d4137`
+> **Última atualização:** 2026-12-31 · **Commit:** `a7d58a3b`
 > **Fonte única de verdade para o backlog do projeto.**
 
 ---
@@ -32,7 +32,7 @@
 - **Contexto:** Os 9 documentos em `docs/legal/` foram consolidados para a **Versão 2.1 (19/12/2026)** com regra de não-promessa técnica. Esta tarefa reúne o item de governança do DPO dedicado (decisão do usuário: marcar como feature) e as correções P0 de código necessárias para alinhar 100% o sistema às normas e à documentação.
 - **DoD:**
   1. [ ] **DPO dedicado (Res. CD/ANPD nº 18/2024):** designar e publicar o nome completo da pessoa natural responsável pelo Encarregado (DPO) e criar alias/caixa `dpo@omni-sistemas.com` redirecionando para `suporte@omni-sistemas.com` (atualizando os 9 docs e páginas web).
-  2. [ ] **SSOT legal + `contentHash` real:** unificar fonte única de `docs/legal/*.md` para renderizar `/termos`, `/privacidade`, `/privacidade/menores` (nova rota) e `/termos/responsavel`, corrigindo `src/core/legal/terms-catalog.ts` (hoje calcula hash de `TERMOS` e `PRIVACIDADE` sobre `B2_ATLETA_v1.body`), alinhando datas (`17/11/2026` → `19/12/2026`), removendo aceite tácito de `src/app/termos/page.tsx:66` e limpando/decidindo schema morto `LegalAcceptance`.
+  2. [ ] **SSOT legal + `contentHash` real:** unificar fonte única de `docs/legal/*.md` (**9 documentos atualizados para v2.2 em 31/12/2026**) para renderizar `/termos`, `/privacidade`, `/privacidade/menores` (nova rota) e `/termos/responsavel`, corrigindo `src/core/legal/terms-catalog.ts` (hoje calcula hash de `TERMOS` e `PRIVACIDADE` sobre `B2_ATLETA_v1.body`), alinhando datas e hashes com `src/core/legal/`, removendo aceite tácito de `src/app/termos/page.tsx:66` e limpando/decidindo schema morto `LegalAcceptance`.
   3. [ ] **Anonimização completa (`src/core/access/user-anonymize.logic.ts`):** apagar `PointLog.audioNote`, `MatchComment.audioNote`, `Player.cpfHash`, `Player.cpfLast2`, `nickname`, `club`, `city`, `state`, `User.club`, `LoginAttempt` e `GuardianLink.preGuardianCpfHash`; incrementar `User.sessionVersion`; não sobrescrever `birthDate` de menor com `1900-01-01` (quebra `isMinor`).
   4. [x] **Filtro `STATS` em `computePoolStats` (`src/core/stats/pool-stats.logic.ts`):** excluir partidas de menores sem consentimento `STATS` ativo antes da agregação ($N \ge 10$) e agregar via `pointLog.groupBy` no PostgreSQL (2026-12-20, V-18).
   5. [ ] **Multa moratória B2C de 2% (`src/domain/delinquency-rules.ts`):** diferenciar B2B (`A.1`: 10% reativação) de B2C (`B.1`, `B.2`, `B.4`: teto legal de 2% — art. 52, § 1º CDC) e validar que rotas de placar de partidas `IN_PROGRESS` não são bloqueadas em D+5.
@@ -1014,6 +1014,13 @@
 - [x] **Scoring, Gestor & Lei de Postel (`6d7b735a`, `44dd48e5`, `b921fc71`, `2fbd325e`):** `Winners` ao vivo, busca inline, formato curto + tooltip, Quique 1º saque/imediato, menu `Mais`, badge `Ao vivo` diferenciado, validação inline/Postel e redução de complexidade.
 - [x] **Fatiamento de 25+ suítes monolíticas & limpeza de rotas mortas (`65cc383c`, `9110a788`, `52b0d78b`, `c515c227`).**
 
+### Entregas Concluídas em 2026-12-30..2026-12-31 ✅
+- [x] **UI hierarquia, piso 12px, grade 4/8pt e mobile (`d72139be`, `3fb91676`, `a7d58a3b`):** remoção de tokens legados, `nav-icons.tsx`, responsividade Responsável/Atleta/Gestor (`club-invoice-mobile-card.tsx`, `tabs.tsx`) e disclosure mobile no `TrialCounterBar`.
+- [x] **Financeiro, isenções e acesso (`774cb83e`):** refinamento de mapeamento financeiro, concessão/histórico de isenções e política de acesso.
+- [x] **Performance DB & cache compartilhado (`9d1db229`):** migration `20261231003000_optimize_indexes_and_trgm` (74ª migration: B-tree, parciais, `pg_trgm` GIN e limpeza de redundantes), `server-cache.logic.ts`, `getFeedAggregation` 1-query SQL, isolamento de `getTournamentSuggestions` e `scripts/backfill-player-cpf-hash.ts`.
+- [x] **Conflitos `P2002` & anti-enumeração (`8cb0a80a`):** `ConflictError` preservando `message`, `prisma-error.logic.ts`, separação `cpfHash`/`nickname` e mensagem unificada ADR-0011.
+- [x] **Higiene de `docs/` & arquivamento (`56edf4b5`, `29e9fe76`, `033220c2`, `34ef3939`, `4416a679`, `d2e3a50f`):** limpeza de 18 planos arquivados, `docs/golden/`, `CLAUDE.md` e arquivamento de `PLANO_PIQUE_QUADRA_2026-12-05.md`.
+
 ## Legenda de Status
 
 - 🔴 **Não Iniciada** - Aguardando priorização
@@ -1023,7 +1030,7 @@
 ---
 
 **Próximos passos sugeridos:**
-1. Executar C2 (RLS) - risco crítico de segurança
+1. Executar C2 (Testes E2E Offline) e avançar RLS Fase 2 (`docs/rls/phase2-minors.md` / TD-003)
 2. Completar A1 (Estatísticas) - feature mais requisitada
 3. Resolver TD-001 a TD-005 (segurança)
 4. Aumentar cobertura de testes (C1, TD-011, TD-012)

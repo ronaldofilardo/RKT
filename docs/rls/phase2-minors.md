@@ -85,5 +85,6 @@ CREATE POLICY "guardian_invites_tenant_restrict" ON "guardian_invites"
 - [x] `src/lib/db/minor-tenant-dal.ts` criado e testado
 - [x] `src/app/api/guardians/me/dependents/dependents-read.logic.ts` migrado
 - [x] `src/app/api/gestor/athletes/[id]/guardian-invite/guardian-invite-reissue.logic.ts` migrado
-- [ ] Demais chamadores de `guardianLink`, `consentRecord`, `consentEvent`, `guardianInvite` migrados
-- [ ] Teste de integração CI com role PostgreSQL **non-owner** verde
+- [x] 19 arquivos de produção já utilizam `withMinorTenantTx` (além de `src/lib/db/minor-tenant-dal.ts`): `coach/requests/[id]/coach-request-decision.logic.ts`, `consents/route.ts`, `consents/[id]/route.ts`, `gestor/athletes/[id]/guardian-invite/guardian-invite-reissue.logic.ts`, `gestor/autorizacoes/route.ts`, `gestor/requests/[id]/route.ts`, `guardians/consent/route.ts`, `guardians/link/route.ts`, `guardians/link/[id]/route.ts`, `guardians/link/[id]/confirm/route.ts`, `guardians/me/club-requests/club-request-decision.logic.ts`, `guardians/me/dependents/dependents-read.logic.ts`, `guardians/me/dependents/emancipation.logic.ts`, `guardians/me/dependents/[id]/access-logs/route.ts`, `guardians/me/dependents/[id]/dependent-update.logic.ts`, `guardians/me/dependents/[id]/indications/route.ts`, `guardians/me/dependents/[id]/provision-account/route.ts`, `guardians/me/matches/matches-read.logic.ts` e `minors/me/guardian-invite/route.ts`
+- [ ] Auditar e migrar 100% dos demais chamadores residuais de `guardianLink`, `consentRecord`, `consentEvent` e `guardianInvite` antes de aplicar o SQL
+- [x] Teste de integração CI com role PostgreSQL **non-owner** verde (`rkt_app_user`, ativo em `.github/workflows/quality.yml:52-66`)

@@ -1,6 +1,6 @@
 # B.2 — Termo de Adesão — Atleta Independente
 
-**Plataforma RKT | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
+**Plataforma RKT | Versão 2.2 | Vigência: 31/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
@@ -20,11 +20,11 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Atleta de
 
 1.1 O presente Termo regula o acesso do Atleta à Plataforma RKT para criação, registro e acompanhamento de partidas, acesso ao próprio histórico, estatísticas e eventual participação voluntária no Pool Público de Atletas (`poolVisible`), de forma independente.
 
-1.2 O Atleta que vier a se vincular a um clube ou academia durante a vigência deste Termo passará a observar também as condições específicas daquele vínculo, sem prejuízo deste instrumento para o uso independente.
+1.2 O Atleta que vier a se vincular a um clube ou academia durante a vigência deste Termo passará a observar também as condições específicas daquele vínculo, sem prejuízo deste instrumento para o uso independente. **Distinção canônica:** este Termo aplica-se ao **Atleta Independente** (conta própria `CONFIRMED`, sem vínculo ativo com CT) e **não se confunde com o Atleta Avulso** (adversário ocasional sem conta `PROVISIONAL`, cadastrado apenas com o nome em partidas privadas). Em caso de encerramento do vínculo com academia, o atleta retorna à sua franquia pessoal de degustação (com aviso de transição em `/vinculo-encerrado`). Histórico provisório compatível pode ser unificado via fluxo controlado de reivindicação (**deep merge** via `AthleteClaim`).
 
 ## Cláusula 2 — Plano e Billing
 
-2.1 O acesso às funcionalidades pagas do perfil Atleta Independente está condicionado à contratação do plano *Atleta Pro*, conforme condições e valores vigentes na Plataforma no momento do cadastro (processamento financeiro via **Asaas**).
+2.1 O acesso às funcionalidades pagas do perfil Atleta Independente está condicionado à contratação do plano *Atleta Pro*, conforme condições e valores vigentes na Plataforma no momento do cadastro (processamento financeiro via **Asaas**). Novos cadastros contam com **degustação unificada de 3 (três) partidas ou 30 (trinta) dias** (o que ocorrer primeiro), durante a qual **não é permitida a exclusão de partidas** (`TRIAL_DELETE_FORBIDDEN`). Eventuais cortesias ou descontos seguem a **política de isenções em 2 camadas** (`ACCESS_GRANT` / `FEE_DISCOUNT`).
 
 2.2 O valor do plano, a periodicidade de cobrança (mensal ou anual) e os recursos incluídos são informados no momento da contratação, podendo ser reajustados anualmente com base na variação do IPCA, mediante aviso na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de 30 (trinta) dias. Caso não concorde com o reajuste, o Atleta poderá rescindir o plano **sem multa** antes da vigência do novo valor.
 
@@ -52,7 +52,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Atleta de
 - b) acesso ao próprio histórico completo de partidas, estatísticas e relatórios;
 - c) partidas ilimitadas;
 - d) gravação de notas de áudio táticas vinculadas às próprias partidas (armazenadas no banco PostgreSQL/Neon, sem biometria e sujeitas à exclusão pontual `clearAudioNote`);
-- e) participação opcional e voluntária no **Pool Público de Atletas (`poolVisible`)**, oculto por padrão (*privacy by default*), permitindo localização apenas por `athleteCode` ou `nickname`, sem exposição de CPF ou contatos.
+- e) participação no **Pool Público de Atletas (`poolVisible`)**: novos cadastros de **atletas adultos (18+) não-provisionais** iniciam com `poolVisible = true` por padrão, com **opt-out imediato** em `Dados Pessoais`, permitindo localização apenas por `athleteCode` ou `nickname` (sem exposição de CPF ou contatos).
 
 4.2 É expressamente vedado ao Atleta:
 - a) acessar dados de outros atletas, treinadores ou partidas sem convite ou autorização específica;
@@ -64,7 +64,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Atleta de
 5.1 O Atleta compromete-se a:
 - a) manter seus dados cadastrais atualizados (nome completo, CPF de forma minimizada, e-mail e telefone);
 - b) utilizar a Plataforma exclusivamente para as finalidades previstas neste Termo;
-- c) não compartilhar suas credenciais de acesso com terceiros;
+- c) não compartilhar suas credenciais de acesso com terceiros (**sessão única ativa entre dispositivos** via `sessionVersion`);
 - d) não utilizar a Plataforma para fins ilícitos, fraudulentos ou que violem direitos de terceiros.
 
 5.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar o bloqueio ou encerramento da conta, sem prejuízo da responsabilidade civil e criminal cabível.
@@ -87,7 +87,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Atleta de
 
 7.1 O Atleta tem direito à portabilidade gratuita de seus dados a qualquer tempo durante a vigência do contrato ou mediante solicitação ao Encarregado (`suporte@omni-sistemas.com`).
 
-7.2 O Atleta pode solicitar o encerramento de sua conta e anonimização de seus dados civis a qualquer tempo, o que implica:
+7.2 O Atleta pode solicitar o encerramento *self-service* de sua conta (com **carência de arrependimento de 7 dias**, `deletionScheduledFor`) e anonimização de seus dados civis a qualquer tempo, o que implica:
 - a) encerramento do acesso à Plataforma;
 - b) anonimização irreversível dos dados civis e descarte das notas de áudio vinculadas em até **30 (trinta) dias**, com guarda apenas dos registros probatórios/fiscais previstos na Cláusula 6.3;
 - c) incidência da multa rescisória da Cláusula 3.4 somente quando aplicável a plano anual e inexistente hipótese de isenção.
@@ -135,21 +135,22 @@ Ao clicar em "Li e aceito os termos", o Atleta declara:
 - ser maior de 18 (dezoito) anos e possuir plena capacidade civil;
 - que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
+Aceite registrado com identificador opaco, versão (`2.2`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
 
 ---
 
 ## Histórico de Alterações
 
-- **Nota de esclarecimento (24/12/2026 — sem alteração da versão 2.1):** Incluído o item `3.5` descrevendo o cancelamento *self-service* da assinatura pessoal na tela de Dados Pessoais (encerramento imediato no gateway preservando histórico de partidas), com ressalva expressa à Cláusula 3.4.
+- **Versão 2.2 (31/12/2026 — pendente de revisão jurídica formal e sincronização em `src/core/legal/`):** Atualização para refletir implementações em produção até `HEAD a7d58a3b`: distinção canônica **Atleta Independente × Atleta Avulso**, retorno à franquia pessoal pós-saída de academia (`/vinculo-encerrado`) e **deep merge** via `AthleteClaim`; degustação unificada (**3 partidas ou 30 dias**) com bloqueio de exclusão (`TRIAL_DELETE_FORBIDDEN`) e política de isenções em 2 camadas; encerramento *self-service* com carência de 7 dias; sessão única ativa (`sessionVersion`); e `poolVisible = true` por padrão para novos adultos 18+ (com opt-out imediato).
+- **Nota de esclarecimento (24/12/2026):** Incluído o item `3.5` descrevendo o cancelamento *self-service* da assinatura pessoal na tela de Dados Pessoais (encerramento imediato no gateway preservando histórico de partidas), com ressalva expressa à Cláusula 3.4.
 - **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); inclusão de referência ao fluxo de menor autônomo via B.3 e Termo de Consentimento; inclusão de Pool Público (`poolVisible`) e notas de áudio (`clearAudioNote`); redução da multa moratória para **2%** (art. 52, § 1º CDC) e da multa rescisória anual para **10%** com isenção por falha/alteração unilateral; remoção da taxa indefinida de recuperação de dados (gratuidade art. 18 LGPD); D+5 sem congelar partidas `IN_PROGRESS`; garantia de intermediação do direito de oposição (8.3); retenção harmonizada (anonimização em 30 dias + guarda probatória de 5 anos); re-aceite expresso (sem aceite tácito); remoção de promessa de e-mail automático em D+0; substituição de referências `4.1/4.3` por links `.md`; evidência de aceite com SHA-256 e IP ofuscado.
 - **Versão 1.0:** Versão inicial.
 
-*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
+*Versão 2.2 — 31/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
 
 
 ---
 
-### Adendo — Pós-Degustação (Rascunho v2.2 para revisão jurídica)
+### Adendo — Pós-Degustação (v2.2 — pendente de revisão jurídica formal)
 
-Encerrada a degustação de **3 partidas** sem assinatura ativa, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29): **D+0 a D+30** em modo consulta (**sem congelar `IN_PROGRESS`**, exportação gratuita LGPD); **D+30 a D+60** carência fria (reativação via plano e direitos LGPD gratuitos via `suporte@omni-sistemas.com`); **após D+60 (+ até 30d técnicos)** anonimização irreversível dos dados civis e **descarte das notas de áudio**, mantendo histórico técnico anonimizado, logs Marco Civil (6 meses) e `AuditLog`/aceites (5 anos).
+Encerrada a degustação de **3 partidas ou 30 dias** (o que ocorrer primeiro) sem assinatura ativa, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29): **D+0 a D+30** em modo consulta (**sem congelar `IN_PROGRESS`**, exportação gratuita LGPD); **D+30 a D+60** carência fria (reativação via plano e direitos LGPD gratuitos via `suporte@omni-sistemas.com`); **após D+60 (+ até 30d técnicos)** anonimização irreversível dos dados civis e **descarte das notas de áudio**, mantendo histórico técnico anonimizado, logs Marco Civil (6 meses) e `AuditLog`/aceites (5 anos).

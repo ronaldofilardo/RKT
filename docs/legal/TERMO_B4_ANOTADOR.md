@@ -1,6 +1,6 @@
 # B.4 — Termo de Adesão — Anotador
 
-**Plataforma RKT | Versão 2.1 | Vigência: 19/12/2026 | Curitiba/PR**
+**Plataforma RKT | Versão 2.2 | Vigência: 31/12/2026 | Curitiba/PR**
 
 ## Preâmbulo
 
@@ -26,7 +26,7 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Anotador 
 
 ## Cláusula 2 — Plano e Billing
 
-2.1 O acesso à Plataforma pelo Anotador está condicionado à contratação de um dos planos disponíveis para o perfil de Anotador, conforme tabela vigente na Plataforma no momento do cadastro (processamento financeiro via **Asaas**).
+2.1 O acesso à Plataforma pelo Anotador está condicionado à contratação de um dos planos disponíveis para o perfil de Anotador, conforme tabela vigente na Plataforma no momento do cadastro (processamento financeiro via **Asaas**). Novos cadastros contam com **degustação unificada de 3 (três) partidas ou 30 (trinta) dias** (o que ocorrer primeiro), durante a qual **não é permitida a exclusão de partidas** (`TRIAL_DELETE_FORBIDDEN`). Eventuais cortesias ou descontos seguem a **política de isenções em 2 camadas** (`ACCESS_GRANT` / `FEE_DISCOUNT`).
 
 2.2 O valor do plano, a periodicidade de cobrança (mensal ou anual) e os recursos incluídos são informados no momento da contratação, podendo ser reajustados anualmente com base na variação do IPCA, mediante aviso na Plataforma (e/ou por e-mail quando habilitado) com antecedência mínima de 30 (trinta) dias. Caso não concorde com o reajuste, o Anotador poderá rescindir o plano **sem multa** antes da vigência do novo valor.
 
@@ -66,11 +66,13 @@ Ao concluir o fluxo de cadastro e clicar em "Li e aceito os termos", o Anotador 
 5.1 O Anotador compromete-se a:
 - a) manter seus dados cadastrais atualizados (nome completo, CPF de forma minimizada, e-mail e telefone);
 - b) utilizar a Plataforma exclusivamente para as finalidades previstas neste Termo;
-- c) não compartilhar suas credenciais de acesso com terceiros;
+- c) não compartilhar suas credenciais de acesso com terceiros (**sessão única ativa entre dispositivos** via `sessionVersion`; convidados concluem **Aceite Legal Camada 1** no primeiro acesso);
 - d) não delegar a terceiros a realização das anotações para as quais foi habilitado;
 - e) realizar as anotações de forma fiel aos eventos ocorridos na partida, abstendo-se de registros inverídicos ou manipulados.
 
-5.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar o bloqueio ou encerramento imediato da conta, sem prejuízo da responsabilidade civil e criminal cabível.
+5.2 O descumprimento de qualquer obrigação prevista nesta cláusula poderá ensejar o bloqueio ou encerramento imediato da conta, sem prejuízo da responsabilidade civil e criminal cabível. Na anotação de partidas, o Anotador observa a distinção canônica entre **Atleta Independente** (conta própria `CONFIRMED`) e **Atleta Avulso** (`PROVISIONAL`, sem conta e sempre pseudonimizado para terceiros).
+
+5.3 **Encerramento *Self-Service*:** O pedido de encerramento da conta pelo Anotador observa **carência de arrependimento de 7 (sete) dias** (`deletionScheduledFor`) antes da efetivação e anonimização prevista na Cláusula 9.
 
 ## Cláusula 6 — Acesso e Visibilidade de Atletas Menores (ECA Digital)
 
@@ -148,20 +150,21 @@ Ao clicar em "Li e aceito os termos", o Anotador declara:
 - estar ciente das regras de visibilidade e proteção de atletas menores (Cláusula 6), do sigilo (Cláusula 7) e das regras para notas de áudio (Cláusula 4.2);
 - que todas as informações fornecidas são verdadeiras e atualizadas.
 
-Aceite registrado com identificador opaco, versão (`2.1`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
+Aceite registrado com identificador opaco, versão (`2.2`), hash SHA-256 do conteúdo (`contentHash`), IP ofuscado e timestamp UTC pelo sistema da Plataforma RKT.
 
 ---
 
 ## Histórico de Alterações
 
+- **Versão 2.2 (31/12/2026 — pendente de revisão jurídica formal e sincronização em `src/core/legal/`):** Atualização para refletir implementações em produção até `HEAD a7d58a3b`: degustação unificada (**3 partidas ou 30 dias**, o que ocorrer primeiro) com bloqueio de exclusão (`TRIAL_DELETE_FORBIDDEN`), política de isenções em 2 camadas (`ACCESS_GRANT` / `FEE_DISCOUNT`), encerramento *self-service* com carência de arrependimento de 7 dias, sessão única ativa entre dispositivos (`sessionVersion`), Aceite Legal Camada 1 no primeiro acesso de convidados e distinção **Atleta Independente × Atleta Avulso**.
 - **Versão 2.1 (19/12/2026):** Preenchimento completo de **BE SMART LTDA** (*Omni Sistemas*), CNPJ `55.405.487/0001-84` e endereço (`CEP 80610-265`); manutenção do plano pago próprio; substituição de "iniciais" pela regra real de visibilidade (nome completo no grupo diretamente envolvido na partida; **`Atleta #XXXXXX`** fora dele); inclusão de notas de áudio e `clearAudioNote`; correção da remissão em 3.5 para incluir a **Cláusula 7** (sigilo); ajuste da cláusula 8.3 para não afastar responsabilidade legal cogente (LGPD/CDC); redução da multa moratória para **2%** (art. 52, § 1º CDC) e da multa rescisória anual para **10%** com isenção por falha/alteração unilateral; remoção da taxa indefinida de recuperação de dados (gratuidade art. 18 LGPD); D+5 sem congelar partidas `IN_PROGRESS`; retenção harmonizada; re-aceite expresso (sem aceite tácito); remoção de promessa de e-mail automático em D+0; substituição de referências `4.1–4.3` por links `.md`; evidência de aceite com SHA-256 e IP ofuscado.
 - **Versão 1.0:** Versão inicial.
 
-*Versão 2.1 — 19/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
+*Versão 2.2 — 31/12/2026 · BE SMART LTDA (Omni Sistemas) — Plataforma RKT — Curitiba/PR*
 
 
 ---
 
-### Adendo — Pós-Degustação (Rascunho v2.2 para revisão jurídica)
+### Adendo — Pós-Degustação (v2.2 — pendente de revisão jurídica formal)
 
-Encerrada a degustação de **3 partidas** sem assinatura ativa, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29): **D+0 a D+30** em modo consulta (**sem congelar `IN_PROGRESS`**, exportação gratuita LGPD); **D+30 a D+60** carência fria (reativação via plano e direitos LGPD gratuitos via `suporte@omni-sistemas.com`); **após D+60 (+ até 30d técnicos)** anonimização irreversível dos dados civis e **descarte das notas de áudio**, mantendo histórico técnico anonimizado, logs Marco Civil (6 meses) e `AuditLog`/aceites (5 anos).
+Encerrada a degustação de **3 partidas ou 30 dias** (o que ocorrer primeiro) sem assinatura ativa, aplicam-se **avisos in-app** (D+0, D+15, D+23 e D+29): **D+0 a D+30** em modo consulta (**sem congelar `IN_PROGRESS`**, exportação gratuita LGPD); **D+30 a D+60** carência fria (reativação via plano e direitos LGPD gratuitos via `suporte@omni-sistemas.com`); **após D+60 (+ até 30d técnicos)** anonimização irreversível dos dados civis e **descarte das notas de áudio**, mantendo histórico técnico anonimizado, logs Marco Civil (6 meses) e `AuditLog`/aceites (5 anos).

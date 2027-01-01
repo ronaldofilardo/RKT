@@ -2,7 +2,7 @@
 
 > Design System extraído de `src/app/css/tokens/` (`dark-theme.css`, `light-theme-media.css`, `light-theme-class.css`), importados por `src/app/globals.css`, além de `src/app/design-system.css` e `tailwind.config.ts` (RE-DOC).
 > **Este é um dos 6 arquivos-canônicos do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
-> **Data da análise:** 2026-12-30 · **Commit:** `7b1d4137` (inclui Ondas 1–11 de UI, Lei de Postel/feedback 0,1s, alinhamento Hallmark Floor na Academy e redesign do Painel do Responsável `/responsavel`)
+> **Data da análise:** 2026-12-31 · **Commit:** `a7d58a3b` (inclui Ondas 1–11 de UI, Lei de Postel/feedback 0,1s, fatias 1–3 de hierarquia/piso 12px/grade 4-8pt, Hallmark Floor na Academy e responsividade mobile Responsável/Atleta/Gestor)
 > Identidade vigente: **Telemetry Design System (Broadcast-Grade)** com **Dual-Theme** (Light/Dark via `ThemeContext`).
 
 ---
@@ -97,22 +97,14 @@ Mantida por compatibilidade (comentário do próprio arquivo: *"Migrar gradualme
 |---|---|
 | `font-sans` / `font-display` / `font-body` / `font-geist` / `font-space-grotesk` | `var(--font-geist-sans)`, `Geist`, `Segoe UI`, `-apple-system`, `BlinkMacSystemFont`, `Roboto`, `sans-serif` |
 | `font-mono` | `var(--font-geist-mono)`, `GeistMono`, `ui-monospace`, `SF Mono`, `Cascadia Code`, `Segoe UI Mono`, `Roboto Mono`, `monospace` |
-| `--font-main` (`src/app/css/tokens/dark-theme.css:40`) | `Inter, system-ui, -apple-system, sans-serif` (token CSS legado) |
+
+*(O token CSS legado `--font-main` foi removido de `src/app/css/tokens/dark-theme.css` em `d72139be`.)*
 
 ### 3.2 Escala de tamanhos (mobile-first)
 
-| Token Tailwind | CSS var | Tamanho | Line-height | Letter-spacing |
-|---|---|---|---|---|
-| `text-airtable-xs` | `--text-xs` | 12px | 1.35 | 0.28px |
-| `text-airtable-sm` | `--text-sm` | 14px | 1.35 | 0.28px |
-| `text-airtable-base` | `--text-base` | 16px | 1.35 | 0.18px |
-| `text-airtable-lg` | `--text-lg` | 20px | 1.35 | 0.10px |
-| `text-airtable-xl` | `--text-xl` | 24px | 1.25 | 0.12px |
-| `text-airtable-2xl` | `--text-2xl` | 32px | 1.25 | — |
-| `text-airtable-3xl` | `--text-3xl` | 40px | 1.25 | — |
-| `text-airtable-4xl` | `--text-4xl` | 48px | 1.15 | — |
+A escala Tailwind customizada `text-airtable-xs..text-airtable-4xl` foi removida de `tailwind.config.ts` em `d72139be`. A interface adota a **escala padrão do Tailwind** com **piso mínimo de 12px (`text-xs`)** para legibilidade em quadra e mobile.
 
-Extras: `--leading-body: 1.35`, `--leading-tight: 1.2`, `--tracking-display: 0`.
+*(As CSS vars legadas `--text-xs`..`--text-4xl`, `--leading-body: 1.35`, `--leading-tight: 1.2` e `--tracking-display: 0` permanecem em `src/app/css/tokens/airtable-tokens.css` por compatibilidade com `design-system.css`.)*
 Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` escopada em `@media (max-width: 374px)` (`src/app/globals.css:29-34`).
 
 ---
@@ -121,7 +113,7 @@ Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` e
 
 | Categoria | Tokens |
 |---|---|
-| **Espaço (base 4px)** | `space-1:4` `space-2:8` `space-3:12` `space-4:16` `space-5:20` `space-6:24` `space-8:32` `space-12:48` |
+| **Espaço (grade 4/8pt padrão Tailwind)** | Utilitários nativos Tailwind (`1` = 4px, `2` = 8px, `3` = 12px, `4` = 16px, …); os aliases `space-1..space-12` foram removidos de `tailwind.config.ts` em `d72139be` (`--space-*` permanecem apenas em `airtable-tokens.css`) |
 | **Seção** | `section-y-desktop:96px` · `section-y-tablet:64px` · `section-y-phone:48px` |
 | **Raio** | `radius-sm:12px` (botões) · `radius-md:16px` (cards) · `radius-lg:24px` · `radius-pill:9999px` |
 | **Elevação** | `elev-flat:none` · `elev-ring:0 0 0 1px #e0e2e6` · `elev-raised:0 1px 32% + 0 2px 4px 8% + 0 8px 16px 8%` · `shadow-telemetry-volt: 0 0 12px volt (glow tátil Stitch)` · `shadow-telemetry-blue: 0 0 12px blue (glow seleção Stitch)` |
@@ -142,7 +134,7 @@ Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` e
 | `Toast.tsx` | Notificações (`useToast`) |
 | `ConfirmAlertDialog.tsx` | Diálogo acessível de confirmação destrutiva/crítica |
 
-### 5.2 Scoring — `src/components/scoring/` (130 componentes `.tsx` de produção, +65 testes `.tsx`)
+### 5.2 Scoring — `src/components/scoring/` (137 componentes `.tsx` de produção, fora de `__tests__/`)
 
 **Placar/arena:** `ScoreboardCard`, `LiveCountersBar`, `CourtBackground`, `PlayerCard`, `MatchHeader`, `WinnerInfo`, `ContextBadges`, `pills-component`.
 **Ações:** `ActionBar` (+ `.view`/`.sections`), `SetupModal`, `SetSummaryModal`, `UndoConfirmModal`, `ModalActions`.
@@ -151,13 +143,13 @@ Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` e
 **Comentário/áudio:** `CommentModal`, `AudioNotePlayer`.
 **Análise:** `GameErrorsHistogram`, `TacticalInsightBanner`, `AnnotationSessionPanel`.
 
-### 5.3 Dashboard — `src/components/dashboard/` (29 componentes `.tsx` de produção)
+### 5.3 Dashboard — `src/components/dashboard/` (27 componentes `.tsx` de produção)
 
 `MatchCard.tsx`, `match-card-components.tsx` (+ helper `match-card-utils.ts`) e subcomponentes de painel/filtros.
 
 > Observação: `DeleteMatchModal` e `FinishMatchModal` **não existem mais** (removidos no saneamento de legado de 2026-10-01); a confirmação de exclusão é renderizada **inline** em `DashboardPage` (`matchToDelete && ...`, `src/app/dashboard/page.tsx:252`).
 
-### 5.4 Report — `src/components/report/` (31 componentes `.tsx` de produção)
+### 5.4 Report — `src/components/report/` (30 componentes `.tsx` de produção)
 
 `AdvancedStats` e painéis estatísticos/táticos de relatório.
 
@@ -165,11 +157,15 @@ Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` e
 
 | Diretório | Produção (`.tsx`) | Escopo |
 |---|---|---|
-| `help/` | 24 (+ `help-icons.tsx`) | Academy (`/help`): layout, sidebar, roadmap, busca Fuse.js, fluxograma interativo, cards de planos e primitivas MDX |
+| `help/` | 22 (26 `.ts+.tsx`) | Academy (`/help`): layout, sidebar, roadmap, busca Fuse.js, fluxograma interativo, cards de planos e primitivas MDX |
 | `spectate/` | 6 | Transmissão/acompanhamento ao vivo e cartaz |
-| `ui/` | 20 (15 `.tsx` + 5 `.ts`) | Primitivos reutilizáveis (`Button`, `Tabs`, `Modal` LIFO, `Tooltip`, `BrandLogo`, `FormField`, `PasswordInput`, `RouteSkeleton`, `SegmentError`, `ContextSwitcher`, `NotifBadge`, `TabErrorBanner`, etc.) |
-| `athlete/` | 11+ | Vinculação a academias, solicitações e badges **`AthleteOriginBadge` / `AvulsoBadge`** |
-| `billing/` | 9+ | Checkout Asaas, planos, faturas, franquia gratuita e **banner persistente de degustação/isenção** |
+| `ui/` | 17 | Primitivos reutilizáveis (`Button`, `Tabs`, `Modal` LIFO, `Tooltip`, `BrandLogo`, `FormField`, `PasswordInput`, `RouteSkeleton`, `SegmentError`, `ContextSwitcher`, `NotifBadge`, `TabErrorBanner`, `nav-icons`, etc.) |
+| `athlete/` | 14 | Vinculação a academias, solicitações e badges **`AthleteOriginBadge` / `AvulsoBadge`** |
+| `billing/` | 14 | Checkout Asaas, planos, faturas, franquia gratuita e **banner persistente de degustação/isenção** (`trial-counter-bar.tsx`) |
+| `tour/` | 4 | Guias interativos (`TourOverlay`, `TourAutoGate`, `TourReplayButton`, gatilho do responsável) |
+| `legal/` | 3 | Navegação e gates de documentos legais |
+| `coach/` | 2 | Componentes compartilhados do perfil treinador |
+| `account/` · `guardian/` · `onboarding/` · `telemetry/` | 1 cada | Controles de conta, responsável, checklist inicial e primitivas de telemetria |
 
 ### 5.6 Páginas (componentes locais)
 
@@ -195,6 +191,7 @@ pnpm test:design   # design-pattern.characterization + dual-theme.characterizati
 - **Gestão & Identidade:** badge `Ao vivo` diferenciado por estado real na aba `Partidas` do Gestor (`5e058e58`), cards clicáveis de Academias com drawer no Suporte (`8c339fa0`), busca inline em `Meus atletas`, `<AthleteOriginBadge />` / `<AvulsoBadge />` e banner persistente de degustação/isenção (`81102ffe`).
 - **Lei de Postel & Feedback 0,1s (`b921fc71`):** normalização tolerante na entrada (`postel.ts`, `birthdate-mask.ts`), validação inline imediata e feedback tátil em ações críticas.
 - **Hallmark Floor na Academy (`/help`):** sem eyebrows nem labels em `uppercase tracking-wide`, sem setas coladas ao texto de links, ícones SVG inline (`src/components/help/help-icons.tsx`, zero Unicode como ícone) e `:focus-visible` explícito em todos os controles interativos, sempre respeitando os tokens `--telemetry-*` travados neste documento.
+- **Hierarquia, Grade 4/8pt e Responsividade Mobile (`d72139be`, `3fb91676`, `a7d58a3b`):** piso mínimo de 12px e superfícies unificadas com `src/components/ui/nav-icons.tsx`; adaptação mobile de `/responsavel`, `/atleta` e faturas do Gestor (`club-invoice-mobile-card.tsx`, `tabs.tsx`); modo disclosure mobile no `TrialCounterBar` (`src/components/billing/trial-counter-bar.tsx`) e ajustes em `guardian-topbar` / `guardian-tab-partidas`.
 
 Proibições vigentes (`RULES.md` §10):
 - Remover/ignorar tokens `telemetry-*`.

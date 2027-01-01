@@ -8,23 +8,20 @@ Este documento registra decisões de arquitetura e exceções conscientes tomada
 
 | Arquivo | Linhas | Motivo | Local |
 |---------|--------|--------|-------|
-| `src/components/scoring/use-edit-score-calculator.ts` | 150 | Hook de wiring React (`useMemo`) da API do calculator. Toda lógica de decisão vive em módulos puros `src/core/scoring/edit-score-calculator.*.ts` (≤100L cada). | Linha 1 |
-| `src/app/api/gestor/coaches-logic.ts` | 113 | Estrutura de transação de `createCoach` (usuário + membership + passwordResetRequest) não se presta a divisão adicional sem prejudicar atomicidade. `ensureCanInsertAthletesColumn` extraído para `coaches-migration.logic.ts`. | Linha 1 |
 | `src/schemas/match.ts` | 343 | Schema declarativo canônico dos contratos de partida (Zod); ausência de lógica imperativa. Isenção declarada no topo do arquivo. | Linha 1 |
-| `src/app/api/gestor/coaches/[id]/route.ts` | — | Endpoint DELETE (soft delete de treinador) adicionado ao PATCH existente; coeso por recurso. | Linha 1 |
-| `src/components/scoring/timeline-game-end.ts` | — | Lógica de fim de game com detecção de transição de placar entre games; mantida coesa para renderização do timeline do report. | Linha 1 |
-| `src/components/scoring/timeline-table.tsx` | — | Linha de resultado final com vencedor e placar formatado; agrupamento de sets mantido coeso com `timeline-set-results`. | Linha 1 |
+
+*(Os demais arquivos historicamente listados aqui — `use-edit-score-calculator.ts`, `coaches-logic.ts`, `coaches/[id]/route.ts`, `timeline-game-end.ts` e `timeline-table.tsx` — não possuem mais marcador `ste-exception R-03` no código. Baseline ratchet atual em `scripts/r03-baseline.json`: apenas `src/lib/db/db-target.ts`, `102L`.)*
 
 ### R-08 / R-12 — Exceções declaradas de erro/estilo
 
 | Arquivo | Regra | Motivo | Local |
 |---------|-------|--------|-------|
-| `src/middleware-csrf.logic.ts` | R-08 | `new URL` lança sobre `Origin`/`Referer` malformados; falha deixa `sourceUrl = null` e o guard CSRF bloqueia normalmente. | Linha 37 |
+| `src/middleware-csrf.logic.ts` | R-08 | `new URL` lança sobre `Origin`/`Referer` malformados; falha deixa `sourceUrl = null` e o guard CSRF bloqueia normalmente. | Linha 63 |
 | `src/core/scoring/set-completed.logic.ts` | R-08 | Função de domínio puro (R-05) — I/O proibido. | Linha 46 |
 | `src/core/scoring/timeline-rebuild-simulate.logic.ts` | R-08 | Função de domínio puro (R-05) — I/O proibido. | Linha 53 |
 | `src/app/match/new/components/date-time-picker-input.tsx` | R-08 | `showPicker()` lança quando o navegador não suporta a API nativa. | Linha 21 |
 | `src/components/dashboard/edit-match-info-fields.tsx` | R-08 | `showPicker()` lança quando o navegador não suporta a API nativa. | Linha 34 |
-| `src/app/layout.tsx` | R-12 | Hex literais obrigatórios em `<meta name="theme-color">`. | Linha 14 |
+| `src/app/layout.tsx` | R-12 | Hex literais obrigatórios em `<meta name="theme-color">`. | Linha 15 |
 
 ### R-29 — Substituição de `window.confirm` por `AlertDialog`
 
@@ -259,7 +256,13 @@ Decisões registradas no plano aprovado `docs/archive/PLANO_CENTRAL_DE_AJUDA_202
      - `src/app/api/guardians/me/dependents/[id]/provision-account/route.ts:41`
      - `src/app/api/coach/athletes/[id]/regenerate-link/route.ts:69`
      - `src/services/player-create-links.logic.ts:37`
-  2. Executar backfill SQL de `cpfHash`/`cpfLast2` em registros antigos com `cpf IS NOT NULL AND cpfHash IS NULL`.
+  2. Executar backfill de `cpfHash`/`cpfLast2` em registros antigos com `cpf IS NOT NULL AND cpfHash IS NULL` via script executável `scripts/backfill-player-cpf-hash.ts` (`9d1db229`) e/ou runbook `docs/lgpd/backfill-player-cpf-hash.sql`.
 - **Fase 3 (pendente — após 1 ciclo de deploy):** migration `DROP COLUMN` para `Player.cpf`, `GuardianInvite.preGuardianCpf` e `LoginAttempt.cpf`.
+
+## Decisões Arquiteturais Recentes (2026-12-30..2026-12-31)
+
+- **Blindagem CWE-598 (`7b1d4137`):** `method="post"` em todos os formulários (travado por `form-method-post-guard.test.ts`), guarda pré-hidratação `useHydrated` em login/signup/troca de senha, `stripSensitiveQueryRedirect` no `middleware.ts` (`303`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`) e redação automática de senhas/tokens/Bearer em `logger-redact.logic.ts`.
+- **Performance DB & Cache Compartilhado (`9d1db229`):** camada `src/lib/server-cache.logic.ts` (`unstable_cache` + `revalidateTag`) para planos, clubes e 1ª página do pool público; migration `20261231003000_optimize_indexes_and_trgm` com índices B-tree, parciais, extensão `pg_trgm` + GIN e remoção de 4 índices redundantes; `getFeedAggregation` colapsado para 1 query SQL parametrizada e `getTournamentSuggestions` isolado por CT/público/criador.
+- **Conflitos `P2002` & Anti-Enumeração (`8cb0a80a`):** `ConflictError` corrigido para preservar mensagem no `ApiError`, helpers centralizados em `src/lib/prisma-error.logic.ts`, distinção entre conflito de `cpfHash` e `nickname` e mensagem unificada anti-enumeração (ADR-0011) em `/api/auth/signup` e `/api/auth/signup-gestor`.
 
 

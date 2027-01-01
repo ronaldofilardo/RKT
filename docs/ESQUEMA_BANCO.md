@@ -1,8 +1,8 @@
 # Esquema do Banco de Dados — RKT
 
-> **Atualizado em:** 2026-12-30 · **Commit:** `7b1d4137`
+> **Atualizado em:** 2026-12-31 · **Commit:** `a7d58a3b`
 
-PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **40 models + 29 enums**, **73 migrations** — incluindo `billing_exemptions_granted_plan_tier`, `billing_exemptions_combine_mode`, `billing_exemptions_matches_used_at_close`, `guardian_gate_family_adult` e `backfill_adult_pool_visible`).
+PostgreSQL 16 + Prisma ORM (`prisma/schema.prisma`: **40 models + 29 enums**, **74 migrations** — incluindo `billing_exemptions_granted_plan_tier`, `billing_exemptions_combine_mode`, `billing_exemptions_matches_used_at_close`, `guardian_gate_family_adult`, `backfill_adult_pool_visible` e `optimize_indexes_and_trgm`).
 
 Regras de leitura por tabela aplicadas conforme a estratégia híbrida em 2 fases ([ste-dev.md](ste-dev.md)):
 
@@ -344,23 +344,28 @@ Regras de leitura por tabela aplicadas conforme a estratégia híbrida em 2 fase
 |---|---|
 | **Partida & Pontuação (8)** | `Role` (`ADMIN`, `ANNOTATOR`); `MatchState` (`SCHEDULED`, `IN_PROGRESS`, `FINISHED`, `CANCELLED`); `MatchFinishReason` (`COMPLETED`, `ABANDONED`, `WALKOVER`, `INJURY`, `OUTRO`); `MatchFormat` (**10 formatos**, incluindo `SINGLE_SET` e `SINGLE_SET_NO_AD` de `20261224_add_single_set_formats`); `MatchType` (`SINGLES`, `DOUBLES`); `PointType` (`ACE`, `WINNER`, `FORCED_ERROR`, `UNFORCED_ERROR`, `DOUBLE_FAULT`, `FAULT_FIRST`, `FAULT_SECOND`); `AnnotationSessionStatus` (`IN_PROGRESS`, `COMPLETED`, `ABANDONED`); `MatchEventScope` (`PUBLIC`, `PRIVATE_CLUB`, `PRIVATE_COACH`, `PRIVATE_PLAYERS`, `PRIVATE_PERSONAL`) |
 | **Gestão & Vínculos (13)** | `PlatformPreset` (`ADMIN`, `SUPORTE`); `MembershipKind` (`PLATAFORMA`, `GESTOR`, `TREINADOR`); `MembershipStatus` (`ACTIVE`, `SUSPENDED`, `ENDED`); `IdentityStatus` (`CONFIRMED`, `PROVISIONAL`); `ClaimStatus` (`PENDING`, `APPROVED`, `REJECTED`); `ResetStatus` (`PENDING`, `LINK_ISSUED`, `DONE`, `REJECTED`); `InviteKind` (`TREINADOR`, `ATLETA`, `GESTOR`); `CoachAthleteLinkStatus` (`PENDING`, `ACTIVE`, `REJECTED`, `ENDED`); `LinkInitiator` (`COACH`, `ATHLETE`, `GUARDIAN`); `SupportAccessStatus` (`PENDING`, `APPROVED`, `REJECTED`); `ClubUnlinkTargetType` (`ATHLETE`, `COACH`); `ClubUnlinkRequestStatus` (`PENDING`, `APPROVED`, `REJECTED`, `AUTO_APPROVED`); `NotificationType` (inclui `POOL_MATCH_WITH_MY_ATHLETE`, `POOL_MATCH_AVAILABLE`, `ASSIGNED_TO_ANNOTATE`, `GUARDIAN_MAJORITY_NOTICE_30D`, `BILLING_EXEMPT_REVOKED`, `BILLING_EXEMPT_GRANTED`, `MINOR_WITHOUT_GUARDIAN`) |
-| **LGPD & ECA Digital (6)** | `ConsentPurpose` (`DATA`, `BROADCAST`, `POOL_VISIBILITY`, `STATS`); `InviteCreatorKind` (`GESTOR`, `MENOR`, `RESPONSAVEL`); `GuardianInviteStatus` (`PENDING`, `USED`, `EXPIRED`, `REVOKED`, `SUPERSEDED`); `GuardianLinkStatus` (`INVITED`, `ACTIVE`, `REVOKED`, `EMANCIPATED`, `DORMANT`); `ConsentAction` (`GRANT`, `REVOKE`); `GuardianGateStatus` (`AGUARDANDO_RESPONSAVEL`, `LIBERADO`, `RESTRITO`, `LIBERADO_MAIOR`) |
+| **LGPD & ECA Digital (6)** | `ConsentPurpose` (`DATA`, `BROADCAST`, `POOL_VISIBILITY`, `STATS`); `InviteCreatorKind` (`GESTOR`, `MENOR`, `RESPONSAVEL`); `GuardianInviteStatus` (`PENDING`, `USED`, `EXPIRED`, `REVOKED`, `SUPERSEDED`); `GuardianLinkStatus` (`INVITED`, `ACTIVE`, `REVOKED`, `EMANCIPATED`, `DORMANT`); `ConsentAction` (`GRANT`, `REVOKE`); `GuardianGateStatus` (`AGUARDANDO_RESPONSAVEL`, `LIBERADO`, `RESTRITO`, `LIBERADO_MAIOR`, `FAMILY_ADULT`) |
 | **Cobrança (2)** | `SubscriptionStatus` (`TRIAL`, `ACTIVE`, `PAST_DUE`, `CANCELED`, `INACTIVE`); `BillingCycle` (`MONTHLY`, `YEARLY`) |
 
 ---
 
 ## Índices Compostos de Performance Relevantes
 
-- **`Match` (20 índices):** `[ctId, deletedAt, createdAt(Desc)]`, `[isPublicTemplate, deletedAt, scheduledAt(Desc), createdAt(Desc)]`, `[createdByUserId, deletedAt, createdAt(Desc)]`, índices compostos por `player1Id`, `player2Id`, `player1PartnerId`, `player2PartnerId` com `deletedAt`.
+- **`Match` (21 índices):** `[ctId, deletedAt, createdAt(Desc)]`, `[isPublicTemplate, deletedAt, scheduledAt(Desc), createdAt(Desc)]`, `[isTemplate, eventScope, deletedAt, scheduledAt(Desc), createdAt(Desc)]`, `[createdByUserId, deletedAt, createdAt(Desc)]`, índices compostos por `player1Id`, `player2Id`, `player1PartnerId`, `player2PartnerId` com `createdAt(Desc)`.
 - **`Membership`:** `[ctId, kind, status, createdAt(Desc)]`, `[userId, status]`.
 - **`PlayerCT`:** `[ctId, status, since(Desc)]`, `[playerId, status]`.
-- **`GuardianInvite`:** `[playerId, createdAt(Desc)]`, `[preGuardianCpfHash]`.
-- **`Subscription` & `Invoice`:** `Subscription` com `[ctId, status, updatedAt(Desc)]`, `[userId, ctId, status, updatedAt(Desc)]`, `[playerId, status, updatedAt(Desc)]`; `Invoice` com `[subscriptionId, createdAt(Desc)]`.
+- **`GuardianInvite`:** `[playerId, createdAt(Desc)]`, `[preGuardianCpfHash]`, `[createdByUserId]`.
+- **`Subscription` & `Invoice`:** `Subscription` com `[ctId, status, updatedAt(Desc)]`, `[userId, ctId, status, updatedAt(Desc)]`, `[playerId, status, updatedAt(Desc)]`, `[billing_exemption_id, status]`; `Invoice` com `[subscriptionId, createdAt(Desc)]`.
 - **`AccessEvent`:** 5 índices por `userId`, `ctId`, `event`, `identifierHash` e `createdAt`.
+- **Otimizações `20261231003000_optimize_indexes_and_trgm`:**
+  - **6 B-tree novos:** `Player_email_idx`, `Match_isTemplate_eventScope_deletedAt_scheduledAt_createdAt_idx`, `match_comments_authorId_idx`, `guardian_invites_createdByUserId_idx`, `athlete_claims_userId_status_idx`, `subscriptions_billing_exemption_id_status_idx`.
+  - **2 índices parciais:** `users_active_deletion_scheduled_idx` (`isActive = true AND deletion_scheduled_for IS NOT NULL`) e `match_annotation_sessions_active_created_idx` (`isActive = true`).
+  - **Extensão `pg_trgm` + 6 índices GIN trigram:** `Player` (`name`, `nickname`, `club`), `Match` (`tournamentName` onde `deletedAt IS NULL`), `training_centers` (`name`) e `users` (`name`).
+  - **4 índices redundantes/duplicados removidos:** `Match_unique_active_annotation_per_user_idx`, `Notification_recipient_idx`, `PointLog_matchId_idx`, `PointLog_matchId_voidedAt_idx`.
 
 ---
 
-### Migrations desde 2026-12-17 (13 migrations)
+### Migrations desde 2026-12-17 (19 migrations)
 
 | Migration | Resumo |
 |---|---|
@@ -377,6 +382,12 @@ Regras de leitura por tabela aplicadas conforme a estratégia híbrida em 2 fase
 | `20261226190000_add_link_ended_reason` | `ended_reason` e `ended_by_user_id` em `memberships` e `player_cts` |
 | `20261229010000_add_billing_exemptions` | Tabela `billing_exemptions`, `training_centers.trial_expired_at`, campos de desconto em `subscriptions` |
 | `20261230010000_billing_exemptions_check_constraints` | CHECK constraints (`discount_fixed_cents >= 100`, `match_limit >= 1`) |
+| `20261230020000_billing_exemptions_granted_plan_tier` | Coluna `granted_plan_tier` (`RESPONSAVEL_PRO` \| `FAMILY`) + CHECK constraint |
+| `20261230030000_billing_exemptions_combine_mode` | Coluna `combine_mode` (`OR` \| `AND`, default `'OR'`) + CHECK constraint |
+| `20261230040000_billing_exemptions_matches_used_at_close` | Snapshot `matches_used_at_close` + CHECK constraint + índice `billing_exemptions_granted_at_idx` |
+| `20261230050000_guardian_gate_family_adult` | Valor `FAMILY_ADULT` no enum `GuardianGateStatus` (beneficiário 18+ no Plano Família) |
+| `20261230060000_backfill_adult_pool_visible` | Backfill `poolVisible = true` para atletas adultos (18+) não-provisionais existentes |
+| `20261231003000_optimize_indexes_and_trgm` | 6 B-tree novos, 2 parciais, extensão `pg_trgm` + 6 GIN trigram e remoção de 4 índices redundantes |
 
 ## Resumo de Regras de Leitura por Perfil
 

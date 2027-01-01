@@ -1,6 +1,6 @@
 # Política de Privacidade para Menores — RKT
 
-Versão 2.1 · Vigência a partir de 19/12/2026 · Atualizada em 19/12/2026
+Versão 2.2 · Vigência a partir de 31/12/2026 · Atualizada em 31/12/2026
 
 ## Para quem é este texto
 
@@ -104,7 +104,7 @@ Para assegurar controle granular aos pais, o RKT estrutura as autorizações em 
 | **Ficha Desportiva** | Clube/CT, cidade, UF, mão dominante, tipo de backhand, rankings, código público (`athleteCode`), apelido opcional (`nickname`) e status `poolVisible` | Organização desportiva de partidas e categorias |
 | **Telemetria de Partidas** | Pontos, games, sets, winners, erros, comentários textuais e notas de áudio gravadas pelo anotador | Acompanhamento técnico da partida de tênis |
 | **Dados do Responsável** | Nome completo, CPF, e-mail, telefone / WhatsApp com DDD, data de nascimento e grau de parentesco | Prova de tutela legal e contato para notificações de tutela |
-| **Registros Probatórios** | Hash SHA-256 do texto aceito (`contentHash`), versão dos termos (`2.1`), endereço IP ofuscado e timestamps UTC | Prova legal de consentimento em conformidade com o Art. 8º da LGPD |
+| **Registros Probatórios** | Hash SHA-256 do texto aceito (`contentHash`), versão dos termos (`2.2`), endereço IP ofuscado e timestamps UTC | Prova legal de consentimento em conformidade com o Art. 8º da LGPD |
 
 4.2. **Proteção de Voz e Notas de Áudio:** As notas de áudio são capturadas pelo microfone do dispositivo do anotador exclusivamente como anotações técnicas do lance e armazenadas em campo binário no banco de dados (PostgreSQL/Neon). **Não realizamos análise biométrica de voz nem reconhecimento de locutor**, e os áudios **nunca são transmitidos a espectadores**. O responsável pode requerer a **exclusão isolada da nota de áudio (`clearAudioNote`)** a qualquer momento, e os áudios são descartados na anonimização da conta.
 
@@ -120,7 +120,9 @@ Para assegurar controle granular aos pais, o RKT estrutura as autorizações em 
 - O gestor e treinadores credenciados do CT envolvido na partida, e treinadores com vínculo ativo com o menor;
 - O **Anotador quando integrar o grupo diretamente envolvido na partida**.
 
-5.2. **Visualizadores Externos, Espectadores e Anotadores Fora do Grupo:** Qualquer usuário fora do grupo diretamente envolvido na partida (incluindo espectadores por link/QR code e anotadores externos) visualiza o atleta menor exclusivamente sob **pseudônimo aleatório estável por partida: `Atleta #XXXXXX`** (6 dígitos hexadecimais gerados via HMAC-SHA256 sobre o par partida/atleta — **nunca iniciais**).
+5.2. **Visualizadores Externos, Espectadores, Pool `"Outros"` e Gestores de Outros Clubes:** Qualquer usuário fora do grupo diretamente envolvido na partida (incluindo espectadores por link/QR code, buscas no Pool `"Outros"`, partidas externas não-privadas acompanhadas em modo `Ao vivo` por gestores de outros clubes e anotadores externos) visualiza o atleta menor exclusivamente sob **pseudônimo aleatório estável por partida: `Atleta #XXXXXX`** (6 dígitos hexadecimais gerados via HMAC-SHA256 sobre o par partida/atleta — **nunca iniciais, nome civil nem clube de origem**).
+
+5.2.1. **Beneficiários Adultos 18+ no Plano Família (`FAMILY_ADULT`), Link de Primeiro Acesso e Módulo Financeiro:** Familiares maiores de 18 anos incluídos no Plano Família **não estão sujeitos à tutela de menor** descrita nesta Política e têm seus logs de acesso individuais ocultados no painel `Acessos` do titular. Contas de menores tutelados possuem **bloqueio de acesso ao módulo Financeiro** (`MINOR_NO_BILLING`). O Responsável pode habilitar o acesso do dependente via **Link de Primeiro Acesso** com proteção anti-takeover (`409` se a conta já estiver ativa) e, em caso de pedido de encerramento *self-service* da própria conta (carência de 7 dias), deve realizar o **handoff obrigatório da tutela** antes da efetivação.
 
 5.3. **Subprocessadores de Infraestrutura:**
 - **Vercel Inc.:** Hospedagem e execução da aplicação web;
@@ -166,5 +168,6 @@ Para assegurar controle granular aos pais, o RKT estrutura as autorizações em 
 
 ## Histórico de Alterações
 
+- **Versão 2.2 (31/12/2026 — pendente de revisão jurídica formal e sincronização em `src/core/legal/`):** Atualização para refletir implementações em produção até `HEAD a7d58a3b`: distinção expressa entre menores tutelados e beneficiários adultos 18+ no Plano Família (`FAMILY_ADULT`, com ocultação de logs de acesso individuais); handoff obrigatório de menores antes da efetivação do encerramento da conta do Responsável (carência de 7 dias); pseudonimização estrita no Pool `"Outros"` e em partidas externas não-privadas acompanhadas por gestores de outros clubes (sem nome civil nem clube de origem); bloqueio do módulo Financeiro para contas de menores (`MINOR_NO_BILLING`); e habilitação via Link de Primeiro Acesso com proteção anti-takeover.
 - **Versão 2.1 (19/12/2026):** Correção de CEP para `80610-265`; inclusão de *Omni Sistemas*; remoção do rótulo anterior de canal exclusivo para refletir o uso compartilhado de `suporte@omni-sistemas.com`; definição explícita dos papéis LGPD (CT Controlador / RKT Operador, ou RKT Controlador no fluxo autônomo); protocolo administrativo cautelar de monotutela; revogação com efeito pós-partida `IN_PROGRESS`; inclusão de `POOL_VISIBILITY`, Asaas e regra do Anotador (grupo vs. fora do grupo); correção da numeração `4.1.`, link `TERMO_DE_CONSENTIMENTO_RESPONSAVEL.md` e `idade >= 18`; descarte de áudios na anonimização e aviso administrativo de 30 dias na transição de maioridade.
 - **Versão 2.0 (17/12/2026):** Publicação inicial sob ECA Digital (Lei nº 15.211/2025).

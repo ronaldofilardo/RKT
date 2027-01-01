@@ -2,7 +2,7 @@
 
 > Gerado por engenharia reversa (RE-DOC) a partir do código-fonte.
 > **Este é um dos 6 arquivos-canônicos do sistema** (ver `AGENTS.md`): `PRD` · `ARCHITECTURE` · `RULES` · `DESIGN` · `TASKS` · `MEMORY`.
-> **Data da atualização:** 2026-12-30 · **Commit:** `7b1d4137` (Sincronizado com `ESQUEMA_BANCO.md` e `MEMORY.md` §2.74)
+> **Data da atualização:** 2026-12-31 · **Commit:** `a7d58a3b` (Sincronizado com `ESQUEMA_BANCO.md` e `MEMORY.md` §2.75)
 
 ---
 
@@ -44,11 +44,12 @@ rkt/
 ├── prisma/
 │   ├── schema.prisma       # 40 models + 29 enums (ver docs/ESQUEMA_BANCO.md)
 │   ├── seed.ts             # Seed do banco
-│   ├── migrations/         # 73 migrações (init → backfill_adult_pool_visible)
+│   ├── migrations/         # 74 migrações (init → optimize_indexes_and_trgm)
 │   └── legacy_sql/         # SQL legado de migração anterior
 ├── public/                 # Assets estáticos (24 snapshots .webp em images/academy/)
 ├── scripts/                # Infra de teste/build: run-tests, check-no-skipped-tests,
-│                           # validate-spec-drift, check-r03-line-limit, help:index, mutation runner
+│                           # validate-spec-drift, check-r03-line-limit, help:index,
+│                           # backfill-player-cpf-hash, mutation runner
 ├── src/
 │   ├── app/                # App Router (49 pages + 186 API routes + error/not-found)
 │   │   ├── api/            # Backend HTTP (auth, admin, players, matches/*)
@@ -74,8 +75,8 @@ rkt/
 │   │   ├── scoring/        # Engine de pontos, tiebreak, formatos, timeline rebuild
 │   │   └── report/         # Cálculo de estatísticas (momentum, pressão, saque)
 │   ├── hooks/              # useScoringHandlers, useSessionManager, offline sync
-│   ├── lib/                # Infra transversal: auth, RLS, prisma, errors, logger,
-│   │                       # match-events (SSE), offlineDb/offlineStorageSync, ranking
+│   ├── lib/                # Infra transversal: auth, RLS, prisma, prisma-error, errors,
+│   │                       # server-cache, logger, match-events (SSE), offlineDb/Sync, ranking
 │   ├── schemas/            # Contratos Zod (match, player, user, annotation, rally)
 │   ├── services/           # Camada de negócio: matchService, playerService,
 │   │                       # annotationSessionService, matchRepository, adminService
@@ -201,6 +202,9 @@ O sistema adota roteamento semântico transparente suportado pelo Next.js App Ro
 - **Núcleo de Atletas (`src/core/athlete/`):** distinção canônica `Atleta Independente` × `Atleta Avulso` (`athlete-kind.ts`), resolução de origem (`athlete-origin.ts`) e deep merge transacional com lock pessimista `ORDER BY id ASC FOR UPDATE` (`rewrite-match-player-id.ts` + `player-deep-merge.logic.ts`).
 - **Encerramento com Carência de 7 dias (`89ea2c7d`):** encerramento self-service agenda `deletionRequestedAt`/`deletionScheduledFor` (sem cron), com handoff obrigatório de menores e fluxo bilateral `ClubUnlinkRequest`.
 - **Validadores Postel & UX (`b921fc71`):** camada de normalização tolerante em `src/lib/validators/postel.ts` e `src/lib/validators/birthdate-mask.ts`, validação inline e feedback imediato (0,1s).
+- **Performance DB & Cache Compartilhado (`9d1db229`):** camada `src/lib/server-cache.logic.ts` (`unstable_cache` + `revalidateTag`) em planos (`plans-repository.ts`), clubes (`clubs-cache.logic.ts`) e 1ª página do pool público (`pool-list.logic.ts`); `getFeedAggregation` colapsado de 5 queries para 1 query SQL parametrizada (`spectator-feed.fingerprint.ts`); `getTournamentSuggestions` isolado por CT/público/criador e `deletedAt: null`; eliminação de Seq Scans em `deep-merge`, `finish-notify` e `athletes-account-check` (uso exclusivo de `cpfHash`) + script `scripts/backfill-player-cpf-hash.ts`.
+- **Conflitos `P2002` & Anti-Enumeração (`8cb0a80a`):** `ConflictError` corrigido para repassar `message` ao `ApiError`, helpers em `src/lib/prisma-error.logic.ts` e mensagem unificada anti-enumeração (ADR-0011) em `/api/auth/signup` e `/api/auth/signup-gestor`.
+- **Higiene de Documentação & Repositório (`4416a679`, `033220c2`, `29e9fe76`):** removidos `CLAUDE.md` da raiz, `docs/golden/` e 18 planos arquivados sem referências externas.
 - **Performance de bundle & limpeza de rotas mortas:** lazy-loading de modais e abas secundárias (`TourOverlay`, `AddDependentModal`, modais de dashboard/suporte) e remoção das rotas mortas `/api/audit`, `/api/anotador/*` e `/api/gestor/clubs` (`b770f150`, `c515c227`).
 - **RLS Híbrida:** isolamento vigente na camada de aplicação + constraints físicas (ver [ESQUEMA_BANCO.md](ESQUEMA_BANCO.md), [ste-dev.md](ste-dev.md) e [docs/rls/phase2-minors.md](rls/phase2-minors.md)).
 - **Build estrito:** `ignoreBuildErrors: false`, `eslint.ignoreDuringBuilds: false`.
