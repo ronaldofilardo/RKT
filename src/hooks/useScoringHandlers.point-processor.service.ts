@@ -50,7 +50,9 @@ export function createPointProcessorService(deps: PointProcessorDeps) {
       engineRef.current.applyPoint(flow);
       const newState = engineRef.current.getState() as ScoringState;
       setScoreState({ type: "POINT_APPLIED", payload: newState });
-      setPointsHistory((prev) => [...prev.slice(-19), flow.winnerId]);
+      if (flow.type !== "FAULT_FIRST") {
+        setPointsHistory((prev) => [...prev.slice(-19), flow.winnerId]);
+      }
       const seq = ++pointSequenceRef.current;
       const synced = await syncPointFlow(flow, seq);
       if (synced.handled) return synced.pointLogId;

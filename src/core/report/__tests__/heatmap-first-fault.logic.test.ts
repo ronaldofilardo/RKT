@@ -44,6 +44,7 @@ describe('computeHeatmapData — quique do 1º saque (FAULT_FIRST)', () => {
         y: 80,
         side: 'receiver',
         courtScope: 'target',
+        courtSide: 'ad',
         pointType: 'FAULT_FIRST',
         situacao: 'saque',
         golpe: 'saque',

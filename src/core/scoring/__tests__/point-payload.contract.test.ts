@@ -24,6 +24,7 @@ describe('Point Payload & Flow Contract', () => {
       errorType: 'net',
       direction: 'centro',
     },
+    courtSide: 'deuce',
     clientEventId: 'evt-12345',
   };
 

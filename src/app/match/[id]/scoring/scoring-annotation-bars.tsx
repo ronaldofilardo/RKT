@@ -79,6 +79,12 @@ export function ScoringAnnotationBarsBlock({
           initialSide={piqueFlow.initialSide}
           actionLabel={piqueFlow.actionLabel}
           allowInvertSide={piqueFlow.allowInvertSide}
+          trigger={piqueFlow.pendingTrigger}
+          serveCourtSide={piqueFlow.serveCourtSide}
+          serveSideOverride={piqueFlow.serveSideOverride}
+          onServeSideOverrideChange={piqueFlow.onServeSideOverrideChange}
+          isDoubles={piqueFlow.isDoubles}
+          isDecidingPoint={piqueFlow.isDecidingPoint}
           serverName={serverName}
           receiverName={receiverName}
           disabled={annotation.disabled}

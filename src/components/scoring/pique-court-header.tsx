@@ -4,6 +4,7 @@ interface PiqueCourtHeaderProps {
   side: 'server' | 'receiver';
   serverName?: string;
   receiverName?: string;
+  hint?: string;
   onClose: () => void;
 }
 
@@ -12,6 +13,7 @@ export function PiqueCourtHeader({
   side,
   serverName,
   receiverName,
+  hint,
   onClose,
 }: PiqueCourtHeaderProps) {
   const roleLabel = side === 'receiver' ? 'recebedor' : 'sacador';
@@ -49,6 +51,11 @@ export function PiqueCourtHeader({
         <p className="text-[11px] font-medium text-telemetry-text-primary/85 mt-0.5">
           {sideLabel}
         </p>
+        {hint && (
+          <p className="text-[10px] font-medium text-telemetry-text-muted mt-0.5 leading-snug">
+            {hint}
+          </p>
+        )}
       </div>
     </>
   );

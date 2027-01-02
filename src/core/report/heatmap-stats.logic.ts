@@ -1,4 +1,5 @@
 import type { TimelinePoint } from '@/core/scoring/types';
+import { deriveLegacyCourtSide } from '@/core/scoring/serve-direction-infer.logic';
 import { resolveFirstFaultCourtZone, resolvePointCourtZone, type CourtScope } from './court-zone-scope.logic';
 
 /** Pique em % do viewBox da meia quadra (0–100) com contexto do ponto e escopo alvo/própria. */
@@ -7,6 +8,7 @@ export interface HeatmapSpot {
   y: number;
   side: 'server' | 'receiver';
   courtScope: CourtScope;
+  courtSide?: 'deuce' | 'ad';
   pointType: string;
   situacao?: string;
   golpe?: string;
@@ -38,6 +40,7 @@ export function computeHeatmapData(points: TimelinePoint[]): HeatmapData {
   const player2: HeatmapSpot[] = [];
 
   for (const p of points) {
+    const derivedSide = deriveLegacyCourtSide(p);
     const ff = resolveFirstFaultCourtZone(p);
     if (ff) {
       const ffSpot: HeatmapSpot = {
@@ -45,6 +48,7 @@ export function computeHeatmapData(points: TimelinePoint[]): HeatmapData {
         y: ff.y,
         side: ff.side,
         courtScope: ff.courtScope,
+        courtSide: derivedSide,
         pointType: 'FAULT_FIRST',
         situacao: 'saque',
         golpe: 'saque',
@@ -62,6 +66,7 @@ export function computeHeatmapData(points: TimelinePoint[]): HeatmapData {
       y: resolved.y,
       side: resolved.side,
       courtScope: resolved.courtScope,
+      courtSide: derivedSide,
       pointType: p.type,
       situacao: optStr(resolved.rally.situacao),
       golpe: optStr(resolved.rally.golpe),

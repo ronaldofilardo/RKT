@@ -1,33 +1,23 @@
+import { logger } from "@/lib/logger";
 import { buildFirstFaultDetail } from "./useScoringHandlers.serve-actions.logic";
 import { withCourtZone } from "./court-zone.logic";
 import type { ServeActionsDeps } from "./useScoringHandlers.serve-actions.types";
 import type { CourtZone } from "@/core/scoring/rally.types";
 
-type ServeFaultDirectDeps = ServeActionsDeps & {
-  cancelPendingDebounce: () => void;
-};
+type ServeFaultDirectDeps = ServeActionsDeps & { cancelPendingDebounce: () => void };
 
 export function createServeFaultDirectActions({
-  match,
-  serveErrorState,
-  serverHelpers,
-  modalService,
-  applyPoint,
-  engineRef,
-  isProcessingRef,
-  debounceTimerRef,
-  closeAll,
-  setFirstServeError,
-  clearFirstServeError,
-  openServeErrorModal,
-  closeServeErrorModal,
-  setServeStep,
-  cancelPendingDebounce,
+  match, serveErrorState, serverHelpers, modalService, applyPoint, engineRef,
+  isProcessingRef, debounceTimerRef, closeAll, setFirstServeError, clearFirstServeError,
+  openServeErrorModal, closeServeErrorModal, setServeStep, cancelPendingDebounce,
 }: ServeFaultDirectDeps) {
   const recordDirectServeError = (
     errorType: "out" | "net",
     step: "first" | "second",
     courtZone?: CourtZone,
+    effect?: string,
+    direction?: string,
+    courtSide?: "deuce" | "ad",
   ) => {
     if (!match || isProcessingRef.current) return;
     cancelPendingDebounce();
@@ -35,20 +25,34 @@ export function createServeFaultDirectActions({
 
     if (step === "first") {
       if (!engineRef.current) return;
-      setFirstServeError({
+      const detail = {
         errorType,
-        serveEffect: undefined,
-        direction: undefined,
+        serveEffect: effect,
+        direction,
         ...(courtZone ? { courtZone } : {}),
-      });
+      };
+      setFirstServeError(detail);
       closeServeErrorModal();
       setServeStep("second");
       closeAll();
+      const serverId = serverHelpers.getServerId();
+      void Promise.resolve(applyPoint({
+        winnerId: serverId,
+        type: "FAULT_FIRST",
+        serverId,
+        timestamp: Date.now(),
+        isFirstServe: true,
+        isSecondServe: false,
+        firstFault: true,
+        firstFaultDetail: detail,
+        rallyLength: 0,
+        ...(courtSide ? { courtSide } : {}),
+      })).catch((err: unknown) => logger.error("[recordDirectServeError] Error persisting FAULT_FIRST:", err));
       return;
     }
 
     const rallyDetails = withCourtZone(
-      modalService.createDoubleFaultRallyDetails(errorType, undefined, undefined),
+      modalService.createDoubleFaultRallyDetails(errorType, effect, direction),
       courtZone,
     );
     const firstFaultDetail = buildFirstFaultDetail(serveErrorState.firstServeError);
@@ -68,6 +72,7 @@ export function createServeFaultDirectActions({
         isFirstServe: false,
         isSecondServe: true,
         firstFaultDetail,
+        ...(courtSide ? { courtSide } : {}),
       }).finally(() => {
         clearFirstServeError();
         closeServeErrorModal();

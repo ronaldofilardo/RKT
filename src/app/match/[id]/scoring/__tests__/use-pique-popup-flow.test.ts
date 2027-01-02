@@ -16,21 +16,22 @@ function makeDeps(overrides: {
 } = {}) {
   const selectHowEnded = jest.fn();
   const setCourtZone = jest.fn();
+  const setErrorOutcome = jest.fn();
   const cancelServe = jest.fn();
   const onAction = jest.fn();
   const onCancel = jest.fn();
 
   const annotation = {
-    flow: { step: 'how-ended', howEnded: null, whereWinner: null, winner: 'player1', courtZone: null },
+    flow: { step: 'how-ended', howEnded: null, whereWinner: null, winner: 'player1', courtZone: null, errorOutcome: null },
     scoreState: null, serveStep: overrides.serveStep ?? 'none', disabled: false, isActive: true, isDetails: false,
-    selectHowEnded, setCourtZone, cancelServe,
+    selectHowEnded, setCourtZone, setErrorOutcome, cancelServe,
   } as unknown as ScoringAnnotationFlow;
   const serveControls: ServeInlineControlsProps = {
     step: 'first', disabled: false, processing: false, openAction: overrides.openAction ?? null,
     onAction, onConfirm: jest.fn(), onCancel,
   };
   return {
-    selectHowEnded, setCourtZone, cancelServe, onAction, onCancel,
+    selectHowEnded, setCourtZone, setErrorOutcome, cancelServe, onAction, onCancel,
     params: {
       piqueEnabled: overrides.piqueEnabled ?? true, annotation, serveControls,
       aceDetailsEnabled: overrides.aceDetailsEnabled ?? false, dfDetailsEnabled: overrides.dfDetailsEnabled ?? false,
@@ -81,7 +82,7 @@ describe('usePiquePopupFlow', () => {
     act(() => result.current.onRegister(sampleZone));
     expect(result.current.isOpen).toBe(false);
     expect(setCourtZone).toHaveBeenCalledWith(sampleZone);
-    expect(selectHowEnded).toHaveBeenCalledWith('ACE', sampleZone);
+    expect(selectHowEnded).toHaveBeenCalledWith('ACE', sampleZone, undefined);
   });
 
   it.each<['out' | 'net', 'first' | 'second', 'receiver' | 'server']>([
@@ -96,14 +97,26 @@ describe('usePiquePopupFlow', () => {
       act(() => result.current.onSelectFault(faultType));
       expect(result.current.isOpen).toBe(true);
       expect(result.current.initialSide).toBe(expectedSide);
+      expect(result.current.allowInvertSide).toBe(false);
       expect(onAction).not.toHaveBeenCalled();
 
-      act(() => result.current.onRegister(sampleZone));
+      act(() => result.current.onRegister(sampleZone, { effect: 'flat', direction: 'aberto', serveCourtSide: 'ad' }));
       expect(result.current.isOpen).toBe(false);
       expect(setCourtZone).toHaveBeenCalledWith(sampleZone);
-      expect(onAction).toHaveBeenCalledWith(faultType, sampleZone);
+      expect(onAction).toHaveBeenCalledWith(faultType, sampleZone, { effect: 'flat', direction: 'aberto', courtSide: 'ad' });
     },
   );
+
+  it('repassa errorOutcome ao registrar ERRO_FORCADO / ERRO_NAO_FORCADO', () => {
+    const { params, setErrorOutcome, selectHowEnded } = makeDeps();
+    const { result } = renderHook(() => usePiquePopupFlow(params));
+
+    act(() => result.current.onSelectHowEnded('ERRO_NAO_FORCADO'));
+    act(() => result.current.onRegister(sampleZone, { errorOutcome: 'net' }));
+
+    expect(setErrorOutcome).toHaveBeenCalledWith('net');
+    expect(selectHowEnded).toHaveBeenCalledWith('ERRO_NAO_FORCADO');
+  });
 
   it('fecha painel inline já aberto ao clicar na mesma ação sem reabrir popup', () => {
     const { params, onCancel, cancelServe } = makeDeps({ openAction: 'out' });

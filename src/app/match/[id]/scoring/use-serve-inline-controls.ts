@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ServeAction, ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
+import type { ServeAction, ServeInlineControlsProps, ServePiqueMeta } from '@/components/scoring/serve-inline.types';
 import type { CourtZone } from '@/core/scoring/rally.types';
 import type { ScoringPageDerived, ScoringPageEffects, ScoringPageState } from './use-scoring-page-chrome';
 import { useServeMatchPointConfirm } from './use-serve-match-point-confirm';
@@ -39,23 +39,25 @@ export function useServeInlineControls(
     setOpenAction(null);
   }, [dismissServeErrorDetails]);
 
-  const onAction = (action: ServeAction, courtZone?: CourtZone) =>
+  const onAction = (action: ServeAction, courtZone?: CourtZone, meta?: ServePiqueMeta) =>
     dispatchServeAction({
-      action, courtZone, state, handlers, step, disabled,
+      action, courtZone, meta, state, handlers, step, disabled,
       openAction, openRefCurrent: openRef.current, aceDetails, dfDetails,
       close, setOpenAction, requestConfirm,
     });
 
-  const onConfirm = (effect?: string, direction?: string, courtZone?: CourtZone) => {
+  const onConfirm = (effect?: string, direction?: string, courtZone?: CourtZone, courtSide?: 'deuce' | 'ad') => {
     const currentAction = openAction;
     setOpenAction(null);
     if (currentAction === 'ace') {
-      if (requestConfirm({ kind: 'ace', mode: 'details', effect, direction, courtZone })) return;
-      handlers.confirmServerEffect(effect, direction, courtZone);
+      if (requestConfirm({ kind: 'ace', mode: 'details', effect, direction, courtZone, ...(courtSide ? { courtSide } : {}) })) return;
+      if (courtSide) handlers.confirmServerEffect(effect, direction, courtZone, courtSide);
+      else handlers.confirmServerEffect(effect, direction, courtZone);
       return;
     }
-    if (requestConfirm({ kind: 'double-fault', mode: 'details', effect, direction, courtZone })) return;
-    handlers.confirmServeError(effect, direction, courtZone);
+    if (requestConfirm({ kind: 'double-fault', mode: 'details', effect, direction, courtZone, ...(courtSide ? { courtSide } : {}) })) return;
+    if (courtSide) handlers.confirmServeError(effect, direction, courtZone, courtSide);
+    else handlers.confirmServeError(effect, direction, courtZone);
   };
 
   const resetKey = `${step}|${state.activeModal ?? ''}|${derived.p1IsServing}`;

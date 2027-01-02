@@ -7,6 +7,8 @@ import { useScoringServeCallbacks } from './use-scoring-serve-callbacks';
 import { useMatchPointConfirm } from './use-match-point-confirm';
 import type { ServeMatchPointPending } from './use-serve-match-point-confirm';
 
+import type { ServePiqueMeta } from '@/components/scoring/serve-inline.types';
+
 type FlowControls = ReturnType<typeof usePointAnnotationFlow>;
 
 export function useScoringAnnotationCallbacks(
@@ -15,7 +17,7 @@ export function useScoringAnnotationCallbacks(
   flowControls: FlowControls,
   disabled: boolean,
   serveStep: 'first' | 'second',
-  onServeAction?: (action: 'ace' | 'out' | 'net', courtZone?: import('@/core/scoring/rally.types').CourtZone) => void,
+  onServeAction?: (action: 'ace' | 'out' | 'net', courtZone?: import('@/core/scoring/rally.types').CourtZone, meta?: ServePiqueMeta) => void,
   currentServer: 'player1' | 'player2' = 'player1',
   _isMatchPoint: boolean = false,
   _effectiveScoreState: ScoringPageState['scoreState'] | null = null,

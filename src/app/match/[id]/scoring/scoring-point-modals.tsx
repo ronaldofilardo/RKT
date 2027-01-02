@@ -75,6 +75,7 @@ export function PointDetailsModalBlock({
         }
         howEnded={annotation?.tipo}
         whereWinner={annotation?.situacao}
+        initialSubtipo2={annotation?.flow?.errorOutcome ?? undefined}
         disableKeyboard={Boolean(pendingConfirm)}
       />
       {pendingConfirm && (

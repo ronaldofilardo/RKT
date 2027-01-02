@@ -1,5 +1,5 @@
 import type { RallyDetailsWithAttribution } from '@/core/scoring/types';
-import type { RallySituacao, RallyTipo } from '@/core/scoring/rally.types';
+import type { RallySituacao, RallySubtipo2, RallyTipo } from '@/core/scoring/rally.types';
 
 export interface PointDetailsDoublesInfo {
   player1: { id: string; name: string };
@@ -24,5 +24,6 @@ export interface UsePointDetailsModalOptions {
   doubles?: PointDetailsDoublesInfo;
   howEnded?: RallyTipo;
   whereWinner?: RallySituacao;
+  initialSubtipo2?: RallySubtipo2;
   disableKeyboard?: boolean;
 }

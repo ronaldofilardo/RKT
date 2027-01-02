@@ -4,6 +4,7 @@ import { enrichPointsFromHistory } from '@/core/scoring/scoring-logic';
 import { isPointDecisiveDeuce } from './point-context';
 import { mergeWithPointLog } from './point-log-merge';
 import { simulateScoreFromPointLogs, type TimelineScoreEdit } from './timeline-rebuild-simulate.logic';
+import { foldFirstFaultLogs } from './timeline-fold-first-fault.logic';
 
 // Fonte canônica do tipo movida para `point-log-merge.ts`. Re-exportado para
 // manter a API pública existente (rotas de relatório, shadow-replay, testes).
@@ -43,6 +44,8 @@ export function rebuildTimelineFromPointLogs(
   doublesConfig?: DoublesConfig,
 ): TimelinePoint[] {
   if (pointLogs.length === 0) return history;
+  const effectiveLogs = foldFirstFaultLogs(pointLogs);
+  if (effectiveLogs.length === 0) return history;
 
   const config: ScoringEngineConfig = {
     format: format as ScoringEngineConfig['format'],
@@ -52,13 +55,9 @@ export function rebuildTimelineFromPointLogs(
     ...(doublesConfig ? { doubles: doublesConfig } : {}),
   };
 
-  // Caminho nominal: history cobre todos os PointLog — preserva stateBefore
-  // exatamente como persistido (inclui situações pós-edição manual e
-  // tiebreaks que seriam custosos de ressuscitar pela simulação), apenas
-  // sobrescrevendo as anotações detalhadas com os dados frescos do PointLog.
-  if (history.length >= pointLogs.length) {
+  if (history.length >= effectiveLogs.length) {
     return history.map((p, i) => {
-      const merged = mergeWithPointLog(p, pointLogs[i], i + 1);
+      const merged = mergeWithPointLog(p, effectiveLogs[i], i + 1);
       if (isPointDecisiveDeuce(p.gameScore, format as TennisFormat)) {
         merged.isBreakPoint = true;
         merged.isGameBall = true;
@@ -67,13 +66,7 @@ export function rebuildTimelineFromPointLogs(
     });
   }
 
-  // Caminho de RECONSTRUÇÃO: history incompleto (ou vazio). Simula o placar
-  // acumulado a partir do estado inicial, aplicando cada PointLog no engine.
-  // Cada `HistoryEntry.stateBefore` devolvido carrega o placar real do
-  // momento daquele ponto (games/game/set/server/BP/GB/SB), e o `point`
-  // carrega os metadados brutos — depois sobrescrevemos as anotações com os
-  // dados frescos do PointLog correspondente.
-  const simulatedHistory = simulateScoreFromPointLogs(pointLogs, config, scoreEdits);
+  const simulatedHistory = simulateScoreFromPointLogs(effectiveLogs, config, scoreEdits);
   const enriched = enrichPointsFromHistory(simulatedHistory, player1Id, player2Id, config.format);
-  return enriched.map((p, i) => mergeWithPointLog(p, pointLogs[i], i + 1));
+  return enriched.map((p, i) => mergeWithPointLog(p, effectiveLogs[i], i + 1));
 }

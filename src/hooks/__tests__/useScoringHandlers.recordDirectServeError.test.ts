@@ -10,8 +10,8 @@ describe('useScoringHandlers › recordDirectServeError', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it('registra firstServeError sem effect/direction e avança para o 2º saque', () => {
-    const ctx = createMockContext({ engineRef: { current: {} as any } });
+  it('registra firstServeError sem effect/direction, avança para o 2º saque e persiste FAULT_FIRST', () => {
+    const ctx = createMockContext({ engineRef: { current: { getState: () => ({ server: 'player1' }) } as any } });
     const { result } = renderHook(() => useScoringHandlers(ctx));
     act(() => { result.current.recordDirectServeError('out', 'first'); });
     expect(ctx.openServeErrorModal).toHaveBeenCalledWith('out', 'first');

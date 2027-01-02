@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import type { CourtZone } from '@/core/scoring/rally.types';
+import type { RallyErrorOutcome } from '@/core/scoring/court-allowed-zone.types';
 
 export type HowPointEnded = 'ACE' | 'SERVE_FAULT' | 'WINNER' | 'ERRO_FORCADO' | 'ERRO_NAO_FORCADO';
 export type WhereWinner = 'devolvendo' | 'sacando' | 'fundo' | 'voleio' | 'passando';
@@ -21,6 +22,8 @@ export interface PointAnnotationFlowState {
   winner: 'player1' | 'player2';
   /** Último pique marcado no ponto (toggle "Pique" no footer) — zera no reset. */
   courtZone: CourtZone | null;
+  /** Desfecho do erro (OUT/NET) escolhido no modal de quique — pré-seleciona subtipo2. */
+  errorOutcome: RallyErrorOutcome | null;
 }
 
 const initialState = (winner: 'player1' | 'player2'): PointAnnotationFlowState => ({
@@ -29,6 +32,7 @@ const initialState = (winner: 'player1' | 'player2'): PointAnnotationFlowState =
   whereWinner: null,
   winner,
   courtZone: null,
+  errorOutcome: null,
 });
 
 export function usePointAnnotationFlow(defaultWinner: 'player1' | 'player2') {
@@ -54,6 +58,10 @@ export function usePointAnnotationFlow(defaultWinner: 'player1' | 'player2') {
     setFlow((prev) => ({ ...prev, courtZone }));
   }, []);
 
+  const setErrorOutcome = useCallback((errorOutcome: RallyErrorOutcome | null) => {
+    setFlow((prev) => ({ ...prev, errorOutcome }));
+  }, []);
+
   const backToHowEnded = useCallback(() => {
     setFlow((prev) => initialState(prev.winner));
   }, []);
@@ -69,6 +77,7 @@ export function usePointAnnotationFlow(defaultWinner: 'player1' | 'player2') {
     setWhereWinner,
     setWinner,
     setCourtZone,
+    setErrorOutcome,
     backToHowEnded,
     reset,
     isHowEnded: flow.step === 'how-ended',

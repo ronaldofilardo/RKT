@@ -23,7 +23,7 @@ export function resolveDemoPiqueLabel(pending: DemoPendingPique | null, serveSte
 }
 
 export function canInvertDemoPiqueSide(pending: DemoPendingPique | null): boolean {
-  return !(pending?.kind === 'how-ended' && pending.option === 'ACE');
+  return pending?.kind === 'how-ended' && pending.option !== 'ACE';
 }
 
 export function demoWinnerForWhere(where: 'sacando' | 'devolvendo', server: 'player1' | 'player2'): 'player1' | 'player2' {

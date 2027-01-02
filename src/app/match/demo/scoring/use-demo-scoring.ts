@@ -6,6 +6,7 @@ import { getOnboardingContent } from '@/app/onboarding/onboarding-content';
 import { clearActiveTourSession, readActiveTourSession, type ActiveTourState } from '@/lib/onboarding-tour-flags';
 import type { HowPointEnded, WhereWinner } from '@/components/scoring/usePointAnnotationFlow';
 import type { CourtZone } from '@/core/scoring/rally.types';
+import { courtSide } from '@/core/scoring/doubles-members';
 import { awardDemoPoint, createInitialDemoState, recordDemoServeFault, undoDemoState } from './demo-scoring.state';
 import { toDemoRealScoreState } from './demo-scoring.fixtures';
 import {
@@ -82,6 +83,7 @@ export function useDemoScoring() {
     piqueSide: resolveDemoPiqueSide(pendingPique, scoreState.server),
     piqueActionLabel: resolveDemoPiqueLabel(pendingPique, demo.serveStep),
     piqueAllowInvertSide: canInvertDemoPiqueSide(pendingPique),
+    piqueServeCourtSide: courtSide(scoreState),
     aceDetails, dfDetails, pique, piqueConfirmOpen, tour, tourContent, tourStep, notice, flash, resetFlow, closeDemo,
     moveTour, award, undo: () => setDemo(undoDemoState), togglePique, confirmEnablePique,
     cancelEnablePique: () => setPiqueConfirmOpen(false), setPendingWinner, onBack,

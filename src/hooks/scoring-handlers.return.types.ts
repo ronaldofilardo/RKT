@@ -15,24 +15,32 @@ export interface ScoringHandlersReturn {
   returnToPreviousScreen: (serveStep: 'none' | 'second') => void;
     openAceModal: () => void;
   recordAceDirectly: (
-    courtZone?: import("@/core/scoring/rally.types").CourtZone
+    courtZone?: import("@/core/scoring/rally.types").CourtZone,
+    effect?: string,
+    direction?: string,
+    courtSide?: 'deuce' | 'ad',
   ) => void;
 
   openPointDetails: (side: "player1" | "player2") => void;
   confirmServerEffect: (
     effect?: string,
     direction?: string,
-    courtZone?: import("@/core/scoring/rally.types").CourtZone
+    courtZone?: import("@/core/scoring/rally.types").CourtZone,
+    courtSide?: 'deuce' | 'ad',
   ) => void;
   confirmServeError: (
     effect?: string,
     direction?: string,
-    courtZone?: import("@/core/scoring/rally.types").CourtZone
+    courtZone?: import("@/core/scoring/rally.types").CourtZone,
+    courtSide?: 'deuce' | 'ad',
   ) => void;
   recordDirectServeError: (
     errorType: "out" | "net",
     step: "first" | "second",
-    courtZone?: import("@/core/scoring/rally.types").CourtZone
+    courtZone?: import("@/core/scoring/rally.types").CourtZone,
+    effect?: string,
+    direction?: string,
+    courtSide?: 'deuce' | 'ad',
   ) => void;
   cancelServeError: () => void;
   confirmPointDetails: (

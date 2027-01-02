@@ -12,6 +12,7 @@ export const POINT_PAYLOAD_KEYS = [
   'isFirstServe',
   'isSecondServe',
   'firstFaultDetail',
+  'courtSide',
 ] as const;
 
 export type PointPayloadKey = (typeof POINT_PAYLOAD_KEYS)[number];
@@ -28,6 +29,7 @@ export interface PointPayload {
   isFirstServe?: boolean;
   isSecondServe?: boolean;
   firstFaultDetail?: PointFlow['firstFaultDetail'];
+  courtSide?: 'deuce' | 'ad';
 }
 
 export function buildPointPayload(
@@ -52,5 +54,6 @@ export function buildPointPayload(
     isFirstServe: flow.isFirstServe ?? undefined,
     isSecondServe: flow.isSecondServe ?? undefined,
     firstFaultDetail: flow.firstFaultDetail ?? undefined,
+    courtSide: flow.courtSide ?? undefined,
   };
 }

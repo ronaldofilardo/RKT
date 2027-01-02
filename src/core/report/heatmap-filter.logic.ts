@@ -2,10 +2,18 @@ import type { CourtScope } from './court-zone-scope.logic';
 import type { HeatmapSpot } from './heatmap-stats.logic';
 
 export type HeatmapScopeFilterValue = 'all' | CourtScope;
+export type HeatmapServeSideFilterValue = 'all' | 'deuce' | 'ad';
+
+export const SERVE_HEATMAP_POINT_TYPES = new Set(['ACE', 'FAULT_FIRST', 'DOUBLE_FAULT']);
+
+export function isServeHeatmapPointType(pointType: string | null): boolean {
+  return pointType !== null && SERVE_HEATMAP_POINT_TYPES.has(pointType);
+}
 
 export interface HeatmapFilter {
   pointType: string | null;
   courtScope: HeatmapScopeFilterValue;
+  serveCourtSide: HeatmapServeSideFilterValue;
   situacao: string | null;
   golpe: string | null;
   direcao: string | null;
@@ -15,6 +23,7 @@ export interface HeatmapFilter {
 export const EMPTY_HEATMAP_FILTER: HeatmapFilter = {
   pointType: null,
   courtScope: 'all',
+  serveCourtSide: 'all',
   situacao: null,
   golpe: null,
   direcao: null,
@@ -34,6 +43,7 @@ export function hasActiveHeatmapFilter(filter: HeatmapFilter): boolean {
   return Boolean(
     filter.pointType ||
     filter.courtScope !== 'all' ||
+    filter.serveCourtSide !== 'all' ||
     filter.situacao ||
     filter.golpe ||
     filter.direcao ||
@@ -49,6 +59,7 @@ export function filterHeatmapSpots(spots: HeatmapSpot[], filter: HeatmapFilter):
     (s) =>
       matchesKey(s.pointType, filter.pointType) &&
       (filter.courtScope === 'all' || s.courtScope === filter.courtScope) &&
+      (filter.serveCourtSide === 'all' || s.courtSide === filter.serveCourtSide) &&
       matchesKey(s.situacao, filter.situacao) &&
       matchesKey(s.golpe, filter.golpe) &&
       matchesKey(s.direcao, filter.direcao) &&

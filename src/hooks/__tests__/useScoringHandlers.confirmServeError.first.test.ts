@@ -7,10 +7,10 @@ import { act, renderHook } from '@testing-library/react';
 import { useScoringHandlers } from '@/hooks/useScoringHandlers';
 
 describe('useScoringHandlers › confirmServeError › erro no 1º saque', () => {
-  it('fecha o modal e avança para o segundo saque', () => {
+  it('fecha o modal, avança para o segundo saque e persiste FAULT_FIRST', () => {
     const ctx = createMockContext({
       serveErrorState: pendingServeError('out', 'first'),
-      engineRef: { current: {} as any },
+      engineRef: { current: { getState: () => ({ server: 'player1' }) } as any },
     });
     const { result } = renderHook(() => useScoringHandlers(ctx));
     result.current.confirmServeError('flat', 'cruzada');
@@ -27,7 +27,7 @@ describe('useScoringHandlers › confirmServeError › erro no 1º saque', () =>
   it('registra effect/direction undefined quando não informados', () => {
     const ctx = createMockContext({
       serveErrorState: pendingServeError('net', 'first'),
-      engineRef: { current: {} as any },
+      engineRef: { current: { getState: () => ({ server: 'player1' }) } as any },
     });
     const { result } = renderHook(() => useScoringHandlers(ctx));
     result.current.confirmServeError(undefined, undefined);

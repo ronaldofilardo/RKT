@@ -23,6 +23,7 @@ interface PointDetailsModalProps {
   doubles?: PointDetailsDoublesInfo;
   howEnded?: import('@/core/scoring/rally.types').RallyTipo;
   whereWinner?: import('@/core/scoring/rally.types').RallySituacao;
+  initialSubtipo2?: import('@/core/scoring/rally.types').RallySubtipo2;
   disableKeyboard?: boolean;
   portalContainer?: HTMLElement | null;
 }
@@ -47,12 +48,8 @@ export function PointDetailsModal(props: PointDetailsModalProps) {
   return createPortal(
     <div className={overlayClass}>
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        role="button"
-        tabIndex={-1}
-        aria-label="Fechar modal"
-        onClick={dismiss.requestDismiss}
-        onKeyDown={(e) => { if (e.key === 'Escape') dismiss.requestDismiss(); }}
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm" role="button" tabIndex={-1} aria-label="Fechar modal"
+        onClick={dismiss.requestDismiss} onKeyDown={(e) => { if (e.key === 'Escape') dismiss.requestDismiss(); }}
       />
       <div
         className={dialogClass}

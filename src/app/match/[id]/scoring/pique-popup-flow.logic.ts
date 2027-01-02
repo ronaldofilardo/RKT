@@ -1,6 +1,7 @@
 import type { ServeInlineControlsProps } from '@/components/scoring/serve-inline.types';
 import type { HowPointEnded } from '@/components/scoring/usePointAnnotationFlow';
 import type { PiqueTriggerDescriptor } from '@/components/scoring/pique-action-label.logic';
+import type { PiqueRegisterMeta } from '@/components/scoring/pique-court-modal';
 import type { CourtZone } from '@/core/scoring/rally.types';
 import type { ScoringAnnotationFlow } from './use-scoring-annotation-flow';
 import { deriveCourtSide, type CourtSide } from './derive-court-side.logic';
@@ -24,23 +25,28 @@ export function resolvePendingPiqueSide(pending: PendingPiqueTrigger | null, cur
 export function applyPiqueRegister(params: {
   current: PendingPiqueTrigger | null;
   zone: CourtZone;
+  meta?: PiqueRegisterMeta;
   annotation: ScoringAnnotationFlow;
   serveControls?: ServeInlineControlsProps;
   aceDetailsEnabled: boolean;
   dfDetailsEnabled: boolean;
 }): void {
-  const { current, zone, annotation, serveControls, aceDetailsEnabled, dfDetailsEnabled } = params;
+  const { current, zone, meta, annotation, serveControls, aceDetailsEnabled, dfDetailsEnabled } = params;
   if (!current) return;
+  const serveMeta = meta ? { effect: meta.effect, direction: meta.direction, courtSide: meta.serveCourtSide } : undefined;
   if (current.kind === 'fault') {
+    annotation.setErrorOutcome?.(null);
     annotation.setCourtZone(dfDetailsEnabled ? zone : null);
-    serveControls?.onAction(current.faultType, zone);
+    serveControls?.onAction(current.faultType, zone, serveMeta);
     return;
   }
   if (current.option === 'ACE') {
+    annotation.setErrorOutcome?.(null);
     annotation.setCourtZone(aceDetailsEnabled ? zone : null);
-    annotation.selectHowEnded('ACE', zone);
+    annotation.selectHowEnded('ACE', zone, serveMeta);
     return;
   }
+  annotation.setErrorOutcome?.(meta?.errorOutcome ?? null);
   annotation.setCourtZone(zone);
   annotation.selectHowEnded(current.option);
 }

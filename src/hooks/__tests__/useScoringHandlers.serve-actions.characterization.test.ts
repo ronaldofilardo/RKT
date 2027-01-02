@@ -62,14 +62,17 @@ describe('createServeActionsService — characterization (pré-corte #10)', () =
     }));
   });
 
-  it('confirmServeError no 1º saque grava firstServeError e vai a second sem applyPoint', () => {
+  it('confirmServeError no 1º saque grava firstServeError, vai a second e persiste FAULT_FIRST', () => {
     const { service, deps } = makeService({
       serveErrorState: { serveStep: 'first', firstServeError: null, pendingServeError: { errorType: 'out', serveStep: 'first' } },
     });
     service.confirmServeError('body', 'middle');
     expect(deps.setFirstServeError).toHaveBeenCalledWith({ errorType: 'out', serveEffect: 'body', direction: 'middle' });
     expect(deps.setServeStep).toHaveBeenCalledWith('second');
-    expect(deps.applyPoint).not.toHaveBeenCalled();
+    expect(deps.applyPoint).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'FAULT_FIRST', isFirstServe: true, isSecondServe: false, firstFault: true,
+      firstFaultDetail: { errorType: 'out', serveEffect: 'body', direction: 'middle' },
+    }));
   });
 
   it('confirmServeError no 2º saque aplica DOUBLE_FAULT após 50ms', () => {
@@ -83,7 +86,7 @@ describe('createServeActionsService — characterization (pré-corte #10)', () =
       { type: 'DOUBLE_FAULT', winnerId: 'p2', isFirstServe: false, isSecondServe: true }));
   });
 
-  it('recordDirectServeError(first) usa errorType clicado mesmo com pendingServeError divergente', () => {
+  it('recordDirectServeError(first) usa errorType clicado e persiste FAULT_FIRST', () => {
     const { service, deps } = makeService({
       serveErrorState: { serveStep: 'first', firstServeError: null, pendingServeError: { errorType: 'net', serveStep: 'first' } },
     });
@@ -91,7 +94,10 @@ describe('createServeActionsService — characterization (pré-corte #10)', () =
     expect(deps.openServeErrorModal).toHaveBeenCalledWith('out', 'first');
     expect(deps.setFirstServeError).toHaveBeenCalledWith({ errorType: 'out', serveEffect: undefined, direction: undefined });
     expect(deps.setServeStep).toHaveBeenCalledWith('second');
-    expect(deps.applyPoint).not.toHaveBeenCalled();
+    expect(deps.applyPoint).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'FAULT_FIRST', isFirstServe: true, isSecondServe: false, firstFault: true,
+      firstFaultDetail: { errorType: 'out', serveEffect: undefined, direction: undefined },
+    }));
   });
 
   it('trava isProcessingRef durante debounce de ACE impedindo cancelamento por clique duplo', () => {

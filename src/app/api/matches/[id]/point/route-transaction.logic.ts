@@ -13,6 +13,7 @@ import { resolveNextSequence } from './route-sequence.logic';
 import { applyPointWithMappedErrors, persistMatchPoint } from './route-apply.logic';
 import { createPointLogEntry } from './route-pointlog.logic';
 import { buildEngineConfig } from '@/core/scoring/engine-config';
+import { courtSide } from '@/core/scoring/doubles-members';
 
 export async function runPointTransaction(params: {
   matchId: string;
@@ -54,10 +55,11 @@ export async function runPointTransaction(params: {
       });
       finalServerId = doublesActors.finalServerId;
       calculatedReceiverId = doublesActors.calculatedReceiverId;
-      calculatedCourtSide = doublesActors.calculatedCourtSide;
+      calculatedCourtSide = data.courtSide ?? doublesActors.calculatedCourtSide;
       finalHitterId = doublesActors.finalHitterId;
     } else {
       validateSinglesActors({ matchId, match, data, engine });
+      calculatedCourtSide = data.courtSide ?? courtSide(prePointState);
     }
 
     const nextSequenceNumber = await resolveNextSequence(tx, matchId, data.sequenceNumber);

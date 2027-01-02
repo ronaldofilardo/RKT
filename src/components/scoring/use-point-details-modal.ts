@@ -16,19 +16,13 @@ import {
   useDoublesReceiverDefault,
   useDoublesHitterDefault,
 } from './point-details-doubles-candidates.logic';
+import { usePointDetailsSubtipo2Default } from './use-point-details-subtipo2-default';
 
 export type { PointDetailsDoublesInfo } from './use-point-details-modal.types';
 
 export function usePointDetailsModal({
-  winnerPlayerSide,
-  currentServer,
-  player1Name,
-  player2Name,
-  onConfirm,
-  onCancel,
-  doubles,
-  howEnded,
-  whereWinner,
+  winnerPlayerSide, currentServer, player1Name, player2Name, onConfirm, onCancel,
+  doubles, howEnded, whereWinner, initialSubtipo2,
 }: UsePointDetailsModalOptions) {
   const [mounted, setMounted] = useState(false);
   const [showNotesModal, setShowNotesModal] = useState(false);
@@ -55,6 +49,7 @@ export function usePointDetailsModal({
 
   useDoublesReceiverDefault(doubles, form, dispatch);
   useDoublesHitterDefault(doubles, form, hitterCandidates, dispatch);
+  usePointDetailsSubtipo2Default(initialSubtipo2, form, dispatch);
 
   const refs = usePointDetailsSectionRefs(form, vencedor, mounted);
   const cancelCurrentAction = useCallback(() => { onCancel(); }, [onCancel]);

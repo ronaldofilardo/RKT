@@ -8,10 +8,13 @@ import type { ScoringPageDerived, ScoringPageEffects, ScoringPageState } from '.
 import type { ServeMatchPointPending } from './use-serve-match-point-confirm';
 import { deriveAnnotationStepFlags, isMatchPointActive } from './scoring-annotation-flow.logic';
 
+import type { ServePiqueMeta } from '@/components/scoring/serve-inline.types';
+
 export interface ScoringAnnotationFlowOptions {
   onServeAction?: (
     action: 'ace' | 'out' | 'net',
-    courtZone?: import('@/core/scoring/rally.types').CourtZone
+    courtZone?: import('@/core/scoring/rally.types').CourtZone,
+    meta?: ServePiqueMeta,
   ) => void;
   dfDetailsEnabled?: boolean;
   requestServeConfirm?: (next: ServeMatchPointPending) => boolean;
@@ -74,6 +77,7 @@ export function useScoringAnnotationFlow(
     flow,
     scoreState: state.scoreState,
     isDoubles,
+    isDecidingPoint: Boolean(derived.isDecidingPoint),
     isActive,
     hasFirstServeError,
     serveStep: state.serveErrorState?.serveStep ?? 'none',
@@ -83,6 +87,7 @@ export function useScoringAnnotationFlow(
     situacao: resolveRallySituacao(flow.whereWinner),
     ...deriveAnnotationStepFlags(isActive, annotation, state.activeModal),
     setCourtZone: annotation.setCourtZone,
+    setErrorOutcome: annotation.setErrorOutcome,
     backToHowEnded,
     ...callbacks,
   };
