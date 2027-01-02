@@ -2,7 +2,7 @@ import type { Metadata, Route } from 'next';
 import type { ReactNode } from 'react';
 import { headers } from 'next/headers';
 import Link from 'next/link';
-import { findHelpPerfil } from '@content/help';
+import { findHelpPerfilMeta } from '@content/help/meta';
 import { homeForProfileString } from '@/core/access/home';
 import { perfilSlugForArea } from '@/core/help/help-perfil.logic';
 import { BrandLogo } from '@/components/ui/brand-logo';
@@ -22,7 +22,7 @@ export default async function HelpLayout({ children }: { children: ReactNode }) 
   const area = requestHeaders.get('x-active-area');
   const returnHref = homeForProfileString(area);
   const perfilSlug = perfilSlugForArea(area);
-  const perfil = perfilSlug ? findHelpPerfil(perfilSlug) : null;
+  const perfil = perfilSlug ? findHelpPerfilMeta(perfilSlug) : null;
   const sidebarItems = perfil?.articles.map(({ slug, title, soon }) => ({ slug, title, soon })) ?? [];
 
   return (

@@ -1,7 +1,6 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
-import remarkGfm from 'remark-gfm';
 
 const isProd = process.env.NODE_ENV === 'production';
 const isHttpsProd = isProd && (
@@ -68,11 +67,18 @@ const nextConfig: NextConfig = {
   ],
   typedRoutes: true,
   transpilePackages: ['jose'],
+  serverExternalPackages: ['bcryptjs'],
+  experimental: {
+    webpackBuildWorker: true,
+    parallelServerCompiles: true,
+    parallelServerBuildTraces: true,
+  },
   images: {
     remotePatterns: [],
   },
   eslint: {
-    ignoreDuringBuilds: false,
+    // ESLint roda separado no CI (`pnpm lint`); `next lint` no build é deprecated no Next 15.5 e removido no Next 16.
+    ignoreDuringBuilds: true,
   },
   typescript: {
     tsconfigPath: "./tsconfig.json",
@@ -103,17 +109,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        fs: false,
-        net: false,
-        tls: false,
-      };
-    }
-    return config;
-  },
 };
 
 const withMDX = createMDX({
@@ -122,7 +117,7 @@ const withMDX = createMDX({
     // e seu jsx-runtime quebra ao ler internals renomeados. Aponta o MDX para o
     // mesmo runtime usado pelo resto da aplicação.
     jsxImportSource: 'next/dist/compiled/react',
-    remarkPlugins: [remarkGfm],
+    remarkPlugins: ['remark-gfm'],
   },
 });
 

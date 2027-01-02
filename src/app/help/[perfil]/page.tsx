@@ -1,7 +1,8 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { HELP_PERFIL_CONTENT, HELP_REFERENCIA_META, findHelpPerfil } from '@content/help';
+import { HELP_PERFIL_META, findHelpPerfilMeta } from '@content/help/meta';
+import { HELP_REFERENCIA_META } from '@content/help/referencia-meta';
 import { findHelpFlowchart } from '@content/help/flowcharts';
 import { AcademyRoadmap } from '@/components/help/academy-roadmap';
 import { FlowchartModal } from '@/components/help/flowchart';
@@ -12,12 +13,12 @@ interface HelpPerfilPageProps {
 }
 
 export function generateStaticParams() {
-  return HELP_PERFIL_CONTENT.map((perfil) => ({ perfil: perfil.slug }));
+  return HELP_PERFIL_META.map((perfil) => ({ perfil: perfil.slug }));
 }
 
 export default async function HelpPerfilPage({ params }: HelpPerfilPageProps) {
   const { perfil: perfilSlug } = await params;
-  const perfil = findHelpPerfil(perfilSlug);
+  const perfil = findHelpPerfilMeta(perfilSlug);
   if (!perfil) notFound();
   const flowchart = findHelpFlowchart(perfil.slug);
 
