@@ -1,6 +1,6 @@
 import type { ClubMatchItem } from './types';
 
-export function deriveClubMatchActionFlags(params: {
+interface ActionFlagsParams {
   match: ClubMatchItem;
   isManager: boolean;
   isCreator: boolean;
@@ -15,20 +15,37 @@ export function deriveClubMatchActionFlags(params: {
   hasOnEditInfo?: boolean;
   hasOnDelete: boolean;
   hasOnDeleteRequest: boolean;
-}) {
-  const { match: m, isManager, isCreator, isClubOwned = true, isPrivateOrCircle = false, canAnnotate, isAnnotateInProgress, canFinish } = params;
+}
+
+function resolveShowAssign(params: ActionFlagsParams, isPrivateOrCircle: boolean): boolean {
+  if (!params.hasOnAssign) return false;
+  if (isPrivateOrCircle) return params.isManager && params.isCreator;
+  return params.isManager || !params.match.sourceMatchId;
+}
+
+function resolveShowAnnotate(params: ActionFlagsParams, isUnfinished: boolean): boolean {
+  if (!params.hasOnAnnotate) return false;
+  if (!params.isManager && !params.isCreator) return false;
+  return params.canAnnotate ?? isUnfinished;
+}
+
+function resolveManageFlags(params: ActionFlagsParams, isClubOwned: boolean) {
+  return {
+    showEdit: Boolean(params.hasOnEditInfo) && isClubOwned,
+    showDelete: params.isManager && isClubOwned && params.hasOnDelete,
+    showDeleteRequest: !params.isManager && params.isCreator && params.hasOnDeleteRequest,
+  };
+}
+
+export function deriveClubMatchActionFlags(params: ActionFlagsParams) {
+  const { match: m, isClubOwned = true, isPrivateOrCircle = false } = params;
   const isUnfinished = m.state !== 'FINISHED' && m.state !== 'CANCELLED';
-  const showAssign = isPrivateOrCircle
-    ? params.hasOnAssign && isManager && isCreator
-    : params.hasOnAssign && (isManager || !m.sourceMatchId);
   return {
     isUnfinished,
-    continuing: isAnnotateInProgress ?? m.state === 'IN_PROGRESS',
-    showAssign,
-    showAnnotate: params.hasOnAnnotate && (isManager || isCreator) && (canAnnotate ?? isUnfinished),
-    showFinish: params.hasOnFinish && Boolean(canFinish),
-    showEdit: Boolean(params.hasOnEditInfo) && isClubOwned,
-    showDelete: isManager && isClubOwned && params.hasOnDelete,
-    showDeleteRequest: !isManager && isCreator && params.hasOnDeleteRequest,
+    continuing: params.isAnnotateInProgress ?? m.state === 'IN_PROGRESS',
+    showAssign: resolveShowAssign(params, isPrivateOrCircle),
+    showAnnotate: resolveShowAnnotate(params, isUnfinished),
+    showFinish: params.hasOnFinish && Boolean(params.canFinish),
+    ...resolveManageFlags(params, isClubOwned),
   };
 }

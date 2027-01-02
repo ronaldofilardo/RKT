@@ -28,6 +28,30 @@ const EMPTY_STATE: TargetExemptionState = {
   lastClosedAccessPlanTier: null,
 };
 
+function toGrantedPlanTier(tier?: string | null): GrantedGuardianPlanTier | null {
+  return isGrantedGuardianPlanTier(tier) ? tier : null;
+}
+
+async function evaluateActiveGrant(
+  activeAccess: AccessGrantExemptionRecord,
+  target: { ctId?: string | null; userId?: string | null },
+  now: Date,
+) {
+  const matchesInWindow = activeAccess.matchesEnabled
+    ? await countExemptionMatchesSince(target, resolveMatchCountWindowStart(activeAccess, now), activeAccess.grantedPlanTier ?? null)
+    : 0;
+  const accessEvaluation = evaluateAccessGrant(activeAccess, matchesInWindow, now);
+  if (accessEvaluation?.exhausted) {
+    await markExemptionExhausted(
+      activeAccess.id,
+      target,
+      now,
+      activeAccess.matchesEnabled ? matchesInWindow : undefined,
+    );
+  }
+  return accessEvaluation;
+}
+
 export async function loadTargetExemptionState(
   target: { ctId?: string | null; userId?: string | null },
   now: Date = new Date(),
@@ -42,34 +66,14 @@ export async function loadTargetExemptionState(
   const activeAccess = (rows.find((r) => r.layer === 'ACCESS_GRANT' && r.status === 'ACTIVE') ?? null) as AccessGrantExemptionRecord | null;
   const feeDiscount = (rows.find((r) => r.layer === 'FEE_DISCOUNT' && r.status === 'ACTIVE') ?? null) as FeeDiscountExemptionRecord | null;
   const closedAccess = rows.find((r) => r.layer === 'ACCESS_GRANT' && (r.status === 'REVOKED' || r.status === 'EXHAUSTED'));
-  let trialBlockedByExemption = Boolean(closedAccess);
-  let lastClosedAccessPlanTier: GrantedGuardianPlanTier | null = isGrantedGuardianPlanTier(closedAccess?.grantedPlanTier)
-    ? closedAccess.grantedPlanTier
-    : null;
-
-  let accessEvaluation: AccessGrantEvaluation | null = null;
-  if (activeAccess) {
-    const matchesInWindow = activeAccess.matchesEnabled
-      ? await countExemptionMatchesSince(target, resolveMatchCountWindowStart(activeAccess, now), activeAccess.grantedPlanTier ?? null)
-      : 0;
-    accessEvaluation = evaluateAccessGrant(activeAccess, matchesInWindow, now);
-    if (accessEvaluation?.exhausted) {
-      await markExemptionExhausted(
-        activeAccess.id,
-        target,
-        now,
-        activeAccess.matchesEnabled ? matchesInWindow : undefined,
-      );
-      trialBlockedByExemption = true;
-      lastClosedAccessPlanTier = isGrantedGuardianPlanTier(activeAccess.grantedPlanTier) ? activeAccess.grantedPlanTier : null;
-    }
-  }
+  const accessEvaluation = activeAccess ? await evaluateActiveGrant(activeAccess, target, now) : null;
+  const exhausted = Boolean(accessEvaluation?.exhausted);
 
   return {
     accessGrant: accessEvaluation?.active ? activeAccess : null,
     accessEvaluation,
     feeDiscount,
-    trialBlockedByExemption,
-    lastClosedAccessPlanTier,
+    trialBlockedByExemption: Boolean(closedAccess) || exhausted,
+    lastClosedAccessPlanTier: toGrantedPlanTier(exhausted ? activeAccess?.grantedPlanTier : closedAccess?.grantedPlanTier),
   };
 }

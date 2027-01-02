@@ -9,6 +9,36 @@ import {
 
 export type { LoadedMatchForGet } from './route-get-access-helpers.logic';
 
+async function loadParticipantCtIds(
+  match: LoadedMatchForGet,
+  participantPlayerIds: string[],
+  isOfficialDerived: boolean,
+): Promise<string[]> {
+  if (!prisma.playerCT?.findMany || (!match.ctId && !isOfficialDerived)) return [];
+  const where = match.ctId
+    ? { playerId: { in: participantPlayerIds }, status: 'ACTIVE' as const, ctId: match.ctId }
+    : { playerId: { in: participantPlayerIds }, status: 'ACTIVE' as const };
+  const raw = await prisma.playerCT.findMany({ where, select: { ctId: true } });
+  const playerCts = Array.isArray(raw) ? raw : [];
+  return [...new Set(playerCts.map((pc) => pc.ctId))];
+}
+
+function buildMatchAccess(
+  match: LoadedMatchForGet,
+  participantPlayerIds: string[],
+  participantCtIds: string[],
+): MatchAccess {
+  return {
+    createdByUserId: match.createdByUserId ?? undefined,
+    ctId: match.ctId ?? undefined,
+    isTemplate: false,
+    isOfficialClubAnnotation: Boolean(match.isOfficialClubAnnotation),
+    annotatorUserIds: (match.annotationSessions ?? []).map((s) => s.annotatorUserId),
+    participantPlayerIds,
+    participantCtIds,
+  };
+}
+
 export async function resolveGetMatchAccess(
   actor: Actor,
   match: LoadedMatchForGet,
@@ -24,28 +54,12 @@ export async function resolveGetMatchAccess(
     return resolveTemplateGetAccess(actor, match, participantPlayerIds);
   }
 
-  let participantCtIds: string[] = [];
   const isOfficialDerived = Boolean(match.sourceMatchId && match.isOfficialClubAnnotation);
-  if (prisma.playerCT?.findMany && (match.ctId || isOfficialDerived)) {
-    const where = match.ctId
-      ? { playerId: { in: participantPlayerIds }, status: 'ACTIVE' as const, ctId: match.ctId }
-      : { playerId: { in: participantPlayerIds }, status: 'ACTIVE' as const };
-    const raw = await prisma.playerCT.findMany({ where, select: { ctId: true } });
-    const playerCts = Array.isArray(raw) ? raw : [];
-    participantCtIds = [...new Set(playerCts.map((pc) => pc.ctId))];
-  }
+  const participantCtIds = await loadParticipantCtIds(match, participantPlayerIds, isOfficialDerived);
+  const matchAccess = buildMatchAccess(match, participantPlayerIds, participantCtIds);
+  const readOptions = isOfficialDerived ? { allowParticipantClubGestor: true } : undefined;
 
-  const matchAccess: MatchAccess = {
-    createdByUserId: match.createdByUserId ?? undefined,
-    ctId: match.ctId ?? undefined,
-    isTemplate: false,
-    isOfficialClubAnnotation: Boolean(match.isOfficialClubAnnotation),
-    annotatorUserIds: (match.annotationSessions ?? []).map((s) => s.annotatorUserId),
-    participantPlayerIds,
-    participantCtIds,
-  };
-
-  if (!canReadMatch(actor, matchAccess, isOfficialDerived ? { allowParticipantClubGestor: true } : undefined)) {
+  if (!canReadMatch(actor, matchAccess, readOptions)) {
     return {
       ok: false,
       response: NextResponse.json(
