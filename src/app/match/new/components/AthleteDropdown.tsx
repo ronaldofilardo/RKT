@@ -57,7 +57,7 @@ export function AthleteDropdown({
       <button
         type="button"
         onClick={onToggle}
-        className={`w-full px-3 py-3 border border-white/10 rounded-lg text-left flex items-center justify-between bg-telemetry-elevated hover:border-white/20 text-telemetry-text-primary`}
+        className={`w-full px-3 py-3 border border-telemetry-border/10 rounded-lg text-left flex items-center justify-between bg-telemetry-elevated hover:border-telemetry-border/20 text-telemetry-text-primary`}
       >
         <span className={selectedAthlete ? 'text-telemetry-text-primary font-medium' : 'text-telemetry-text-muted/50'}>
           {selectedAthlete?.name || 'Selecione...'}

@@ -1,6 +1,7 @@
 'use client';
 
 import { abbreviatePlayerName } from './doubles-name-abbreviation.logic';
+import { TennisBallIcon } from '@/components/ui/tennis-ball-icon';
 import { EditScoreServerPair } from './edit-score-server-pair';
 
 export interface DoublesInfo {
@@ -38,13 +39,13 @@ export function EditScoreServerDoubles({
   const p2PartnerId = doubles?.player2PartnerId || 'p2p';
 
   return (
-    <div className="p-2.5 rounded-lg bg-telemetry-card border border-white/10 space-y-2">
+    <div className="p-2.5 rounded-lg bg-telemetry-card border border-telemetry-border/10 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-telemetry-text-primary flex items-center gap-1.5">
-          <span>🎾</span>
+          <TennisBallIcon className="w-3.5 h-3.5 text-telemetry-volt shrink-0" />
           <span>Sacador do game atual</span>
         </span>
-        <span className="text-[10px] text-telemetry-text-muted">
+        <span className="text-xs text-telemetry-text-muted">
           Selecione quem saca
         </span>
       </div>
@@ -52,7 +53,7 @@ export function EditScoreServerDoubles({
       <div className="grid grid-cols-2 gap-2.5">
         {/* Dupla 1 */}
         <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-telemetry-blue/25 space-y-1">
-          <span className="text-[10px] font-bold text-telemetry-blue-light block uppercase tracking-wider">
+          <span className="text-xs font-bold text-telemetry-blue-light block">
             Dupla 1
           </span>
           <EditScoreServerPair
@@ -72,8 +73,8 @@ export function EditScoreServerDoubles({
         </div>
 
         {/* Dupla 2 */}
-        <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-emerald-500/20 space-y-1">
-          <span className="text-[10px] font-bold text-emerald-400 block uppercase tracking-wider">
+        <div className="p-2 rounded-lg bg-telemetry-elevated/40 border border-telemetry-orange/35 space-y-1">
+          <span className="text-xs font-bold text-telemetry-orange-light block">
             Dupla 2
           </span>
           <EditScoreServerPair

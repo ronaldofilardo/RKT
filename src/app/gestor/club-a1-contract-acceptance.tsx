@@ -59,7 +59,7 @@ export function ClubA1ContractAcceptance({ ctId }: ClubA1ContractAcceptanceProps
   return (
     <Modal open onClose={noop} size="xl-form" showCloseButton={false} closeOnBackdrop={false} closeOnEscape={false} ariaLabelledBy="a1-modal-title" panelClassName="p-6 overflow-y-auto space-y-4">
       <div>
-        <p className="text-xs uppercase tracking-wide text-telemetry-blue-light font-semibold">Aceite Qualificado · Versão {doc.version}</p>
+        <p className="text-xs text-telemetry-blue-light font-semibold">Aceite Qualificado · Versão {doc.version}</p>
         <h2 id="a1-modal-title" className="text-lg font-bold mt-1">{doc.title}</h2>
       </div>
       <div className="max-h-56 overflow-y-auto rounded-lg border border-telemetry-border/20 bg-telemetry-base/60 p-4 text-xs leading-relaxed text-telemetry-text-muted whitespace-pre-line">
@@ -71,7 +71,7 @@ export function ClubA1ContractAcceptance({ ctId }: ClubA1ContractAcceptanceProps
         </label>
         <input id="a1-confirm-club-name" type="text" value={typedName} onChange={(e) => setTypedName(e.target.value)} placeholder="Nome do clube" className="w-full rounded-lg border border-telemetry-border/30 bg-telemetry-elevated px-3 py-2 text-xs text-telemetry-text-primary" />
         {clubError && (
-          <div role="alert" className="flex items-center justify-between gap-2 text-xs text-telemetry-error dark:text-red-300">
+          <div role="alert" className="flex items-center justify-between gap-2 text-xs text-telemetry-error">
             <span>{clubError}</span>
             <button type="button" onClick={loadClubName} className="underline font-semibold cursor-pointer shrink-0">Tentar novamente</button>
           </div>
@@ -81,7 +81,7 @@ export function ClubA1ContractAcceptance({ ctId }: ClubA1ContractAcceptanceProps
         <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 rounded border-telemetry-border/30" />
         <span>Li, compreendi e aceito integralmente o Contrato de Prestação de Serviços (A.1) em nome do clube.</span>
       </label>
-      {error && <p role="alert" className="text-xs text-telemetry-error dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="text-xs text-telemetry-error">{error}</p>}
       <button type="button" disabled={!canSubmit} aria-busy={submitting} onClick={handleConfirm} className="w-full rounded-lg bg-telemetry-blue py-2.5 text-sm font-semibold text-white transition-opacity disabled:opacity-40 cursor-pointer">
         {submitting ? 'Registrando aceite...' : 'Assinar e confirmar aceite'}
       </button>

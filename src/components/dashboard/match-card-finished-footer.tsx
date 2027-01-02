@@ -11,7 +11,7 @@ export function MatchCardFinishedFooter({ match }: MatchCardFinishedFooterProps)
 
   return (
     <div className="px-4 pb-2.5 pt-1.5 flex items-center justify-between text-xs font-medium text-telemetry-text-muted border-t border-telemetry-border/10 mt-1">
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-telemetry-volt">
+      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-telemetry-volt">
         <span aria-hidden="true" className="font-black text-sm">✓</span> Partida Finalizada
       </span>
       {formatted && (

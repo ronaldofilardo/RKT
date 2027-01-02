@@ -51,7 +51,7 @@ export function MatchCardAnnotateButton({ match }: { match: DashboardMatchPayloa
         {pending ? 'Abrindo...' : 'Anotar minha versão'}
       </button>
       {errorMessage && (
-        <span role="alert" className="max-w-[14rem] text-right text-xs text-red-500">
+        <span role="alert" className="max-w-[14rem] text-right text-xs text-telemetry-error">
           {errorMessage}
         </span>
       )}

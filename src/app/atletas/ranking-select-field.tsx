@@ -1,6 +1,6 @@
 import { RankingField } from './ranking-field';
 
-const selectClass = 'h-8 w-full rounded border border-white/10 bg-telemetry-elevated px-2 text-xs text-telemetry-text-primary focus:outline-none focus:ring-1 focus:ring-telemetry-volt';
+const selectClass = 'h-8 w-full rounded border border-telemetry-border/10 bg-telemetry-elevated px-2 text-xs text-telemetry-text-primary focus:outline-none focus:ring-1 focus:ring-telemetry-volt';
 
 interface RankingSelectFieldProps {
   id: string;

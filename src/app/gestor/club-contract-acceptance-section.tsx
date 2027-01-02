@@ -26,7 +26,7 @@ function formatDateTime(isoString: string | null) {
 
 export function ClubContractAcceptanceSection({ acceptance }: { acceptance: ContractAcceptance }) {
   return (
-    <section className="rounded-xl border border-white/10 bg-telemetry-elevated/50 p-4 space-y-3">
+    <section className="rounded-xl border border-telemetry-border/10 bg-telemetry-elevated/50 p-4 space-y-3">
       <h2 className="text-lg font-semibold text-telemetry-text-primary mb-2">Aceite do Contrato A.1</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
         <div>

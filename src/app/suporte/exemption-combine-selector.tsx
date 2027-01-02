@@ -25,7 +25,7 @@ const OPTIONS: Array<{ id: ExemptionCombineMode; badge: string; title: string; d
 export function ExemptionCombineSelector({ value, onChange }: ExemptionCombineSelectorProps) {
   return (
     <div className="my-1 p-2.5 rounded-lg bg-telemetry-elevated/50 border border-telemetry-border/30 space-y-2">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-telemetry-text-muted">
+      <p className="text-xs font-semibold text-telemetry-text-muted">
         Regra entre Prazo e Partidas
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Regra entre prazo e partidas">
@@ -45,12 +45,12 @@ export function ExemptionCombineSelector({ value, onChange }: ExemptionCombineSe
               }`}
             >
               <span className="flex items-center gap-1.5 font-semibold text-telemetry-text-primary">
-                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${active ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${active ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}>
                   {opt.badge}
                 </span>
                 {opt.title}
               </span>
-              <span className="block text-[11px] mt-1 leading-snug">{opt.desc}</span>
+              <span className="block text-xs mt-1 leading-snug">{opt.desc}</span>
             </button>
           );
         })}

@@ -36,7 +36,7 @@ export function getFinancialStatusBadge(status: string) {
     className: 'bg-telemetry-elevated text-telemetry-text-muted border-telemetry-border/20',
   };
   return (
-    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${cfg.className}`}>
+    <span className={`px-2 py-0.5 rounded text-xs font-semibold border ${cfg.className}`}>
       {cfg.label}
     </span>
   );

@@ -29,7 +29,7 @@ export function ShareSpectateWatcherRow({
         </div>
       </div>
       {item.isOnline && (
-        <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
+        <span className="text-xs px-2 py-0.5 rounded bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/35 font-medium">
           Online
         </span>
       )}

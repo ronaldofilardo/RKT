@@ -16,7 +16,7 @@ export function SportFormatSportField({ sportType, onSportChange }: SportFormatS
   }, []);
 
   return (
-    <section className="bg-telemetry-card rounded-xl border border-white/10 p-4">
+    <section className="bg-telemetry-card rounded-xl border border-telemetry-border/10 p-4">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <label htmlFor="sport-select" className="text-base font-semibold text-telemetry-text-primary w-40 shrink-0">
           ESPORTE *
@@ -26,7 +26,7 @@ export function SportFormatSportField({ sportType, onSportChange }: SportFormatS
           ref={sportSelectRef}
           value={sportType}
           onChange={(e) => onSportChange(e.target.value)}
-          className="flex-1 px-3 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary [color-scheme:dark]"
+          className="flex-1 px-3 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary [color-scheme:dark]"
           required
         >
           <option value="" disabled className="bg-telemetry-elevated text-telemetry-text-primary">

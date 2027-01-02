@@ -17,8 +17,8 @@ export function SetSummaryStatsSections({ p1, p2, isMatchTiebreak = false }: Set
 
   return (
     <>
-      <div className="bg-telemetry-elevated/40 border border-white/10 rounded-xl p-3.5 space-y-1">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-telemetry-text-muted mb-2">
+      <div className="bg-telemetry-elevated/40 border border-telemetry-border/10 rounded-xl p-3.5 space-y-1">
+        <h3 className="text-xs font-bold text-telemetry-text-muted mb-2">
           Saque & Eficiência
         </h3>
         <StatBarBilateral
@@ -36,9 +36,9 @@ export function SetSummaryStatsSections({ p1, p2, isMatchTiebreak = false }: Set
           p2Label={formatPct(p2.firstServePointsWonPct)}
         />
 
-        <div className="grid grid-cols-2 gap-2 pt-2 mt-2 border-t border-white/5">
+        <div className="grid grid-cols-2 gap-2 pt-2 mt-2 border-t border-telemetry-border/5">
           <div className="bg-telemetry-elevated/70 rounded-lg p-2 text-center">
-            <div className="text-[11px] text-telemetry-text-muted uppercase font-semibold mb-1">Aces</div>
+            <div className="text-xs text-telemetry-text-muted uppercase font-semibold mb-1">Aces</div>
             <div className="flex justify-around items-center font-sans tabular-nums font-bold text-sm">
               <span className="text-telemetry-blue">{p1.aces}</span>
               <span className="text-telemetry-text-muted text-xs">vs</span>
@@ -46,7 +46,7 @@ export function SetSummaryStatsSections({ p1, p2, isMatchTiebreak = false }: Set
             </div>
           </div>
           <div className="bg-telemetry-elevated/70 rounded-lg p-2 text-center">
-            <div className="text-[11px] text-telemetry-text-muted uppercase font-semibold mb-1">Duplas Faltas</div>
+            <div className="text-xs text-telemetry-text-muted uppercase font-semibold mb-1">Duplas Faltas</div>
             <div className="flex justify-around items-center font-sans tabular-nums font-bold text-sm">
               <span className="text-telemetry-blue">{p1.doubleFaults}</span>
               <span className="text-telemetry-text-muted text-xs">vs</span>
@@ -57,13 +57,13 @@ export function SetSummaryStatsSections({ p1, p2, isMatchTiebreak = false }: Set
       </div>
 
       {!isMatchTiebreak && (
-        <div className="bg-telemetry-elevated/40 border border-white/10 rounded-xl p-3.5 space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-telemetry-text-muted">
+        <div className="bg-telemetry-elevated/40 border border-telemetry-border/10 rounded-xl p-3.5 space-y-2">
+          <h3 className="text-xs font-bold text-telemetry-text-muted">
             Break Points
           </h3>
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-telemetry-elevated/70 rounded-lg p-2 text-center">
-              <div className="text-[11px] text-telemetry-text-muted font-medium mb-1">Convertidos (Devolução)</div>
+              <div className="text-xs text-telemetry-text-muted font-medium mb-1">Convertidos (Devolução)</div>
               <div className="flex justify-around items-center font-sans tabular-nums text-xs">
                 <span className="font-bold text-telemetry-blue">
                   {p1.breakPointsConverted}/{p1.breakPointsOpportunities} ({formatPct(p1.breakPointsConvertedPct)})
@@ -74,7 +74,7 @@ export function SetSummaryStatsSections({ p1, p2, isMatchTiebreak = false }: Set
               </div>
             </div>
             <div className="bg-telemetry-elevated/70 rounded-lg p-2 text-center">
-              <div className="text-[11px] text-telemetry-text-muted font-medium mb-1">Salvos (Saque)</div>
+              <div className="text-xs text-telemetry-text-muted font-medium mb-1">Salvos (Saque)</div>
               <div className="flex justify-around items-center font-sans tabular-nums text-xs">
                 <span className="font-bold text-telemetry-blue">
                   {p1.breakPointsSaved}/{p1.breakPointsFaced} ({formatPct(p1.breakPointsSavedPct)})

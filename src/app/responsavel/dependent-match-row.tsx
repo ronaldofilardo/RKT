@@ -3,16 +3,17 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 import { appPath } from '@/core/access/app-path.logic';
+import { Badge } from '@/components/ui/badge';
 import { NavIcon } from '@/components/ui/nav-icons';
 import type { GuardianDependentMatchItem } from '@/app/api/guardians/me/matches/matches-read.logic';
 
 const VISIBILITY_LABEL: Record<string, string> = { PUBLIC: 'Pública', CIRCLE: 'Círculo', PRIVATE: 'Privada' };
 
 function stateBadge(state: string) {
-  if (state === 'IN_PROGRESS') return <span className="px-2 py-0.5 rounded text-xs font-bold bg-telemetry-volt/20 text-telemetry-volt border border-telemetry-volt/40 animate-pulse">Em Andamento</span>;
-  if (state === 'FINISHED') return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Concluída</span>;
-  if (state === 'CANCELLED') return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/30">Cancelada</span>;
-  return <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Agendada</span>;
+  if (state === 'IN_PROGRESS') return <Badge variant="volt" size="sm" className="animate-pulse">Em Andamento</Badge>;
+  if (state === 'FINISHED') return <Badge variant="success" size="sm">Concluída</Badge>;
+  if (state === 'CANCELLED') return <Badge variant="danger" size="sm">Cancelada</Badge>;
+  return <Badge variant="warning" size="sm">Agendada</Badge>;
 }
 
 interface DependentMatchRowProps {
@@ -74,8 +75,8 @@ export function DependentMatchRow({ match: m, isOwn, canAnnotate, annotatingId, 
           {m.dependentName} <span className="text-telemetry-text-muted font-normal text-xs">vs</span> {m.opponentName}
         </span>
         <div className="flex items-center gap-1.5 flex-wrap">
-          {m.isDesignatedToMe && <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-blue/15 text-telemetry-blue border border-telemetry-blue/30">Designado para anotar</span>}
-          <span className="px-2 py-0.5 rounded text-xs font-medium bg-telemetry-card text-telemetry-text-muted border border-telemetry-border/20">{VISIBILITY_LABEL[m.visibility] ?? 'Privada'}</span>
+          {m.isDesignatedToMe && <Badge variant="info" size="sm">Designado para anotar</Badge>}
+          <Badge variant="neutral" size="sm">{VISIBILITY_LABEL[m.visibility] ?? 'Privada'}</Badge>
           {stateBadge(m.state)}
         </div>
       </div>

@@ -70,7 +70,7 @@ export function EditAthleteModal({
         <div className="px-4 pt-3"><NewAthleteCoachAlert isParticular={isNewParticular} isMinor={isCivilMinor} age={age} /></div>
         <AthleteEditTabs activeTab={activeTab} onTabChange={setActiveTab} />
         <div className="p-4 space-y-3 overflow-y-auto flex-1">
-          {error && <div role="alert" className="p-2 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 rounded-lg text-sm">{error}</div>}
+          {error && <div role="alert" className="p-2 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error rounded-lg text-sm">{error}</div>}
           <div id="panel-dados-pessoais" role="tabpanel" aria-labelledby="tab-dados-pessoais" className={activeTab === 'pessoais' ? 'block' : 'hidden'}>
             <EditAthletePersonalTab form={form} setForm={setFormTracked} saving={isLocked} age={age} isCivilMinor={isKnownMinor} showCpf={showCpf} cpfRequired={cpfRequired} guardianImmutable={guardianImmutable} />
             {!readOnly && athlete?.id && !athlete.userId && (

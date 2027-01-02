@@ -16,7 +16,7 @@ export function AthleteRankingsCell({ rankings }: AthleteRankingsCellProps) {
       {rankingList.map((ranking) => (
         <span
           key={ranking}
-          className="inline-flex items-center px-1.5 py-0.5 rounded bg-telemetry-volt/10 text-telemetry-volt text-[10px] font-medium border border-telemetry-volt/20"
+          className="inline-flex items-center px-1.5 py-0.5 rounded bg-telemetry-volt/10 text-telemetry-volt text-xs font-medium border border-telemetry-volt/20"
         >
           {ranking}
         </span>

@@ -29,7 +29,7 @@ export function Modal({
   open, onClose, title, subtitle, size = 'md', role = 'dialog',
   ariaLabel, ariaLabelledBy, descriptionId, panelClassName = 'p-4 sm:p-6 overflow-y-auto',
   showCloseButton = true, closeOnBackdrop = true, closeOnEscape = true,
-  zIndexClassName = 'z-50', children,
+  zIndexClassName = 'z-[var(--z-modal)]', children,
 }: ModalProps) {
   const titleId = useId();
   const internalSubtitleId = useId();
@@ -48,10 +48,10 @@ export function Modal({
           tabIndex={-1}
           aria-label="Fechar janela"
           onClick={onClose}
-          className="absolute inset-0 bg-black/70 backdrop-blur-sm cursor-default"
+          className="absolute inset-0 bg-black/75 backdrop-blur-sm cursor-default"
         />
       ) : (
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-hidden="true" />
+        <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" aria-hidden="true" />
       )}
       <div
         ref={panelRef}

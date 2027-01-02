@@ -30,10 +30,10 @@ export function TimelineComments({ comments, matchId }: { comments: TimelineComm
           <div key={c.id} className="bg-telemetry-card rounded-lg px-3 py-2 border border-telemetry-border/15">
             <p className="text-xs text-telemetry-text-primary">{c.content}</p>
             <div className="flex flex-wrap items-center gap-2 mt-1">
-              <span className="text-[11px] text-telemetry-text-muted">{c.authorName}</span>
-              <span className="text-[11px] text-telemetry-text-muted tabular-nums">{formatCommentDate(c.createdAt)}</span>
+              <span className="text-xs text-telemetry-text-muted">{c.authorName}</span>
+              <span className="text-xs text-telemetry-text-muted tabular-nums">{formatCommentDate(c.createdAt)}</span>
               {c.category && (
-                <span className="text-[11px] text-telemetry-alert font-medium">{c.category}</span>
+                <span className="text-xs text-telemetry-alert font-medium">{c.category}</span>
               )}
               {c.hasAudioNote && (
                 <div className="ml-1">

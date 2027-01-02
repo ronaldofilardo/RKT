@@ -66,12 +66,12 @@ export function GuardianEntityCombobox({ selected, onSelect, disabled = false }:
       >
         <span className="truncate">
           {selected ? (
-            <><span className="font-semibold">{selected.name}</span><span className="ml-2 text-[10px] uppercase text-telemetry-text-muted">{selected.kind === 'COACH' ? 'Treinador' : 'Clube'}</span></>
+            <><span className="font-semibold">{selected.name}</span><span className="ml-2 text-xs text-telemetry-text-muted">{selected.kind === 'COACH' ? 'Treinador' : 'Clube'}</span></>
           ) : (
             <span className="text-telemetry-text-muted">Selecionar clube ou treinador...</span>
           )}
         </span>
-        <span aria-hidden="true" className="shrink-0 text-[10px] text-telemetry-text-muted">{open ? '▲' : '▼'}</span>
+        <span aria-hidden="true" className="shrink-0 text-xs text-telemetry-text-muted">{open ? '▲' : '▼'}</span>
       </button>
 
       {open && (
@@ -85,7 +85,7 @@ export function GuardianEntityCombobox({ selected, onSelect, disabled = false }:
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Buscar clube ou treinador por nome"
               placeholder="Buscar por nome (mín. 2 letras)..."
-              className="w-full rounded-lg border border-telemetry-border/30 bg-telemetry-surface px-2.5 py-1.5 text-xs text-telemetry-text-primary placeholder:text-telemetry-text-muted focus:border-telemetry-blue focus:outline-none"
+              className="w-full rounded-lg border border-telemetry-border/30 bg-telemetry-surface px-2.5 py-1.5 text-xs text-telemetry-text-primary placeholder:text-telemetry-text-muted focus-visible:border-telemetry-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"
             />
           </div>
           <GuardianEntityOptions listboxId={listboxId} query={query} items={items} searching={searching} error={error} selected={selected} onChoose={handleChoose} />

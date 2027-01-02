@@ -23,12 +23,12 @@ export function SolicitacaoCard({ request: req, submittingId, onDecision }: Soli
               : `${req.age ? `${req.age} anos` : 'Menor dependente'} • Indicado por ${req.guardianName} (${req.relation})`}
           </p>
         </div>
-        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
+        <span className="text-xs font-bold px-2 py-0.5 rounded bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
           Pendente
         </span>
       </div>
 
-      <div className="text-[11px] text-telemetry-text-muted space-y-1">
+      <div className="text-xs text-telemetry-text-muted space-y-1">
         <p>Consentimentos autorizados pelo responsável:</p>
         <div className="flex flex-wrap gap-1.5">
           {req.consents.DATA ? (

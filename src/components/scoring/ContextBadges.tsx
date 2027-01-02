@@ -38,7 +38,7 @@ export function ContextBadges({ isMatchPoint, isSetPoint, isBreakPoint, isTiebre
   return (
     <div className="flex flex-wrap gap-1.5 sm:gap-2 justify-center my-1 sm:my-2" aria-live="polite">
       {badges.map((b) => (
-        <span key={b.text} className={`inline-flex items-center text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border ${b.color}`}>
+        <span key={b.text} className={`inline-flex items-center text-xs font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border ${b.color}`}>
           {b.text}
         </span>
       ))}

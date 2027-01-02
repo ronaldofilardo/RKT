@@ -27,13 +27,13 @@ export default function CourtBackground({ courtType = 'HARD' }: { courtType?: Co
       />
 
       {/* Linhas da quadra em retrato */}
-      <div className="absolute inset-3 border-2 border-white/65 rounded-sm">
+      <div className="absolute inset-3 border-2 border-telemetry-border/65 rounded-sm">
         {/* Rede horizontal */}
         <div className="absolute inset-x-0 top-1/2 h-0.5 bg-white/75 -translate-y-1/2" />
         {/* Linha central de saque */}
         <div className="absolute inset-y-1/4 left-1/2 w-0.5 bg-white/65 -translate-x-1/2" />
         {/* Áreas de saque superior e inferior */}
-        <div className="absolute inset-x-0 top-1/4 h-1/2 border-y-2 border-white/65" />
+        <div className="absolute inset-x-0 top-1/4 h-1/2 border-y-2 border-telemetry-border/65" />
       </div>
     </div>
   );

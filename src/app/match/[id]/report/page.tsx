@@ -44,8 +44,8 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
 
   if (error || !report) {
     return (
-      <div className="flex items-center justify-center h-screen bg-telemetry-base">
-        <div className="text-center p-6 bg-telemetry-card rounded-2xl border border-white/10">
+      <div className="flex items-center justify-center h-dvh bg-telemetry-base">
+        <div className="text-center p-6 bg-telemetry-card rounded-2xl border border-telemetry-border/10">
           <p className="text-telemetry-alert font-semibold">{error || 'Relatório não encontrado'}</p>
           <button
             onClick={() => router.push(toAreaPath('/dashboard') as any)}

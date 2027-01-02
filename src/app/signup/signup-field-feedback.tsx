@@ -1,3 +1,5 @@
+import { AlertTriangleIcon, CheckIcon } from '@/components/ui/status-icons';
+
 interface SignupFieldFeedbackProps {
   id: string;
   error?: string;
@@ -9,7 +11,7 @@ export function SignupFieldFeedback({ id, error, valid, validMessage }: SignupFi
   if (error) {
     return (
       <p id={id} className="mt-1 text-xs font-medium text-telemetry-error flex items-center gap-1">
-        <span aria-hidden="true">✕</span>
+        <AlertTriangleIcon className="w-3.5 h-3.5 shrink-0" />
         {error}
       </p>
     );
@@ -19,7 +21,7 @@ export function SignupFieldFeedback({ id, error, valid, validMessage }: SignupFi
 
   return (
     <p id={id} className="mt-1 text-xs font-medium text-telemetry-volt flex items-center gap-1">
-      <span aria-hidden="true">✓</span>
+      <CheckIcon className="w-3.5 h-3.5 shrink-0" />
       {validMessage}
     </p>
   );

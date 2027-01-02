@@ -32,7 +32,7 @@ export function AvisoPasswordFields({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       <div>
-        <label htmlFor="password" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+        <label htmlFor="password" className="text-xs font-medium text-telemetry-text-muted block mb-1">
           Crie sua Senha (mín. 6 dígitos)
         </label>
         <PasswordInput
@@ -51,13 +51,13 @@ export function AvisoPasswordFields({
         />
         <PasswordStrengthMeter password={password} />
         {passwordError && (
-          <p id="aviso-password-error" role="alert" className="text-[11px] text-telemetry-error mt-1">
+          <p id="aviso-password-error" role="alert" className="text-xs text-telemetry-error mt-1">
             {passwordError}
           </p>
         )}
       </div>
       <div>
-        <label htmlFor="confirmPassword" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+        <label htmlFor="confirmPassword" className="text-xs font-medium text-telemetry-text-muted block mb-1">
           Confirme a Senha
         </label>
         <PasswordInput
@@ -75,7 +75,7 @@ export function AvisoPasswordFields({
           className="bg-telemetry-base p-2 text-xs"
         />
         {confirmError && (
-          <p id="aviso-confirm-error" role="alert" className="text-[11px] text-telemetry-error mt-1">
+          <p id="aviso-confirm-error" role="alert" className="text-xs text-telemetry-error mt-1">
             {confirmError}
           </p>
         )}

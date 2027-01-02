@@ -60,7 +60,7 @@ export function AvulsoUsersTable({ users, emptyMessage, title, onManageExemption
                         {u.isActive ? 'Ativo' : 'Inativo'}
                       </span>
                       {u.billingExempt && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-purple/20 text-telemetry-purple border border-telemetry-purple/30">
+                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-purple/20 text-telemetry-purple border border-telemetry-purple/30">
                           Isento
                         </span>
                       )}

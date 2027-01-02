@@ -40,7 +40,7 @@ export function AthleteTableHeader({
             type="button"
             onClick={() => onSort('name')}
             aria-label="Ordenar por Nome"
-            className="group inline-flex items-center gap-1.5 hover:text-telemetry-volt focus:outline-none cursor-pointer transition-colors"
+            className="group inline-flex items-center gap-1.5 hover:text-telemetry-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded cursor-pointer transition-colors"
             title="Ordenar por Nome"
           >
             <span>Nome</span>
@@ -52,7 +52,7 @@ export function AthleteTableHeader({
             type="button"
             onClick={() => onSort('cpf')}
             aria-label="Ordenar por CPF"
-            className="group inline-flex items-center gap-1.5 hover:text-telemetry-volt focus:outline-none cursor-pointer transition-colors"
+            className="group inline-flex items-center gap-1.5 hover:text-telemetry-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded cursor-pointer transition-colors"
             title="Ordenar por CPF"
           >
             <span>CPF</span>

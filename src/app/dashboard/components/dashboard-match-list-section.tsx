@@ -23,7 +23,7 @@ const FALLBACK_ERROR = 'Não foi possível carregar as partidas.';
 
 function ErrorBox({ message, onRetry }: { message?: string | null; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-telemetry-text-primary">
+    <div role="alert" className="rounded-xl border border-telemetry-error/40 bg-telemetry-error/10 px-4 py-3 text-sm text-telemetry-text-primary">
       <p>{message || FALLBACK_ERROR}</p>
       {onRetry && (
         <button

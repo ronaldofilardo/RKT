@@ -14,10 +14,10 @@ export function EditAthleteModalFooter({
 }: EditAthleteModalFooterProps) {
   if (readOnly) {
     return (
-      <div className="px-4 py-3 border-t border-white/10 bg-telemetry-elevated flex justify-end">
+      <div className="px-4 py-3 border-t border-telemetry-border/10 bg-telemetry-elevated flex justify-end">
         <button
           type="button" onClick={onClose}
-          className="w-full sm:w-auto px-6 py-2.5 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary font-medium rounded-lg hover:bg-white/10 transition-colors shadow-sm cursor-pointer"
+          className="w-full sm:w-auto px-6 py-2.5 bg-telemetry-elevated border border-telemetry-border/10 text-telemetry-text-primary font-medium rounded-lg hover:bg-telemetry-elevated/70 transition-colors shadow-sm cursor-pointer"
         >
           Fechar
         </button>
@@ -26,10 +26,10 @@ export function EditAthleteModalFooter({
   }
 
   return (
-    <div className="px-4 py-3 border-t border-white/10 bg-telemetry-elevated flex gap-3">
+    <div className="px-4 py-3 border-t border-telemetry-border/10 bg-telemetry-elevated flex gap-3">
       <button
         type="button" onClick={onClose} disabled={saving}
-        className="flex-1 px-4 py-2.5 bg-transparent border border-white/10 text-telemetry-text-muted font-medium rounded-lg hover:bg-white/5 hover:text-telemetry-text-primary disabled:opacity-50 transition-colors"
+        className="flex-1 px-4 py-2.5 bg-transparent border border-telemetry-border/10 text-telemetry-text-muted font-medium rounded-lg hover:bg-telemetry-elevated/50 hover:text-telemetry-text-primary disabled:opacity-50 transition-colors"
       >
         Cancelar
       </button>

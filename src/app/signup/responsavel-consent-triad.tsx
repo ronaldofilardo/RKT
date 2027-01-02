@@ -27,7 +27,7 @@ export function ResponsavelConsentTriad({
             href="/termos/responsavel"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11px] text-telemetry-blue hover:underline font-medium"
+            className="text-xs text-telemetry-blue hover:underline font-medium"
           >
             Ler termo completo (v2.0) ↗
           </a>
@@ -55,7 +55,7 @@ export function ResponsavelConsentTriad({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-telemetry-blue hover:underline text-[11px]"
+                  className="text-telemetry-blue hover:underline text-xs"
                   title="Ver detalhes"
                 >
                   ↗
@@ -87,7 +87,7 @@ export function ResponsavelConsentTriad({
         </label>
       </div>
 
-      <div className="bg-telemetry-alert/10 border border-telemetry-alert/30 rounded-lg p-2 text-[11px] text-telemetry-alert">
+      <div className="bg-telemetry-alert/10 border border-telemetry-alert/30 rounded-lg p-2 text-xs text-telemetry-alert">
         ℹ️ Apenas 1 responsável legal é registrado para cada atleta menor (Monotutela Estrita).
       </div>
     </div>

@@ -17,7 +17,7 @@ export function NewAthleteSkillsSection({ form, setForm, submitting }: NewAthlet
           value={form.dominance}
           onChange={(e) => updateFieldValue('dominance', e.target.value)}
           disabled={submitting}
-          className="w-full px-3 py-2 border-2 border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary"
+          className="w-full px-3 py-2 border-2 border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary"
         >
           <option value="" className="text-telemetry-text-primary">Selecione...</option>
           <option value="RIGHT" className="text-telemetry-text-primary">Destro</option>
@@ -32,7 +32,7 @@ export function NewAthleteSkillsSection({ form, setForm, submitting }: NewAthlet
           value={form.backhand}
           onChange={(e) => updateFieldValue('backhand', e.target.value)}
           disabled={submitting}
-          className="w-full px-3 py-2 border-2 border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary"
+          className="w-full px-3 py-2 border-2 border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary"
         >
           <option value="" className="text-telemetry-text-primary">Selecione...</option>
           <option value="ONE_HANDED" className="text-telemetry-text-primary">Uma mão</option>

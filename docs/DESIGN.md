@@ -70,22 +70,9 @@ Ativação de tema: `darkMode: ['class', '[data-theme="dark"]']` (`tailwind.conf
 
 ---
 
-## 2. Paleta Legada (`tailwind.config.ts` → `theme.extend`)
+## 2. Paleta Legada (Aposentada)
 
-Mantida por compatibilidade (comentário do próprio arquivo: *"Migrar gradualmente para tokens acima"*):
-
-| Grupo | Tokens | Hex |
-|---|---|---|
-| **Texto** | `fg` / `fg-2` / `fg-muted` | `#181d26` · `#333333` · `rgba(4,14,32,.69)` |
-| **Fundo** | `bg` / `bg-2` / `bg-3` | `#ffffff` · `#f8f9fa` · `#f0f2f5` |
-| **Borda** | `border` / `border-soft` | `#e0e2e6` · `#eef0f3` |
-| **Acento** | `accent` / `-hover` / `-active` / `-light` | `#1b61c9` · `#254fad` · `#143d8d` · `#e8f0fe` |
-| **Estado** | `success` (+light) · `warn` (+light) · `danger` (+light) | `#006400`/`#d4edda` · `#eab308`/`#fef3c7` · `#dc2626`/`#fee2e2` |
-| **Tênis** | `court-hard` · `court-clay` · `court-grass` · `ball` · `net` | `#4a90d9` · `#c05621` · `#48bb78` · `#ccff00` · `#1a202c` |
-| **Sky (legado)** | 50/100/500/600/700 | `#f0f9ff` `#e0f2fe` `#0ea5e9` `#0284c7` `#0369a1` |
-| **Emerald (legado)** | 50/100/500/600/700 | `#ecfdf5` `#d1fae5` `#10b981` `#059669` `#047857` |
-
-> ⚠️ As classes genéricas `sky-*`/`emerald-*` são **proibidas** em `/scoring`, `/dashboard`, `/match/new`, `/atletas` (guardrail — `RULES.md` §10).
+As paletas legadas Airtable (`fg`/`bg`/`accent`/`success`/`warn`/`danger`/`tennis`) e Tailwind stock (`sky-*`/`emerald-*`) foram **completamente removidas** de `tailwind.config.ts`, `src/app/design-system.css` e de toda a camada de UI (Ondas B–D). Todos os componentes consomem exclusivamente tokens semânticos `telemetry-*` travados pelo guardrail `src/__tests__/hallmark-ui-floor.guard.test.ts`.
 
 ---
 
@@ -115,8 +102,9 @@ Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` e
 |---|---|
 | **Espaço (grade 4/8pt padrão Tailwind)** | Utilitários nativos Tailwind (`1` = 4px, `2` = 8px, `3` = 12px, `4` = 16px, …); os aliases `space-1..space-12` foram removidos de `tailwind.config.ts` em `d72139be` (`--space-*` permanecem apenas em `airtable-tokens.css`) |
 | **Seção** | `section-y-desktop:96px` · `section-y-tablet:64px` · `section-y-phone:48px` |
-| **Raio** | `radius-sm:12px` (botões) · `radius-md:16px` (cards) · `radius-lg:24px` · `radius-pill:9999px` |
-| **Elevação** | `elev-flat:none` · `elev-ring:0 0 0 1px #e0e2e6` · `elev-raised:0 1px 32% + 0 2px 4px 8% + 0 8px 16px 8%` · `shadow-telemetry-volt: 0 0 12px volt (glow tátil Stitch)` · `shadow-telemetry-blue: 0 0 12px blue (glow seleção Stitch)` |
+| **Raio canônico** | Botões e inputs: `rounded-lg` (8px) · Cards: `rounded-xl` (12px) · Modais: `rounded-2xl` (16px) · Pills: `rounded-full` (9999px) |
+| **Camadas `z-index` (`z-index.css`)** | `--z-sticky: 20` · `--z-sticky-nav: 30` · `--z-floating: 40` · `--z-modal: 50` · `--z-confirm: 60` · `--z-tooltip: 70` · `--z-toast: 80` |
+| **Elevação & Glow Waiver (Hallmark Gate 29)** | `elev-flat:none` · `elev-ring` · `elev-raised` · `shadow-telemetry-volt` e `shadow-telemetry-blue` (**waiver formal Broadcast/Stitch**: apenas via tokens `--telemetry-glow-*`; proibido glow inline hardcoded em TSX) |
 | **Focus** | `focus-ring:0 0 0 3px rgba(27,97,201,.3)` / `color-mix(in srgb, var(--accent) 30%, transparent)` |
 | **Motion** | `motion-fast:150ms` · `motion-base:200ms` · `ease-standard:cubic-bezier(.2,0,0,1)` |
 | **Container** | `max-w-container:1200px` · gutter desktop 24px / tablet 16px / phone 12px |
@@ -159,7 +147,7 @@ Sobrescrita responsiva: `.text-4xl { font-size: 1.75rem; line-height: 2rem; }` e
 |---|---|---|
 | `help/` | 22 (26 `.ts+.tsx`) | Academy (`/help`): layout, sidebar, roadmap, busca Fuse.js, fluxograma interativo, cards de planos e primitivas MDX |
 | `spectate/` | 6 | Transmissão/acompanhamento ao vivo e cartaz |
-| `ui/` | 17 | Primitivos reutilizáveis (`Button`, `Tabs`, `Modal` LIFO, `Tooltip`, `BrandLogo`, `FormField`, `PasswordInput`, `RouteSkeleton`, `SegmentError`, `ContextSwitcher`, `NotifBadge`, `TabErrorBanner`, `nav-icons`, etc.) |
+| `ui/` | 19 | Primitivos reutilizáveis (`Button`, `Badge`, `Card`, `Tabs`, `Modal` LIFO, `Tooltip`, `BrandLogo`, `FormField`, `PasswordInput`, `RouteSkeleton`, `SegmentError`, `ContextSwitcher`, `NotifBadge`, `TabErrorBanner`, `nav-icons`, etc.) |
 | `athlete/` | 14 | Vinculação a academias, solicitações e badges **`AthleteOriginBadge` / `AvulsoBadge`** |
 | `billing/` | 14 | Checkout Asaas, planos, faturas, franquia gratuita e **banner persistente de degustação/isenção** (`trial-counter-bar.tsx`) |
 | `tour/` | 4 | Guias interativos (`TourOverlay`, `TourAutoGate`, `TourReplayButton`, gatilho do responsável) |

@@ -74,7 +74,7 @@ export function UnlinkRequestsPanel({ items, loading, error, onRefresh }: Unlink
                 {item.targetType === 'ATHLETE' ? 'Atleta' : 'Treinador'} · solicitado por {item.requestedByName}
               </p>
             </div>
-            <span className="text-[11px] text-telemetry-orange whitespace-nowrap">
+            <span className="text-xs text-telemetry-orange whitespace-nowrap">
               SLA: {new Date(item.slaExpiresAt).toLocaleDateString('pt-BR')}
             </span>
           </div>

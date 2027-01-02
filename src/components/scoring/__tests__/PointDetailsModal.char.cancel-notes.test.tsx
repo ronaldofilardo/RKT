@@ -70,8 +70,8 @@ describe('PointDetailsModal — Cancelamento, diálogo de descarte e notas', () 
     renderPointDetailsModal();
     await waitFor(() => expect(screen.getByText(/Situa\u00e7\u00e3o do Ponto/i)).toBeInTheDocument());
     fireEvent.click(screen.getByText('Observações'));
-    await waitFor(() => expect(screen.getByText('🎤 Voz')).toBeInTheDocument());
-    fireEvent.click(screen.getByText('🎤 Voz'));
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Voz' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('tab', { name: 'Voz' }));
     await waitFor(() => expect(screen.getByText('Gravar nota de voz')).toBeInTheDocument());
   });
 });

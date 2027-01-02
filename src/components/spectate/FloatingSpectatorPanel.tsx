@@ -22,7 +22,7 @@ interface Props {
   children: ReactNode;
 }
 
-const btn = 'p-1.5 rounded-md text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60 transition-colors';
+const btn = 'p-1.5 rounded-md text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue';
 
 /** Janela: popup arrastável no desktop, bottom-sheet no celular. */
 export function FloatingSpectatorPanel(p: Props) {
@@ -40,12 +40,12 @@ export function FloatingSpectatorPanel(p: Props) {
             top: p.pos.y,
             width: PANEL_WIDTH,
             // Nunca maior que a tela, mesmo com zoom alto.
-            maxWidth: 'calc(100vw - 16px)',
-            maxHeight: `calc(100vh - ${p.pos.y}px - 16px)`,
+            maxWidth: 'calc(100% - 16px)',
+            maxHeight: `calc(100dvh - ${p.pos.y}px - 16px)`,
             zIndex: p.zIndex,
           }
         : { zIndex: p.zIndex }}
-      className={`fixed flex flex-col max-h-[85vh] md:max-h-[calc(100vh-96px)] bg-telemetry-card text-telemetry-text-primary border border-telemetry-border/30 shadow-2xl ${layout}`}
+      className={`fixed flex flex-col max-h-[85dvh] md:max-h-[calc(100dvh-96px)] bg-telemetry-card text-telemetry-text-primary border border-telemetry-border/30 shadow-2xl ${layout}`}
     >
       <header
         {...(p.isDesktop ? p.dragHandlers : {})}
@@ -53,7 +53,7 @@ export function FloatingSpectatorPanel(p: Props) {
       >
         <div className="flex-1 min-w-0">
           <p className="m-0 text-[13px] font-medium truncate">{p.title}</p>
-          <p className="m-0 text-[11px] text-telemetry-text-muted truncate" title={p.formatTitle}>
+          <p className="m-0 text-xs text-telemetry-text-muted truncate" title={p.formatTitle}>
             {p.formatLabel ? `${p.formatLabel} · ${p.updateText}` : p.updateText}
           </p>
         </div>
@@ -62,7 +62,7 @@ export function FloatingSpectatorPanel(p: Props) {
           onClick={p.onToggleAuto}
           aria-pressed={p.auto}
           title="Atualização automática (a cada 10 s a partir da última atualização)"
-          className={`px-2 py-1 text-[11px] rounded-md border transition-colors ${p.auto ? 'border-telemetry-blue text-telemetry-blue' : 'border-telemetry-border/30 text-telemetry-text-muted'}`}
+          className={`px-2 py-1 text-xs rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue ${p.auto ? 'border-telemetry-blue text-telemetry-blue' : 'border-telemetry-border/30 text-telemetry-text-muted'}`}
         >
           Auto
         </button>

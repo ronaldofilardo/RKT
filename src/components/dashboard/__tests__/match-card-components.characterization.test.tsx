@@ -25,13 +25,14 @@ describe('src/components/dashboard/match-card-components.tsx Caracterizacao', ()
   it('deve utilizar classes de contraste dual-theme em MatchStatusBadge para legibilidade no tema claro e escuro', () => {
     const { container: suspendedContainer } = render(<MatchStatusBadge isSuspended={true} state="IN_PROGRESS" />);
     const suspendedBadge = suspendedContainer.querySelector('span');
-    expect(suspendedBadge?.className).toContain('text-amber-800');
-    expect(suspendedBadge?.className).toContain('dark:text-amber-300');
+    expect(suspendedBadge?.className).toContain('bg-telemetry-alert/15');
+    expect(suspendedBadge?.className).toContain('text-telemetry-alert-light');
+    expect(suspendedBadge?.className).toContain('border-telemetry-alert/35');
 
     const { container: suspendedFinishedContainer } = render(<MatchStatusBadge isSuspended={true} state="FINISHED" />);
     const suspendedFinishedBadge = suspendedFinishedContainer.querySelector('span');
-    expect(suspendedFinishedBadge?.className).toContain('text-amber-800');
-    expect(suspendedFinishedBadge?.className).toContain('dark:text-amber-300');
+    expect(suspendedFinishedBadge?.className).toContain('bg-telemetry-alert/15');
+    expect(suspendedFinishedBadge?.className).toContain('text-telemetry-alert-light');
   });
 
   it('deve renderizar a logo LIVE com imagem, tooltip e texto acessivel para partidas em andamento', () => {

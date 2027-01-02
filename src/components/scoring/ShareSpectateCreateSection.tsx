@@ -47,7 +47,7 @@ export function ShareSpectateCreateSection({
           placeholder="Pai da Ana"
           maxLength={60}
           disabled={isForbidden}
-          className="w-full text-sm bg-telemetry-elevated border border-telemetry-border/15 rounded-lg px-3 py-2 text-telemetry-text-primary focus:outline-none focus:border-telemetry-volt/60 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="w-full text-sm bg-telemetry-elevated border border-telemetry-border/15 rounded-lg px-3 py-2 text-telemetry-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-volt/60 disabled:opacity-40 disabled:cursor-not-allowed"
         />
       </div>
 

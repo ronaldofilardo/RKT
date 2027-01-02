@@ -50,7 +50,7 @@ export function EmitirSenhaDoneStep({ token, expiresAt, onClose, onCopy }: Emiti
   return (
     <div className="space-y-4">
       <div className="bg-telemetry-volt/10 border border-telemetry-volt/30 rounded-xl p-4 space-y-2">
-        <p className="text-xs font-semibold text-telemetry-volt uppercase tracking-wide">Link gerado com sucesso</p>
+        <p className="text-xs font-semibold text-telemetry-volt">Link gerado com sucesso</p>
         <p className="text-xs text-telemetry-text-muted break-all font-mono">
           {buildResetLink(typeof window !== 'undefined' ? window.location.origin : '', token)}
         </p>

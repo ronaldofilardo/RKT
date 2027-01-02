@@ -28,10 +28,10 @@ export function TournamentAutocompleteInput({
         }}
         onFocus={() => setShowTournamentDropdown(true)}
         placeholder="Nome do torneio"
-        className="w-full px-3 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt text-base bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
+        className="w-full px-3 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt text-base bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
       />
       {showTournamentDropdown && tournamentSuggestions.length > 0 && (
-        <ul className="absolute z-10 w-full bg-telemetry-card border border-white/10 rounded-lg mt-1 shadow-lg max-h-48 overflow-auto">
+        <ul className="absolute z-10 w-full bg-telemetry-card border border-telemetry-border/10 rounded-lg mt-1 shadow-lg max-h-48 overflow-auto">
           {tournamentSuggestions.map((t) => (
             <li key={t}>
               <button

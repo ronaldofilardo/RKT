@@ -48,11 +48,11 @@ export function BirthDateFields({ form, submitting, onChange }: BirthDateFieldsP
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         className={`w-40 px-3 py-2 border-2 rounded-lg focus:outline-none focus:ring-2 bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-center text-sm tabular-nums ${
-          error ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-white/10 focus:ring-telemetry-volt focus:border-telemetry-volt'
+          error ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-telemetry-border/10 focus:ring-telemetry-volt focus:border-telemetry-volt'
         }`}
       />
       {error && (
-        <p id={errorId} role="alert" className="text-[11px] text-telemetry-error mt-1">
+        <p id={errorId} role="alert" className="text-xs text-telemetry-error mt-1">
           {error}
         </p>
       )}

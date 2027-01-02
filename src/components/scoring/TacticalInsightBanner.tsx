@@ -40,11 +40,11 @@ export function TacticalInsightBanner({ insights }: TacticalInsightBannerProps) 
     >
       <div className="flex items-center gap-1.5 flex-shrink-0">
         <span className="text-xs select-none leading-none">{current.icon}</span>
-        <span className="font-bold text-[10px] uppercase tracking-wider opacity-90 whitespace-nowrap leading-none">
+        <span className="font-bold text-xs opacity-90 whitespace-nowrap leading-none">
           {current.title}
         </span>
       </div>
-      <p className="text-[11px] text-telemetry-text-primary leading-none font-medium truncate flex-1 min-w-0">
+      <p className="text-xs text-telemetry-text-primary leading-none font-medium truncate flex-1 min-w-0">
         {current.message}
       </p>
     </div>

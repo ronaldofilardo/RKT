@@ -14,11 +14,11 @@ interface Props {
 const BADGE_TONES: Record<PressureBadge['tone'], string> = {
   volt: 'bg-telemetry-volt text-white dark:text-black',
   alert: 'bg-telemetry-alert/20 text-telemetry-alert-light border border-telemetry-alert/40',
-  neutral: 'bg-telemetry-card text-telemetry-text-primary border border-telemetry-border/30 dark:bg-white/10 dark:border-white/15',
+  neutral: 'bg-telemetry-card text-telemetry-text-primary border border-telemetry-border/30 dark:bg-telemetry-elevated/60 dark:border-telemetry-border/15',
 };
 
 const NAV_BTN_CLASS =
-  'w-6 h-6 rounded border border-telemetry-border/30 dark:border-white/15 flex items-center justify-center text-xs font-bold text-telemetry-text-primary hover:bg-telemetry-card disabled:opacity-30 disabled:pointer-events-none';
+  'w-6 h-6 rounded border border-telemetry-border/30 dark:border-telemetry-border/15 flex items-center justify-center text-xs font-bold text-telemetry-text-primary hover:bg-telemetry-card disabled:opacity-30 disabled:pointer-events-none';
 
 /** Two-row telemetry summary card with pressure, momentum, and shot chips. */
 export function FioDoJogoRibbonInspect({
@@ -50,7 +50,7 @@ export function FioDoJogoRibbonInspect({
   });
 
   return (
-    <div className="mt-2.5 p-2.5 rounded-lg bg-telemetry-elevated/80 dark:bg-black/40 border border-telemetry-border/20 dark:border-white/10 space-y-1.5 text-xs animate-fadeIn">
+    <div className="mt-2.5 p-2.5 rounded-lg bg-telemetry-elevated/80 dark:bg-black/40 border border-telemetry-border/20 dark:border-telemetry-border/10 space-y-1.5 text-xs animate-fadeIn">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="font-bold text-telemetry-volt">Ponto #{vm.pointNumber}</span>
@@ -64,7 +64,7 @@ export function FioDoJogoRibbonInspect({
             </span>
           ))}
           {vm.momentumLabel && (
-            <span data-testid="ribbon-momentum-badge" className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-card dark:bg-white/10 text-telemetry-text-primary border border-telemetry-border/25">
+            <span data-testid="ribbon-momentum-badge" className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-card dark:bg-telemetry-elevated/60 text-telemetry-text-primary border border-telemetry-border/25">
               {vm.momentumLabel}
             </span>
           )}
@@ -80,7 +80,7 @@ export function FioDoJogoRibbonInspect({
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs text-telemetry-text-muted">
         <span className="font-medium text-telemetry-text-primary">Sacador: {vm.serverName} ({vm.serveOrderLabel})</span>
-        {vm.hitterName && <span className="px-1.5 py-0.5 rounded bg-telemetry-card/80 dark:bg-white/5">Definição: {vm.hitterName}</span>}
+        {vm.hitterName && <span className="px-1.5 py-0.5 rounded bg-telemetry-card/80 dark:bg-telemetry-elevated/40">Definição: {vm.hitterName}</span>}
         {vm.detailChips.map((chip) => (
           <span key={chip} data-testid="ribbon-detail-chip" className={`px-1.5 py-0.5 rounded ${resolveDetailChipClass(chip)}`}>
             {chip}

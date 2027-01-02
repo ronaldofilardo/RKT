@@ -29,7 +29,7 @@ export function ExemptionRevokeConfirm({ mode, busy, onConfirm, onCancel }: Exem
           type="button"
           disabled={busy}
           onClick={onCancel}
-          className="px-2.5 py-1 text-[11px] rounded-lg text-telemetry-text-muted hover:text-telemetry-text-primary"
+          className="px-2.5 py-1 text-xs rounded-lg text-telemetry-text-muted hover:text-telemetry-text-primary"
         >
           Cancelar
         </button>
@@ -37,7 +37,7 @@ export function ExemptionRevokeConfirm({ mode, busy, onConfirm, onCancel }: Exem
           type="button"
           disabled={busy}
           onClick={() => onConfirm(reason.trim() || undefined)}
-          className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-telemetry-error/20 border border-telemetry-error/40 text-telemetry-error hover:bg-telemetry-error/30 disabled:opacity-50"
+          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-telemetry-error/20 border border-telemetry-error/40 text-telemetry-error hover:bg-telemetry-error/30 disabled:opacity-50"
         >
           {label}
         </button>

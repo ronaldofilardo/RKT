@@ -34,16 +34,16 @@ export function EditAthletePersonalTab({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label htmlFor="edit-athlete-name" className="block text-xs font-medium text-telemetry-text-primary mb-1">
-            Nome completo <span className="text-red-500">*</span>
+            Nome completo <span className="text-telemetry-error">*</span>
           </label>
           <input
             id="edit-athlete-name" type="text" required value={form.name}
             onChange={(e) => { const v = e.target.value; setForm((p) => ({ ...p, name: v })); if (nameError) setNameError(validateName(v)); }}
             onBlur={() => setNameError(validateName(form.name))} disabled={saving} placeholder="Nome completo do atleta"
             aria-invalid={Boolean(nameError)} aria-describedby={nameError ? 'edit-athlete-name-error' : undefined}
-            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 bg-telemetry-elevated text-telemetry-text-primary text-sm ${nameError ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-white/10 focus:ring-telemetry-volt focus:border-telemetry-volt'}`}
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 bg-telemetry-elevated text-telemetry-text-primary text-sm ${nameError ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-telemetry-border/10 focus:ring-telemetry-volt focus:border-telemetry-volt'}`}
           />
-          {nameError && <p id="edit-athlete-name-error" role="alert" className="text-[11px] text-telemetry-error mt-1">{nameError}</p>}
+          {nameError && <p id="edit-athlete-name-error" role="alert" className="text-xs text-telemetry-error mt-1">{nameError}</p>}
         </div>
 
         <div>
@@ -53,7 +53,7 @@ export function EditAthletePersonalTab({
           <input
             id="edit-athlete-nickname" type="text" value={form.nickname || ''}
             onChange={(e) => setForm((p) => ({ ...p, nickname: e.target.value }))} disabled={saving} placeholder="Ex: juca"
-            className="w-full px-3 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-sm"
+            className="w-full px-3 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-sm"
           />
         </div>
       </div>
@@ -62,16 +62,16 @@ export function EditAthletePersonalTab({
         {showCpf && (
           <div className="flex-1 min-w-[130px]">
             <label htmlFor="edit-athlete-cpf" className="block text-xs font-medium text-telemetry-text-primary mb-1">
-              CPF{cpfRequired ? <span className="text-red-500"> *</span> : ' (opcional)'}
+              CPF{cpfRequired ? <span className="text-telemetry-error"> *</span> : ' (opcional)'}
             </label>
             <input
               id="edit-athlete-cpf" type="text" required={cpfRequired} value={form.cpf}
               onChange={(e) => { const v = maskCpf(e.target.value); setForm((p) => ({ ...p, cpf: v })); if (cpfError) setCpfError(checkCpf(v)); }}
               onBlur={() => setCpfError(checkCpf(form.cpf || ''))} disabled={saving} placeholder="000.000.000-00"
               aria-invalid={Boolean(cpfError)} aria-describedby={cpfError ? 'edit-athlete-cpf-error' : undefined}
-              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 bg-telemetry-elevated text-telemetry-text-primary text-sm ${cpfError ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-white/10 focus:ring-telemetry-volt focus:border-telemetry-volt'}`}
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 bg-telemetry-elevated text-telemetry-text-primary text-sm ${cpfError ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-telemetry-border/10 focus:ring-telemetry-volt focus:border-telemetry-volt'}`}
             />
-            {cpfError && <p id="edit-athlete-cpf-error" role="alert" className="text-[11px] text-telemetry-error mt-1">{cpfError}</p>}
+            {cpfError && <p id="edit-athlete-cpf-error" role="alert" className="text-xs text-telemetry-error mt-1">{cpfError}</p>}
           </div>
         )}
 
@@ -79,7 +79,7 @@ export function EditAthletePersonalTab({
           <label htmlFor="edit-athlete-gender" className="block text-xs font-medium text-telemetry-text-primary mb-1">Sexo</label>
           <select
             id="edit-athlete-gender" value={form.gender} onChange={(e) => setForm((p) => ({ ...p, gender: e.target.value }))} disabled={saving}
-            className="w-full px-2 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs"
+            className="w-full px-2 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs"
           >
             <option value="">Sel.</option>
             <option value="MALE">Masc.</option>

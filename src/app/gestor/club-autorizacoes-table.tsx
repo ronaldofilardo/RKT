@@ -1,5 +1,8 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
+import { CheckIcon, ClockIcon } from '@/components/ui/status-icons';
+
 export interface AutorizacaoItem {
   id: string;
   playerName: string;
@@ -14,9 +17,15 @@ export interface AutorizacaoItem {
 }
 
 function ConsentIcon({ value }: { value: boolean }) {
-  return value
-    ? <span className="text-telemetry-volt font-bold" aria-label="Autorizado">✓</span>
-    : <span className="text-telemetry-error" aria-label="Não autorizado">✗</span>;
+  return value ? (
+    <Badge variant="success" size="sm" aria-label="Autorizado">
+      <CheckIcon className="w-3.5 h-3.5" />
+    </Badge>
+  ) : (
+    <Badge variant="danger" size="sm" aria-label="Não autorizado">
+      <ClockIcon className="w-3.5 h-3.5" />
+    </Badge>
+  );
 }
 
 /** Tabela de aceites de responsáveis para atletas menores do clube. */

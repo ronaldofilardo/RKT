@@ -24,7 +24,7 @@ export function SetSummaryScoreCard({
     : summary.score.player2;
 
   return (
-    <div className="bg-telemetry-elevated/60 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
+    <div className="bg-telemetry-elevated/60 border border-telemetry-border/10 rounded-xl p-3 flex items-center justify-between gap-2">
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <span className="w-3 h-3 rounded-full bg-telemetry-blue inline-block flex-shrink-0" />
         <span className="font-bold text-xs sm:text-sm text-telemetry-text-primary truncate" title={player1Name}>

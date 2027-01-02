@@ -5,7 +5,7 @@ import { ActionBarMoreItems, type ActionBarMoreItemsProps } from './action-bar-m
 
 export type ActionBarMoreMenuProps = Omit<ActionBarMoreItemsProps, 'onSelect'>;
 
-const TRIGGER_BTN = 'min-h-[34px] px-2 flex items-center gap-1 bg-telemetry-elevated border border-telemetry-border/15 rounded-md hover:bg-telemetry-active active:scale-[0.97] transition-colors text-[11px] sm:text-xs font-semibold text-telemetry-text-primary cursor-pointer';
+const TRIGGER_BTN = 'min-h-[34px] px-2 flex items-center gap-1 bg-telemetry-elevated border border-telemetry-border/15 rounded-md hover:bg-telemetry-active active:scale-[0.97] transition-colors text-xs font-semibold text-telemetry-text-primary cursor-pointer';
 
 export function ActionBarMoreMenu(props: ActionBarMoreMenuProps) {
   const [open, setOpen] = useState(false);

@@ -23,10 +23,10 @@ export function AdminUserStatusBadge({
   const badge = BADGES[status] ?? BADGES.ACTIVE;
   return (
     <div className="flex flex-col items-start gap-0.5">
-      <span className={`px-2 py-0.5 rounded text-[11px] font-semibold leading-tight inline-block ${badge.cls}`}>
+      <span className={`px-2 py-0.5 rounded text-xs font-semibold leading-tight inline-block ${badge.cls}`}>
         {badge.label}
       </span>
-      {detail && <span className="text-[10px] text-telemetry-text-muted">{detail}</span>}
+      {detail && <span className="text-xs text-telemetry-text-muted">{detail}</span>}
     </div>
   );
 }

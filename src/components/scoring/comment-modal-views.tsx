@@ -41,7 +41,7 @@ export function CommentTextInput({ textareaRef, text, maxChars, onChange }: Comm
         placeholder="Ex: mudança de estratégia, condição do jogador, etc."
         maxLength={maxChars}
         rows={4}
-        className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-telemetry-text-muted/50 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-telemetry-blue focus:border-telemetry-blue"
+        className="w-full px-3 py-2 rounded-xl bg-telemetry-elevated/40 border border-telemetry-border/15 text-white placeholder-telemetry-text-muted/50 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-telemetry-blue focus:border-telemetry-blue"
       />
       <p className="text-telemetry-text-muted text-xs text-right mt-1">{text.length}/{maxChars}</p>
     </div>

@@ -80,7 +80,7 @@ export function EditScoreFormFeedback(props: EditScoreFormFeedbackProps) {
         <div
           className={`text-center text-xs py-1 px-2 rounded-md ${
             isSetTrulyCompleted
-              ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 font-medium'
+              ? 'text-telemetry-volt bg-telemetry-volt/15 border border-telemetry-volt/35 font-medium'
               : 'text-telemetry-alert bg-telemetry-alert/10'
           }`}
         >

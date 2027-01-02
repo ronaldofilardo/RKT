@@ -36,7 +36,7 @@ export function EditScoreGamePoints({
   }, [minP2Progress, p2Points, onP2PointsChange]);
 
   return (
-    <div className="space-y-1.5 pt-2 border-t border-white/10 sm:pt-0 sm:border-t-0 sm:border-l sm:pl-3">
+    <div className="space-y-1.5 pt-2 border-t border-telemetry-border/10 sm:pt-0 sm:border-t-0 sm:border-l sm:pl-3">
       <p className="text-xs font-semibold text-telemetry-text-muted">
         Pontos no Game Atual
       </p>

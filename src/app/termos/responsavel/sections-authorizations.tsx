@@ -5,7 +5,7 @@ export function TermosAuthorizationsSections() {
     <>
       <section id="autorizacao-1-dados" className="mb-6 border-b border-telemetry-border/20 pb-5 scroll-mt-6 target:border-telemetry-blue target:bg-telemetry-blue/5 target:p-4 target:rounded-xl transition-colors">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-[10px] uppercase font-bold bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded">Obrigatória</span>
+          <span className="text-xs font-bold bg-telemetry-volt/15 text-telemetry-volt px-2 py-0.5 rounded">Obrigatória</span>
           <h2 className="text-base font-bold text-telemetry-text-primary">3. Autorização 1 — Dados Esportivos e Operação na Academia (DATA)</h2>
         </div>
         <p className="text-xs text-telemetry-text-muted leading-relaxed mb-2">
@@ -24,7 +24,7 @@ export function TermosAuthorizationsSections() {
 
       <section id="autorizacao-2-transmissao" className="mb-6 border-b border-telemetry-border/20 pb-5 scroll-mt-6 target:border-telemetry-blue target:bg-telemetry-blue/5 target:p-4 target:rounded-xl transition-colors">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-[10px] uppercase font-bold bg-telemetry-blue/10 text-telemetry-blue px-2 py-0.5 rounded">Opcional</span>
+          <span className="text-xs uppercase font-bold bg-telemetry-blue/10 text-telemetry-blue px-2 py-0.5 rounded">Opcional</span>
           <h2 className="text-base font-bold text-telemetry-text-primary">4. Autorização 2 — Transmissão e Compartilhamento (BROADCAST)</h2>
         </div>
         <p className="text-xs text-telemetry-text-muted leading-relaxed mb-2">
@@ -40,7 +40,7 @@ export function TermosAuthorizationsSections() {
 
       <section id="autorizacao-3-pool" className="mb-6 border-b border-telemetry-border/20 pb-5 scroll-mt-6 target:border-telemetry-blue target:bg-telemetry-blue/5 target:p-4 target:rounded-xl transition-colors">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-[10px] uppercase font-bold bg-telemetry-blue/10 text-telemetry-blue px-2 py-0.5 rounded">Opcional</span>
+          <span className="text-xs uppercase font-bold bg-telemetry-blue/10 text-telemetry-blue px-2 py-0.5 rounded">Opcional</span>
           <h2 className="text-base font-bold text-telemetry-text-primary">5. Autorização 3 — Pool Estatístico da Plataforma (STATS)</h2>
         </div>
         <p className="text-xs text-telemetry-text-muted leading-relaxed mb-2">

@@ -1,13 +1,14 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { AuditEventsTab } from './audit-events-tab';
 import { AuditAccessTab } from './audit-access-tab';
 import { AuditTermsTab } from './audit-terms-tab';
 
 type HubTab = 'events' | 'access' | 'terms';
 
-const TABS: Array<{ key: HubTab; label: string }> = [
+const TABS: ReadonlyArray<TabItem<HubTab>> = [
   { key: 'events', label: 'Trilha Unificada (4.10)' },
   { key: 'access', label: 'Acessos e Sessões (4.2)' },
   { key: 'terms', label: 'Termos e Aceites (4.3)' },
@@ -35,22 +36,7 @@ export function AuditHubPanel() {
         </div>
       </div>
 
-      <div role="tablist" aria-label="Módulos de auditoria" className="flex gap-2 border-b border-telemetry-border/20 pb-2 overflow-x-auto">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
-            className={`px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-              tab === t.key ? 'border-telemetry-blue-light text-telemetry-text-primary font-semibold' : 'border-transparent text-telemetry-text-muted hover:text-telemetry-text-primary'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs items={TABS} activeKey={tab} onChange={setTab} ariaLabel="Módulos de auditoria" />
 
       {forbidden ? (
         <div className="p-4 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error rounded-lg text-sm">

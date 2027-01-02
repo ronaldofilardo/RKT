@@ -151,8 +151,8 @@ describe('MatchTimelineView — edge cases', () => {
   it('renderiza cabeçalho da tabela', () => {
     const points = [makePoint({ pointNumber: 1, setNumber: 1 })];
     render(<MatchTimelineView {...defaultProps} points={points} />);
-    expect(screen.getByText('SET')).toBeInTheDocument();
-    expect(screen.getByText('PLACAR')).toBeInTheDocument();
+    expect(screen.getByText('Set')).toBeInTheDocument();
+    expect(screen.getByText('Placar')).toBeInTheDocument();
     expect(screen.getByText('1º Saque')).toBeInTheDocument();
     expect(screen.getByText('2º Saque')).toBeInTheDocument();
   });

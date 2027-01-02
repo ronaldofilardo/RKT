@@ -82,7 +82,7 @@ export function SignupRoleAndTerms({
             Política de Privacidade
           </a>
           {!termsAccepted && (
-            <span className="block text-[11px] text-telemetry-text-muted mt-0.5 font-normal">
+            <span className="block text-xs text-telemetry-text-muted mt-0.5 font-normal">
               (Necessário ler ambos os documentos no modal para liberar)
             </span>
           )}

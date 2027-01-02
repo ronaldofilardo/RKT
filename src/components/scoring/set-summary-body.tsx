@@ -32,7 +32,7 @@ export function SetSummaryBody({ summary, player1Name, player2Name, isMatchTiebr
       />
 
       {/* Seção 3: Histograma de Erros por Game */}
-      <div className="bg-telemetry-elevated/40 border border-white/10 rounded-xl p-3.5">
+      <div className="bg-telemetry-elevated/40 border border-telemetry-border/10 rounded-xl p-3.5">
         <GameErrorsHistogram
           gameErrors={summary.gameErrors}
           player1Name={player1Name}

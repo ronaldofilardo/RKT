@@ -2,16 +2,21 @@
  * @jest-environment jsdom
  */
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { PiqueToggleButton } from '@/components/scoring/pique-toggle-button';
 
 describe('PiqueToggleButton — toggle "📍" (Quique) no footer', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('não renderiza sem handler (fora do fluxo de anotação)', () => {
     render(<PiqueToggleButton piqueEnabled />);
     expect(screen.queryByRole('button', { name: 'Marcar quique na quadra' })).not.toBeInTheDocument();
   });
 
   it('exibe apenas ícone sem texto, sem atributo title nativo e mostra tooltip acima no hover', () => {
+    jest.useFakeTimers();
     const onToggle = jest.fn();
     render(<PiqueToggleButton piqueEnabled={false} onPiqueToggle={onToggle} />);
 
@@ -22,6 +27,7 @@ describe('PiqueToggleButton — toggle "📍" (Quique) no footer', () => {
     expect(btn).not.toHaveAttribute('title');
 
     fireEvent.mouseEnter(btn);
+    act(() => { jest.advanceTimersByTime(800); });
     expect(screen.getByRole('tooltip')).toHaveTextContent('Marcar quique na quadra');
 
     fireEvent.click(btn);

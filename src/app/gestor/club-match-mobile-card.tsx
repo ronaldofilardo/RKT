@@ -51,7 +51,7 @@ export function ClubMatchMobileCard({
           <span className="font-semibold text-telemetry-text-primary">{meta.formattedDate}</span>
           <span className="ml-1.5">· {getMatchFormatShortLabel(m.format)}</span>
         </div>
-        <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold shrink-0 ${statusBadge.className}`}>
+        <span className={`px-2 py-0.5 rounded border text-xs font-semibold shrink-0 ${statusBadge.className}`}>
           {statusBadge.label}
         </span>
       </div>
@@ -67,12 +67,12 @@ export function ClubMatchMobileCard({
       <div className="flex flex-wrap items-center gap-1.5">
         {meta.scope && <ClubMatchScopeBadge scope={meta.scope} />}
         {meta.isDoubles && (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue-light/30">
+          <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue-light/30">
             Duplas
           </span>
         )}
         {isOwnStaleInProgress(m, currentUserId) && (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-telemetry-elevated text-telemetry-alert border border-telemetry-alert/30">
+          <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-telemetry-elevated text-telemetry-alert border border-telemetry-alert/30">
             {formatStaleLabel(m.liveActivity!)}
           </span>
         )}

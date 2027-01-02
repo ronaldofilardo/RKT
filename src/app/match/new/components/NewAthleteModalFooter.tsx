@@ -15,7 +15,7 @@ export function NewAthleteModalFooter({
         type="button"
         onClick={onClose}
         disabled={submitting}
-        className="flex-1 bg-transparent border border-white/10 text-telemetry-text-muted font-semibold py-2.5 rounded-lg hover:bg-telemetry-elevated hover:text-telemetry-text-primary disabled:opacity-50 transition-colors"
+        className="flex-1 bg-transparent border border-telemetry-border/10 text-telemetry-text-muted font-semibold py-2.5 rounded-lg hover:bg-telemetry-elevated hover:text-telemetry-text-primary disabled:opacity-50 transition-colors"
       >
         Cancelar
       </button>

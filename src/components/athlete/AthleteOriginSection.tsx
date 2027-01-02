@@ -25,7 +25,7 @@ export function AthleteOriginSection({
   }, [uf, city, club]);
 
   const disabled = readOnly;
-  const baseClasses = 'w-full px-3 py-2 border border-white/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary text-sm focus:border-white/30 focus:outline-none';
+  const baseClasses = 'w-full px-3 py-2 border border-telemetry-border/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary text-sm focus-visible:border-telemetry-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/40';
 
   const handleUfChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (disabled) return;
@@ -48,7 +48,7 @@ export function AthleteOriginSection({
   };
 
   return (
-    <section className="rounded-xl border border-white/10 bg-telemetry-elevated p-4 space-y-3">
+    <section className="rounded-xl border border-telemetry-border/10 bg-telemetry-elevated p-4 space-y-3">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           <label htmlFor="athlete-origin-uf" className="block text-xs font-medium text-telemetry-text-muted mb-1.5">

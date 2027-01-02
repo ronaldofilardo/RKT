@@ -43,7 +43,7 @@ export function Step2PasswordFields({ step2, onChange }: Step2PasswordFieldsProp
           required
         />
         {!passwordsMatch && (
-          <span className="text-xs text-telemetry-error dark:text-red-300 mt-1 block font-medium">As senhas não conferem</span>
+          <span className="text-xs text-telemetry-error mt-1 block font-medium">As senhas não conferem</span>
         )}
       </div>
     </>

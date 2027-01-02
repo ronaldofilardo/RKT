@@ -6,6 +6,7 @@ import { RESPONSAVEL_META } from '@content/help/responsavel/meta';
 import { FlowchartModal } from '@/components/help/flowchart';
 import { HelpSearch } from '@/components/help/help-search';
 import { TourReplayButton } from '@/components/tour/tour-replay-button';
+import { BookOpenIcon, HelpCircleIcon, LockIcon } from '@/components/ui/status-icons';
 import { GuardianPrivacyHighlight } from './guardian-privacy-highlight';
 
 export function GuardianTabAjuda() {
@@ -53,7 +54,7 @@ export function GuardianTabAjuda() {
                 <span className="font-semibold text-sm text-telemetry-text-primary block mb-1">{art.title}</span>
                 <span className="text-xs text-telemetry-text-muted leading-relaxed">{art.description}</span>
               </div>
-              <span className="text-xs font-medium text-telemetry-blue hover:underline mt-3 block">Ler artigo →</span>
+              <span className="text-xs font-medium text-telemetry-blue-light hover:underline mt-3 block">Ler artigo</span>
             </Link>
           ))}
         </div>
@@ -62,10 +63,10 @@ export function GuardianTabAjuda() {
       <div className="pt-4 border-t border-telemetry-border/10">
         <h3 className="text-base font-semibold text-telemetry-text-primary mb-3">Documentos e Referências</h3>
         <div className="flex flex-wrap gap-2.5 text-xs sm:text-sm">
-          <Link href="/termos/responsavel" className="rounded-lg border border-telemetry-border/20 px-3.5 py-2 font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors">📜 Termo do Responsável</Link>
-          <Link href="/privacidade" className="rounded-lg border border-telemetry-border/20 px-3.5 py-2 font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors">🔒 Política de Privacidade</Link>
-          <Link href="/help/glosario" className="rounded-lg border border-telemetry-border/20 px-3.5 py-2 font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors">📖 Glossário do RKT</Link>
-          <Link href="/help/faq" className="rounded-lg border border-telemetry-border/20 px-3.5 py-2 font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors">❓ Perguntas Frequentes</Link>
+          <Link href="/termos/responsavel" className="inline-flex items-center gap-1.5 rounded-lg border border-telemetry-border/20 px-3.5 py-2 font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors"><BookOpenIcon className="w-4 h-4 shrink-0" /> Termo do Responsável</Link>
+          <Link href="/privacidade" className="inline-flex items-center gap-1.5 rounded-lg border border-telemetry-border/20 px-3.5 py-2 font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors"><LockIcon className="w-4 h-4 shrink-0" /> Política de Privacidade</Link>
+          <Link href="/help/glosario" className="inline-flex items-center gap-1.5 rounded-lg border border-telemetry-border/20 px-3.5 py-2 font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors"><BookOpenIcon className="w-4 h-4 shrink-0" /> Glossário do RKT</Link>
+          <Link href="/help/faq" className="inline-flex items-center gap-1.5 rounded-lg border border-telemetry-border/20 px-3.5 py-2 font-medium hover:border-telemetry-blue/40 text-telemetry-text-muted hover:text-telemetry-text-primary transition-colors"><HelpCircleIcon className="w-4 h-4 shrink-0" /> Perguntas Frequentes</Link>
         </div>
       </div>
     </div>

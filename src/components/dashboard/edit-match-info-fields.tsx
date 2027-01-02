@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 const INPUT_CLASS =
-  'w-full px-3 py-2 border border-slate-300 dark:border-white/10 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-white dark:bg-telemetry-card text-slate-900 dark:text-telemetry-text-primary';
+  'w-full px-3 py-2 border border-slate-300 dark:border-telemetry-border/10 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-white dark:bg-telemetry-card text-slate-900 dark:text-telemetry-text-primary';
 const WITH_PLACEHOLDER = `${INPUT_CLASS} placeholder-telemetry-text-muted/40`;
 const WITH_CURSOR = `${INPUT_CLASS} cursor-pointer`;
 

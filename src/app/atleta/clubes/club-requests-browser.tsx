@@ -31,7 +31,7 @@ export function ClubRequestsBrowser({
   return (
     <>
       {hasPending && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs sm:text-sm text-amber-200">
+        <div className="rounded-xl border border-telemetry-alert/30 bg-telemetry-alert/10 p-3.5 text-xs sm:text-sm text-telemetry-alert-light">
           Você já possui uma solicitação pendente aguardando aprovação. Aguarde a resposta antes de enviar outra.
         </div>
       )}

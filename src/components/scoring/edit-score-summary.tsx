@@ -27,10 +27,10 @@ export function EditableSetsSummary({ title, sets, playerNames, startIndex = 0, 
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wide">
+      <p className="text-xs font-semibold text-telemetry-text-muted">
         {title}
       </p>
-      <div className="space-y-1.5 rounded-xl border border-white/10 bg-telemetry-elevated/40 p-3">
+      <div className="space-y-1.5 rounded-xl border border-telemetry-border/10 bg-telemetry-elevated/40 p-3">
         <SetsSummaryHeader playerNames={playerNames} />
 
         {sets.map((set, idx) => {
@@ -76,7 +76,7 @@ export function EditableSetsSummary({ title, sets, playerNames, startIndex = 0, 
               </div>
               <div className="w-20 sm:w-28 text-right flex items-center justify-end gap-1">
                 <span
-                  className={`text-xs font-semibold truncate ${isWinnerP1 ? 'text-telemetry-blue' : isWinnerP2 ? 'text-emerald-400' : 'text-telemetry-text-muted'}`}
+                  className={`text-xs font-semibold truncate ${isWinnerP1 ? 'text-telemetry-blue' : isWinnerP2 ? 'text-telemetry-orange-light' : 'text-telemetry-text-muted'}`}
                   title={isWinnerP1 ? playerNames.p1 : isWinnerP2 ? playerNames.p2 : 'Em andamento'}
                 >
                   {isWinnerP1 ? playerNames.p1 : isWinnerP2 ? playerNames.p2 : 'Em andamento'}

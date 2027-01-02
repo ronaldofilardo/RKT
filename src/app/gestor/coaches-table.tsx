@@ -62,7 +62,7 @@ export function CoachesTable({
         <div className="bg-telemetry-card rounded-xl shadow border border-telemetry-border/20 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left border-collapse">
             <thead>
-              <tr className="border-b border-telemetry-border/40 text-xs font-semibold uppercase tracking-wider text-telemetry-text-muted">
+              <tr className="border-b border-telemetry-border/40 text-xs font-semibold text-telemetry-text-muted">
                 <th className="px-3 pb-3 pt-3 w-10"><input id="treinadores-select-all" type="checkbox" aria-label="Selecionar todos" checked={allSelected} onChange={(e) => onSelectAll(e.target.checked)} className="w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded" /></th>
                 <th className="px-3 pb-3 pt-3">Nome</th><th className="px-3 pb-3 pt-3">CPF</th><th className="px-3 pb-3 pt-3">E-mail</th>
                 <th className="px-3 pb-3 pt-3">Ingresso</th><th className="px-3 pb-3 pt-3">Status</th>

@@ -17,11 +17,11 @@ export function SetsSummary({ title, sets, playerNames, startIndex = 0 }: SetsSu
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wide shrink-0">
+        <p className="text-xs font-semibold text-telemetry-text-muted shrink-0">
           {title}
         </p>
         <p
-          className="text-[11px] text-telemetry-text-muted truncate"
+          className="text-xs text-telemetry-text-muted truncate"
           title={`${playerNames.p1} × ${playerNames.p2}`}
         >
           {playerNames.p1} × {playerNames.p2}
@@ -33,23 +33,23 @@ export function SetsSummary({ title, sets, playerNames, startIndex = 0 }: SetsSu
           const isWinnerP2 = set.winner === 'player2';
           const p1CellClass = isWinnerP1
             ? 'bg-telemetry-purple text-white font-bold'
-            : 'bg-white/5 text-telemetry-text-muted';
+            : 'bg-telemetry-elevated/40 text-telemetry-text-muted';
           const p2CellClass = isWinnerP2
             ? 'bg-telemetry-purple text-white font-bold'
-            : 'bg-white/5 text-telemetry-text-muted';
+            : 'bg-telemetry-elevated/40 text-telemetry-text-muted';
           const winnerName = isWinnerP1 ? playerNames.p1 : isWinnerP2 ? playerNames.p2 : 'Em andamento';
-          const winnerClass = isWinnerP1 ? 'text-telemetry-blue' : isWinnerP2 ? 'text-emerald-400' : 'text-telemetry-text-muted';
+          const winnerClass = isWinnerP1 ? 'text-telemetry-blue' : isWinnerP2 ? 'text-telemetry-orange-light' : 'text-telemetry-text-muted';
 
           return (
             <div
               key={idx}
-              className="rounded-lg border border-white/10 bg-telemetry-elevated/40 px-2.5 py-1.5 space-y-1"
+              className="rounded-lg border border-telemetry-border/10 bg-telemetry-elevated/40 px-2.5 py-1.5 space-y-1"
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[11px] font-medium text-telemetry-text-muted shrink-0">
+                <span className="text-xs font-medium text-telemetry-text-muted shrink-0">
                   Set {startIndex + idx + 1}
                 </span>
-                <span className={`text-[11px] font-semibold truncate ${winnerClass}`} title={winnerName}>
+                <span className={`text-xs font-semibold truncate ${winnerClass}`} title={winnerName}>
                   {winnerName}
                 </span>
               </div>

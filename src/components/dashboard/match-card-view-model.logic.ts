@@ -54,7 +54,7 @@ export function buildMatchCardViewModel(params: {
 
   const courtType = (match.courtType ?? 'HARD').toUpperCase();
   const courtBorderClass = d.isFinished
-    ? 'border-l-4 border-telemetry-volt dark:shadow-[0_0_12px_rgba(204,255,0,0.35)]'
+    ? 'border-l-4 border-telemetry-volt dark:shadow-telemetry-volt'
     : (COURT_BORDER_CLASS[courtType] ?? COURT_BORDER_CLASS.HARD);
 
   const finishedCardClass = d.isFinished

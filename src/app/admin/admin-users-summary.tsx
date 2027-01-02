@@ -26,7 +26,7 @@ export function AdminUsersSummary({ users }: { users: AdminUser[] }) {
     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-4">
       {cards.map((card) => (
         <div key={card.label} className="bg-telemetry-card border border-telemetry-border/20 rounded-lg p-3">
-          <p className="text-[11px] text-telemetry-text-muted">{card.label}</p>
+          <p className="text-xs text-telemetry-text-muted">{card.label}</p>
           <p className={`text-xl font-bold mt-0.5 tabular-nums ${card.cls}`}>{card.value}</p>
         </div>
       ))}

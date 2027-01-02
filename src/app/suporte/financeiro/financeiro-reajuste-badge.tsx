@@ -33,14 +33,14 @@ export function FinanceiroReajusteBadge({ user, onNotified }: FinanceiroReajuste
     return (
       <div className="flex flex-col gap-0.5">
         <span className="text-xs text-telemetry-text-primary">{dateText}</span>
-        <span className="text-[10px] font-semibold text-emerald-400">Avisado ✓</span>
+        <span className="text-xs font-semibold text-telemetry-volt">Avisado ✓</span>
       </div>
     );
   }
 
   const badgeClass =
     user.adjustmentUrgency === 'URGENT_30D'
-      ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+      ? 'bg-telemetry-alert/20 text-telemetry-alert-light border-telemetry-alert/30'
       : user.adjustmentUrgency === 'SOON_45D'
       ? 'bg-telemetry-blue/20 text-telemetry-blue-light border-telemetry-blue/30'
       : 'bg-telemetry-elevated text-telemetry-text-muted border-telemetry-border/20';
@@ -48,7 +48,7 @@ export function FinanceiroReajusteBadge({ user, onNotified }: FinanceiroReajuste
   return (
     <div className="flex flex-col gap-1 items-start">
       <span className="text-xs text-telemetry-text-primary">{dateText}</span>
-      <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${badgeClass}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-semibold border ${badgeClass}`}>
         {user.daysUntilAdjustment}d (IPCA)
       </span>
       {user.subscriptionId && user.adjustmentUrgency !== 'SCHEDULED' && (
@@ -56,7 +56,7 @@ export function FinanceiroReajusteBadge({ user, onNotified }: FinanceiroReajuste
           type="button"
           disabled={saving}
           onClick={handleMarkNotified}
-          className="text-[10px] text-telemetry-blue-light hover:underline cursor-pointer"
+          className="text-xs text-telemetry-blue-light hover:underline cursor-pointer"
         >
           {saving ? 'Salvando...' : 'Marcar avisado'}
         </button>

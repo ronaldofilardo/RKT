@@ -33,15 +33,15 @@ export function HelpFloatButton({ variant = 'floating', className }: HelpFloatBu
 
   const defaultCls =
     variant === 'inline'
-      ? 'min-h-[36px] min-w-[30px] sm:min-h-[36px] sm:min-w-[34px] flex items-center justify-center bg-telemetry-elevated border border-telemetry-border/15 p-0.5 rounded-md hover:bg-telemetry-active active:scale-[0.97] transition-colors text-[11px] sm:text-xs font-semibold text-telemetry-text-muted hover:text-telemetry-text-primary'
-      : 'fixed right-2 top-10 z-40 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-telemetry-card/90 text-sm font-semibold text-telemetry-text-muted shadow-lg hover:bg-telemetry-active hover:text-telemetry-text-primary focus-visible:border-telemetry-blue';
+      ? 'min-h-[36px] min-w-[30px] sm:min-h-[36px] sm:min-w-[34px] flex items-center justify-center bg-telemetry-elevated border border-telemetry-border/15 p-0.5 rounded-md hover:bg-telemetry-active active:scale-[0.97] transition-colors text-xs font-semibold text-telemetry-text-muted hover:text-telemetry-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue'
+      : 'fixed right-2 top-10 z-[var(--z-floating)] flex h-9 w-9 items-center justify-center rounded-full border border-telemetry-border/15 bg-telemetry-card/90 text-sm font-semibold text-telemetry-text-muted shadow-lg hover:bg-telemetry-active hover:text-telemetry-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue';
 
   const link = (
     <Link
       href={href as Route}
-      data-compact={variant === 'inline' ? 'true' : undefined}
+      data-compact="true"
       aria-label="Abrir a Central de Ajuda"
-      title="Central de Ajuda"
+      title={variant === 'floating' ? 'Central de Ajuda' : undefined}
       className={className ? `${defaultCls} ${className}` : defaultCls}
     >
       ?

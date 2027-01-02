@@ -45,7 +45,7 @@ export function HeaderButton({
         type="button"
         data-testid={`match-card-${id}-${match.id}`}
         onClick={handleClick}
-        className="inline-flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-sky-500/40 rounded cursor-pointer"
+        className="inline-flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded cursor-pointer"
         title={title}
         aria-label={ariaLabel ?? title}
       >

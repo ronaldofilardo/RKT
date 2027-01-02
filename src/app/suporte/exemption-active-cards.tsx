@@ -30,19 +30,19 @@ export function ExemptionActiveCards({ data, busy, onRevoke }: ExemptionActiveCa
 
   return (
     <div className="space-y-3 border-b border-telemetry-border/20 pb-4">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-telemetry-text-muted">Isenções Ativas</h4>
+      <h4 className="text-xs font-semibold text-telemetry-text-muted">Isenções Ativas</h4>
       {ag && (
         <div className="p-3 rounded-xl bg-telemetry-card border border-telemetry-volt/30 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-semibold text-telemetry-volt">Camada 1 — Acesso Gratuito</span>
               {isGrantedGuardianPlanTier(ag.grantedPlanTier) && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/35">
+                <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/35">
                   Plano: {GRANTED_GUARDIAN_PLAN_LABELS[ag.grantedPlanTier]}
                 </span>
               )}
               {ag.revokeMode === 'END_OF_CYCLE' && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
+                <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
                   Encerra ao fim do ciclo atual
                 </span>
               )}

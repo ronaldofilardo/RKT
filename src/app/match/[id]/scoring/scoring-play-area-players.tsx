@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { PlayerCard } from '@/components/scoring/PlayerCard';
+import { TennisBallIcon } from '@/components/ui/tennis-ball-icon';
 import type { ScoringPlayAreaProps } from './scoring-play-area.types';
 
 type MatchPlayer = ScoringPlayAreaProps['match']['player1'];
@@ -72,7 +73,7 @@ export function PlayAreaPlayers({
           <PlayerCard {...shared} player={player1} partner={player1Partner} side="player1" isServing={p1IsServing} isWinner={winner === 'player1'} onPoint={() => onPoint('player1')} />
         </PlayerColumn>
 
-        <div className="w-px self-stretch bg-white/10 flex-shrink-0" />
+        <div className="w-px self-stretch bg-telemetry-elevated/60 flex-shrink-0" />
 
         <PlayerColumn controls={p2IsServing ? serverControls : null}>
           <PlayerCard {...shared} player={player2} partner={player2Partner} side="player2" isServing={p2IsServing} isWinner={winner === 'player2'} onPoint={() => onPoint('player2')} />
@@ -84,10 +85,10 @@ export function PlayAreaPlayers({
           <button
             type="button"
             onClick={onChangeServer}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-telemetry-elevated/80 border border-white/10 text-[11px] font-medium text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-telemetry-elevated/80 border border-telemetry-border/10 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors cursor-pointer"
             title="Corrigir quem está sacando no game atual"
           >
-            <span>🎾</span>
+            <TennisBallIcon className="w-3.5 h-3.5 text-telemetry-volt shrink-0" />
             <span>Corrigir sacador</span>
           </button>
         </div>

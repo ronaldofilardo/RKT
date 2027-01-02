@@ -29,7 +29,7 @@ export function SpectatorHeader({ match, status, updateText, hideBack = false, o
           <span className="text-telemetry-text-muted"> × </span>
           <span className="text-telemetry-volt">{side2.label}</span>
         </p>
-        <p className="m-0 mt-0.5 truncate font-sans tabular-nums text-[11px] text-telemetry-text-muted">
+        <p className="m-0 mt-0.5 truncate font-sans tabular-nums text-xs text-telemetry-text-muted">
           <span>{formatLabel}</span>
           {showUpdateText && (
             <>
@@ -60,7 +60,7 @@ export function SpectatorHeader({ match, status, updateText, hideBack = false, o
           <Link
             href="/dashboard"
             aria-label="Voltar ao dashboard"
-            className="!min-h-0 flex shrink-0 items-center gap-1 rounded-md border border-telemetry-border/30 px-2 py-1 font-sans text-[11px] font-medium text-telemetry-text-muted transition-colors hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-telemetry-blue"
+            className="!min-h-0 flex shrink-0 items-center gap-1 rounded-md border border-telemetry-border/30 px-2 py-1 font-sans text-xs font-medium text-telemetry-text-muted transition-colors hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-telemetry-blue"
           >
             Voltar
           </Link>

@@ -11,17 +11,17 @@ export function MatchCardScoreTable({
   isP1Avulso, isP2Avulso, isWinnerP1, isWinnerP2, isFinished, isServerP1, isServerP2, isLiveOrSuspended,
   currentGame, isCurrentSetMT, lastSetTiebreakScore, currentSetIndex,
 }: MatchCardScoreTableProps) {
-  const headerClasses = 'text-center px-0.5 sm:px-1 py-0.5 bg-telemetry-elevated border border-telemetry-border/10 text-xs font-space-grotesk';
+  const headerClasses = 'text-center px-0.5 sm:px-1 py-0.5 bg-telemetry-elevated border border-telemetry-border/10 text-xs font-sans';
   const setColClasses = 'w-7 sm:w-10 md:w-11';
   const pontuacaoClasses = 'w-9 sm:w-11 md:w-12 border border-telemetry-border/10';
-  const cellClasses = 'text-center px-0.5 sm:px-1 py-1 text-xs sm:text-sm font-space-grotesk font-semibold border border-telemetry-border/10';
+  const cellClasses = 'text-center px-0.5 sm:px-1 py-1 text-xs sm:text-sm font-sans font-semibold border border-telemetry-border/10';
 
   return (
     <div className="px-3 sm:px-4 pb-3">
       <div className="rounded-md overflow-x-auto border border-telemetry-border/10 scrollbar-thin">
         <table className="w-full min-w-[270px] sm:min-w-full table-fixed border-collapse border-0">
           <thead>
-            <tr className="text-xs font-space-grotesk">
+            <tr className="text-xs font-sans">
               <th scope="col" aria-label="Jogador" className="text-left py-0.5 px-1.5 sm:px-2 bg-telemetry-elevated border border-telemetry-border/10" />
               <th scope="col" aria-label="Vencedor" className="w-5 sm:w-6 bg-telemetry-elevated border border-telemetry-border/10" />
               {columnTitles.map((title, i) => {

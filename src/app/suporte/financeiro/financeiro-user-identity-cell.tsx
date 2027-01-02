@@ -31,7 +31,7 @@ export function FinanceiroUserIdentityCell({ user, onInspectExemption }: Finance
         <span className="font-semibold text-sm text-telemetry-text-primary">{user.name}</span>
       )}
       <span className="text-xs text-telemetry-text-muted">{user.email}</span>
-      {user.clubName && <span className="text-[10px] text-telemetry-blue-light">{user.clubName}</span>}
+      {user.clubName && <span className="text-xs text-telemetry-blue-light">{user.clubName}</span>}
     </div>
   );
 }

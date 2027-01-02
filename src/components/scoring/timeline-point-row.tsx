@@ -28,7 +28,7 @@ export function PointRow({ point: p, hasGap, isLast: _isLast, matchId, isFirstPo
   const winnerNumber = p.winner === 'PLAYER_1' ? 1 : 2;
   const winnerBorder = winnerNumber === 1 ? colors.p1Border : colors.p2Border;
   const rowClass = [
-    'border-b border-white/5 hover:bg-white/5 transition-colors',
+    'border-b border-telemetry-border/5 hover:bg-telemetry-elevated/50 transition-colors',
     `border-l-[3px] ${winnerBorder}`,
     p.isBreakPoint ? 'bg-telemetry-alert/10' : '',
   ].join(' ');

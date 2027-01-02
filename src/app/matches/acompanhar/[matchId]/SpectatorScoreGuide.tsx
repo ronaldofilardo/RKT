@@ -9,7 +9,7 @@ export function SpectatorScoreGuide({ onClose }: { onClose: () => void }) {
       data-testid="guest-score-guide"
       role="region"
       aria-label="Como ler o placar"
-      className="shrink-0 mx-3 mt-2 rounded-lg border border-telemetry-volt/30 bg-telemetry-base/90 px-3 py-2 text-[11px] leading-relaxed text-telemetry-text-primary space-y-1"
+      className="shrink-0 mx-3 mt-2 rounded-lg border border-telemetry-volt/30 bg-telemetry-base/90 px-3 py-2 text-xs leading-relaxed text-telemetry-text-primary space-y-1"
     >
       <div className="flex items-center justify-between">
         <span className="font-semibold text-telemetry-volt">Como ler o placar</span>
@@ -17,7 +17,7 @@ export function SpectatorScoreGuide({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={onClose}
           aria-label="Fechar guia do placar"
-          className="px-1.5 py-0.5 rounded text-[10px] text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60"
+          className="px-1.5 py-0.5 rounded text-xs text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/60"
         >
           Fechar
         </button>

@@ -42,7 +42,7 @@ export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded,
         }`}
       style={{ borderTopColor: 'rgb(var(--telemetry-volt))' }}
     >
-      <h2 className="text-center text-[11px] sm:text-xs font-medium text-telemetry-text-muted mb-1.5">
+      <h2 className="text-center text-xs font-medium text-telemetry-text-muted mb-1.5">
         {isDoubles ? (
           <>
             Onde estava a <strong className="font-semibold text-telemetry-text-primary">DUPLA VENCEDORA</strong>?
@@ -64,7 +64,7 @@ export function WhereWinnerBar({ onSelect, selected, disabled = false, howEnded,
               disabled={isBtnDisabled}
               aria-pressed={isSelected}
               onClick={() => !isBtnDisabled && onSelect(opt.value)}
-              className={`rounded-lg border px-1 py-1.5 text-[10px] font-medium leading-tight transition-colors flex items-center justify-center text-center min-h-[40px] sm:min-h-[44px] ${isBtnDisabled
+              className={`rounded-lg border px-1 py-1.5 text-xs font-medium leading-tight transition-colors flex items-center justify-center text-center min-h-[40px] sm:min-h-[44px] ${isBtnDisabled
                 ? 'cursor-not-allowed border-telemetry-border/15 bg-telemetry-elevated/70 text-telemetry-text-muted select-none'
                 : isSelected
                   ? 'border-telemetry-alert bg-telemetry-alert/15 text-telemetry-text-primary shadow-[0_0_8px_rgba(var(--telemetry-alert)/0.3)]'

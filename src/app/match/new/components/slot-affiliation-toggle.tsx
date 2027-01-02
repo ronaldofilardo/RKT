@@ -14,12 +14,12 @@ export function SlotAffiliationToggle({ value, onChange, disabled = false, isPar
   if (disabled) return null;
   const base = 'flex-1 py-1 text-xs font-medium transition-colors';
   const on = 'bg-telemetry-blue text-white';
-  const off = 'text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-white/5';
+  const off = 'text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/50';
   const ownLabel = isParticular ? 'Meu atleta' : 'Meu clube';
   const otherLabel = 'Outros';
   return (
     <div
-      className="mt-1.5 flex rounded-md border border-white/10 overflow-hidden"
+      className="mt-1.5 flex rounded-md border border-telemetry-border/10 overflow-hidden"
       role="group"
       aria-label="Clube do atleta"
     >

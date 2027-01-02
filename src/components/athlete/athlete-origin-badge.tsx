@@ -33,7 +33,7 @@ export function AthleteOriginBadge({
   return (
     <span
       title={label}
-      className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium leading-none border shrink-0 ${ORIGIN_STYLES[kind]} ${className}`.trim()}
+      className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium leading-none border shrink-0 ${ORIGIN_STYLES[kind]} ${className}`.trim()}
     >
       <span className={`truncate ${maxWidth}`}>{label}</span>
     </span>

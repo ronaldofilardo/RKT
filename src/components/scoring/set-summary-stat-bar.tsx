@@ -22,10 +22,10 @@ export function StatBarBilateral({
   const p2Width = Math.min(100, Math.max(0, (p2Value / maxReference) * 100));
 
   return (
-    <div className="py-2 border-b border-white/5 last:border-0">
+    <div className="py-2 border-b border-telemetry-border/5 last:border-0">
       <div className="flex justify-between items-center text-xs mb-1">
         <span className="font-sans tabular-nums font-bold text-telemetry-blue">{p1Label}</span>
-        <span className="text-[11px] font-medium text-telemetry-text-muted uppercase tracking-wider">{label}</span>
+        <span className="text-xs font-medium text-telemetry-text-muted">{label}</span>
         <span className="font-sans tabular-nums font-bold text-telemetry-error">{p2Label}</span>
       </div>
       <div className="grid grid-cols-2 gap-2 h-2">

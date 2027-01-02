@@ -57,7 +57,7 @@ export function AnnotationSessionPanel({ sessionId, matchId, isActive, onStart, 
   const endorsedBy = endorsements.length > 0 ? endorsements[0].endorsedBy?.name : null;
 
   return (
-    <div className="bg-telemetry-elevated border-t border-white/10 px-4 py-3">
+    <div className="bg-telemetry-elevated border-t border-telemetry-border/10 px-4 py-3">
       <AnnotationSessionControls
         sessionId={sessionId}
         isActive={isActive}

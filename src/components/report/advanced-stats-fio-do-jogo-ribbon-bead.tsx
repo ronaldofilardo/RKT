@@ -10,9 +10,9 @@ interface Props {
 }
 
 function resolveBeadSizeClass(badgeChar: string): string {
-  if (badgeChar.length >= 3) return 'w-6 h-6 text-[7px] tracking-tighter';
-  if (badgeChar.length > 1) return 'w-6 h-6 text-[8px]';
-  return 'w-5 h-5 text-[9px]';
+  if (badgeChar.length >= 3) return 'w-6 h-6 text-xs tracking-tighter';
+  if (badgeChar.length > 1) return 'min-w-7 h-7 px-1 text-xs';
+  return 'w-6 h-6 text-xs';
 }
 
 /** Interactive point bead rendered inside the winning player's ribbon slot. */

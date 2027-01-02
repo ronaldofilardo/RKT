@@ -40,7 +40,7 @@ export function HeatmapDetailSelects({
             aria-label={`Filtrar ${title} de ${playerName}`}
             value={filter[key] ?? ''}
             onChange={(e) => onChange({ ...filter, [key]: e.target.value || null })}
-            className="rounded-lg border border-telemetry-border/60 dark:border-white/15 bg-telemetry-card px-2 py-1 text-xs text-telemetry-text-primary cursor-pointer"
+            className="rounded-lg border border-telemetry-border/60 dark:border-telemetry-border/15 bg-telemetry-card px-2 py-1 text-xs text-telemetry-text-primary cursor-pointer"
           >
             <option value="">{title}: todos</option>
             {options.map((opt) => (

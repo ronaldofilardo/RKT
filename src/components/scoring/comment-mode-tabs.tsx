@@ -1,36 +1,27 @@
 'use client';
 
+import { Tabs, type TabItem } from '@/components/ui/tabs';
+import { MessageSquareIcon, MicIcon } from '@/components/ui/status-icons';
+
 interface CommentModeTabsProps {
   mode: 'text' | 'voice';
   onChange: (mode: 'text' | 'voice') => void;
 }
 
-export function CommentModeTabs({ mode, onChange }: CommentModeTabsProps) {
-  const tabClass = (active: boolean, activeBg: string) =>
-    `flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
-      active
-        ? `${activeBg} text-white shadow`
-        : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
-    }`;
+const ITEMS: ReadonlyArray<TabItem<'text' | 'voice'>> = [
+  { key: 'text', label: 'Texto', icon: <MessageSquareIcon className="w-4 h-4 shrink-0" /> },
+  { key: 'voice', label: 'Voz', icon: <MicIcon className="w-4 h-4 shrink-0" /> },
+];
 
+export function CommentModeTabs({ mode, onChange }: CommentModeTabsProps) {
   return (
-    <div role="tablist" aria-label="Modo de comentário" className="flex rounded-xl bg-white/5 border border-white/10 p-0.5 mb-4">
-      <button
-        role="tab"
-        aria-selected={mode === 'text'}
-        onClick={() => onChange('text')}
-        className={tabClass(mode === 'text', 'bg-telemetry-blue')}
-      >
-        📝 Texto
-      </button>
-      <button
-        role="tab"
-        aria-selected={mode === 'voice'}
-        onClick={() => onChange('voice')}
-        className={tabClass(mode === 'voice', 'bg-green-600')}
-      >
-        🎤 Voz
-      </button>
-    </div>
+    <Tabs
+      variant="segmented"
+      items={ITEMS}
+      activeKey={mode}
+      onChange={onChange}
+      ariaLabel="Modo de comentário"
+      className="mb-4"
+    />
   );
 }

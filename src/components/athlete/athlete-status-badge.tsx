@@ -30,10 +30,10 @@ export function AthleteStatusBadge({
     const gStyle = STATUS_STYLE[guardianStatus ?? 'NO_ACCOUNT'] ?? STATUS_STYLE.NO_ACCOUNT;
     return (
       <div className="flex flex-col items-start gap-1">
-        <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-semibold ${aStyle.className}`}>
+        <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-semibold ${aStyle.className}`}>
           Atleta: {aStyle.label}
         </span>
-        <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-semibold ${gStyle.className}`}>
+        <span className={`inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-semibold ${gStyle.className}`}>
           Resp.: {gStyle.label}
         </span>
       </div>

@@ -1,11 +1,15 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { getTabButtonClasses, TABLIST_VARIANT_CLASSES, type TabVariant } from './tabs.styles';
+
+export type { TabVariant } from './tabs.styles';
 
 export interface TabItem<T extends string = string> {
   key: T;
   label: string;
   badge?: number;
+  icon?: React.ReactNode;
   dataTour?: string;
 }
 
@@ -14,6 +18,7 @@ export interface TabsProps<T extends string = string> {
   activeKey: T;
   onChange: (key: T) => void;
   ariaLabel: string;
+  variant?: TabVariant;
   dataTour?: string;
   className?: string;
 }
@@ -23,6 +28,7 @@ export function Tabs<T extends string = string>({
   activeKey,
   onChange,
   ariaLabel,
+  variant = 'underline',
   dataTour,
   className = '',
 }: TabsProps<T>) {
@@ -50,7 +56,7 @@ export function Tabs<T extends string = string>({
         role="tablist"
         aria-label={ariaLabel}
         data-tour={dataTour}
-        className={`flex gap-2 border-b border-telemetry-border/20 pb-2 pr-6 sm:pr-0 overflow-x-auto snap-x snap-mandatory scroll-px-2 ${className}`}
+        className={`${TABLIST_VARIANT_CLASSES[variant]} ${className}`}
       >
         {items.map((item, idx) => {
           const isActive = item.key === activeKey;
@@ -66,26 +72,28 @@ export function Tabs<T extends string = string>({
               data-tour={item.dataTour}
               onClick={() => onChange(item.key)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`snap-start shrink-0 min-h-[44px] sm:min-h-[36px] px-3 py-2 text-xs sm:text-sm font-medium border-b-2 flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded-t-md ${
-                isActive
-                  ? 'border-telemetry-blue-light text-telemetry-text-primary font-semibold'
-                  : 'border-transparent text-telemetry-text-muted hover:text-telemetry-text-primary'
-              }`}
+              className={getTabButtonClasses(variant, isActive)}
             >
+              {item.icon}
               <span>{item.label}</span>
               {hasBadge && (
                 <span className="ml-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-telemetry-elevated text-telemetry-text-primary border border-telemetry-border/20 text-xs font-bold tabular-nums">
                   {item.badge}
                 </span>
               )}
+              {variant === 'vertical-lg' && isActive && (
+                <span aria-hidden="true" className="hidden lg:inline-block h-1.5 w-1.5 rounded-full bg-telemetry-volt" />
+              )}
             </button>
           );
         })}
       </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-telemetry-base to-transparent sm:hidden"
-      />
+      {variant === 'underline' && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-telemetry-base to-transparent sm:hidden"
+        />
+      )}
     </div>
   );
 }

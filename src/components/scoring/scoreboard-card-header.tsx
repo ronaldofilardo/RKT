@@ -21,7 +21,7 @@ export function ScoreboardCardHeader({
 }: ScoreboardCardHeaderProps) {
   return (
     <thead>
-      <tr className="text-[10px] font-sans font-medium uppercase tracking-wider text-telemetry-text-muted">
+      <tr className="text-xs font-sans font-medium text-telemetry-text-muted">
         <th
           scope="col"
           aria-label={headerTitle ?? headerLabel ?? 'Jogador'}

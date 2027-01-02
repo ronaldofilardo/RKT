@@ -46,7 +46,7 @@ export function GestorHelpTab() {
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="font-semibold text-telemetry-text-primary">{art.title}</span>
                   {art.soon && (
-                    <span className="rounded-full border border-telemetry-border/30 bg-telemetry-elevated px-2 py-0.5 text-[10px] font-medium text-telemetry-text-muted whitespace-nowrap">
+                    <span className="rounded-full border border-telemetry-border/30 bg-telemetry-elevated px-2 py-0.5 text-xs font-medium text-telemetry-text-muted whitespace-nowrap">
                       Em breve
                     </span>
                   )}

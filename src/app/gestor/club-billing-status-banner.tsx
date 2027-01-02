@@ -22,7 +22,7 @@ export function ClubBillingStatusBanner({
   if (billingState.status === 'PAST_DUE') {
     const sinceText = pastDueSince ? ` (desde ${formatBillingDate(pastDueSince)})` : '';
     return (
-      <div className="rounded-lg border border-orange-500/40 bg-orange-500/10 p-4 text-sm text-orange-400">
+      <div className="rounded-lg border border-telemetry-orange/40 bg-telemetry-orange/10 p-4 text-sm text-telemetry-orange">
         <strong>Pagamento em atraso{sinceText}.</strong> {billingState.message}
       </div>
     );

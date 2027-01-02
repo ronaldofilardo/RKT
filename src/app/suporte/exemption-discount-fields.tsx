@@ -67,7 +67,7 @@ export function ExemptionDiscountFields({
               className={inputCls}
             />
           </div>
-          <p className="text-[11px] text-telemetry-text-muted">
+          <p className="text-xs text-telemetry-text-muted">
             Nº faturas: no plano Mensal = meses; no plano Anual = anos (faturas anuais).
           </p>
         </div>

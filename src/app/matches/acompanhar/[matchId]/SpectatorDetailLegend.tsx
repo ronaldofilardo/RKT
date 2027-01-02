@@ -4,7 +4,7 @@ import React from 'react';
 
 export function DetailLegend() {
   return (
-    <details className="mt-2 text-[11px] text-telemetry-text-muted">
+    <details className="mt-2 text-xs text-telemetry-text-muted">
       <summary className="cursor-pointer select-none">Legenda das abreviações</summary>
       <p className="mt-1 leading-relaxed m-0">
         <strong>DEV</strong> devolução · <strong>FQ</strong> fundo de quadra · <strong>Pass</strong> passada ·{' '}

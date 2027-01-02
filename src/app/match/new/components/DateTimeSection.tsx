@@ -16,7 +16,7 @@ export function DateTimeSection({ date, time, onDateChange, onTimeChange }: Date
 
   return (
     <>
-      <section className="bg-telemetry-card rounded-xl border border-white/10 p-4">
+      <section className="bg-telemetry-card rounded-xl border border-telemetry-border/10 p-4">
       <h2 className="text-base font-semibold text-telemetry-text-primary mb-3">DATA E HORÁRIO</h2>
       <div className="grid grid-cols-2 gap-4">
         <div>

@@ -49,12 +49,12 @@ export function DetailsSection({
 
 export function FormFooter({ saving, onClose }: { saving: boolean; onClose: () => void }) {
   return (
-    <div className="pt-3 border-t border-white/10 flex items-center justify-end gap-2">
+    <div className="pt-3 border-t border-telemetry-border/10 flex items-center justify-end gap-2">
       <button
         type="button"
         onClick={onClose}
         disabled={saving}
-        className="px-4 py-2 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary rounded-lg hover:bg-white/5 transition-colors"
+        className="px-4 py-2 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary rounded-lg hover:bg-telemetry-elevated/50 transition-colors"
       >
         Cancelar
       </button>

@@ -43,13 +43,13 @@ export function EditAthleteBirthDateField({ form, setForm, saving, age, classNam
           aria-invalid={Boolean(error)}
           aria-describedby={error ? 'edit-athlete-birthday-error' : undefined}
           className={`w-32 px-2.5 py-2 border rounded-lg focus:outline-none focus:ring-2 bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-center text-xs tabular-nums ${
-            error ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-white/10 focus:ring-telemetry-volt'
+            error ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-telemetry-border/10 focus:ring-telemetry-volt'
           }`}
         />
         <AthleteAgeDisplay birthYear={form.birthYear} birthMonth={form.birthMonth} birthDay={form.birthDay} age={age} className="ml-1" />
       </div>
       {error && (
-        <p id="edit-athlete-birthday-error" role="alert" className="text-[11px] text-telemetry-error mt-1">
+        <p id="edit-athlete-birthday-error" role="alert" className="text-xs text-telemetry-error mt-1">
           {error}
         </p>
       )}

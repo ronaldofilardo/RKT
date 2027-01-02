@@ -25,7 +25,7 @@ export function FinanceiroSubtabNav({ currentTab, onTabChange }: FinanceiroSubta
             key={tab.id}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`px-3 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
               isActive
                 ? 'bg-telemetry-elevated text-telemetry-text-primary border border-telemetry-border/20 shadow-sm'
                 : 'text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-card/50'

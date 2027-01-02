@@ -20,7 +20,7 @@ export function ResponsavelMinorFields({ minor, onFieldChange }: ResponsavelMino
   return (
     <>
       <div>
-        <label htmlFor="responsavel-minor-name" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+        <label htmlFor="responsavel-minor-name" className="text-xs font-medium text-telemetry-text-muted block mb-1">
           Nome do menor
         </label>
         <input
@@ -36,7 +36,7 @@ export function ResponsavelMinorFields({ minor, onFieldChange }: ResponsavelMino
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label htmlFor="responsavel-minor-birthdate" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+          <label htmlFor="responsavel-minor-birthdate" className="text-xs font-medium text-telemetry-text-muted block mb-1">
             Data de nascimento
           </label>
           <input
@@ -48,7 +48,7 @@ export function ResponsavelMinorFields({ minor, onFieldChange }: ResponsavelMino
           />
         </div>
         <div>
-          <label htmlFor="responsavel-minor-cpf" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+          <label htmlFor="responsavel-minor-cpf" className="text-xs font-medium text-telemetry-text-muted block mb-1">
             CPF do menor (opcional)
           </label>
           <input
@@ -64,7 +64,7 @@ export function ResponsavelMinorFields({ minor, onFieldChange }: ResponsavelMino
       </div>
 
       <div>
-        <label htmlFor="responsavel-minor-relationship" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+        <label htmlFor="responsavel-minor-relationship" className="text-xs font-medium text-telemetry-text-muted block mb-1">
           Grau de parentesco
         </label>
         <select

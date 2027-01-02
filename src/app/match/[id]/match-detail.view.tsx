@@ -6,10 +6,10 @@ import { formatDateTimeBR } from '@/lib/format-date-time';
 import type { MatchDetail } from './match-detail.types';
 
 const STATE_LABELS: Record<string, { label: string; className: string }> = {
-  SCHEDULED: { label: 'Agendada', className: 'bg-purple-400/15 text-purple-400' },
+  SCHEDULED: { label: 'Agendada', className: 'bg-telemetry-purple/15 text-telemetry-purple' },
   IN_PROGRESS: { label: 'Em andamento', className: 'bg-telemetry-alert/20 text-telemetry-alert' },
-  FINISHED: { label: 'Finalizada', className: 'bg-emerald-500/15 text-emerald-600 dark:text-telemetry-volt' },
-  CANCELLED: { label: 'Cancelada', className: 'bg-white/10 text-telemetry-text-muted' },
+  FINISHED: { label: 'Finalizada', className: 'bg-telemetry-volt/15 text-telemetry-volt' },
+  CANCELLED: { label: 'Cancelada', className: 'bg-telemetry-elevated/60 text-telemetry-text-muted' },
 };
 
 function DateRow({ label, value, hint }: { label: string; value?: string | null; hint?: string }) {
@@ -28,7 +28,7 @@ export function MatchDetailView({ match, onBack }: { match: MatchDetail; onBack:
   const toAreaPath = useAreaPath();
 
   const isDoubles = match.matchType === 'DOUBLES';
-  const state = STATE_LABELS[match.state] ?? { label: match.state, className: 'bg-white/10 text-telemetry-text-muted' };
+  const state = STATE_LABELS[match.state] ?? { label: match.state, className: 'bg-telemetry-elevated/60 text-telemetry-text-muted' };
   const p1Name = isDoubles && match.player1Partner ? `${match.player1.name} / ${match.player1Partner.name}` : match.player1.name;
   const p2Name = isDoubles && match.player2Partner ? `${match.player2.name} / ${match.player2Partner.name}` : match.player2.name;
   const isFinished = match.state === 'FINISHED';
@@ -49,8 +49,8 @@ export function MatchDetailView({ match, onBack }: { match: MatchDetail; onBack:
         <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${state.className}`}>{state.label}</span>
       </header>
 
-      <section className="rounded-xl border border-white/10 bg-telemetry-card p-4 space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-telemetry-text-muted">Datas</h2>
+      <section className="rounded-xl border border-telemetry-border/10 bg-telemetry-card p-4 space-y-3">
+        <h2 className="text-xs font-bold text-telemetry-text-muted">Datas</h2>
         <DateRow label="Criação da partida" value={match.createdAt} hint="Preenchida automaticamente ao criar" />
         <DateRow label="Início da anotação" value={match.startedAt} hint="Registrado ao iniciar a anotação" />
         <DateRow label="Data de realização" value={match.scheduledAt} />
@@ -71,7 +71,7 @@ export function MatchDetailView({ match, onBack }: { match: MatchDetail; onBack:
         <button
           type="button"
           onClick={onBack}
-          className="px-5 py-2.5 border border-white/10 hover:bg-white/5 font-semibold rounded-xl text-sm transition-colors cursor-pointer"
+          className="px-5 py-2.5 border border-telemetry-border/10 hover:bg-telemetry-elevated/50 font-semibold rounded-xl text-sm transition-colors cursor-pointer"
         >
           ← Dashboard
         </button>

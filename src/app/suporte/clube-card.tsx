@@ -15,7 +15,7 @@ interface ClubeCardProps {
 }
 
 export function resolveClubBadge(ct: TrainingCenter): { label: string; className: string } {
-  if (ct.closureStatus === 'PENDING') return { label: 'Encerrando', className: 'bg-amber-500/20 text-amber-300' };
+  if (ct.closureStatus === 'PENDING') return { label: 'Encerrando', className: 'bg-telemetry-alert/20 text-telemetry-alert-light' };
   if (ct.closureStatus === 'APPROVED') return { label: 'Encerrada', className: 'bg-telemetry-error/20 text-telemetry-error' };
   if (ct.status === 'ACTIVE') return { label: 'Ativo', className: 'bg-telemetry-volt/20 text-telemetry-volt' };
   return { label: 'Bloqueado', className: 'bg-telemetry-error/20 text-telemetry-error' };
@@ -46,7 +46,7 @@ export function ClubeCard({
           <h3 className="text-sm font-semibold text-telemetry-text-primary leading-snug">{ct.name}</h3>
           <div className="flex items-center gap-1 shrink-0">
             {ct.billingExempt && (
-              <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-purple/20 text-telemetry-purple border border-telemetry-purple/30">
+              <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-purple/20 text-telemetry-purple border border-telemetry-purple/30">
                 Isento
               </span>
             )}
@@ -66,7 +66,7 @@ export function ClubeCard({
         {ct.closureStatus === 'PENDING' ? (
           <>
             <button type="button" onClick={() => onConfirmClosure(ct)} className="text-telemetry-error hover:underline font-semibold">Confirmar</button>
-            <button type="button" onClick={() => onRejectClosure(ct)} className="text-amber-300 hover:underline font-semibold">Recusar</button>
+            <button type="button" onClick={() => onRejectClosure(ct)} className="text-telemetry-alert-light hover:underline font-semibold">Recusar</button>
           </>
         ) : (
           <>

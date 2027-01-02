@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { TermsContent } from './terms-content';
 import { PrivacyContent } from './privacy-content';
+import { CheckIcon } from '@/components/ui/status-icons';
 
 export type TermsTab = 'TERMOS' | 'PRIVACIDADE';
 
@@ -34,15 +35,10 @@ export function TermsPrivacyModal({ open, initialTab = 'TERMOS', onClose, onAcce
 
   useEffect(() => {
     if (!open) return;
-    setActiveTab(initialTab);
-    setScrolledTerms(false);
-    setScrolledPrivacy(false);
+    setActiveTab(initialTab); setScrolledTerms(false); setScrolledPrivacy(false);
   }, [open, initialTab]);
 
-  function markRead(tab: TermsTab): void {
-    if (tab === 'TERMOS') setScrolledTerms(true);
-    else setScrolledPrivacy(true);
-  }
+  const markRead = (tab: TermsTab): void => (tab === 'TERMOS' ? setScrolledTerms(true) : setScrolledPrivacy(true));
 
   // Volta ao topo ao trocar de aba e, se o documento couber todo, conta como lido.
   useEffect(() => {
@@ -67,26 +63,26 @@ export function TermsPrivacyModal({ open, initialTab = 'TERMOS', onClose, onAcce
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title">
-      <div className="bg-telemetry-card rounded-2xl shadow-2xl border border-telemetry-border/20 w-full max-w-2xl p-5 sm:p-6 flex flex-col max-h-[90vh]">
+      <div className="bg-telemetry-card rounded-2xl shadow-2xl border border-telemetry-border/20 w-full max-w-2xl p-5 sm:p-6 flex flex-col max-h-[90dvh]">
         <div className="flex items-center justify-between pb-3 border-b border-telemetry-border/10 mb-3">
           <h2 id="terms-modal-title" className="text-base sm:text-lg font-bold text-telemetry-text-primary">Termos e Privacidade</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="text-telemetry-text-muted hover:text-telemetry-text-primary p-1 rounded-lg transition-colors">✕</button>
+          <button type="button" data-compact="true" onClick={onClose} aria-label="Fechar" className="text-telemetry-text-muted hover:text-telemetry-text-primary p-1 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue">×</button>
         </div>
         <div className="flex gap-2 mb-3">
           <button type="button" onClick={() => setActiveTab('TERMOS')} className={tabClass(activeTab === 'TERMOS')}>
             <span>Termos de Uso</span>
-            {scrolledTerms && <span className="text-emerald-400 font-bold text-xs" title="Lido até o fim">✓</span>}
+            {scrolledTerms && <CheckIcon className="w-3.5 h-3.5 text-telemetry-volt" />}
           </button>
           <button type="button" onClick={() => setActiveTab('PRIVACIDADE')} className={tabClass(activeTab === 'PRIVACIDADE')}>
             <span>Política de Privacidade</span>
-            {scrolledPrivacy && <span className="text-emerald-400 font-bold text-xs" title="Lido até o fim">✓</span>}
+            {scrolledPrivacy && <CheckIcon className="w-3.5 h-3.5 text-telemetry-volt" />}
           </button>
         </div>
         <div ref={scrollRef} onScroll={handleScroll} data-testid="terms-modal-scroll" className="flex-1 overflow-y-auto pr-2 rounded-xl border border-telemetry-border/10 bg-telemetry-base/40 p-4 text-xs sm:text-sm text-telemetry-text-muted">
           {activeTab === 'TERMOS' ? <TermsContent /> : <PrivacyContent />}
         </div>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-telemetry-border/10 mt-3">
-          <p data-testid="terms-modal-instruction" className="text-[11px] sm:text-xs text-telemetry-text-muted text-center sm:text-left flex-1">
+          <p data-testid="terms-modal-instruction" className="text-xs text-telemetry-text-muted text-center sm:text-left flex-1">
             {getInstruction(scrolledTerms, scrolledPrivacy)}
           </p>
           <div className="flex items-center gap-2 w-full sm:w-auto flex-shrink-0">

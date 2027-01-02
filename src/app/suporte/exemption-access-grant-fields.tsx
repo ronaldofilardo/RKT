@@ -35,7 +35,7 @@ function MatchesExemptionInputs({ form, isAndMode, inputCls, onChange }: {
     <div className="pl-5 space-y-1">
       <input type="number" min={1} max={10000} placeholder={isAndMode ? 'Total de partidas do pacote (ex.: 30)' : 'Quantidade de partidas (ex.: 10)'} value={form.matchLimit} onChange={(e) => onChange({ matchLimit: e.target.value })} className={inputCls} />
       {showRenewHint && (
-        <p className="text-[11px] text-telemetry-text-muted">Com prazo renovável ativo, a franquia reinicia a cada ciclo de 30 dias.</p>
+        <p className="text-xs text-telemetry-text-muted">Com prazo renovável ativo, a franquia reinicia a cada ciclo de 30 dias.</p>
       )}
     </div>
   );

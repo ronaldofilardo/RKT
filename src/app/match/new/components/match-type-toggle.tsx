@@ -13,7 +13,7 @@ export function MatchTypeToggle({ isDoubles, onMatchTypeChange }: MatchTypeToggl
   const inactiveClass = 'text-telemetry-text-muted hover:text-telemetry-text-primary';
 
   return (
-    <div className="inline-flex rounded-lg bg-telemetry-elevated p-1 border border-white/10 self-start sm:self-auto">
+    <div className="inline-flex rounded-lg bg-telemetry-elevated p-1 border border-telemetry-border/10 self-start sm:self-auto">
       <button
         type="button"
         onClick={() => onMatchTypeChange('SINGLES')}

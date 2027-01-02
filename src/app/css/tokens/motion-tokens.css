@@ -1,0 +1,10 @@
+/* ==========================================================================
+   CANONICAL MOTION TOKENS
+   Source of truth aligned with tailwind.config.ts
+   ========================================================================== */
+
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}

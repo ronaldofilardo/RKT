@@ -40,7 +40,7 @@ export function GuardianAnnotatorTourTrigger({ canOperate }: GuardianAnnotatorTo
       className="rounded-xl border border-telemetry-blue/40 bg-telemetry-blue/10 p-4 flex flex-wrap items-center justify-between gap-3"
     >
       <div className="space-y-0.5">
-        <p className="text-xs font-bold text-telemetry-blue-light uppercase tracking-wide">Modo Anotador ativo</p>
+        <p className="text-xs font-bold text-telemetry-blue-light">Modo Anotador ativo</p>
         <p className="text-xs text-telemetry-text-muted">Quer fazer o mini tour rápido da tela e do footer de /scoring?</p>
       </div>
       <div className="flex items-center gap-2">

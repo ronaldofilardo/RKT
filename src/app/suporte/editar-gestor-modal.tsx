@@ -52,7 +52,7 @@ export function EditarGestorModal({ open, onOpenChange, user, onSave }: EditarGe
           <div>
             <label htmlFor="gestor-email" className="text-xs font-medium text-telemetry-text-secondary">E-mail</label>
             <input id="gestor-email" type="email" value={user.email} disabled readOnly className="w-full bg-telemetry-elevated/20 border border-telemetry-border/20 rounded-lg p-2.5 text-sm text-telemetry-text-muted cursor-not-allowed" />
-            <p className="text-[11px] text-telemetry-text-muted mt-1">E-mail não pode ser alterado</p>
+            <p className="text-xs text-telemetry-text-muted mt-1">E-mail não pode ser alterado</p>
           </div>
           <div>
             <label htmlFor="gestor-cpf" className="text-xs font-medium text-telemetry-text-secondary">CPF</label>

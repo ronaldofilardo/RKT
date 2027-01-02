@@ -22,7 +22,7 @@ export function MatchActions({ match, onReport, onFinish, onDelete, onShare, isC
             if (isCreator) onShare(match);
           }}
           disabled={!isCreator}
-          className={`inline-flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none rounded ${
+          className={`inline-flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded ${
             !isCreator ? 'opacity-30 cursor-not-allowed hover:scale-100' : 'cursor-pointer'
           }`}
           title={!isCreator ? 'Apenas o criador ou anotador pode compartilhar transmissão' : 'Compartilhar transmissão'}
@@ -45,7 +45,7 @@ export function MatchActions({ match, onReport, onFinish, onDelete, onShare, isC
             e.stopPropagation();
             onReport(match);
           }}
-          className="inline-flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus:outline-none rounded cursor-pointer"
+          className="inline-flex items-center justify-center transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded cursor-pointer"
           title="Stats"
           aria-label="Stats"
         >
@@ -65,11 +65,13 @@ export function MatchActions({ match, onReport, onFinish, onDelete, onShare, isC
             e.stopPropagation();
             onFinish(match);
           }}
-          className="p-1 rounded text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 hover:bg-emerald-500/10 transition-colors"
+          className="p-1 rounded text-telemetry-volt hover:bg-telemetry-volt/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"
           title="Encerrar partida"
           aria-label="Encerrar partida"
         >
-          ✓
+          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
         </button>
       )}
       {(match.state === 'SCHEDULED' || match.state === 'IN_PROGRESS') && onDelete && (
@@ -79,11 +81,15 @@ export function MatchActions({ match, onReport, onFinish, onDelete, onShare, isC
             e.stopPropagation();
             onDelete(match);
           }}
-          className="p-1 rounded text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-500/10 transition-colors"
+          className="p-1 rounded text-telemetry-error hover:bg-telemetry-error/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"
           title="Excluir partida"
           aria-label="Excluir partida"
         >
-          🗑
+          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
         </button>
       )}
     </div>

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { formatNotificationMatchup } from '@/components/scoring/doubles-name-abbreviation.logic';
 import type { AssignedNotificationItem } from '@/hooks/useAssignedNotifications';
+import { TennisBallIcon } from '@/components/ui/tennis-ball-icon';
 import { openPoolMatchForAnnotation } from './pool-annotate.api';
 
 export interface AssignedNotifCardProps {
@@ -48,7 +49,7 @@ export function AssignedNotifCard({ notification, onDismiss }: AssignedNotifCard
   return (
     <div data-testid="assigned-notif-card" className="p-4 rounded-lg border border-telemetry-blue/40 bg-telemetry-card relative space-y-2 shadow-sm">
       <div className="flex items-center gap-2">
-        <span className="text-lg leading-none" aria-hidden="true">🎾</span>
+        <TennisBallIcon className="w-4 h-4 text-telemetry-blue-light shrink-0" />
         <span className="text-xs font-semibold text-telemetry-blue-light">Você foi designado para anotar</span>
       </div>
 

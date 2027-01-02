@@ -43,15 +43,15 @@ export function MatchInfoLine({ info }: { info: MatchInfoData }) {
   const items = buildInfoItems(info);
   if (items.length === 0) return null;
   return (
-    <div data-testid="timeline-match-info" className="mt-3 bg-telemetry-elevated/80 border border-white/10 rounded-lg px-3 py-2 text-[11px]">
-      <div className="font-semibold text-telemetry-text-primary text-[11px] mb-2 flex items-center gap-1.5">
+    <div data-testid="timeline-match-info" className="mt-3 bg-telemetry-elevated/80 border border-telemetry-border/10 rounded-lg px-3 py-2 text-xs">
+      <div className="font-semibold text-telemetry-text-primary text-xs mb-2 flex items-center gap-1.5">
         <span>ℹ️ Informações da Partida</span>
       </div>
       <div className="flex items-start gap-5 overflow-x-auto whitespace-nowrap scrollbar-thin pb-1">
         {items.map((item, idx) => (
           <div key={idx} className="flex flex-col shrink-0 min-w-max">
-            <span className="text-[10px] uppercase font-semibold tracking-wider text-telemetry-text-muted">{item.label}</span>
-            <span className={item.isHighlight ? 'text-[11px] font-bold text-telemetry-volt mt-0.5' : 'text-[11px] font-medium text-telemetry-text-primary mt-0.5'}>
+            <span className="text-xs font-semibold text-telemetry-text-muted">{item.label}</span>
+            <span className={item.isHighlight ? 'text-xs font-bold text-telemetry-volt mt-0.5' : 'text-xs font-medium text-telemetry-text-primary mt-0.5'}>
               {item.value}
             </span>
           </div>

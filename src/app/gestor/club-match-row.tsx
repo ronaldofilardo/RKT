@@ -41,14 +41,14 @@ export function ClubMatchRow({
         <div className="flex flex-col gap-1 items-start">
           <div className="flex items-center gap-1.5">
             <span className="font-medium text-telemetry-text-primary">{meta.formattedDate}</span>
-            <span className="text-[11px] text-telemetry-text-muted" title={getMatchFormatDisplayLabel(m.format)}>
+            <span className="text-xs text-telemetry-text-muted" title={getMatchFormatDisplayLabel(m.format)}>
               · {getMatchFormatShortLabel(m.format)}
             </span>
           </div>
           <div className="flex items-center gap-1">
             {meta.scope && <ClubMatchScopeBadge scope={meta.scope} />}
             {meta.isDoubles && (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue-light/30">
+              <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue-light/30">
                 Duplas
               </span>
             )}

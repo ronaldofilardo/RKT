@@ -1,6 +1,6 @@
 import { RankingField } from './ranking-field';
 
-const inputClass = 'h-8 w-full rounded border border-white/10 bg-telemetry-elevated px-1 text-xs text-center text-telemetry-text-primary placeholder-telemetry-text-muted focus:outline-none focus:ring-1 focus:ring-telemetry-volt [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none';
+const inputClass = 'h-8 w-full rounded border border-telemetry-border/10 bg-telemetry-elevated px-1 text-xs text-center text-telemetry-text-primary placeholder-telemetry-text-muted focus:outline-none focus:ring-1 focus:ring-telemetry-volt [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none';
 
 interface RankingNumberFieldProps {
   id: string;

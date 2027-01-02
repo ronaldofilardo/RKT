@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { requestPasswordRecovery } from '@/lib/auth-password.api';
 import { maskPhone } from '@/lib/validators/masks';
@@ -45,7 +46,7 @@ export default function ForgotPasswordPage() {
         </div>
         <h1 className="text-2xl font-bold text-center text-telemetry-text-primary mb-2">Esqueceu sua senha?</h1>
         <p className="text-sm text-center text-telemetry-text-muted mb-6">Informe o e-mail ou CPF da sua conta</p>
-        {error && <div role="alert" className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg">{error}</div>}
+        {error && <div role="alert" className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg">{error}</div>}
         {success ? (
           <div className="p-4 bg-telemetry-volt/10 border border-telemetry-volt/30 text-telemetry-volt rounded-lg text-center">
             <p className="font-semibold mb-2">Pronto! Verifique seu contato</p>
@@ -80,13 +81,9 @@ export default function ForgotPasswordPage() {
               validate={validateOptionalPhone}
               className="p-3 bg-telemetry-elevated/40"
             />
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-telemetry-blue hover:opacity-90 text-white font-semibold py-3 rounded-lg disabled:opacity-50 mt-2 text-sm transition-colors cursor-pointer shadow-sm"
-            >
+            <Button type="submit" variant="primary" size="lg" fullWidth disabled={loading} className="mt-2 text-sm shadow-sm">
               {loading ? 'Enviando...' : 'Enviar link de recuperação'}
-            </button>
+            </Button>
             <div className="text-center text-xs text-telemetry-text-muted mt-3 border-t border-telemetry-border/10 pt-3">
               Lembrou a senha? <Link href="/login" className="text-telemetry-blue-light font-semibold hover:underline">Voltar ao login</Link>
             </div>

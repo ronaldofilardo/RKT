@@ -18,7 +18,7 @@ export function RankingDateField({ id, value, disabled, onChange, label = 'Data 
         value={value ?? ''}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="h-8 w-full rounded border border-white/10 bg-telemetry-elevated px-2 text-xs text-telemetry-text-primary focus:outline-none focus:ring-1 focus:ring-telemetry-volt [color-scheme:dark]"
+        className="h-8 w-full rounded border border-telemetry-border/10 bg-telemetry-elevated px-2 text-xs text-telemetry-text-primary focus:outline-none focus:ring-1 focus:ring-telemetry-volt [color-scheme:dark]"
       />
     </RankingField>
   );

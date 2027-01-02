@@ -49,7 +49,7 @@ export function AthleteListTable({
   };
 
   return (
-    <div className="bg-telemetry-card rounded-xl shadow-sm border border-white/10 overflow-hidden">
+    <div className="bg-telemetry-card rounded-xl shadow-sm border border-telemetry-border/10 overflow-hidden">
       <div className="px-4 py-3 sm:px-6 sm:py-4 bg-telemetry-elevated flex justify-between items-center">
         <h2 className="text-base font-semibold text-telemetry-text-primary">Atletas Cadastrados</h2>
         <span className="text-xs text-telemetry-text-muted">

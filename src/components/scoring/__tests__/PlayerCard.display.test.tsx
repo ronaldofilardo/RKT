@@ -77,11 +77,11 @@ describe('PlayerCard — aria-label', () => {
 });
 
 describe('PlayerCard — isServing', () => {
-  it('exibe a bolinha de tênis 🎾 e indicador de saque quando isServing é true', () => {
+  it('exibe o ícone SVG de bolinha de tênis e indicador de saque quando isServing é true', () => {
     renderPlayerCard({ isServing: true });
     const serverElement = screen.getByLabelText('Sacador');
     expect(serverElement).toBeInTheDocument();
-    expect(serverElement.textContent).toBe('🎾');
+    expect(serverElement.querySelector('svg')).toBeInTheDocument();
   });
 
   it('NÃO exibe a bolinha de tênis quando isServing é false', () => {

@@ -76,7 +76,7 @@ export function Layer1TermsGate() {
           Para continuar usando sua conta no RKT, confirme que leu e aceita os documentos vigentes (v{CURRENT_TERMS_VERSION}).
         </p>
       </div>
-      {error && <div role="alert" className="p-2.5 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-xs rounded-lg">{error}</div>}
+      {error && <div role="alert" className="p-2.5 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-lg">{error}</div>}
       <TermsAcceptanceCheckbox id="layer1-gate-checkbox" checked={accepted} onChange={setAccepted} disabled={submitting} />
       <button type="button" onClick={handleConfirm} disabled={!accepted || submitting} aria-busy={submitting} className="w-full py-2.5 px-4 bg-telemetry-blue text-white text-sm font-semibold rounded-xl hover:opacity-90 disabled:opacity-40 cursor-pointer">
         {submitting ? 'Registrando aceite...' : 'Confirmar e Continuar'}

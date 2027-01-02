@@ -33,7 +33,7 @@ function makePoint(overrides: Partial<TimelinePoint>): TimelinePoint {
 }
 
 describe('MatchTimelineView — cabeçalhos e legenda (novo layout 23 colunas)', () => {
-  it('cabeçalhos de nível 1: SET, PLACAR, 1º Saque, 2º Saque, SITUAÇÃO, TIPO', () => {
+  it('cabeçalhos de nível 1: Set, Placar, 1º Saque, 2º Saque, Situação, Tipo', () => {
     render(
       <MatchTimelineView
         points={[makePoint({})]}
@@ -43,15 +43,15 @@ describe('MatchTimelineView — cabeçalhos e legenda (novo layout 23 colunas)',
       />
     );
 
-    expect(screen.getByText('SET', { selector: 'th' })).toBeInTheDocument();
-    expect(screen.getByText('PLACAR', { selector: 'th' })).toBeInTheDocument();
+    expect(screen.getByText('Set', { selector: 'th' })).toBeInTheDocument();
+    expect(screen.getByText('Placar', { selector: 'th' })).toBeInTheDocument();
     expect(screen.getByText('1º Saque', { selector: 'th' })).toBeInTheDocument();
     expect(screen.getByText('2º Saque', { selector: 'th' })).toBeInTheDocument();
-    expect(screen.getByText('SITUAÇÃO', { selector: 'th' })).toBeInTheDocument();
+    expect(screen.getByText('Situação', { selector: 'th' })).toBeInTheDocument();
     expect(screen.getByText('ENF, EF, W')).toBeInTheDocument();
   });
 
-  it('cabeçalhos de nível 2: no., SAC, Venc, GAMES, PONTOS, ACE, OUT, NET, EFE, DIR', () => {
+  it('cabeçalhos de nível 2: no., Sac, Venc, Games, Pontos, Ace, Out, Net, Efe, Dir', () => {
     render(
       <MatchTimelineView
         points={[makePoint({})]}
@@ -62,20 +62,20 @@ describe('MatchTimelineView — cabeçalhos e legenda (novo layout 23 colunas)',
     );
 
     expect(screen.getByText('no.', { selector: 'th' })).toBeInTheDocument();
-    expect(screen.getByText('SAC', { selector: 'th' })).toBeInTheDocument();
+    expect(screen.getByText('Sac', { selector: 'th' })).toBeInTheDocument();
     expect(screen.getByText('Venc', { selector: 'th' })).toBeInTheDocument();
-    expect(screen.getByText('GAMES', { selector: 'th' })).toBeInTheDocument();
-    expect(screen.getByText('PONTOS', { selector: 'th' })).toBeInTheDocument();
-    // ACE, OUT, NET aparecem nos headers de saque
-    const aceHeaders = screen.getAllByText('ACE', { selector: 'th' });
+    expect(screen.getByText('Games', { selector: 'th' })).toBeInTheDocument();
+    expect(screen.getByText('Pontos', { selector: 'th' })).toBeInTheDocument();
+    // Ace, Out, Net aparecem nos headers de saque
+    const aceHeaders = screen.getAllByText('Ace', { selector: 'th' });
     expect(aceHeaders.length).toBe(2); // 1º e 2º saque
-    const outHeaders = screen.getAllByText('OUT', { selector: 'th' });
+    const outHeaders = screen.getAllByText('Out', { selector: 'th' });
     expect(outHeaders.length).toBe(2);
-    const netHeaders = screen.getAllByText('NET', { selector: 'th' });
+    const netHeaders = screen.getAllByText('Net', { selector: 'th' });
     expect(netHeaders.length).toBe(2);
-    const efeHeaders = screen.getAllByText('EFE', { selector: 'th' });
+    const efeHeaders = screen.getAllByText('Efe', { selector: 'th' });
     expect(efeHeaders.length).toBe(2);
-    const dirHeaders = screen.getAllByText('DIR', { selector: 'th' });
+    const dirHeaders = screen.getAllByText('Dir', { selector: 'th' });
     expect(dirHeaders.length).toBe(2);
   });
 

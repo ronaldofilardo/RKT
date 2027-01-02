@@ -42,7 +42,7 @@ export function ConfirmAlertDialog({
   variant = 'default',
   loading = false,
   loadingLabel,
-  zIndexClass = 'z-[60]',
+  zIndexClass = 'z-[var(--z-confirm)]',
   portalContainer,
   onConfirm,
   onCancel,
@@ -58,7 +58,7 @@ export function ConfirmAlertDialog({
 
   return createPortal(
     <div className={`${posClass} ${zIndexClass} flex items-center justify-center px-4`} data-testid="confirm-alert-dialog-overlay">
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" aria-hidden="true" />
       <ConfirmAlertDialogContent
         dialogRef={dialogRef}
         titleId={titleId}

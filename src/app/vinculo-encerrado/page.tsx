@@ -56,7 +56,7 @@ export default function VinculoEncerradoPage() {
         </div>
 
         {isMinor ? (
-          <p className="text-xs text-telemetry-text-muted rounded-lg border border-amber-400/30 bg-telemetry-elevated p-3 text-center">
+          <p className="text-xs text-telemetry-text-muted rounded-lg border border-telemetry-alert/30 bg-telemetry-elevated p-3 text-center">
             Converse com seu responsável legal para contratar um plano individual ou vincular sua conta a outra academia.
           </p>
         ) : (

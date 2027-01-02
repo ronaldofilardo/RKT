@@ -51,12 +51,12 @@ export function SpectatorRibbonPointRow({
     <React.Fragment>
       {isGameBreak && (
         <div className="mt-1 border-t border-telemetry-border/25 pt-1.5 text-center">
-          {closeLabel && <span className="text-[10px] font-medium text-telemetry-text-muted">{closeLabel}</span>}
+          {closeLabel && <span className="text-xs font-medium text-telemetry-text-muted">{closeLabel}</span>}
         </div>
       )}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-1">
         <div className="flex justify-end">{isSide1 ? bead : null}</div>
-        <span className={`w-[88px] shrink-0 text-center font-sans tabular-nums text-[11px] whitespace-nowrap ${showGame ? 'font-semibold text-telemetry-text-primary' : 'text-telemetry-text-muted'}`}>
+        <span className={`w-[88px] shrink-0 text-center font-sans tabular-nums text-xs whitespace-nowrap ${showGame ? 'font-semibold text-telemetry-text-primary' : 'text-telemetry-text-muted'}`}>
           {centerLabel}
         </span>
         <div className="flex justify-start">{!isSide1 ? bead : null}</div>

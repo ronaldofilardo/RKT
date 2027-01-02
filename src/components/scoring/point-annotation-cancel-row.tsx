@@ -17,7 +17,7 @@ export function PointAnnotationCancelRow({ isSelectWinner, onCancel }: PointAnno
       <button
         type="button"
         onClick={onCancel}
-        className="shrink-0 rounded-lg border border-white/10 bg-transparent px-3 py-0.5 text-[clamp(9.5px,1.3dvh,11px)] text-telemetry-text-muted transition-colors hover:bg-white/5 whitespace-nowrap animate-[pulse_2.6s_ease-in-out_infinite] motion-reduce:animate-none"
+        className="shrink-0 rounded-lg border border-telemetry-border/10 bg-transparent px-3 py-0.5 text-[clamp(9.5px,1.3dvh,11px)] text-telemetry-text-muted transition-colors hover:bg-telemetry-elevated/50 whitespace-nowrap animate-[pulse_2.6s_ease-in-out_infinite] motion-reduce:animate-none"
       >
         Cancelar anotação
       </button>

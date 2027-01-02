@@ -25,7 +25,7 @@ export function ExternosAthletesTable({ athletes, total }: ExternosAthletesTable
               <th className="px-3 pb-4 pt-4 hidden lg:table-cell text-sm font-medium text-telemetry-text-primary">Gênero</th>
               <th className="px-3 pb-4 pt-4 hidden lg:table-cell text-sm font-medium text-telemetry-text-primary">Idade</th>
               <th className="px-3 pb-4 pt-4 hidden lg:table-cell text-sm font-medium text-telemetry-text-primary">
-                Rankings <span className="text-[10px] text-telemetry-text-muted font-normal">(posição)</span>
+                Rankings <span className="text-xs text-telemetry-text-muted font-normal">(posição)</span>
               </th>
               <th className="px-3 pb-4 pt-4 hidden lg:table-cell text-sm font-medium text-telemetry-text-primary">Data Inserção</th>
               <th className="px-3 pb-4 pt-4 hidden lg:table-cell text-sm font-medium text-telemetry-text-primary">Criado por</th>

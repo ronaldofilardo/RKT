@@ -28,7 +28,7 @@ export function ExemptionGuardianPlanField({
 }: ExemptionGuardianPlanFieldProps) {
   return (
     <div className="p-2.5 rounded-lg bg-telemetry-blue/10 border border-telemetry-blue/30 space-y-2">
-      <p className="text-[11px] font-semibold text-telemetry-blue-light">
+      <p className="text-xs font-semibold text-telemetry-blue-light">
         {isBasicGuardian
           ? 'Conta Básica não anota partidas. Escolha o plano ativado durante a isenção (obrigatório):'
           : 'Plano de Responsável coberto pela isenção:'}
@@ -57,7 +57,7 @@ export function ExemptionGuardianPlanField({
               />
               <label htmlFor={inputId} className="cursor-pointer flex-1">
                 <span className="block font-semibold text-telemetry-text-primary">{opt.title}</span>
-                <span className="block text-[11px] leading-snug">{opt.desc}</span>
+                <span className="block text-xs leading-snug">{opt.desc}</span>
               </label>
             </div>
           );

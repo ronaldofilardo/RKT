@@ -9,7 +9,7 @@ interface SportFormatCourtFieldProps {
 
 export function SportFormatCourtField({ courtType, onCourtChange }: SportFormatCourtFieldProps) {
   return (
-    <section className="bg-telemetry-card rounded-xl border border-white/10 p-4">
+    <section className="bg-telemetry-card rounded-xl border border-telemetry-border/10 p-4">
       <label htmlFor="courtType" className="text-lg font-semibold text-telemetry-text-primary mb-3 block">
         TIPO DE QUADRA *
       </label>
@@ -23,7 +23,7 @@ export function SportFormatCourtField({ courtType, onCourtChange }: SportFormatC
             ${
               courtType === court.value
                 ? 'border-current ring-2 ring-offset-2 ring-offset-telemetry-base scale-105'
-                : 'border-white/10 hover:border-white/20 hover:bg-telemetry-elevated/60'
+                : 'border-telemetry-border/10 hover:border-telemetry-border/20 hover:bg-telemetry-elevated/60'
             }`}
             style={
               {

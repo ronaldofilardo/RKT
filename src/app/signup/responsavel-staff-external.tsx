@@ -21,7 +21,7 @@ export function ResponsavelStaffExternal({ indication, onChange }: ResponsavelSt
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       <div>
-        <label htmlFor="responsavel-staff-name" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+        <label htmlFor="responsavel-staff-name" className="text-xs font-medium text-telemetry-text-muted block mb-1">
           Nome do treinador
         </label>
         <input
@@ -36,7 +36,7 @@ export function ResponsavelStaffExternal({ indication, onChange }: ResponsavelSt
         />
       </div>
       <div>
-        <label htmlFor="responsavel-staff-phone" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+        <label htmlFor="responsavel-staff-phone" className="text-xs font-medium text-telemetry-text-muted block mb-1">
           WhatsApp do treinador
         </label>
         <input

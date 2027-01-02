@@ -48,7 +48,7 @@ export function ResponsavelStepMinor({
       />
 
       {validationError && (
-        <p aria-live="polite" className="text-xs text-telemetry-error dark:text-red-300">
+        <p aria-live="polite" className="text-xs text-telemetry-error">
           {validationError}
         </p>
       )}

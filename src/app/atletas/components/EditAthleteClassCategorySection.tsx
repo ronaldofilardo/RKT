@@ -44,7 +44,7 @@ export function EditAthleteClassCategorySection({
           id="edit-athlete-class" value={rankings.ESTADUAL.class}
           onChange={(e) => onRankingFieldChange('ESTADUAL', 'class', e.target.value)}
           disabled={isDisabled}
-          className="w-full px-2.5 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs disabled:opacity-50"
+          className="w-full px-2.5 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs disabled:opacity-50"
         >
           <option value="">{isDisabled ? 'Aguardando...' : 'Selecione...'}</option>
           {classes.map((cls) => <option key={cls} value={cls} className="text-telemetry-text-primary">{cls}</option>)}

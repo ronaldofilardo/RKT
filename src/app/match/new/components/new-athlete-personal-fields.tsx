@@ -26,7 +26,7 @@ export function NewAthletePersonalFields({
       <div className={isAvulso ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 gap-3'}>
         <div>
           <label htmlFor={fieldIds.name} className="block text-xs font-medium text-telemetry-text-primary mb-1">
-            Nome <span className="text-red-500">*</span>
+            Nome <span className="text-telemetry-error">*</span>
           </label>
           <input
             ref={nameInputRef} id={fieldIds.name} type="text" value={form.name}
@@ -34,9 +34,9 @@ export function NewAthletePersonalFields({
             onBlur={() => setNameError(validateName(form.name))}
             disabled={submitting} placeholder="Ex: João Silva"
             aria-invalid={Boolean(nameError)} aria-describedby={nameError ? `${fieldIds.name}-error` : undefined}
-            className={`w-full px-3 py-2 border-2 rounded-lg focus:outline-none focus:ring-2 bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-sm ${nameError ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-white/10 focus:ring-telemetry-volt focus:border-telemetry-volt'}`}
+            className={`w-full px-3 py-2 border-2 rounded-lg focus:outline-none focus:ring-2 bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-sm ${nameError ? 'border-telemetry-error focus:ring-telemetry-error/40' : 'border-telemetry-border/10 focus:ring-telemetry-volt focus:border-telemetry-volt'}`}
           />
-          {nameError && <p id={`${fieldIds.name}-error`} role="alert" className="text-[11px] text-telemetry-error mt-1">{nameError}</p>}
+          {nameError && <p id={`${fieldIds.name}-error`} role="alert" className="text-xs text-telemetry-error mt-1">{nameError}</p>}
         </div>
 
         {!isAvulso && (
@@ -48,7 +48,7 @@ export function NewAthletePersonalFields({
               id="new-athlete-nickname" type="text" value={nickname}
               onChange={(e) => onNicknameChange(e.target.value)} disabled={submitting}
               placeholder="Ex: joao.silva" maxLength={30}
-              className="w-full px-3 py-2 border-2 border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-sm"
+              className="w-full px-3 py-2 border-2 border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50 text-sm"
             />
           </div>
         )}
@@ -60,7 +60,7 @@ export function NewAthletePersonalFields({
             <label htmlFor={fieldIds.gender} className="block text-xs font-medium text-telemetry-text-primary mb-1">Sexo</label>
             <select
               id={fieldIds.gender} value={form.gender} onChange={(e) => updateFieldValue('gender', e.target.value)} disabled={submitting}
-              className="w-full px-2 py-2 border-2 border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs"
+              className="w-full px-2 py-2 border-2 border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs"
             >
               <option value="" className="text-telemetry-text-primary">Sel.</option>
               <option value="MALE" className="text-telemetry-text-primary">Masc.</option>

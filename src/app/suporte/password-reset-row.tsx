@@ -14,7 +14,7 @@ export function PasswordResetRow({ item, busy, onIssue, onReject }: PasswordRese
     <tr className="border-b border-telemetry-border/15 hover:bg-telemetry-elevated/30 transition-colors">
       <td className="px-3 py-3 text-sm text-telemetry-text-primary font-medium">
         <div>{item.user.name}</div>
-        <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-blue/20 text-telemetry-blue">
+        <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-blue/20 text-telemetry-blue">
           {item.user.role}
         </span>
       </td>

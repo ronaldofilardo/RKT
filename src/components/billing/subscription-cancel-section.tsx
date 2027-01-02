@@ -47,7 +47,7 @@ export function SubscriptionCancelSection({
   };
 
   return (
-    <section className="rounded-xl border border-amber-500/30 bg-telemetry-card p-4 space-y-3">
+    <section className="rounded-xl border border-telemetry-alert/30 bg-telemetry-card p-4 space-y-3">
       <div>
         <h2 className="text-base font-semibold text-telemetry-text-primary">Assinatura</h2>
         <p className="text-xs text-telemetry-text-muted mt-1">
@@ -61,7 +61,7 @@ export function SubscriptionCancelSection({
         <div className="flex justify-end">
           <button
             type="button" onClick={() => setConfirmOpen(true)}
-            className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-400 hover:bg-amber-500/20 transition-colors"
+            className="rounded-lg border border-telemetry-alert/40 bg-telemetry-alert/10 px-4 py-1.5 text-xs font-semibold text-telemetry-alert-light hover:bg-telemetry-alert/20 transition-colors"
           >
             Cancelar assinatura
           </button>

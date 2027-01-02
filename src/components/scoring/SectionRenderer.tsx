@@ -60,7 +60,7 @@ export function SectionRenderer({ form, vencedor, dispatch, refs, hitterCandidat
             onChange={v => dispatch({ type: 'SET_TIPO', value: v })}
             labelMap={tipoLabels}
           />
-          <p className="text-[11px] text-telemetry-text-muted mt-1.5 leading-relaxed">
+          <p className="text-xs text-telemetry-text-muted mt-1.5 leading-relaxed">
             {form.tipo ? tipoDescriptions[form.tipo] : 'Selecione como o ponto terminou'}
           </p>
         </Section>

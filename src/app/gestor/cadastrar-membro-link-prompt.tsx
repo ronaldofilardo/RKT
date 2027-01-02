@@ -24,7 +24,7 @@ function resolvePromptPresentation(params: {
   const isGuardian = params.accountKind === 'GUARDIAN_USER';
   if (isGuardian) {
     return {
-      isMinor: false, boxClass: 'bg-telemetry-error/10 border-telemetry-error/30 text-telemetry-error dark:text-red-300',
+      isMinor: false, boxClass: 'bg-telemetry-error/10 border-telemetry-error/30 text-telemetry-error',
       title: 'CPF de Responsável Legal',
       body: params.message || 'Este CPF pertence a um responsável legal e não pode ser vinculado como atleta.',
       detail: null as string | null,
@@ -59,7 +59,7 @@ export function CadastrarMembroLinkPrompt({
         <p className="text-xs text-telemetry-text-muted leading-relaxed">
           {p.body ?? (<><strong className="text-telemetry-text-primary">{name}</strong> já tem conta no RKT. {p.action}</>)}
         </p>
-        {p.detail && <p className="text-[11px] text-telemetry-text-muted/80 mt-2">{p.detail}</p>}
+        {p.detail && <p className="text-xs text-telemetry-text-muted/80 mt-2">{p.detail}</p>}
       </div>
       <div className="flex gap-2 justify-end pt-2">
         <button type="button" onClick={onCancel} disabled={submitting} className="px-3.5 py-2 text-xs font-medium text-telemetry-text-muted hover:text-telemetry-text-primary cursor-pointer">

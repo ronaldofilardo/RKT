@@ -23,7 +23,7 @@ describe('Theme fade transition (css modular)', () => {
       'src/app/css/utilities/motion.css',
       'src/app/css/base/reset.css',
     ].map(read).join('\n');
-    tokens = read('src/app/css/tokens/airtable-tokens.css');
+    tokens = read('src/app/css/tokens/motion-tokens.css');
   });
 
   /** Retorna o corpo do primeiro bloco cujo seletor (normalizado) é igual ao informado. */
@@ -111,7 +111,7 @@ describe('Theme fade transition (css modular)', () => {
   });
 
   describe('variáveis de motion referenciadas existem', () => {
-    it('--motion-fast, --motion-base e --ease-standard estão em airtable-tokens.css', () => {
+    it('--motion-fast, --motion-base e --ease-standard estão em motion-tokens.css', () => {
       expect(tokens).toMatch(/--motion-fast:/);
       expect(tokens).toMatch(/--motion-base:/);
       expect(tokens).toMatch(/--ease-standard:/);

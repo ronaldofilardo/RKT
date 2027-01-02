@@ -14,22 +14,22 @@ export function SpectatorScoreEditMarker({ marker }: { marker: SpectatorMarker }
   return (
     <div
       data-testid="timeline-marker"
-      className="my-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[12px] text-amber-200"
+      className="my-1 rounded-lg border border-telemetry-alert/30 bg-telemetry-alert/10 px-3 py-2 text-[12px] text-telemetry-alert-light"
     >
       <p className="m-0 font-semibold">
         ⚠️ {isScoreEdit ? 'Placar ajustado pelo anotador' : 'Ajuste do anotador'}
         {time ? ` · ${time}` : ''}
       </p>
       {isScoreEdit && marker.from && marker.to ? (
-        <div className="mt-1 space-y-0.5 font-sans tabular-nums text-[11px]">
-          <p className="m-0"><span className="text-amber-300/70">Antes:</span> {marker.from}</p>
-          <p className="m-0"><span className="text-amber-300/70">Agora:</span> {marker.to}</p>
+        <div className="mt-1 space-y-0.5 font-sans tabular-nums text-xs">
+          <p className="m-0"><span className="text-telemetry-alert-light/70">Antes:</span> {marker.from}</p>
+          <p className="m-0"><span className="text-telemetry-alert-light/70">Agora:</span> {marker.to}</p>
         </div>
       ) : (
-        <p className="m-0 mt-1 text-[11px]">{marker.description}</p>
+        <p className="m-0 mt-1 text-xs">{marker.description}</p>
       )}
       {isScoreEdit && (
-        <p className="m-0 mt-1 text-[11px] text-amber-300/80">
+        <p className="m-0 mt-1 text-xs text-telemetry-alert-light/80">
           Os pontos entre esses dois placares não foram anotados.
         </p>
       )}

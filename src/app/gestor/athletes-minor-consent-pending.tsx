@@ -35,7 +35,7 @@ export function AthletesMinorConsentPending({
     <div className="space-y-4">
       <div className="p-3 bg-telemetry-alert/15 border border-telemetry-alert/35 rounded-xl space-y-1">
         <span className="text-xs font-semibold text-telemetry-alert block">Autorização Prévia Obrigatória</span>
-        <p className="text-[11px] text-telemetry-text-muted leading-relaxed">
+        <p className="text-xs text-telemetry-text-muted leading-relaxed">
           Pelas diretrizes de proteção do menor (ECA Digital e LGPD), o responsável legal deve autorizar o uso da plataforma antes que o atleta possa criar sua senha de acesso.
         </p>
       </div>
@@ -44,7 +44,7 @@ export function AthletesMinorConsentPending({
         <span className="text-xs font-medium text-telemetry-text-primary block">
           Link de Consentimento do Responsável ({guardianName || 'Responsável'})
         </span>
-        <p className="text-[11px] text-telemetry-text-muted">Envie para o responsável autorizar o menor:</p>
+        <p className="text-xs text-telemetry-text-muted">Envie para o responsável autorizar o menor:</p>
         <div className="flex gap-2">
           <input readOnly value={inviteLink} className="flex-1 bg-telemetry-elevated/60 border border-telemetry-border/20 rounded p-1.5 text-xs font-mono select-all" />
           <button type="button" onClick={handleCopy} className="bg-telemetry-blue text-white px-3 py-1 rounded text-xs flex items-center gap-1 font-medium">
@@ -53,7 +53,7 @@ export function AthletesMinorConsentPending({
         </div>
       </div>
 
-      <div className="text-[11px] text-telemetry-text-muted bg-telemetry-elevated/30 p-2.5 rounded-lg border border-telemetry-border/20">
+      <div className="text-xs text-telemetry-text-muted bg-telemetry-elevated/30 p-2.5 rounded-lg border border-telemetry-border/20">
         {formatLinkExpiry(expiresAt)} • Uso único
       </div>
 

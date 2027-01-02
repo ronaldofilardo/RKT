@@ -1,4 +1,5 @@
 import type { MatchData } from '@/hooks/useScoringHandlers.types';
+import { AlertTriangleIcon, RadioIcon } from '@/components/ui/status-icons';
 
 export interface ChangeServerModalHeaderProps {
   isDoubles: boolean;
@@ -19,8 +20,8 @@ export function ChangeServerModalHeader({ isDoubles, match, activeServerId }: Ch
 
     return (
       <div className="text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-telemetry-volt/20 text-telemetry-volt flex items-center justify-center mx-auto text-2xl">
-          🎾
+        <div className="w-12 h-12 rounded-full bg-telemetry-volt/20 text-telemetry-volt flex items-center justify-center mx-auto">
+          <RadioIcon className="w-6 h-6" />
         </div>
         <div>
           <h3 id="change-server-modal-title" className="text-lg font-bold text-telemetry-text-primary">
@@ -36,10 +37,10 @@ export function ChangeServerModalHeader({ isDoubles, match, activeServerId }: Ch
         </div>
         <div className="p-3 rounded-xl bg-telemetry-alert/10 border border-telemetry-alert/30 text-telemetry-alert text-left">
           <p className="text-xs font-semibold flex items-center gap-1.5 mb-1">
-            <span>⚠️</span>
+            <AlertTriangleIcon className="w-4 h-4 shrink-0" />
             <span>Atenção: ação única</span>
           </p>
-          <p className="text-[11px] leading-relaxed text-telemetry-alert/90">
+          <p className="text-xs leading-relaxed text-telemetry-alert/90">
             A troca só pode ser realizada antes do primeiro ponto. Ao confirmar, o novo sacador será definido e não será mais possível alterar o sacador ao longo de toda a partida.
           </p>
         </div>
@@ -49,7 +50,9 @@ export function ChangeServerModalHeader({ isDoubles, match, activeServerId }: Ch
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-2xl">🎾</span>
+      <span className="w-9 h-9 rounded-full bg-telemetry-volt/15 text-telemetry-volt inline-flex items-center justify-center shrink-0">
+        <RadioIcon className="w-5 h-5" />
+      </span>
       <div>
         <h3 id="change-server-modal-title" className="text-base font-bold text-telemetry-text-primary">
           Corrigir Sacador do Game

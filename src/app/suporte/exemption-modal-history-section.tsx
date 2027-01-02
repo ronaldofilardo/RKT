@@ -41,7 +41,7 @@ export function ExemptionModalHistorySection({ history }: ExemptionModalHistoryS
         className="w-full flex items-center justify-between text-xs font-semibold text-telemetry-text-secondary hover:text-telemetry-text-primary py-1"
       >
         <span>Histórico desta conta ({history.length})</span>
-        <span className="text-[11px] text-telemetry-text-muted">{expanded ? '▲ Recolher' : '▼ Expandir'}</span>
+        <span className="text-xs text-telemetry-text-muted">{expanded ? '▲ Recolher' : '▼ Expandir'}</span>
       </button>
       {expanded && <ExemptionHistoryList items={history} />}
     </div>

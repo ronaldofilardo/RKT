@@ -63,7 +63,7 @@ export function RequestUnlinkButton({
       >
         {loading ? 'Enviando...' : label}
       </button>
-      {error && <span className="text-[11px] text-telemetry-error">{error}</span>}
+      {error && <span className="text-xs text-telemetry-error">{error}</span>}
     </div>
   );
 }

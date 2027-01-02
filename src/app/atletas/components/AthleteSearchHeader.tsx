@@ -27,7 +27,7 @@ export function AthleteSearchHeader({
   const router = useRouter();
 
   return (
-    <header className="bg-telemetry-base shadow-sm border-b border-white/10 sticky top-0 z-10 safe-top">
+    <header className="bg-telemetry-base shadow-sm border-b border-telemetry-border/10 sticky top-0 z-10 safe-top">
       <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button

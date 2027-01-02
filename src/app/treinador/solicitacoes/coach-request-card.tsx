@@ -1,5 +1,9 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+
 export interface CoachPendingRequest {
   id: string;
   playerId: string;
@@ -24,7 +28,7 @@ export function CoachRequestCard({ request: req, submittingId, onDecision }: Coa
   const missingDataConsent = req.isMinor && !req.consents.DATA;
 
   return (
-    <div className="bg-telemetry-card border border-telemetry-border/30 rounded-xl p-4 space-y-3 shadow-sm">
+    <Card padding="md" className="border-telemetry-border/30 sm:p-4 space-y-3">
       <div className="flex justify-between items-start gap-2">
         <div>
           <h3 className="font-bold text-sm text-telemetry-text-primary">{req.playerName}</h3>
@@ -34,52 +38,33 @@ export function CoachRequestCard({ request: req, submittingId, onDecision }: Coa
               : `${req.age ? `${req.age} anos` : 'Menor'} • Solicitado por ${req.guardianName} (${req.relation})`}
           </p>
         </div>
-        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
-          Pendente
-        </span>
+        <Badge variant="warning" size="sm">Pendente</Badge>
       </div>
 
       {req.isMinor && (
-        <div className="flex flex-wrap gap-1.5 text-[11px]">
-          <span className={`px-1.5 py-0.5 rounded border ${
-            req.consents.DATA
-              ? 'bg-telemetry-elevated text-emerald-400 border-telemetry-border/30'
-              : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-          }`}>
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          <Badge variant={req.consents.DATA ? 'success' : 'warning'} size="sm">
             {req.consents.DATA ? 'DATA (Ativo)' : 'DATA pendente pelo responsável'}
-          </span>
-          {req.consents.BROADCAST && (
-            <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-telemetry-blue-light border border-telemetry-border/30">
-              BROADCAST
-            </span>
-          )}
-          {req.consents.STATS && (
-            <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-emerald-400 border border-telemetry-border/30">
-              STATS
-            </span>
-          )}
+          </Badge>
+          {req.consents.BROADCAST && <Badge variant="info" size="sm">BROADCAST</Badge>}
+          {req.consents.STATS && <Badge variant="success" size="sm">STATS</Badge>}
         </div>
       )}
 
       <div className="pt-2 border-t border-telemetry-border/20 flex gap-2 justify-end">
-        <button
-          type="button"
-          disabled={isBusy}
-          onClick={() => onDecision(req.id, 'REJECT')}
-          className="text-xs px-3 py-1.5 rounded-lg border border-telemetry-error/30 text-telemetry-error hover:bg-telemetry-error/10 disabled:opacity-50 font-medium"
-        >
+        <Button size="sm" variant="secondary" disabled={isBusy} onClick={() => onDecision(req.id, 'REJECT')} className="text-telemetry-error border-telemetry-error/30 hover:bg-telemetry-error/10">
           Recusar
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          size="sm"
+          variant="volt"
           disabled={isBusy || missingDataConsent}
           title={missingDataConsent ? 'Aguardando consentimento DATA do responsável' : undefined}
           onClick={() => onDecision(req.id, 'ACCEPT')}
-          className="text-xs px-4 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 font-semibold"
         >
           {isBusy ? 'Processando...' : 'Aceitar vínculo'}
-        </button>
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }

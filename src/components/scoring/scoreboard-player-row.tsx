@@ -5,6 +5,7 @@ import type { TennisFormat } from '@/lib/matchConfig';
 import type { Player, ScoreboardSet } from './scoreboard-card.types';
 import { getSetCellStyle, renderSetScore } from './scoreboard-card-cells';
 import { abbreviateDoublesName } from './doubles-name-abbreviation.logic';
+import { ServerBallIndicator } from '@/components/ui/tennis-ball-icon';
 import { formatProvenance } from '@/core/athlete/provenance';
 
 interface ScoreboardPlayerRowProps {
@@ -58,14 +59,14 @@ export function ScoreboardPlayerRow({
       >
         {displayNameValue}
         {provenance && (
-          <span className="ml-1 text-[10px] font-normal opacity-75">({provenance})</span>
+          <span className="ml-1 text-xs font-normal opacity-75">({provenance})</span>
         )}
       </td>
       <td className={`text-center py-0.5 bg-telemetry-card ${statusBorder} text-xs`}>
         {isWinner ? (
           <span className="text-telemetry-volt font-bold text-sm">✓</span>
         ) : isServing ? (
-          <span title="Sacador" aria-label="Sacador" role="img" className="text-xs select-none">🎾</span>
+          <ServerBallIndicator />
         ) : null}
       </td>
       {Array.from({ length: numSets }).map((_, i) => {

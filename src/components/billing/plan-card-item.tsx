@@ -51,7 +51,7 @@ export function PlanCardItem({
         <span className="font-semibold text-sm text-telemetry-text-primary flex items-center gap-2 flex-wrap">
           {plan.name}
           {isRecommended && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-telemetry-volt text-telemetry-base">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-telemetry-volt text-telemetry-base">
               Recomendado
             </span>
           )}
@@ -64,7 +64,7 @@ export function PlanCardItem({
               e.stopPropagation();
               setShowTooltip((prev) => !prev);
             }}
-            className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] bg-telemetry-base text-telemetry-text-muted hover:text-telemetry-volt border border-telemetry-border/25 cursor-pointer"
+            className="w-5 h-5 rounded-full flex items-center justify-center text-xs bg-telemetry-base text-telemetry-text-muted hover:text-telemetry-volt border border-telemetry-border/25 cursor-pointer"
           >
             i
           </button>

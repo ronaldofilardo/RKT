@@ -28,7 +28,7 @@ describe('ServeActionButtons — Ace / Out / Net sob o card do sacador', () => {
     renderButtons();
 
     expect(screen.getByRole('button', { name: 'Ace' })).toHaveClass('text-telemetry-volt');
-    expect(screen.getByRole('button', { name: 'Out' })).toHaveClass('text-telemetry-error', 'dark:text-red-300');
+    expect(screen.getByRole('button', { name: 'Out' })).toHaveClass('text-telemetry-error');
     expect(screen.getByRole('button', { name: 'Net' })).toHaveClass('text-telemetry-text-primary');
     expect(screen.queryByText('Dupla falta')).not.toBeInTheDocument();
   });

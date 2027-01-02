@@ -46,15 +46,17 @@ describe('court-pill (pill de superfície)', () => {
     }
   });
 
-  it('tokens de texto definidos nos temas claro (escurecido) e escuro (brilho)', () => {
+  it('tokens de texto definidos como canais RGB nos temas claro (escurecido) e escuro (brilho)', () => {
     for (const token of ['--court-pill-clay-text', '--court-pill-grass-text', '--court-pill-hard-text']) {
       const occurrences = css.split(token).length - 1;
       expect(occurrences).toBeGreaterThanOrEqual(2); // :root/dark + light
+      const matches = css.match(new RegExp(`${token}:\\s*([^;]+);`, 'g')) ?? [];
+      expect(matches.every((m) => !m.includes('#'))).toBe(true);
     }
-    // claro: escurecido OKLCH L=0.35 (>=4.5:1 no bg 12%)
-    expect(css).toMatch(/--court-pill-clay-text:\s*#701100/i);
-    // escuro: cor do piso com brilho sutil (>=4.5:1 no bg 20%)
-    expect(css).toMatch(/--court-pill-clay-text:\s*#D08161/i);
+    // claro: escurecido OKLCH L=0.35 (>=4.5:1 no bg 12%) -> #701100
+    expect(css).toMatch(/--court-pill-clay-text:\s*112 17 0/);
+    // escuro: cor do piso com brilho sutil (>=4.5:1 no bg 20%) -> #D08161
+    expect(css).toMatch(/--court-pill-clay-text:\s*208 129 97/);
   });
 
   it('FormatLabel usa a classe court-pill e abandonou as cores genéricas', () => {

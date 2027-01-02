@@ -11,7 +11,7 @@ export function AvulsoBadge({ label = 'Avulso', className = '' }: AvulsoBadgePro
   return (
     <span
       title="Atleta avulso (sem conta na plataforma)"
-      className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none whitespace-nowrap bg-telemetry-blue/15 text-telemetry-blue border border-telemetry-blue/30 shrink-0 ${className}`.trim()}
+      className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold leading-none whitespace-nowrap bg-telemetry-blue/15 text-telemetry-blue border border-telemetry-blue/30 shrink-0 ${className}`.trim()}
     >
       {label}
     </span>

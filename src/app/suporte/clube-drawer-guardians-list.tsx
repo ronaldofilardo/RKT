@@ -37,7 +37,7 @@ export function ClubeDrawerGuardiansList({ groups, status, errorMessage }: Clube
                     <li key={minor.playerId} className="text-xs text-telemetry-text-secondary flex items-center justify-between gap-2">
                       <span>{minor.name}</span>
                       {minor.relation && (
-                        <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-[10px] text-telemetry-text-muted">
+                        <span className="px-1.5 py-0.5 rounded bg-telemetry-elevated text-xs text-telemetry-text-muted">
                           {minor.relation}
                         </span>
                       )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { Tabs, type TabItem } from '@/components/ui/tabs';
 import type { TrainingCenter, UserItem } from './types';
 import { ClubeGestorItemRow, type GestorEntry } from './clube-gestor-item';
 import { resolveClubBadge } from './clube-card';
@@ -27,6 +28,10 @@ export function ClubeDetailsDrawer({
   const [activeTab, setActiveTab] = useState<'geral' | 'responsaveis'>('geral');
   const athletesState = useClubAthletes(club?.id ?? null);
   const guardianGroups = useMemo(() => groupClubGuardians(athletesState.items), [athletesState.items]);
+  const tabs: ReadonlyArray<TabItem<'geral' | 'responsaveis'>> = [
+    { key: 'geral', label: 'Geral' },
+    { key: 'responsaveis', label: `Responsáveis (${guardianGroups.length})` },
+  ];
 
   useEffect(() => { setActiveTab('geral'); }, [club?.id]);
   useEffect(() => {
@@ -61,14 +66,7 @@ export function ClubeDetailsDrawer({
           <button type="button" onClick={onClose} aria-label="Fechar detalhes da academia" className="px-2.5 py-1 rounded-lg text-sm text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated transition-colors">✕</button>
         </div>
 
-        <div className="flex gap-2 border-b border-telemetry-border/20 pb-2" role="tablist" aria-label="Seções da academia">
-          <button type="button" role="tab" aria-selected={activeTab === 'geral'} onClick={() => setActiveTab('geral')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${activeTab === 'geral' ? 'bg-telemetry-blue text-white' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'}`}>
-            Geral
-          </button>
-          <button type="button" role="tab" aria-selected={activeTab === 'responsaveis'} onClick={() => setActiveTab('responsaveis')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${activeTab === 'responsaveis' ? 'bg-telemetry-blue text-white' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'}`}>
-            Responsáveis ({guardianGroups.length})
-          </button>
-        </div>
+        <Tabs items={tabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Seções da academia" />
 
         {activeTab === 'geral' ? (
           <>

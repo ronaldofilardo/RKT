@@ -41,7 +41,7 @@ export function ConfirmAlertDialogContent({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       tabIndex={-1}
-      className="relative w-full max-w-sm rounded-2xl border border-telemetry-border/15 bg-telemetry-card p-6 text-center shadow-2xl"
+      className="relative w-full max-w-sm rounded-2xl border border-telemetry-border/15 bg-telemetry-card p-6 text-center shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"
     >
       <h2 id={titleId} className="mb-2 text-xl font-bold text-telemetry-text-primary">
         {title}
@@ -54,7 +54,7 @@ export function ConfirmAlertDialogContent({
       {error && (
         <p
           role="alert"
-          className="mb-4 rounded-lg border border-telemetry-error/30 bg-telemetry-error/10 p-2.5 text-xs text-telemetry-error dark:text-red-300"
+          className="mb-4 rounded-lg border border-telemetry-error/30 bg-telemetry-error/10 p-2.5 text-xs text-telemetry-error"
         >
           {error}
         </p>
@@ -65,7 +65,7 @@ export function ConfirmAlertDialogContent({
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="flex-1 rounded-xl border border-telemetry-border/15 bg-telemetry-elevated px-4 py-3 font-semibold text-telemetry-text-primary transition-colors hover:bg-telemetry-active disabled:opacity-50"
+          className="flex-1 rounded-lg border border-telemetry-border/15 bg-telemetry-elevated px-4 py-3 font-semibold text-telemetry-text-primary transition-colors hover:bg-telemetry-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {cancelLabel}
         </button>
@@ -74,7 +74,7 @@ export function ConfirmAlertDialogContent({
           onClick={onConfirm}
           disabled={loading}
           aria-busy={loading}
-          className={`flex-1 rounded-xl px-4 py-3 font-semibold transition-colors disabled:opacity-50 ${confirmClasses}`}
+          className={`flex-1 rounded-lg px-4 py-3 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue disabled:opacity-50 disabled:cursor-not-allowed ${confirmClasses}`}
         >
           {loading ? (loadingLabel ?? confirmLabel) : confirmLabel}
         </button>

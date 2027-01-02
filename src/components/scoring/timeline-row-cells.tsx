@@ -32,7 +32,7 @@ export function IdentityCells({ p, serverInitials, winnerInitials, isFirstPointO
   const colors = usePlayerColors();
   return (
     <>
-      <td className={`${TD} text-telemetry-text-primary font-semibold sticky left-0 bg-telemetry-base z-10 border-r border-white/10`}>
+      <td className={`${TD} text-telemetry-text-primary font-semibold sticky left-0 bg-telemetry-base z-10 border-r border-telemetry-border/10`}>
         {p.pointNumber}
       </td>
       <td className={`${TD} text-center font-semibold ${serverNumber === 1 ? colors.p1 : colors.p2}`}>
@@ -72,7 +72,7 @@ export function RallyDetailCells({ p, isServeDecidedPoint }: {
   return (
     <>
       <td className={MUTED}>{dash(situacaoLabel(rd?.situacao))}</td>
-      <td className={`${TD} border-l border-white/10`}>
+      <td className={`${TD} border-l border-telemetry-border/10`}>
         <span className={`px-1.5 py-0.5 rounded-full font-semibold ${BADGE_COLORS[badge.color]}`}>
           {badge.label}
         </span>

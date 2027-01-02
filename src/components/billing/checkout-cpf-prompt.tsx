@@ -39,7 +39,7 @@ export function CheckoutCpfPrompt({
             onChange={(e) => onCpfChange(formatCpfInput(e.target.value))}
             className="w-full rounded-lg border border-telemetry-border/20 bg-telemetry-base px-3 py-2 text-sm text-telemetry-text-primary focus:border-telemetry-blue focus:outline-none focus:ring-1 focus:ring-telemetry-blue"
           />
-          <p className="text-[11px] text-telemetry-text-secondary">
+          <p className="text-xs text-telemetry-text-secondary">
             Esse CPF será salvo na sua conta para cobrança e também permitirá login por CPF.
           </p>
         </div>

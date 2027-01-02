@@ -48,7 +48,7 @@ export function DemoHintBubble({ hint }: { hint: DemoBubbleHint | null }) {
     <div
       role="tooltip"
       style={{ top: hint.top, left: hint.left }}
-      className="pointer-events-none absolute z-[1900] -translate-x-1/2 -translate-y-full max-w-[230px] rounded-md border border-telemetry-border/25 bg-telemetry-card px-2.5 py-1.5 text-center text-[11px] font-medium leading-snug text-telemetry-text-primary shadow-xl"
+      className="pointer-events-none absolute z-[1900] -translate-x-1/2 -translate-y-full max-w-[230px] rounded-md border border-telemetry-border/25 bg-telemetry-card px-2.5 py-1.5 text-center text-xs font-medium leading-snug text-telemetry-text-primary shadow-xl"
     >
       {hint.text}
       <span

@@ -28,7 +28,7 @@ export function CheckoutCardHostedView({
           <p className="font-medium text-telemetry-text-primary flex items-center gap-1.5">
             <span>🔒</span> Checkout Seguro Direto no Asaas
           </p>
-          <p className="text-[11px] leading-relaxed">
+          <p className="text-xs leading-relaxed">
             Seus dados de cartão são preenchidos diretamente na plataforma oficial do Asaas, com criptografia ponta a ponta e certificação PCI-DSS. O RKT não tem acesso e nem armazena os dados do seu cartão.
           </p>
         </div>
@@ -48,7 +48,7 @@ export function CheckoutCardHostedView({
     <div className="space-y-4 py-2 text-center">
       <div className="p-4 bg-telemetry-elevated/70 rounded-xl border border-telemetry-border/15 text-xs space-y-2">
         <p className="font-semibold text-telemetry-text-primary">Página de pagamento aberta no Asaas</p>
-        <p className="text-telemetry-text-muted text-[11px] leading-relaxed">
+        <p className="text-telemetry-text-muted text-xs leading-relaxed">
           Conclua o pagamento na aba aberta. Assim que a cobrança for confirmada, sua conta será ativada automaticamente.
         </p>
       </div>
@@ -60,7 +60,7 @@ export function CheckoutCardHostedView({
       >
         Reabrir Página do Asaas ↗
       </a>
-      <p className="text-[11px] text-telemetry-text-secondary flex items-center justify-center gap-1.5">
+      <p className="text-xs text-telemetry-text-secondary flex items-center justify-center gap-1.5">
         <span className="animate-spin text-xs">⟳</span> Aguardando confirmação do pagamento...
       </p>
     </div>

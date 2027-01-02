@@ -2,11 +2,12 @@
 
 import type { Route } from 'next';
 import Link from 'next/link';
+import { TennisBallIcon } from '@/components/ui/tennis-ball-icon';
 
 export function ClubAthleteBlockedView() {
   return (
     <div className="bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-6 sm:p-8 text-center space-y-4">
-      <div className="text-4xl" aria-hidden="true">🎾</div>
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-telemetry-volt/15 text-telemetry-volt"><TennisBallIcon className="w-6 h-6" /></div>
       <h2 className="text-lg font-bold text-telemetry-text-primary">
         Criação de partidas indisponível para atleta de clube
       </h2>

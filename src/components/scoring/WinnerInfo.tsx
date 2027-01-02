@@ -17,7 +17,7 @@ export function WinnerInfo({ winnerName, loserName, tipo }: WinnerInfoProps) {
   }
 
   return (
-    <div className="pd-header px-4 py-2.5 sm:px-5 sm:py-3 border-b border-white/10 bg-white/[0.04] flex items-center justify-between gap-2">
+    <div className="pd-header px-4 py-2.5 sm:px-5 sm:py-3 border-b border-telemetry-border/10 bg-white/[0.04] flex items-center justify-between gap-2">
       <h2 className="font-bold text-white text-sm sm:text-base tracking-tight truncate" title={title}>
         {title}
       </h2>

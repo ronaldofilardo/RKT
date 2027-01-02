@@ -42,7 +42,7 @@ export function FinanceiroExemptionsSubtab({ initialStatusFilter }: { initialSta
       <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl overflow-hidden overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-telemetry-border/20 bg-telemetry-elevated/60 text-[11px] uppercase tracking-wider text-telemetry-text-muted">
+            <tr className="border-b border-telemetry-border/20 bg-telemetry-elevated/60 text-xs text-telemetry-text-muted">
               <th className="p-3">Beneficiário</th>
               <th className="p-3">Camada / Plano</th>
               <th className="p-3">Regra / Consumo</th>

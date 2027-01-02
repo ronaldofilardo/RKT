@@ -15,7 +15,7 @@ const STATUS_STYLE: Record<EffectiveExemptionStatus, { label: string; className:
 export function ExemptionStatusBadge({ status }: { status: EffectiveExemptionStatus }) {
   const cfg = STATUS_STYLE[status] ?? STATUS_STYLE.ACTIVE;
   return (
-    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border whitespace-nowrap ${cfg.className}`}>
+    <span className={`px-2 py-0.5 rounded text-xs font-semibold border whitespace-nowrap ${cfg.className}`}>
       {cfg.label}
     </span>
   );

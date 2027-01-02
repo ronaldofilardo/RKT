@@ -44,7 +44,7 @@ export function EditAthleteTechnicalTab({
             value={form.dominance}
             onChange={(e) => setForm((p) => ({ ...p, dominance: e.target.value }))}
             disabled={saving}
-            className="w-full px-2.5 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs"
+            className="w-full px-2.5 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs"
           >
             <option value="">Selecionar</option>
             <option value="RIGHT">Destro</option>
@@ -60,7 +60,7 @@ export function EditAthleteTechnicalTab({
             value={form.backhand}
             onChange={(e) => setForm((p) => ({ ...p, backhand: e.target.value }))}
             disabled={saving}
-            className="w-full px-2.5 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs"
+            className="w-full px-2.5 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary text-xs"
           >
             <option value="">Selecionar</option>
             <option value="ONE_HANDED">1 mão</option>
@@ -69,7 +69,7 @@ export function EditAthleteTechnicalTab({
         </div>
       </div>
 
-      <div className="pt-2 border-t border-white/10">
+      <div className="pt-2 border-t border-telemetry-border/10">
         <RankingForm
           form={form}
           rankings={rankings}

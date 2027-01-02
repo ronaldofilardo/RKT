@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TennisBallIcon } from '@/components/ui/tennis-ball-icon';
 
 export function ResponsavelMajorityClosedCard() {
   return (
@@ -26,7 +27,7 @@ export function GuardianAvisosAdultNotice() {
 export function ResponsavelNoDependentsCard() {
   return (
     <div className="text-center py-12 bg-telemetry-card border border-telemetry-border/30 rounded-2xl p-8 space-y-4 shadow-md">
-      <div className="text-4xl">🎾</div>
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-telemetry-volt/15 text-telemetry-volt"><TennisBallIcon className="w-6 h-6" /></div>
       <h2 className="text-base font-semibold">Nenhum dependente vinculado ativo</h2>
       <p className="text-xs text-telemetry-text-muted max-w-md mx-auto">
         Adicione um dependente acima ou aceite o convite enviado pelo clube.

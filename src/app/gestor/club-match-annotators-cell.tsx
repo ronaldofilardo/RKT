@@ -46,19 +46,19 @@ export function ClubMatchAnnotatorsCell({
           return (
             <div
               key={m.id}
-              className="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-lg border border-white/10 bg-white/[0.04]"
+              className="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-lg border border-telemetry-border/10 bg-white/[0.04]"
             >
               <span className="font-semibold text-telemetry-text-primary">{name}</span>
               {scoreText !== '—' && (
-                <span className="font-sans tabular-nums text-[11px] text-telemetry-text-muted">[{scoreText}]</span>
+                <span className="font-sans tabular-nums text-xs text-telemetry-text-muted">[{scoreText}]</span>
               )}
-              <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${getStateBadge(m.state, m.liveActivity)}`}>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${getStateBadge(m.state, m.liveActivity)}`}>
                 {getStateLabel(m.state)}
               </span>
               {isSelfGestor && m.state === 'IN_PROGRESS' && m.liveActivity?.status === 'STALE' && (
                 <span
                   title="Sem anotações recentes (partida não finalizada)"
-                  className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-telemetry-elevated text-telemetry-alert border border-telemetry-alert/30"
+                  className="px-1.5 py-0.5 rounded text-xs font-medium bg-telemetry-elevated text-telemetry-alert border border-telemetry-alert/30"
                 >
                   {formatStaleLabel(m.liveActivity)}
                 </span>
@@ -77,10 +77,10 @@ export function ClubMatchAnnotatorsCell({
         {unstartedCoaches.map((c) => (
           <div
             key={c.id}
-            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-white/10 bg-white/[0.02] text-telemetry-text-muted"
+            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-telemetry-border/10 bg-white/[0.02] text-telemetry-text-muted"
           >
             <span className="font-medium text-telemetry-blue-light">{c.name}</span>
-            <span className="text-[10px]">— não iniciada</span>
+            <span className="text-xs">— não iniciada</span>
           </div>
         ))}
       </div>

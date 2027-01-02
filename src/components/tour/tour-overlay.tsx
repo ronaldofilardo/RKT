@@ -42,7 +42,7 @@ export function TourOverlay({
       className={`fixed ${positionClass} sm:w-96 z-50 rounded-2xl border border-telemetry-blue/40 bg-telemetry-card/95 backdrop-blur p-4 shadow-2xl space-y-2.5`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-telemetry-blue">
+        <span className="text-xs font-semibold text-telemetry-blue">
           Tour · Etapa {index + 1} de {total}
         </span>
         <button

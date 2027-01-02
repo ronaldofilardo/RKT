@@ -45,7 +45,7 @@ export function ScoringHeader({
   return (
     <div className="flex flex-col gap-1 items-stretch flex-shrink-0 w-full">
       <div className="flex items-stretch gap-2 w-full">
-        <div className="flex-shrink-0 flex items-center justify-center rounded-xl bg-telemetry-card/90 border border-white/10 px-1.5 py-1 shadow-md">
+        <div className="flex-shrink-0 flex items-center justify-center rounded-xl bg-telemetry-card/90 border border-telemetry-border/10 px-1.5 py-1 shadow-md">
           <BrandLogo size="md" className="h-14 w-auto" />
         </div>
         <div className="flex-1 min-w-0">

@@ -19,7 +19,7 @@ export function MyClubSelector({ ctId, setCtId, availableCts, isParticular = fal
   const ownerLabel = isParticular ? 'Meus atletas' : 'Meu clube';
   const otherLabel = 'Outros';
   return (
-    <section className="bg-telemetry-card rounded-xl border border-white/10 p-4 space-y-2">
+    <section className="bg-telemetry-card rounded-xl border border-telemetry-border/10 p-4 space-y-2">
       <label htmlFor="my-club-select" className="text-sm font-medium text-telemetry-text-primary">
         {ownerLabel}
       </label>
@@ -28,7 +28,7 @@ export function MyClubSelector({ ctId, setCtId, availableCts, isParticular = fal
         value={ctId}
         onChange={(e) => setCtId(e.target.value)}
         disabled={isSingle}
-        className="w-full px-3 py-2 border border-white/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary text-sm disabled:opacity-60"
+        className="w-full px-3 py-2 border border-telemetry-border/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary text-sm disabled:opacity-60"
       >
         {availableCts.map((ct) => (
           <option key={ct.id} value={ct.id}>{ct.name}</option>

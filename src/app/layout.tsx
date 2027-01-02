@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // ste-exception R-12: hex literais obrigatórios — <meta name="theme-color"> é
   // lido pelo chrome do navegador ANTES do CSS; não aceita var(--token).
-  // Valores espelham --body-bg dark (#0A0F1D) e light (#F1F5F9) em globals.css.
+  // Valores espelham --body-bg dark (#0A0F1D) e light (#F2EFE9) em globals.css.
   themeColor: [
     { media: '(prefers-color-scheme: dark)', color: '#0A0F1D' },
-    { media: '(prefers-color-scheme: light)', color: '#F1F5F9' },
+    { media: '(prefers-color-scheme: light)', color: '#F2EFE9' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -54,7 +54,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="font-geist antialiased bg-telemetry-base text-telemetry-text-primary">
+      <body className="font-sans antialiased bg-telemetry-base text-telemetry-text-primary">
         <ToastProvider>
           <WebVitalsReporter />
           <Providers>{children}</Providers>

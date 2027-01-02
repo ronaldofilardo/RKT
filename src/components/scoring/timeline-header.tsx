@@ -45,7 +45,7 @@ export function TimelineHeader({
         {formatLabel && ` · ${formatLabel}`}
       </p>
       {formatLabel && (
-        <p className="text-[10px] text-telemetry-text-primary font-medium mb-2 flex items-center gap-1">
+        <p className="text-xs text-telemetry-text-primary font-medium mb-2 flex items-center gap-1">
           <span className="text-telemetry-text-muted">Formato:</span> {formatLabel}
         </p>
       )}

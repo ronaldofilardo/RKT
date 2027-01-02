@@ -8,13 +8,13 @@ export function ExemptionDrawerFamilyTab({ familyLinks }: { familyLinks: Exempti
     <div className="space-y-4">
       {holder && (
         <section className="space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-telemetry-text-muted">
+          <h4 className="text-xs font-semibold text-telemetry-text-muted">
             Responsável / Titular
           </h4>
           <div className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-3.5 space-y-1">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold text-telemetry-text-primary">{holder.name}</p>
-              <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-purple/20 text-telemetry-purple border border-telemetry-purple/30">
+              <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-purple/20 text-telemetry-purple border border-telemetry-purple/30">
                 {holder.planLabel}
               </span>
             </div>
@@ -24,7 +24,7 @@ export function ExemptionDrawerFamilyTab({ familyLinks }: { familyLinks: Exempti
       )}
       {dependents.length > 0 && (
         <section className="space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-telemetry-text-muted">
+          <h4 className="text-xs font-semibold text-telemetry-text-muted">
             Dependentes & Menores ({dependents.length})
           </h4>
           <ul className="bg-telemetry-card rounded-xl border border-telemetry-border/20 divide-y divide-telemetry-border/15">
@@ -37,7 +37,7 @@ export function ExemptionDrawerFamilyTab({ familyLinks }: { familyLinks: Exempti
                     {dep.email ? ` · ${dep.email}` : ' · Sem conta'}
                   </p>
                 </div>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border whitespace-nowrap ${
+                <span className={`px-2 py-0.5 rounded text-xs font-semibold border whitespace-nowrap ${
                   dep.hasActiveClub
                     ? 'bg-telemetry-orange/15 text-telemetry-orange border-telemetry-orange/30'
                     : dep.coveredByFamily

@@ -55,7 +55,7 @@ export function SpectatorTabsHeader({
             aria-pressed={showScoreGuide}
             aria-label="Como ler o placar"
             title="Como ler o placar"
-            className={`!min-h-0 inline-flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-bold transition-colors ${
+            className={`!min-h-0 inline-flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold transition-colors ${
               showScoreGuide
                 ? 'border-telemetry-volt bg-telemetry-volt text-telemetry-base'
                 : 'border-telemetry-border/30 text-telemetry-text-muted hover:text-telemetry-text-primary'

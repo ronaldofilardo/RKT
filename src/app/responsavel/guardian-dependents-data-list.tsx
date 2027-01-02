@@ -19,7 +19,7 @@ export function GuardianDependentsDataList({ dependents, onDependentUpdated }: G
       </div>
 
       {dependents.length === 0 ? (
-        <p className="rounded-xl border border-white/10 bg-telemetry-card p-4 text-sm text-telemetry-text-muted">
+        <p className="rounded-xl border border-telemetry-border/10 bg-telemetry-card p-4 text-sm text-telemetry-text-muted">
           Nenhum dependente vinculado ativo no momento.
         </p>
       ) : (

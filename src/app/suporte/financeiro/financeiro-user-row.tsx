@@ -35,7 +35,7 @@ export function FinanceiroUserRow({ user, onReajusteNotified, onManageExemption,
           {profileLabels.map((profile) => (
             <span
               key={profile}
-              className={`px-2 py-0.5 text-[10px] font-medium rounded border whitespace-nowrap ${getFinancialProfileBadgeClass(profile)}`}
+              className={`px-2 py-0.5 text-xs font-medium rounded border whitespace-nowrap ${getFinancialProfileBadgeClass(profile)}`}
             >
               {profile}
             </span>
@@ -45,9 +45,9 @@ export function FinanceiroUserRow({ user, onReajusteNotified, onManageExemption,
       <td className="p-3">
         <div className="flex flex-col gap-1 items-start">
           {getFinancialStatusBadge(user.status)}
-          <span className="text-[11px] text-telemetry-text-muted">{quotaText}</span>
+          <span className="text-xs text-telemetry-text-muted">{quotaText}</span>
           {user.feeDiscountSummary && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/30">
+            <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/30">
               {user.feeDiscountSummary}
             </span>
           )}
@@ -57,7 +57,7 @@ export function FinanceiroUserRow({ user, onReajusteNotified, onManageExemption,
         <div className="flex flex-col">
           <span className="text-xs font-medium text-telemetry-text-primary">{user.planName}</span>
           {user.cycle && (
-            <span className="text-[10px] text-telemetry-text-muted">
+            <span className="text-xs text-telemetry-text-muted">
               Ciclo: {user.cycle === 'MONTHLY' ? 'Mensal' : 'Anual'}
             </span>
           )}
@@ -76,7 +76,7 @@ export function FinanceiroUserRow({ user, onReajusteNotified, onManageExemption,
         <div className="flex items-center justify-between gap-2">
           <FinanceiroReajusteBadge user={user} onNotified={onReajusteNotified} />
           {user.isClubOnlyMember || user.coveredByLabel ? (
-            <span className="text-[11px] font-medium text-telemetry-text-muted whitespace-nowrap">
+            <span className="text-xs font-medium text-telemetry-text-muted whitespace-nowrap">
               {user.coveredByLabel ?? 'Via Academia'}
             </span>
           ) : (

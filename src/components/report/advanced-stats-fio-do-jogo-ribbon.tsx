@@ -17,13 +17,13 @@ function renderDivider(entry: Exclude<RibbonItem, { kind: 'point' }>) {
   if (entry.kind === 'game-divider') {
     return (
       <div key={entry.key} data-testid="ribbon-game-divider" aria-hidden="true" className="flex flex-col items-center justify-center mx-0.5 self-stretch">
-        {entry.isTiebreakEntry && <span className="text-[7px] font-bold text-telemetry-text-muted leading-none mb-0.5">TB</span>}
+        {entry.isTiebreakEntry && <span className="text-xs font-bold text-telemetry-text-muted leading-none mb-0.5">TB</span>}
         <span className="w-px flex-1 bg-telemetry-border/40 dark:bg-white/20" />
       </div>
     );
   }
   const badge = (
-    <span data-testid={entry.isInitial ? 'ribbon-set-marker' : undefined} className="text-[9px] font-semibold px-1 py-0.5 rounded bg-telemetry-elevated text-telemetry-text-muted self-center">
+    <span data-testid={entry.isInitial ? 'ribbon-set-marker' : undefined} className="text-xs font-semibold px-1 py-0.5 rounded bg-telemetry-elevated text-telemetry-text-muted self-center">
       {entry.label}
     </span>
   );

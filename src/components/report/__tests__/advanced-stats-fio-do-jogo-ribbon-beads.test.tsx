@@ -67,7 +67,7 @@ describe('FioDoJogoRibbon — título e iniciais de definição', () => {
 
     const beads = screen.getAllByTestId('point-bead');
     expect(beads.map((b) => b.textContent)).toEqual(['A', 'W', 'DF', 'EF', 'ENF']);
-    expect(beads[4]).toHaveClass('text-[7px]');
+    expect(beads[4]).toHaveClass('text-xs');
     expect(beads[4]).toHaveAttribute('data-break-point', 'true');
     expect(beads[4]).toHaveAttribute('aria-label', expect.stringContaining('Break point'));
   });

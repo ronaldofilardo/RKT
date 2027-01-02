@@ -24,7 +24,7 @@ export function WeatherFields({
             value={temperature}
             onChange={onTemperatureChange}
             placeholder="Ex: 25"
-            className="w-full px-3 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
+            className="w-full px-3 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
           />
         </div>
         <div>
@@ -35,7 +35,7 @@ export function WeatherFields({
             value={humidity}
             onChange={onHumidityChange}
             placeholder="Ex: 60"
-            className="w-full px-3 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
+            className="w-full px-3 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
           />
         </div>
       </div>

@@ -26,7 +26,7 @@ export function EndedAthletesList({ athletes }: { athletes: AthleteItem[] }) {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-sm text-telemetry-text-primary truncate">{item.player.name}</span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-telemetry-elevated text-telemetry-text-muted border border-telemetry-border/20">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-telemetry-elevated text-telemetry-text-muted border border-telemetry-border/20">
                   Desvinculado
                 </span>
               </div>
@@ -34,7 +34,7 @@ export function EndedAthletesList({ athletes }: { athletes: AthleteItem[] }) {
                 Período: {formatDate(meta.since)} → {formatDate(meta.endedAt)} · {reasonLabel}
               </p>
             </div>
-            <span className="text-[11px] text-telemetry-text-muted whitespace-nowrap">
+            <span className="text-xs text-telemetry-text-muted whitespace-nowrap">
               Histórico de partidas preservado (somente leitura)
             </span>
           </div>

@@ -31,22 +31,22 @@ export function DoublesInitialFormationBody({
   return (
     <div className="space-y-4">
       <div>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-telemetry-text-muted block mb-2">
+        <span className="text-xs font-bold text-telemetry-text-muted block mb-2">
           1. Qual dupla começa no saque?
         </span>
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button" onClick={() => onServingSideChange('player1')}
-            className={`p-3 rounded-xl border text-left transition-colors ${isP1Serving ? 'border-telemetry-blue-light bg-telemetry-blue/20 text-white' : 'border-white/10 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
+            className={`p-3 rounded-xl border text-left transition-colors ${isP1Serving ? 'border-telemetry-blue-light bg-telemetry-blue/20 text-white' : 'border-telemetry-border/10 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
           >
             <span className="text-xs font-bold block text-telemetry-blue-light">Dupla 1</span>
             <span className="text-xs truncate block">{p1.name} &amp; {p1Partner.name}</span>
           </button>
           <button
             type="button" onClick={() => onServingSideChange('player2')}
-            className={`p-3 rounded-xl border text-left transition-colors ${!isP1Serving ? 'border-green-400 bg-green-600/20 text-white' : 'border-white/10 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
+            className={`p-3 rounded-xl border text-left transition-colors ${!isP1Serving ? 'border-telemetry-volt bg-telemetry-volt/20 text-white' : 'border-telemetry-border/10 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
           >
-            <span className="text-xs font-bold block text-green-400">Dupla 2</span>
+            <span className="text-xs font-bold block text-telemetry-volt">Dupla 2</span>
             <span className="text-xs truncate block">{p2.name} &amp; {p2Partner.name}</span>
           </button>
         </div>
@@ -69,15 +69,15 @@ export function DoublesInitialFormationBody({
           </div>
         </div>
 
-        <div className="p-3 rounded-xl border border-green-500/30 bg-telemetry-card/80 space-y-2">
-          <span className="text-xs font-bold text-green-400 block">
+        <div className="p-3 rounded-xl border border-telemetry-volt/30 bg-telemetry-card/80 space-y-2">
+          <span className="text-xs font-bold text-telemetry-volt block">
             {!isP1Serving ? 'Quem começa sacando na Dupla 2?' : 'Recebedor no Deuce (Lado Direito) - Dupla 2'}
           </span>
           <div className="flex flex-col gap-1.5">
             {[p2, p2Partner].map((pl) => (
               <button
                 key={pl.id} type="button" onClick={() => onSelectD2(pl.id)}
-                className={`py-2 px-3 text-xs rounded-lg text-left transition-colors ${d2ActiveId === pl.id ? 'bg-green-600 text-white font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
+                className={`py-2 px-3 text-xs rounded-lg text-left transition-colors ${d2ActiveId === pl.id ? 'bg-telemetry-volt text-telemetry-base font-bold' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'}`}
               >
                 {!isP1Serving ? `1º: ${pl.name}` : `Deuce: ${pl.name}`}
               </button>

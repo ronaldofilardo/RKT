@@ -59,7 +59,7 @@ export function LinkAvulsoToPoolSection({ avulsoPlayerId, avulsoName }: LinkAvul
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="text-xs font-semibold text-telemetry-text-primary">Este atleta já criou conta no RKT?</p>
-          <p className="text-[11px] text-telemetry-text-muted">
+          <p className="text-xs text-telemetry-text-muted">
             Vincule &ldquo;{avulsoName}&rdquo; ao perfil no pool público para unificar o histórico após confirmação.
           </p>
         </div>

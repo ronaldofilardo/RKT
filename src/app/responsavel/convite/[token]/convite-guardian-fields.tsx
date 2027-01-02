@@ -69,13 +69,13 @@ export function ConviteGuardianFields({
 
           <div>
             <label htmlFor="relationship" className="text-xs font-medium text-telemetry-text-muted block mb-1">
-              Grau de Parentesco <span className="text-rose-400">*</span>
+              Grau de Parentesco <span className="text-telemetry-purple">*</span>
             </label>
             <select
               id="relationship"
               value={relationship}
               onChange={(e) => setRelationship(e.target.value)}
-              className="w-full min-h-[44px] bg-telemetry-base border border-telemetry-border/30 rounded-lg px-3 py-2 text-base sm:text-sm text-telemetry-text-primary focus:border-telemetry-blue focus:outline-none"
+              className="w-full min-h-[44px] bg-telemetry-base border border-telemetry-border/30 rounded-lg px-3 py-2 text-base sm:text-sm text-telemetry-text-primary focus-visible:border-telemetry-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue"
             >
               <option value="PAI">Pai</option>
               <option value="MAE">Mãe</option>

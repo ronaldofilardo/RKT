@@ -56,7 +56,7 @@ export function CoachMobileCard({
           <span>Inserir Atletas</span>
         </label>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={onGenerateLink} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary text-xs font-medium rounded-lg hover:bg-white/10 cursor-pointer">
+          <button type="button" onClick={onGenerateLink} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-telemetry-elevated border border-telemetry-border/10 text-telemetry-text-primary text-xs font-medium rounded-lg hover:bg-telemetry-elevated/70 cursor-pointer">
             <LinkIcon /><span>Link</span>
           </button>
           <button type="button" onClick={onEdit} className="px-2.5 py-1.5 bg-telemetry-blue text-white text-xs font-medium rounded-lg hover:opacity-90 cursor-pointer">

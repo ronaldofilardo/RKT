@@ -18,7 +18,7 @@ export function ServeInlineControls({
           className="flex items-center gap-2 my-0.5"
         >
           <div className="flex-1 h-px bg-telemetry-alert/40" />
-          <span className="flex-shrink-0 text-[10px] sm:text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-telemetry-alert text-telemetry-base shadow-sm">
+          <span className="flex-shrink-0 text-xs font-black px-2.5 py-0.5 rounded-full bg-telemetry-alert text-telemetry-base shadow-sm">
             2º Saque
           </span>
           <div className="flex-1 h-px bg-telemetry-alert/40" />

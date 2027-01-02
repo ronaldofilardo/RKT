@@ -7,6 +7,7 @@ import { useAreaPath } from '@/hooks/use-area-path';
 import { usePublicMatchPool, type PoolTabScope, type PublicPoolMatch } from './usePublicMatchPool';
 import { PublicPoolList } from './public-pool-list';
 import { resolveTemplateMatchForAnnotation } from '@/components/dashboard/match-card-annotate.api';
+import { CompassIcon, LockIcon } from '@/components/ui/status-icons';
 
 export default function PublicMatchesPage() {
   const [scope, setScope] = useState<PoolTabScope>('public');
@@ -47,11 +48,11 @@ export default function PublicMatchesPage() {
             Escolha uma partida pública ou do seu círculo e crie sua própria anotação isolada.
           </p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setScope('public')} className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${scope === 'public' ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}>
-              🌐 Pool Público
+            <button type="button" onClick={() => setScope('public')} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue ${scope === 'public' ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}>
+              <CompassIcon className="w-4 h-4 shrink-0" /> Pool Público
             </button>
-            <button type="button" onClick={() => setScope('private')} className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${scope === 'private' ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}>
-              🔒 Meu Círculo (Clube / Envolvidos)
+            <button type="button" onClick={() => setScope('private')} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue ${scope === 'private' ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}>
+              <LockIcon className="w-4 h-4 shrink-0" /> Meu Círculo (Clube / Envolvidos)
             </button>
           </div>
           <input
@@ -60,12 +61,12 @@ export default function PublicMatchesPage() {
             onChange={(event) => pool.setSearch(event.target.value)}
             placeholder="Buscar por atleta, torneio, clube ou categoria"
             aria-label="Buscar partidas públicas"
-            className="w-full px-3 py-2 border border-white/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
+            className="w-full px-3 py-2 border border-telemetry-border/10 rounded-lg bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50"
           />
         </header>
 
         {notice && (
-          <div className="rounded-xl border border-amber-400/40 bg-telemetry-card p-4" role="status">
+          <div className="rounded-xl border border-telemetry-alert/40 bg-telemetry-card p-4" role="status">
             <p className="text-sm text-telemetry-text-primary">{notice}</p>
           </div>
         )}

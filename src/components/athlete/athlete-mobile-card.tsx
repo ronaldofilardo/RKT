@@ -46,17 +46,17 @@ export function AthleteMobileCard({
 
       <div className="grid grid-cols-2 gap-2 text-xs text-telemetry-text-muted pt-2 border-t border-telemetry-border/10">
         <div>
-          <span className="block text-[10px] uppercase tracking-wider">Nascimento</span>
+          <span className="block text-xs">Nascimento</span>
           <span className="text-telemetry-text-primary font-sans tabular-nums">{birthDateLabel || '-'}</span>
           {age != null && <span className="ml-1">({age} anos)</span>}
         </div>
         <div>
-          <span className="block text-[10px] uppercase tracking-wider">Ranking</span>
+          <span className="block text-xs">Ranking</span>
           <AthleteRankingsCell rankings={a.rankings} />
         </div>
         {showOrigin && a.origin && (
           <div className="col-span-2">
-            <span className="text-[10px] uppercase tracking-wider mr-1.5">Origem:</span>
+            <span className="text-xs mr-1.5">Origem:</span>
             <span className="text-telemetry-text-primary">{a.origin}</span>
           </div>
         )}
@@ -64,7 +64,7 @@ export function AthleteMobileCard({
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-telemetry-border/10">
         {a.isMinor ? (
-          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
+          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35">
             Menor (Tutela)
           </span>
         ) : <span />}

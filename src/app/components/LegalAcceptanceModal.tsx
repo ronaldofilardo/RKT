@@ -50,7 +50,7 @@ export function LegalAcceptanceModal({ documentKey, ctId, onAccepted }: LegalAcc
       panelClassName="p-6 overflow-y-auto space-y-4"
     >
       <div>
-        <p className="text-xs uppercase tracking-wide text-telemetry-blue-light font-semibold">Versão {doc.version}</p>
+        <p className="text-xs text-telemetry-blue-light font-semibold">Versão {doc.version}</p>
         <h2 id="legal-modal-title" className="text-lg font-bold mt-1">{doc.title}</h2>
       </div>
 
@@ -68,7 +68,7 @@ export function LegalAcceptanceModal({ documentKey, ctId, onAccepted }: LegalAcc
         <span>Li e concordo com os termos acima</span>
       </label>
 
-      {error && <p role="alert" className="text-xs text-telemetry-error dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="text-xs text-telemetry-error">{error}</p>}
 
       <button
         type="button"

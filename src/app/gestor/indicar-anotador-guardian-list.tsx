@@ -18,7 +18,7 @@ export function IndicarAnotadorGuardianList({
       <span className="text-xs font-semibold text-telemetry-text-muted block">
         Responsáveis dos atletas
       </span>
-      <div className="max-h-44 overflow-y-auto space-y-1.5 p-1 rounded-lg border border-white/10 bg-telemetry-elevated/40">
+      <div className="max-h-44 overflow-y-auto space-y-1.5 p-1 rounded-lg border border-telemetry-border/10 bg-telemetry-elevated/40">
         {guardians.map((g) => {
           const isChecked = selectedCoachIds.includes(g.userId);
           const disabled = !g.eligible;
@@ -31,7 +31,7 @@ export function IndicarAnotadorGuardianList({
                   ? 'opacity-60 cursor-not-allowed border-transparent text-telemetry-text-muted'
                   : isChecked
                     ? 'cursor-pointer bg-telemetry-blue/15 border-telemetry-blue-light/30 text-telemetry-text-primary'
-                    : 'cursor-pointer border-transparent hover:bg-white/5 text-telemetry-text-muted'
+                    : 'cursor-pointer border-transparent hover:bg-telemetry-elevated/50 text-telemetry-text-muted'
               }`}
             >
               <input
@@ -40,19 +40,19 @@ export function IndicarAnotadorGuardianList({
                 checked={isChecked}
                 disabled={disabled}
                 onChange={() => onToggleCoach(g.userId)}
-                className="w-4 h-4 rounded border-white/20 bg-telemetry-card text-telemetry-blue focus:ring-0 cursor-pointer disabled:cursor-not-allowed"
+                className="w-4 h-4 rounded border-telemetry-border/20 bg-telemetry-card text-telemetry-blue focus:ring-0 cursor-pointer disabled:cursor-not-allowed"
               />
               <span className="flex-1 min-w-0">
                 <span className="font-medium text-telemetry-text-primary block truncate">{g.name}</span>
-                <span className="text-[11px] text-telemetry-text-muted block truncate">Responsável de {g.playerName}</span>
+                <span className="text-xs text-telemetry-text-muted block truncate">Responsável de {g.playerName}</span>
               </span>
               {disabled && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+                <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-alert/15 text-telemetry-alert-light border border-telemetry-alert/30 whitespace-nowrap">
                   Conta básica
                 </span>
               )}
               {!disabled && selectedCoachIds[0] === g.userId && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30 whitespace-nowrap">
+                <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30 whitespace-nowrap">
                   Principal
                 </span>
               )}

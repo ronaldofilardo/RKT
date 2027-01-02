@@ -9,10 +9,10 @@ export function ConviteMinorCard({ minorName, trainingCenterName }: ConviteMinor
   return (
     <div className="bg-telemetry-elevated/40 border border-telemetry-border/30 rounded-xl p-3.5 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] uppercase tracking-wider font-semibold text-telemetry-blue">
+        <span className="text-xs font-semibold text-telemetry-blue-light">
           Atleta Menor Sob Sua Tutela
         </span>
-        <span className="text-[10px] bg-amber-500/10 text-amber-400 font-semibold px-2 py-0.5 rounded">
+        <span className="text-xs bg-telemetry-alert/15 text-telemetry-alert-light font-semibold px-2 py-0.5 rounded">
           Autorização Pendente
         </span>
       </div>
@@ -26,7 +26,7 @@ export function ConviteMinorCard({ minorName, trainingCenterName }: ConviteMinor
         </span>
       </div>
 
-      <p className="text-[11px] text-telemetry-text-muted leading-relaxed">
+      <p className="text-xs text-telemetry-text-muted leading-relaxed">
         Você está autorizando o atleta menor <strong className="text-telemetry-text-primary">{minorName}</strong> na Academia <strong className="text-telemetry-text-primary">{trainingCenterName}</strong>. Suas autorizações regem o tratamento de dados esportivos, acompanhamento e estatísticas sob o ECA Digital (Lei 15.211/2025) e LGPD.
       </p>
     </div>

@@ -26,8 +26,8 @@ export function ClubMatchViewLinks({
   const statsTitle = annotatorName ? `Ver estatísticas (${annotatorName})` : 'Ver estatísticas da partida';
   const statsPrimary = !showLive && m.state === 'FINISHED';
   const statsClassName = statsPrimary
-    ? 'inline-flex items-center px-2 py-0.5 bg-telemetry-blue text-white text-[11px] font-medium rounded-md hover:opacity-90 transition-colors cursor-pointer'
-    : 'inline-flex items-center px-2 py-0.5 bg-telemetry-elevated border border-telemetry-border/30 text-telemetry-text-primary text-[11px] font-medium rounded-md hover:bg-white/10 transition-colors cursor-pointer';
+    ? 'inline-flex items-center px-2 py-0.5 bg-telemetry-blue text-white text-xs font-medium rounded-md hover:opacity-90 transition-colors cursor-pointer'
+    : 'inline-flex items-center px-2 py-0.5 bg-telemetry-elevated border border-telemetry-border/30 text-telemetry-text-primary text-xs font-medium rounded-md hover:bg-telemetry-elevated/70 transition-colors cursor-pointer';
 
   const liveContent = (
     <>

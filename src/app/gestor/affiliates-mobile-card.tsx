@@ -19,20 +19,20 @@ export function AffiliatesMobileCard({ athlete }: AffiliatesMobileCardProps) {
             {athlete.nickname ? `@${athlete.nickname}` : 'Sem nickname'}
           </p>
         </div>
-        <span className="text-[11px] px-2 py-1 rounded bg-telemetry-surface border border-telemetry-border/30 text-telemetry-text-secondary shrink-0">
+        <span className="text-xs px-2 py-1 rounded bg-telemetry-surface border border-telemetry-border/30 text-telemetry-text-secondary shrink-0">
           {technical}
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-telemetry-border/10">
         <div>
-          <span className="text-[10px] text-telemetry-text-muted uppercase block">Afiliação</span>
+          <span className="text-xs text-telemetry-text-muted uppercase block">Afiliação</span>
           <span className="text-telemetry-text-primary">{athlete.clubName || athlete.coachName || 'Independente'}</span>
         </div>
         <div>
-          <span className="text-[10px] text-telemetry-text-muted uppercase block">Localidade</span>
+          <span className="text-xs text-telemetry-text-muted uppercase block">Localidade</span>
           <span className="text-telemetry-text-secondary">{location}</span>
-          {rankings !== '-' && <span className="block text-[11px] text-telemetry-blue">{rankings}</span>}
+          {rankings !== '-' && <span className="block text-xs text-telemetry-blue">{rankings}</span>}
         </div>
       </div>
     </div>

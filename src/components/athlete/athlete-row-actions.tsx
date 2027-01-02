@@ -27,7 +27,7 @@ function EditActionButton({ label, disabledReason, athleteName, btnPad, onEdit }
 }) {
   if (disabledReason) {
     return (
-      <button type="button" disabled aria-disabled="true" title={disabledReason} className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-elevated/50 border border-white/5 text-telemetry-text-muted/40 font-medium rounded-lg cursor-not-allowed opacity-50 shadow-sm`}>
+      <button type="button" disabled aria-disabled="true" title={disabledReason} className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-elevated/50 border border-telemetry-border/5 text-telemetry-text-muted/40 font-medium rounded-lg cursor-not-allowed opacity-50 shadow-sm`}>
         {label}
       </button>
     );

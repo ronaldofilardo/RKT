@@ -1,5 +1,6 @@
 'use client';
 
+import { Tabs, type TabItem } from '@/components/ui/tabs';
 import type { ExemptionTargetType } from '@/core/billing/exemption-policy.types';
 import type { TargetExemptionsResponse } from './exemptions.api';
 import { ExemptionHistoryList } from './exemption-history-list';
@@ -26,22 +27,21 @@ export function ExemptionDrawerBody({
   const familyLinks = data.familyLinks ?? null;
   const familyCount = (familyLinks?.dependents.length ?? 0) + (familyLinks?.holder ? 1 : 0);
   const hasFamilyTab = targetType === 'USER' && familyCount > 0;
+  const tabs: ReadonlyArray<TabItem<'politica' | 'familia'>> = [
+    { key: 'politica', label: 'Política & Histórico' },
+    { key: 'familia', label: `Família & Menores (${familyCount})` },
+  ];
 
   return (
     <>
-      {hasFamilyTab && (
-        <div className="flex gap-2 border-b border-telemetry-border/20 pb-2" role="tablist" aria-label="Seções da política">
-          <button type="button" role="tab" aria-selected={activeTab === 'politica'} onClick={() => onTabChange('politica')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${activeTab === 'politica' ? 'bg-telemetry-blue text-white' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'}`}>Política & Histórico</button>
-          <button type="button" role="tab" aria-selected={activeTab === 'familia'} onClick={() => onTabChange('familia')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${activeTab === 'familia' ? 'bg-telemetry-blue text-white' : 'bg-telemetry-elevated text-telemetry-text-muted hover:text-telemetry-text-primary'}`}>Família & Menores ({familyCount})</button>
-        </div>
-      )}
+      {hasFamilyTab && <Tabs items={tabs} activeKey={activeTab} onChange={onTabChange} ariaLabel="Seções da política" />}
       {activeTab === 'familia' && familyLinks ? (
         <ExemptionDrawerFamilyTab familyLinks={familyLinks} />
       ) : (
         <>
           <ExemptionDetailsActiveSummary data={data} />
           <section className="space-y-2.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-telemetry-text-muted">Histórico de Isenções ({history.length})</h4>
+            <h4 className="text-xs font-semibold text-telemetry-text-muted">Histórico de Isenções ({history.length})</h4>
             <ExemptionHistoryList items={history} />
           </section>
         </>

@@ -28,13 +28,13 @@ export function SetupModalDoubles({
   return (
     <div className="grid grid-cols-2 gap-3 text-left">
       <div className="p-3 rounded-xl border border-telemetry-blue/25 bg-telemetry-elevated/40 space-y-2">
-        <span className="text-[11px] font-bold text-telemetry-blue-light uppercase tracking-wider block">Dupla 1</span>
+        <span className="text-xs font-bold text-telemetry-blue-light block">Dupla 1</span>
         <div className="flex flex-col gap-2">
           <button
             type="button"
             onClick={() => onSelectServer(player1.id)}
             disabled={loading}
-            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
+            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-telemetry-border/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
           >
             {abbreviatePlayerName(player1.name)}
           </button>
@@ -42,21 +42,21 @@ export function SetupModalDoubles({
             type="button"
             onClick={() => onSelectServer(player1Partner!.id)}
             disabled={loading}
-            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
+            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-telemetry-border/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
           >
             {abbreviatePlayerName(player1Partner!.name)}
           </button>
         </div>
       </div>
 
-      <div className="p-3 rounded-xl border border-emerald-500/20 bg-telemetry-elevated/40 space-y-2">
-        <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">Dupla 2</span>
+      <div className="p-3 rounded-xl border border-telemetry-orange/35 bg-telemetry-elevated/40 space-y-2">
+        <span className="text-xs font-bold text-telemetry-orange-light block">Dupla 2</span>
         <div className="flex flex-col gap-2">
           <button
             type="button"
             onClick={() => onSelectServer(player2.id)}
             disabled={loading}
-            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
+            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-telemetry-border/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
           >
             {abbreviatePlayerName(player2.name)}
           </button>
@@ -64,7 +64,7 @@ export function SetupModalDoubles({
             type="button"
             onClick={() => onSelectServer(player2Partner!.id)}
             disabled={loading}
-            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-white/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
+            className="w-full py-2.5 px-3 bg-telemetry-elevated hover:bg-telemetry-active hover:border-telemetry-volt hover:text-telemetry-volt border border-telemetry-border/10 disabled:opacity-50 text-telemetry-text-primary font-bold rounded-lg text-sm transition-colors"
           >
             {abbreviatePlayerName(player2Partner!.name)}
           </button>

@@ -50,7 +50,7 @@ export function ScoringTimelineView({
         <div className="flex items-center justify-between mb-3">
           <button
             onClick={onCloseTimeline}
-            className="px-4 py-1.5 bg-telemetry-card border border-white/10 hover:bg-telemetry-elevated text-telemetry-text-primary font-semibold rounded-lg text-sm transition-colors"
+            className="px-4 py-1.5 bg-telemetry-card border border-telemetry-border/10 hover:bg-telemetry-elevated text-telemetry-text-primary font-semibold rounded-lg text-sm transition-colors"
           >
             ← Placar
           </button>
@@ -59,12 +59,12 @@ export function ScoringTimelineView({
           </span>
           <button
             onClick={onNavigateReport}
-            className="px-4 py-1.5 bg-telemetry-card border border-white/10 hover:bg-telemetry-elevated text-telemetry-text-primary font-semibold rounded-lg text-sm transition-colors"
+            className="px-4 py-1.5 bg-telemetry-card border border-telemetry-border/10 hover:bg-telemetry-elevated text-telemetry-text-primary font-semibold rounded-lg text-sm transition-colors"
           >
             Relatório →
           </button>
         </div>
-        <div className="flex-1 bg-telemetry-card rounded-xl border border-white/10 p-4 overflow-hidden">
+        <div className="flex-1 bg-telemetry-card rounded-xl border border-telemetry-border/10 p-4 overflow-hidden">
           <MatchTimelineView
             points={timelinePoints}
             player1Name={player1Name}

@@ -32,7 +32,7 @@ export function SetCells({
     const style = isCurrent
       ? 'text-telemetry-score-accent font-bold bg-telemetry-card'
       : isFinished && isWinner
-        ? 'text-emerald-800 dark:text-telemetry-volt font-black bg-telemetry-card'
+        ? 'text-telemetry-volt font-black bg-telemetry-card'
         : isFinished && opponentWon
           ? 'text-telemetry-text-muted/70 bg-telemetry-card font-normal'
           : 'text-telemetry-score-secondary bg-telemetry-card';

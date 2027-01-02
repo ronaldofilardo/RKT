@@ -35,9 +35,9 @@ export function PlayerSelection({
     };
   };
   return (
-    <section className="bg-telemetry-card rounded-xl border border-white/10 p-4">
+    <section className="bg-telemetry-card rounded-xl border border-telemetry-border/10 p-4">
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-telemetry-border/5 pb-3">
           <h2 className="text-base font-semibold text-telemetry-text-primary">MODALIDADE & JOGADORES *</h2>
           <MatchTypeToggle isDoubles={isDoubles} onMatchTypeChange={onMatchTypeChange} />
         </div>

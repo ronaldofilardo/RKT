@@ -1,5 +1,9 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { CheckIcon, ClockIcon, PauseIcon, RadioIcon } from '@/components/ui/status-icons';
+
 interface AnnotationSessionControlsProps {
   sessionId: string;
   isActive: boolean;
@@ -13,43 +17,34 @@ export function AnnotationSessionControls({
   sessionId, isActive, endorsedBy, onStart, onPause, onEnd,
 }: AnnotationSessionControlsProps) {
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
-            isActive
-              ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-              : 'bg-telemetry-alert/20 text-telemetry-alert border-telemetry-alert/30'
-          }`}
-        >
-          {isActive ? '🔴 AO VIVO' : '⏸️ PAUSADA'}
-        </span>
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
+        <Badge variant={isActive ? 'success' : 'warning'} size="md">
+          {isActive ? <RadioIcon className="w-3.5 h-3.5" /> : <PauseIcon className="w-3.5 h-3.5" />}
+          <span>{isActive ? 'AO VIVO' : 'PAUSADA'}</span>
+        </Badge>
         {!isActive && (
           endorsedBy ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-300">
-              ✅ Endossada por {endorsedBy}
-            </span>
+            <Badge variant="success" size="md">
+              <CheckIcon className="w-3.5 h-3.5" />
+              <span>Endossada por {endorsedBy}</span>
+            </Badge>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/30">
-              ⏳ Aguardando endosso
-            </span>
+            <Badge variant="warning" size="md">
+              <ClockIcon className="w-3.5 h-3.5" />
+              <span>Aguardando endosso</span>
+            </Badge>
           )
         )}
         <span className="text-xs text-telemetry-text-muted">Sessão: {sessionId.slice(0, 8)}...</span>
       </div>
       <div className="flex items-center gap-2">
         {isActive ? (
-          <button onClick={onPause} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-telemetry-alert/15 text-telemetry-alert hover:bg-telemetry-alert/25 transition-colors">
-            Pausar
-          </button>
+          <Button size="sm" variant="secondary" onClick={onPause}>Pausar</Button>
         ) : (
-          <button onClick={onStart} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-telemetry-blue/15 text-telemetry-blue-light hover:bg-telemetry-blue/25 transition-colors">
-            Retomar
-          </button>
+          <Button size="sm" variant="primary" onClick={onStart}>Retomar</Button>
         )}
-        <button onClick={onEnd} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/5 text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors">
-          Encerrar
-        </button>
+        <Button size="sm" variant="ghost" onClick={onEnd}>Encerrar</Button>
       </div>
     </div>
   );

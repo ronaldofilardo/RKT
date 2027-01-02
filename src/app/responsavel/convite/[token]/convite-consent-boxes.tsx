@@ -26,7 +26,7 @@ function ConsentItem({ id, checked, onChange, href, badge, desc }: ItemProps) {
       <input type="checkbox" id={id} checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 cursor-pointer shrink-0" />
       <a href={href} target="_blank" rel="noopener noreferrer" className="text-telemetry-text-muted hover:text-telemetry-text-primary hover:underline group inline cursor-pointer leading-relaxed" title="Abrir descritivo legal em nova aba">
         <strong className="text-telemetry-text-primary group-hover:text-telemetry-blue font-bold">{badge}:</strong>{' '}
-        <span>{desc}</span> <span className="text-telemetry-blue text-[11px] font-semibold whitespace-nowrap">↗</span>
+        <span>{desc}</span> <span className="text-telemetry-blue-light text-xs font-semibold whitespace-nowrap">↗</span>
       </a>
     </div>
   );

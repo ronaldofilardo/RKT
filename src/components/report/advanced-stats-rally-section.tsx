@@ -28,14 +28,14 @@ export function RallySection({ stats, player1Name, player2Name }: AdvancedStatsS
           <div className="text-telemetry-text-muted mt-0.5">Longos (9+)</div>
         </div>
       </div>
-      <div className="text-center text-xs text-telemetry-text-muted mt-3 pt-2 border-t border-white/10">
+      <div className="text-center text-xs text-telemetry-text-muted mt-3 pt-2 border-t border-telemetry-border/10">
         Duração média por ponto:{' '}
         <span className={`font-sans tabular-nums font-semibold ${colors.p1}`}>{player1Name}: {avgP1}</span>
         <span className="text-white/30 mx-2">&bull;</span>
         <span className={`font-sans tabular-nums font-semibold ${colors.p2}`}>{player2Name}: {avgP2}</span>
       </div>
       {r1 && r2 && (
-        <div className="mt-3 pt-3 border-t border-white/10">
+        <div className="mt-3 pt-3 border-t border-telemetry-border/10">
           <div className="text-xs font-semibold text-telemetry-text-primary mb-2">Resumo Geral por Duração (Ganhos / Total)</div>
           <PlayerColumnHeader player1Name={player1Name} player2Name={player2Name} />
           <StatRow label="Rally Curto (1-4)" p1={`${r1.shortWon}/${r1.shortTotal}`} p2={`${r2.shortWon}/${r2.shortTotal}`} />

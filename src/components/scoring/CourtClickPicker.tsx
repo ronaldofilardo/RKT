@@ -61,9 +61,9 @@ export function CourtClickPicker({
   const bg = courtBg(courtType);
 
   return (
-    <div className="relative w-full max-w-[220px] rounded-lg border border-white/25 overflow-hidden select-none">
+    <div className="relative w-full max-w-[220px] rounded-lg border border-telemetry-border/25 overflow-hidden select-none">
       {sideBadge && (
-        <div aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 z-20 max-w-[92%] truncate rounded-md bg-black/65 border border-white/20 px-2 py-0.5 text-[10px] font-semibold text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 z-20 max-w-[92%] truncate rounded-md bg-black/65 border border-telemetry-border/20 px-2 py-0.5 text-xs font-semibold text-white">
           {sideBadge}
         </div>
       )}

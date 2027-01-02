@@ -49,9 +49,9 @@
   --court-badge-bg-opacity: 0.20;   /* Dark: 20% background opacity */
   --court-badge-text-opacity: 1;    /* Dark: 100% text opacity */
   /* Court pill text (Pilar 3.2): cor do piso com brilho sutil (>=4.5:1 no bg 20%) */
-  --court-pill-clay-text: #D08161;
-  --court-pill-grass-text: #62A76E;
-  --court-pill-hard-text: #7894B0;
+  --court-pill-clay-text: 208 129 97;
+  --court-pill-grass-text: 98 167 110;
+  --court-pill-hard-text: 120 148 176;
 
   --body-bg: #0A0F1D;
   --body-fg: #F8FAFC;
@@ -99,9 +99,9 @@
   /* Court badge opacity (Pilar 3: Micro-Toques de Piso) */
   --court-badge-bg-opacity: 0.20;
   --court-badge-text-opacity: 1;
-  --court-pill-clay-text: #D08161;
-  --court-pill-grass-text: #62A76E;
-  --court-pill-hard-text: #7894B0;
+  --court-pill-clay-text: 208 129 97;
+  --court-pill-grass-text: 98 167 110;
+  --court-pill-hard-text: 120 148 176;
 
   --body-bg: #0A0F1D;
   --body-fg: #F8FAFC;

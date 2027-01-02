@@ -22,7 +22,7 @@ export function SpectatorCenterStatus({
       <>
         <p className="font-sans tabular-nums text-sm text-telemetry-text-muted">Final</p>
         {winner && (
-          <p className="font-sans tabular-nums text-[11px] text-telemetry-volt">
+          <p className="font-sans tabular-nums text-xs text-telemetry-volt">
             {winner === 'player1' ? p1DisplayName : p2DisplayName} venceu
           </p>
         )}
@@ -36,9 +36,9 @@ export function SpectatorCenterStatus({
   const p2Class = serverSide === 'player2' ? 'bg-telemetry-volt text-telemetry-base' : 'bg-telemetry-volt/20 text-telemetry-volt';
   return (
     <div className="flex items-center justify-center gap-1.5">
-      <span className={`px-2 py-0.5 rounded text-[11px] font-sans tabular-nums font-semibold ${p1Class}`}>{gamePoints.player1}</span>
+      <span className={`px-2 py-0.5 rounded text-xs font-sans tabular-nums font-semibold ${p1Class}`}>{gamePoints.player1}</span>
       <span className="font-sans tabular-nums text-xs text-telemetry-text-muted">{gamePoints.title ?? 'Pts'}</span>
-      <span className={`px-2 py-0.5 rounded text-[11px] font-sans tabular-nums font-semibold ${p2Class}`}>{gamePoints.player2}</span>
+      <span className={`px-2 py-0.5 rounded text-xs font-sans tabular-nums font-semibold ${p2Class}`}>{gamePoints.player2}</span>
     </div>
   );
 }

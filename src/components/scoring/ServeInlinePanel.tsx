@@ -41,7 +41,7 @@ export function ServeInlinePanel({ action, step, disabled, onConfirm, onCancel }
       </Section>
       <div className="grid grid-cols-2 gap-1.5">
         <button type="button" disabled={disabled} onClick={() => onConfirm(effect ?? undefined, direction ?? undefined)}
-          className={`${actionBtn} bg-telemetry-blue hover:bg-telemetry-active text-white border border-white/10`}>
+          className={`${actionBtn} bg-telemetry-blue hover:bg-telemetry-active text-white border border-telemetry-border/10`}>
           {confirmLabel(action, step)}
         </button>
         <button type="button" onClick={onCancel}

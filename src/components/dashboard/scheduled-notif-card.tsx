@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { formatNotificationMatchup } from '@/components/scoring/doubles-name-abbreviation.logic';
 import type { ScheduledNotificationItem } from '@/hooks/useScheduledNotifications';
+import { TennisBallIcon } from '@/components/ui/tennis-ball-icon';
 import { openPoolMatchForAnnotation } from './pool-annotate.api';
 
 export interface ScheduledNotifCardProps {
@@ -36,7 +37,7 @@ export function ScheduledNotifCard({ notification, onDismiss }: ScheduledNotifCa
   return (
     <div data-testid="scheduled-notif-card" className="p-4 rounded-lg border border-telemetry-volt/30 bg-telemetry-card relative space-y-2 shadow-sm">
       <div className="flex items-center gap-2">
-        <span className="text-lg leading-none" aria-hidden="true">🎾</span>
+        <TennisBallIcon className="w-4 h-4 text-telemetry-volt shrink-0" />
         <span className="text-xs font-semibold text-telemetry-volt">Partida criada por outro usuário</span>
       </div>
 

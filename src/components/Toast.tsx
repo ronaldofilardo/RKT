@@ -10,7 +10,7 @@ export type { ToastAction, ToastContextValue, ToastMessage, ToastOptions, ToastT
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const CONTAINER_CLASS = [
-  'fixed z-50 inset-x-4 bottom-4 safe-bottom',
+  'fixed z-[var(--z-toast)] inset-x-4 bottom-4 safe-bottom',
   'flex flex-col items-center gap-2',
   'sm:inset-x-auto sm:left-auto sm:right-4 sm:top-4 sm:bottom-auto sm:items-end',
   'pointer-events-none',

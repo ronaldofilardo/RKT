@@ -52,7 +52,7 @@ export function renderSetScore(set: ScoreboardSet | undefined, player: 'player1'
     if (playerWon) {
       return score;
     }
-    return <span>{score}<sup className="text-[9px] leading-none opacity-80">{tbScore}</sup></span>;
+    return <span>{score}<sup className="text-xs leading-none opacity-80">{tbScore}</sup></span>;
   }
   return score;
 }

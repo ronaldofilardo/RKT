@@ -49,7 +49,7 @@ export function EditScoreFormBody({ props, isMatchOver, p1InputRef }: EditScoreF
       (p1Val === tbAt && p2Val === tbAt + 1));
 
   return (
-    <div className="space-y-2.5 rounded-lg bg-telemetry-card border border-white/10 p-3">
+    <div className="space-y-2.5 rounded-lg bg-telemetry-card border border-telemetry-border/10 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <EditScoreFormHeader
           totalEditedSets={totalEditedSets}

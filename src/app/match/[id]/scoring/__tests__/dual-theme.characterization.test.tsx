@@ -85,12 +85,11 @@ describe('Dual Theme Design System (Light & Dark)', () => {
       expect(globalsCss).toContain('.light');
     });
 
-    it('adapta bordas e translucidezes (border-white/*, bg-white/*) quando em tema claro preservando em .dark', () => {
+    it('usa tokens semânticos --telemetry-border para bordas nos temas claro e escuro', () => {
       expect(globalsCss).toContain('@media (prefers-color-scheme: light)');
-      expect(globalsCss).toContain('.border-white\\/10');
-      expect(globalsCss).toContain('.dark .border-white\\/10');
-      expect(globalsCss).toContain('.bg-white\\/5');
-      expect(globalsCss).toContain('.hover\\:bg-white\\/5');
+      expect(globalsCss).toMatch(/--telemetry-border:\s*255\s+255\s+255/);
+      expect(globalsCss).toMatch(/--telemetry-border:\s*15\s+23\s+42/);
+      expect(globalsCss).toContain('.dark .border-telemetry-border');
     });
   });
 

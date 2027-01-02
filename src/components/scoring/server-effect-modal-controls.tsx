@@ -1,5 +1,5 @@
 const btnBase = 'px-1 min-h-[clamp(30px,4.6dvh,44px)] text-[clamp(11px,1.7dvh,14px)] rounded-xl border-2 transition-colors select-none';
-const btnNormal = 'bg-telemetry-elevated border-white/10 text-telemetry-text-muted hover:border-white/20 hover:text-telemetry-text-primary';
+const btnNormal = 'bg-telemetry-elevated border-telemetry-border/10 text-telemetry-text-muted hover:border-telemetry-border/20 hover:text-telemetry-text-primary';
 const btnActive = 'bg-telemetry-volt/10 border-telemetry-volt text-telemetry-volt shadow-[0_0_8px_rgba(204,255,0,0.3)]';
 
 export const EFFECT_OPTIONS = [
@@ -39,7 +39,7 @@ export function PillGroup({ options, selected, onChange }: {
 export function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-telemetry-text-muted mb-1">{label}</p>
+      <p className="text-xs font-semibold text-telemetry-text-muted mb-1">{label}</p>
       {children}
     </div>
   );

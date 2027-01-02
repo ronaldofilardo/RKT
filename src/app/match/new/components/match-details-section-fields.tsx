@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 const inputClassName =
-  'flex-1 px-3 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50';
+  'flex-1 px-3 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary placeholder-telemetry-text-muted/50';
 
 interface DetailsFieldProps {
   title: string;
@@ -12,7 +12,7 @@ interface DetailsFieldProps {
 
 export function DetailsField({ title, optional, align = 'center', children }: DetailsFieldProps) {
   return (
-    <section className="bg-telemetry-card rounded-xl border border-white/10 p-4">
+    <section className="bg-telemetry-card rounded-xl border border-telemetry-border/10 p-4">
       <div className={`flex flex-col sm:flex-row gap-3 ${align === 'start' ? 'sm:items-start' : 'sm:items-center'}`}>
         <h2 className="text-base font-semibold text-telemetry-text-primary w-40 shrink-0">
           {title} {optional && <span className="text-telemetry-text-muted font-normal">(opcional)</span>}

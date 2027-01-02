@@ -56,11 +56,11 @@ export function GuardianDependentDataCard({ dependent, onUpdated }: GuardianDepe
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor={`dep-name-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted mb-1">Nome</label>
-              <input id={`dep-name-${dependent.playerId}`} type="text" value={edit.name} onChange={(e) => edit.setName(e.target.value)} disabled={edit.saving} minLength={2} maxLength={120} className="w-full min-h-[44px] rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-2.5 text-base sm:text-sm text-telemetry-text-primary focus:border-telemetry-volt focus:outline-none" />
+              <input id={`dep-name-${dependent.playerId}`} type="text" value={edit.name} onChange={(e) => edit.setName(e.target.value)} disabled={edit.saving} minLength={2} maxLength={120} className="w-full min-h-[44px] rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-2.5 text-base sm:text-sm text-telemetry-text-primary focus-visible:border-telemetry-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue" />
             </div>
             <div>
               <label htmlFor={`dep-nick-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted mb-1">Apelido (nickname)</label>
-              <input id={`dep-nick-${dependent.playerId}`} type="text" value={edit.nickname} onChange={(e) => edit.setNickname(e.target.value)} disabled={edit.saving} maxLength={30} placeholder="Ex: joao.silva" className="w-full min-h-[44px] rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-2.5 text-base sm:text-sm text-telemetry-text-primary placeholder-telemetry-text-muted/50 focus:border-telemetry-volt focus:outline-none" />
+              <input id={`dep-nick-${dependent.playerId}`} type="text" value={edit.nickname} onChange={(e) => edit.setNickname(e.target.value)} disabled={edit.saving} maxLength={30} placeholder="Ex: joao.silva" className="w-full min-h-[44px] rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-2.5 text-base sm:text-sm text-telemetry-text-primary placeholder-telemetry-text-muted/50 focus-visible:border-telemetry-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue" />
             </div>
             <div>
               <label htmlFor={`dep-cpf-${dependent.playerId}`} className="block text-xs font-medium text-telemetry-text-muted mb-1">CPF (não editável)</label>
@@ -84,7 +84,7 @@ export function GuardianDependentDataCard({ dependent, onUpdated }: GuardianDepe
           </div>
         </form>
       )}
-      {edit.message && <p role="status" className="text-sm text-emerald-800 dark:text-telemetry-volt">{edit.message}</p>}
+      {edit.message && <p role="status" className="text-sm text-telemetry-volt">{edit.message}</p>}
       {edit.error && <p role="alert" className="text-sm text-telemetry-alert">{edit.error}</p>}
     </article>
   );

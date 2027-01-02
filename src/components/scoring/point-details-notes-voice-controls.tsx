@@ -11,7 +11,7 @@ export function NoteVoiceControls({ recorder: voiceRecorder }: NoteVoiceControls
       {voiceRecorder.error && (
         <div className="w-full rounded-xl bg-telemetry-error/10 border border-telemetry-error/30 p-3 text-center">
           <p className="text-telemetry-error text-xs font-semibold mb-1">{voiceRecorder.error}</p>
-          <p className="text-telemetry-text-muted text-[10px] leading-tight">
+          <p className="text-telemetry-text-muted text-xs leading-tight">
             Clique no cadeado na barra de endereço → Permissões → Microfone → Permitir.
             <br />Depois clique em <span className="text-white font-semibold">Tentar novamente</span>.
           </p>
@@ -21,7 +21,7 @@ export function NoteVoiceControls({ recorder: voiceRecorder }: NoteVoiceControls
       {(voiceRecorder.state === 'idle' || voiceRecorder.error) && (
         <button
           onClick={voiceRecorder.startRecording}
-          className="w-full py-4 rounded-xl bg-green-600/20 border-2 border-green-500/50 text-green-400 font-bold hover:bg-green-600/30 transition-colors flex items-center justify-center gap-2"
+          className="w-full py-4 rounded-xl bg-telemetry-volt/20 border-2 border-telemetry-volt/50 text-telemetry-volt font-bold hover:bg-telemetry-volt/30 transition-colors flex items-center justify-center gap-2"
         >
           <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
@@ -57,7 +57,7 @@ export function NoteVoiceControls({ recorder: voiceRecorder }: NoteVoiceControls
           <div className="flex gap-2 w-full">
             <button
               onClick={voiceRecorder.playPreview}
-              className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-colors text-sm flex items-center justify-center gap-1.5"
+              className="flex-1 py-2.5 rounded-xl bg-telemetry-elevated/40 hover:bg-telemetry-elevated/70 text-white font-bold transition-colors text-sm flex items-center justify-center gap-1.5"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z" />
@@ -66,7 +66,7 @@ export function NoteVoiceControls({ recorder: voiceRecorder }: NoteVoiceControls
             </button>
             <button
               onClick={voiceRecorder.clear}
-              className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-telemetry-text-muted font-bold border border-white/10 transition-colors text-sm"
+              className="flex-1 py-2.5 rounded-xl bg-telemetry-elevated/40 hover:bg-telemetry-elevated/70 text-telemetry-text-muted font-bold border border-telemetry-border/10 transition-colors text-sm"
             >
               Limpar
             </button>

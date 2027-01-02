@@ -10,7 +10,7 @@ interface EditScoreServerPairProps {
 export function EditScoreServerPair({ name, isActive, onSelect, accentColor }: EditScoreServerPairProps) {
   const activeClass = accentColor === 'sky'
     ? 'bg-telemetry-blue text-white ring-2 ring-telemetry-volt'
-    : 'bg-emerald-600 text-white ring-2 ring-telemetry-volt';
+    : 'bg-telemetry-orange text-white ring-2 ring-telemetry-volt';
   const inactiveClass = 'bg-telemetry-card text-telemetry-text-muted hover:text-telemetry-text-primary';
 
   return (

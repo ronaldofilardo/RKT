@@ -49,7 +49,7 @@ export function ScheduleConfirmModal({ date, time, onConfirm, onCancel }: Schedu
           <button
             type="button"
             onClick={onCancel}
-            className="w-full py-3 bg-telemetry-elevated border-2 border-white/10 text-telemetry-text-primary font-semibold rounded-xl hover:bg-white/5 transition-colors"
+            className="w-full py-3 bg-telemetry-elevated border-2 border-telemetry-border/10 text-telemetry-text-primary font-semibold rounded-xl hover:bg-telemetry-elevated/50 transition-colors"
           >
             Não, alterar data
           </button>

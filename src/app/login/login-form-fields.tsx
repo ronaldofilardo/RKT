@@ -36,7 +36,7 @@ export function LoginFormFields({ errorField }: LoginFormFieldsProps) {
           onChange={(e) => { if (identifierError) setIdentifierError(validateIdentifier(e.target.value)); }}
           className={`w-full px-3 py-3 text-base border rounded-lg focus:outline-none focus:ring-2 transition-colors bg-telemetry-elevated/40 text-telemetry-text-primary placeholder:text-telemetry-text-muted/60 ${
             hasIdError
-              ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20 bg-red-500/10'
+              ? 'border-telemetry-error focus:border-telemetry-error focus:ring-telemetry-error/20 bg-telemetry-error/10'
               : 'border-telemetry-border/20 focus:border-telemetry-blue focus:ring-telemetry-blue/20'
           }`}
         />

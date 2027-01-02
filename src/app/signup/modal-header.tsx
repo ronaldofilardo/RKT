@@ -59,7 +59,7 @@ export function ModalError({ error }: ModalErrorProps) {
   return (
     <div
       role="alert"
-      className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg"
+      className="mb-4 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg"
     >
       {error}
     </div>

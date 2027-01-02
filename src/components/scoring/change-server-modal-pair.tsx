@@ -14,7 +14,7 @@ interface PairButtonProps {
 export function PairButton({ player, isActive, isSubmitting, onSelect, accentColor }: PairButtonProps) {
   if (!player) return null;
 
-  const activeBg = accentColor === 'sky' ? 'bg-telemetry-blue' : 'bg-emerald-600';
+  const activeBg = accentColor === 'sky' ? 'bg-telemetry-blue' : 'bg-telemetry-orange';
   const activeClass = `${activeBg} text-white font-bold ring-2 ring-telemetry-volt`;
   const inactiveClass = 'bg-telemetry-card text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated';
   const baseClass = 'py-2 px-2.5 text-xs rounded-lg text-left transition-opacity flex items-center justify-between disabled:opacity-60 disabled:cursor-not-allowed';
@@ -28,7 +28,7 @@ export function PairButton({ player, isActive, isSubmitting, onSelect, accentCol
     >
       <span className="truncate">{abbreviatePlayerName(player.name)}</span>
       {isActive && (
-        <span className="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-telemetry-volt text-telemetry-base font-black uppercase">
+        <span className="text-xs ml-1 px-1.5 py-0.5 rounded bg-telemetry-volt text-telemetry-base font-black uppercase">
           Saca
         </span>
       )}

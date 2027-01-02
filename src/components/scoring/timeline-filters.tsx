@@ -59,7 +59,7 @@ export function FilterBar({ activeFilters, onToggleFilter, onClearFilters, count
       {hasActiveFilters && (
         <button
           onClick={onClearFilters}
-          className="px-3 py-1 text-xs font-semibold rounded-full border border-white/10 text-telemetry-text-muted hover:bg-white/10 transition-colors"
+          className="px-3 py-1 text-xs font-semibold rounded-full border border-telemetry-border/10 text-telemetry-text-muted hover:bg-telemetry-elevated/70 transition-colors"
         >
           ✕ Limpar
         </button>

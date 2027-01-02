@@ -57,7 +57,7 @@ export function PersonalDataSection({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="user-name" className="block text-xs font-medium text-telemetry-text-muted mb-1">Nome</label>
-              <input id="user-name" type="text" value={editingName} onChange={(e) => setEditingName(e.target.value)} disabled={saving} minLength={2} maxLength={120} className="w-full min-h-[44px] rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-2.5 text-base sm:text-sm text-telemetry-text-primary focus:border-telemetry-volt focus:outline-none" />
+              <input id="user-name" type="text" value={editingName} onChange={(e) => setEditingName(e.target.value)} disabled={saving} minLength={2} maxLength={120} className="w-full min-h-[44px] rounded-lg border border-telemetry-border/20 bg-telemetry-elevated px-3 py-2.5 text-base sm:text-sm text-telemetry-text-primary focus:border-telemetry-volt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue" />
             </div>
             <div>
               <label htmlFor="user-cpf" className="block text-xs font-medium text-telemetry-text-muted mb-1">CPF (não editável)</label>
@@ -78,7 +78,7 @@ export function PersonalDataSection({
         </form>
       )}
       {message && <p role="status" className="text-sm text-telemetry-volt">{message}</p>}
-      {error && <p role="alert" className="text-sm text-telemetry-error dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="text-sm text-telemetry-error">{error}</p>}
     </section>
   );
 }

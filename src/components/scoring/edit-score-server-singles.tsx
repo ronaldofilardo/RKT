@@ -1,5 +1,6 @@
 'use client';
 
+import { TennisBallIcon } from '@/components/ui/tennis-ball-icon';
 import { abbreviatePlayerName } from './doubles-name-abbreviation.logic';
 
 interface EditScoreServerSinglesProps {
@@ -16,13 +17,13 @@ export function EditScoreServerSingles({
   playerNames,
 }: EditScoreServerSinglesProps) {
   return (
-    <div className="p-3 rounded-lg bg-telemetry-card border border-white/10 space-y-2">
+    <div className="p-3 rounded-lg bg-telemetry-card border border-telemetry-border/10 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-telemetry-text-primary flex items-center gap-1.5">
-          <span>🎾</span>
+          <TennisBallIcon className="w-3.5 h-3.5 text-telemetry-volt shrink-0" />
           <span>Sacador do game atual</span>
         </span>
-        <span className="text-[10px] text-telemetry-text-muted">
+        <span className="text-xs text-telemetry-text-muted">
           Original: {currentServer === 'player1' ? playerNames.p1 : playerNames.p2}
         </span>
       </div>

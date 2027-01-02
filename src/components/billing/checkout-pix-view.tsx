@@ -53,7 +53,7 @@ export function CheckoutPixView({ pixData, loading, value, cycle, onGeneratePix 
       >
         {copied ? '✓ Código Pix Copiado!' : 'Copiar Código Pix (Copia e Cola)'}
       </button>
-      <p className="text-[11px] text-telemetry-text-secondary flex items-center justify-center gap-1.5">
+      <p className="text-xs text-telemetry-text-secondary flex items-center justify-center gap-1.5">
         <span className="animate-spin text-xs">⟳</span> Aguardando confirmação do banco...
       </p>
     </div>

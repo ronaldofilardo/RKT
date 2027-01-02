@@ -21,19 +21,19 @@ function ActiveAccessGrantCard({
       <div className="flex items-center gap-2 flex-wrap">
         <span className="font-semibold text-telemetry-volt">Camada 1 — Acesso Gratuito</span>
         {isGrantedGuardianPlanTier(planTier) && (
-          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/35">
+          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/35">
             Plano: {GRANTED_GUARDIAN_PLAN_LABELS[planTier]}
           </span>
         )}
       </div>
       <p className="text-telemetry-text-primary">{meta?.summary ?? data.accessEvaluation?.message}</p>
-      {data.accessEvaluation && <p className="text-[11px] text-telemetry-text-muted">{data.accessEvaluation.message}</p>}
+      {data.accessEvaluation && <p className="text-xs text-telemetry-text-muted">{data.accessEvaluation.message}</p>}
       {meta && (
-        <p className="text-[11px] text-telemetry-text-muted pt-1 border-t border-telemetry-border/10">
+        <p className="text-xs text-telemetry-text-muted pt-1 border-t border-telemetry-border/10">
           Por {meta.grantedByName ?? 'Suporte'} em {formatExemptionDateTime(meta.grantedAt)} · {formatExemptionReason(meta.reasonCode)}
         </p>
       )}
-      {meta?.notes && <p className="text-[11px] italic text-telemetry-text-secondary">Obs.: {meta.notes}</p>}
+      {meta?.notes && <p className="text-xs italic text-telemetry-text-secondary">Obs.: {meta.notes}</p>}
     </div>
   );
 }
@@ -44,7 +44,7 @@ function ActiveFeeDiscountCard({ meta }: { meta: ExemptionHistoryItemDto | null 
       <p className="font-semibold text-telemetry-blue">Camada 2 — Desconto na Mensalidade</p>
       <p className="text-telemetry-text-primary">{meta?.summary}</p>
       {meta && (
-        <p className="text-[11px] text-telemetry-text-muted">
+        <p className="text-xs text-telemetry-text-muted">
           Por {meta.grantedByName ?? 'Suporte'} em {formatExemptionDateTime(meta.grantedAt)} · {formatExemptionReason(meta.reasonCode)}
         </p>
       )}
@@ -59,7 +59,7 @@ export function ExemptionDetailsActiveSummary({ data }: { data: TargetExemptions
 
   return (
     <section className="space-y-2.5">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-telemetry-text-muted">Política Vigente</h4>
+      <h4 className="text-xs font-semibold text-telemetry-text-muted">Política Vigente</h4>
       {!data.accessGrant && !data.feeDiscount && (
         <p className="text-xs text-telemetry-text-muted">Nenhuma isenção ativa no momento.</p>
       )}

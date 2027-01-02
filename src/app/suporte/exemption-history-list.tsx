@@ -31,7 +31,7 @@ export function ExemptionHistoryList({
                 {item.layer === 'ACCESS_GRANT' ? 'Camada 1 — Acesso' : 'Camada 2 — Desconto'}
               </span>
               {item.grantedPlanTier && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/30">
+                <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-blue/15 text-telemetry-blue-light border border-telemetry-blue/30">
                   {GRANTED_GUARDIAN_PLAN_LABELS[item.grantedPlanTier]}
                 </span>
               )}
@@ -42,12 +42,12 @@ export function ExemptionHistoryList({
           <p className="text-telemetry-text-secondary">{item.summary}</p>
 
           {item.matchesEnabled && item.matchLimit !== null && item.matchesUsedAtClose !== null && (
-            <p className="text-[11px] text-telemetry-volt">
+            <p className="text-xs text-telemetry-volt">
               Consumo ao encerrar: <strong>{item.matchesUsedAtClose}/{item.matchLimit}</strong> partidas
             </p>
           )}
 
-          <div className="text-[11px] text-telemetry-text-muted space-y-0.5 pt-1 border-t border-telemetry-border/10">
+          <div className="text-xs text-telemetry-text-muted space-y-0.5 pt-1 border-t border-telemetry-border/10">
             <p>
               Concedida por <strong className="text-telemetry-text-secondary">{item.grantedByName ?? 'Suporte'}</strong> em {formatExemptionDateTime(item.grantedAt)} · Motivo: {formatExemptionReason(item.reasonCode)}
             </p>

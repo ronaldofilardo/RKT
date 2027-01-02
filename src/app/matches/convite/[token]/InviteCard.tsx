@@ -19,7 +19,7 @@ interface Props {
 export function InviteCard({ preview, redeeming, onRedeem }: Props) {
   return (
     <div className="max-w-sm w-full bg-telemetry-card border border-telemetry-border/20 rounded-2xl p-5 flex flex-col gap-3.5 text-center shadow-xl">
-      <div className="w-11 h-11 rounded-full bg-sky-950/70 border border-sky-500/20 text-sky-400 mx-auto flex items-center justify-center">
+      <div className="w-11 h-11 rounded-full bg-telemetry-blue/15 border border-telemetry-blue/30 text-telemetry-blue-light mx-auto flex items-center justify-center">
         <EyeIcon className="w-5 h-5" />
       </div>
 
@@ -39,7 +39,7 @@ export function InviteCard({ preview, redeeming, onRedeem }: Props) {
         <p className="text-[13px] text-telemetry-text-muted mt-0.5 m-0">
           {preview.courtAndSet}
         </p>
-        <span className="inline-block text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium mt-2">
+        <span className="inline-block text-xs px-2 py-0.5 rounded bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/35 font-medium mt-2">
           {preview.status}
         </span>
       </div>

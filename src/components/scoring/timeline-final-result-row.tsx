@@ -57,18 +57,18 @@ export function FinalResultRow({
     .join(' - ');
 
   return (
-    <tr className="bg-telemetry-elevated border-t border-white/10 font-bold">
-      <td colSpan={3} className="px-1.5 py-2 text-[10px] text-telemetry-text-primary sticky left-0 bg-telemetry-elevated z-10 border-r border-white/10 text-right pr-3">
+    <tr className="bg-telemetry-elevated border-t border-telemetry-border/10 font-bold">
+      <td colSpan={3} className="px-1.5 py-2 text-xs text-telemetry-text-primary sticky left-0 bg-telemetry-elevated z-10 border-r border-telemetry-border/10 text-right pr-3">
         Resultado Final
       </td>
       <td
         colSpan={hideGamesColumn ? 1 : 2}
-        className="px-1.5 py-2 text-[10px] border-r border-white/10 font-sans tabular-nums"
+        className="px-1.5 py-2 text-xs border-r border-telemetry-border/10 font-sans tabular-nums"
         aria-label={`Vencedor: ${winnerLabel}. Placar: ${placar}`}
       >
         <div className="flex flex-col leading-tight">
           <span className="font-semibold text-telemetry-text-primary">Vencedor – {winnerLabel}</span>
-          <span className="text-telemetry-text-muted text-[9px] mt-1 block">Placar: {placar}</span>
+          <span className="text-telemetry-text-muted text-xs mt-1 block">Placar: {placar}</span>
         </div>
       </td>
       <td colSpan={20} aria-hidden="true" />

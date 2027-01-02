@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { ProvisionAccountModal } from './provision-account-modal';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { NavIcon } from '@/components/ui/nav-icons';
 import { LinkCopyModal } from '@/app/gestor/link-copy-modal';
 import { issueDependentFirstAccessLinkApi } from './guardian-actions.api';
@@ -38,7 +40,7 @@ export function GuardianAccountStatusCard({ playerId, account, onReload }: Accou
 
   return (
     <>
-      <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-4 sm:p-5 space-y-3">
+      <Card padding="md" className="border-telemetry-border/20 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-telemetry-text-primary">Status da Conta de Acesso</h2>
@@ -46,11 +48,9 @@ export function GuardianAccountStatusCard({ playerId, account, onReload }: Accou
               Liberação e status de ativação do login individual no aplicativo.
             </p>
           </div>
-          <span className={`self-start shrink-0 whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded border ${
-            hasAccount ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-telemetry-elevated text-telemetry-text-muted border-telemetry-border/20'
-          }`}>
+          <Badge variant={hasAccount ? 'success' : 'neutral'} size="sm" className="self-start shrink-0">
             {hasAccount ? 'Conta Habilitada' : 'Acesso Não Habilitado'}
-          </span>
+          </Badge>
         </div>
 
         {reissueError && <p role="alert" className="text-xs text-telemetry-error">{reissueError}</p>}
@@ -80,7 +80,7 @@ export function GuardianAccountStatusCard({ playerId, account, onReload }: Accou
             )}
           </div>
         )}
-      </div>
+      </Card>
 
       {playerId && (
         <ProvisionAccountModal open={showModal} playerId={playerId} onClose={() => setShowModal(false)} onSuccess={onReload} />

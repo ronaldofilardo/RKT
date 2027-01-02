@@ -35,14 +35,14 @@ export function ProvisionAccountResult({ result, onClose }: ProvisionAccountResu
         ) : (
           <div className="space-y-1">
             <p className="text-telemetry-text-muted">Link de primeiro acesso (uso único):</p>
-            <p className="font-mono text-[11px] text-telemetry-text-primary break-all select-all bg-telemetry-base p-2 rounded border border-telemetry-border/20">
+            <p className="font-mono text-xs text-telemetry-text-primary break-all select-all bg-telemetry-base p-2 rounded border border-telemetry-border/20">
               {resetLink}
             </p>
-            <p className="text-[11px] text-telemetry-alert">{formatLinkExpiry(result.expiresAt)}</p>
+            <p className="text-xs text-telemetry-alert">{formatLinkExpiry(result.expiresAt)}</p>
           </div>
         )}
       </div>
-      <p className="text-[11px] text-telemetry-text-muted">
+      <p className="text-xs text-telemetry-text-muted">
         {result.mode === 'link'
           ? 'Envie o link ao dependente para que ele crie a própria senha e ative o acesso.'
           : 'No primeiro login, o sistema exigirá a troca da senha inicial.'}

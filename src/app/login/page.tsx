@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { Button } from '@/components/ui/button';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useLoginForm } from './use-login-form';
 import { useLoginLockout } from './use-login-lockout';
@@ -47,13 +48,16 @@ function LoginFormContent() {
           <form method="post" ref={formRef} onSubmit={submitLoginForm} className="flex flex-col gap-4">
             <LoginFormFields errorField={errorField} />
 
-            <button
+            <Button
               type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
               disabled={!hydrated || isLoading || passwordChangeNotice || isLockedOut}
-              className="w-full bg-telemetry-blue hover:opacity-90 text-white font-semibold py-3 rounded-lg disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
+              className="shadow-sm"
             >
               {passwordChangeNotice ? 'Redirecionando...' : isLockedOut ? `Aguarde ${countdown}` : isLoading ? 'Entrando...' : 'Entrar'}
-            </button>
+            </Button>
           </form>
 
           <div className="mt-6 flex flex-col gap-2 text-center text-sm text-telemetry-text-muted border-t border-telemetry-border/10 pt-4">

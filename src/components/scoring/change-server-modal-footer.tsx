@@ -22,7 +22,7 @@ export function ChangeServerModalFooter({
           type="button"
           onClick={onClose}
           disabled={isSubmitting}
-          className="flex-1 py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors cursor-pointer disabled:opacity-50"
+          className="flex-1 py-2.5 px-4 rounded-xl border border-telemetry-border/10 text-xs font-semibold text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors cursor-pointer disabled:opacity-50"
         >
           Cancelar
         </button>
@@ -45,7 +45,7 @@ export function ChangeServerModalFooter({
         type="button"
         onClick={onClose}
         disabled={isSubmitting}
-        className="flex-1 py-2.5 px-4 rounded-xl border border-white/10 text-xs font-semibold text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors cursor-pointer disabled:opacity-50"
+        className="flex-1 py-2.5 px-4 rounded-xl border border-telemetry-border/10 text-xs font-semibold text-telemetry-text-muted hover:bg-telemetry-elevated transition-colors cursor-pointer disabled:opacity-50"
       >
         Cancelar
       </button>

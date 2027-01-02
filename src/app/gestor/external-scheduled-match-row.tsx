@@ -40,7 +40,7 @@ export function ExternalScheduledMatchRow({
       />
       <td className="px-4 py-3 text-xs">
         <p className="font-medium text-telemetry-text-primary">{m.createdByUser?.name ?? 'Criador externo'}</p>
-        <span className="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30">
+        <span className="inline-block mt-0.5 text-xs font-semibold px-1.5 py-0.5 rounded bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30">
           {creatorRole}
         </span>
       </td>
@@ -52,7 +52,7 @@ export function ExternalScheduledMatchRow({
           {onEditInfo && (
             <button
               type="button" onClick={() => onEditInfo(m)} title="Editar informações da partida" aria-label="Editar informações da partida"
-              className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary text-xs sm:text-sm font-medium rounded-lg hover:bg-white/10 transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-telemetry-elevated border border-telemetry-border/10 text-telemetry-text-primary text-xs sm:text-sm font-medium rounded-lg hover:bg-telemetry-elevated/70 transition-colors shadow-sm cursor-pointer"
             >
               <span>Info.</span>
             </button>

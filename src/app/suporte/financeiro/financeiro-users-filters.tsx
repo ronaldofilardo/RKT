@@ -32,7 +32,7 @@ export function FinanceiroUsersFilters({
         <input
           type="text" value={search} onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Buscar por nome, e-mail ou CPF..."
-          className="w-full sm:w-80 bg-telemetry-elevated border border-telemetry-border/20 rounded-lg px-3 py-1.5 text-xs text-telemetry-text-primary placeholder-telemetry-text-muted focus:outline-none focus:border-telemetry-blue"
+          className="w-full sm:w-80 bg-telemetry-elevated border border-telemetry-border/20 rounded-lg px-3 py-1.5 text-xs text-telemetry-text-primary placeholder-telemetry-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-blue"
         />
         {onProfileFilterChange && (
           <select

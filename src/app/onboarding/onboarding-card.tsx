@@ -1,4 +1,5 @@
 import type { OnboardingProfileContent, OnboardingStepContent } from './onboarding-content';
+import { CheckIcon, CompassIcon } from '@/components/ui/status-icons';
 
 interface OnboardingCardProps {
   content: OnboardingProfileContent;
@@ -14,7 +15,7 @@ export function OnboardingCard({ content, step, index, total, onOpenGuidedDemo }
       <div className="flex items-center gap-3 mb-4">
         <span className="text-3xl" aria-hidden="true">{content.icon}</span>
         <div>
-          <p className="text-[11px] uppercase tracking-wide text-telemetry-text-muted">
+          <p className="text-xs text-telemetry-text-muted">
             Etapa {index + 1} de {total}
           </p>
           <p className="text-sm font-semibold text-telemetry-blue">{content.label}</p>
@@ -27,7 +28,7 @@ export function OnboardingCard({ content, step, index, total, onOpenGuidedDemo }
       <ul className="mt-4 space-y-2">
         {step.highlights.map((highlight) => (
           <li key={highlight} className="flex gap-2 text-sm text-telemetry-text-primary">
-            <span className="text-telemetry-volt font-bold" aria-hidden="true">✓</span>
+            <CheckIcon className="w-4 h-4 text-telemetry-volt shrink-0 mt-0.5" />
             <span>{highlight}</span>
           </li>
         ))}
@@ -40,7 +41,7 @@ export function OnboardingCard({ content, step, index, total, onOpenGuidedDemo }
             onClick={onOpenGuidedDemo}
             className="min-h-[40px] inline-flex items-center gap-2 rounded-lg border border-telemetry-blue/40 bg-telemetry-blue/10 px-4 py-2 text-xs font-semibold text-telemetry-blue-light hover:bg-telemetry-blue/20"
           >
-            🎾 Abrir demonstração interativa de /scoring
+            <CompassIcon className="w-4 h-4 shrink-0" /> Abrir demonstração interativa de /scoring
           </button>
         </div>
       )}

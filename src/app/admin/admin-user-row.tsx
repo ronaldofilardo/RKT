@@ -34,8 +34,8 @@ function AdminUserRowActions({
   }
   return (
     <>
-      <button onClick={() => { setEditingUser(u.id); setNewRole(getInitialRole(u.profile, u.role)); }} className="text-[11px] font-semibold text-telemetry-blue hover:underline">Alterar Perfil</button>
-      <button onClick={() => removeUserAccount(u)} className="text-[11px] font-semibold text-telemetry-error hover:underline">Excluir</button>
+      <button onClick={() => { setEditingUser(u.id); setNewRole(getInitialRole(u.profile, u.role)); }} className="text-xs font-semibold text-telemetry-blue hover:underline">Alterar Perfil</button>
+      <button onClick={() => removeUserAccount(u)} className="text-xs font-semibold text-telemetry-error hover:underline">Excluir</button>
     </>
   );
 }
@@ -54,7 +54,7 @@ export function AdminUserRow({
       <td className="px-2.5 py-2 font-medium text-telemetry-text-primary truncate" title={u.name}>{u.name}</td>
       <td className="px-2.5 py-2 text-telemetry-text-muted">
         <div className="truncate" title={u.email}>{truncate30(u.email)}</div>
-        <div className="truncate text-[11px] opacity-80 tabular-nums" title={u.cpf || '-'}>{truncate30(u.cpf)}</div>
+        <div className="truncate text-xs opacity-80 tabular-nums" title={u.cpf || '-'}>{truncate30(u.cpf)}</div>
       </td>
       <td className="px-2.5 py-2">
         {editing ? (
@@ -62,14 +62,14 @@ export function AdminUserRow({
             {PROFILE_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
           </select>
         ) : (
-          <span className={`px-2 py-0.5 rounded text-[11px] font-semibold inline-block leading-tight ${getProfileBadgeClass(u.profile, u.role)}`}>{profileText}</span>
+          <span className={`px-2 py-0.5 rounded text-xs font-semibold inline-block leading-tight ${getProfileBadgeClass(u.profile, u.role)}`}>{profileText}</span>
         )}
       </td>
       <td className="px-2.5 py-2 text-telemetry-text-muted truncate" title={u.club || '-'}>{u.club || '-'}</td>
       <td className="px-2.5 py-2"><AdminUserStatusBadge status={u.accessStatus} detail={u.accessStatusDetail} /></td>
       <td className="px-2.5 py-2">
         {eligible ? (
-          <span className={`px-2 py-0.5 rounded text-[11px] font-semibold inline-block ${isExempt ? 'bg-telemetry-volt/20 text-telemetry-volt' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}>{isExempt ? 'Isento' : 'Ativa'}</span>
+          <span className={`px-2 py-0.5 rounded text-xs font-semibold inline-block ${isExempt ? 'bg-telemetry-volt/20 text-telemetry-volt' : 'bg-telemetry-elevated text-telemetry-text-muted'}`}>{isExempt ? 'Isento' : 'Ativa'}</span>
         ) : (
           <span className="text-xs text-telemetry-text-muted">-</span>
         )}

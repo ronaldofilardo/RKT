@@ -26,8 +26,8 @@ export function HeatmapPlayerCard({ playerName, colorClass, spots, courtType }: 
   const countLabel = isFiltered ? `${filtered.length} / ${spots.length}` : `${spots.length}`;
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 flex flex-col items-center gap-3">
-      <div className="w-full flex items-center justify-between gap-2 border-b border-white/5 pb-1.5">
+    <div className="rounded-xl border border-telemetry-border/10 bg-white/[0.02] p-3 flex flex-col items-center gap-3">
+      <div className="w-full flex items-center justify-between gap-2 border-b border-telemetry-border/5 pb-1.5">
         <span className={`text-xs font-bold ${colorClass}`}>{playerName}</span>
         <span className="text-xs tabular-nums text-telemetry-text-muted">
           {countLabel} quique{spots.length === 1 ? '' : 's'}

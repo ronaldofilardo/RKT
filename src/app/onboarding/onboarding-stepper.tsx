@@ -25,7 +25,7 @@ export function OnboardingStepper({ current, steps }: OnboardingStepperProps) {
                 }`}
               />
               <span
-                className={`mt-1.5 hidden sm:block truncate text-[11px] font-medium ${
+                className={`mt-1.5 hidden sm:block truncate text-xs font-medium ${
                   isCurrent ? 'text-telemetry-text-primary' : 'text-telemetry-text-muted'
                 }`}
               >
@@ -36,7 +36,7 @@ export function OnboardingStepper({ current, steps }: OnboardingStepperProps) {
         })}
       </ol>
       {activeStep && (
-        <p className="sm:hidden text-[11px] font-medium text-telemetry-text-primary text-center">
+        <p className="sm:hidden text-xs font-medium text-telemetry-text-primary text-center">
           {current + 1}/{steps.length} · {activeStep.label}
         </p>
       )}

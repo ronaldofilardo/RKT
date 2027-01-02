@@ -24,7 +24,7 @@ export function ResponsavelStaffKind({ kind, onChange }: ResponsavelStaffKindPro
           role="radio"
           aria-checked={kind === opt.value}
           onClick={() => onChange(opt.value)}
-          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
+          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
             kind === opt.value
               ? 'border-telemetry-blue bg-telemetry-blue/15 text-telemetry-text-primary ring-1 ring-telemetry-blue'
               : 'border-telemetry-border/30 bg-telemetry-elevated/40 text-telemetry-text-muted hover:text-telemetry-text-primary hover:bg-telemetry-elevated/70'

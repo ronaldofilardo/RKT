@@ -38,7 +38,7 @@ export function FinanceiroOverviewSubtab({ onOpenExemptions }: FinanceiroOvervie
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-5 flex flex-col gap-2">
-          <span className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wider">MRR Estimado (Recorrente)</span>
+          <span className="text-xs font-semibold text-telemetry-text-muted">MRR Estimado (Recorrente)</span>
           <span className="text-3xl font-extrabold text-telemetry-text-primary">
             {loading ? '...' : `R$ ${(data?.estimatedMrr ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
           </span>
@@ -46,7 +46,7 @@ export function FinanceiroOverviewSubtab({ onOpenExemptions }: FinanceiroOvervie
         </div>
 
         <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-5 flex flex-col gap-2">
-          <span className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wider">Receita Total Confirmada</span>
+          <span className="text-xs font-semibold text-telemetry-text-muted">Receita Total Confirmada</span>
           <span className="text-3xl font-extrabold text-telemetry-volt">
             {loading ? '...' : `R$ ${(data?.totalPaidRevenue ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
           </span>
@@ -57,7 +57,7 @@ export function FinanceiroOverviewSubtab({ onOpenExemptions }: FinanceiroOvervie
       {data?.exemptions && (
         <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-telemetry-text-muted uppercase tracking-wider">Governança de Isenções</span>
+            <span className="text-xs font-semibold text-telemetry-text-muted">Governança de Isenções</span>
             <div className="flex items-center gap-3 flex-wrap">
               <span className="text-xs text-telemetry-text-muted">
                 Acesso gratuito: <strong className="text-telemetry-volt">{data.exemptions.accessGrantCount}</strong> · Desconto mensalidade: <strong className="text-telemetry-blue">{data.exemptions.feeDiscountCount}</strong>

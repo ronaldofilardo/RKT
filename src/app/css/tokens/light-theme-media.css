@@ -11,7 +11,7 @@
     --telemetry-card: 255 255 255;          /* #FFFFFF - Card surface (L:99%) */
     --telemetry-elevated: 235 231 223;      /* #EBE7DF - Elevated surface (L:91%) for score cells/inputs */
     --telemetry-active: 226 221 212;        /* #E2DDD4 - Active/hover state */
-    --telemetry-border: 203 198 188;        /* #CBC6BC - Card border demarcation */
+    --telemetry-border: 15 23 42;           /* #0F172A - Used with opacity (ex: 10-20%) */
     --telemetry-text-primary: 15 23 42;     /* #0F172A - Primary text (Navy Black) */
     --telemetry-text-muted: 51 65 85;       /* #334155 - Muted text (Slate 700) - WCAG AAA on elevated */
     --telemetry-volt: 15 80 3;              /* #0F5003 - Near-black green for WCAG AAA on light */
@@ -47,9 +47,9 @@
     --court-badge-bg-opacity: 0.12;   /* Light: 12% background opacity */
     --court-badge-text-opacity: 1;    /* Light: 100% text opacity (color darkened via luminance) */
     /* Court pill text (Pilar 3.2): cor do piso escurecida (OKLCH L=0.35, >=4.5:1 no bg 12%) */
-    --court-pill-clay-text: #701100;
-    --court-pill-grass-text: #004C00;
-    --court-pill-hard-text: #0A3C68;
+    --court-pill-clay-text: 112 17 0;
+    --court-pill-grass-text: 0 76 0;
+    --court-pill-hard-text: 10 60 104;
 
     --body-bg: #F2EFE9;
     --body-fg: #0F172A;

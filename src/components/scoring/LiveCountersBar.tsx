@@ -45,7 +45,7 @@ export function LiveCountersBar({
           onClick={() => setIsExpanded((prev) => !prev)}
           aria-expanded={isExpanded}
           aria-label={isExpanded ? 'Recolher estatísticas ao vivo' : 'Expandir estatísticas ao vivo'}
-          className="flex items-center gap-1.5 text-[11px] font-bold text-telemetry-text-primary hover:text-telemetry-volt transition-colors min-h-[32px] cursor-pointer"
+          className="flex items-center gap-1.5 text-xs font-bold text-telemetry-text-primary hover:text-telemetry-volt transition-colors min-h-[32px] cursor-pointer"
         >
           <span className="text-telemetry-volt" aria-hidden="true">⚡</span>
           <span>Estatísticas ao Vivo</span>
@@ -56,7 +56,7 @@ export function LiveCountersBar({
             <button
               type="button"
               onClick={onOpenSetSummary}
-              className="text-[10px] bg-telemetry-volt/15 border border-telemetry-volt/40 text-telemetry-volt font-bold px-2.5 py-0.5 rounded-full hover:bg-telemetry-volt/25 transition-colors flex items-center gap-1 min-h-[32px] cursor-pointer"
+              className="text-xs bg-telemetry-volt/15 border border-telemetry-volt/40 text-telemetry-volt font-bold px-2.5 py-0.5 rounded-full hover:bg-telemetry-volt/25 transition-colors flex items-center gap-1 min-h-[32px] cursor-pointer"
               title="Ver análise gráfica detalhada dos sets finalizados"
             >
               <span aria-hidden="true">📊</span>

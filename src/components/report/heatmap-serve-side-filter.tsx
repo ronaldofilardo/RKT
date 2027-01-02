@@ -11,7 +11,7 @@ interface HeatmapServeSideFilterProps {
 }
 
 const chipBase = 'rounded-lg border px-2 py-1 text-xs font-semibold transition-colors cursor-pointer';
-const chipIdle = 'border-white/10 bg-white/[0.04] text-telemetry-text-muted hover:text-telemetry-text-primary';
+const chipIdle = 'border-telemetry-border/10 bg-white/[0.04] text-telemetry-text-muted hover:text-telemetry-text-primary';
 const chipActive = 'border-telemetry-volt bg-telemetry-volt/15 text-telemetry-volt';
 
 /** Chips Iguais / Vantagem exibidos somente quando o filtro de desfecho é de saque. */

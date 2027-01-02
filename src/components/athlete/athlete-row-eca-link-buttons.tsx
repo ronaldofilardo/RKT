@@ -52,7 +52,7 @@ export function AthleteRowEcaLinkButtons({
           <button
             type="button" onClick={() => onGenerateLink(athlete)} disabled={loadingLink}
             aria-label={`Link de acesso de ${athlete.name}`} title={linkTitle}
-            className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-elevated border border-white/10 text-telemetry-text-primary font-medium rounded-lg hover:bg-white/10 transition-colors shadow-sm disabled:opacity-50`}
+            className={`inline-flex items-center gap-1 ${btnPad} bg-telemetry-elevated border border-telemetry-border/10 text-telemetry-text-primary font-medium rounded-lg hover:bg-telemetry-elevated/70 transition-colors shadow-sm disabled:opacity-50`}
           >
             <LinkIcon /><span>Link</span>
           </button>

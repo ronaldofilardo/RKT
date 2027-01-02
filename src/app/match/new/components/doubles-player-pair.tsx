@@ -32,16 +32,14 @@ export interface DoublesPlayerPairProps {
 
 const ACCENTS = {
   sky: {
-    card: 'border-sky-500/20',
-    header: 'border-sky-500/10',
-    dot: 'bg-sky-400',
-    text: 'text-sky-400',
+    card: 'border border-telemetry-blue/25',
+    header: 'border-telemetry-blue/20',
+    text: 'text-telemetry-blue-light',
   },
   emerald: {
-    card: 'border-emerald-500/20',
-    header: 'border-emerald-500/10',
-    dot: 'bg-emerald-400',
-    text: 'text-emerald-400',
+    card: 'border border-telemetry-volt/30',
+    header: 'border-telemetry-volt/20',
+    text: 'text-telemetry-volt',
   },
 } as const;
 
@@ -77,8 +75,7 @@ export function DoublesPlayerPair({
   return (
     <div className={`bg-telemetry-elevated/40 rounded-xl ${style.card} p-3 space-y-3`}>
       <div className={`flex items-center gap-2 ${style.header} border-b pb-2`}>
-        <span className={`w-2.5 h-2.5 rounded-full ${style.dot}`} />
-        <span className={`text-xs font-bold ${style.text} uppercase tracking-wider`}>
+        <span className={`text-xs font-bold ${style.text}`}>
           {title}
         </span>
       </div>

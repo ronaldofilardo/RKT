@@ -63,7 +63,7 @@ export function ClubMatchPlayersCell({
       <div className="flex flex-col gap-0.5 leading-tight">
         {renderSide(m.player1?.name || 'Jogador 1', p1Aff, m.player1Partner?.name, p1PartnerAff)}
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-telemetry-text-muted font-normal text-[11px] shrink-0">vs</span>
+          <span className="text-telemetry-text-muted font-normal text-xs shrink-0">vs</span>
           {renderSide(m.player2?.name || 'Jogador 2', p2Aff, m.player2Partner?.name, p2PartnerAff)}
         </div>
       </div>

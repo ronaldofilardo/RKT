@@ -21,9 +21,9 @@ export function SignupMinorWarningModal({
         className="absolute inset-0 bg-black/80 backdrop-blur-sm w-full h-full border-0 p-0 cursor-default"
         onClick={onClose}
       />
-      <div className="relative bg-telemetry-card border border-white/10 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div className="relative bg-telemetry-card border border-telemetry-border/10 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl font-bold flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-telemetry-alert/10 border border-telemetry-alert/30 flex items-center justify-center text-telemetry-alert-light text-xl font-bold flex-shrink-0">
             ⚠️
           </div>
           <div>
@@ -32,14 +32,14 @@ export function SignupMinorWarningModal({
           </div>
         </div>
 
-        <div className="p-3.5 bg-telemetry-elevated rounded-xl border border-white/5 space-y-2 text-xs text-telemetry-text-secondary leading-relaxed">
+        <div className="p-3.5 bg-telemetry-elevated rounded-xl border border-telemetry-border/5 space-y-2 text-xs text-telemetry-text-secondary leading-relaxed">
           <p>
             Identificamos que você tem menos de 18 anos.
           </p>
           <p>
             Por determinação legal do <strong>ECA Digital</strong> e da <strong>LGPD</strong>, o cadastro de atletas menores de idade não pode ser feito de forma autônoma e deve ser realizado pelo seu <strong>pai, mãe ou responsável legal</strong>.
           </p>
-          <p className="text-amber-400/90 font-medium">
+          <p className="text-telemetry-alert-light/90 font-medium">
             Seu responsável criará a conta familiar e poderá supervisionar suas partidas e autorizações esportivas com total segurança.
           </p>
         </div>
@@ -55,7 +55,7 @@ export function SignupMinorWarningModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2 px-4 bg-transparent border border-white/10 text-telemetry-text-muted text-xs font-medium rounded-xl hover:text-telemetry-text-primary transition-colors"
+            className="w-full py-2 px-4 bg-transparent border border-telemetry-border/10 text-telemetry-text-muted text-xs font-medium rounded-xl hover:text-telemetry-text-primary transition-colors"
           >
             Voltar e Corrigir Data
           </button>

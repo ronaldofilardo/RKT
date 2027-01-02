@@ -19,7 +19,7 @@ export function FioDoJogoFilters({
       {/* Filtro por set */}
       <div className="flex flex-wrap items-center gap-2">
         {/* Seletor de Sets */}
-        <div className="flex items-center gap-1 bg-black/30 p-1 rounded-lg border border-white/10 text-xs">
+        <div className="flex items-center gap-1 bg-black/30 p-1 rounded-lg border border-telemetry-border/10 text-xs">
           <button
             type="button"
             onClick={() => onSelectSet('ALL')}

@@ -17,7 +17,7 @@ function renderPartialScore(sb: SetBreakdown, side: 'p1' | 'p2') {
   return (
     <>
       {games}
-      {hasTb && <sup className="text-[10px] ml-0.5 text-telemetry-text-muted">{tb}</sup>}
+      {hasTb && <sup className="text-xs ml-0.5 text-telemetry-text-muted">{tb}</sup>}
     </>
   );
 }

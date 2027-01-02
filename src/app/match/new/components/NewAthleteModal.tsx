@@ -64,7 +64,7 @@ export function NewAthleteModal({
         </div>
         <form method="post" onSubmit={submitNewAthleteForm} className="p-6 space-y-4">
           {error && (
-            <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg">{error}</div>
+            <div role="alert" className="p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg">{error}</div>
           )}
           {myClub && !isParticular && !isAvulso && (
             <div className="p-2.5 bg-telemetry-volt/10 border border-telemetry-volt/30 text-telemetry-volt text-xs rounded-lg">

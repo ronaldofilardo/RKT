@@ -22,7 +22,7 @@ export function ResponsavelStaffSearch({
 }: ResponsavelStaffSearchProps) {
   return (
     <div>
-      <label htmlFor="responsavel-staff-search" className="text-[11px] font-medium text-telemetry-text-muted block mb-1">
+      <label htmlFor="responsavel-staff-search" className="text-xs font-medium text-telemetry-text-muted block mb-1">
         Buscar por nome
       </label>
       <input
@@ -46,11 +46,11 @@ export function ResponsavelStaffSearch({
             }`}
           >
             <strong>{item.name}</strong>
-            {item.detail ? <span className="block text-[11px] text-telemetry-text-muted">{item.detail}</span> : null}
+            {item.detail ? <span className="block text-xs text-telemetry-text-muted">{item.detail}</span> : null}
           </button>
         ))}
         {!searching && query.trim().length >= 2 && items.length === 0 && (
-          <p className="text-[11px] text-telemetry-text-muted px-1">Nenhuma entidade encontrada.</p>
+          <p className="text-xs text-telemetry-text-muted px-1">Nenhuma entidade encontrada.</p>
         )}
       </div>
     </div>

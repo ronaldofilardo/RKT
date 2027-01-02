@@ -63,7 +63,7 @@ export default function AtletaClubesPage() {
           </p>
         </header>
         {isMinor ? (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs sm:text-sm text-amber-200">
+          <div className="rounded-xl border border-telemetry-alert/30 bg-telemetry-alert/10 p-4 text-xs sm:text-sm text-telemetry-alert-light">
             Para atletas menores de 18 anos, somente o responsável legal pode solicitar vínculo a um clube ou treinador particular.
           </div>
         ) : activeLink ? (

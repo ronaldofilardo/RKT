@@ -9,7 +9,7 @@ export function TabErrorBanner({ message, onRetry }: TabErrorBannerProps) {
   return (
     <div
       role="alert"
-      className="bg-telemetry-card rounded-xl shadow border border-red-500/30 p-6 text-center space-y-3"
+      className="bg-telemetry-card rounded-xl shadow border border-telemetry-error/30 p-6 text-center space-y-3"
     >
       <p className="text-sm font-medium text-telemetry-text-primary">
         Não foi possível carregar estas informações

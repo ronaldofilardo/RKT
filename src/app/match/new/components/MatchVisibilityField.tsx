@@ -68,7 +68,7 @@ export function MatchVisibilityField({
         return (
           <div
             key={option.key}
-            className={`flex items-start gap-3 rounded-lg border border-white/10 bg-telemetry-elevated p-3 ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-telemetry-volt/50'}`}
+            className={`flex items-start gap-3 rounded-lg border border-telemetry-border/10 bg-telemetry-elevated p-3 ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-telemetry-volt/50'}`}
           >
             <input
               id={id} type="radio" name="match-visibility" value={option.key}

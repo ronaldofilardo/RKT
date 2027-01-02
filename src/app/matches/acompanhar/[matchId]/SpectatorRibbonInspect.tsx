@@ -25,7 +25,7 @@ export function SpectatorRibbonInspect({
 }: SpectatorRibbonInspectProps) {
   if (!point) {
     return (
-      <p className="rounded-lg border border-telemetry-border/15 bg-telemetry-base/40 px-3 py-2 text-center font-sans text-[11px] text-telemetry-text-muted">
+      <p className="rounded-lg border border-telemetry-border/15 bg-telemetry-base/40 px-3 py-2 text-center font-sans text-xs text-telemetry-text-muted">
         Toque ou passe o mouse em um ponto para inspecionar os detalhes.
       </p>
     );
@@ -42,26 +42,26 @@ export function SpectatorRibbonInspect({
       data-testid="ribbon-inspect-panel"
       className="rounded-lg border border-telemetry-border/20 bg-telemetry-base/60 px-3 py-2 space-y-1.5"
     >
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans tabular-nums text-[11px]">
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans tabular-nums text-xs">
         <span className="font-bold text-telemetry-volt">{`Ponto #${point.seq}`}</span>
         <span className="text-telemetry-text-muted">{`· S${point.setNumber} · G${point.gameNumber}${point.scoreAfter ? ` · ${point.scoreAfter}` : ''}`}</span>
         <span className="text-telemetry-text-primary font-semibold">{`· Ponto de ${winnerLabel}`}</span>
         {streak >= 2 && (
-          <span className="rounded bg-telemetry-elevated px-1.5 py-0.5 text-[10px] text-telemetry-text-muted">
+          <span className="rounded bg-telemetry-elevated px-1.5 py-0.5 text-xs text-telemetry-text-muted">
             {`${streak}º seguido`}
           </span>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-1">
         {serverLabel && (
-          <span className="mr-1 font-sans text-[10px] text-telemetry-text-muted">
+          <span className="mr-1 font-sans text-xs text-telemetry-text-muted">
             {`Sacador: ${serverLabel} (${serveNum})`}
           </span>
         )}
         {chips.map((c, i) => (
           <Tooltip key={`${c.text}-${i}`} content={showLegendTooltips ? getSpectatorChipTooltip(c.text) : ''}>
             <span
-              className={`inline-flex items-center rounded border px-1.5 py-0.5 font-sans text-[10px] font-medium leading-none ${badgeClass(c.tone)}`}
+              className={`inline-flex items-center rounded border px-1.5 py-0.5 font-sans text-xs font-medium leading-none ${badgeClass(c.tone)}`}
             >
               {c.text}
             </span>

@@ -80,7 +80,7 @@ export function GerenciarIsencaoModal({
         <form method="post" onSubmit={handleGrant} className="space-y-4">
           <ExemptionFormFields form={form} targetProfile={data?.targetProfile} onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))} />
           {Boolean((data?.accessGrant && (form.timeEnabled || form.matchesEnabled)) || (data?.feeDiscount && form.discountEnabled)) && (
-            <p className="text-[11px] text-telemetry-alert">Atenção: aplicar esta política substituirá a isenção ativa na(s) mesma(s) camada(s).</p>
+            <p className="text-xs text-telemetry-alert">Atenção: aplicar esta política substituirá a isenção ativa na(s) mesma(s) camada(s).</p>
           )}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => onOpenChange(false)} className="px-4 py-2 text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Fechar</button>

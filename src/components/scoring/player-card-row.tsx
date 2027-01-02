@@ -1,5 +1,7 @@
 'use client';
 
+import { TennisBallIcon } from '@/components/ui/tennis-ball-icon';
+
 interface PlayerCardRowProps {
   name: string;
   isServer: boolean;
@@ -30,7 +32,7 @@ export function PlayerCardRow({ name, isServer, isReceiver, isPartner, onChangeS
             canChangeServer
               ? // pointer-events-auto: o conteúdo do card ignora cliques para deixar a
                 // camada de clique passar; o chip precisa reativá-los.
-                'relative z-20 pointer-events-auto cursor-pointer hover:bg-white/10 active:scale-95 transition-transform'
+                'relative z-20 pointer-events-auto cursor-pointer hover:bg-telemetry-elevated/70 active:scale-95 transition-transform'
               : 'cursor-default'
           }`}
           aria-label={canChangeServer ? "Trocar sacador" : "Sacador atual"}
@@ -58,11 +60,11 @@ export function PlayerCardRow({ name, isServer, isReceiver, isPartner, onChangeS
           }
         >
           <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-telemetry-volt animate-pulse shadow-[0_0_8px_rgba(204,255,0,0.6)] ring-1 ring-black/20" />
-          <span role="img" aria-label="Sacador" className="text-xs select-none leading-none">🎾</span>
+          <span role="img" aria-label="Sacador" className="inline-flex items-center justify-center text-telemetry-volt select-none leading-none"><TennisBallIcon className="w-3.5 h-3.5" /></span>
         </span>
       )}
       {isReceiver && (
-        <span className="text-[9px] font-bold px-1 py-0.5 bg-white/10 text-telemetry-text-muted rounded">
+        <span className="text-xs font-bold px-1 py-0.5 bg-telemetry-elevated/60 text-telemetry-text-muted rounded">
           REC
         </span>
       )}

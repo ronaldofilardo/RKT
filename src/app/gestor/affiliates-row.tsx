@@ -44,7 +44,7 @@ export function AffiliatesRow({ athlete }: AffiliatesRowProps) {
           {technical}
         </div>
         {athlete.gender && (
-          <div className="text-[11px] text-telemetry-text-muted mt-0.5 capitalize">
+          <div className="text-xs text-telemetry-text-muted mt-0.5 capitalize">
             {athlete.gender.toLowerCase()}{athlete.age ? ` · ${athlete.age} anos` : ''}
           </div>
         )}
@@ -52,7 +52,7 @@ export function AffiliatesRow({ athlete }: AffiliatesRowProps) {
       <td className="py-3 px-4 text-xs">
         <div className="text-telemetry-text-secondary font-medium">{location}</div>
         {rankings !== '-' && (
-          <div className="text-[11px] text-telemetry-blue mt-0.5">{rankings}</div>
+          <div className="text-xs text-telemetry-blue mt-0.5">{rankings}</div>
         )}
       </td>
     </tr>

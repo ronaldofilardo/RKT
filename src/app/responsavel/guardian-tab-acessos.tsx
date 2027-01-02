@@ -46,7 +46,7 @@ export function GuardianTabAcessos({ playerId, isAdultBeneficiary }: TabAcessosP
               return (
                 <div key={log.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
-                    <span className={`w-2 h-2 mt-1.5 sm:mt-0 rounded-full shrink-0 ${isLogin ? 'bg-emerald-400' : 'bg-telemetry-text-muted'}`} />
+                    <span className={`w-2 h-2 mt-1.5 sm:mt-0 rounded-full shrink-0 ${isLogin ? 'bg-telemetry-volt' : 'bg-telemetry-text-muted'}`} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-telemetry-text-primary">
                         {isLogin ? 'Login no aplicativo' : log.action === 'USER_LOGOUT' ? 'Logout / Encerramento de sessão' : log.action}

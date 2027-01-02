@@ -48,7 +48,7 @@ export function ClubFinanceiro() {
       <ClubFinanceiroNotice status={billingState.status} />
 
       <section className="bg-telemetry-card rounded-xl border border-telemetry-border/20 p-5 space-y-4">
-        <h3 className="text-sm font-semibold text-telemetry-text-primary uppercase tracking-wide">Plano Atual</h3>
+        <h3 className="text-sm font-semibold text-telemetry-text-primary">Plano Atual</h3>
         {subscription ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <div><p className="text-xs text-telemetry-text-muted">Plano</p><p className="text-sm font-semibold text-telemetry-text-primary">{formatPlanName(subscription.planTier)}</p></div>
@@ -69,7 +69,7 @@ export function ClubFinanceiro() {
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-sm font-semibold text-telemetry-text-primary uppercase tracking-wide">Histórico de Faturas</h3>
+        <h3 className="text-sm font-semibold text-telemetry-text-primary">Histórico de Faturas</h3>
         <ClubInvoicesTable invoices={invoices} />
       </section>
     </div>

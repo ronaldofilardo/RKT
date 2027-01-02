@@ -25,20 +25,20 @@ describe('MatchCard — indicação visual de sacador', () => {
     matchStateSnapshot: null,
   };
 
-  it('exibe o ícone 🎾 ao lado do sacador (player1) em partida em andamento', () => {
+  it('exibe o ícone de sacador ao lado do sacador (player1) em partida em andamento', () => {
     render(<MatchCard match={baseMatch} />);
 
-    const serverIndicatorP1 = screen.getByText('🎾');
+    const serverIndicatorP1 = screen.getByLabelText('Sacador');
     expect(serverIndicatorP1).toBeInTheDocument();
     expect(serverIndicatorP1).toHaveAttribute('title', 'Sacador');
-    expect(serverIndicatorP1).toHaveAttribute('aria-label', 'Sacador');
+    expect(serverIndicatorP1.querySelector('svg')).toBeInTheDocument();
 
     // Player 2 não deve ter indicador de sacador
-    const allTennisBalls = screen.getAllByText('🎾');
+    const allTennisBalls = screen.getAllByLabelText('Sacador');
     expect(allTennisBalls.length).toBe(1);
   });
 
-  it('exibe o ícone 🎾 ao lado do sacador (player2) quando o sacador é player2', () => {
+  it('exibe o ícone de sacador ao lado do sacador (player2) quando o sacador é player2', () => {
     const matchP2Server = {
       ...baseMatch,
       scoreState: {
@@ -48,38 +48,38 @@ describe('MatchCard — indicação visual de sacador', () => {
     };
     render(<MatchCard match={matchP2Server} />);
 
-    const allTennisBalls = screen.getAllByText('🎾');
+    const allTennisBalls = screen.getAllByLabelText('Sacador');
     expect(allTennisBalls.length).toBe(1);
   });
 
-  it('exibe o ícone 🎾 quando a partida está suspensa/abandonada com sacador definido', () => {
+  it('exibe o ícone de sacador quando a partida está suspensa/abandonada com sacador definido', () => {
     const suspendedMatch = {
       ...baseMatch,
       suspendedSessionId: 'sess-1',
     };
     render(<MatchCard match={suspendedMatch} />);
 
-    expect(screen.getAllByText('🎾').length).toBe(1);
+    expect(screen.getAllByLabelText('Sacador').length).toBe(1);
   });
 
-  it('NÃO exibe o ícone 🎾 quando a partida está FINALIZADA', () => {
+  it('NÃO exibe o ícone de sacador quando a partida está FINALIZADA', () => {
     const finishedMatch = {
       ...baseMatch,
       state: 'FINISHED',
     };
     render(<MatchCard match={finishedMatch} />);
 
-    expect(screen.queryByText('🎾')).toBeNull();
+    expect(screen.queryByLabelText('Sacador')).toBeNull();
   });
 
-  it('NÃO exibe o ícone 🎾 quando a partida está AGENDADA (SCHEDULED)', () => {
+  it('NÃO exibe o ícone de sacador quando a partida está AGENDADA (SCHEDULED)', () => {
     const scheduledMatch = {
       ...baseMatch,
       state: 'SCHEDULED',
     };
     render(<MatchCard match={scheduledMatch} />);
 
-    expect(screen.queryByText('🎾')).toBeNull();
+    expect(screen.queryByLabelText('Sacador')).toBeNull();
   });
 });
 

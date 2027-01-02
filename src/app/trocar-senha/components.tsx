@@ -34,7 +34,7 @@ export function TrocarSenhaForm({
   return (
     <form method="post" onSubmit={onSubmit} className="flex flex-col gap-3">
       {error && (
-        <div role="alert" className="mb-2 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error dark:text-red-300 text-sm rounded-lg flex flex-col gap-1.5">
+        <div role="alert" className="mb-2 p-3 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-sm rounded-lg flex flex-col gap-1.5">
           <span>{error}</span>
           {onCancel && <button type="button" onClick={onCancel} className="text-xs underline font-semibold text-left cursor-pointer">Sair desta conta e voltar ao login</button>}
         </div>
@@ -43,7 +43,7 @@ export function TrocarSenhaForm({
       <PasswordInput id="trocar-new-password" name="newPassword" placeholder="Nova senha (mínimo 8 caracteres)" autoComplete="new-password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="p-3 text-sm" />
       <div>
         <PasswordInput id="trocar-confirm-password" name="confirmPassword" placeholder="Confirmar nova senha" autoComplete="new-password" required minLength={8} error={!passwordsMatch} aria-describedby={!passwordsMatch ? 'trocar-confirm-error' : undefined} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="p-3 text-sm" />
-        {!passwordsMatch && <span id="trocar-confirm-error" role="status" className="text-xs text-telemetry-error dark:text-red-300 mt-1 block font-medium">As senhas não coincidem</span>}
+        {!passwordsMatch && <span id="trocar-confirm-error" role="status" className="text-xs text-telemetry-error mt-1 block font-medium">As senhas não coincidem</span>}
       </div>
       {showTermsCheckbox && setAcceptTerms && <TermsAcceptanceCheckbox id="trocar-accept-terms" checked={acceptTerms} onChange={setAcceptTerms} disabled={loading} />}
       <Button type="submit" fullWidth isLoading={loading} disabled={!hydrated || !passwordsMatch || (showTermsCheckbox && !acceptTerms)}>

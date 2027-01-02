@@ -67,17 +67,17 @@ export function PublicProfileSection({
       </label>
 
       {minor && (
-        <p className="rounded-lg border border-amber-400/40 bg-telemetry-elevated p-3 text-xs text-telemetry-text-primary">
+        <p className="rounded-lg border border-telemetry-alert/40 bg-telemetry-elevated p-3 text-xs text-telemetry-text-primary">
           Atleta menor de idade: a edição de apelido é bloqueada diretamente e a liberação no pool exige consentimento ativo do responsável.
         </p>
       )}
       {!minor && clubOnly && (
-        <p className="rounded-lg border border-amber-400/40 bg-telemetry-elevated p-3 text-xs text-telemetry-text-primary">
+        <p className="rounded-lg border border-telemetry-alert/40 bg-telemetry-elevated p-3 text-xs text-telemetry-text-primary">
           Atleta vinculado somente a clube/academia: apelido e visibilidade no pool são gerenciados pelo gestor.
         </p>
       )}
 
-      {message && <p role="status" className="text-sm text-emerald-800 dark:text-telemetry-volt">{message}</p>}
+      {message && <p role="status" className="text-sm text-telemetry-volt">{message}</p>}
       {error && <p role="alert" className="text-sm text-telemetry-alert">{error}</p>}
     </section>
   );

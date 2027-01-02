@@ -13,7 +13,7 @@ export function SegmentBreakCell({ segmentBreak }: { segmentBreak: NonNullable<T
   });
   return (
     <td colSpan={25} className="text-center py-2 bg-telemetry-alert/10 border-y border-dashed border-telemetry-alert/30">
-      <span className="text-[10px] text-telemetry-alert">
+      <span className="text-xs text-telemetry-alert">
         ⏸ Partida interrompida em <strong>{segmentBreak.previousLabel}</strong> · placar ajustado para <strong>{segmentBreak.newLabel}</strong> em {editedAtLabel}
       </span>
     </td>
@@ -24,7 +24,7 @@ export function SegmentBreakCell({ segmentBreak }: { segmentBreak: NonNullable<T
 export function GapCell() {
   return (
     <td colSpan={25} className="text-center py-1.5">
-      <span className="text-[10px] italic text-telemetry-text-muted/50 border-t border-dashed border-b border-dashed border-white/20 px-2">marcação interrompida</span>
+      <span className="text-xs italic text-telemetry-text-muted/50 border-t border-dashed border-b border-dashed border-telemetry-border/20 px-2">marcação interrompida</span>
     </td>
   );
 }

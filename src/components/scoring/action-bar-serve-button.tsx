@@ -9,7 +9,7 @@ export type ServeButtonVariant = 'ace' | 'fault' | 'double-fault' | 'net';
 const VARIANT_STYLES: Record<ServeButtonVariant, string> = {
   ace: 'bg-telemetry-elevated text-telemetry-volt border-telemetry-volt/60 hover:border-telemetry-volt hover:bg-telemetry-active active:bg-telemetry-volt/15 shadow-[0_0_12px_rgba(204,255,0,0.12)] focus-visible:ring-telemetry-volt',
   fault:
-    'bg-telemetry-elevated text-telemetry-error dark:text-red-300 border-telemetry-error/40 hover:border-telemetry-error/70 hover:bg-telemetry-active active:bg-telemetry-error/15 shadow-[0_0_8px_rgba(239,68,68,0.08)] focus-visible:ring-telemetry-error',
+    'bg-telemetry-elevated text-telemetry-error border-telemetry-error/40 hover:border-telemetry-error/70 hover:bg-telemetry-active active:bg-telemetry-error/15 shadow-[0_0_8px_rgba(239,68,68,0.08)] focus-visible:ring-telemetry-error',
   'double-fault':
     'bg-telemetry-error text-telemetry-base border-telemetry-error hover:opacity-90 active:opacity-80 shadow-[0_0_14px_rgba(239,68,68,0.25)] focus-visible:ring-telemetry-error',
   net:
@@ -52,7 +52,7 @@ export function ServeButton({
       {subLabel && (
         <span
           aria-hidden="true"
-          className="text-[10px] font-bold uppercase tracking-wider leading-none opacity-90 text-center"
+          className="text-xs font-bold leading-none opacity-90 text-center"
         >
           {subLabel}
         </span>

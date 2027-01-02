@@ -19,7 +19,7 @@ export function FinanceiroInvoicesSubtab() {
       <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl overflow-hidden overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-telemetry-border/20 bg-telemetry-elevated/60 text-[11px] uppercase tracking-wider text-telemetry-text-muted">
+            <tr className="border-b border-telemetry-border/20 bg-telemetry-elevated/60 text-xs text-telemetry-text-muted">
               <th className="p-3">Pagador</th>
               <th className="p-3">Plano</th>
               <th className="p-3">Valor</th>
@@ -48,7 +48,7 @@ export function FinanceiroInvoicesSubtab() {
                   <td className="p-3"><span className="text-xs text-telemetry-text-muted">{inv.dueDate}</span></td>
                   <td className="p-3"><span className="text-xs text-telemetry-text-primary font-mono">{inv.billingType}</span></td>
                   <td className="p-3">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
                       inv.status === 'CONFIRMED' || inv.status === 'RECEIVED'
                         ? 'bg-telemetry-volt/20 text-telemetry-volt'
                         : inv.status === 'OVERDUE'

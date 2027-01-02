@@ -26,7 +26,7 @@ export function PiqueCourtHeader({
         type="button"
         aria-label="Fechar"
         onClick={onClose}
-        className="absolute top-3 right-3 h-7 w-7 rounded-lg border border-white/10 bg-white/[0.06] hover:bg-white/15 text-telemetry-text-muted hover:text-telemetry-text-primary flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
+        className="absolute top-3 right-3 h-7 w-7 rounded-lg border border-telemetry-border/10 bg-white/[0.06] hover:bg-white/15 text-telemetry-text-muted hover:text-telemetry-text-primary flex items-center justify-center text-sm font-bold transition-colors cursor-pointer"
       >
         ✕
       </button>
@@ -48,11 +48,11 @@ export function PiqueCourtHeader({
           </svg>
           <span>Quique</span>
         </h2>
-        <p className="text-[11px] font-medium text-telemetry-text-primary/85 mt-0.5">
+        <p className="text-xs font-medium text-telemetry-text-primary/85 mt-0.5">
           {sideLabel}
         </p>
         {hint && (
-          <p className="text-[10px] font-medium text-telemetry-text-muted mt-0.5 leading-snug">
+          <p className="text-xs font-medium text-telemetry-text-muted mt-0.5 leading-snug">
             {hint}
           </p>
         )}

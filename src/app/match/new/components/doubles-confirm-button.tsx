@@ -16,7 +16,7 @@ export function DoublesConfirmButton({
           type="button"
           onClick={onCancel}
           disabled={startingMatch}
-          className="px-4 py-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-telemetry-text-muted font-semibold text-sm transition-colors disabled:opacity-50"
+          className="px-4 py-3.5 rounded-xl border border-telemetry-border/10 bg-telemetry-elevated/40 hover:bg-telemetry-elevated/70 text-telemetry-text-muted font-semibold text-sm transition-colors disabled:opacity-50"
         >
           Cancelar
         </button>
@@ -30,7 +30,7 @@ export function DoublesConfirmButton({
       >
         {startingMatch ? (
           <>
-            <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/20 border-t-white" />
+            <div className="animate-spin rounded-full h-4 w-4 border-2 border-telemetry-border/20 border-t-white" />
             <span>Iniciando Partida...</span>
           </>
         ) : (

@@ -17,7 +17,7 @@ interface CadastrarMembroFormProps {
   submitting: boolean; fieldError: string | null; onCancel: () => void; onSubmit: (e: React.FormEvent) => void;
 }
 
-const INPUT_BASE = 'w-full bg-telemetry-base border border-telemetry-border/30 text-telemetry-text-primary rounded-lg p-2.5 text-sm focus:border-telemetry-blue focus:outline-none';
+const INPUT_BASE = 'w-full bg-telemetry-base border border-telemetry-border/30 text-telemetry-text-primary rounded-lg p-2.5 text-sm focus-visible:border-telemetry-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue';
 
 function fieldCls(fieldError: string | null, field: string): string {
   return fieldError === field ? `${INPUT_BASE} border-telemetry-error` : INPUT_BASE;

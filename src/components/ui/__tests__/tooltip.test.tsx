@@ -9,7 +9,8 @@ describe('Tooltip', () => {
     jest.useRealTimers();
   });
 
-  it('exibe tooltip ao passar o mouse e oculta ao sair', () => {
+  it('exibe tooltip após delay no hover e oculta ao sair', () => {
+    jest.useFakeTimers();
     render(
       <Tooltip content="Desfazer último ponto" align="start">
         <button type="button">Voltar</button>
@@ -19,20 +20,30 @@ describe('Tooltip', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
     fireEvent.mouseEnter(btn.parentElement!);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    act(() => { jest.advanceTimersByTime(800); });
     expect(screen.getByRole('tooltip')).toHaveTextContent('Desfazer último ponto');
 
     fireEvent.mouseLeave(btn.parentElement!);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
-  it('exibe tooltip no foco e mesmo com botão interno disabled', () => {
+  it('exibe tooltip imediatamente no foco e no hover após delay mesmo com botão interno disabled', () => {
+    jest.useFakeTimers();
     render(
       <Tooltip content="Finalize o 2º saque" align="end">
         <button type="button" disabled>Corrigir</button>
       </Tooltip>,
     );
     const btn = screen.getByRole('button', { name: 'Corrigir' });
+    fireEvent.focus(btn.parentElement!);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Finalize o 2º saque');
+    fireEvent.blur(btn.parentElement!);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
     fireEvent.mouseEnter(btn.parentElement!);
+    act(() => { jest.advanceTimersByTime(800); });
     expect(screen.getByRole('tooltip')).toHaveTextContent('Finalize o 2º saque');
   });
 

@@ -16,7 +16,7 @@ export function FilterSelect({ label, idPrefix = 'affiliates-filter', children, 
       <select
         id={`${idPrefix}-${slug}`}
         name={slug}
-        className="px-2.5 py-1.5 rounded-lg border border-telemetry-border/20 bg-telemetry-elevated text-telemetry-text-primary text-xs focus:outline-none focus:border-telemetry-blue"
+        className="px-2.5 py-1.5 rounded-lg border border-telemetry-border/20 bg-telemetry-elevated text-telemetry-text-primary text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-blue"
         {...rest}
       >
         {children}

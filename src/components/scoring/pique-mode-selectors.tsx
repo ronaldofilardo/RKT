@@ -3,7 +3,7 @@
 import type { RallyErrorOutcome, ServeCourtSide } from '@/core/scoring/court-allowed-zone.types';
 
 const baseBtn =
-  'rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-colors active:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed min-h-[32px]';
+  'rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors active:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed min-h-[32px]';
 
 interface PiqueErrorOutcomeToggleProps {
   value: RallyErrorOutcome;
@@ -16,7 +16,7 @@ export function PiqueErrorOutcomeToggle({ value, disabled = false, onChange }: P
     `${baseBtn} ${
       active
         ? 'bg-telemetry-alert/25 border-telemetry-alert text-telemetry-text-primary shadow-[0_0_8px_rgba(var(--telemetry-alert)/0.3)]'
-        : 'bg-white/[0.05] border-white/15 text-telemetry-text-muted hover:text-telemetry-text-primary'
+        : 'bg-white/[0.05] border-telemetry-border/15 text-telemetry-text-muted hover:text-telemetry-text-primary'
     }`;
 
   return (
@@ -42,7 +42,7 @@ export function PiqueServeSideToggle({ value, disabled = false, onChange }: Piqu
     `${baseBtn} ${
       active
         ? 'bg-telemetry-volt/25 border-telemetry-volt text-telemetry-volt shadow-[0_0_8px_rgba(var(--telemetry-volt)/0.3)]'
-        : 'bg-white/[0.05] border-white/15 text-telemetry-text-muted hover:text-telemetry-text-primary'
+        : 'bg-white/[0.05] border-telemetry-border/15 text-telemetry-text-muted hover:text-telemetry-text-primary'
     }`;
 
   return (

@@ -4,7 +4,7 @@ import type { TimelinePoint } from '@/core/scoring/types';
 import { AudioNotePlayer } from './AudioNotePlayer';
 import { formatFirstFaultPiqueBadge, formatPiqueBadge, type PiqueBadgeInfo } from './timeline-format-pique.logic';
 
-const TD = 'px-1.5 py-1.5 text-[10px]';
+const TD = 'px-1.5 py-1.5 text-xs';
 
 const NOTE_PLACEHOLDER = /^SET\s+\d+$/i;
 
@@ -24,7 +24,7 @@ function PiqueChip({ badge }: { badge: PiqueBadgeInfo }) {
   return (
     <span
       title={badge.title}
-      className={`inline-flex items-center gap-1 rounded border px-1 py-0.5 text-[9px] font-semibold leading-none ${badgeTone}`}
+      className={`inline-flex items-center gap-1 rounded border px-1 py-0.5 text-xs font-semibold leading-none ${badgeTone}`}
     >
       <svg className="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10zm0-7a3 3 0 100-6 3 3 0 000 6z" />

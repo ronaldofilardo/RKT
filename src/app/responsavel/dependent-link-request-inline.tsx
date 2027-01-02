@@ -65,7 +65,7 @@ export function DependentLinkRequestInline({ dependent }: { dependent: Dependent
         <button type="button" onClick={() => setExpanded(false)} className="text-xs text-telemetry-text-muted hover:text-telemetry-text-primary">Fechar</button>
       </div>
       {!dependent.consents.DATA && (
-        <p className="text-xs text-amber-400">O consentimento DATA precisa estar ativo para que o clube ou treinador aceite.</p>
+        <p className="text-xs text-telemetry-alert-light">O consentimento DATA precisa estar ativo para que o clube ou treinador aceite.</p>
       )}
       <div className="flex flex-col sm:flex-row gap-2">
         <GuardianEntityCombobox selected={selectedEntity} onSelect={setSelectedEntity} disabled={submitting} />

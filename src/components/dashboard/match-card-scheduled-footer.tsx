@@ -13,8 +13,8 @@ export function MatchCardScheduledFooter({ match }: MatchCardScheduledFooterProp
   const isScheduled = match.state === 'SCHEDULED';
 
   return (
-    <div className={`px-4 pb-3 flex items-center gap-1.5 text-xs font-medium ${isScheduled ? 'text-purple-400' : 'text-telemetry-text-muted'}`}>
-      <span aria-hidden="true" className={isScheduled ? 'text-purple-400' : 'text-telemetry-text-primary/70'}>
+    <div className={`px-4 pb-3 flex items-center gap-1.5 text-xs font-medium ${isScheduled ? 'text-telemetry-purple' : 'text-telemetry-text-muted'}`}>
+      <span aria-hidden="true" className={isScheduled ? 'text-telemetry-purple' : 'text-telemetry-text-primary/70'}>
         {isScheduled ? '⏰' : '📅'}
       </span>
       <span>{formatted}</span>

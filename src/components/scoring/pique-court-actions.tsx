@@ -37,7 +37,7 @@ export function PiqueCourtActions({
         {allowInvertSide && (
           <button
             type="button" disabled={disabled} onClick={onInvertSide}
-            className={`${secBtn} bg-white/[0.06] border-white/15 text-telemetry-text-primary`}
+            className={`${secBtn} bg-white/[0.06] border-telemetry-border/15 text-telemetry-text-primary`}
           >
             Inverter lado
           </button>

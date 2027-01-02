@@ -29,7 +29,7 @@ export function RankingTypeCard({ type, state, gender, age, saving, onToggle, on
   const classOptions = computeClassesForType(state.category, gender, age);
 
   return (
-    <div className="rounded-lg border border-white/10 bg-telemetry-card/30 p-3">
+    <div className="rounded-lg border border-telemetry-border/10 bg-telemetry-card/30 p-3">
       <div className="flex items-start gap-2.5 sm:gap-3.5">
         {/* Coluna 1: Checkbox (linha 1) e Remover (linha 2) */}
         <div className="flex flex-col gap-1 shrink-0">
@@ -40,7 +40,7 @@ export function RankingTypeCard({ type, state, gender, age, saving, onToggle, on
               checked={state.enabled}
               onChange={() => onToggle(type)}
               disabled={saving}
-              className="h-4 w-4 rounded border-white/20 bg-telemetry-elevated text-telemetry-volt focus:ring-telemetry-volt cursor-pointer"
+              className="h-4 w-4 rounded border-telemetry-border/20 bg-telemetry-elevated text-telemetry-volt focus:ring-telemetry-volt cursor-pointer"
             />
             <label htmlFor={`ranking-${type}`} className="text-xs font-semibold text-telemetry-text-primary cursor-pointer select-none">
               {RANKING_TYPE_LABELS[type]}
@@ -53,7 +53,7 @@ export function RankingTypeCard({ type, state, gender, age, saving, onToggle, on
                 type="button"
                 onClick={() => onToggle(type)}
                 disabled={saving}
-                className="text-xs font-medium text-red-500 hover:text-red-400 transition-colors"
+                className="text-xs font-medium text-telemetry-error hover:text-telemetry-error transition-colors"
                 title="Remover este ranking"
               >
                 Remover

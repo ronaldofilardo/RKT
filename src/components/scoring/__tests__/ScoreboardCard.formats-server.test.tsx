@@ -34,10 +34,10 @@ describe('ScoreboardCard — formatos e indicador de sacador', () => {
     ['player1', 'player1'],
     ['player2', 'player2'],
     ['id de player2', '2'],
-  ])('exibe bolinha de tênis 🎾 quando server=%s', (_label, server) => {
+  ])('exibe ícone SVG de bolinha de tênis quando server=%s', (_label, server) => {
     const state = { sets: [{ player1: 0, player2: 0, isTiebreak: false, tiebreakScore: null }], server: server as never, isFinished: false, winner: null };
     render(<ScoreboardCard player1={mockPlayer1} player2={mockPlayer2} scoreState={state} />);
-    expect(screen.getByLabelText('Sacador').textContent).toBe('🎾');
+    expect(screen.getByLabelText('Sacador').querySelector('svg')).toBeInTheDocument();
   });
 
   it('NÃO exibe a bolinha de tênis quando a partida está finalizada', () => {

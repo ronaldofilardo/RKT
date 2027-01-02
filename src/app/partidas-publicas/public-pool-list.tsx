@@ -36,12 +36,12 @@ export function PublicPoolList({
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-500/40 bg-telemetry-card p-4 space-y-3" role="alert">
+      <div className="rounded-xl border border-telemetry-error/40 bg-telemetry-card p-4 space-y-3" role="alert">
         <p className="text-telemetry-text-primary">{error}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-telemetry-text-primary"
+          className="rounded-lg border border-telemetry-border/10 px-4 py-2 text-sm font-semibold text-telemetry-text-primary"
         >
           Tentar novamente
         </button>
@@ -51,7 +51,7 @@ export function PublicPoolList({
 
   if (matches.length === 0) {
     return (
-      <p className="rounded-xl border border-white/10 bg-telemetry-card p-6 text-center text-telemetry-text-muted">
+      <p className="rounded-xl border border-telemetry-border/10 bg-telemetry-card p-6 text-center text-telemetry-text-muted">
         Nenhuma partida pública encontrada.
       </p>
     );
@@ -76,7 +76,7 @@ export function PublicPoolList({
           type="button"
           onClick={onLoadMore}
           disabled={loadingMore}
-          className="w-full rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-telemetry-text-primary disabled:opacity-60"
+          className="w-full rounded-lg border border-telemetry-border/10 px-4 py-2 text-sm font-semibold text-telemetry-text-primary disabled:opacity-60"
         >
           {loadingMore ? 'Carregando...' : 'Carregar mais'}
         </button>

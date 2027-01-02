@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { NavIcon } from '@/components/ui/nav-icons';
 
 interface ClubIndicationItem {
@@ -22,7 +24,7 @@ export function GuardianAvisosCtCard({ ct, badgeClass, busyId, onRespond }: Guar
   const busy = busyId === ct.id;
 
   return (
-    <div className="bg-telemetry-card border border-telemetry-border/20 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <Card padding="md" className="border-telemetry-border/20 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-bold text-telemetry-text-primary"><NavIcon itemKey="building" className="h-4 w-4 shrink-0 text-telemetry-text-muted" />{ct.name}</span>
@@ -39,12 +41,12 @@ export function GuardianAvisosCtCard({ ct, badgeClass, busyId, onRespond }: Guar
       <div className="flex items-center gap-2 w-full sm:w-auto">
         {isClubInvite ? (
           <>
-            <button type="button" disabled={busy} onClick={() => onRespond(ct.id, 'ACCEPT')} className="flex-1 sm:flex-none min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50 whitespace-nowrap">
+            <Button size="sm" variant="volt" disabled={busy} onClick={() => onRespond(ct.id, 'ACCEPT')} className="flex-1 sm:flex-none whitespace-nowrap">
               {busy ? 'Salvando...' : 'Aceitar'}
-            </button>
-            <button type="button" disabled={busy} onClick={() => onRespond(ct.id, 'REJECT')} className="flex-1 sm:flex-none min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-telemetry-error/40 text-telemetry-error hover:bg-telemetry-error/10 text-xs font-semibold disabled:opacity-50 whitespace-nowrap">
+            </Button>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => onRespond(ct.id, 'REJECT')} className="flex-1 sm:flex-none text-telemetry-error border-telemetry-error/40 hover:bg-telemetry-error/10 whitespace-nowrap">
               Recusar
-            </button>
+            </Button>
           </>
         ) : (
           <span className={`text-xs font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${badgeClass}`}>
@@ -52,6 +54,6 @@ export function GuardianAvisosCtCard({ ct, badgeClass, busyId, onRespond }: Guar
           </span>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

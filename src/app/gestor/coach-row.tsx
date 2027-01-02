@@ -50,12 +50,12 @@ export function CoachRow({
             className="w-4 h-4 text-telemetry-blue border-telemetry-border/30 rounded"
             aria-label={`Permitir cadastro de atletas para ${c.user.name}`}
           />
-          <span className="text-[10px] text-telemetry-text-primary font-medium">Inserir Atletas</span>
+          <span className="text-xs text-telemetry-text-primary font-medium">Inserir Atletas</span>
         </label>
       </td>
       <td className="px-3 py-3 text-sm whitespace-nowrap text-right">
         <div className="inline-flex items-center gap-1">
-          <button type="button" onClick={onGenerateLink} title="Gerar link de redefinição de senha" className="inline-flex items-center gap-1 px-2.5 py-1 bg-telemetry-elevated border border-white/10 text-telemetry-text-primary text-xs font-medium rounded-lg hover:bg-white/10 transition-colors cursor-pointer">
+          <button type="button" onClick={onGenerateLink} title="Gerar link de redefinição de senha" className="inline-flex items-center gap-1 px-2.5 py-1 bg-telemetry-elevated border border-telemetry-border/10 text-telemetry-text-primary text-xs font-medium rounded-lg hover:bg-telemetry-elevated/70 transition-colors cursor-pointer">
             <LinkIcon /><span>Link</span>
           </button>
           <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 px-2.5 py-1 bg-telemetry-blue text-white text-xs font-medium rounded-lg hover:opacity-90 transition-colors cursor-pointer">

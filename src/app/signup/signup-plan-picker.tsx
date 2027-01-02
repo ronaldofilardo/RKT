@@ -15,7 +15,7 @@ interface SignupPlanPickerProps {
   onChooseFree: () => void;
 }
 
-const CYCLE_BTN = 'px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer';
+const CYCLE_BTN = 'px-2 py-0.5 rounded-full text-xs font-medium transition-colors cursor-pointer';
 const ACTIVE_CYCLE = 'bg-telemetry-blue text-white';
 const IDLE_CYCLE = 'text-telemetry-text-muted hover:text-telemetry-text-primary';
 
@@ -34,7 +34,7 @@ export function SignupPlanPicker({
             Mensal
           </button>
           <button type="button" onClick={() => onCycleChange('YEARLY')} aria-pressed={cycle === 'YEARLY'} className={`${CYCLE_BTN} ${cycle === 'YEARLY' ? ACTIVE_CYCLE : IDLE_CYCLE}`}>
-            Anual <span className="text-[10px] opacity-90">(Pague 10, leve 12)</span>
+            Anual <span className="text-xs opacity-90">(Pague 10, leve 12)</span>
           </button>
         </div>
       </div>
@@ -54,7 +54,7 @@ export function SignupPlanPicker({
         Prefiro começar grátis primeiro
       </button>
       {optedFree && (
-        <p className="text-[11px] text-center text-telemetry-text-muted">
+        <p className="text-xs text-center text-telemetry-text-muted">
           Você começará grátis (degustação). Poderá assinar quando quiser.
         </p>
       )}

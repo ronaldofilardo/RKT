@@ -35,7 +35,7 @@ export function EmitirSenhaSearchStep({
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && onSearch()}
           placeholder="CPF ou e-mail"
-          className="flex-1 bg-telemetry-base border border-telemetry-border/30 rounded-lg px-3 py-2 text-sm text-telemetry-text-primary placeholder:text-telemetry-text-muted focus:outline-none focus:border-telemetry-blue"
+          className="flex-1 bg-telemetry-base border border-telemetry-border/30 rounded-lg px-3 py-2 text-sm text-telemetry-text-primary placeholder:text-telemetry-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-blue"
         />
         <button
           onClick={onSearch}
@@ -57,7 +57,7 @@ export function EmitirSenhaSearchStep({
                 <p className="text-sm font-medium text-telemetry-text-primary">{u.name}</p>
                 <p className="text-xs text-telemetry-text-muted">{u.email} · {u.role}</p>
                 {!u.isActive && (
-                  <span className="text-[10px] text-telemetry-error font-semibold uppercase tracking-wide">Conta inativa</span>
+                  <span className="text-xs text-telemetry-error font-semibold">Conta inativa</span>
                 )}
               </button>
             </li>

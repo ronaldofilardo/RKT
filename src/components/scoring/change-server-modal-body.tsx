@@ -21,7 +21,7 @@ export function ChangeServerModalBody({ isDoubles, match, selectedServerId, isSu
     <div className="grid grid-cols-2 gap-3 pt-1">
       {/* Dupla 1 */}
       <div className="p-3 bg-telemetry-elevated/40 rounded-xl border border-telemetry-blue/25 space-y-2">
-        <span className="text-[11px] font-bold text-telemetry-blue-light uppercase tracking-wider block">
+        <span className="text-xs font-bold text-telemetry-blue-light block">
           Dupla 1
         </span>
         <div className="flex flex-col gap-1.5">
@@ -43,8 +43,8 @@ export function ChangeServerModalBody({ isDoubles, match, selectedServerId, isSu
       </div>
 
       {/* Dupla 2 */}
-      <div className="p-3 bg-telemetry-elevated/40 rounded-xl border border-emerald-500/20 space-y-2">
-        <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">
+      <div className="p-3 bg-telemetry-elevated/40 rounded-xl border border-telemetry-orange/35 space-y-2">
+        <span className="text-xs font-bold text-telemetry-orange-light block">
           Dupla 2
         </span>
         <div className="flex flex-col gap-1.5">

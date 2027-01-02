@@ -14,7 +14,7 @@ interface AthleteDropdownGroupsProps {
 
 function GroupHeader({ title }: { title: string }) {
   return (
-    <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-telemetry-text-muted bg-telemetry-elevated/60">
+    <div className="px-3 py-1 text-xs font-semibold text-telemetry-text-muted bg-telemetry-elevated/60">
       {title}
     </div>
   );
@@ -53,7 +53,7 @@ function OptionList({
             )}
           </div>
           {a.ranking && (
-            <span className="text-xs text-telemetry-text-muted bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
+            <span className="text-xs text-telemetry-text-muted bg-telemetry-elevated/40 px-2 py-0.5 rounded-full border border-telemetry-border/10">
               #{a.ranking}
             </span>
           )}

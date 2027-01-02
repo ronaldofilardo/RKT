@@ -33,12 +33,12 @@ export function EditAthleteGuardianFields({
           Responsável Legal (Atleta Menor de Idade)
         </span>
         {immutable && (
-          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30">
+          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-volt/15 text-telemetry-volt border border-telemetry-volt/30">
             Consentimento Confirmado (Imutável)
           </span>
         )}
       </div>
-      <p className={immutable ? 'text-[11px] text-telemetry-text-primary font-medium bg-telemetry-volt/10 border border-telemetry-volt/30 rounded-lg p-2' : 'text-[11px] text-telemetry-text-muted'}>
+      <p className={immutable ? 'text-xs text-telemetry-text-primary font-medium bg-telemetry-volt/10 border border-telemetry-volt/30 rounded-lg p-2' : 'text-xs text-telemetry-text-muted'}>
         {immutable
           ? 'Consentimento certificado sob ECA Digital e LGPD. Os dados do responsável legal não podem ser alterados pelo clube.'
           : 'O cadastro de menores exige os dados do responsável que autorizou a inscrição.'}
@@ -65,7 +65,7 @@ export function EditAthleteGuardianFields({
             placeholder="000.000.000-00" aria-invalid={Boolean(cpfError)} aria-describedby={cpfError ? 'edit-guardian-cpf-error' : undefined}
             className={inputCls(Boolean(cpfError))}
           />
-          {cpfError && <p id="edit-guardian-cpf-error" role="alert" className="text-[11px] text-telemetry-error mt-1">{cpfError}</p>}
+          {cpfError && <p id="edit-guardian-cpf-error" role="alert" className="text-xs text-telemetry-error mt-1">{cpfError}</p>}
         </div>
         <div>
           <label htmlFor="edit-guardian-phone" className="block text-xs font-medium text-telemetry-text-primary mb-1">
@@ -78,7 +78,7 @@ export function EditAthleteGuardianFields({
             placeholder="(00) 00000-0000" aria-invalid={Boolean(phoneError)} aria-describedby={phoneError ? 'edit-guardian-phone-error' : undefined}
             className={inputCls(Boolean(phoneError))}
           />
-          {phoneError && <p id="edit-guardian-phone-error" role="alert" className="text-[11px] text-telemetry-error mt-1">{phoneError}</p>}
+          {phoneError && <p id="edit-guardian-phone-error" role="alert" className="text-xs text-telemetry-error mt-1">{phoneError}</p>}
         </div>
       </div>
       <div>

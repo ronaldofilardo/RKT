@@ -2,6 +2,7 @@
 
 import { computePlayerColor } from '@/core/scoring/match-card-color.logic';
 import { AvulsoBadge } from '@/components/athlete/avulso-badge';
+import { ServerBallIndicator } from '@/components/ui/tennis-ball-icon';
 import { ClubBadge } from './match-card-club-badge';
 import { SetCells } from './match-card-set-cells';
 import { LivePoints } from './match-card-live-points';
@@ -51,7 +52,7 @@ export function MatchCardRow({
         </div>
       </td>
       <td className="text-center py-1 bg-telemetry-card border border-telemetry-border/10 text-xs">
-        {isServer ? <span title="Sacador" aria-label="Sacador" role="img" className="text-xs select-none">🎾</span> : null}
+        {isServer ? <ServerBallIndicator /> : null}
         {isFinished && isWinner ? (
           <span title="Vencedor" aria-label="Vencedor" className="text-xs select-none filter dark:drop-shadow-[0_0_6px_rgba(204,255,0,0.7)]">
             🏆

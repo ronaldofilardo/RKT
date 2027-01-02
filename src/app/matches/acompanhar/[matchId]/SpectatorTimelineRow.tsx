@@ -24,7 +24,7 @@ function PointChipsList({
       <>
         {chips.map((c, i) => (
           <Tooltip key={`${c.text}-${i}`} content={showLegendTooltips ? getSpectatorChipTooltip(c.text) : ''} align={isSide1 ? 'end' : 'start'}>
-            <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-sans tabular-nums text-[10px] font-medium leading-none ${badgeClass(c.tone)}`} data-testid={i === 0 ? 'point-detail-chip' : undefined}>
+            <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-sans tabular-nums text-xs font-medium leading-none ${badgeClass(c.tone)}`} data-testid={i === 0 ? 'point-detail-chip' : undefined}>
               {c.text}
             </span>
           </Tooltip>
@@ -50,7 +50,7 @@ export function SpectatorTimelineRow({
     <div className={`flex flex-col gap-1 ${alignClass}`}>
       <div className={`flex flex-wrap items-center gap-1 ${justifyClass}`}>
         <PointChipsList chips={chips} pointType={point.type} isSide1={isSide1} showLegendTooltips={showLegendTooltips} />
-        <span className={`text-[11px] font-bold leading-none ${isSide1 ? 'text-telemetry-text-primary' : 'text-telemetry-volt'}`} aria-label="Vencedor do ponto">✓</span>
+        <span className={`text-xs font-bold leading-none ${isSide1 ? 'text-telemetry-text-primary' : 'text-telemetry-volt'}`} aria-label="Vencedor do ponto">✓</span>
       </div>
     </div>
   );

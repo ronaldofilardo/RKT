@@ -24,7 +24,7 @@ export function SignupBirthdateField({ value, onChange, error }: SignupBirthdate
   return (
     <div>
       <label htmlFor="signup-athlete-birthdate" className="block text-xs font-medium text-telemetry-text-muted mb-1">
-        Data de nascimento do atleta <span className="text-red-400">*</span>
+        Data de nascimento do atleta <span className="text-telemetry-error">*</span>
       </label>
       <input
         id="signup-athlete-birthdate"

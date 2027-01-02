@@ -46,19 +46,19 @@ export function SignupPlanCard({
           <span className="text-sm font-semibold text-telemetry-text-primary flex items-center gap-1.5 flex-wrap">
             {plan.name}
             {isRecommended && (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-volt/15 text-telemetry-volt">
+              <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-volt/15 text-telemetry-volt">
                 Recomendado
               </span>
             )}
           </span>
           <span className="text-sm font-bold text-telemetry-text-primary whitespace-nowrap">
             R$ {formatPrice(price)}
-            <span className="text-[11px] font-normal text-telemetry-text-muted">{periodLabel}</span>
+            <span className="text-xs font-normal text-telemetry-text-muted">{periodLabel}</span>
           </span>
         </span>
         <span className="mt-1.5 block space-y-0.5">
           {lines.map((line) => (
-            <span key={line} className="text-[11px] text-telemetry-text-muted flex items-center gap-1.5">
+            <span key={line} className="text-xs text-telemetry-text-muted flex items-center gap-1.5">
               <span className="text-telemetry-blue" aria-hidden="true">✓</span>
               <span>{line}</span>
             </span>

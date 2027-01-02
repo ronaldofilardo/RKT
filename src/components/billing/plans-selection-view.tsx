@@ -68,7 +68,7 @@ export function PlansSelectionView({
             }`}
           >
             <span>Anual</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-telemetry-volt text-telemetry-base">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-telemetry-volt text-telemetry-base">
               Pague 10, leve 12
             </span>
           </button>
@@ -76,7 +76,7 @@ export function PlansSelectionView({
       </div>
 
       {catalogWarning && (
-        <p className="text-[11px] text-amber-400 text-center bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5">
+        <p className="text-xs text-telemetry-alert text-center bg-telemetry-alert/10 border border-telemetry-alert/30 rounded-lg px-3 py-1.5">
           {catalogWarning}
         </p>
       )}

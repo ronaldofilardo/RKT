@@ -17,7 +17,7 @@ export function RoundSelector({ value, onChange, placeholder }: RoundSelectorPro
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3 py-2 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary [color-scheme:dark]"
+        className="w-full px-3 py-2 border border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary [color-scheme:dark]"
       >
         <option value="" className="bg-telemetry-elevated text-telemetry-text-primary">{placeholder || 'Selecione a rodada'}</option>
         {ROUND_OPTIONS.map((option) => (

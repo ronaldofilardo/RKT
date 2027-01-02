@@ -5,14 +5,14 @@ import type { ClosureAuditItem } from './encerramentos-types';
 
 const ORIGIN_BADGES = {
   REQUESTED: { label: 'Encerrado por solicitação', cls: 'bg-telemetry-error/20 text-telemetry-error border-telemetry-error/30' },
-  NON_PAYMENT_CLOSED: { label: 'Encerrado por falta de pagamento', cls: 'bg-red-900/40 text-red-300 border-red-500/40' },
-  NON_PAYMENT_PAST_DUE: { label: 'Em atraso (Modo Consulta D+6–29)', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+  NON_PAYMENT_CLOSED: { label: 'Encerrado por falta de pagamento', cls: 'bg-telemetry-error/40 text-telemetry-error border-telemetry-error/40' },
+  NON_PAYMENT_PAST_DUE: { label: 'Em atraso (Modo Consulta D+6–29)', cls: 'bg-telemetry-alert/20 text-telemetry-alert-light border-telemetry-alert/30' },
 };
 
 const EFFECT_BADGES = {
   ACCESS_BLOCKED: { label: 'Acesso bloqueado', cls: 'bg-telemetry-error/20 text-telemetry-error' },
   PERSONAL_ACCOUNT_KEPT: { label: 'Conta pessoal mantida', cls: 'bg-telemetry-blue/20 text-telemetry-blue-light' },
-  READ_ONLY_MODE: { label: 'Modo consulta', cls: 'bg-amber-500/20 text-amber-300' },
+  READ_ONLY_MODE: { label: 'Modo consulta', cls: 'bg-telemetry-alert/20 text-telemetry-alert-light' },
 };
 
 export function EncerramentoEntityCard({ item }: { item: ClosureAuditItem }) {
@@ -24,11 +24,11 @@ export function EncerramentoEntityCard({ item }: { item: ClosureAuditItem }) {
       <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-telemetry-elevated text-telemetry-text-muted">
+            <span className="px-2 py-0.5 rounded text-xs font-semibold uppercase bg-telemetry-elevated text-telemetry-text-muted">
               {item.entityKind === 'CLUB' ? 'Clube / Academia' : 'Treinador Particular'}
             </span>
             <h3 className="text-sm font-semibold text-telemetry-text-primary">{item.entityName}</h3>
-            <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${badge.cls}`}>{badge.label}</span>
+            <span className={`px-2 py-0.5 rounded text-xs font-semibold border ${badge.cls}`}>{badge.label}</span>
           </div>
           <p className="text-xs text-telemetry-text-muted">
             {item.entityIdentifier ? `${item.entityIdentifier} · ` : ''}
@@ -64,7 +64,7 @@ export function EncerramentoEntityCard({ item }: { item: ClosureAuditItem }) {
                     <td className="px-4 py-2 text-telemetry-text-muted">{u.email}</td>
                     <td className="px-4 py-2 text-telemetry-text-secondary">{u.roleLabel}</td>
                     <td className="px-4 py-2">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${eff.cls}`}>{eff.label}</span>
+                      <span className={`px-2 py-0.5 rounded text-xs font-semibold ${eff.cls}`}>{eff.label}</span>
                     </td>
                   </tr>
                 );

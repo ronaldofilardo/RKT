@@ -10,8 +10,8 @@ function cardContainerClass(isWinner?: boolean, disabled?: boolean): string {
   const winnerCls = isWinner ? 'bg-telemetry-blue/20 border-telemetry-blue ring-2 ring-telemetry-blue' : '';
   const stateCls = disabled
     ? 'cursor-not-allowed border-telemetry-border/25'
-    : 'cursor-pointer active:scale-[0.98] hover:shadow-md hover:bg-telemetry-elevated hover:border-white/20';
-  return `relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl border transition-colors select-none touch-manipulation h-full w-full min-w-0 bg-telemetry-card border-telemetry-border/30 dark:border-white/10 shadow-sm ${winnerCls} ${stateCls}`;
+    : 'cursor-pointer active:scale-[0.98] hover:shadow-md hover:bg-telemetry-elevated hover:border-telemetry-border/20';
+  return `relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl border transition-colors select-none touch-manipulation h-full w-full min-w-0 bg-telemetry-card border-telemetry-border/30 dark:border-telemetry-border/10 shadow-sm ${winnerCls} ${stateCls}`;
 }
 
 export function PlayerCard({
@@ -64,7 +64,7 @@ export function PlayerCard({
         ))}
       </div>
       {!disabled && !isWinner && (
-        <span className="relative z-10 pointer-events-none text-[9px] sm:text-[10px] text-telemetry-text-muted font-medium [@media(max-height:680px)]:hidden landscape:hidden">Toque para marcar ponto</span>
+        <span className="relative z-10 pointer-events-none text-xs text-telemetry-text-muted font-medium [@media(max-height:680px)]:hidden landscape:hidden">Toque para marcar ponto</span>
       )}
     </div>
   );

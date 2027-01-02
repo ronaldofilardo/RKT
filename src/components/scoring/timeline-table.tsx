@@ -46,10 +46,10 @@ export function TimelineTable({
   const initialGames = format ? getInitialGames(format as TennisFormat) : 0;
 
   return (
-    <div className="overflow-hidden border border-white/10 rounded-lg">
+    <div className="overflow-hidden border border-telemetry-border/10 rounded-lg">
       <div className="overflow-auto max-h-[75vh]">
         <div className="min-w-[1000px]">
-          <table className="w-full text-[11px]" style={{ tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0 }}>
+          <table className="w-full text-xs" style={{ tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0 }}>
             <TimelineTableHead isMatchTb={isFormatOnlyMatchTb} />
             <tbody className="bg-transparent">
               {hasActiveFilters && filteredCount === 0 && (

@@ -19,6 +19,20 @@ body {
 
 /* .tabular-nums movido para @layer utilities em globals.css para preservar cascata Tailwind */
 
+:root {
+  scrollbar-color: rgb(var(--telemetry-border) / 0.25) transparent;
+}
+
+::selection {
+  background-color: rgb(var(--telemetry-blue) / 0.25);
+  color: rgb(var(--telemetry-text-primary));
+}
+
+input,
+textarea {
+  caret-color: rgb(var(--telemetry-blue-light));
+}
+
 button,
 a,
 [role='button'] {

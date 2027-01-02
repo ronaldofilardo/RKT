@@ -20,7 +20,7 @@ export function ConviteSuccessCard({ minorName, token, alreadyHasActiveAccount =
           <span className="font-semibold text-telemetry-text-primary flex items-center gap-1.5">
             <span>📩</span> Próximos Passos:
           </span>
-          <p className="text-[11px] leading-relaxed">
+          <p className="text-xs leading-relaxed">
             {alreadyHasActiveAccount
               ? `Sua conta de responsável já está ativa. Faça login para gerenciar ${minorName} junto aos seus outros dependentes.`
               : `O gestor do clube enviará um link ao atleta menor ${minorName} para que ele habilite a própria conta. Você já pode criar sua conta de responsável ou fazer login agora mesmo.`}

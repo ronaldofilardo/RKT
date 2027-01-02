@@ -55,12 +55,12 @@ export function GuardianEntityOptions({
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold truncate">{item.name}</span>
-              <span className="shrink-0 text-[10px] uppercase text-telemetry-text-muted">
+              <span className="shrink-0 text-xs text-telemetry-text-muted">
                 {item.kind === 'COACH' ? 'Treinador' : 'Clube'}
               </span>
             </div>
             {item.detail && (
-              <span className="block text-[11px] text-telemetry-text-muted truncate">{item.detail}</span>
+              <span className="block text-xs text-telemetry-text-muted truncate">{item.detail}</span>
             )}
           </button>
         );

@@ -29,7 +29,7 @@ export function StrokeMatrixSection({ stats, player1Name, player2Name }: Advance
           return (
             <div
               key={p1Row.code}
-              className="grid grid-cols-[1fr_minmax(180px,280px)_1fr] sm:grid-cols-[1fr_280px_1fr] gap-3 sm:gap-4 items-center py-1.5 border-b border-white/5 last:border-0 text-xs"
+              className="grid grid-cols-[1fr_minmax(180px,280px)_1fr] sm:grid-cols-[1fr_280px_1fr] gap-3 sm:gap-4 items-center py-1.5 border-b border-telemetry-border/5 last:border-0 text-xs"
             >
               <div className="text-right font-sans tabular-nums">
                 <span className={`font-semibold ${colors.p1}`}>{p1Row.winners}</span>

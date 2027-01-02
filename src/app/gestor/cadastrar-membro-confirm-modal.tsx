@@ -61,7 +61,7 @@ export function CadastrarMembroConfirmModal({ open, result, onClose }: Cadastrar
               Limite do plano ultrapassado ({result.quotaWarning.currentCount}/{result.quotaWarning.limit})
             </p>
             <p className="text-xs text-telemetry-text-muted">{result.quotaWarning.message}</p>
-            <p className="text-[11px] text-telemetry-alert-light mt-2 font-medium">
+            <p className="text-xs text-telemetry-alert-light mt-2 font-medium">
               {result.quotaWarning.contactSupport
                 ? 'Fale com o suporte para expandir a capacidade da academia.'
                 : `Sugestão de upgrade: ${result.quotaWarning.suggestedUpgradePlanName ?? 'plano superior'} (disponível em Clube → Financeiro).`}

@@ -75,13 +75,13 @@ export function PiqueCourtModal({
   return createPortal(
     <div className="fixed inset-0 z-[2100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" role="button" tabIndex={-1} aria-label="Fechar popup de quique" onClick={dismiss.requestDismiss} onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'Enter') dismiss.requestDismiss(); }} />
-      <div role="dialog" aria-modal="true" aria-label="Marcar quique da bola" className="relative bg-telemetry-card border border-white/15 rounded-2xl shadow-2xl max-w-xs w-full p-4 flex flex-col gap-2.5 items-center animate-[fadeInSlideUp_0.2s_ease-out]">
+      <div role="dialog" aria-modal="true" aria-label="Marcar quique da bola" className="relative bg-telemetry-card border border-telemetry-border/15 rounded-2xl shadow-2xl max-w-xs w-full p-4 flex flex-col gap-2.5 items-center animate-[fadeInSlideUp_0.2s_ease-out]">
         <PiqueCourtHeader side={side} serverName={serverName} receiverName={receiverName} hint={allowedArea?.hint} onClose={requestDismiss} />
         {isServeTrigger && isDecidingPoint && <PiqueServeSideToggle value={effectiveServeSide} disabled={disabled} onChange={changeServeSide} />}
         {isErrorTrigger && <PiqueErrorOutcomeToggle value={errorOutcome} disabled={disabled} onChange={(v) => { setErrorOutcome(v); resetSelection(); }} />}
         <CourtClickPicker courtType={courtType} side={side} selected={zone} sideBadge={sideBadge} allowedArea={allowedArea} onChange={(z) => { setZone(z); setBlockedMessage(null); }} onBlockedClick={setBlockedMessage} />
         {isServeTrigger && <PiqueServeEffectSelector value={serveEffect} disabled={disabled} onChange={setServeEffect} />}
-        {blockedMessage && <p role="status" aria-live="polite" className="text-[11px] font-medium text-telemetry-alert text-center leading-snug">{blockedMessage}</p>}
+        {blockedMessage && <p role="status" aria-live="polite" className="text-xs font-medium text-telemetry-alert text-center leading-snug">{blockedMessage}</p>}
         <PiqueCourtActions disabled={disabled} hasZone={Boolean(zone)} actionLabel={actionLabel} allowInvertSide={allowInvertSide} onRegister={handleRegister} onInvertSide={invertSide} onClear={resetSelection} />
       </div>
       <DiscardConfirmDialog open={dismiss.isConfirmOpen} zIndexClass="z-[2200]" onConfirm={dismiss.confirmDismiss} onCancel={dismiss.cancelDismiss} />

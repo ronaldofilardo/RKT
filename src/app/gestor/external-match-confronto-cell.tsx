@@ -35,7 +35,7 @@ export function ExternalMatchConfrontoCell({
       <div className="flex flex-col gap-1">
         {isDoubles && (
           <div className="mb-0.5">
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue-light/30">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-telemetry-blue/20 text-telemetry-blue-light border border-telemetry-blue-light/30">
               Duplas
             </span>
           </div>
@@ -45,19 +45,19 @@ export function ExternalMatchConfrontoCell({
           <AffiliationChip aff={p1Aff} />
           {m.player1Partner && (
             <>
-              <span className="text-telemetry-text-muted text-[10px]">/</span>
+              <span className="text-telemetry-text-muted text-xs">/</span>
               <span className="font-semibold text-telemetry-text-primary">{m.player1Partner.name}</span>
               <AffiliationChip aff={p1PartnerAff} />
             </>
           )}
         </div>
-        <span className="text-telemetry-text-muted text-[10px]">vs</span>
+        <span className="text-telemetry-text-muted text-xs">vs</span>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="font-semibold text-telemetry-text-primary">{m.player2.name}</span>
           <AffiliationChip aff={p2Aff} />
           {m.player2Partner && (
             <>
-              <span className="text-telemetry-text-muted text-[10px]">/</span>
+              <span className="text-telemetry-text-muted text-xs">/</span>
               <span className="font-semibold text-telemetry-text-primary">{m.player2Partner.name}</span>
               <AffiliationChip aff={p2PartnerAff} />
             </>

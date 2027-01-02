@@ -36,9 +36,9 @@ export function AthletesMinorLinksModal({
         <div className="flex items-center gap-2 -mt-2">
           <span className="text-xs font-semibold text-telemetry-blue-light">Atleta menor de idade</span>
           {isConsented ? (
-            <span className="text-[11px] bg-telemetry-volt/15 text-telemetry-volt font-semibold px-2 py-0.5 rounded-full">Consentimento confirmado</span>
+            <span className="text-xs bg-telemetry-volt/15 text-telemetry-volt font-semibold px-2 py-0.5 rounded-full">Consentimento confirmado</span>
           ) : (
-            <span className="text-[11px] bg-telemetry-alert/15 text-telemetry-alert font-semibold px-2 py-0.5 rounded-full">Autorização pendente</span>
+            <span className="text-xs bg-telemetry-alert/15 text-telemetry-alert font-semibold px-2 py-0.5 rounded-full">Autorização pendente</span>
           )}
         </div>
 

@@ -42,7 +42,7 @@ export function NewAthleteClassCategorySection({
           id={fieldIds.class} value={rankings.ESTADUAL.class}
           onChange={(e) => onRankingFieldChange('ESTADUAL', 'class', e.target.value)}
           disabled={submitting || !canPickClass}
-          className="w-full px-3 py-2 border-2 border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary disabled:bg-white/5 disabled:text-telemetry-text-muted"
+          className="w-full px-3 py-2 border-2 border-telemetry-border/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-telemetry-volt focus:border-telemetry-volt bg-telemetry-elevated text-telemetry-text-primary disabled:bg-telemetry-elevated/40 disabled:text-telemetry-text-muted"
         >
           <option value="">{canPickClass ? 'Selecione...' : 'Aguardando...'}</option>
           {classOptions.map((cls) => (

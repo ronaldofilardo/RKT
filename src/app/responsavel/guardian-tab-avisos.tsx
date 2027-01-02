@@ -26,8 +26,8 @@ export function GuardianTabAvisos({ playerId, isAdultBeneficiary, onClubLinked }
   }
 
   const badgeClass = (st: string) => st === 'ACTIVE'
-    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-    : st === 'PENDING' ? 'bg-amber-500/15 text-amber-500 border-amber-500/30' : 'bg-telemetry-error/15 text-telemetry-error border-telemetry-error/30';
+    ? 'bg-telemetry-volt/15 text-telemetry-volt border-telemetry-volt/35'
+    : st === 'PENDING' ? 'bg-telemetry-alert/15 text-telemetry-alert border-telemetry-alert/30' : 'bg-telemetry-error/15 text-telemetry-error border-telemetry-error/30';
 
   const handleClubDecision = async (linkId: string, decision: 'ACCEPT' | 'REJECT') => {
     setBusyId(linkId);
@@ -87,7 +87,7 @@ export function GuardianTabAvisos({ playerId, isAdultBeneficiary, onClubLinked }
                 {inv.usedAt ? `Convite resgatado em ${new Date(inv.usedAt).toLocaleDateString('pt-BR')}.` : `Convite enviado via WhatsApp/Link (válido até ${new Date(inv.expiresAt).toLocaleDateString('pt-BR')}).`}
               </p>
             </div>
-            <span className={`self-start sm:self-center shrink-0 whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded border ${inv.usedAt ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-telemetry-blue/15 text-telemetry-blue border-telemetry-blue/30'}`}>
+            <span className={`self-start sm:self-center shrink-0 whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded border ${inv.usedAt ? 'bg-telemetry-volt/15 text-telemetry-volt border-telemetry-volt/35' : 'bg-telemetry-blue/15 text-telemetry-blue-light border-telemetry-blue/30'}`}>
               {inv.usedAt ? 'Resgatado' : 'Link Enviado'}
             </span>
           </div>

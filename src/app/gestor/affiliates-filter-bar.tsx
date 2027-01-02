@@ -33,7 +33,7 @@ export function AffiliatesFilterBar({
       <input
         id={searchId} name={searchId} type="text" placeholder={searchPlaceholder} value={filters.search}
         onChange={(e) => onFilterChange('search', e.target.value)}
-        className="w-full bg-telemetry-surface border border-telemetry-border/30 rounded-lg px-3 py-2 text-sm text-telemetry-text-primary placeholder:text-telemetry-text-muted focus:outline-none focus:border-telemetry-blue"
+        className="w-full bg-telemetry-surface border border-telemetry-border/30 rounded-lg px-3 py-2 text-sm text-telemetry-text-primary placeholder:text-telemetry-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue focus-visible:border-telemetry-blue"
       />
     </div>
   );

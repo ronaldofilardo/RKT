@@ -14,7 +14,7 @@ export function SpectatorCorrectionBanner({
     <div
       role="status"
       aria-live="polite"
-      className="flex items-start justify-between gap-2 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs shadow-sm transition-colors animate-fadeIn"
+      className="flex items-start justify-between gap-2 p-3 rounded-xl bg-telemetry-alert/15 border border-telemetry-alert/30 text-telemetry-alert-light text-xs shadow-sm transition-colors animate-fadeIn"
     >
       <div className="flex items-start gap-2">
         <span className="text-base">⚠️</span>
@@ -22,9 +22,9 @@ export function SpectatorCorrectionBanner({
           <span className="font-medium">{alert.message}</span>
           {alert.from && alert.to && (
             <>
-              <span className="font-sans tabular-nums text-[11px]">Antes: {alert.from}</span>
-              <span className="font-sans tabular-nums text-[11px]">Agora: {alert.to}</span>
-              <span className="text-[11px] text-amber-300/80">Os pontos entre esses placares não foram anotados.</span>
+              <span className="font-sans tabular-nums text-xs">Antes: {alert.from}</span>
+              <span className="font-sans tabular-nums text-xs">Agora: {alert.to}</span>
+              <span className="text-xs text-telemetry-alert-light/80">Os pontos entre esses placares não foram anotados.</span>
             </>
           )}
         </div>
@@ -33,7 +33,7 @@ export function SpectatorCorrectionBanner({
         type="button"
         onClick={onDismiss}
         aria-label="Fechar aviso de correção"
-        className="px-2 py-1 text-[11px] rounded bg-amber-500/20 hover:bg-amber-500/30 font-semibold transition-colors"
+        className="px-2 py-1 text-xs rounded bg-telemetry-alert/20 hover:bg-telemetry-alert/30 font-semibold transition-colors"
       >
         Entendi
       </button>

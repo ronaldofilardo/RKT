@@ -27,10 +27,10 @@ export function SetSummaryHeader({
 
   return (
     <>
-      <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-telemetry-elevated/70">
+      <div className="px-5 py-4 border-b border-telemetry-border/10 flex items-center justify-between bg-telemetry-elevated/70">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-telemetry-volt px-2 py-0.5 rounded bg-telemetry-volt/10 border border-telemetry-volt/20">
+            <span className="text-xs font-bold text-telemetry-volt px-2 py-0.5 rounded bg-telemetry-volt/10 border border-telemetry-volt/20">
               {badgeText}
             </span>
             {durationMinutes && (
@@ -54,7 +54,7 @@ export function SetSummaryHeader({
       </div>
 
       {availableSets.length > 1 && !isMTBFormat && (
-        <div className="flex border-b border-white/10 bg-telemetry-elevated/40 px-3 pt-2 gap-1">
+        <div className="flex border-b border-telemetry-border/10 bg-telemetry-elevated/40 px-3 pt-2 gap-1">
           {availableSets.map((s) => (
             <button
               key={s}
@@ -62,7 +62,7 @@ export function SetSummaryHeader({
               onClick={() => onSelectSet(s)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-t-lg transition-colors ${
                 selectedSet === s
-                  ? 'bg-telemetry-card text-telemetry-text-primary border-t border-x border-white/15 shadow-sm'
+                  ? 'bg-telemetry-card text-telemetry-text-primary border-t border-x border-telemetry-border/15 shadow-sm'
                   : 'text-telemetry-text-muted hover:text-telemetry-text-primary'
               }`}
             >

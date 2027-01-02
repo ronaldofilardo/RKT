@@ -17,7 +17,7 @@ interface ActionSecondaryControlsProps {
   canShare?: boolean;
 }
 
-const BTN_CLASS = 'min-h-[34px] min-w-[29px] sm:min-h-[34px] sm:min-w-[30px] flex items-center justify-center bg-telemetry-elevated border border-telemetry-border/15 p-0.5 rounded-md hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 transition-colors text-[11px] sm:text-xs cursor-pointer';
+const BTN_CLASS = 'min-h-[34px] min-w-[29px] sm:min-h-[34px] sm:min-w-[30px] flex items-center justify-center bg-telemetry-elevated border border-telemetry-border/15 p-0.5 rounded-md hover:bg-telemetry-active active:scale-[0.97] disabled:opacity-40 transition-colors text-xs cursor-pointer';
 
 export function ActionSecondaryControls({
   canEdit, serveStep, commentDisabled, onComment, onEditScore, onStats, onShare, onClose, onTimeline, canOpenTimeline, timelineTooltip, canShare,
@@ -40,7 +40,7 @@ export function ActionSecondaryControls({
       {onClose && (
         <ActionBarIconButton
           label="Sair da partida" onClick={onClose}
-          className={`${BTN_CLASS} text-telemetry-error dark:text-red-300 hover:bg-telemetry-error/10`}
+          className={`${BTN_CLASS} text-telemetry-error hover:bg-telemetry-error/10`}
         >
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

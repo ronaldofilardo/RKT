@@ -33,7 +33,7 @@ export function LiveCountersGrid({
 
   return (
     <div
-      className="grid gap-1 sm:gap-2 text-center mt-0.5 pt-0.5 border-t border-white/5"
+      className="grid gap-1 sm:gap-2 text-center mt-0.5 pt-0.5 border-t border-telemetry-border/5"
       style={{ gridTemplateColumns: `repeat(${statItems.length}, minmax(0, 1fr))` }}
     >
       {statItems}

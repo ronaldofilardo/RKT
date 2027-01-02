@@ -70,17 +70,19 @@ export function FormField({
         onBlur={handleBlur}
         aria-invalid={hasError}
         aria-describedby={hasError ? `${id}-error` : undefined}
-        className={`w-full border rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm bg-telemetry-elevated text-telemetry-text-primary placeholder:text-telemetry-text-muted/70 transition-colors focus:outline-none focus:ring-2 ${hasError
-          ? 'border-telemetry-error focus:border-telemetry-error focus:ring-telemetry-error/30 bg-telemetry-error/10'
-          : 'border-telemetry-border/20 focus:border-telemetry-blue focus:ring-telemetry-blue/30'
+        className={`w-full border rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm bg-telemetry-elevated text-telemetry-text-primary placeholder:text-telemetry-text-muted/70 transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:cursor-not-allowed ${hasError
+          ? 'border-telemetry-error focus-visible:border-telemetry-error focus-visible:ring-telemetry-error/30 bg-telemetry-error/10'
+          : 'border-telemetry-border/20 focus-visible:border-telemetry-blue focus-visible:ring-telemetry-blue/30'
           } ${className}`}
         {...inputProps}
       />
-      {hasError && (
-        <span id={`${id}-error`} role="alert" className="text-xs text-telemetry-error mt-1 block font-medium">
-          {currentError}
-        </span>
-      )}
+      <span
+        id={hasError ? `${id}-error` : undefined}
+        role={hasError ? 'alert' : undefined}
+        className="min-h-[1lh] text-xs text-telemetry-error mt-1 block font-medium"
+      >
+        {currentError ?? ''}
+      </span>
     </div>
   );
 }

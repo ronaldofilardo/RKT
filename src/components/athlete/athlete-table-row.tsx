@@ -38,7 +38,7 @@ export function AthleteTableRow({
           {actions.onView ? (
             <button
               type="button" onClick={actions.onView} title={`Visualizar ficha de ${a.name}`}
-              className="text-left font-medium text-telemetry-text-primary hover:text-telemetry-volt hover:underline focus:outline-none cursor-pointer transition-colors"
+              className="text-left font-medium text-telemetry-text-primary hover:text-telemetry-volt hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue rounded cursor-pointer transition-colors"
             >
               {a.name}
             </button>
@@ -46,7 +46,7 @@ export function AthleteTableRow({
             <span className="text-telemetry-text-primary">{a.name}</span>
           )}
           {a.nickname && <span className="text-xs text-telemetry-volt font-medium">@{a.nickname}</span>}
-          {showOrigin && a.origin && <span className="text-[11px] text-telemetry-text-muted">{a.origin}</span>}
+          {showOrigin && a.origin && <span className="text-xs text-telemetry-text-muted">{a.origin}</span>}
         </div>
       </td>
       <td className="px-3 py-3 text-xs text-telemetry-text-primary font-sans tabular-nums">{formatAthleteCpf(a.cpf, a.cpfLast2)}</td>
@@ -54,7 +54,7 @@ export function AthleteTableRow({
         <div className="flex flex-col items-start gap-1">
           <span className="text-telemetry-text-primary">{profileParts.length > 0 ? profileParts.join(' · ') : '-'}</span>
           {a.isMinor && (
-            <span title="Atleta menor de 18 anos sob regime de tutela legal" className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35 whitespace-nowrap">
+            <span title="Atleta menor de 18 anos sob regime de tutela legal" className="px-1.5 py-0.5 rounded text-xs font-semibold bg-telemetry-alert/15 text-telemetry-alert border border-telemetry-alert/35 whitespace-nowrap">
               Menor (Tutela)
             </span>
           )}
@@ -62,15 +62,15 @@ export function AthleteTableRow({
       </td>
       <td className="px-3 py-3 text-xs">
         <div className="grid grid-cols-[auto_auto] gap-x-2 gap-y-1 text-xs items-center">
-          <span className="text-[11px] text-telemetry-text-muted">Nasc.</span>
+          <span className="text-xs text-telemetry-text-muted">Nasc.</span>
           {birthDateLabel ? (
             <span className="text-telemetry-text-primary font-sans tabular-nums">{birthDateLabel}</span>
           ) : (
-            <span title="Data de nascimento não informada" className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-telemetry-alert/20 text-telemetry-alert border border-telemetry-alert/40">
+            <span title="Data de nascimento não informada" className="px-1.5 py-0.5 rounded text-xs font-bold bg-telemetry-alert/20 text-telemetry-alert border border-telemetry-alert/40">
               Informar data
             </span>
           )}
-          <span className="text-[11px] text-telemetry-text-muted">Cad.</span>
+          <span className="text-xs text-telemetry-text-muted">Cad.</span>
           <span className="text-telemetry-text-primary font-sans tabular-nums">{createdDateLabel || '-'}</span>
         </div>
       </td>

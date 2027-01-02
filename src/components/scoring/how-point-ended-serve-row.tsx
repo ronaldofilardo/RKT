@@ -56,15 +56,15 @@ export function HowPointEndedServeRow({
           ACE
         </button>
         {onAceDetailsToggle && (
-          <label className={`flex items-center justify-center gap-1.5 py-1 px-2 border-t border-white/10 bg-black/20 text-[10px] sm:text-[11px] font-medium text-telemetry-text-muted select-none ${cbLabelCls}`}>
+          <label className={`flex items-center justify-center gap-1.5 py-1 px-2 border-t border-telemetry-border/10 bg-black/20 text-xs font-medium text-telemetry-text-muted select-none ${cbLabelCls}`}>
             <input type="checkbox" aria-label="Detalhes do ACE" checked={aceDetailsEnabled} onChange={onAceDetailsToggle} disabled={cbDisabled} className={checkboxInput} />
             <span>Detalhes</span>
           </label>
         )}
       </div>
 
-      <div className={`flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-1.5 gap-1 ${disabled ? 'opacity-40' : ''}`}>
-        <span className="text-[11px] font-semibold text-telemetry-text-primary leading-none text-center">
+      <div className={`flex flex-col justify-between rounded-xl border border-telemetry-border/10 bg-white/[0.04] p-1.5 gap-1 ${disabled ? 'opacity-40' : ''}`}>
+        <span className="text-xs font-semibold text-telemetry-text-primary leading-none text-center">
           {firstServeErrorRegistered ? '2º saque' : '1º saque'}
         </span>
         <div className="grid grid-cols-2 gap-1.5 w-full flex-1 items-center">
@@ -72,7 +72,7 @@ export function HowPointEndedServeRow({
           {faultBtn('net')}
         </div>
         {onDfDetailsToggle && (
-          <label className={`flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-telemetry-text-muted select-none ${cbLabelCls}`}>
+          <label className={`flex items-center justify-center gap-1.5 text-xs font-medium text-telemetry-text-muted select-none ${cbLabelCls}`}>
             <input type="checkbox" aria-label="Detalhes da DF" checked={dfDetailsEnabled} onChange={onDfDetailsToggle} disabled={cbDisabled} className={checkboxInput} />
             <span>Detalhes da Falta</span>
           </label>
