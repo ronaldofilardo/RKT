@@ -1,20 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { ConfirmAlertDialog } from '@/components/ConfirmAlertDialog';
 import { DependentAcceptedLinks } from './dependent-accepted-links';
 import { DependentConsentRows } from './dependent-consent-rows';
+import { DependentLinkRequestInline } from './dependent-link-request-inline';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
 
 interface DependentCardProps {
   dependent: DependentSummary;
   mutatingId: string | null;
   onToggle: (playerId: string, purpose: 'BROADCAST' | 'STATS', current: boolean) => void;
+  onViewMatches?: (playerId: string) => void;
   canOperate?: boolean;
 }
 
-export function DependentCard({ dependent, mutatingId, onToggle, canOperate = false }: DependentCardProps) {
+export function DependentCard({ dependent, mutatingId, onToggle, onViewMatches, canOperate = false }: DependentCardProps) {
   const [confirmRevokeBroadcast, setConfirmRevokeBroadcast] = useState(false);
   const { BROADCAST: isBroadcasting, STATS: isStats } = dependent.consents;
   const isMutatingBroad = mutatingId === `${dependent.playerId}-BROADCAST`;
@@ -47,12 +48,15 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
             </div>
           </dl>
         </div>
-        <Link
-          href="/historico"
-          className="shrink-0 self-start inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] text-xs font-medium bg-telemetry-elevated hover:bg-telemetry-border/15 text-telemetry-text-primary px-3 py-2 rounded-lg border border-telemetry-border/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
-        >
-          Ver Partidas
-        </Link>
+        {onViewMatches && (
+          <button
+            type="button"
+            onClick={() => onViewMatches(dependent.playerId)}
+            className="shrink-0 self-start inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] text-xs font-medium bg-telemetry-elevated hover:bg-telemetry-border/15 text-telemetry-text-primary px-3 py-2 rounded-lg border border-telemetry-border/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
+          >
+            Ver Partidas
+          </button>
+        )}
       </div>
 
       {dependent.daysUntilMajority != null && (
@@ -73,6 +77,7 @@ export function DependentCard({ dependent, mutatingId, onToggle, canOperate = fa
             onRequestRevokeBroadcast={() => setConfirmRevokeBroadcast(true)} onToggle={onToggle}
           />
           <DependentAcceptedLinks links={dependent.acceptedLinks} />
+          <DependentLinkRequestInline dependent={dependent} />
         </div>
       )}
 

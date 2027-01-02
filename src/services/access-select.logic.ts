@@ -26,6 +26,14 @@ const BASE_ACTOR_USER_SELECT = {
       player: { select: { id: true, birthDate: true } },
     },
   },
+  createdPlayers: {
+    where: { guardianGate: 'FAMILY_ADULT' as any },
+    select: {
+      id: true,
+      guardianGate: true,
+      playerCts: { where: { status: 'ACTIVE' as const }, select: { ctId: true, status: true } },
+    },
+  },
 } as const;
 
 const COACH_LINKS_SELECT = {
@@ -42,6 +50,7 @@ const COACH_LINKS_SELECT = {
     where: { NOT: { identityStatus: 'PROVISIONAL' as const, userId: null } },
     select: {
       id: true,
+      guardianGate: true,
       playerCts: { where: { status: 'ACTIVE' as const }, select: { ctId: true, status: true } },
     },
   },

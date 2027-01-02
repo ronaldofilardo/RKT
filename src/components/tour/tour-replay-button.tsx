@@ -15,7 +15,7 @@ export function TourReplayButton({ area, next }: TourReplayButtonProps) {
   return (
     <Link
       href={`/onboarding?${query.toString()}` as any}
-      className="px-3 py-1.5 rounded-full text-xs font-semibold border border-telemetry-blue/40 bg-telemetry-blue/10 text-telemetry-blue-light hover:bg-telemetry-blue/20 transition-colors"
+      className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg text-xs font-semibold border border-telemetry-blue/40 bg-telemetry-blue/10 text-telemetry-blue-light hover:bg-telemetry-blue/20 transition-colors"
     >
       ↻ Tour guiado
     </Link>

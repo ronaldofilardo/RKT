@@ -15,6 +15,7 @@ function formatIndicateFeedback(resOk: boolean, json: Record<string, unknown>, d
 }
 
 function isDependentUnlinked(dependent: DependentSummary): boolean {
+  if (dependent.isAdultBeneficiary) return false;
   return dependent.acceptedLinks ? dependent.acceptedLinks.length === 0 : !dependent.trainingCenterId;
 }
 

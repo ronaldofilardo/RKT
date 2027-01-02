@@ -52,6 +52,8 @@ export function canReadMatch(
   return false;
 }
 
+const NON_CT_CONTEXTS = new Set(['PARTICULAR', 'RESPONSAVEL', 'ATLETA_PESSOAL', 'PLATAFORMA', 'ANOTADOR']);
+
 /**
  * Quem pode anotar (registrar ponto / alterar estado). Nega por padrão.
  * Isolamento estrito: apenas o anotador dono (`createdByUserId`) e nunca em cartazes (`isTemplate`).
@@ -61,8 +63,9 @@ export function canAnnotateMatch(actor: Actor | null | undefined, m: MatchAccess
   if (!isOwner(actor, m)) return false;
 
   if (actor.activeContextId) {
-    if (actor.activeContextId === 'PARTICULAR' && m.ctId) return false;
-    if (actor.activeContextId !== 'PARTICULAR' && m.ctId !== actor.activeContextId) return false;
+    const isNonCt = NON_CT_CONTEXTS.has(actor.activeContextId);
+    if (isNonCt && m.ctId) return false;
+    if (!isNonCt && m.ctId !== actor.activeContextId) return false;
   }
 
   return true;

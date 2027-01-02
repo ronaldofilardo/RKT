@@ -28,6 +28,7 @@ interface GuardianTabPanelProps {
   matchesLoading: boolean;
   onOpenPlans: () => void;
   onToggleConsent: (playerId: string, scope: 'BROADCAST' | 'STATS', current: boolean) => void;
+  onViewMatches?: (playerId: string) => void;
   onRefetch: () => void;
 }
 
@@ -45,6 +46,7 @@ export function GuardianTabPanel(p: GuardianTabPanelProps) {
         <GuardianTabAutorizacoes
           dependents={p.dependents} canOperate={p.canOperate} showUpgradeBanner={!p.hasActivePaidPlan}
           upgrading={false} mutatingId={p.mutatingId} onUpgrade={p.onOpenPlans} onToggleConsent={p.onToggleConsent}
+          onViewMatches={p.onViewMatches}
         />
       )}
       {p.tab === 'partidas' && <GuardianTabPartidas matches={p.matches} loading={p.matchesLoading} canCreateMatch={p.canCreateMatch} />}

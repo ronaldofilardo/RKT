@@ -43,17 +43,25 @@ export function GuardianTabPartidas({ matches, loading, canCreateMatch }: TabPar
             {canCreateMatch ? 'Supervisão e Anotação' : 'Acompanhamento'}
           </span>
           {canCreateMatch && (
-            <Link
-              href={appPath('RESPONSAVEL', '/match/new') as Route}
-              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-semibold bg-telemetry-blue text-white px-3.5 py-2 rounded-lg hover:bg-telemetry-blue/90 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
-            >
-              <NavIcon itemKey="tennis" className="h-3.5 w-3.5 shrink-0" /> Nova partida
-            </Link>
+            <>
+              <Link
+                href={appPath('RESPONSAVEL', '/partidas-publicas') as Route}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-medium border border-telemetry-border/25 bg-telemetry-card text-telemetry-text-primary px-3 py-2 rounded-lg hover:bg-telemetry-elevated transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
+              >
+                Partidas públicas
+              </Link>
+              <Link
+                href={appPath('RESPONSAVEL', '/match/new') as Route}
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-semibold bg-telemetry-blue text-white px-3.5 py-2 rounded-lg hover:bg-telemetry-blue/90 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-blue/60"
+              >
+                <NavIcon itemKey="tennis" className="h-3.5 w-3.5 shrink-0" /> Nova partida
+              </Link>
+            </>
           )}
         </div>
       </div>
 
-      <DependentMatchesList matches={matches} loading={loading} currentUserId={currentUserId} />
+      <DependentMatchesList matches={matches} loading={loading} currentUserId={currentUserId} canAnnotate={canCreateMatch} />
     </div>
   );
 }

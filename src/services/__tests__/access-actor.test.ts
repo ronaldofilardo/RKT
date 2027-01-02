@@ -23,6 +23,7 @@ describe('buildActor', () => {
       athletePlayerId: null,
       athleteCtIds: [],
       guardianOfPlayerIds: [],
+      familyAdultPlayerIds: [],
       followedPlayerIds: [],
     });
   });

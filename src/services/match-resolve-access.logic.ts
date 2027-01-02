@@ -53,7 +53,11 @@ export async function canResolveTargetMatch(target: TemplateRecord, actor: Actor
   if (canDiscoverMatchTemplate(actor, toTemplateAccess(target))) return true;
 
   const pIds = toTemplateAccess(target).participantPlayerIds;
-  if (actor.followedPlayerIds?.some((id) => pIds.includes(id)) || actor.guardianOfPlayerIds?.some((id) => pIds.includes(id))) {
+  if (
+    actor.followedPlayerIds?.some((id) => pIds.includes(id))
+    || actor.guardianOfPlayerIds?.some((id) => pIds.includes(id))
+    || actor.familyAdultPlayerIds?.some((id) => pIds.includes(id))
+  ) {
     return true;
   }
   return hasStaffClubRelation(target, pIds, staffCts);

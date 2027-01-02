@@ -20,6 +20,7 @@ export interface MatchTemplateAccess {
 function isParticipantOrRelated(actor: Actor, participantPlayerIds: readonly string[]): boolean {
   if (actor.athletePlayerId && participantPlayerIds.includes(actor.athletePlayerId)) return true;
   if (actor.guardianOfPlayerIds.some((id) => participantPlayerIds.includes(id))) return true;
+  if (actor.familyAdultPlayerIds?.some((id) => participantPlayerIds.includes(id))) return true;
   if (actor.followedPlayerIds?.some((id) => participantPlayerIds.includes(id))) return true;
   return false;
 }

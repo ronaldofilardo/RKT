@@ -5,6 +5,7 @@ import { RESPONSAVEL_FLOWCHART } from '@content/help/flowcharts/responsavel';
 import { RESPONSAVEL_META } from '@content/help/responsavel/meta';
 import { FlowchartModal } from '@/components/help/flowchart';
 import { HelpSearch } from '@/components/help/help-search';
+import { TourReplayButton } from '@/components/tour/tour-replay-button';
 import { GuardianPrivacyHighlight } from './guardian-privacy-highlight';
 
 export function GuardianTabAjuda() {
@@ -30,7 +31,10 @@ export function GuardianTabAjuda() {
               Veja em um desenho simples como funcionam autorizações, avisos e acessos da família.
             </p>
           </div>
-          <FlowchartModal perfilSlug="responsavel" flowchart={RESPONSAVEL_FLOWCHART} />
+          <div className="flex flex-col gap-2">
+            <FlowchartModal perfilSlug="responsavel" flowchart={RESPONSAVEL_FLOWCHART} />
+            <TourReplayButton area="RESPONSAVEL" next="/responsavel" />
+          </div>
         </section>
       </div>
 

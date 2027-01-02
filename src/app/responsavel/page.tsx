@@ -10,7 +10,6 @@ import { GuardianBillingSection } from './guardian-billing-section';
 import { GuardianTabsNav, type GuardianTab } from './guardian-tabs-nav';
 import { GuardianTabPanel } from './guardian-tab-panel';
 import { ResponsavelB3Acceptance } from './responsavel-b3-acceptance';
-import { GuardianAnnotatorTourTrigger } from '@/components/tour/guardian-annotator-tour-trigger';
 import { GuardianHeaderActions } from './guardian-header-actions';
 import { TourAutoGate } from '@/components/tour/tour-auto-gate';
 import type { BillingAccountState } from '@/types/billing';
@@ -57,10 +56,9 @@ export default function ResponsavelPage() {
               Gestão de dependentes menores (ECA Digital) e beneficiários do Plano Família sob a LGPD.
             </p>
           </div>
-          <GuardianHeaderActions canOperate={canOperate} onAddDependent={() => setAddModalOpen(true)} />
+          <GuardianHeaderActions onAddDependent={() => setAddModalOpen(true)} />
         </div>
 
-        <GuardianAnnotatorTourTrigger canOperate={canOperate} />
         {error && <div className="p-4 bg-telemetry-error/10 border border-telemetry-error/30 text-telemetry-error text-xs rounded-xl">{error}</div>}
         {loading ? (
           <div className="text-center py-12 text-telemetry-text-muted text-sm">Carregando dados do responsável...</div>
@@ -73,7 +71,9 @@ export default function ResponsavelPage() {
               tab={tab} dependents={dependents} activePlayerId={activePlayerId} onSelectPlayer={setSelectedPlayerId}
               canOperate={canOperate} canCreateMatch={Boolean(billing?.canCreateMatch)} hasActivePaidPlan={isPaidBilling(billing)}
               mutatingId={mutatingId} matches={matches} matchesLoading={matchesLoading}
-              onOpenPlans={() => setOpenPlansToken((n) => n + 1)} onToggleConsent={toggleConsent} onRefetch={() => { void refetch(); }}
+              onOpenPlans={() => setOpenPlansToken((n) => n + 1)} onToggleConsent={toggleConsent}
+              onViewMatches={(pid) => { setSelectedPlayerId(pid); setTab('partidas'); }}
+              onRefetch={() => { void refetch(); }}
             />
           </div>
         )}

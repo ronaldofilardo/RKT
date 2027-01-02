@@ -24,7 +24,7 @@ const NATIVE_PREFIXED_SUBROUTES: Partial<Record<AreaCode, readonly string[]>> = 
   TREINADOR_AVULSO: ['/treinador/solicitacoes'],
 };
 
-const RESPONSAVEL_REWRITE_PREFIXES = ['/match', '/matches', '/relatorios', '/historico', '/atletas'];
+const RESPONSAVEL_REWRITE_PREFIXES = ['/match', '/matches', '/relatorios', '/historico', '/atletas', '/partidas-publicas'];
 
 export function mapPrefixedToInternalRoute(pathname: string, areaCode: AreaCode): string | null {
   const prefix = prefixForArea(areaCode);

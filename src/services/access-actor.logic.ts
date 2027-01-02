@@ -14,7 +14,7 @@ export interface ActorRow {
     player?: { id: string; birthDate: Date | null } | null;
   }[];
   coachAthleteLinks: { playerId: string; player?: { playerCts?: { ctId: string; status: string }[] } | null }[];
-  createdPlayers?: { id: string; playerCts?: { ctId: string; status: string }[] }[];
+  createdPlayers?: { id: string; guardianGate?: string | null; playerCts?: { ctId: string; status: string }[] }[];
 }
 
 function activeGuardianPlayerIds(row: ActorRow, now: Date): string[] {
@@ -79,6 +79,9 @@ export function buildActor(row: ActorRow, now: Date, contextId?: string | null, 
     base.push({ kind: 'PLATAFORMA', preset: 'ADMIN', ctId: null, status: 'ACTIVE' });
   }
   const filtered = filterMembershipsByContext(base, contextId, activeArea);
+  const familyAdultPlayerIds = Array.from(
+    new Set((row.createdPlayers ?? []).filter((p) => String(p.guardianGate) === 'FAMILY_ADULT').map((p) => p.id)),
+  );
   return {
     userId: row.id,
     isActive: row.isActive,
@@ -87,6 +90,7 @@ export function buildActor(row: ActorRow, now: Date, contextId?: string | null, 
     athletePlayerId: row.athleteProfile?.id ?? null,
     athleteCtIds: (row.athleteProfile?.playerCts ?? []).map((pc) => pc.ctId),
     guardianOfPlayerIds: activeGuardianPlayerIds(row, now),
+    familyAdultPlayerIds,
     followedPlayerIds: filterFollowedPlayers(row, contextId, activeArea, now),
     ...(contextId ? { activeContextId: contextId } : {}),
     ...(activeArea ? { activeArea } : {}),

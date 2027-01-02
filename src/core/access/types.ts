@@ -42,6 +42,8 @@ export interface Actor {
   athleteCtIds: readonly string[];
   /** Players menores sob responsabilidade desta conta (vínculo ativo). */
   guardianOfPlayerIds: readonly string[];
+  /** Beneficiários 18+ do Plano Família (descoberta/anotação de partidas, sem tutela ECA). */
+  familyAdultPlayerIds?: readonly string[];
   /** Atletas com vínculo de acompanhamento ativo deste treinador. */
   followedPlayerIds: readonly string[];
   /** Contexto ativo de sessão (CT ID ou 'PARTICULAR' / null). */

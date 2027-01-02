@@ -2,7 +2,6 @@
 
 import { DependentCard } from './dependent-card';
 import { GuardianUpgradeBanner } from './guardian-upgrade-banner';
-import { GuardianLinkRequestSection } from './guardian-link-request-section';
 import type { DependentSummary } from '@/app/api/guardians/me/dependents/dependents-read.logic';
 
 interface TabAutorizacoesProps {
@@ -13,6 +12,7 @@ interface TabAutorizacoesProps {
   mutatingId: string | null;
   onUpgrade: () => void;
   onToggleConsent: (playerId: string, purpose: 'BROADCAST' | 'STATS', current: boolean) => void;
+  onViewMatches?: (playerId: string) => void;
 }
 
 export function GuardianTabAutorizacoes({
@@ -23,6 +23,7 @@ export function GuardianTabAutorizacoes({
   mutatingId,
   onUpgrade,
   onToggleConsent,
+  onViewMatches,
 }: TabAutorizacoesProps) {
   return (
     <div className="space-y-6">
@@ -37,12 +38,11 @@ export function GuardianTabAutorizacoes({
             dependent={dependent}
             mutatingId={mutatingId}
             onToggle={onToggleConsent}
+            onViewMatches={onViewMatches}
             canOperate={canOperate}
           />
         ))}
       </div>
-
-      <GuardianLinkRequestSection dependents={dependents} />
     </div>
   );
 }
