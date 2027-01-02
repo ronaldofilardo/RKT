@@ -22,9 +22,8 @@ export default function AdminPage() {
   const {
     router, loading, users, error,
     editingUser, setEditingUser, newRole, setNewRole,
-    logoutConfirmOpen, setLogoutConfirmOpen,
     userToDelete, setUserToDelete, deletingUser, savingRoleUserId, togglingExemptUserId,
-    endSession, confirmLogout, loadUsers, updateUserRole, removeUserAccount, confirmDeleteUser, toggleUserBillingExempt,
+    loadUsers, updateUserRole, removeUserAccount, confirmDeleteUser, toggleUserBillingExempt,
   } = useAdminPage();
   const { clubs, clubsLoading, clubsError, loaded: clubsLoaded, togglingClubId, loadClubs, toggleBillingExempt } = useAdminClubs();
   const [activeTab, setActiveTab] = useState<AdminTab>('users');
@@ -39,7 +38,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-dvh bg-telemetry-base text-telemetry-text-primary">
-      <DashboardChrome title="Admin Dashboard" onLogout={endSession} maxWidthClass="max-w-7xl" />
+      <DashboardChrome title="Admin Dashboard" maxWidthClass="max-w-7xl" />
 
       <main className="max-w-7xl mx-auto px-4 py-6 sm:py-8">
         {error && (
@@ -70,11 +69,6 @@ export default function AdminPage() {
 
         <AdminBackLink onBack={() => router.push(homeForProfileString(sessionStorage.getItem('user_role')) as any)} />
       </main>
-
-      <ConfirmAlertDialog
-        open={logoutConfirmOpen} title="Sair?" description="Tem certeza que deseja sair?"
-        confirmLabel="Sair" onConfirm={confirmLogout} onCancel={() => setLogoutConfirmOpen(false)}
-      />
 
       <ConfirmAlertDialog
         open={userToDelete !== null} title="Excluir usuário?"

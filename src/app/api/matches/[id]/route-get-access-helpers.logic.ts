@@ -13,6 +13,7 @@ export interface LoadedMatchForGet {
   ctId?: string | null;
   isTemplate?: boolean;
   isPublicTemplate?: boolean;
+  sourceMatchId?: string | null;
   eventScope?: 'PUBLIC' | 'PRIVATE_CLUB' | 'PRIVATE_COACH' | 'PRIVATE_PLAYERS' | 'PRIVATE_PERSONAL';
   isOfficialClubAnnotation?: boolean;
   annotationSessions?: Array<{ annotatorUserId: string }>;

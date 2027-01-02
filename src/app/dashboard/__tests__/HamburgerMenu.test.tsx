@@ -304,6 +304,9 @@ describe('DashboardPage - Menu Hamburguer (TD-046)', () => {
       expect(window.location.replace).toHaveBeenCalledWith('/login?exit=1')
     );
     expect(mockRouter.replace).not.toHaveBeenCalledWith('/login');
+    const stayingDialog = screen.getByRole('alertdialog');
+    expect(stayingDialog).toBeInTheDocument();
+    expect(within(stayingDialog).getByRole('button', { name: 'Saindo...' })).toBeDisabled();
   });
 
   it('deve cancelar o logout pelo alertdialog sem limpar a sessão', async () => {

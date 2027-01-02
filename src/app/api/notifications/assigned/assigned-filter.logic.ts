@@ -36,10 +36,11 @@ export async function filterActiveAssignedNotifications(
   ]);
 
   const matchById = new Map((matches ?? []).map((m) => [m.id, m as unknown as TargetMatchRow]));
+  const ignoreCtFilter = !activeContextId || activeContextId === 'RESPONSAVEL';
   const activeMatchIds = new Set(
     (matches ?? [])
       .filter((m) => m.state === 'SCHEDULED' || m.state === 'IN_PROGRESS')
-      .filter((m) => !activeContextId || m.ctId === activeContextId)
+      .filter((m) => ignoreCtFilter || m.ctId === activeContextId)
       .map((m) => m.id),
   );
   const { userFinishedSourceIds, activeDerivedBySource } = indexDerivedMatches(

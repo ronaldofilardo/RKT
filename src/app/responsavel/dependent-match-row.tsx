@@ -36,6 +36,11 @@ export function DependentMatchRow({ match: m, isOwn, canAnnotate, annotatingId, 
           {m.dependentName} <span className="text-telemetry-text-muted font-normal text-xs">vs</span> {m.opponentName}
         </span>
         <div className="flex items-center gap-1.5 flex-wrap">
+          {m.isDesignatedToMe && (
+            <span className="px-2 py-0.5 rounded text-xs font-semibold bg-telemetry-blue/15 text-telemetry-blue border border-telemetry-blue/30">
+              Designado para anotar
+            </span>
+          )}
           <span className="px-2 py-0.5 rounded text-xs font-medium bg-telemetry-card text-telemetry-text-muted border border-telemetry-border/20">
             {VISIBILITY_LABEL[m.visibility] ?? 'Privada'}
           </span>

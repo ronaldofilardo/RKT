@@ -11,6 +11,7 @@ import { ContextSwitcher } from '@/components/ui/context-switcher';
 
 export function GuardianTopBar() {
   const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
   const [contextState, setContextState] = useState<{
     activeContextId?: string | null;
     availableContexts: SessionContextOption[];
@@ -35,6 +36,8 @@ export function GuardianTopBar() {
   const firstName = contextState.userName.trim().split(/\s+/)[0] || '';
 
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       await performLogout();
     } catch {
@@ -75,10 +78,12 @@ export function GuardianTopBar() {
           <button
             type="button"
             onClick={handleLogout}
+            disabled={loggingOut}
+            aria-busy={loggingOut}
             aria-label="Sair da conta"
-            className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs sm:text-sm text-telemetry-error hover:opacity-80 font-semibold transition-opacity cursor-pointer px-3 py-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-error/60"
+            className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-xs sm:text-sm text-telemetry-error hover:opacity-80 font-semibold transition-opacity cursor-pointer px-3 py-2 rounded-md disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-telemetry-error/60"
           >
-            Sair
+            {loggingOut ? 'Saindo...' : 'Sair'}
           </button>
         </div>
       </div>

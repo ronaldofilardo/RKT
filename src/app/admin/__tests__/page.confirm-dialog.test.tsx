@@ -92,9 +92,11 @@ describe('AdminPage — confirmações com alertdialog (sem confirm() nativo)', 
       fireEvent.click(within(dialog).getByRole('button', { name: 'Sair' }));
 
       await waitFor(() => {
-        expect(mockRedirectToLogin).toHaveBeenCalled();
-        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+        expect(mockRouter.replace).toHaveBeenCalledWith('/login');
       });
+      const stayingDialog = screen.getByRole('alertdialog');
+      expect(stayingDialog).toBeInTheDocument();
+      expect(within(stayingDialog).getByRole('button', { name: 'Saindo...' })).toBeDisabled();
       expect(mockPush).not.toHaveBeenCalledWith('/login');
       expect(sessionStorage.getItem('access_token')).toBeNull();
     });

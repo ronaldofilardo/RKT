@@ -31,7 +31,15 @@ export async function findClubMatchIdsPage(
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "Match" sm ON sm.id = m."sourceMatchId"
-      WHERE m."deletedAt" IS NULL AND sm."ctId" = ${ctId} AND sm."eventScope"::text = 'PRIVATE_CLUB'
+      WHERE m."deletedAt" IS NULL AND sm."ctId" = ${ctId}
+        AND (
+          sm."eventScope"::text = 'PRIVATE_CLUB'
+          OR m."isOfficialClubAnnotation" = TRUE
+          OR EXISTS (
+            SELECT 1 FROM "MatchAssignedCoach" mac
+            WHERE mac."matchId" = sm.id AND mac."coachId" = m."createdByUserId"
+          )
+        )
       UNION
       SELECT m.id, m."createdAt" FROM "Match" m
       JOIN "player_cts" pct ON pct."ctId" = ${ctId} AND pct."status" IN ('ACTIVE', 'INACTIVE', 'ENDED') AND m."player1Id" = pct."playerId"

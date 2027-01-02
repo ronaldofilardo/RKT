@@ -11,6 +11,7 @@ export interface ClubMatchActionButtonsProps {
   isCreator: boolean;
   isManager: boolean;
   isClubOwned?: boolean;
+  isPrivateOrCircle?: boolean;
   canAnnotate?: boolean;
   isAnnotateInProgress?: boolean;
   canFinish?: boolean;
@@ -24,11 +25,11 @@ export interface ClubMatchActionButtonsProps {
 
 /** Botões de ação da célula: designar, anotar, finalizar, editar e excluir a partida. */
 export function ClubMatchActionButtons({
-  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, isClubOwned, canAnnotate, isAnnotateInProgress, canFinish,
+  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, isClubOwned, isPrivateOrCircle, canAnnotate, isAnnotateInProgress, canFinish,
   onOpenDeleteRequest, onAssign, onAnnotate, onFinish, onDelete, onEditInfo,
 }: ClubMatchActionButtonsProps) {
   const f = deriveClubMatchActionFlags({
-    match: m, isManager, isCreator, isClubOwned, canAnnotate, isAnnotateInProgress, canFinish,
+    match: m, isManager, isCreator, isClubOwned, isPrivateOrCircle, canAnnotate, isAnnotateInProgress, canFinish,
     hasOnAssign: Boolean(onAssign), hasOnAnnotate: Boolean(onAnnotate), hasOnFinish: Boolean(onFinish),
     hasOnEditInfo: Boolean(onEditInfo), hasOnDelete: Boolean(onDelete), hasOnDeleteRequest: Boolean(onOpenDeleteRequest),
   });

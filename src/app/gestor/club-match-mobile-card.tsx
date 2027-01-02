@@ -82,7 +82,7 @@ export function ClubMatchMobileCard({
       <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-telemetry-border/10">
         <ClubMatchActionButtons
           match={m} isReadOnly={isReadOnly} hasDesignated={meta.hasDesignated}
-          isCreator={meta.isCreator} isManager={meta.isManager} isClubOwned={meta.isClubOwned}
+          isCreator={meta.isCreator} isManager={meta.isManager} isClubOwned={meta.isClubOwned} isPrivateOrCircle={meta.isPrivateOrCircle}
           canAnnotate={annotateAction.canAnnotate} isAnnotateInProgress={annotateAction.isInProgress}
           canFinish={Boolean(meta.finishTarget)}
           onAssign={onAssign ? () => onAssign(meta.rootTarget) : undefined}

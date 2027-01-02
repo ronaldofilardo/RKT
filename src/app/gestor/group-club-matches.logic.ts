@@ -15,6 +15,8 @@ function templateToSource(m: ClubMatchItem): NonNullable<ClubMatchItem['sourceMa
     scheduledAt: m.scheduledAt ?? null,
     format: m.format,
     eventScope: m.eventScope,
+    createdByUserId: m.createdByUserId,
+    visibility: m.visibility,
     matchType: m.matchType,
     assignedCoachId: m.assignedCoachId,
     assignedCoach: m.assignedCoach,

@@ -27,6 +27,14 @@ export function resolveClubMatchFinishTarget(
   ) ?? null;
 }
 
+const PRIVATE_CIRCLE_SCOPES = new Set(['PRIVATE_PERSONAL', 'PRIVATE_CLUB', 'PRIVATE_COACH', 'PRIVATE_PLAYERS']);
+
+function isPrivateOrCircleRow(scope?: string | null, visibility?: string | null): boolean {
+  if (scope === 'PUBLIC' || visibility === 'PUBLIC') return false;
+  if (visibility === 'PRIVATE' || visibility === 'CIRCLE') return true;
+  return Boolean(scope && PRIVATE_CIRCLE_SCOPES.has(scope));
+}
+
 export function deriveClubMatchRowMeta(
   group: ClubMatchGroup,
   match: ClubMatchItem,
@@ -47,13 +55,16 @@ export function deriveClubMatchRowMeta(
   const coaches = group.template?.assignedCoaches ?? group.source?.assignedCoaches ?? [];
   const hasDesignated = coaches.length > 0 || Boolean(group.template?.assignedCoach ?? group.source?.assignedCoach ?? match.assignedCoach);
   const rootTarget = group.template ?? match;
-  const isCreator = currentUserId ? rootTarget.createdByUserId === currentUserId : true;
+  const rootCreatorId = group.template?.createdByUserId ?? group.source?.createdByUserId ?? match.createdByUserId;
+  const isCreator = currentUserId ? rootCreatorId === currentUserId : true;
   const isManager = currentUserRole === 'GESTOR';
   const scope = group.source?.eventScope ?? match.eventScope;
+  const rootVisibility = group.template?.visibility ?? group.source?.visibility ?? match.visibility;
+  const isPrivateOrCircle = isPrivateOrCircleRow(scope, rootVisibility);
   const isClubOwned = typeof rootTarget.isClubOwned === 'boolean'
     ? rootTarget.isClubOwned
     : Boolean(rootTarget.ctId || isCreator);
   const finishTarget = resolveClubMatchFinishTarget(group, rootTarget, currentUserId, isManager, isReadOnly, isClubOwned);
 
-  return { formattedDate, isDoubles, matchTitle, hasDesignated, rootTarget, isCreator, isManager, scope, isClubOwned, finishTarget };
+  return { formattedDate, isDoubles, matchTitle, hasDesignated, rootTarget, isCreator, isManager, scope, isPrivateOrCircle, isClubOwned, finishTarget };
 }

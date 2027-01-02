@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Modal } from '@/components/ui/modal';
 import type { ClubMatchItem, CoachItem } from './types';
 import { IndicarAnotadorCoachList } from './indicar-anotador-coach-list';
+import { IndicarAnotadorGuardianList } from './indicar-anotador-guardian-list';
 import { useIndicarAnotador } from './use-indicar-anotador';
 
 export interface IndicarAnotadorModalProps {
@@ -25,8 +26,8 @@ export function IndicarAnotadorModal({
     () => coaches.filter((c) => !c.status || c.status === 'ACTIVE'),
     [coaches],
   );
-  const { selectedCoachIds, submitting, error, toggleCoach, handleConfirm } =
-    useIndicarAnotador(match, activeCoaches, onOpenChange, onSuccess);
+  const { selectedCoachIds, guardians, submitting, error, toggleCoach, handleConfirm } =
+    useIndicarAnotador(open, match, activeCoaches, onOpenChange, onSuccess);
 
   if (!open || !match) return null;
 
@@ -59,6 +60,12 @@ export function IndicarAnotadorModal({
 
         <IndicarAnotadorCoachList
           coaches={activeCoaches}
+          selectedCoachIds={selectedCoachIds}
+          onToggleCoach={toggleCoach}
+        />
+
+        <IndicarAnotadorGuardianList
+          guardians={guardians}
           selectedCoachIds={selectedCoachIds}
           onToggleCoach={toggleCoach}
         />

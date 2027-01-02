@@ -12,6 +12,7 @@ export interface ActionsCellProps {
   isCreator: boolean;
   isManager: boolean;
   isClubOwned?: boolean;
+  isPrivateOrCircle?: boolean;
   canAnnotate?: boolean;
   isAnnotateInProgress?: boolean;
   canFinish?: boolean;
@@ -24,7 +25,7 @@ export interface ActionsCellProps {
 }
 
 export function ClubMatchActionsCell({
-  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, isClubOwned,
+  match: m, isReadOnly = false, hasDesignated, isCreator, isManager, isClubOwned, isPrivateOrCircle,
   canAnnotate, isAnnotateInProgress, canFinish,
   onAssign, onAnnotate, onFinish, onDelete, onRequestDelete, onEditInfo,
 }: ActionsCellProps) {
@@ -40,7 +41,7 @@ export function ClubMatchActionsCell({
       <td className="px-3 py-2.5 text-sm text-right whitespace-nowrap">
         <div className="inline-flex items-center gap-1">
           <ClubMatchActionButtons
-            match={m} isReadOnly={isReadOnly} hasDesignated={hasDesignated} isCreator={isCreator} isManager={isManager} isClubOwned={isClubOwned}
+            match={m} isReadOnly={isReadOnly} hasDesignated={hasDesignated} isCreator={isCreator} isManager={isManager} isClubOwned={isClubOwned} isPrivateOrCircle={isPrivateOrCircle}
             canAnnotate={canAnnotate} isAnnotateInProgress={isAnnotateInProgress} canFinish={canFinish}
             onAssign={onAssign} onAnnotate={onAnnotate} onFinish={onFinish} onDelete={onDelete} onEditInfo={onEditInfo}
             onOpenDeleteRequest={onRequestDelete ? () => setShowDeleteRequestModal(true) : undefined}

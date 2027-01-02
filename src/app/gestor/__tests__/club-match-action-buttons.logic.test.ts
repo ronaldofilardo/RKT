@@ -42,4 +42,18 @@ describe('Ações do Gestor em partidas externas de terceiros', () => {
     const target = resolveClubMatchFinishTarget(group, thirdParty, 'u-gestor', true, false, false);
     expect(target?.id).toBe('m-gestor');
   });
+
+  it('D1.B: oculta Indicar em partida PRIVATE/CIRCLE quando gestor não é o criador', () => {
+    const m = { ...makeMatch('m-circle', 'SCHEDULED'), createdByUserId: 'coach-1', visibility: 'CIRCLE', eventScope: 'PRIVATE_CLUB' };
+    const blocked = deriveClubMatchActionFlags({
+      match: m, isManager: true, isCreator: false, isClubOwned: true, isPrivateOrCircle: true,
+      hasOnAssign: true, hasOnAnnotate: true, hasOnFinish: false, hasOnDelete: true, hasOnDeleteRequest: false,
+    });
+    const allowed = deriveClubMatchActionFlags({
+      match: m, isManager: true, isCreator: true, isClubOwned: true, isPrivateOrCircle: true,
+      hasOnAssign: true, hasOnAnnotate: true, hasOnFinish: false, hasOnDelete: true, hasOnDeleteRequest: false,
+    });
+    expect(blocked.showAssign).toBe(false);
+    expect(allowed.showAssign).toBe(true);
+  });
 });

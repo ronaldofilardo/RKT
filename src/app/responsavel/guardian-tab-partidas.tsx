@@ -26,8 +26,17 @@ export function GuardianTabPartidas({ matches, loading, canCreateMatch }: TabPar
     return () => { active = false; };
   }, []);
 
+  const pendingDesignatedCount = matches.filter(
+    (m) => m.isDesignatedToMe && !m.myAnnotationId && m.state !== 'FINISHED' && m.state !== 'CANCELLED',
+  ).length;
+
   return (
     <div className="space-y-4">
+      {pendingDesignatedCount > 0 && (
+        <div role="status" className="rounded-lg border border-telemetry-blue/30 bg-telemetry-blue/10 px-3.5 py-2.5 text-xs font-medium text-telemetry-blue">
+          Você foi designado para anotar {pendingDesignatedCount} partida(s) abaixo.
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-telemetry-text-primary">

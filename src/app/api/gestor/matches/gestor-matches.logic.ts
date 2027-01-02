@@ -35,6 +35,7 @@ async function fetchClubMatchRowsPage(
         { ctId },
         ...buildStaffWindowConditions(staffLinks),
         { sourceMatch: { ctId, eventScope: 'PRIVATE_CLUB' } },
+        { sourceMatch: { ctId }, isOfficialClubAnnotation: true },
         ...buildPlayerSinceConditions(playerLinks),
         ...buildAthleteCreatorSinceConditions(athleteUserLinks),
       ],

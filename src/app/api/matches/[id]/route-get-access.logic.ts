@@ -25,11 +25,12 @@ export async function resolveGetMatchAccess(
   }
 
   let participantCtIds: string[] = [];
-  if (match.ctId && prisma.playerCT?.findMany) {
-    const raw = await prisma.playerCT.findMany({
-      where: { playerId: { in: participantPlayerIds }, status: 'ACTIVE', ctId: match.ctId },
-      select: { ctId: true },
-    });
+  const isOfficialDerived = Boolean(match.sourceMatchId && match.isOfficialClubAnnotation);
+  if (prisma.playerCT?.findMany && (match.ctId || isOfficialDerived)) {
+    const where = match.ctId
+      ? { playerId: { in: participantPlayerIds }, status: 'ACTIVE' as const, ctId: match.ctId }
+      : { playerId: { in: participantPlayerIds }, status: 'ACTIVE' as const };
+    const raw = await prisma.playerCT.findMany({ where, select: { ctId: true } });
     const playerCts = Array.isArray(raw) ? raw : [];
     participantCtIds = [...new Set(playerCts.map((pc) => pc.ctId))];
   }
@@ -44,7 +45,7 @@ export async function resolveGetMatchAccess(
     participantCtIds,
   };
 
-  if (!canReadMatch(actor, matchAccess)) {
+  if (!canReadMatch(actor, matchAccess, isOfficialDerived ? { allowParticipantClubGestor: true } : undefined)) {
     return {
       ok: false,
       response: NextResponse.json(

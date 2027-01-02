@@ -106,4 +106,15 @@ describe('filterActiveAssignedNotifications', () => {
     expect(result[0].id).toBe('n1');
     expect(prisma.notification.updateMany).not.toHaveBeenCalled();
   });
+
+  it('mantém designações ativas no contexto RESPONSAVEL mesmo quando a partida pertence a um CT', async () => {
+    const notifs = [{ id: 'n-resp', payload: { matchId: 'm-ct' } }] as unknown as Notification[];
+    (prisma.match.findMany as jest.Mock)
+      .mockResolvedValueOnce([{ id: 'm-ct', state: 'SCHEDULED', ctId: 'ct-1' }])
+      .mockResolvedValueOnce([]);
+
+    const result = await filterActiveAssignedNotifications(notifs, 'user-resp-1', 'RESPONSAVEL');
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe('n-resp');
+  });
 });

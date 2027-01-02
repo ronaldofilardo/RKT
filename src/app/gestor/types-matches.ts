@@ -74,6 +74,8 @@ export interface ClubMatchItem {
     scheduledAt: string | null;
     format: string;
     eventScope?: string;
+    createdByUserId?: string | null;
+    visibility?: string | null;
     matchType?: 'SINGLES' | 'DOUBLES';
     assignedCoachId?: string | null;
     assignedCoach?: { id: string; name: string; email?: string } | null;

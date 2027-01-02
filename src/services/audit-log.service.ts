@@ -59,5 +59,8 @@ async function appendChainedAudit(client: Prisma.TransactionClient, input: Write
  */
 export async function writeAuditLog(input: WriteAuditLogInput, tx?: Prisma.TransactionClient) {
   if (tx) return appendChainedAudit(tx, input);
-  return prisma.$transaction((innerTx) => appendChainedAudit(innerTx, input));
+  return prisma.$transaction((innerTx) => appendChainedAudit(innerTx, input), {
+    maxWait: 10000,
+    timeout: 15000,
+  });
 }

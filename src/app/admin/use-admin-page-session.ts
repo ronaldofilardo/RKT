@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ensureSessionHydrated, performLogout, redirectToLogin } from '@/lib/auth-client';
+import { ensureSessionHydrated } from '@/lib/auth-client';
 import { homeForArea, type AreaCode } from '@/core/access/areas';
 import { homeForProfileString } from '@/core/access/home';
 
@@ -10,7 +10,6 @@ export function useAdminPageSession(onReady: () => void) {
   const router = useRouter();
   const [, setUser] = useState<{ role: string } | null>(null);
   const [loading, setLoading] = useState(true);
-  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -33,13 +32,5 @@ export function useAdminPageSession(onReady: () => void) {
     return () => { active = false; };
   }, [router, onReady]);
 
-  const endSession = () => setLogoutConfirmOpen(true);
-
-  const confirmLogout = async () => {
-    setLogoutConfirmOpen(false);
-    await performLogout();
-    redirectToLogin();
-  };
-
-  return { router, loading, logoutConfirmOpen, setLogoutConfirmOpen, endSession, confirmLogout };
+  return { router, loading };
 }

@@ -65,7 +65,7 @@ export function ClubMatchRow({
       />
       <ClubMatchAnnotatorsCell group={group} matchTitle={meta.matchTitle} currentUserId={currentUserId} floating={floating} />
       <ClubMatchActionsCell
-        match={m} isReadOnly={isReadOnly} hasDesignated={meta.hasDesignated} isCreator={meta.isCreator} isManager={meta.isManager} isClubOwned={meta.isClubOwned}
+        match={m} isReadOnly={isReadOnly} hasDesignated={meta.hasDesignated} isCreator={meta.isCreator} isManager={meta.isManager} isClubOwned={meta.isClubOwned} isPrivateOrCircle={meta.isPrivateOrCircle}
         canAnnotate={annotateAction.canAnnotate} isAnnotateInProgress={annotateAction.isInProgress} canFinish={Boolean(meta.finishTarget)}
         onAssign={onAssign ? () => onAssign(meta.rootTarget) : undefined}
         onAnnotate={onAnnotate ? () => onAnnotate(annotateAction.target) : undefined}

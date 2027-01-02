@@ -41,9 +41,6 @@ export function useDashboardChromeSession(
       await performLogout();
     } catch (err) {
       logger.error('[logout] Erro', err);
-    } finally {
-      setLoggingOut(false);
-      setLogoutConfirmOpen(false);
     }
     if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
       window.location.replace('/login?exit=1');

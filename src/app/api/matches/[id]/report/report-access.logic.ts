@@ -28,7 +28,7 @@ export function checkReportAccess(
 
   const allowParticipantSanitizedReport = !match.sourceMatchId || Boolean(match.isOfficialClubAnnotation);
   const canRead = canReadMatch(actor, matchAccess, {
-    allowParticipantClubGestor: match.visibility !== 'PRIVATE',
+    allowParticipantClubGestor: match.visibility !== 'PRIVATE' || Boolean(match.sourceMatchId && match.isOfficialClubAnnotation),
     allowParticipantSanitizedReport,
   });
   if (!can(actor, 'report:view').allow || !canRead) {

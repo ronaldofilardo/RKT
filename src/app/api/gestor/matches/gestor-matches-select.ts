@@ -39,6 +39,7 @@ export const GESTOR_MATCH_SELECT = {
   sourceMatch: {
     select: {
       id: true, scheduledAt: true, format: true, eventScope: true, ctId: true,
+      createdByUserId: true, visibility: true,
       matchType: true,
       assignedCoachId: true, assignedCoach: { select: { id: true, name: true, email: true } },
       assignedCoaches: {

@@ -38,10 +38,11 @@ export function partitionAssignedNotifications(params: {
   const active: Notification[] = [];
   const finishedIds: string[] = [];
 
+  const enforceCt = Boolean(activeContextId && activeContextId !== 'RESPONSAVEL');
   for (const notif of notifications) {
     const targetId = getNotificationTargetId(notif);
     const matchRow = targetId ? matchById.get(targetId) : undefined;
-    if (activeContextId && matchRow && matchRow.ctId !== activeContextId) continue;
+    if (enforceCt && matchRow && matchRow.ctId !== activeContextId) continue;
 
     const isStillActive = !targetId || (activeMatchIds.has(targetId) && !userFinishedSourceIds.has(targetId));
     if (!isStillActive) {
