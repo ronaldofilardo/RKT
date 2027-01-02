@@ -7,6 +7,7 @@
     "dev:memory": "tsx scripts/db/preflight.ts --mode=development -- tsx scripts/db/check-local-migrations.ts --warn-only && node --max-old-space-size=4096 node_modules/next/dist/bin/next dev -H 0.0.0.0",
     "build": "tsx scripts/db/preflight.ts --mode=production && tsx scripts/db/deploy-migrate.ts && prisma generate && pnpm help:index && node --max-old-space-size=4096 node_modules/next/dist/bin/next build",
     "build:turbo": "pnpm help:index && node --max-old-space-size=4096 node_modules/next/dist/bin/next build --turbopack",
+    "deploy:check": "pnpm typecheck && pnpm lint && pnpm check:r03",
     "help:index": "node scripts/generate-help-search-index.mjs",
     "start": "tsx scripts/db/preflight.ts --mode=production && next start",
     "lint": "next lint",

@@ -82,7 +82,8 @@ const nextConfig: NextConfig = {
   },
   typescript: {
     tsconfigPath: "./tsconfig.json",
-    ignoreBuildErrors: false,
+    // Typecheck roda separado no CI (`pnpm typecheck` via `pnpm test:strict`) e pré-deploy.
+    ignoreBuildErrors: true,
   },
   async headers() {
     return [
