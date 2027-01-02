@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
-import { evaluateAccessGrant } from '@/core/billing/exemption-policy.logic';
-import { isGrantedGuardianPlanTier, type AccessGrantEvaluation, type GrantedGuardianPlanTier } from '@/core/billing/exemption-policy.types';
+import { evaluateAccessGrant, resolveMatchCountWindowStart } from '@/core/billing/exemption-policy.logic';
+import { isGrantedGuardianPlanTier, type AccessGrantEvaluation, type AccessGrantExemptionRecord, type GrantedGuardianPlanTier } from '@/core/billing/exemption-policy.types';
+import { countExemptionMatchesSince } from '@/services/billing-exemption-eval-helpers.logic';
 
 export interface ActiveExemptionBadgeInfo {
   accessSummary: string | null;
@@ -19,7 +20,8 @@ function formatAccessSummary(
     parts.push(isRenewingOr ? `Prazo ${r.cycleDays}d (ciclo ${evalRes.cycleNumber} · ${evalRes.daysRemaining}d)` : `Prazo (${evalRes.daysRemaining}d)`);
   }
   if (r.matchesEnabled && r.matchLimit) {
-    parts.push(r.timeEnabled && isRenewingOr ? `Franquia ${r.matchLimit} jogos/ciclo` : `Pacote ${r.matchLimit} jogos`);
+    const suffix = r.timeEnabled && isRenewingOr ? '/ciclo' : '';
+    parts.push(`${evalRes.matchesUsed}/${r.matchLimit} jogos${suffix}`);
   }
   return parts.join(r.combineMode === 'AND' ? ' E ' : ' OU ') || 'Isento';
 }
@@ -29,13 +31,13 @@ function formatDiscountSummary(r: { discountPercent: number | null; discountFixe
   return r.durationCycles ? `${amount} (${r.durationCycles} fat.)` : amount;
 }
 
-function applyExemptionRowToInfo(prev: ActiveExemptionBadgeInfo, r: any, now: Date): void {
+function applyExemptionRowToInfo(prev: ActiveExemptionBadgeInfo, r: any, matchesInWindow: number, now: Date): void {
   if (r.layer === 'FEE_DISCOUNT') {
     if (r.status === 'ACTIVE' && !prev.discountSummary) prev.discountSummary = formatDiscountSummary(r);
     return;
   }
   if (r.layer !== 'ACCESS_GRANT') return;
-  const evalRes = r.status === 'ACTIVE' ? evaluateAccessGrant(r, 0, now) : null;
+  const evalRes = r.status === 'ACTIVE' ? evaluateAccessGrant(r, matchesInWindow, now) : null;
   if (evalRes?.active) {
     prev.accessSummary = formatAccessSummary(r, evalRes);
     prev.grantedPlanTier = isGrantedGuardianPlanTier(r.grantedPlanTier) ? r.grantedPlanTier : null;
@@ -56,7 +58,7 @@ export async function loadActiveExemptionsMap(
 
   const rows = await prisma.billingExemption.findMany({
     where: {
-      status: { in: ['ACTIVE', 'EXHAUSTED'] },
+      status: { in: ['ACTIVE', 'EXHAUSTED', 'REVOKED'] },
       OR: [
         ...(userIds.length > 0 ? [{ userId: { in: userIds } }] : []),
         ...(ctIds.length > 0 ? [{ ctId: { in: ctIds } }] : []),
@@ -72,12 +74,24 @@ export async function loadActiveExemptionsMap(
     },
   });
 
-  for (const r of rows) {
+  const matchCounts = await Promise.all(
+    rows.map((r) => {
+      if (r.layer !== 'ACCESS_GRANT' || r.status !== 'ACTIVE' || !r.matchesEnabled) return Promise.resolve(0);
+      const since = resolveMatchCountWindowStart(r as unknown as AccessGrantExemptionRecord, now);
+      return countExemptionMatchesSince(
+        { ctId: r.ctId, userId: r.userId },
+        since,
+        isGrantedGuardianPlanTier(r.grantedPlanTier) ? r.grantedPlanTier : null,
+      );
+    }),
+  );
+
+  rows.forEach((r, idx) => {
     const key = r.ctId ? `CT:${r.ctId}` : r.userId ? `USER:${r.userId}` : null;
-    if (!key) continue;
+    if (!key) return;
     const prev = map.get(key) ?? { accessSummary: null, discountSummary: null, exemptionExpired: false, grantedPlanTier: null };
-    applyExemptionRowToInfo(prev, r, now);
+    applyExemptionRowToInfo(prev, r, matchCounts[idx] ?? 0, now);
     map.set(key, prev);
-  }
+  });
   return map;
 }

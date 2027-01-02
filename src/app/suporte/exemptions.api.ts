@@ -1,45 +1,20 @@
-import type {
-  AccessGrantEvaluation,
-  AccessGrantExemptionRecord,
-  ExemptionTargetType,
-  FeeDiscountExemptionRecord,
-} from '@/core/billing/exemption-policy.types';
-import type { ExemptionHistoryItemDto } from '@/core/billing/exemption-history.logic';
+import type { ExemptionTargetType } from '@/core/billing/exemption-policy.types';
 import type { GrantExemptionInput, RevokeExemptionInput } from '@/schemas/billing-exemption';
+import type {
+  ExemptionsHistoryApiResponse,
+  ExemptionsHistoryFiltersInput,
+  TargetExemptionsResponse,
+} from './exemptions-api.types';
 
-export interface ExemptionTargetProfile {
-  isGuardian: boolean;
-  isBasicGuardian: boolean;
-  hasActiveSubscription: boolean;
-}
-
-export interface TargetExemptionsResponse {
-  accessGrant: AccessGrantExemptionRecord | null;
-  accessEvaluation: AccessGrantEvaluation | null;
-  feeDiscount: FeeDiscountExemptionRecord | null;
-  trialBlockedByExemption: boolean;
-  targetProfile?: ExemptionTargetProfile;
-  history?: ExemptionHistoryItemDto[];
-}
-
-export interface ExemptionsHistoryFiltersInput {
-  q?: string;
-  status?: string;
-  layer?: string;
-  reasonCode?: string;
-  from?: string;
-  to?: string;
-  page?: number;
-  pageSize?: number;
-}
-
-export interface ExemptionsHistoryApiResponse {
-  items: ExemptionHistoryItemDto[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+export type {
+  ExemptionDependentItem,
+  ExemptionFamilyLinks,
+  ExemptionHolderItem,
+  ExemptionsHistoryApiResponse,
+  ExemptionsHistoryFiltersInput,
+  ExemptionTargetProfile,
+  TargetExemptionsResponse,
+} from './exemptions-api.types';
 
 export async function fetchTargetExemptions(
   targetType: ExemptionTargetType,

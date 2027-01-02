@@ -42,7 +42,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  return withAccessHandler(request, null, null, async ({ user }) => {
-    return postSessionResponse(request, { params }, user);
+  return withAccessHandler(request, null, null, async ({ user, actor }) => {
+    return postSessionResponse(request, { params }, user, actor);
   });
 }

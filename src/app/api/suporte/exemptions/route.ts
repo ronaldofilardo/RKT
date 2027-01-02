@@ -7,6 +7,7 @@ import { GrantExemptionSchema } from '@/schemas/billing-exemption';
 import { loadTargetExemptionState } from '@/services/billing-exemption-eval.service';
 import { grantBillingExemption } from './exemptions-grant.logic';
 import { loadExemptionTargetProfile } from './exemptions-target-guard.logic';
+import { loadExemptionFamilyLinks } from './exemptions-family-links.logic';
 import { mapExemptionHistoryItem, type PrismaExemptionHistoryRow } from './history/exemptions-history-mapper.logic';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
       const target = targetType === 'CT' ? { ctId: targetId } : { userId: targetId };
       // Executa loadTargetExemptionState antes de ler history para refletir EXHAUSTED + matchesUsedAtClose
       const state = await loadTargetExemptionState(target);
-      const [rawHistory, targetProfile] = await Promise.all([
+      const [rawHistory, targetProfile, familyLinks] = await Promise.all([
         prisma.billingExemption.findMany({
           where: target,
           orderBy: { grantedAt: 'desc' },
@@ -35,6 +36,7 @@ export async function GET(request: NextRequest) {
           },
         }),
         loadExemptionTargetProfile(targetType, targetId),
+        targetType === 'USER' ? loadExemptionFamilyLinks(targetId) : Promise.resolve(null),
       ]);
       const history = (rawHistory as unknown as PrismaExemptionHistoryRow[]).map((row) => mapExemptionHistoryItem(row));
       return NextResponse.json({
@@ -43,6 +45,7 @@ export async function GET(request: NextRequest) {
         feeDiscount: state.feeDiscount,
         trialBlockedByExemption: state.trialBlockedByExemption,
         targetProfile,
+        familyLinks,
         history,
       });
     } catch (error) {

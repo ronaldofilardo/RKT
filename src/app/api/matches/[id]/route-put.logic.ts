@@ -45,7 +45,7 @@ export async function handleMatchPut(
       );
     }
 
-    const effectiveCtId = match.ctId ?? match.sourceMatch?.ctId ?? null;
+    const effectiveCtId = match.ctId ?? null;
     const blocked = effectiveCtId ? await assertCtWritable(effectiveCtId) : await assertPersonalWritable(currentUserId, actor);
     if (blocked) return blocked;
 

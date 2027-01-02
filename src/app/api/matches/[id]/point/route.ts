@@ -38,6 +38,8 @@ export async function POST(
           data: parsed.data,
           userId: user?.id,
           userRole: user?.role,
+          activeArea: user?.activeArea ?? null,
+          activeContextId: user?.contextId ?? null,
         });
 
         return NextResponse.json({

@@ -51,7 +51,7 @@ export async function handleMatchDelete(
       );
     }
 
-    const effectiveCtId = match.ctId ?? match.sourceMatch?.ctId ?? gestorCtId;
+    const effectiveCtId = match.ctId ?? (isCreator ? null : gestorCtId);
     const blocked = await assertCtWritable(effectiveCtId);
     if (blocked) return blocked;
 

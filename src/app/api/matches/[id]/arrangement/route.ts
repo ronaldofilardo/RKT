@@ -7,7 +7,7 @@ import { ArrangementInputSchema } from '@/schemas/contracts';
 import { validateDoublesArrangement } from '@/core/scoring/doubles';
 import type { DoublesConfig, DoublesArrangement } from '@/core/scoring/types';
 import { logger } from '@/lib/logger';
-import { assertCtWritable } from '@/services/ct-billing-guard';
+import { assertMatchWritable } from '../match-personal-writable-guard.logic';
 import { updateArrangementTransaction } from './arrangement-transaction.logic';
 import { resolveArrangementServeIndex, validateArrangementTarget } from './arrangement-guard.logic';
 
@@ -47,7 +47,7 @@ export async function POST(
       const guardError = await validateArrangementTarget(match, id, actor);
       if (guardError) return guardError;
 
-      const blocked = await assertCtWritable(match.ctId);
+      const blocked = await assertMatchWritable(match.ctId, actor.userId, actor);
       if (blocked) return blocked;
 
       if (match.matchType !== 'DOUBLES') {

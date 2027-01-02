@@ -5,6 +5,7 @@ import { reportApiError } from '@/lib/api.logic';
 import { logger } from '@/lib/logger';
 import { resolveOrCreateAnnotation } from '@/services/match-resolve-annotation.logic';
 import { resolveAnnotationCtId } from '@/services/match-ct-id.logic';
+import { assertCanAnnotateTemplate, invalidatePostMatchCreationCaches } from '../../../match-annotate-guard.logic';
 import { flexibleIdValidator } from '@/schemas/common';
 
 const ParamsSchema = z.object({ templateId: flexibleIdValidator });
@@ -25,7 +26,10 @@ export async function POST(
       const mode = rawBody?.mode === 'create' ? 'create' : 'resolve';
       // `PARTICULAR` → null (corrige gravação indevida do CT do cartaz); sem contexto → inferência restrita a membros.
       const ctId = resolveAnnotationCtId(user);
+      const blocked = await assertCanAnnotateTemplate(templateId, user, actor, ctId);
+      if (blocked) return blocked;
       const result = await resolveOrCreateAnnotation(templateId, actor, mode, ctId);
+      if (result.created) invalidatePostMatchCreationCaches(user.id, ctId);
       return NextResponse.json(
         { matchId: result.matchId, created: result.created, state: result.state },
         { status: result.created ? 201 : 200 },

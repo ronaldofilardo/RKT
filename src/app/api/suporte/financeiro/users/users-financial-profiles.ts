@@ -58,7 +58,7 @@ export function deriveFinancialUserProfiles(user: FinancialUserQueryRow): string
   const athleteProfile = resolveAthleteProfile(user, allowEnded);
   if (athleteProfile) profiles.push(athleteProfile);
 
-  if (user.guardianLinks.length > 0) profiles.push('Responsável');
+  if (user.guardianLinks.length > 0 || (user.createdPlayers?.length ?? 0) > 0) profiles.push('Responsável');
   if (user.spectatingMatches.length > 0) profiles.push('Espectador');
 
   return profiles.length > 0 ? profiles : ['Anotador'];

@@ -37,13 +37,29 @@ function mapQuotaFallback(base: BaseFinancialUserItem, user: RawFinancialUserDat
 }
 
 function mapExemptUserStatus(base: BaseFinancialUserItem, user: RawFinancialUserData) {
+  const isClubExempt = user.exemptionTargetType === 'CT' || user.inheritedCoverage?.via === 'CT';
   const exemptPlanName = isGrantedGuardianPlanTier(user.exemptionGrantedPlanTier)
     ? `${GRANTED_GUARDIAN_PLAN_LABELS[user.exemptionGrantedPlanTier]} (Isento)`
-    : (user.clubName ? 'Isento (Clube)' : 'Isento');
+    : (isClubExempt ? 'Isento (Clube)' : 'Isento');
   return {
     ...base, status: 'EXEMPT', planTier: user.exemptionGrantedPlanTier ?? null,
     planName: exemptPlanName, canCreateMatch: true,
     message: user.exemptionSummary ?? 'Conta isenta de cobrança.',
+  };
+}
+
+function mapInheritedCoverageStatus(base: BaseFinancialUserItem, user: RawFinancialUserData) {
+  const cov = user.inheritedCoverage;
+  if (!cov) return null;
+  return {
+    ...base,
+    status: cov.isExempt ? 'EXEMPT' : 'ACTIVE',
+    planTier: cov.planTier ?? null,
+    planName: cov.planName,
+    exemptionSummary: cov.summary,
+    coveredByLabel: cov.coveredByLabel,
+    canCreateMatch: true,
+    message: cov.summary ?? cov.planName,
   };
 }
 
@@ -53,6 +69,8 @@ function mapNonSubscriptionStatus(base: BaseFinancialUserItem, user: RawFinancia
     return { ...base, status: 'CLOSED', planTier: user.subscription?.planTier ?? null, planName: 'Conta Encerrada', canCreateMatch: false, message: 'Conta encerrada.' };
   }
   if (user.isBillingExempt === true) return mapExemptUserStatus(base, user);
+  const inherited = mapInheritedCoverageStatus(base, user);
+  if (inherited) return inherited;
   if (user.isExemptionExpired === true && subStatus !== 'ACTIVE' && subStatus !== 'PAST_DUE') {
     return { ...base, status: 'EXEMPTION_EXPIRED', planName: 'Isenção Vencida', canCreateMatch: false, message: 'Isenção vencida — requer renovação ou assinatura.' };
   }

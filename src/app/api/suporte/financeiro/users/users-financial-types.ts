@@ -9,6 +9,17 @@ export interface RawFinancialSubscription {
   invoices?: Array<{ billingType: string | null; dueDate?: Date | null }>;
 }
 
+export interface InheritedCoverageInfo {
+  via: 'CT' | 'COACH' | 'FAMILY';
+  holderUserId?: string | null;
+  holderName: string;
+  isExempt: boolean;
+  planTier?: string | null;
+  planName: string;
+  coveredByLabel: string;
+  summary: string | null;
+}
+
 export interface RawFinancialUserData {
   id: string;
   name: string;
@@ -26,6 +37,8 @@ export interface RawFinancialUserData {
   isLinkedToClubPlan?: boolean;
   isBasicGuardian?: boolean;
   isClubOnlyMember?: boolean;
+  inheritedCoverage?: InheritedCoverageInfo | null;
+  coveredByLabel?: string | null;
   exemptionTargetType?: 'CT' | 'USER' | null;
   exemptionTargetId?: string | null;
   exemptionSummary?: string | null;
@@ -69,13 +82,17 @@ export interface FinancialUserQueryRow {
   coachAthleteLinks: Array<{ id: string; status: string }>;
   athleteProfile: {
     id: string;
-    coachAthleteLinks: Array<{ id: string }>;
+    guardianGate?: string | null;
+    createdByUserId?: string | null;
+    guardianLinks?: Array<{ guardianUserId: string; guardian?: { id: string; name: string } | null }>;
+    coachAthleteLinks: Array<{ id: string; coachUserId?: string; coach?: { id: string; name: string } | null }>;
     playerCts: Array<{
       status: string;
       ct: Omit<CtSummary, 'createdAt'>;
     }>;
   } | null;
   guardianLinks: Array<{ id: string }>;
+  createdPlayers?: Array<{ id: string }>;
   spectatingMatches: Array<{ id: string }>;
   subscriptions: RawFinancialSubscription[];
 }

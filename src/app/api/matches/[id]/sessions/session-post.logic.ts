@@ -3,8 +3,10 @@ import { checkMatchExists, getUserSessions, reactivateOrCreateSession } from '@/
 import { StartSessionInputSchema } from '@/schemas/session';
 import { logger } from '@/lib/logger';
 import { recordMatchAudit } from '@/services/match-audit.service';
+import { assertMatchWritable } from '../match-personal-writable-guard.logic';
 import { resumeSuspendedSession } from './session-resume.logic';
 import { buildSnapshotResponseFields, guardSessionMatch } from './session-post-helpers.logic';
+import type { Actor } from '@/core/access';
 
 type RLSUser = { id: string; role: string } | null | undefined;
 
@@ -12,6 +14,7 @@ export async function postSessionResponse(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
   user: RLSUser,
+  actor?: Actor | null,
 ): Promise<NextResponse> {
   try {
     const { id: matchId } = await params;
@@ -20,6 +23,8 @@ export async function postSessionResponse(
     const match = await checkMatchExists(matchId);
     const guard = guardSessionMatch(match as { isTemplate?: boolean; createdByUserId?: string | null; state: string } | null, user.id);
     if (guard || !match) return guard!;
+    const blocked = await assertMatchWritable((match as { ctId?: string | null }).ctId, user.id, actor);
+    if (blocked) return blocked;
 
     const parsedBody = StartSessionInputSchema.safeParse(await request.json().catch(() => ({})));
     const autoStarted = parsedBody.success ? (parsedBody.data.autoStarted ?? false) : false;

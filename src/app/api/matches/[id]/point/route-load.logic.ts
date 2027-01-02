@@ -2,7 +2,8 @@ import type { Prisma } from '@prisma/client';
 import { logger } from '@/lib/logger';
 import type { ScoringState } from '@/core/scoring/types';
 import { TransactionError, validateMatchAnnotatorPermission } from './route.logic';
-import { resolveCtAccessLevel } from '@/services/ct-billing-guard';
+import { assertPointMatchWritable } from './point-writable.logic';
+import type { PersonalWritableActorContext } from '../match-personal-writable-guard.logic';
 
 export interface PointTransactionResult {
   scoreState: ScoringState;
@@ -44,6 +45,7 @@ export async function loadMatchForPoint(
   userId: string | undefined,
   userRole: string | undefined,
   actorPlayerId: string | null = null,
+  actorCtx?: PersonalWritableActorContext | null,
 ): Promise<LoadPointMatchResult> {
   const match = await findMatchWithPlayers(tx, id);
 
@@ -55,18 +57,10 @@ export async function loadMatchForPoint(
   await validateMatchAnnotatorPermission(match, id, userId, userRole, tx, actorPlayerId);
 
   // Consultas sequenciais no mesmo `tx` (evita concorrência sobre uma única conexão de transação Prisma).
-  const accessLevel = match.ctId ? await resolveCtAccessLevel(match.ctId, tx) : null;
+  await assertPointMatchWritable(match.ctId, userId, tx, actorCtx);
   const existingPoint = clientEventId
     ? await tx.pointLog.findFirst({ where: { matchId: id, clientEventId }, select: { id: true, sequenceNumber: true } })
     : null;
-
-  if (accessLevel === 'READ_ONLY') {
-    throw new TransactionError(
-      'Clube em modo consulta. Assine para continuar anotando.',
-      403,
-      'READ_ONLY_MODE',
-    );
-  }
 
   if (existingPoint) {
     const rawState = match.scoreState as { state?: ScoringState } | null;

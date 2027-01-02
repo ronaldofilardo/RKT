@@ -87,4 +87,9 @@ describe('deriveFinancialUserProfiles', () => {
     }));
     expect(encerrado).toEqual(['Gestor']);
   });
+
+  it('reconhece titular FAMILY_ADULT-only como Responsável', () => {
+    const holder = deriveFinancialUserProfiles(makeQueryUser({ createdPlayers: [{ id: 'p-adult' }] }));
+    expect(holder).toEqual(['Responsável']);
+  });
 });

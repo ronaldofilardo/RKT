@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
+import { assertCtWritable } from '@/services/ct-billing-guard';
 import type { Actor } from '@/core/access';
+
+export type PersonalWritableActorContext = Pick<Actor, 'activeArea' | 'activeContextId'>;
 
 /** Bloqueia escrita pessoal (`ctId === null`) quando a conta está `PAST_DUE`, `INACTIVE` ou `EXPIRED`. */
 export async function assertPersonalWritable(
   userId: string,
-  actor?: Actor | null,
+  actor?: PersonalWritableActorContext | null,
 ): Promise<NextResponse | null> {
   if (typeof prisma.user?.findUnique !== 'function') return null;
   const dbUser = await prisma.user.findUnique({
@@ -33,8 +36,19 @@ export async function assertPersonalWritable(
     activeArea: actor?.activeArea ?? null,
     memberships: dbUser.memberships ?? [],
   });
-  if (billing.status === 'PAST_DUE' || billing.status === 'INACTIVE' || billing.status === 'EXPIRED') {
+  if (billing.status === 'PAST_DUE' || billing.status === 'INACTIVE' || billing.status === 'EXPIRED' || !billing.canCreateMatch) {
     return NextResponse.json({ error: 'READ_ONLY_MODE', message: billing.message }, { status: 403 });
   }
   return null;
+}
+
+/** Valida escrita para partidas de CT ou pessoais de forma simétrica. */
+export async function assertMatchWritable(
+  ctId: string | null | undefined,
+  userId: string,
+  actor?: Actor | null,
+): Promise<NextResponse | null> {
+  if (ctId) return assertCtWritable(ctId);
+  if (!userId) return null;
+  return assertPersonalWritable(userId, actor);
 }

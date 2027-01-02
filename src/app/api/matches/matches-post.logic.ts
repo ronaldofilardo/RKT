@@ -12,6 +12,7 @@ import { resolveMatchCtId } from '@/services/match-ct-id.logic';
 import { findDuplicateMatch } from '@/services/match-duplicate.service';
 import { ConflictError } from '@/lib/errors';
 import { getActor } from '@/services/accessService';
+import { invalidateRelatedBillingActors } from '@/services/billing-cache-cascade.logic';
 import { checkMatchCreationQuota } from './match-billing-quota.logic';
 import { assertCtWritable, invalidateCtAccessCache } from '@/services/ct-billing-guard';
 import type { RLSUser } from '@/lib/rls-context';
@@ -88,6 +89,7 @@ export async function postMatchResponse(
 
     const record = await createMatchRecord(input, currentUserId, user, force);
     if (resolvedCtId) invalidateCtAccessCache(resolvedCtId);
+    void invalidateRelatedBillingActors(currentUserId);
     return NextResponse.json({ data: record, ...(record && typeof record === 'object' ? record : {}) }, { status: 201 });
   } catch (error) {
     return handlePostMatchError(error);

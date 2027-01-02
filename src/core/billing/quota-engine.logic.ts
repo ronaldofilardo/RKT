@@ -33,7 +33,7 @@ function buildExemptOrInternalState(input: QuotaEvaluationInput): BillingAccount
       message: 'Acesso administrativo ilimitado.',
     };
   }
-  if (input.activeArea === 'RESPONSAVEL' && input.canOperate === false && !input.hasActivePaidPlan) {
+  if (input.canOperate === false && !input.hasActivePaidPlan) {
     return {
       status: 'EXEMPT', target: 'RESPONSAVEL', planId: null, matchesUsed: input.matchesCount, matchesLimit: null,
       daysRemaining: null, daysLimit: null, canCreateMatch: false, canAddAthletes: false,

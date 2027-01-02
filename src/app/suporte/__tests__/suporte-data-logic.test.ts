@@ -24,6 +24,15 @@ describe('data-logic (busca de dados do Painel do Suporte)', () => {
     expect(asFetchMock()).toHaveBeenCalledWith('/api/users');
   });
 
+  it('fetchUsers concatena páginas quando nextCursor é retornado', async () => {
+    asFetchMock()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ items: [{ id: 'u1' }], nextCursor: 'u1' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ items: [{ id: 'u2' }], nextCursor: null }) });
+    expect(await fetchUsers()).toEqual([{ id: 'u1' }, { id: 'u2' }]);
+    expect(asFetchMock()).toHaveBeenNthCalledWith(1, '/api/users');
+    expect(asFetchMock()).toHaveBeenNthCalledWith(2, '/api/users?cursor=u1');
+  });
+
   it('fetchMemberships retorna os itens de /api/memberships', async () => {
     mockFetchResponse(true, { items: [{ id: 'm1' }] });
     expect(await fetchMemberships()).toEqual([{ id: 'm1' }]);

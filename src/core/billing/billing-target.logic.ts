@@ -23,7 +23,7 @@ const FREE_OR_INTERNAL_AREAS = new Set(['ADMIN', 'SUPORTE']);
 export function resolveBillingTarget(
   input: Pick<QuotaEvaluationInput, 'role' | 'activeContextId' | 'activeArea' | 'canOperate'>,
 ): BillingTarget | null {
-  if (input.activeArea === 'RESPONSAVEL') {
+  if (input.activeArea === 'RESPONSAVEL' || input.activeContextId === 'RESPONSAVEL') {
     return 'RESPONSAVEL';
   }
   if (input.activeArea && FREE_OR_INTERNAL_AREAS.has(input.activeArea)) return null;
@@ -46,7 +46,7 @@ export function resolveBillingTarget(
 export function hasEligibleAccessExemption(input: QuotaEvaluationInput): boolean {
   const ex = input.accessExemption;
   if (!ex || (!ex.active && !ex.cycleQuotaReached)) return false;
-  if (input.activeArea === 'RESPONSAVEL' && input.canOperate === false) {
+  if (input.canOperate === false) {
     return isGrantedGuardianPlanTier(ex.grantedPlanTier);
   }
   return true;

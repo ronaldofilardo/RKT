@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import type { Actor } from '@/core/access';
 import type { RLSUser } from '@/lib/rls-context';
 import { resolveCtAccessLevel } from '@/services/ct-billing-guard';
+import { isNonCtContextId } from '@/services/match-ct-id.logic';
 import { resolveUserBillingState } from '@/app/api/auth/me/me-billing.logic';
 
 const READ_ONLY_STATUSES = new Set(['EXPIRED', 'PAST_DUE', 'INACTIVE']);
@@ -27,7 +28,7 @@ export async function isMatchReadOnlyExpired(
   if (user.role === 'ADMIN') return false;
   if (typeof prisma.trainingCenter?.findUnique !== 'function') return false;
 
-  if (user.contextId && user.contextId !== 'PARTICULAR' && user.activeArea !== 'ATLETA') {
+  if (user.contextId && !isNonCtContextId(user.contextId) && user.activeArea !== 'ATLETA') {
     const level = await resolveCtAccessLevel(user.contextId);
     return level === 'READ_ONLY';
   }

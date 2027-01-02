@@ -3,10 +3,12 @@ import {
   evaluateAccessGrant,
   resolveMatchCountWindowStart,
 } from '@/core/billing/exemption-policy.logic';
-import type {
-  AccessGrantEvaluation,
-  AccessGrantExemptionRecord,
-  FeeDiscountExemptionRecord,
+import {
+  isGrantedGuardianPlanTier,
+  type AccessGrantEvaluation,
+  type AccessGrantExemptionRecord,
+  type FeeDiscountExemptionRecord,
+  type GrantedGuardianPlanTier,
 } from '@/core/billing/exemption-policy.types';
 import { countExemptionMatchesSince, markExemptionExhausted } from './billing-exemption-eval-helpers.logic';
 
@@ -15,6 +17,7 @@ export interface TargetExemptionState {
   accessEvaluation: AccessGrantEvaluation | null;
   feeDiscount: FeeDiscountExemptionRecord | null;
   trialBlockedByExemption: boolean;
+  lastClosedAccessPlanTier?: GrantedGuardianPlanTier | null;
 }
 
 const EMPTY_STATE: TargetExemptionState = {
@@ -22,6 +25,7 @@ const EMPTY_STATE: TargetExemptionState = {
   accessEvaluation: null,
   feeDiscount: null,
   trialBlockedByExemption: false,
+  lastClosedAccessPlanTier: null,
 };
 
 export async function loadTargetExemptionState(
@@ -37,7 +41,11 @@ export async function loadTargetExemptionState(
 
   const activeAccess = (rows.find((r) => r.layer === 'ACCESS_GRANT' && r.status === 'ACTIVE') ?? null) as AccessGrantExemptionRecord | null;
   const feeDiscount = (rows.find((r) => r.layer === 'FEE_DISCOUNT' && r.status === 'ACTIVE') ?? null) as FeeDiscountExemptionRecord | null;
-  let trialBlockedByExemption = rows.some((r) => r.layer === 'ACCESS_GRANT' && (r.status === 'REVOKED' || r.status === 'EXHAUSTED'));
+  const closedAccess = rows.find((r) => r.layer === 'ACCESS_GRANT' && (r.status === 'REVOKED' || r.status === 'EXHAUSTED'));
+  let trialBlockedByExemption = Boolean(closedAccess);
+  let lastClosedAccessPlanTier: GrantedGuardianPlanTier | null = isGrantedGuardianPlanTier(closedAccess?.grantedPlanTier)
+    ? closedAccess.grantedPlanTier
+    : null;
 
   let accessEvaluation: AccessGrantEvaluation | null = null;
   if (activeAccess) {
@@ -53,6 +61,7 @@ export async function loadTargetExemptionState(
         activeAccess.matchesEnabled ? matchesInWindow : undefined,
       );
       trialBlockedByExemption = true;
+      lastClosedAccessPlanTier = isGrantedGuardianPlanTier(activeAccess.grantedPlanTier) ? activeAccess.grantedPlanTier : null;
     }
   }
 
@@ -61,5 +70,6 @@ export async function loadTargetExemptionState(
     accessEvaluation,
     feeDiscount,
     trialBlockedByExemption,
+    lastClosedAccessPlanTier,
   };
 }

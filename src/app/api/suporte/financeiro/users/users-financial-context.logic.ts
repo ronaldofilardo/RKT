@@ -20,14 +20,26 @@ export function pickEffectiveSubscription(
   return activeGestorMembership && gestorCtSub ? gestorCtSub : personalSub;
 }
 
-export function resolveClubContext(user: FinancialUserQueryRow) {
+export function resolveClubContext(
+  user: FinancialUserQueryRow,
+  exemptionsMap?: Map<string, ActiveExemptionBadgeInfo>,
+) {
   const activeMemberships = user.memberships.filter((m) => m.status === 'ACTIVE' && isCtOperational(m.ct));
   const endedMembership = user.memberships.find((m) => m.status === 'ENDED' && m.ct);
   const activePlayerCts = (user.athleteProfile?.playerCts ?? []).filter((pc) => pc.status === 'ACTIVE' && isCtOperational(pc.ct));
   const endedPlayerCt = (user.athleteProfile?.playerCts ?? []).find((pc) => pc.status === 'ENDED' && pc.ct);
-  const clubName = activeMemberships[0]?.ct?.name ?? activePlayerCts[0]?.ct?.name ?? endedMembership?.ct?.name ?? endedPlayerCt?.ct?.name ?? null;
-  const isActiveClubExempt = activeMemberships.some((m) => Boolean(m.ct?.billingExempt))
-    || activePlayerCts.some((pc) => Boolean(pc.ct?.billingExempt));
+  // Evita vazar o nome de um clube encerrado quando a conta está ativa e desvinculada.
+  const activeClubName = activeMemberships[0]?.ct?.name ?? activePlayerCts[0]?.ct?.name ?? null;
+  const clubName = user.isActive ? activeClubName : (activeClubName ?? endedMembership?.ct?.name ?? endedPlayerCt?.ct?.name ?? null);
+  const isCtExempt = (ct: { id: string; billingExempt: boolean } | null | undefined) => {
+    if (!ct) return false;
+    const exInfo = exemptionsMap?.get(`CT:${ct.id}`);
+    if (exInfo?.accessSummary) return true;
+    if (exInfo?.exemptionExpired) return false;
+    return Boolean(ct.billingExempt);
+  };
+  const isActiveClubExempt = activeMemberships.some((m) => isCtExempt(m.ct))
+    || activePlayerCts.some((pc) => isCtExempt(pc.ct));
   const hasOtherPayingCt = activeMemberships.some((m) => m.ct?.subscriptions.some((s) => s.status === 'ACTIVE'))
     || activePlayerCts.some((pc) => pc.ct?.subscriptions.some((s) => s.status === 'ACTIVE'));
   const activeGestorMembership = activeMemberships.find((m) => m.kind === 'GESTOR' && m.ct);

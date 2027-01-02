@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { ApiError } from '@/lib/errors';
 import { computeCycleWindow } from '@/core/billing/exemption-policy.logic';
 import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
-import { invalidateActor } from '@/services/accessService';
+import { invalidateRelatedBillingActors } from '@/services/billing-cache-cascade.logic';
 import { notifyExemptionRecipients } from './exemptions-notify.logic';
 import { restoreSubscriptionsAfterDiscountRevoke } from './exemptions-asaas-sync.logic';
 import { computeExemptionMatchesUsedSnapshot } from './exemptions-close-snapshot.logic';
@@ -90,7 +90,7 @@ export async function revokeBillingExemption(
       : applyImmediateRevoke(tx, existing, actorUserId, reason, now, matchesUsedAtClose)
   ));
   if (existing.ctId) invalidateCtAccessCache(existing.ctId);
-  if (existing.userId) invalidateActor(existing.userId);
+  if (existing.userId) void invalidateRelatedBillingActors(existing.userId);
   if (existing.layer === 'FEE_DISCOUNT') {
     await restoreSubscriptionsAfterDiscountRevoke(existing.id);
   }

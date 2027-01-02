@@ -44,9 +44,16 @@ export const FINANCIAL_USER_SELECT = {
   athleteProfile: {
     select: {
       id: true,
+      guardianGate: true,
+      createdByUserId: true,
+      guardianLinks: {
+        where: { status: 'ACTIVE', revokedAt: null },
+        select: { guardianUserId: true, guardian: { select: { id: true, name: true } } },
+        take: 1,
+      },
       coachAthleteLinks: {
         where: { status: 'ACTIVE' },
-        select: { id: true },
+        select: { id: true, coachUserId: true, coach: { select: { id: true, name: true } } },
         take: 1,
       },
       playerCts: {
@@ -56,15 +63,9 @@ export const FINANCIAL_USER_SELECT = {
           status: true,
           ct: {
             select: {
-              id: true,
-              name: true,
-              status: true,
-              closureStatus: true,
-              billingExempt: true,
+              id: true, name: true, status: true, closureStatus: true, billingExempt: true,
               subscriptions: {
-                where: { status: 'ACTIVE' },
-                orderBy: { updatedAt: 'desc' },
-                take: 1,
+                where: { status: 'ACTIVE' }, orderBy: { updatedAt: 'desc' }, take: 1,
                 select: { id: true, planTier: true, cycle: true, status: true },
               },
             },
@@ -74,7 +75,12 @@ export const FINANCIAL_USER_SELECT = {
     },
   },
   guardianLinks: {
-    where: { status: 'ACTIVE', revokedAt: null },
+    where: { status: { in: ['ACTIVE', 'INVITED', 'EMANCIPATED'] }, revokedAt: null },
+    select: { id: true },
+    take: 1,
+  },
+  createdPlayers: {
+    where: { guardianGate: 'FAMILY_ADULT' as any },
     select: { id: true },
     take: 1,
   },
@@ -84,8 +90,8 @@ export const FINANCIAL_USER_SELECT = {
     take: 1,
   },
   subscriptions: {
-    orderBy: { createdAt: 'desc' },
-    take: 1,
+    orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+    take: 3,
     include: { invoices: { orderBy: { createdAt: 'desc' }, take: 1 } },
   },
 } satisfies Prisma.UserSelect;

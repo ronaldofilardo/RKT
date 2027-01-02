@@ -27,6 +27,7 @@ export interface FinancialUserItem {
   canCreateMatch: boolean;
   message: string;
   isClubOnlyMember?: boolean;
+  coveredByLabel?: string | null;
   exemptionTargetType?: 'CT' | 'USER' | null;
   exemptionTargetId?: string | null;
   exemptionSummary?: string | null;

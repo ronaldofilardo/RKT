@@ -8,6 +8,7 @@ import { withAccessHandler } from '@/lib/access-handler';
 const UsersQuerySchema = z.object({
   cursor: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(200),
+  q: z.string().trim().min(1).max(120).optional(),
 });
 
 export async function GET(request: NextRequest) {
@@ -16,13 +17,28 @@ export async function GET(request: NextRequest) {
       const parsed = UsersQuerySchema.safeParse({
         cursor: request.nextUrl.searchParams.get('cursor') ?? undefined,
         limit: request.nextUrl.searchParams.get('limit') ?? undefined,
+        q: request.nextUrl.searchParams.get('q') ?? undefined,
       });
       if (!parsed.success) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }, { status: 400 });
       }
-      const { cursor, limit } = parsed.data;
+      const { cursor, limit, q } = parsed.data;
+      const digits = q ? q.replace(/\D/g, '') : '';
+      const where = q
+        ? {
+            OR: [
+              { name: { contains: q, mode: 'insensitive' as const } },
+              { email: { contains: q, mode: 'insensitive' as const } },
+              ...(digits ? [{ cpf: { contains: digits } }] : []),
+            ],
+          }
+        : undefined;
       const raw = await prisma.user.findMany({
-        select: { id: true, name: true, email: true, cpf: true, role: true, canOperate: true, isActive: true, createdAt: true },
+        ...(where ? { where } : {}),
+        select: {
+          id: true, name: true, email: true, cpf: true, role: true,
+          canOperate: true, isActive: true, billingExempt: true, createdAt: true,
+        },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit + 1,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -39,7 +55,7 @@ export async function GET(request: NextRequest) {
           select: { userId: true, playerCts: { where: { status: 'ACTIVE' }, select: { id: true } } },
         }),
         prisma.guardianLink.findMany({
-          where: { guardianUserId: { in: userIds }, status: 'ACTIVE' },
+          where: { guardianUserId: { in: userIds }, status: { in: ['ACTIVE', 'INVITED', 'EMANCIPATED'] }, revokedAt: null },
           select: { guardianUserId: true },
         }),
       ]);

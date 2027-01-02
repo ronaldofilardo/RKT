@@ -13,6 +13,7 @@ export function buildBaseUserItem(user: RawFinancialUserData) {
     adjustmentUrgency: 'NONE' as AdjustmentUrgency, reajusteNotifiedAt: null as string | null,
     matchesUsed: user.matchesCount, matchesLimit: null as number | null, daysRemaining: null as number | null,
     isClubOnlyMember: Boolean(user.isClubOnlyMember),
+    coveredByLabel: user.coveredByLabel ?? null,
     exemptionTargetType: user.exemptionTargetType ?? null,
     exemptionTargetId: user.exemptionTargetId ?? null,
     exemptionSummary: user.exemptionSummary ?? null,

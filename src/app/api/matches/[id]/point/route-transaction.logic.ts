@@ -20,16 +20,15 @@ export async function runPointTransaction(params: {
   data: PointFlowInput;
   userId?: string;
   userRole?: string;
+  activeArea?: string | null;
+  activeContextId?: string | null;
 }): Promise<PointTransactionResult | null> {
-  const { matchId, data, userId, userRole } = params;
+  const { matchId, data, userId, userRole, activeArea, activeContextId } = params;
 
   return prisma.$transaction(async (tx) => {
     const loaded = await loadMatchForPoint(
-      tx,
-      matchId,
-      data.clientEventId,
-      userId,
-      userRole,
+      tx, matchId, data.clientEventId, userId, userRole, null,
+      { activeArea: activeArea ?? null, activeContextId: activeContextId ?? null },
     );
     if (loaded.kind === 'existing') return loaded.result;
     const match = loaded.match;

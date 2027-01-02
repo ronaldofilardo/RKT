@@ -7,7 +7,7 @@ import { finishMatch } from '@/services/matchService';
 import { FinishMatchInputSchema } from '@/schemas/contracts';
 import { markAssignedNotificationsRead } from './finish-notify.logic';
 import { cascadeFinishMatchGroup, finishRootOrTemplateAndCascade, resolveFinishAuthority } from './finish-cascade.logic';
-import { assertCtWritable } from '@/services/ct-billing-guard';
+import { assertMatchWritable } from '../match-personal-writable-guard.logic';
 import { flexibleIdValidator } from '@/schemas/common';
 import { recordMatchAudit } from '@/services/match-audit.service';
 
@@ -65,7 +65,7 @@ async function handleMatchFinish(
 
   const authority = resolveFinishAuthority(match, actor, user.id);
   if (!authority.canFinish) return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para alterar o estado desta partida' }, { status: 403 });
-  const blocked = await assertCtWritable(match.ctId);
+  const blocked = await assertMatchWritable(match.ctId, user.id, actor);
   if (blocked) return blocked;
 
   const isRootOrDone = Boolean(match.isTemplate || match.isPublicTemplate || match.state === 'FINISHED');

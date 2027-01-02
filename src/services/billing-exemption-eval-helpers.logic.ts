@@ -1,50 +1,8 @@
 import { prisma } from '@/lib/prisma';
-import type { GrantedGuardianPlanTier } from '@/core/billing/exemption-policy.types';
 import { invalidateCtAccessCache } from './ct-billing-cache.logic';
 import { clearActorCache } from './access-actor-cache.logic';
 
-const FAMILY_DEPENDENT_QUOTA = 3;
-
-async function findCoveredFamilyDependentUserIds(guardianUserId: string): Promise<string[]> {
-  if (typeof prisma.guardianLink?.findMany !== 'function') return [];
-  const links = await prisma.guardianLink.findMany({
-    where: {
-      guardianUserId,
-      status: 'ACTIVE',
-      revokedAt: null,
-      player: { playerCts: { none: { status: 'ACTIVE' } } },
-    },
-    orderBy: [{ confirmedAt: 'asc' }, { createdAt: 'asc' }],
-    select: { player: { select: { userId: true } } },
-    take: FAMILY_DEPENDENT_QUOTA,
-  });
-  return links
-    .map((item) => item.player?.userId)
-    .filter((uid): uid is string => Boolean(uid));
-}
-
-export async function countExemptionMatchesSince(
-  target: { ctId?: string | null; userId?: string | null },
-  since: Date,
-  grantedPlanTier?: GrantedGuardianPlanTier | null,
-): Promise<number> {
-  if (typeof prisma.match?.count !== 'function') return 0;
-  if (target.ctId) {
-    return prisma.match.count({
-      where: { ctId: target.ctId, isTemplate: false, isPublicTemplate: false, createdAt: { gte: since } },
-    });
-  }
-  const baseUserId = target.userId ?? '';
-  if (!baseUserId) return 0;
-  const userIds = grantedPlanTier === 'FAMILY'
-    ? [baseUserId, ...(await findCoveredFamilyDependentUserIds(baseUserId))]
-    : [baseUserId];
-  const createdByFilter = userIds.length > 1 ? { in: userIds } : baseUserId;
-  // Não filtra deletedAt: null — impede fraude de apagar partidas para ganhar créditos infinitos.
-  return prisma.match.count({
-    where: { createdByUserId: createdByFilter, ctId: null, isTemplate: false, isPublicTemplate: false, createdAt: { gte: since } },
-  });
-}
+export { countExemptionMatchesSince } from './billing-exemption-count.logic';
 
 export async function markExemptionExhausted(
   exemptionId: string,

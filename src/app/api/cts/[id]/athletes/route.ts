@@ -33,7 +33,21 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       orderBy: { player: { name: 'asc' } },
       select: {
         id: true, playerId: true, ctId: true, status: true, initiatedBy: true, since: true, endedAt: true,
-        player: { select: { name: true } },
+        player: {
+          select: {
+            name: true,
+            birthDate: true,
+            guardianLinks: {
+              where: { status: 'ACTIVE', revokedAt: null },
+              select: {
+                id: true,
+                guardianUserId: true,
+                relation: true,
+                guardian: { select: { id: true, name: true, email: true } },
+              },
+            },
+          },
+        },
       },
     });
     return NextResponse.json({ items }, { status: 200 });

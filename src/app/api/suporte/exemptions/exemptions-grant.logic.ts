@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { invalidateCtAccessCache } from '@/services/ct-billing-guard';
-import { invalidateActor } from '@/services/accessService';
+import { invalidateRelatedBillingActors } from '@/services/billing-cache-cascade.logic';
 import {
   assertNoActiveSubscriptionForAccessGrant,
   notifyExemptionRecipients,
@@ -63,7 +63,7 @@ export async function grantBillingExemption(actorUserId: string, input: GrantExe
   });
 
   if (isCt) invalidateCtAccessCache(input.targetId);
-  else invalidateActor(input.targetId);
+  else void invalidateRelatedBillingActors(input.targetId);
   const createdDiscount = created.find((item) => item.layer === 'FEE_DISCOUNT');
   if (createdDiscount) {
     await applyDiscountToActiveSubscription(input.targetType, input.targetId, createdDiscount as any);

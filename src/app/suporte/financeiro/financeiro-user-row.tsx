@@ -75,8 +75,10 @@ export function FinanceiroUserRow({ user, onReajusteNotified, onManageExemption,
       <td className="p-3">
         <div className="flex items-center justify-between gap-2">
           <FinanceiroReajusteBadge user={user} onNotified={onReajusteNotified} />
-          {user.isClubOnlyMember ? (
-            <span className="text-[11px] font-medium text-telemetry-text-muted whitespace-nowrap">Via Academia</span>
+          {user.isClubOnlyMember || user.coveredByLabel ? (
+            <span className="text-[11px] font-medium text-telemetry-text-muted whitespace-nowrap">
+              {user.coveredByLabel ?? 'Via Academia'}
+            </span>
           ) : (
             onManageExemption && !isStaff && (
               <button

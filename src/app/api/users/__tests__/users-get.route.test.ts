@@ -69,10 +69,34 @@ describe('GET /api/users (cursor pagination e flags PF)', () => {
       select: { userId: true, playerCts: { where: { status: 'ACTIVE' }, select: { id: true } } },
     }));
     expect(mockGuardianLinkFindMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { guardianUserId: { in: ['u1', 'u2'] }, status: 'ACTIVE' },
+      where: { guardianUserId: { in: ['u1', 'u2'] }, status: { in: ['ACTIVE', 'INVITED', 'EMANCIPATED'] }, revokedAt: null },
     }));
     expect(json.items[0]).toMatchObject({ hasPlayer: true, hasPlayerCt: true, hasGuardianLink: false });
     expect(json.items[1]).toMatchObject({ hasPlayer: false, hasPlayerCt: false, hasGuardianLink: true });
+  });
+
+  it('filtra por q (nome, e-mail ou CPF) e retorna billingExempt', async () => {
+    mockUserFindMany.mockResolvedValue([
+      {
+        id: 'u9', name: 'Maria Resp', email: 'maria@x.com', cpf: '12345678900',
+        role: 'ANNOTATOR', canOperate: false, isActive: true, billingExempt: true, createdAt: new Date(),
+      },
+    ]);
+    const res = await GET(new NextRequest('http://localhost/api/users?q=123.456.789-00'));
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mockUserFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: {
+        OR: [
+          { name: { contains: '123.456.789-00', mode: 'insensitive' } },
+          { email: { contains: '123.456.789-00', mode: 'insensitive' } },
+          { cpf: { contains: '12345678900' } },
+        ],
+      },
+      select: expect.objectContaining({ billingExempt: true }),
+    }));
+    expect(json.items[0]).toMatchObject({ id: 'u9', billingExempt: true });
   });
 
   it('rejeita limit inválido com 400 VALIDATION_ERROR', async () => {

@@ -25,7 +25,10 @@ export async function POST(
           if (link.guardianUserId !== user.id) {
             return { status: 403 as const, body: { error: 'FORBIDDEN', message: 'Apenas o responsável indicado pode confirmar' } };
           }
-          const updated = await tx.guardianLink.update({ where: { id }, data: { confirmedAt: new Date() } });
+          const updated = await tx.guardianLink.update({
+            where: { id },
+            data: { confirmedAt: new Date(), status: 'ACTIVE' },
+          });
           return { status: 200 as const, body: updated };
         },
       );

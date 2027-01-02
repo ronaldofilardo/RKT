@@ -3,14 +3,15 @@ import { logger } from '@/lib/logger';
 import { MatchStateInputSchema } from '@/schemas/contracts';
 import { transitionMatchState } from '@/services/matchService';
 import { prisma } from '@/lib/prisma';
-import { assertCtWritable } from '@/services/ct-billing-guard';
+import { assertMatchWritable } from '../match-personal-writable-guard.logic';
 import { checkCanModifyMatchState, reportTransitionFailure } from './state-route-guards.logic';
+import type { Actor } from '@/core/access';
 
 type RLSUser = { id: string; role: string } | null | undefined;
 
 export async function patchMatchState(
   request: NextRequest,
-  { params, user }: { params: Promise<{ id: string }>; user?: RLSUser }
+  { params, user, actor }: { params: Promise<{ id: string }>; user?: RLSUser; actor?: Actor | null }
 ) {
   try {
     const { id } = await params;
@@ -39,7 +40,7 @@ export async function patchMatchState(
       return NextResponse.json({ error: 'FORBIDDEN', message: 'Sem permissão para alterar o estado desta partida' }, { status: 403 });
     }
 
-    const blocked = await assertCtWritable(match.ctId);
+    const blocked = await assertMatchWritable(match.ctId, user?.id ?? '', actor);
     if (blocked) return blocked;
 
     if (match.state === 'FINISHED' && parsed.data.state === 'FINISHED' && !parsed.data.allowScoreEdit) {

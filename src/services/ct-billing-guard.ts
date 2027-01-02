@@ -5,7 +5,9 @@ import { calculateBillingState } from '@/core/billing/quota-engine.logic';
 import { isCtBillingExemptActive } from '@/domain/billing-exempt-rules';
 import { loadTargetExemptionState } from './billing-exemption-eval.service';
 import { EFFECTIVE_CT_SUBSCRIPTION_STATUSES } from './ct-subscription-select.logic';
-import { getCachedCtAccess, invalidateCtAccessCache, setCachedCtAccess } from './ct-billing-cache.logic';
+import {
+  getCachedCtAccess, getCachedCtReadOnlyMessage, invalidateCtAccessCache, normalizeCtLookupId, setCachedCtAccess,
+} from './ct-billing-cache.logic';
 
 export { invalidateCtAccessCache };
 export { resolveActiveCtId, hasPersonalActiveSubscription } from './ct-billing-helpers.logic';
@@ -16,43 +18,34 @@ type CtLookupDb = Pick<Prisma.TransactionClient, 'trainingCenter'>;
 /** Resolve o nível de acesso operacional do CT/clube (cache TTL 60s). */
 export async function resolveCtAccessLevel(ctId: string, db: CtLookupDb = prisma): Promise<CtAccessLevel> {
   if (typeof db.trainingCenter?.findUnique !== 'function') return 'FULL';
-
-  const cached = getCachedCtAccess(ctId);
+  const id = normalizeCtLookupId(ctId);
+  const cached = getCachedCtAccess(id);
   if (cached) return cached;
 
   const ct = await db.trainingCenter.findUnique({
-    where: { id: ctId },
+    where: { id },
     select: {
-      billingExempt: true,
-      billingExemptRevokedAt: true,
-      createdAt: true,
+      billingExempt: true, billingExemptRevokedAt: true, createdAt: true,
       subscriptions: {
         where: { status: { in: EFFECTIVE_CT_SUBSCRIPTION_STATUSES } },
-        orderBy: { updatedAt: 'desc' },
-        select: { id: true, status: true, pastDueSince: true },
-        take: 1,
+        orderBy: { updatedAt: 'desc' }, select: { id: true, status: true, pastDueSince: true }, take: 1,
       },
     },
   });
-
   if (!ct) {
-    setCachedCtAccess(ctId, 'NOT_FOUND');
+    setCachedCtAccess(id, 'NOT_FOUND');
     return 'NOT_FOUND';
   }
 
   const latestSub = ct.subscriptions[0];
-  const ctExemption = await loadTargetExemptionState({ ctId });
+  const ctExemption = await loadTargetExemptionState({ ctId: id });
   const hasPolicyRecord = Boolean(ctExemption.accessEvaluation || ctExemption.trialBlockedByExemption);
   const billing = calculateBillingState({
-    activeArea: 'GESTOR',
-    activeContextId: `ct_${ctId}`,
+    activeArea: 'GESTOR', activeContextId: `ct_${id}`,
     isBillingExempt: hasPolicyRecord ? false : isCtBillingExemptActive(ct),
-    accessExemption: ctExemption.accessEvaluation,
-    trialBlockedByExemption: ctExemption.trialBlockedByExemption,
-    hasActivePaidPlan: latestSub?.status === 'ACTIVE',
-    subscriptionStatus: latestSub?.status ?? null,
-    pastDueSince: latestSub?.pastDueSince ?? null,
-    matchesCount: ctExemption.accessEvaluation?.matchesUsed ?? 0,
+    accessExemption: ctExemption.accessEvaluation, trialBlockedByExemption: ctExemption.trialBlockedByExemption,
+    hasActivePaidPlan: latestSub?.status === 'ACTIVE', subscriptionStatus: latestSub?.status ?? null,
+    pastDueSince: latestSub?.pastDueSince ?? null, matchesCount: ctExemption.accessEvaluation?.matchesUsed ?? 0,
     accountCreatedAt: ct.createdAt,
   });
 
@@ -61,8 +54,11 @@ export async function resolveCtAccessLevel(ctId: string, db: CtLookupDb = prisma
     : (billing.status === 'EXPIRED' || billing.status === 'PAST_DUE' || billing.status === 'INACTIVE')
       ? 'READ_ONLY'
       : 'FULL';
+  const readOnlyMessage = level === 'READ_ONLY' && billing.exemptionKind === 'CYCLE_QUOTA_REACHED'
+    ? billing.message
+    : undefined;
 
-  setCachedCtAccess(ctId, level);
+  setCachedCtAccess(id, level, Date.now(), readOnlyMessage);
   return level;
 }
 
@@ -79,7 +75,7 @@ export async function assertCtWritable(
 ): Promise<NextResponse | null> {
   if (!ctId) return null;
   const level = await resolveCtAccessLevel(ctId);
-  return level === 'READ_ONLY' ? denyReadOnly(message) : null;
+  return level === 'READ_ONLY' ? denyReadOnly(message ?? getCachedCtReadOnlyMessage(ctId)) : null;
 }
 
 /** Verifica se algum CT vinculado como TREINADOR (ou o `activeCtId` informado) possui acesso operacional ativo. */

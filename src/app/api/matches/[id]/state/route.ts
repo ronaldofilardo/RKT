@@ -10,10 +10,10 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  return withAccessHandler(request, null, null, async ({ user }) => {
+  return withAccessHandler(request, null, null, async ({ user, actor }) => {
     const parsedParams = ParamsSchema.safeParse(await params);
     if (!parsedParams.success) return NextResponse.json({ error: 'INVALID_PARAMS' }, { status: 400 });
-    return patchMatchState(request, { params, user });
+    return patchMatchState(request, { params, user, actor });
   });
 }
 

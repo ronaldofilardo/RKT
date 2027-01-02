@@ -43,6 +43,8 @@ async function checkClubTrialDelete(ctId: string): Promise<NextResponse | null> 
   return null;
 }
 
+const READ_ONLY_STATUSES = new Set(['PAST_DUE', 'INACTIVE', 'EXPIRED']);
+
 async function checkUserTrialDelete(userId: string, actor?: Actor): Promise<NextResponse | null> {
   if (typeof prisma.user?.findUnique !== 'function' || typeof prisma.match?.count !== 'function') return null;
   const dbUser = await prisma.user.findUnique({
@@ -61,8 +63,9 @@ async function checkUserTrialDelete(userId: string, actor?: Actor): Promise<Next
     activeContextId: actor?.activeContextId ?? null, activeArea: actor?.activeArea ?? null,
     memberships: dbUser.memberships ?? [],
   });
-  if (billing.status === 'FREE_TRIAL' || billing.status === 'LAST_FREE') return denyTrialDelete();
-  if (billing.status === 'PAST_DUE' || billing.status === 'INACTIVE' || billing.status === 'EXPIRED') {
+  const isTrialBlocked = billing.status === 'FREE_TRIAL' || (billing.status === 'LAST_FREE' && !billing.exemptionKind);
+  if (isTrialBlocked) return denyTrialDelete();
+  if (READ_ONLY_STATUSES.has(billing.status) || !billing.canCreateMatch) {
     return NextResponse.json({ error: 'READ_ONLY_MODE', message: billing.message }, { status: 403 });
   }
   return null;

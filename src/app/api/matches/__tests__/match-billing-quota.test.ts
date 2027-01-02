@@ -23,6 +23,7 @@ describe('checkMatchCreationQuota', () => {
   it('permite criação se atleta independente tiver menos de 3 partidas', async () => {
     (mockPrisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
       createdAt: new Date(),
+      canOperate: true,
       memberships: [],
     });
     (mockPrisma.match.count as jest.Mock).mockResolvedValueOnce(2);
@@ -34,6 +35,7 @@ describe('checkMatchCreationQuota', () => {
   it('bloqueia criação se atleta independente atingir 3 partidas', async () => {
     (mockPrisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
       createdAt: new Date(),
+      canOperate: true,
       memberships: [],
     });
     (mockPrisma.match.count as jest.Mock).mockResolvedValueOnce(3);
@@ -46,6 +48,7 @@ describe('checkMatchCreationQuota', () => {
   it('permite criação se usuário estiver vinculado a CT ativo', async () => {
     (mockPrisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
       createdAt: new Date(),
+      canOperate: true,
       memberships: [{ kind: 'TREINADOR', ctId: 'ct-1', status: 'ACTIVE' }],
     });
     (mockPrisma.match.count as jest.Mock).mockResolvedValueOnce(10);
@@ -57,6 +60,7 @@ describe('checkMatchCreationQuota', () => {
   it('avalia franquia do CT pelo ctId mesmo quando o ID do contexto não tem prefixo ct_', async () => {
     (mockPrisma.user.findUnique as jest.Mock).mockResolvedValueOnce({
       createdAt: new Date(Date.now() - 22 * 24 * 60 * 60 * 1000),
+      canOperate: true,
       memberships: [{ kind: 'GESTOR', ctId: 'cmgr-context-1', status: 'ACTIVE' }],
     });
     (mockPrisma.match.count as jest.Mock).mockResolvedValueOnce(2);

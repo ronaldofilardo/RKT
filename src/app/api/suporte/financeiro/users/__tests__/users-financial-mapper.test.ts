@@ -57,7 +57,7 @@ describe('mapUserFinancialStatus', () => {
 
   it('prioriza isenção (EXEMPT) mesmo com assinatura antiga CANCELED', () => {
     const result = mapUserFinancialStatus(makeRaw({
-      id: 'u5', clubName: 'CT Isento', isActive: true, isBillingExempt: true,
+      id: 'u5', clubName: 'CT Isento', isActive: true, isBillingExempt: true, exemptionTargetType: 'CT',
       subscription: { id: 'sub5', planTier: 'CT_FULL', cycle: 'MONTHLY', status: 'CANCELED', createdAt: new Date('2026-01-01') },
     }));
     expect(result.status).toBe('EXEMPT');
