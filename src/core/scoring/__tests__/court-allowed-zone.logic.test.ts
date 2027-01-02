@@ -1,12 +1,11 @@
 import { COURT_GEOMETRY } from '../court-geometry';
 import {
   EDGE_SNAP_MARGIN,
-  NET_ZONE_MAX_Y,
   resolveAllowedCourtArea,
   validateCourtClick,
 } from '../court-allowed-zone.logic';
 
-const { viewW, viewH, courtX, courtRight, netY, baselineY, singlesL, singlesR, serviceY, centerX } = COURT_GEOMETRY;
+const { viewW, viewH, courtX, netY, singlesL, singlesR, serviceY, centerX } = COURT_GEOMETRY;
 
 const toPct = (gx: number, gy: number) => ({
   x: Math.round((gx / viewW) * 1000) / 10,
@@ -79,20 +78,14 @@ describe('court-allowed-zone.logic', () => {
       expect(validateCourtClick(wrongBox.x, wrongBox.y, area).valid).toBe(true);
     });
 
-    it('NET: aceita faixa junto à rede e bloqueia fundo da quadra', () => {
+    it('NET: retorna área livre (quique desabilitado para rede)', () => {
       const area = resolveAllowedCourtArea({
         trigger: { kind: 'fault', faultType: 'net' },
         side: 'server',
         serveCourtSide: 'ad',
         isDoubles: false,
       });
-      expect(area.tone).toBe('alert');
-
-      const nearNet = toPct(centerX, (netY + NET_ZONE_MAX_Y) / 2);
-      expect(validateCourtClick(nearNet.x, nearNet.y, area).valid).toBe(true);
-
-      const deep = toPct(centerX, baselineY - 20);
-      expect(validateCourtClick(deep.x, deep.y, area).valid).toBe(false);
+      expect(area.shape.kind).toBe('any');
     });
   });
 
@@ -146,10 +139,7 @@ describe('court-allowed-zone.logic', () => {
       expect(validateCourtClick(insideCourt.x, insideCourt.y, outArea).valid).toBe(false);
       expect(validateCourtClick(outsideCourt.x, outsideCourt.y, outArea).valid).toBe(true);
 
-      const nearNet = toPct(centerX, 60);
-      const deep = toPct(centerX, 250);
-      expect(validateCourtClick(nearNet.x, nearNet.y, netArea).valid).toBe(true);
-      expect(validateCourtClick(deep.x, deep.y, netArea).valid).toBe(false);
+      expect(netArea.shape.kind).toBe('any');
     });
   });
 

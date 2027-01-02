@@ -20,7 +20,7 @@ export interface PiqueCourtModalProps {
   isOpen: boolean; courtType: string | null; initialSide: CourtZone['side']; actionLabel?: string; serverName?: string; receiverName?: string;
   allowInvertSide?: boolean; disabled?: boolean; trigger?: CourtConstraintTrigger | null; serveCourtSide?: ServeCourtSide;
   serveSideOverride?: ServeCourtSide | null; onServeSideOverrideChange?: (side: ServeCourtSide) => void;
-  isDoubles?: boolean; isDecidingPoint?: boolean; onRegister: (zone: CourtZone, meta?: PiqueRegisterMeta) => void; onCancel: () => void;
+  isDoubles?: boolean; isDecidingPoint?: boolean; onRegister: (zone: CourtZone | null, meta?: PiqueRegisterMeta) => void; onCancel: () => void;
 }
 
 /** Popup da quadra para marcação do pique da bola com restrição contextual, efeito e inferência de direção. */
@@ -78,7 +78,7 @@ export function PiqueCourtModal({
       <div role="dialog" aria-modal="true" aria-label="Marcar quique da bola" className="relative bg-telemetry-card border border-telemetry-border/15 rounded-2xl shadow-2xl max-w-xs w-full p-4 flex flex-col gap-2.5 items-center animate-[fadeInSlideUp_0.2s_ease-out]">
         <PiqueCourtHeader side={side} serverName={serverName} receiverName={receiverName} hint={allowedArea?.hint} onClose={requestDismiss} />
         {isServeTrigger && isDecidingPoint && <PiqueServeSideToggle value={effectiveServeSide} disabled={disabled} onChange={changeServeSide} />}
-        {isErrorTrigger && <PiqueErrorOutcomeToggle value={errorOutcome} disabled={disabled} onChange={(v) => { setErrorOutcome(v); resetSelection(); }} />}
+        {isErrorTrigger && <PiqueErrorOutcomeToggle value={errorOutcome} disabled={disabled} onChange={(v) => { if (v === 'net') { onRegister(null, { errorOutcome: 'net' }); return; } setErrorOutcome(v); resetSelection(); }} />}
         <CourtClickPicker courtType={courtType} side={side} selected={zone} sideBadge={sideBadge} allowedArea={allowedArea} onChange={(z) => { setZone(z); setBlockedMessage(null); }} onBlockedClick={setBlockedMessage} />
         {isServeTrigger && <PiqueServeEffectSelector value={serveEffect} disabled={disabled} onChange={setServeEffect} />}
         {blockedMessage && <p role="status" aria-live="polite" className="text-xs font-medium text-telemetry-alert text-center leading-snug">{blockedMessage}</p>}

@@ -85,36 +85,46 @@ describe('usePiquePopupFlow', () => {
     expect(selectHowEnded).toHaveBeenCalledWith('ACE', sampleZone, undefined);
   });
 
-  it.each<['out' | 'net', 'first' | 'second', 'receiver' | 'server']>([
-    ['out', 'first', 'receiver'], ['net', 'first', 'server'],
-    ['out', 'second', 'receiver'], ['net', 'second', 'server'],
-  ])(
-    'com piqueEnabled=true abre popup para %s (%s saque) em %s e encaminha zone ao registrar',
-    (faultType, serveStep, expectedSide) => {
+  it.each<['first' | 'second']>([['first'], ['second']])(
+    'com piqueEnabled=true abre popup para out (%s saque) em receiver e encaminha zone ao registrar',
+    (serveStep) => {
       const { params, onAction, setCourtZone } = makeDeps({ serveStep, dfDetailsEnabled: true });
       const { result } = renderHook(() => usePiquePopupFlow(params));
 
-      act(() => result.current.onSelectFault(faultType));
+      act(() => result.current.onSelectFault('out'));
       expect(result.current.isOpen).toBe(true);
-      expect(result.current.initialSide).toBe(expectedSide);
+      expect(result.current.initialSide).toBe('receiver');
       expect(result.current.allowInvertSide).toBe(false);
       expect(onAction).not.toHaveBeenCalled();
 
       act(() => result.current.onRegister(sampleZone, { effect: 'flat', direction: 'aberto', serveCourtSide: 'ad' }));
       expect(result.current.isOpen).toBe(false);
       expect(setCourtZone).toHaveBeenCalledWith(sampleZone);
-      expect(onAction).toHaveBeenCalledWith(faultType, sampleZone, { effect: 'flat', direction: 'aberto', courtSide: 'ad' });
+      expect(onAction).toHaveBeenCalledWith('out', sampleZone, { effect: 'flat', direction: 'aberto', courtSide: 'ad' });
     },
   );
 
-  it('repassa errorOutcome ao registrar ERRO_FORCADO / ERRO_NAO_FORCADO', () => {
-    const { params, setErrorOutcome, selectHowEnded } = makeDeps();
+  it.each<['first' | 'second']>([['first'], ['second']])(
+    'com piqueEnabled=true NÃO abre popup para net (%s saque) e encaminha direto',
+    (serveStep) => {
+      const { params, onAction } = makeDeps({ serveStep, dfDetailsEnabled: true });
+      const { result } = renderHook(() => usePiquePopupFlow(params));
+
+      act(() => result.current.onSelectFault('net'));
+      expect(result.current.isOpen).toBe(false);
+      expect(onAction).toHaveBeenCalledWith('net', undefined);
+    },
+  );
+
+  it('repassa errorOutcome=net e zone=null ao registrar ERRO_NAO_FORCADO na rede', () => {
+    const { params, setCourtZone, setErrorOutcome, selectHowEnded } = makeDeps();
     const { result } = renderHook(() => usePiquePopupFlow(params));
 
     act(() => result.current.onSelectHowEnded('ERRO_NAO_FORCADO'));
-    act(() => result.current.onRegister(sampleZone, { errorOutcome: 'net' }));
+    act(() => result.current.onRegister(null, { errorOutcome: 'net' }));
 
     expect(setErrorOutcome).toHaveBeenCalledWith('net');
+    expect(setCourtZone).toHaveBeenCalledWith(null);
     expect(selectHowEnded).toHaveBeenCalledWith('ERRO_NAO_FORCADO');
   });
 

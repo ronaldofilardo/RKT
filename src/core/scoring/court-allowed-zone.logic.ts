@@ -8,8 +8,6 @@ import type {
 
 const { viewW, viewH, courtX, courtRight, netY, baselineY, singlesL, singlesR, serviceY, centerX } = COURT_GEOMETRY;
 
-/** Limite inferior (espaço interno pré-rotação) da faixa próxima à rede para erros NET. */
-export const NET_ZONE_MAX_Y = 107;
 /** Tolerância de borda em unidades SVG (~2%) para bolas "na linha" em áreas fechadas. */
 export const EDGE_SNAP_MARGIN = 6;
 
@@ -20,19 +18,10 @@ const serviceBox = (s: ServeCourtSide) => ({
 const courtBounds = (isDoubles: boolean) => ({
   x1: isDoubles ? courtX : singlesL, y1: netY, x2: isDoubles ? courtRight : singlesR, y2: baselineY,
 });
-const netZoneRect = () => ({
-  kind: 'rect' as const, x1: courtX, y1: netY, x2: courtRight, y2: NET_ZONE_MAX_Y, snapMargin: EDGE_SNAP_MARGIN,
-});
 const ANY_AREA: AllowedCourtArea = { shape: { kind: 'any' }, tone: 'volt', hint: '', blockedMessage: '' };
 
 function resolveFaultArea(faultType: 'out' | 'net', serveCourtSide: ServeCourtSide): AllowedCourtArea {
-  if (faultType === 'net') {
-    return {
-      shape: netZoneRect(), tone: 'alert',
-      hint: 'Falta na rede · marque na faixa junto à rede',
-      blockedMessage: 'Falta NET deve ser marcada na faixa próxima à rede.',
-    };
-  }
+  if (faultType === 'net') return ANY_AREA;
   const sideLabel = serveCourtSide === 'deuce' ? 'Iguais' : 'Vantagem';
   return {
     shape: { kind: 'outside-rect', ...serviceBox(serveCourtSide) }, tone: 'alert',
@@ -63,13 +52,7 @@ export function resolveAllowedCourtArea(ctx: CourtConstraintContext): AllowedCou
     };
   }
   if (trigger.option === 'ERRO_FORCADO' || trigger.option === 'ERRO_NAO_FORCADO') {
-    if (errorOutcome === 'net') {
-      return {
-        shape: netZoneRect(), tone: 'alert',
-        hint: 'Erro na rede · marque na faixa junto à rede',
-        blockedMessage: 'Erro na rede deve ser marcado na faixa próxima à rede.',
-      };
-    }
+    if (errorOutcome === 'net') return ANY_AREA;
     return {
       shape: { kind: 'outside-rect', ...courtBounds(isDoubles) }, tone: 'alert',
       hint: 'Erro fora · marque fora dos limites da quadra',

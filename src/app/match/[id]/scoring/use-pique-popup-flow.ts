@@ -56,7 +56,7 @@ export function usePiquePopupFlow({
     if (serveControls?.openAction === faultType) {
       serveControls.onCancel(); annotation.cancelServe(); return;
     }
-    if (!piqueEnabled) { serveControls?.onAction(faultType, undefined); return; }
+    if (!piqueEnabled || faultType === 'net') { serveControls?.onAction(faultType, undefined); return; }
     if (annotation.disabled) return;
     closeOpenServe();
     setPending({ kind: 'fault', faultType });
@@ -65,7 +65,7 @@ export function usePiquePopupFlow({
   const onSelectWhereWinner = useCallback((where: WhereWinner) => { annotation.selectWhereWinner(where); }, [annotation]);
   const onSelectWinnerFromCard = useCallback((side: 'player1' | 'player2') => { annotation.selectWinnerFromCard(side); }, [annotation]);
 
-  const onRegister = useCallback((zone: CourtZone, meta?: PiqueRegisterMeta) => {
+  const onRegister = useCallback((zone: CourtZone | null, meta?: PiqueRegisterMeta) => {
     const current = pending;
     setPending(null);
     applyPiqueRegister({ current, zone, meta, annotation, serveControls, aceDetailsEnabled, dfDetailsEnabled });

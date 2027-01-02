@@ -24,7 +24,7 @@ export function resolvePendingPiqueSide(pending: PendingPiqueTrigger | null, cur
 
 export function applyPiqueRegister(params: {
   current: PendingPiqueTrigger | null;
-  zone: CourtZone;
+  zone: CourtZone | null;
   meta?: PiqueRegisterMeta;
   annotation: ScoringAnnotationFlow;
   serveControls?: ServeInlineControlsProps;
@@ -37,13 +37,13 @@ export function applyPiqueRegister(params: {
   if (current.kind === 'fault') {
     annotation.setErrorOutcome?.(null);
     annotation.setCourtZone(dfDetailsEnabled ? zone : null);
-    serveControls?.onAction(current.faultType, zone, serveMeta);
+    serveControls?.onAction(current.faultType, zone ?? undefined, serveMeta);
     return;
   }
   if (current.option === 'ACE') {
     annotation.setErrorOutcome?.(null);
     annotation.setCourtZone(aceDetailsEnabled ? zone : null);
-    annotation.selectHowEnded('ACE', zone, serveMeta);
+    annotation.selectHowEnded('ACE', zone ?? undefined, serveMeta);
     return;
   }
   annotation.setErrorOutcome?.(meta?.errorOutcome ?? null);

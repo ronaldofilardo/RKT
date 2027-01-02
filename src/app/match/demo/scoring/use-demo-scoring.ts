@@ -48,7 +48,7 @@ export function useDemoScoring() {
   };
   const applyFault = (kind: 'out' | 'net') => { if (dfDetails) setOpenServe(kind); else { setDemo((s) => recordDemoServeFault(s, kind)); resetFlow(); } };
   const onSelectHowEnded = (opt: HowPointEnded) => { if (pique && opt !== 'SERVE_FAULT') { setPendingPique({ kind: 'how-ended', option: opt }); return; } applyHowEnded(opt); };
-  const onSelectFault = (kind: 'out' | 'net') => { if (pique) { setPendingPique({ kind: 'fault', faultType: kind }); return; } applyFault(kind); };
+  const onSelectFault = (kind: 'out' | 'net') => { if (pique && kind !== 'net') { setPendingPique({ kind: 'fault', faultType: kind }); return; } applyFault(kind); };
   const onSelectWhereWinner = (where: WhereWinner) => {
     setWhereWinner(where);
     if (where === 'sacando' || where === 'devolvendo') setPendingWinner(demoWinnerForWhere(where, scoreState.server));
@@ -57,7 +57,7 @@ export function useDemoScoring() {
     if (!isDemoAwaitingCardWinner(howEnded, whereWinner)) return;
     setPendingWinner(side);
   };
-  const onPiqueRegister = (_zone: CourtZone) => {
+  const onPiqueRegister = (_zone: CourtZone | null) => {
     const current = pendingPique; setPendingPique(null);
     flash('Demo: quique registrado na quadra (em memória).');
     if (current?.kind === 'how-ended') applyHowEnded(current.option);

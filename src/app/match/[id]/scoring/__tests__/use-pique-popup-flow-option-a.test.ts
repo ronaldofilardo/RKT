@@ -48,9 +48,10 @@ describe('usePiquePopupFlow — novo fluxo (1º saque + Winner/EF/ENF imediato)'
     expect(result.current.allowInvertSide).toBe(false);
   });
 
-  it('1º saque OUT abre em receiver com OUT 1º e NET abre em server com NET 1º', () => {
+  it('1º saque OUT abre em receiver com OUT 1º e NET não abre popup (delega direto)', () => {
     const { annotation } = makeAnnotation({ step: 'how-ended', howEnded: null });
-    const serveControls = { step: 'first', disabled: false, processing: false, openAction: null, onAction: jest.fn(), onConfirm: jest.fn(), onCancel: jest.fn() } as never;
+    const onAction = jest.fn();
+    const serveControls = { step: 'first', disabled: false, processing: false, openAction: null, onAction, onConfirm: jest.fn(), onCancel: jest.fn() } as never;
     const { result } = renderHook(() => usePiquePopupFlow({ piqueEnabled: true, annotation, serveControls, currentServer: 'player1' }));
 
     act(() => result.current.onSelectFault('out'));
@@ -58,10 +59,10 @@ describe('usePiquePopupFlow — novo fluxo (1º saque + Winner/EF/ENF imediato)'
     expect(result.current.initialSide).toBe('receiver');
     expect(result.current.actionLabel).toBe('OUT 1º');
 
+    act(() => result.current.onCancel());
     act(() => result.current.onSelectFault('net'));
-    expect(result.current.isOpen).toBe(true);
-    expect(result.current.initialSide).toBe('server');
-    expect(result.current.actionLabel).toBe('NET 1º');
+    expect(result.current.isOpen).toBe(false);
+    expect(onAction).toHaveBeenCalledWith('net', undefined);
   });
 
   it('limpa popup quando scoreState muda', () => {

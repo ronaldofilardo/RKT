@@ -54,24 +54,7 @@ describe('PiqueCourtModal — gatilhos de saque, erro não forçado e No-Ad', ()
     );
   });
 
-  it('Falta NET exibe EFEITO e registra direction undefined', () => {
-    const { onRegister } = renderModal({
-      trigger: { kind: 'fault', faultType: 'net' },
-      serveCourtSide: 'ad',
-      initialSide: 'server',
-      allowInvertSide: false,
-    });
-    expect(screen.getByRole('group', { name: 'Efeito do saque' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'TopSpin' }));
-    tapCourt(100, 344);
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
-    expect(onRegister).toHaveBeenCalledWith(
-      expect.objectContaining({ side: 'server' }),
-      { effect: 'topspin', direction: undefined, serveCourtSide: 'ad' },
-    );
-  });
-
-  it('ERRO_NAO_FORCADO: alterna entre Fora (OUT) e Rede (NET) e envia errorOutcome no onRegister', () => {
+  it('ERRO_NAO_FORCADO: bloqueia meio da quadra em OUT e ao clicar em Rede (NET) registra imediatamente com zone=null', () => {
     const { onRegister } = renderModal({
       trigger: { kind: 'how-ended', option: 'ERRO_NAO_FORCADO' },
       serveCourtSide: 'deuce',
@@ -83,10 +66,7 @@ describe('PiqueCourtModal — gatilhos de saque, erro não forçado e No-Ad', ()
     expect(screen.getByRole('status')).toHaveTextContent('Erro fora deve ser marcado fora dos limites da quadra.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Rede (NET)' }));
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    tapCourt(100, 344);
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
-    expect(onRegister).toHaveBeenCalledWith(expect.objectContaining({ side: 'receiver' }), { errorOutcome: 'net' });
+    expect(onRegister).toHaveBeenCalledWith(null, { errorOutcome: 'net' });
   });
 
   it('ponto decisivo No-Ad exibe seletor Iguais / Vantagem para ACE e faltas', () => {
